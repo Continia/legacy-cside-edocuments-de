@@ -40,6 +40,8 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
               CDNPeppolMgt.SetExportVersion(CDNCustomerSetup."PEPPOL Version");
 
               DocCreated := CDNExportMgt.InitializeRecords(Rec,CDNNetworkProfile,CDNParticipation,CDNParticipIdType,ReceiverIdType,ReceiverIdValue,CDNDocument);
+              NotSubjectToVAT := CDNExportMgt.IsDocumentNotSubjectToVAT(CODEUNIT::"CTS-CDN PEPPOL BIS3 Sv. Inv.",Rec);
+              CDNPeppolMgt.SetNotSubjectToVAT(NotSubjectToVAT);
               GetTotals(Rec);
 
               // Create XML Document
@@ -76,7 +78,6 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       TempVATAmtLinePaymDisc@1006 : TEMPORARY Record 290;
       TempVATProdPostingGrCat@6085583 : TEMPORARY Record 324;
       CDNExportMgt@6085574 : Codeunit 6086234;
-      XmlExportMgt@6085586 : Codeunit 6086231;
       CDNPeppolMgt@6085587 : Codeunit 6086232;
       CDNIsoMgt@1000 : Codeunit 6086233;
       DocInProcessErr@1003 : TextConst 'DAN=%1 %2 er allerede sendt.;DEU=%1 %2 wurde bereits gesendet.;ENU=%1 %2 has already been sent.;ESP=%1 %2 ya se ha enviado.;FIN=%1 %2 on jo l„hetetty.;FRA=%1 %2 a d‚j… ‚t‚ envoy‚.;NLD=%1 %2 is al verzonden.;NOR=%1 %2 er allerede sendt.;PLK=%1 %2 zostaˆ ju¾ wysˆany.;SVE=%1 %2 har redan skickats.;PTG=%1 %2 j  foram enviados.';
@@ -84,15 +85,12 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       TaxAmountInTaxCurrency@1004 : Decimal;
       CDNCustomerSetup@6086220 : Record 6086236;
       FormatUtils@1007 : Codeunit 6252183;
+      NotSubjectToVAT@1008 : Boolean;
 
     LOCAL PROCEDURE ExportToXMLDoc@6085581(ServiceInvoiceHeader@1000 : Record 5992;VAR XmlDoc@6085573 : Codeunit 6192820);
     VAR
-      Namespaces@6085582 : TEMPORARY Record 6086230;
       RootNode@6085581 : Codeunit 6192821;
       LinesNodeList@6085580 : Codeunit 6192822;
-      RootNamespaceUrl@6085579 : Text[1024];
-      CustomizationId@6085578 : Text[1024];
-      RootNodeName@6085577 : Text[1024];
       HeaderHandled@6085575 : Boolean;
       LinesHandled@6085574 : Boolean;
     BEGIN
@@ -107,7 +105,7 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       // Create Lines with Events
       OnBeforeCreateLines(ServiceInvoiceHeader,XmlDoc,RootNode,LinesHandled);
       IF NOT LinesHandled THEN
-        CreateLines(ServiceInvoiceHeader,XmlDoc,RootNode,LinesNodeList);
+        CreateLines(ServiceInvoiceHeader,RootNode);
       OnAfterCreateLines(ServiceInvoiceHeader,XmlDoc,LinesNodeList);
     END;
 
@@ -120,13 +118,11 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       ShipToAddress@6085576 : Record 222;
       Salesperson@1012 : Record 13;
       ServiceInvoiceLine@1009 : Record 5993;
-      CustomisationId@1006 : Text[1024];
       FinancialInstitutionBranchID@1008 : Text[1024];
       ShipToGLN@1011 : Text[13];
       PaymentTermsText@1014 : Text[1024];
       PaymentType@1019 : 'Bank,KID,FIK';
       AccountID@1020 : Code[50];
-      PaymentID@6085580 : Integer;
       DiscountPercentage@6085583 : Decimal;
       InvoiceDiscountAmount@1017 : Decimal;
       PaymentDiscountAmount@1028 : Decimal;
@@ -156,9 +152,16 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       HeaderNotesHandled@6086229 : Boolean;
       TempFile@6086231 : TEMPORARY Record 6192839;
       TempFilesLoaded@6086230 : Boolean;
+      CreateInvoicePeriod@1029 : Boolean;
+      InvoicePeriodDescriptionCode@1030 : Code[50];
+      InvoicePeriodEndDate@1031 : Date;
+      InvoicePeriodStartDate@1032 : Date;
+      IssueDate@1033 : Date;
     BEGIN
       AppendChildNodeTo(RootNode,'cbc','ID',ServiceInvoiceHeader."No.",TRUE);
-      AppendChildNodeTo(RootNode,'cbc','IssueDate',ServiceInvoiceHeader."Posting Date",TRUE);
+      IssueDate := ServiceInvoiceHeader."Posting Date";
+      OnBeforeSetIssueDate(ServiceInvoiceHeader,IssueDate);
+      AppendChildNodeTo(RootNode,'cbc','IssueDate',IssueDate,TRUE);
       AppendChildNodeTo(RootNode,'cbc','DueDate',ServiceInvoiceHeader."Due Date",FALSE);
       AppendChildNodeTo(RootNode,'cbc','InvoiceTypeCode','380',TRUE);
 
@@ -184,10 +187,12 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
 
       AppendChildNodeTo(RootNode,'cbc','InvoicePeriod','',FALSE);
 
-      IF AppendVarChildNodeTo(RootNode,InvoicePeriod,'cac','InvoicePeriod','',FALSE) THEN BEGIN
-        AppendChildNodeTo(InvoicePeriod,'cbc','StartDate','',TRUE);
-        AppendChildNodeTo(InvoicePeriod,'cbc','EndDate','',TRUE);
-        AppendChildNodeTo(InvoicePeriod,'cbc','DescriptionCode','',TRUE);
+      OnBeforeSetInvPeriodHeader(ServiceInvoiceHeader,InvoicePeriodStartDate,InvoicePeriodEndDate,InvoicePeriodDescriptionCode);
+      CreateInvoicePeriod := (InvoicePeriodStartDate <> 0D) OR (InvoicePeriodEndDate <> 0D);
+      IF AppendVarChildNodeTo(RootNode,InvoicePeriod,'cac','InvoicePeriod','',CreateInvoicePeriod) THEN BEGIN
+        AppendChildNodeTo(InvoicePeriod,'cbc','StartDate',InvoicePeriodStartDate,FALSE);
+        AppendChildNodeTo(InvoicePeriod,'cbc','EndDate',InvoicePeriodEndDate,FALSE);
+        AppendChildNodeTo(InvoicePeriod,'cbc','DescriptionCode',InvoicePeriodDescriptionCode,FALSE);
       END;
 
       OrderReferenceID := FormatUtils.GetExternalDocumentNo(ServiceInvoiceHeader);
@@ -195,18 +200,16 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
 
       OnBeforeSetOrderReference(ServiceInvoiceHeader,OrderReferenceID,OrderReferenceSalesOrderID,OrderReferenceHandled);
       IF NOT OrderReferenceHandled THEN
-        IF AppendVarChildNodeTo(RootNode,TempNode,'cac','OrderReference','',OrderReferenceID <> '') THEN
-        BEGIN
+        IF AppendVarChildNodeTo(RootNode,TempNode,'cac','OrderReference','',OrderReferenceID <> '') THEN BEGIN
           AppendChildNodeTo(TempNode,'cbc','ID',OrderReferenceID,TRUE);
           AppendChildNodeTo(TempNode,'cbc','SalesOrderID',OrderReferenceSalesOrderID,FALSE);
         END;
 
-      IF AppendVarChildNodeTo(RootNode,TempNode,'cac','BillingReference','',FALSE) THEN BEGIN
+      IF AppendVarChildNodeTo(RootNode,TempNode,'cac','BillingReference','',FALSE) THEN
         IF AppendVarChildNodeTo(TempNode,TempNode2,'cac','InvoiceDocumentReference','',FALSE) THEN BEGIN
           AppendChildNodeTo(TempNode2,'cbc','ID','',FALSE);
           AppendChildNodeTo(TempNode2,'cbc','IssueDate','',FALSE);
         END;
-      END;
 
       OnBeforeCreateAdditionalDocRef(ServiceInvoiceHeader,XmlDoc,RootNode,AdditionalDocRefHandled);
 
@@ -275,19 +278,19 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
 
       OnBeforeCreateHeaderDiscounts(ServiceInvoiceHeader,RootNode,HeaderDiscountHandled);
       IF NOT HeaderDiscountHandled THEN
-        IF InvoiceDiscountAmount > 0 THEN BEGIN
+        IF InvoiceDiscountAmount > 0 THEN
           IF TempVATAmtLine.COUNT = 1 THEN BEGIN
-            DiscountPercentage := GetInvoiceDiscountPercentage(ServiceInvoiceHeader);
+            DiscountPercentage := GetInvoiceDiscountPercentage(InvoiceDiscountAmount,Amount + InvoiceDiscountAmount);
 
             ServiceInvoiceLine.SETRANGE("Document No.",ServiceInvoiceHeader."No.");
+            ServiceInvoiceLine.SETFILTER("Inv. Discount Amount",'<>0');
             ServiceInvoiceLine.FINDFIRST;
 
             CDNPeppolMgt.CreateSingleAllowanceCharge(RootNode,InvoiceDiscountAmount,DiscountPercentage,
               Amount + InvoiceDiscountAmount,ServiceInvoiceHeader."Currency Code",
-              ServiceInvoiceHeader."VAT Bus. Posting Group",ServiceInvoiceLine."VAT Prod. Posting Group",FALSE);
+              ServiceInvoiceLine."VAT Bus. Posting Group",ServiceInvoiceLine."VAT Prod. Posting Group",FALSE);
           END ELSE
             CDNPeppolMgt.CreateAllowanceCharge(RootNode,TempVATAmtLine,TempVATProdPostingGrCat,ServiceInvoiceHeader."Currency Code");
-        END;
 
       // Only if the VAT specifications are in another Currency than the document.(PEPPOL-EN16931-R054)
       IF TaxCurrencyCode <> '' THEN
@@ -301,9 +304,11 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
           CDNPeppolMgt.CreatePaymentDiscountAllowanceCharge(RootNode,TempVATAmtLine,TempVATProdPostingGrCat,ServiceInvoiceHeader."Currency Code",TempVATAmtLinePaymDisc);
       END;
 
+      GetIfMultipleClausesExistPerCategory(ServiceInvoiceHeader."No.");
+
       OnBeforeCreateTaxTotal(ServiceInvoiceHeader,RootNode,TaxTotalHandled);
       IF NOT TaxTotalHandled THEN
-        CDNPeppolMgt.CreateTaxTotal(RootNode,TempVATAmtLine,TempVATProdPostingGrCat,AmountInclVAT - Amount,ServiceInvoiceHeader."Currency Code");
+        CDNPeppolMgt.CreateTaxTotal(RootNode,TempVATAmtLine,TempVATProdPostingGrCat,AmountInclVAT - Amount,ServiceInvoiceHeader."Currency Code",ServiceInvoiceHeader);
 
       OnBeforeCreateLegalMonetary(ServiceInvoiceHeader,RootNode,LegalMonetaryHandled);
       IF NOT LegalMonetaryHandled THEN
@@ -320,7 +325,7 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
           ServiceInvoiceHeader."Currency Code");          // Currency
     END;
 
-    LOCAL PROCEDURE CreateLines@6(ServiceInvoiceHeader@1009 : Record 5992;VAR XmlDoc@1004 : Codeunit 6192820;VAR RootNode@1003 : Codeunit 6192821;VAR LinesNodeList@1005 : Codeunit 6192822);
+    LOCAL PROCEDURE CreateLines@6(ServiceInvoiceHeader@1009 : Record 5992;VAR RootNode@1003 : Codeunit 6192821);
     VAR
       InvoicePeriod@1002 : Codeunit 6192821;
       InvoiceLine@1001 : Codeunit 6192821;
@@ -329,8 +334,6 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       ServiceInvoiceLine@6085573 : Record 5993;
       DiscountPercentage@6085574 : Decimal;
       BaseAmount@6085575 : Decimal;
-      Quantity@6085576 : Decimal;
-      UOM@6085577 : Code[10];
       LineOrderLineNo@1007 : Integer;
       LineOrderNo@1008 : Code[20];
       LineHandled@1010 : Boolean;
@@ -339,6 +342,9 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       LineAmount@1012 : Decimal;
       Qty@1011 : Decimal;
       LineNotesHandled@6086222 : Boolean;
+      InvDiscRounding@6086223 : Decimal;
+      LineExtensionAmount@6086224 : Decimal;
+      LineInvDiscAmount@6086225 : Decimal;
     BEGIN
       ServiceInvoiceLine.RESET;
       ServiceInvoiceLine.SETRANGE("Document No.",ServiceInvoiceHeader."No.");
@@ -350,25 +356,30 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
 
         SkipLine := CDNExportMgt.SkipDocumentLine(CODEUNIT::"CTS-CDN PEPPOL BIS3 Sv. Inv.",ServiceInvoiceLine,ServiceInvoiceHeader);
         IF (NOT LineHandled) AND (NOT SkipLine) THEN BEGIN
+          NormalizeDoubleNegativeLine(ServiceInvoiceLine);
           AppendVarChildNodeTo(RootNode,InvoiceLine,'cac','InvoiceLine','',TRUE);
           AppendChildNodeTo(InvoiceLine,'cbc','ID',ServiceInvoiceLine."Line No.",TRUE);
-
           OnBeforeSetLineNotes(ServiceInvoiceLine,RootNode,LineNotesHandled);
+
+          OnBeforeSetLineNotes2(ServiceInvoiceLine,InvoiceLine,LineNotesHandled);
           IF NOT LineNotesHandled THEN
             SetLineNotes(InvoiceLine,ServiceInvoiceLine);
 
           LineAmount := ServiceInvoiceLine."Line Amount";
           Qty := ServiceInvoiceLine.Quantity;
 
-          CheckNegativeLines(ServiceInvoiceLine,LineAmount,Qty);
+          CheckNegativeLines(LineAmount,Qty);
 
           AppendVarChildNodeTo(InvoiceLine,TempNode,'cbc','InvoicedQuantity',FORMAT(Qty,0,9),TRUE);
           AppendAttributeTo(TempNode,'unitCode',CDNIsoMgt.GetUOMCodeUNECERec20(ServiceInvoiceLine."Unit of Measure Code"),TRUE);
 
-          IF ServiceInvoiceHeader."Prices Including VAT" THEN
-            AppendVarChildNodeTo(InvoiceLine,TempNode,'cbc','LineExtensionAmount',ServiceInvoiceLine.Amount,TRUE)
-          ELSE
-            AppendVarChildNodeTo(InvoiceLine,TempNode,'cbc','LineExtensionAmount',LineAmount,TRUE);
+          IF ServiceInvoiceHeader."Prices Including VAT" THEN BEGIN
+            LineInvDiscAmount := InvDiscRounding + CDNExportMgt.CalcAmountExclVAT(ServiceInvoiceLine."Inv. Discount Amount",ServiceInvoiceLine."VAT %");
+            InvDiscRounding := LineInvDiscAmount - ROUND(LineInvDiscAmount,0.01);
+            LineExtensionAmount := ROUND(ServiceInvoiceLine.Amount + ROUND(LineInvDiscAmount,0.01),0.01);
+          END ELSE
+            LineExtensionAmount := ROUND(LineAmount,0.01);
+          AppendVarChildNodeTo(InvoiceLine,TempNode,'cbc','LineExtensionAmount',LineExtensionAmount,TRUE);
 
           AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(ServiceInvoiceHeader."Currency Code"),TRUE);
 
@@ -395,12 +406,14 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
 
           DiscountPercentage := GetLineDiscountPercentage(ServiceInvoiceLine);
 
-          IF ServiceInvoiceHeader."Prices Including VAT" THEN
-            DiscountAmount := CDNExportMgt.CalcAmountExclVAT(ServiceInvoiceLine."Line Discount Amount",ServiceInvoiceLine."VAT %")
-          ELSE
+          IF ServiceInvoiceHeader."Prices Including VAT" THEN BEGIN
+            DiscountAmount := CDNExportMgt.CalcAmountExclVAT(ServiceInvoiceLine."Line Discount Amount",ServiceInvoiceLine."VAT %");
+            BaseAmount := CDNExportMgt.CalcAmountExclVAT(ServiceInvoiceLine.Quantity * ServiceInvoiceLine."Unit Price",ServiceInvoiceLine."VAT %");
+          END ELSE BEGIN
             DiscountAmount := ServiceInvoiceLine."Line Discount Amount";
+            BaseAmount := ServiceInvoiceLine.Quantity * ServiceInvoiceLine."Unit Price";
+          END;
 
-          BaseAmount := ServiceInvoiceLine.Quantity * ServiceInvoiceLine."Unit Price";
           CDNPeppolMgt.CreateSingleAllowanceCharge(InvoiceLine,DiscountAmount,DiscountPercentage,BaseAmount,
             ServiceInvoiceHeader."Currency Code",ServiceInvoiceLine."VAT Bus. Posting Group",ServiceInvoiceLine."VAT Prod. Posting Group",TRUE);
 
@@ -541,9 +554,11 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
 
     LOCAL PROCEDURE GetTotals@20(ServiceInvoiceHeader@6085575 : Record 5992);
     VAR
-      CDNPEPPOLMgt@6085573 : Codeunit 6086232;
       ServiceInvoiceLine@6085574 : Record 5993;
       Currency@1000 : Record 4;
+      PEPPOLMgt@1001 : Codeunit 6086232;
+      InvDiscRounding@1002 : Decimal;
+      LineInvDiscAmount@1003 : Decimal;
     BEGIN
       IF ServiceInvoiceHeader."Currency Code" = '' THEN
         Currency.InitRoundingPrecision
@@ -554,29 +569,33 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       IF ServiceInvoiceLine.FINDSET THEN
         REPEAT
           IF NOT CDNExportMgt.SkipDocumentLine(CODEUNIT::"CTS-CDN PEPPOL BIS3 Sv. Inv.",ServiceInvoiceLine,ServiceInvoiceHeader) THEN BEGIN
-            CDNPEPPOLMgt.TransferLineToSalesLine(ServiceInvoiceLine,SalesLine);
-            SalesLine.Type := CDNPEPPOLMgt.MapServiceLineTypeToSalesLineType(ServiceInvoiceLine.Type);
-            IF ServiceInvoiceHeader."Prices Including VAT" THEN
-              SalesLine."Inv. Discount Amount" := CDNExportMgt.CalcAmountExclVAT(SalesLine."Inv. Discount Amount",SalesLine."VAT %");
+            PEPPOLMgt.TransferLineToSalesLine(ServiceInvoiceLine,SalesLine);
+            SalesLine.Type := PEPPOLMgt.MapServiceLineTypeToSalesLineType(ServiceInvoiceLine.Type);
+            IF ServiceInvoiceHeader."Prices Including VAT" THEN BEGIN
+              LineInvDiscAmount := InvDiscRounding + CDNExportMgt.CalcAmountExclVAT(SalesLine."Inv. Discount Amount",SalesLine."VAT %");
+              InvDiscRounding := LineInvDiscAmount - ROUND(LineInvDiscAmount,0.01);
+              SalesLine."Inv. Discount Amount" := ROUND(LineInvDiscAmount,0.01);
+            END;
 
             SalesLine."VAT Base Amount" := SalesLine.Amount - ROUND(SalesLine.Amount * GetPaymentDiscountPercent(ServiceInvoiceHeader) / 100,Currency."Amount Rounding Precision");
 
             CDNPEPPOLMgt.GetTotals(SalesLine,TempVATAmtLine);
-            CDNPEPPOLMgt.GetTaxCategories(SalesLine,TempVATProdPostingGrCat);
+            PEPPOLMgt.GetTaxCategories(SalesLine,TempVATProdPostingGrCat);
           END;
         UNTIL ServiceInvoiceLine.NEXT = 0;
     END;
 
     LOCAL PROCEDURE SetHeaderNotes@5(ServiceInvoiceHeader@1007 : Record 5992;VAR ParentElement@1001 : Codeunit 6192821);
     VAR
-      SalesCommentLine@1000 : Record 44;
       ReadStream@1005 : InStream;
       TempBlob@1002 : TEMPORARY Record 6192868;
+      ServiceCommentLine@1003 : Record 5906;
     BEGIN
-      SalesCommentLine.SETRANGE("No.",ServiceInvoiceHeader."No.");
-      SalesCommentLine.SETRANGE("Document Type",SalesCommentLine."Document Type"::"Posted Invoice");
-      SalesCommentLine.SETRANGE("Document Line No.",0);
-      IF CDNExportMgt.GetSalesCommentsAsStream(SalesCommentLine,TempBlob) THEN BEGIN
+      ServiceCommentLine.SETRANGE("Table Name",ServiceCommentLine."Table Name"::"Service Invoice Header");
+      ServiceCommentLine.SETRANGE(Type,ServiceCommentLine.Type::General);
+      ServiceCommentLine.SETRANGE("No.",ServiceInvoiceHeader."No.");
+      ServiceCommentLine.SETRANGE("Table Line No.",0);
+      IF CDNExportMgt.GetServiceCommentsAsStream(ServiceCommentLine,TempBlob) THEN BEGIN
         TempBlob.Blob.CREATEINSTREAM(ReadStream);
         AppendChildNoteFromStream(ParentElement,'cbc','Note',ReadStream);
       END;
@@ -584,14 +603,23 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
 
     LOCAL PROCEDURE SetLineNotes@1(VAR ParentElement@1001 : Codeunit 6192821;ServiceInvoiceLine@1007 : Record 5993);
     VAR
-      SalesCommentLine@1000 : Record 44;
       ReadStream@1005 : InStream;
       TempBlob@1002 : TEMPORARY Record 6192868;
+      ServiceCommentLine@1003 : Record 5906;
+      VATPostingSetup@1004 : Record 325;
     BEGIN
-      SalesCommentLine.SETRANGE("No.",ServiceInvoiceLine."Document No.");
-      SalesCommentLine.SETRANGE("Document Type",SalesCommentLine."Document Type"::"Posted Invoice");
-      SalesCommentLine.SETRANGE("Document Line No.",ServiceInvoiceLine."Line No.");
-      IF CDNExportMgt.GetSalesCommentsAsStream(SalesCommentLine,TempBlob) THEN BEGIN
+      ServiceCommentLine.SETRANGE("Table Name",ServiceCommentLine."Table Name"::"Service Invoice Header");
+      ServiceCommentLine.SETRANGE(Type,ServiceCommentLine.Type::General);
+      ServiceCommentLine.SETRANGE("No.",ServiceInvoiceLine."Document No.");
+      ServiceCommentLine.SETRANGE("Table Line No.",ServiceInvoiceLine."Line No.");
+      IF CDNExportMgt.GetServiceCommentsAsStream(ServiceCommentLine,TempBlob) THEN;
+
+      IF ServiceInvoiceLine.Type <> ServiceInvoiceLine.Type::" " THEN
+        IF VATPostingSetup.GET(ServiceInvoiceLine."VAT Bus. Posting Group",ServiceInvoiceLine."VAT Prod. Posting Group") THEN
+          IF CDNPeppolMgt.MultipleVATClausesExist(VATPostingSetup."Tax Category") THEN
+            SetVATClauseToLineNote(TempBlob,ServiceInvoiceLine,VATPostingSetup."VAT Clause Code");
+
+      IF TempBlob.Blob.HASVALUE THEN BEGIN
         TempBlob.Blob.CREATEINSTREAM(ReadStream);
         AppendChildNoteFromStream(ParentElement,'cbc','Note',ReadStream);
       END;
@@ -621,36 +649,17 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
         EXIT(FALSE);
     END;
 
-    LOCAL PROCEDURE GetInvoiceDiscountPercentage@7(ServiceInvoiceHeader@1000 : Record 5992) : Decimal;
-    VAR
-      RecRef@1001 : RecordRef;
-      FieldRef@1002 : FieldRef;
+    LOCAL PROCEDURE GetInvoiceDiscountPercentage@7(DiscountAmount@1003 : Decimal;BaseAmount@1004 : Decimal) : Decimal;
     BEGIN
-      RecRef.GETTABLE(ServiceInvoiceHeader);
-      IF RecRef.FIELDEXIST(121) THEN BEGIN // Invoice Discount Calculation
-        FieldRef := RecRef.FIELD(121);
-        IF FORMAT(FieldRef.VALUE,0,2) = '1' THEN BEGIN // "%"
-          FieldRef := RecRef.FIELD(122); // Invoice Discount Value
-          EXIT(FieldRef.VALUE);
-        END;
-      END ELSE
+      IF BaseAmount = 0 THEN
         EXIT(0);
+
+      EXIT(DiscountAmount / BaseAmount * 100);
     END;
 
     LOCAL PROCEDURE GetLineDiscountPercentage@12(ServiceInvoiceLine@1000 : Record 5993) : Decimal;
-    VAR
-      RecRef@1002 : RecordRef;
-      FieldRef@1001 : FieldRef;
     BEGIN
-      RecRef.GETTABLE(ServiceInvoiceLine);
-      IF RecRef.FIELDEXIST(180) THEN BEGIN // Line Discount Calculation
-        FieldRef := RecRef.FIELD(180);
-        IF FORMAT(FieldRef.VALUE,0,2) = '2' THEN BEGIN
-          FieldRef := RecRef.FIELD(27); // Line Discount %
-          EXIT(FieldRef.VALUE);
-        END;
-      END ELSE
-        EXIT(0);
+      EXIT(ServiceInvoiceLine."Line Discount %");
     END;
 
     LOCAL PROCEDURE GetInvoiceDiscountAmount@3(ServiceInvoiceHeader@1000 : Record 5992) : Decimal;
@@ -669,11 +678,15 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
     LOCAL PROCEDURE GetInvoiceDiscountAmountExclVAT@10(ServiceInvoiceHeader@6086220 : Record 5992) InvoiceDiscountAmountExclVAT : Decimal;
     VAR
       ServiceInvoiceLine@6086221 : Record 5993;
+      InvDiscRounding@1002 : Decimal;
+      LineInvDiscAmount@1003 : Decimal;
     BEGIN
       ServiceInvoiceLine.SETRANGE("Document No.",ServiceInvoiceHeader."No.");
       IF ServiceInvoiceLine.FINDSET THEN
         REPEAT
-          InvoiceDiscountAmountExclVAT += CDNExportMgt.CalcAmountExclVAT(ServiceInvoiceLine."Inv. Discount Amount",ServiceInvoiceLine."VAT %")
+          LineInvDiscAmount := InvDiscRounding + CDNExportMgt.CalcAmountExclVAT(ServiceInvoiceLine."Inv. Discount Amount",ServiceInvoiceLine."VAT %");
+          InvDiscRounding := LineInvDiscAmount - ROUND(LineInvDiscAmount,0.01);
+          InvoiceDiscountAmountExclVAT += ROUND(LineInvDiscAmount,0.01);
         UNTIL ServiceInvoiceLine.NEXT = 0;
     END;
 
@@ -758,7 +771,7 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       EXIT(AmountInclVAT);
     END;
 
-    LOCAL PROCEDURE CheckNegativeLines@6086000(ServiceInvoiceLine@6086000 : Record 5993;VAR LineAmount@6086001 : Decimal;VAR Qty@6086002 : Decimal);
+    LOCAL PROCEDURE CheckNegativeLines@6086000(VAR LineAmount@6086001 : Decimal;VAR Qty@6086002 : Decimal);
     BEGIN
       IF (LineAmount < 0) AND (Qty < 0) THEN
         EXIT;
@@ -770,6 +783,21 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
         IF Qty > 0 THEN
           Qty := -Qty;
       END;
+    END;
+
+    LOCAL PROCEDURE NormalizeDoubleNegativeLine@1100(VAR ServiceInvoiceLine@1000 : Record 5993);
+    BEGIN
+      IF ServiceInvoiceLine.Quantity >= 0 THEN
+        EXIT;
+      IF ServiceInvoiceLine."Unit Price" >= 0 THEN
+        EXIT;
+      ServiceInvoiceLine.Quantity := ABS(ServiceInvoiceLine.Quantity);
+      ServiceInvoiceLine."Unit Price" := ABS(ServiceInvoiceLine."Unit Price");
+      ServiceInvoiceLine."Line Amount" := ABS(ServiceInvoiceLine."Line Amount");
+      ServiceInvoiceLine."Line Discount Amount" := ABS(ServiceInvoiceLine."Line Discount Amount");
+      ServiceInvoiceLine."Inv. Discount Amount" := ABS(ServiceInvoiceLine."Inv. Discount Amount");
+      ServiceInvoiceLine.Amount := ABS(ServiceInvoiceLine.Amount);
+      ServiceInvoiceLine."Amount Including VAT" := ABS(ServiceInvoiceLine."Amount Including VAT");
     END;
 
     LOCAL PROCEDURE GetPaymentDiscount@25(ServiceInvoiceHeader@1000 : Record 5992) : Decimal;
@@ -789,7 +817,7 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       ServiceInvoiceLine.SETRANGE("Document No.",ServiceInvoiceHeader."No.");
       IF ServiceInvoiceLine.FINDSET THEN
         REPEAT
-          PaymentDiscountAmount += ROUND(ServiceInvoiceLine."Amount Including VAT" * PaymentDiscountPercentage / 100,Currency."Amount Rounding Precision");
+          PaymentDiscountAmount += ROUND(ServiceInvoiceLine.Amount * PaymentDiscountPercentage / 100,Currency."Amount Rounding Precision");
         UNTIL ServiceInvoiceLine.NEXT = 0;
 
       EXIT(PaymentDiscountAmount);
@@ -799,6 +827,10 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
     VAR
       GeneralLedgerSetup@1001 : Record 98;
     BEGIN
+      // The payment discount pair adds a category E charge, which BR-O-14 forbids.
+      IF NotSubjectToVAT THEN
+        EXIT(0);
+
       GeneralLedgerSetup.GET;
 
       IF NOT GeneralLedgerSetup."Pmt. Disc. Excl. VAT" THEN
@@ -807,7 +839,7 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
       IF (GeneralLedgerSetup."VAT Tolerance %" < ServiceInvoiceHeader."Payment Discount %") THEN
         EXIT(GeneralLedgerSetup."VAT Tolerance %");
 
-      EXIT(ServiceInvoiceHeader."Payment Discount %");
+      EXIT(ServiceInvoiceHeader."Payment Discount %")
     END;
 
     LOCAL PROCEDURE GetPaymentDiscountVATAmountLines@27(ServiceInvoiceHeader@1000 : Record 5992;VAR TempVATAmountLine@1001 : TEMPORARY Record 290);
@@ -822,6 +854,44 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
               lSalesLine.Type := CDNPeppolMgt.MapServiceLineTypeToSalesLineType(ServiceInvoiceLine.Type);
               CDNPeppolMgt.GetPaymentDiscountVATAmountLines(lSalesLine,TempVATAmountLine,GetPaymentDiscountPercent(ServiceInvoiceHeader));
           UNTIL ServiceInvoiceLine.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetIfMultipleClausesExistPerCategory@1000(DocumentNo@1000 : Code[20]);
+    VAR
+      ServiceInvoiceLine@1001 : Record 5993;
+      DocLines@1002 : RecordRef;
+    BEGIN
+      ServiceInvoiceLine.SETRANGE("Document No.",DocumentNo);
+      DocLines.GETTABLE(ServiceInvoiceLine);
+      CDNPeppolMgt.GetIfMultipleVATClausesExistPerCategory(DocLines);
+    END;
+
+    LOCAL PROCEDURE SetVATClauseToLineNote@1001(VAR TempBlob@1000 : TEMPORARY Record 6192868;ServiceInvoiceLine@1001 : Record 5993;VATClauseCode@1002 : Code[20]);
+    VAR
+      ServiceInvoiceHeader@1003 : Record 5992;
+      VATClause@1004 : Record 560;
+      WriteStream@1005 : OutStream;
+      ReadStream@1006 : InStream;
+      NoteTxt@1007 : Text;
+      CRLF@1008 : Text[2];
+    BEGIN
+      IF NOT VATClause.GET(VATClauseCode) THEN
+        EXIT;
+
+      ServiceInvoiceHeader.GET(ServiceInvoiceLine."Document No.");
+
+      IF TempBlob.Blob.HASVALUE THEN BEGIN
+        TempBlob.Blob.CREATEINSTREAM(ReadStream);
+        ReadStream.READTEXT(NoteTxt);
+      END;
+
+      TempBlob.Blob.CREATEOUTSTREAM(WriteStream);
+      CRLF[1] := 13;
+      CRLF[2] := 10;
+      IF NoteTxt <> '' THEN
+        WriteStream.WRITETEXT(NoteTxt + CRLF + CDNPeppolMgt.GetVATClauseDescription(VATClause,ServiceInvoiceHeader))
+      ELSE
+        WriteStream.WRITETEXT(CDNPeppolMgt.GetVATClauseDescription(VATClause,ServiceInvoiceHeader));
     END;
 
     LOCAL PROCEDURE "---  XML Library ---"@2();
@@ -860,6 +930,11 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
     LOCAL PROCEDURE OnBeforeCreateHeader@17(ServiceInvoiceHeader@1003 : Record 5992;VAR XmlDoc@1000 : Codeunit 6192820;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1002 : Boolean);
     BEGIN
       // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetIssueDate@1002(ServiceInvoiceHeader@1000 : Record 5992;VAR IssueDate@1001 : Date);
+    BEGIN
     END;
 
     [Integration]
@@ -995,9 +1070,19 @@ OBJECT Codeunit 6086242 CTS-CDN PEPPOL BIS3 Sv. Inv.
     END;
 
     [Integration]
+    LOCAL PROCEDURE OnBeforeSetLineNotes2@1003(ServiceInvoiceLine@1000 : Record 5993;VAR LineXMLNode@1001 : Codeunit 6192821;VAR LineNotesHandled@1002 : Boolean);
+    BEGIN
+    END;
+
+    [Integration]
     LOCAL PROCEDURE OnBeforeSetLineItemPrice@11(VAR ServiceInvoiceLine@1000 : Record 5993;VAR InvoiceLineNode@1001 : Codeunit 6192821;VAR PriceAmount@1009 : Decimal;VAR BaseQuantity@1008 : Decimal;VAR UOMCode@1007 : Code[10];VAR DiscountAmount@1006 : Decimal;VAR DiscountBaseAmount@1005 : Decimal;VAR CurrencyCode@1004 : Code[10];VAR Handled@1002 : Boolean);
     BEGIN
       // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetInvPeriodHeader@1004(ServiceInvoiceHeader@1000 : Record 5992;VAR InvoicePeriodStartDate@1001 : Date;VAR InvoicePeriodEndDate@1002 : Date;VAR InvoicePeriodDescriptionCode@1003 : Code[50]);
+    BEGIN
     END;
 
     BEGIN

@@ -22,6 +22,8 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       GLNIDType@6085576 : Record 6086224;
       CDNSetupInitialized@6085575 : Boolean;
       ExportVersion@6086220 : 'PEPPOL BIS3,A-NZ';
+      TempVATClausePerCategory@1003 : TEMPORARY Record 290;
+      NotSubjectToVAT@1004 : Boolean;
 
       RuleDKR014Err@6085578 : TextConst
         'DAN="For danske leverandõrer skal der angive skema-id = ""0184"" (DK CVR-nummer), nÜr PartyLegalEntity / CompanyID bruges til AccountingSupplierParty. [DK-R-014] "',
@@ -37,6 +39,11 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
         'PTG="Para fornecedores dinamarqueses, Ç obrigat¢rio especificar schemaID como ""0184"" (n£mero CVR DK) quando PartyLegalEntity/CompanyID for usado para AccountingSupplierParty. [DK-R-014] "';
       RuleSER003004Err@6085577 : TextConst 'DAN=Svenske organisationsnumre skal vëre numeriske og bestÜ af 10 tegn. [SE-R-003][SE-R-004];DEU=Die schwedischen Organisationsnummern sollten numerisch sein und aus 10 Zeichen bestehen. [SE-R-003][SE-R-004];ENU=Swedish organisation numbers should be numeric and consist of 10 characters. [SE-R-003][SE-R-004];ESP=Los n£meros de las organizaciones suecas deben ser numÇricos y tener 10 caracteres. [SE-R-003][SE-R-004];FIN=Ruotsalaisten organisaationumeroiden tulee olla numeerisia ja koostua 10 merkistÑ. [SE-R-003][SE-R-004];FRA=Les numÇros d''organisation suÇdois doivent àtre numÇriques et comporter 10 caractäres. [SE-R-003][SE-R-004];NLD=Zweedse organisatienummers moeten numeriek zijn en bestaan uit 10 tekens. [SE-R-003][SE-R-004];NOR=Svenske organisasjonsnumre skal vëre numeriske og bestÜ av 10 tegn. [SE-R-003][SE-R-004];PLK=Numery szwedzkich organizacyjnych musz• skàadaÜ si© z cyfr i 10 znak¢w. [SE-R-003][SE-R-004];SVE=Svenska organisationsnummer ska vara numeriska och bestÜ av 10 tecken. [SE-R-003][SE-R-004];PTG=Os n£meros da organizaá∆o sueca devem ser numÇricos e consistir em 10 caracteres. [SE-R-003][SE-R-004]';
       MOD97Err@1002 : TextConst 'DAN=Mislykket MOD 97-kontrol pÜ CVR-nummeret: %1;DEU=MOD 97 PrÅfung der Umsatzsteuer-Identifikationsnummer fehlgeschlagen: %1;ENU=Failed MOD 97 check on VAT registration number: %1;ESP=Comprobaci¢n fallida de MOD 97 en el n£mero de registro de IVA: %1;FIN=ALV-rekisterîintinumeron MOD 97 -tarkistus epÑonnistui: %1;FRA=êchec du contrìle MOD 97 sur le numÇro d''identification intracommunautaire: %1;NLD=Mislukte MOD 97-controle op BTW-registratienummer: %1;NOR=Mislykket MOD 97-sjekk pÜ MVA-registreringsnummer: %1;PLK=Nieudana kontrola MOD 97 dla NIP: %1;SVE=Misslyckad MOD 97-kontroll pÜ momsregistreringsnummer: %1;PTG=Falha na verificaá∆o do MOD 97 no n£mero de registro do IVA: %1';
+
+    PROCEDURE SetNotSubjectToVAT@1000(NewNotSubjectToVAT@1000 : Boolean);
+    BEGIN
+      NotSubjectToVAT := NewNotSubjectToVAT;
+    END;
 
     PROCEDURE InitializeBIS3XmlDoc@6085581(VAR XmlDoc@6085573 : Codeunit 6192820;VAR RootNode@6085581 : Codeunit 6192821;CDNNetworkProfile@6085583 : Record 6086222);
     VAR
@@ -269,6 +276,9 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       TempNode2@6085579 : Codeunit 6192821;
       IdentifierValue@6085576 : Text[250];
     BEGIN
+      IF IdValue = '' THEN
+        EXIT;
+
       IF (CDNIdType."VAT in Country" = '') OR (CDNIdType."Identifier Type ID" = '0088') THEN
         // If the Id type is not VAT, we set the IdValue
         IdentifierValue := IdValue
@@ -288,7 +298,7 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       TempNode@6085576 : Codeunit 6192821;
       TempNode2@6085577 : Codeunit 6192821;
     BEGIN
-      IF AppendVarChildNodeTo(ParentNode,TempNode,'cac','PartyTaxScheme','',TRUE) THEN BEGIN
+      IF AppendVarChildNodeTo(ParentNode,TempNode,'cac','PartyTaxScheme','',NOT NotSubjectToVAT) THEN BEGIN
         AppendChildNodeTo(TempNode,'cbc','CompanyID',TranslateVATToTaxCompanyID(VatRegNo,CountryCode),TRUE);
 
         IF AppendVarChildNodeTo(TempNode,TempNode2,'cac','TaxScheme','',TRUE) THEN
@@ -486,6 +496,7 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       TaxCategoryNode@1003 : Codeunit 6192821;
       TempNode@1002 : Codeunit 6192821;
       CurrVATProdGr@6085576 : Code[20];
+      NoSourceDocumentHeader@1004 : Variant;
     BEGIN
       TempVATAmtLine.FINDSET;
       REPEAT
@@ -497,7 +508,7 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
           IF AppendVarChildNodeTo(AllowanceChargeNode,TempNode,'cbc','Amount',TempVATAmtLine."Invoice Discount Amount",TRUE) THEN
             AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode),TRUE);
 
-          CreateTaxCatFromVATAmtLine(AllowanceChargeNode,TempVATAmtLine,VATProdPostGrCat,FALSE);
+          CreateTaxCatFromVATAmtLine(AllowanceChargeNode,TempVATAmtLine,VATProdPostGrCat,FALSE,NoSourceDocumentHeader);
         END;
       UNTIL TempVATAmtLine.NEXT = 0;
     END;
@@ -651,7 +662,7 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       END;
     END;
 
-    PROCEDURE CreateTaxTotal@81(VAR RootNode@1000 : Codeunit 6192821;VAR TempVATAmtLine@6085576 : TEMPORARY Record 290;VAR VATProdPostGrCat@6085577 : Record 324;VATAmount@6085574 : Decimal;CurrencyCode@6085575 : Code[10]);
+    PROCEDURE CreateTaxTotal@81(VAR RootNode@1000 : Codeunit 6192821;VAR TempVATAmtLine@6085576 : TEMPORARY Record 290;VAR VATProdPostGrCat@6085577 : Record 324;VATAmount@6085574 : Decimal;CurrencyCode@6085575 : Code[10];SourceDocumentHeader@1005 : Variant);
     VAR
       TaxTotalNode@1001 : Codeunit 6192821;
       TaxSubtotalNode@1002 : Codeunit 6192821;
@@ -671,7 +682,7 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
             IF AppendVarChildNodeTo(TaxSubtotalNode,TempNode,'cbc','TaxAmount',TempVATAmtLine."VAT Amount",TRUE) THEN
             AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode),TRUE);
 
-            CreateTaxCatFromVATAmtLine(TaxSubtotalNode,TempVATAmtLine,VATProdPostGrCat,TRUE);
+            CreateTaxCatFromVATAmtLine(TaxSubtotalNode,TempVATAmtLine,VATProdPostGrCat,TRUE,SourceDocumentHeader);
           END;
         UNTIL TempVATAmtLine.NEXT = 0;
       END;
@@ -733,7 +744,7 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       TaxCategory := GetTaxCategoryFromVatSetup(VATPostingSetup);
 
       IF (TaxCategory = '') OR ((VATProdPostingGroup = '') AND (VATBusPostingGroup = '')) THEN BEGIN
-        TaxCategory := GetTaxCategoryZ;
+        TaxCategory := GetTaxCategoryForTextLine;
         VATPostingSetup."VAT %" := 0;
       END;
 
@@ -745,10 +756,11 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       IF AppendVarChildNodeTo(ParentNode,TaxCategoryNode,'cac',MainNodeName,'',TRUE) THEN BEGIN
 
         AppendChildNodeTo(TaxCategoryNode,'cbc','ID',TaxCategory,TRUE);
-        IF VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT" THEN
-          AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',0,TRUE)
-        ELSE
-          AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',VATPostingSetup."VAT %",TRUE);
+        IF NOT IsNotSubjectToVATCategory(TaxCategory) THEN
+          IF VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT" THEN
+            AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',0,TRUE)
+          ELSE
+            AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',VATPostingSetup."VAT %",TRUE);
 
         AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReasonCode','',FALSE);
         AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReason','',FALSE);
@@ -761,7 +773,7 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       END;
     END;
 
-    PROCEDURE CreateTaxCatFromVATAmtLine@6085593(VAR ParentNode@6085573 : Codeunit 6192821;VAR TempVATAmtLine@6085574 : TEMPORARY Record 290;VAR VATProdPostGrCat@6085575 : Record 324;AddExemptionReason@6085579 : Boolean);
+    PROCEDURE CreateTaxCatFromVATAmtLine@6085593(VAR ParentNode@6085573 : Codeunit 6192821;VAR TempVATAmtLine@6085574 : TEMPORARY Record 290;VAR VATProdPostGrCat@6085575 : Record 324;AddExemptionReason@6085579 : Boolean;SourceDocumentHeader@1000 : Variant);
     VAR
       TaxCategoryNode@6085576 : Codeunit 6192821;
       TempNode@6085577 : Codeunit 6192821;
@@ -769,11 +781,11 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
     BEGIN
       IF AppendVarChildNodeTo(ParentNode,TaxCategoryNode,'cac','TaxCategory','',TRUE) THEN BEGIN
         AppendChildNodeTo(TaxCategoryNode,'cbc','ID',TempVATAmtLine."Tax Group Code",TRUE);
-        AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',TempVATAmtLine."VAT %",TRUE); // (BR-DE-14)
-
-        GetTaxExemptionReason(VATProdPostGrCat,TaxExemptionReason,TempVATAmtLine."Tax Group Code");
+        IF AddExemptionReason OR (NOT IsNotSubjectToVATCategory(TempVATAmtLine."Tax Group Code")) THEN
+          AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',TempVATAmtLine."VAT %",TRUE); // (BR-DE-14)
 
         IF AddExemptionReason THEN BEGIN
+          GetTaxExemptionReason(VATProdPostGrCat,TaxExemptionReason,TempVATAmtLine,SourceDocumentHeader);
           AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReasonCode','',FALSE);
           AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReason',TaxExemptionReason,FALSE);
         END;
@@ -950,6 +962,55 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       EXIT(FALSE);
     END;
 
+    PROCEDURE GetIfMultipleVATClausesExistPerCategory@1001(VAR DocLines@1000 : RecordRef);
+    VAR
+      VATPostingSetup@1001 : Record 325;
+      VariantDataMgt@1002 : Codeunit 6225515;
+    BEGIN
+      TempVATClausePerCategory.RESET;
+      TempVATClausePerCategory.DELETEALL;
+      IF DocLines.FINDSET THEN
+        REPEAT
+          IF VariantDataMgt.GetLineType(DocLines) <> 0 THEN BEGIN
+            VariantDataMgt.GetLineVATPostingSetup(DocLines,VATPostingSetup);
+            IF NOT FindVATClausePerCategory(VATPostingSetup."Tax Category") THEN BEGIN
+              TempVATClausePerCategory.INIT;
+              TempVATClausePerCategory."Tax Group Code" := VATPostingSetup."Tax Category";
+              TempVATClausePerCategory."VAT Clause Code" := VATPostingSetup."VAT Clause Code";
+              TempVATClausePerCategory.Modified := FALSE; // Modified = several VAT clauses in the category
+              TempVATClausePerCategory.INSERT;
+            END ELSE
+              IF TempVATClausePerCategory."VAT Clause Code" <> VATPostingSetup."VAT Clause Code" THEN BEGIN
+                TempVATClausePerCategory.Modified := TRUE;
+                TempVATClausePerCategory.MODIFY;
+              END;
+          END;
+        UNTIL DocLines.NEXT = 0;
+    END;
+
+    PROCEDURE MultipleVATClausesExist@1002(TaxCategory@1000 : Code[20]) : Boolean;
+    BEGIN
+      IF FindVATClausePerCategory(TaxCategory) THEN
+        EXIT(TempVATClausePerCategory.Modified);
+    END;
+
+    PROCEDURE GetVATClauseDescription@1003(VATClause@1000 : Record 560;SourceDocumentHeader@1001 : Variant) : Text;
+    VAR
+      HeaderRecordRef@1002 : RecordRef;
+      LanguageCode@1003 : Code[10];
+    BEGIN
+      HeaderRecordRef.GETTABLE(SourceDocumentHeader);
+      LanguageCode := HeaderRecordRef.FIELD(41).VALUE; // Language Code
+      VATClause.TranslateDescription(LanguageCode);
+      EXIT(VATClause.Description + ' ' + VATClause."Description 2");
+    END;
+
+    LOCAL PROCEDURE FindVATClausePerCategory@1004(TaxCategory@1000 : Code[20]) : Boolean;
+    BEGIN
+      TempVATClausePerCategory.SETRANGE("Tax Group Code",TaxCategory);
+      EXIT(TempVATClausePerCategory.FINDFIRST);
+    END;
+
     LOCAL PROCEDURE "---  XML Library ---"@2();
     BEGIN
     END;
@@ -994,11 +1055,16 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
     VAR
       VATPostingSetup@1001 : Record 325;
     BEGIN
+      // A text line adds no amounts, and merging it into the category O breakdown would clear its VAT clause.
+      IF NotSubjectToVAT AND ((SalesLine.Type = SalesLine.Type::" ") OR (SalesLine."No." = '')) THEN
+        EXIT;
+
       IF NOT VATPostingSetup.GET(SalesLine."VAT Bus. Posting Group",SalesLine."VAT Prod. Posting Group") THEN
         VATPostingSetup.INIT;
 
       TempVATAmtLine.INIT;
       TempVATAmtLine."VAT Identifier" := VATPostingSetup."VAT Identifier";
+      TempVATAmtLine."VAT Clause Code" := VATPostingSetup."VAT Clause Code";
       TempVATAmtLine."VAT Calculation Type" := SalesLine."VAT Calculation Type";
       TempVATAmtLine."Tax Group Code" := SalesLine."Tax Group Code";
       TempVATAmtLine."VAT %" := SalesLine."VAT %";
@@ -1040,6 +1106,8 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
         TempVATAmtLine."VAT Difference" += VATAmountLine."VAT Difference";
         TempVATAmtLine."VAT Amount" := TempVATAmtLine."Amount Including VAT" - TempVATAmtLine."VAT Base";
         TempVATAmtLine."Calculated VAT Amount" += VATAmountLine."Calculated VAT Amount";
+        IF TempVATAmtLine."VAT Clause Code" <> VATAmountLine."VAT Clause Code" THEN
+          TempVATAmtLine."VAT Clause Code" := '';
         TempVATAmtLine.MODIFY;
       END ELSE BEGIN
         TempVATAmtLine."VAT Amount" := TempVATAmtLine."Amount Including VAT" - TempVATAmtLine."VAT Base";
@@ -1072,12 +1140,20 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       IF VATProductPostingGroupCategory.INSERT THEN;
     END;
 
-    PROCEDURE GetTaxExemptionReason@59(VAR VATProductPostingGroupCategory@1000 : Record 324;VAR TaxExemptionReasonTxt@1002 : Text[1024];TaxCategoryID@1001 : Text[1024]);
+    PROCEDURE GetTaxExemptionReason@59(VAR VATProductPostingGroupCategory@1000 : Record 324;VAR TaxExemptionReasonTxt@1002 : Text[1024];TempVATAmtLine@1003 : TEMPORARY Record 290;SourceDocumentHeader@1004 : Variant);
+    VAR
+      VATClause@1005 : Record 560;
     BEGIN
-      IF NOT (TaxCategoryID IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE]) THEN
+      IF NOT (TempVATAmtLine."Tax Group Code" IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE]) THEN
         EXIT;
-      IF VATProductPostingGroupCategory.GET(TaxCategoryID) THEN
-        TaxExemptionReasonTxt := VATProductPostingGroupCategory.Description;
+
+      IF FindVATClausePerCategory(TempVATAmtLine."Tax Group Code") AND (NOT TempVATClausePerCategory.Modified) THEN
+        IF VATClause.GET(TempVATAmtLine."VAT Clause Code") THEN
+          TaxExemptionReasonTxt := COPYSTR(DELCHR(GetVATClauseDescription(VATClause,SourceDocumentHeader),'<>',' '),1,MAXSTRLEN(TaxExemptionReasonTxt));
+
+      IF TaxExemptionReasonTxt = '' THEN
+        IF VATProductPostingGroupCategory.GET(TempVATAmtLine."Tax Group Code") THEN
+          TaxExemptionReasonTxt := VATProductPostingGroupCategory.Description;
     END;
 
     PROCEDURE GetTaxCategory@6085653(VATBusPostingGroup@1000 : Code[20];VATProdPostingGroup@1001 : Code[20]) : Code[10];
@@ -1123,6 +1199,18 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
     LOCAL PROCEDURE GetTaxCategoryZ@16() : Text[10];
     BEGIN
       EXIT('Z');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryForTextLine@1005() : Text[10];
+    BEGIN
+      IF NotSubjectToVAT THEN
+        EXIT(GetTaxCategoryO);
+      EXIT(GetTaxCategoryZ);
+    END;
+
+    LOCAL PROCEDURE IsNotSubjectToVATCategory@1006(TaxCategory@1000 : Code[20]) : Boolean;
+    BEGIN
+      EXIT(NotSubjectToVAT AND (TaxCategory = GetTaxCategoryO));
     END;
 
     PROCEDURE GetGLNIdType@3();
@@ -1454,7 +1542,7 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
     BEGIN
       //SE-R-004
       TempVATNo := TrimVATNo(VATNo);
-      IF STRLEN(TempVATNo) > 2 THEN
+      IF STRLEN(TempVATNo) > 10 THEN
         IF COPYSTR(TempVATNo,STRLEN(TempVATNo) - 1,2) = '01' THEN BEGIN
           TempVATNo := COPYSTR(TempVATNo,1,STRLEN(TempVATNo) - 2);
           EXIT(TempVATNo);

@@ -17,6 +17,13 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
     VAR
       XmlExportMgt@6085573 : Codeunit 6086231;
       CDNIsoMgt@1000 : Codeunit 6086233;
+      NotSubjectToVAT@1001 : Boolean;
+      TempPaymentDiscountLine@1100 : TEMPORARY Record 290;
+      InvDiscRounding@1101 : Decimal;
+      TotalLineAmount@1102 : Decimal;
+      TotalInvoiceDiscountAmount@1103 : Decimal;
+      TotalPaymentDiscountAmount@1104 : Decimal;
+      TotalVATAmount@1105 : Decimal;
 
       RuleDKR014Err@6085578 : TextConst
         'DAN="For danske leverand›rer skal der angive skema-id = ""0184"" (DK CVR-nummer), n†r PartyLegalEntity / CompanyID bruges til AccountingSupplierParty. [DK-R-014] "',
@@ -32,6 +39,11 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
         'PTG="Para fornecedores Dinamarqueses, ‚ obrigat¢rio especificar schemaID como ""0184"" (n£mero CVR DK) quando PartyLegalEntity/CompanyID for usado para AccountingSupplierParty. [DK-R-014] "';
       RuleSER003004Err@6085577 : TextConst 'DAN=Svenske organisationsnumre skal v‘re numeriske og best† af 10 tegn. [SE-R-003][SE-R-004];DEU=Die schwedischen Organisationsnummern sollten numerisch sein und aus 10 Zeichen bestehen. [SE-R-003][SE-R-004];ENU=Swedish organisation numbers should be numeric and consist of 10 characters. [SE-R-003][SE-R-004];ESP=Los n£meros de las organizaciones suecas deben ser num‚ricos y tener 10 caracteres. [SE-R-003][SE-R-004];FIN=Ruotsalaisten organisaationumeroiden tulee olla numeerisia ja koostua 10 merkist„. [SE-R-003][SE-R-004];FRA=Les num‚ros d''organisation su‚dois doivent ˆtre num‚riques et comporter 10 caractŠres. [SE-R-003][SE-R-004];NLD=Zweedse organisatienummers moeten numeriek zijn en bestaan uit 10 tekens. [SE-R-003][SE-R-004];NOR=Svenske organisasjonsnumre skal v‘re numeriske og best† av 10 tegn. [SE-R-003][SE-R-004];PLK=Numery szwedzkich organizacyjnych musz¥ skˆada† si© z cyfr i 10 znak¢w. [SE-R-003][SE-R-004];SVE=Svenska organisationsnummer ska vara numeriska och best† av 10 tecken. [SE-R-003][SE-R-004];PTG=Os n£meros da organiza‡Æo Sueca devem ser num‚ricos e consistir em 10 caracteres. [SE-R-003][SE-R-004]';
       PEPPOLMgt@6086000 : Codeunit 6086232;
+
+    PROCEDURE SetNotSubjectToVAT@1000(NewNotSubjectToVAT@1000 : Boolean);
+    BEGIN
+      NotSubjectToVAT := NewNotSubjectToVAT;
+    END;
 
     PROCEDURE InitializeCIIXmlDoc@6085581(VAR XmlDoc@6085573 : Codeunit 6192820;VAR RootNode@6085581 : Codeunit 6192821;CDNNetworkProfile@6085583 : Record 6086222);
     VAR
@@ -181,7 +193,7 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
       IF AppendVarChildNodeTo(IncludedSupplyChainTradeLineItem,SpecifiedLineTradeAgreementNode,'ram','SpecifiedLineTradeAgreement','',TRUE) THEN BEGIN
         IF AppliedTradeAllowanceChargeIndicatorActualAmount <> 0 THEN BEGIN
           IF AppendVarChildNodeTo(SpecifiedLineTradeAgreementNode,GrossPriceProductTradePriceNode,'ram','GrossPriceProductTradePrice','',TRUE) THEN
-            AppendChildNodeTo(GrossPriceProductTradePriceNode,'ram','ChargeAmount',GrossPriceProductTradePriceChargeAmount,TRUE);
+            AppendChildNodeTo(GrossPriceProductTradePriceNode,'ram','ChargeAmount',FORMAT(GrossPriceProductTradePriceChargeAmount,0,9),TRUE);
 
           AppendVarChildNodeTo(GrossPriceProductTradePriceNode,AppliedTradeAllowanceChargeNode,'ram','AppliedTradeAllowanceCharge','',TRUE);
           IF AppendVarChildNodeTo(AppliedTradeAllowanceChargeNode,ChargeIndicatorNode,'ram','ChargeIndicator','',TRUE) THEN BEGIN
@@ -191,7 +203,7 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
         END;
 
         IF AppendVarChildNodeTo(SpecifiedLineTradeAgreementNode,NetPriceProductTradePriceNode,'ram','NetPriceProductTradePrice','',TRUE) THEN
-          AppendChildNodeTo(NetPriceProductTradePriceNode,'ram','ChargeAmount',NetPriceProductTradePriceChargeAmount,TRUE);
+          AppendChildNodeTo(NetPriceProductTradePriceNode,'ram','ChargeAmount',FORMAT(NetPriceProductTradePriceChargeAmount,0,9),TRUE);
       END;
     END;
 
@@ -207,7 +219,7 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
         AppendAttributeTo(BilledQuantityNode,'unitCode',UnitCode,FALSE);
     END;
 
-    PROCEDURE CreateSpecifiedLineTradeSettlement@20(VAR IncludedSupplyChainTradeLineItem@1002 : Codeunit 6192821;TypeCode@1003 : Code[10];CategoryCode@1004 : Code[10];RateApplicablePercent@1005 : Decimal;LineTotalAmount@1007 : Decimal);
+    PROCEDURE CreateSpecifiedLineTradeSettlement@20(VAR IncludedSupplyChainTradeLineItem@1002 : Codeunit 6192821;TypeCode@1003 : Code[10];CategoryCode@1004 : Code[10];RateApplicablePercent@1005 : Decimal;LineTotalAmount@1007 : Decimal;DiscountAmount@1008 : Decimal;DiscountPercentage@1009 : Decimal;DiscountBaseAmount@1010 : Decimal);
     VAR
       SpecifiedLineTradeSettlementNode@1000 : Codeunit 6192821;
       ApplicableTradeTaxNode@1001 : Codeunit 6192821;
@@ -217,14 +229,36 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
         IF AppendVarChildNodeTo(SpecifiedLineTradeSettlementNode,ApplicableTradeTaxNode,'ram','ApplicableTradeTax','',TRUE) THEN BEGIN
           AppendChildNodeTo(ApplicableTradeTaxNode,'ram','TypeCode',TypeCode,FALSE);
           IF CategoryCode = '' THEN
-            CategoryCode := GetTaxCategoryZ;
+            CategoryCode := GetTaxCategoryForTextLine;
 
           AppendChildNodeTo(ApplicableTradeTaxNode,'ram','CategoryCode',CategoryCode,FALSE);
-          AppendChildNodeTo(ApplicableTradeTaxNode,'ram','RateApplicablePercent',RateApplicablePercent,FALSE);
+          IF NOT IsNotSubjectToVATCategory(CategoryCode) THEN
+            AppendChildNodeTo(ApplicableTradeTaxNode,'ram','RateApplicablePercent',RateApplicablePercent,FALSE);
+          CreateLineSpecifiedTradeAllowanceCharge(SpecifiedLineTradeSettlementNode,DiscountAmount,DiscountPercentage,DiscountBaseAmount);
           IF AppendVarChildNodeTo(SpecifiedLineTradeSettlementNode,SpecifiedTradeSettlementLineMonetarySummationNode,'ram','SpecifiedTradeSettlementLineMonetarySummation','',TRUE) THEN
             AppendChildNodeTo(SpecifiedTradeSettlementLineMonetarySummationNode,'ram','LineTotalAmount',FORMAT(LineTotalAmount,0,9),TRUE);
         END;
       END;
+    END;
+
+    LOCAL PROCEDURE CreateLineSpecifiedTradeAllowanceCharge@1001(VAR SpecifiedLineTradeSettlementNode@1000 : Codeunit 6192821;DiscountAmount@1001 : Decimal;DiscountPercentage@1002 : Decimal;DiscountBaseAmount@1003 : Decimal);
+    VAR
+      ChargeIndicatorNode@1004 : Codeunit 6192821;
+      SpecifiedTradeAllowanceChargeNode@1005 : Codeunit 6192821;
+    BEGIN
+      // As a line allowance (BG-27), so the net price equals the unit price and can't be off by a rounding difference.
+      IF NOT AppendVarChildNodeTo(SpecifiedLineTradeSettlementNode,SpecifiedTradeAllowanceChargeNode,'ram','SpecifiedTradeAllowanceCharge','',DiscountAmount <> 0) THEN
+        EXIT;
+
+      IF AppendVarChildNodeTo(SpecifiedTradeAllowanceChargeNode,ChargeIndicatorNode,'ram','ChargeIndicator','',TRUE) THEN
+        AppendChildNodeTo(ChargeIndicatorNode,'udt','Indicator','false',FALSE);
+      IF DiscountPercentage > 0 THEN BEGIN
+        AppendChildNodeTo(SpecifiedTradeAllowanceChargeNode,'ram','CalculationPercent',FORMAT(DiscountPercentage,0,9),TRUE);
+        AppendChildNodeTo(SpecifiedTradeAllowanceChargeNode,'ram','BasisAmount',DiscountBaseAmount,TRUE);
+      END;
+      AppendChildNodeTo(SpecifiedTradeAllowanceChargeNode,'ram','ActualAmount',DiscountAmount,TRUE);
+      AppendChildNodeTo(SpecifiedTradeAllowanceChargeNode,'ram','ReasonCode','95',TRUE);
+      AppendChildNodeTo(SpecifiedTradeAllowanceChargeNode,'ram','Reason','Discount',TRUE);
     END;
 
     PROCEDURE CreateSellerTradeParty@31(VAR ApplicableHeaderTradeAgreementNode@1007 : Codeunit 6192821;OurAccountNo@1008 : Code[20];SalesPersonCode@1014 : Text[20];CDNParticipation@1012 : TEMPORARY Record 6086225);
@@ -252,6 +286,7 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
       IdentifierValue@1009 : Text[250];
       URIID@6086001 : Codeunit 6192821;
       SalesPersonHandled@1021 : Boolean;
+      SpecifiedLegalOrganizationNode@1022 : Codeunit 6192821;
     BEGIN
       CompanyInfo.GET;
       IF AppendVarChildNodeTo(ApplicableHeaderTradeAgreementNode,SellerTradePartyNode,'ram','SellerTradeParty','',TRUE) THEN BEGIN
@@ -265,9 +300,17 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
           AppendChildNodeTo(SellerTradePartyNode,'ram','ID',OurAccountNo,FALSE);
 
         AppendChildNodeTo(SellerTradePartyNode,'ram','Name',DELCHR(CompanyInfo.Name + ' '+ CompanyInfo."Name 2",'>',' '),TRUE);
+        // Without the VAT registration the seller still needs an identifier (BR-CO-26).
+        IF NotSubjectToVAT AND (OurAccountNo = '') THEN
+          CompanyInfo.TESTFIELD("Registration No.");
+        IF NotSubjectToVAT AND (CompanyInfo."Registration No." <> '') THEN
+          IF AppendVarChildNodeTo(SellerTradePartyNode,SpecifiedLegalOrganizationNode,'ram','SpecifiedLegalOrganization','',TRUE) THEN
+            AppendChildNodeTo(SpecifiedLegalOrganizationNode,'ram','ID',CompanyInfo."Registration No.",TRUE);
+
         OnAfterGetSalesPersonForSellerParty(SalesPerson,SalesPersonHandled);
         IF NOT SalesPersonHandled THEN
-          SalesPerson.GET(SalesPersonCode);
+          IF NOT SalesPerson.GET(SalesPersonCode) THEN
+            SalesPerson.Name := CompanyInfo."Contact Person";
 
         IF AppendVarChildNodeTo(SellerTradePartyNode,DefinedTradeContactNode,'ram','DefinedTradeContact','',TRUE) THEN BEGIN // BG-6
           AppendChildNodeTo(DefinedTradeContactNode,'ram','PersonName',SalesPerson.Name,FALSE); // // BT-41-0
@@ -299,7 +342,7 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
           IF AppendVarChildNodeTo(URIUniversalCommunicationNode,URIID,'ram','URIID',CDNParticipation."Identifier Value",FALSE) THEN
             AppendAttributeTo(URIID,'schemeID',CDNParticipation.GetId,TRUE);
 
-        IF CompanyInfo."VAT Registration No." <> '' THEN
+        IF (CompanyInfo."VAT Registration No." <> '') AND (NOT NotSubjectToVAT) THEN
           IF AppendVarChildNodeTo(SellerTradePartyNode,SpecifiedTaxRegistrationNode,'ram','SpecifiedTaxRegistration','',TRUE) THEN
             IF AppendVarChildNodeTo(SpecifiedTaxRegistrationNode,IDNode,'ram','ID',PEPPOLMgt.AddPeppolCountrySpecifics(CompanyInfo."VAT Registration No.",CompanyInfo."Country/Region Code"),TRUE) THEN
               AppendAttributeTo(IDNode,'schemeID','VA',TRUE);
@@ -339,7 +382,7 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
           IF AppendVarChildNodeTo(URIUniversalCommunicationNode,URIID,'ram','URIID',ReceiverIdValue,FALSE) THEN
             AppendAttributeTo(URIID,'schemeID',ReceiverIdType."Identifier Type ID",TRUE);
 
-        IF Customer."VAT Registration No." <> '' THEN
+        IF (Customer."VAT Registration No." <> '') AND (NOT NotSubjectToVAT) THEN
           IF AppendVarChildNodeTo(BuyerTradePartyNode,SpecifiedTaxRegistrationNode,'ram','SpecifiedTaxRegistration','',TRUE) THEN
             IF AppendVarChildNodeTo(SpecifiedTaxRegistrationNode,IDNode,'ram','ID',PEPPOLMgt.AddPeppolCountrySpecifics(Customer."VAT Registration No.",Customer."Country/Region Code"),TRUE) THEN
               AppendAttributeTo(IDNode,'schemeID','VA',TRUE);
@@ -352,7 +395,6 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
       AdditionalReferencedDocumentNode@1009 : Codeunit 6192821;
       AttachmentBinaryObjectNode@1011 : Codeunit 6192821;
       CDNFileMgt@1002 : Codeunit 6086238;
-      temp@1000 : Text;
     BEGIN
       IF Filename = '' THEN
         EXIT;
@@ -369,8 +411,6 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
           AppendChildNodeTo(AdditionalReferencedDocumentNode,'ram','URIID',URIID,TRUE)
         ELSE
           IF AppendVarChildNodeTo(AdditionalReferencedDocumentNode,AttachmentBinaryObjectNode,'ram','AttachmentBinaryObject','',TRUE) THEN BEGIN
-            ReadStream.READTEXT(temp,100);
-            MESSAGE(temp);
             AttachmentBinaryObjectNode.LoadBase64Stream(ReadStream);
             AppendAttributeTo(AttachmentBinaryObjectNode,'filename',Filename,TRUE);
             AppendAttributeTo(AttachmentBinaryObjectNode,'mimeCode',CDNFileMgt.GetFileNameMimeType(Filename),TRUE);
@@ -470,15 +510,21 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
           IF AppendVarChildNodeTo(ApplicableHeaderTradeSettlementNode,ApplicableTradeTaxNode,'ram','ApplicableTradeTax','',TRUE) THEN BEGIN
             AppendChildNodeTo(ApplicableTradeTaxNode,'ram','CalculatedAmount',TempVATAmtLine."VAT Amount",TRUE);
             AppendChildNodeTo(ApplicableTradeTaxNode,'ram','TypeCode','VAT',TRUE);
-            AppendChildNodeTo(ApplicableTradeTaxNode,'ram','BasisAmount',TempVATAmtLine."VAT Base",TRUE);
-            AppendChildNodeTo(ApplicableTradeTaxNode,'ram','CategoryCode',TempVATAmtLine."Tax Group Code",TRUE);
+            CLEAR(TaxExemptionReason);
+            CLEAR(Handled);
             IF TempVATAmtLine."VAT %" = 0 THEN BEGIN
               OnBeforeGetTaxExemptionReason(Variant,TempVATAmtLine,TaxExemptionReason,Handled);
               IF NOT Handled THEN
-                GetTaxExemptionReason(VATProdPostGrCat,TaxExemptionReason,TempVATAmtLine."Tax Group Code");
-              AppendChildNodeTo(ApplicableTradeTaxNode,'ram','ExemptionReasonCode',TaxExemptionReason,FALSE);
+                GetTaxExemptionReason(VATProdPostGrCat,TaxExemptionReason,TempVATAmtLine,Variant);
             END;
-            AppendChildNodeTo(ApplicableTradeTaxNode,'ram','RateApplicablePercent',FORMAT(TempVATAmtLine."VAT %",0,'<Integer>'),TRUE);
+            // The exemption reason is no VATEX code, so it goes to the text element (BR-CL-22). Category Z allows no reason (BR-Z-10).
+            IF (NOT Handled) AND (TempVATAmtLine."Tax Group Code" <> GetTaxCategoryZ) THEN
+              AppendChildNodeTo(ApplicableTradeTaxNode,'ram','ExemptionReason',TaxExemptionReason,FALSE);
+            AppendChildNodeTo(ApplicableTradeTaxNode,'ram','BasisAmount',TempVATAmtLine."VAT Base",TRUE);
+            AppendChildNodeTo(ApplicableTradeTaxNode,'ram','CategoryCode',TempVATAmtLine."Tax Group Code",TRUE);
+            IF Handled THEN
+              AppendChildNodeTo(ApplicableTradeTaxNode,'ram','ExemptionReasonCode',TaxExemptionReason,FALSE);
+            AppendChildNodeTo(ApplicableTradeTaxNode,'ram','RateApplicablePercent',FORMAT(TempVATAmtLine."VAT %",0,9),TRUE);
           END;
         UNTIL TempVATAmtLine.NEXT = 0;
     END;
@@ -526,10 +572,58 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
           IF AppendVarChildNodeTo(SpecifiedTradeAllowanceChargeNode,CategoryTradeTaxNode,'ram','CategoryTradeTax','',TRUE) THEN BEGIN
             AppendChildNodeTo(CategoryTradeTaxNode,'ram','TypeCode','VAT',TRUE);
             AppendChildNodeTo(CategoryTradeTaxNode,'ram','CategoryCode',TempVATAmtLine."Tax Group Code",TRUE);
-            AppendChildNodeTo(CategoryTradeTaxNode,'ram','RateApplicablePercent',FORMAT(TempVATAmtLine."VAT %",0,'<Integer>'),TRUE);
+              IF NOT IsNotSubjectToVATCategory(TempVATAmtLine."Tax Group Code") THEN
+                AppendChildNodeTo(CategoryTradeTaxNode,'ram','RateApplicablePercent',FORMAT(TempVATAmtLine."VAT %",0,9),TRUE);
           END;
         END;
       UNTIL TempVATAmtLine.NEXT = 0;
+      TempVATAmtLine.SETRANGE("Invoice Discount Amount");
+    END;
+
+    PROCEDURE CreatePaymentDiscountAllowanceCharge@1100(VAR ApplicableHeaderTradeSettlementNode@1000 : Codeunit 6192821);
+    BEGIN
+      IF NOT TempPaymentDiscountLine.FINDSET THEN
+        EXIT;
+
+      REPEAT
+        CreatePaymentDiscountNode(ApplicableHeaderTradeSettlementNode,FALSE,TempPaymentDiscountLine."Invoice Discount Amount",'64','Payment Discount',TempPaymentDiscountLine."Tax Group Code",TempPaymentDiscountLine."VAT %");
+      UNTIL TempPaymentDiscountLine.NEXT = 0;
+      CreatePaymentDiscountNode(ApplicableHeaderTradeSettlementNode,TRUE,TotalPaymentDiscountAmount,'ZZZ','Conditional cash/payment discount',GetTaxCategoryE,0);
+    END;
+
+    LOCAL PROCEDURE CreatePaymentDiscountNode@1101(VAR ApplicableHeaderTradeSettlementNode@1000 : Codeunit 6192821;IsCharge@1001 : Boolean;Amount@1002 : Decimal;ReasonCode@1003 : Text[10];Reason@1004 : Text[250];TaxCategory@1005 : Code[20];VATPercent@1006 : Decimal);
+    VAR
+      SpecifiedTradeAllowanceChargeNode@1007 : Codeunit 6192821;
+      CategoryTradeTaxNode@1008 : Codeunit 6192821;
+      ChargeIndicatorNode@1009 : Codeunit 6192821;
+    BEGIN
+      AppendVarChildNodeTo(ApplicableHeaderTradeSettlementNode,SpecifiedTradeAllowanceChargeNode,'ram','SpecifiedTradeAllowanceCharge','',TRUE);
+      AppendVarChildNodeTo(SpecifiedTradeAllowanceChargeNode,ChargeIndicatorNode,'ram','ChargeIndicator','',TRUE);
+      AppendChildNodeTo(ChargeIndicatorNode,'udt','Indicator',IsCharge,TRUE);
+      AppendChildNodeTo(SpecifiedTradeAllowanceChargeNode,'ram','ActualAmount',Amount,TRUE);
+      AppendChildNodeTo(SpecifiedTradeAllowanceChargeNode,'ram','ReasonCode',ReasonCode,TRUE);
+      AppendChildNodeTo(SpecifiedTradeAllowanceChargeNode,'ram','Reason',Reason,TRUE);
+      AppendVarChildNodeTo(SpecifiedTradeAllowanceChargeNode,CategoryTradeTaxNode,'ram','CategoryTradeTax','',TRUE);
+      AppendChildNodeTo(CategoryTradeTaxNode,'ram','TypeCode','VAT',TRUE);
+      AppendChildNodeTo(CategoryTradeTaxNode,'ram','CategoryCode',TaxCategory,TRUE);
+      AppendChildNodeTo(CategoryTradeTaxNode,'ram','RateApplicablePercent',FORMAT(VATPercent,0,9),TRUE);
+    END;
+
+    PROCEDURE CreateDocumentTotals@1102(VAR ApplicableHeaderTradeSettlementNode@1000 : Codeunit 6192821;CurrencyCode@1001 : Code[10];AmountToPay@1002 : Decimal);
+    VAR
+      TotalAmountExclVAT@1003 : Decimal;
+    BEGIN
+      TotalAmountExclVAT := TotalLineAmount - TotalInvoiceDiscountAmount;
+      CreateSpecifiedTradeSettlementHeaderMonetarySummation(ApplicableHeaderTradeSettlementNode,
+        TotalLineAmount,                                          // LineTotalAmount
+        TotalPaymentDiscountAmount,                               // ChargeTotalAmount
+        TotalInvoiceDiscountAmount + TotalPaymentDiscountAmount,  // AllowanceTotalAmount
+        TotalAmountExclVAT,                                       // TaxBasisTotalAmount
+        TotalVATAmount,                                           // TaxTotalAmount
+        CurrencyCode,                                             // TaxTotalAmount currencyID
+        TotalAmountExclVAT + TotalVATAmount,                      // GrandTotalAmount
+        0,                                                        // TotalPrepaidAmount
+        AmountToPay);                                             // DuePayableAmount
     END;
 
     PROCEDURE CreateSpecifiedTradePaymentTerms@4(VAR SpecifiedTradeSettlementPaymentMeansNode@1000 : Codeunit 6192821;PaymentTermsNote@6085574 : Text[1024];DueDate@1005 : Date);
@@ -559,6 +653,7 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
     VAR
       SpecifiedTradeSettlementHeaderMonetarySummationNode@1009 : Codeunit 6192821;
       TaxTotalAmountNode@1011 : Codeunit 6192821;
+      RoundingAmount@1100 : Decimal;
     BEGIN
       IF NOT AppendVarChildNodeTo(ApplicableHeaderTradeSettlementNode,SpecifiedTradeSettlementHeaderMonetarySummationNode,'ram','SpecifiedTradeSettlementHeaderMonetarySummation','',TRUE) THEN
         EXIT;
@@ -569,6 +664,9 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
       AppendChildNodeTo(SpecifiedTradeSettlementHeaderMonetarySummationNode,'ram','TaxBasisTotalAmount',TaxBasisTotalAmount,FALSE);
       IF AppendVarChildNodeTo(SpecifiedTradeSettlementHeaderMonetarySummationNode,TaxTotalAmountNode,'ram','TaxTotalAmount',TaxTotalAmount,TaxTotalAmount <> 0) THEN
         AppendAttributeTo(TaxTotalAmountNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(TaxTotalAmountCurrencyID),FALSE);
+      RoundingAmount := ROUND(DuePayableAmount + TotalPrepaidAmount - GrandTotalAmount,0.01);
+      IF RoundingAmount <> 0 THEN // (BR-CO-16)
+        AppendChildNodeTo(SpecifiedTradeSettlementHeaderMonetarySummationNode,'ram','RoundingAmount',RoundingAmount,FALSE);
       AppendChildNodeTo(SpecifiedTradeSettlementHeaderMonetarySummationNode,'ram','GrandTotalAmount',GrandTotalAmount,FALSE);
       AppendChildNodeTo(SpecifiedTradeSettlementHeaderMonetarySummationNode,'ram','TotalPrepaidAmount',TotalPrepaidAmount,FALSE);
       AppendChildNodeTo(SpecifiedTradeSettlementHeaderMonetarySummationNode,'ram','DuePayableAmount',DuePayableAmount,FALSE);
@@ -606,19 +704,117 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
     BEGIN
     END;
 
+    PROCEDURE AddLineToTotals@1103(SalesLine@1000 : Record 37;PricesIncludingVAT@1001 : Boolean;VAR TempVATAmtLine@1002 : TEMPORARY Record 290);
+    VAR
+      CDNExportMgt@1003 : Codeunit 6086234;
+      LineInvDiscAmount@1004 : Decimal;
+    BEGIN
+      LineInvDiscAmount := SalesLine."Inv. Discount Amount";
+      IF PricesIncludingVAT THEN
+        LineInvDiscAmount := CDNExportMgt.CalcAmountExclVAT(LineInvDiscAmount,SalesLine."VAT %");
+
+      LineInvDiscAmount += InvDiscRounding;
+      SalesLine."Inv. Discount Amount" := ROUND(LineInvDiscAmount,0.01);
+      InvDiscRounding := LineInvDiscAmount - SalesLine."Inv. Discount Amount";
+
+      IF PricesIncludingVAT THEN
+        SalesLine."Line Amount" := ROUND(SalesLine.Amount + SalesLine."Inv. Discount Amount",0.01)
+      ELSE
+        SalesLine."Line Amount" := ROUND(SalesLine."Line Amount",0.01);
+
+      GetTotals(SalesLine,TempVATAmtLine);
+    END;
+
+    PROCEDURE CompleteTotals@1104(PaymentDiscountPercent@1000 : Decimal;VAR TempVATAmtLine@1001 : TEMPORARY Record 290;VAR VATProdPostGrCat@1002 : TEMPORARY Record 324);
+    VAR
+      PaymentDiscountAmount@1003 : Decimal;
+    BEGIN
+      PaymentDiscountPercent := GetVATBaseDiscountPercent(PaymentDiscountPercent);
+      IF TempVATAmtLine.FINDSET THEN
+        REPEAT
+          TempVATAmtLine."VAT Base" := TempVATAmtLine."Line Amount" - TempVATAmtLine."Invoice Discount Amount";
+          PaymentDiscountAmount := ROUND(TempVATAmtLine."VAT Base" * PaymentDiscountPercent / 100,0.01);
+          TempVATAmtLine."VAT Base" -= PaymentDiscountAmount;
+          TempVATAmtLine."VAT Amount" := ROUND(TempVATAmtLine."VAT Base" * TempVATAmtLine."VAT %" / 100,0.01);
+          TempVATAmtLine."Amount Including VAT" := TempVATAmtLine."VAT Base" + TempVATAmtLine."VAT Amount";
+          TempVATAmtLine.MODIFY;
+
+          TotalLineAmount += TempVATAmtLine."Line Amount";
+          TotalInvoiceDiscountAmount += TempVATAmtLine."Invoice Discount Amount";
+          TotalVATAmount += TempVATAmtLine."VAT Amount";
+
+          IF PaymentDiscountAmount <> 0 THEN BEGIN
+            TotalPaymentDiscountAmount += PaymentDiscountAmount;
+            TempPaymentDiscountLine := TempVATAmtLine;
+            TempPaymentDiscountLine."Invoice Discount Amount" := PaymentDiscountAmount;
+            TempPaymentDiscountLine.INSERT;
+          END;
+        UNTIL TempVATAmtLine.NEXT = 0;
+
+      IF TotalPaymentDiscountAmount <> 0 THEN
+        AddPaymentDiscountCharge(TempVATAmtLine,VATProdPostGrCat);
+    END;
+
+    LOCAL PROCEDURE AddPaymentDiscountCharge@1105(VAR TempVATAmtLine@1000 : TEMPORARY Record 290;VAR VATProdPostGrCat@1001 : TEMPORARY Record 324);
+    BEGIN
+      // The payment discount only lowers the VAT base, so an exempt charge of the same amount keeps the document total
+      TempVATAmtLine.SETRANGE("Tax Group Code",GetTaxCategoryE);
+      TempVATAmtLine.SETRANGE("VAT %",0);
+      IF TempVATAmtLine.FINDFIRST THEN BEGIN
+        TempVATAmtLine."VAT Base" += TotalPaymentDiscountAmount;
+        TempVATAmtLine.MODIFY;
+      END ELSE BEGIN
+        TempVATAmtLine.INIT;
+        TempVATAmtLine."VAT Identifier" := '';
+        TempVATAmtLine."Tax Group Code" := GetTaxCategoryE;
+        TempVATAmtLine."VAT Base" := TotalPaymentDiscountAmount;
+        TempVATAmtLine.INSERT;
+      END;
+      TempVATAmtLine.SETRANGE("Tax Group Code");
+      TempVATAmtLine.SETRANGE("VAT %");
+
+      IF NOT VATProdPostGrCat.GET(GetTaxCategoryE) THEN BEGIN
+        VATProdPostGrCat.INIT;
+        VATProdPostGrCat.Code := GetTaxCategoryE;
+        VATProdPostGrCat.Description := 'Exempt from tax';
+        VATProdPostGrCat.INSERT;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetVATBaseDiscountPercent@1106(PaymentDiscountPercent@1000 : Decimal) : Decimal;
+    VAR
+      GeneralLedgerSetup@1001 : Record 98;
+    BEGIN
+      // The payment discount pair adds a category E charge, which BR-O-14 forbids.
+      IF NotSubjectToVAT THEN
+        EXIT(0);
+
+      GeneralLedgerSetup.GET;
+      IF NOT GeneralLedgerSetup."Pmt. Disc. Excl. VAT" THEN
+        EXIT(0);
+      IF GeneralLedgerSetup."VAT Tolerance %" < PaymentDiscountPercent THEN
+        EXIT(GeneralLedgerSetup."VAT Tolerance %");
+      EXIT(PaymentDiscountPercent);
+    END;
+
     PROCEDURE GetTotals@1170000009(SalesLine@1000 : Record 37;VAR TempVATAmtLine@1007 : TEMPORARY Record 290);
     VAR
       VATPostingSetup@1001 : Record 325;
     BEGIN
+      // A text line adds no amounts, and merging it into the category O breakdown would clear its VAT clause.
+      IF NotSubjectToVAT AND ((SalesLine.Type = SalesLine.Type::" ") OR (SalesLine."No." = '')) THEN
+        EXIT;
+
       IF NOT VATPostingSetup.GET(SalesLine."VAT Bus. Posting Group",SalesLine."VAT Prod. Posting Group") THEN
         VATPostingSetup.INIT;
 
       TempVATAmtLine.INIT;
       TempVATAmtLine."VAT Identifier" := VATPostingSetup."VAT Identifier";
+      TempVATAmtLine."VAT Clause Code" := VATPostingSetup."VAT Clause Code";
       TempVATAmtLine."VAT Calculation Type" := SalesLine."VAT Calculation Type";
       TempVATAmtLine."Tax Group Code" := SalesLine."Tax Group Code";
       IF (SalesLine.Type = SalesLine.Type::" ") OR (SalesLine."No." = '') THEN BEGIN
-        TempVATAmtLine."Tax Group Code" := GetTaxCategoryZ;
+        TempVATAmtLine."Tax Group Code" := GetTaxCategoryForTextLine;
         TempVATAmtLine."VAT %" := 0;
       END ELSE BEGIN
         TempVATAmtLine."Tax Group Code" := GetTaxCategoryFromVatSetup(VATPostingSetup); // We will use Tax Group Code as a transport for Tax Category
@@ -658,6 +854,8 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
         TempVATAmtLine."VAT Difference" += VATAmountLine."VAT Difference";
         TempVATAmtLine."VAT Amount" := TempVATAmtLine."Amount Including VAT" - TempVATAmtLine."VAT Base";
         TempVATAmtLine."Calculated VAT Amount" += VATAmountLine."Calculated VAT Amount";
+        IF TempVATAmtLine."VAT Clause Code" <> VATAmountLine."VAT Clause Code" THEN
+          TempVATAmtLine."VAT Clause Code" := '';
         TempVATAmtLine.MODIFY;
       END ELSE BEGIN
         TempVATAmtLine."VAT Amount" := TempVATAmtLine."Amount Including VAT" - TempVATAmtLine."VAT Base";
@@ -690,10 +888,16 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
       IF VATProductPostingGroupCategory.INSERT THEN;
     END;
 
-    PROCEDURE GetTaxExemptionReason@59(VAR VATProductPostingGroupCategory@1000 : Record 324;VAR TaxExemptionReasonTxt@1002 : Text[1024];TaxCategoryID@1001 : Text[1024]);
+    PROCEDURE GetTaxExemptionReason@59(VAR VATProductPostingGroupCategory@1000 : Record 324;VAR TaxExemptionReasonTxt@1002 : Text[1024];TempVATAmtLine@1003 : TEMPORARY Record 290;SourceDocumentHeader@1004 : Variant);
+    VAR
+      VATClause@1005 : Record 560;
     BEGIN
-      IF VATProductPostingGroupCategory.GET(TaxCategoryID) THEN
-        TaxExemptionReasonTxt := VATProductPostingGroupCategory.Description;
+      IF VATClause.GET(TempVATAmtLine."VAT Clause Code") THEN
+        TaxExemptionReasonTxt := COPYSTR(DELCHR(PEPPOLMgt.GetVATClauseDescription(VATClause,SourceDocumentHeader),'<>',' '),1,MAXSTRLEN(TaxExemptionReasonTxt));
+
+      IF TaxExemptionReasonTxt = '' THEN
+        IF VATProductPostingGroupCategory.GET(TempVATAmtLine."Tax Group Code") THEN
+          TaxExemptionReasonTxt := VATProductPostingGroupCategory.Description;
     END;
 
     PROCEDURE GetTaxCategory@6085653(VATBusPostingGroup@1000 : Code[10];VATProdPostingGroup@1001 : Code[10]) : Code[10];
@@ -739,6 +943,18 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
     LOCAL PROCEDURE GetTaxCategoryZ@16() : Text[10];
     BEGIN
       EXIT('Z');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryForTextLine@1002() : Text[10];
+    BEGIN
+      IF NotSubjectToVAT THEN
+        EXIT(GetTaxCategoryO);
+      EXIT(GetTaxCategoryZ);
+    END;
+
+    LOCAL PROCEDURE IsNotSubjectToVATCategory@1003(TaxCategory@1000 : Code[20]) : Boolean;
+    BEGIN
+      EXIT(NotSubjectToVAT AND (TaxCategory = GetTaxCategoryO));
     END;
 
     PROCEDURE GetPaymentMeansTypeCode@6085595(PaymentType@6085575 : 'Bank,KID,FIK') : Code[2];
@@ -892,6 +1108,9 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
     BEGIN
       //SE-R-004
       TempVATNo := TrimVATNo(VATNo);
+      IF STRLEN(TempVATNo) <= 10 THEN
+        EXIT(TempVATNo);
+
       IF COPYSTR(TempVATNo,STRLEN(TempVATNo) - 1,2) = '01' THEN BEGIN
         TempVATNo := COPYSTR(TempVATNo,1,STRLEN(TempVATNo) - 2);
         EXIT(TempVATNo);

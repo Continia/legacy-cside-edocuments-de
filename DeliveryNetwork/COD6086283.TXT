@@ -31,6 +31,7 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
               CDNNetworkProfile.FindNetworkProfile(CDNCIIMgt.GetNetworkName,GetProcessID(Rec,CDNCustomerSetup),GetDocumentID(Rec,CDNCustomerSetup),TRUE);
 
               DocCreated := CDNExportMgt.InitializeRecords(Rec,CDNNetworkProfile,CDNParticipation,CDNParticipIdType,ReceiverIdType,ReceiverIdValue,CDNDocument);
+              CDNCIIMgt.SetNotSubjectToVAT(CDNExportMgt.IsDocumentNotSubjectToVAT(CODEUNIT::"CTS-CDN CII Sv. Cr.M.",Rec));
               GetTotals(Rec);
 
               // Create XML Document
@@ -72,14 +73,13 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
       DocInProcessErr@1013 : TextConst 'DAN=%1 %2 er allerede sendt.;DEU=%1 %2 wurde bereits gesendet.;ENU=%1 %2 has already been sent.;ESP=%1 %2 ya se ha enviado.;FIN=%1 %2 on jo l„hetetty.;FRA=%1 %2 a d‚j… ‚t‚ envoy‚.;NLD=%1 %2 is al verzonden.;NOR=%1 %2 er allerede sendt.;PLK=%1 %2 zostaˆ ju¾ wysˆany.;SVE=%1 %2 har redan skickats.;PTG=%1 %2 j  foram enviados.';
       CDNCustomerSetup@6086000 : Record 6086236;
       CDNExportMgt@6086004 : Codeunit 6086234;
-      XmlExportMgt@6086003 : Codeunit 6086231;
       CDNCIIMgt@6086002 : Codeunit 6086290;
       CDNIsoMgt@6086001 : Codeunit 6086233;
       ReceiverIdValue@6086005 : Text[250];
+      InvDiscRounding@1000 : Decimal;
 
     LOCAL PROCEDURE ExportToXMLDoc@6085581(ServiceCrMemoHeader@1000 : Record 5994;VAR XmlDoc@6085573 : Codeunit 6192820);
     VAR
-      Namespaces@6085582 : TEMPORARY Record 6086230;
       ShipToAddress@1011 : Record 222;
       RootNode@6085581 : Codeunit 6192821;
       SupplyChainTradeTransactionNode@1008 : Codeunit 6192821;
@@ -92,6 +92,7 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
       ApplicableHeaderTradeDeliveryHandled@1004 : Boolean;
       ApplicableHeaderTradeSettlementHandled@1006 : Boolean;
       ShipToGLN@1010 : Text[13];
+      IssueDate@1012 : Date;
     BEGIN
       CDNCIIMgt.InitializeCIIXmlDoc(XmlDoc,RootNode,CDNNetworkProfile);
 
@@ -104,7 +105,9 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
       // <rsm:ExchangedDocument> - Properties of the document // 381 = Commercial Cr. Memo
       OnBeforeCreateExchangedDocument(ServiceCrMemoHeader,XmlDoc,RootNode,ExchangedDocumentHandled);
       IF NOT ExchangedDocumentHandled THEN BEGIN
-        CDNCIIMgt.CreateExchangedDocument(RootNode,ExchangedDocumentNode,ServiceCrMemoHeader."No.",'381',ServiceCrMemoHeader."Posting Date");
+        IssueDate := ServiceCrMemoHeader."Posting Date";
+        OnBeforeSetIssueDate(ServiceCrMemoHeader,IssueDate);
+        CDNCIIMgt.CreateExchangedDocument(RootNode,ExchangedDocumentNode,ServiceCrMemoHeader."No.",'381',IssueDate);
         SetExchangedDocumentNotes(ServiceCrMemoHeader,ExchangedDocumentNode);
       END;
       OnAfterCreateExchangedDocument(ServiceCrMemoHeader,XmlDoc,RootNode);
@@ -124,7 +127,7 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
         // <ram:ApplicableHeaderTradeAgreement - Contract details
         OnBeforeApplicableHeaderTradeAgreement(ServiceCrMemoHeader,CDNParticipation,XmlDoc,RootNode,SupplyChainTradeTransactionNode,ApplicableHeaderTradeAgreementHandled);
         IF NOT ApplicableHeaderTradeAgreementHandled THEN
-          CreateApplicableHeaderTradeAgreement(XmlDoc,RootNode,SupplyChainTradeTransactionNode,ServiceCrMemoHeader,CDNParticipation,ReceiverIdType,ReceiverIdValue);
+          CreateApplicableHeaderTradeAgreement(XmlDoc,RootNode,SupplyChainTradeTransactionNode,ServiceCrMemoHeader);
         OnAfterApplicableHeaderTradeAgreement(ServiceCrMemoHeader,CDNParticipation,XmlDoc,RootNode,SupplyChainTradeTransactionNode);
 
         // <ram:ApplicableHeaderTradeDelivery> - Delivery details
@@ -138,7 +141,7 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
         //<ram:ApplicableHeaderTradeSettlement> - Payment and invoice settlement details
         OnBeforeApplicableHeaderTradeSettlement(ServiceCrMemoHeader,XmlDoc,RootNode,SupplyChainTradeTransactionNode,ApplicableHeaderTradeSettlementHandled);
         IF NOT ApplicableHeaderTradeSettlementHandled THEN
-          CreateApplicableHeaderTradeSettlement(ServiceCrMemoHeader,XmlDoc,RootNode,SupplyChainTradeTransactionNode);
+          CreateApplicableHeaderTradeSettlement(ServiceCrMemoHeader,XmlDoc,SupplyChainTradeTransactionNode);
         OnAfterApplicableHeaderTradeSettlement(ServiceCrMemoHeader,XmlDoc,RootNode,SupplyChainTradeTransactionNode);
       END;
       OnAfterCreateSupplyChainTradeTransaction(ServiceCrMemoHeader,XmlDoc,RootNode,SupplyChainTradeTransactionNode);
@@ -146,15 +149,14 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
 
     LOCAL PROCEDURE SetExchangedDocumentNotes@5(ServiceCrMemoHeader@1007 : Record 5994;VAR ExchangedDocumentNode@1001 : Codeunit 6192821);
     VAR
-      SalesCommentLine@1000 : Record 44;
-      ReadStream@1005 : InStream;
       TempBlob@1002 : TEMPORARY Record 6192868;
-      IncludedNoteNode@1003 : Codeunit 6192821;
+      ServiceCommentLine@1004 : Record 5906;
     BEGIN
-      SalesCommentLine.SETRANGE("No.",ServiceCrMemoHeader."No.");
-      SalesCommentLine.SETRANGE("Document Type",SalesCommentLine."Document Type"::"Posted Invoice");
-      SalesCommentLine.SETRANGE("Document Line No.",0);
-      IF CDNExportMgt.GetSalesCommentsAsStream(SalesCommentLine,TempBlob) THEN
+      ServiceCommentLine.SETRANGE("Table Name",ServiceCommentLine."Table Name"::"Service Cr.Memo Header");
+      ServiceCommentLine.SETRANGE(Type,ServiceCommentLine.Type::General);
+      ServiceCommentLine.SETRANGE("No.",ServiceCrMemoHeader."No.");
+      ServiceCommentLine.SETRANGE("Table Line No.",0);
+      IF CDNExportMgt.GetServiceCommentsAsStream(ServiceCommentLine,TempBlob) THEN
         CDNCIIMgt.SetExchangedDocumentNotes(ExchangedDocumentNode,TempBlob);
     END;
 
@@ -162,32 +164,29 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
     VAR
       ServiceCrMemoLine@1004 : Record 5995;
       IncludedSupplyChainTradeLineItemHandled@1007 : Boolean;
-      LineHandled@1005 : Boolean;
       SkipLine@1006 : Boolean;
     BEGIN
       ServiceCrMemoLine.RESET;
       ServiceCrMemoLine.SETRANGE("Document No.",ServiceCrMemoHeader."No.");
       ServiceCrMemoLine.FINDSET;
 
+      CLEAR(InvDiscRounding);
       REPEAT
         OnBeforeCreateIncludedSupplyChainTradeLineItem(ServiceCrMemoHeader,ServiceCrMemoLine,XmlDoc,RootNode,SupplyChainTradeTransactionNode,IncludedSupplyChainTradeLineItemHandled);
-        SkipLine := CDNExportMgt.SkipDocumentLine(CODEUNIT::"CTS-CDN CII Inv.",ServiceCrMemoLine,ServiceCrMemoHeader);
-        IF (NOT IncludedSupplyChainTradeLineItemHandled) AND (NOT SkipLine) THEN BEGIN
-          CreateLineItem(ServiceCrMemoHeader,ServiceCrMemoLine,XmlDoc,RootNode,SupplyChainTradeTransactionNode)
-        END;
+        SkipLine := CDNExportMgt.SkipDocumentLine(CODEUNIT::"CTS-CDN CII Sv. Cr.M.",ServiceCrMemoLine,ServiceCrMemoHeader);
+        IF (NOT IncludedSupplyChainTradeLineItemHandled) AND (NOT SkipLine) THEN
+          CreateLineItem(ServiceCrMemoHeader,ServiceCrMemoLine,XmlDoc,SupplyChainTradeTransactionNode);
         OnAfterCreateIncludedSupplyChainTradeLineItem(ServiceCrMemoHeader,ServiceCrMemoLine,XmlDoc,RootNode,SupplyChainTradeTransactionNode);
       UNTIL ServiceCrMemoLine.NEXT = 0;
     END;
 
-    LOCAL PROCEDURE CreateLineItem@10(ServiceCrMemoHeader@1003 : Record 5994;ServiceCrMemoLine@1004 : Record 5995;VAR XmlDoc@1002 : Codeunit 6192820;VAR RootNode@1001 : Codeunit 6192821;VAR SupplyChainTradeTransactionNode@1000 : Codeunit 6192821);
+    LOCAL PROCEDURE CreateLineItem@10(ServiceCrMemoHeader@1003 : Record 5994;ServiceCrMemoLine@1004 : Record 5995;VAR XmlDoc@1002 : Codeunit 6192820;VAR SupplyChainTradeTransactionNode@1000 : Codeunit 6192821);
     VAR
       Item@1006 : Record 27;
       GLAcc@1010 : Record 15;
       Resource@1011 : Record 156;
       ItemUoM@1012 : Record 5404;
-      IncludedNoteTempBlob@1014 : TEMPORARY Record 6192868;
       IncludedSupplyChainTradeLineItem@1005 : Codeunit 6192821;
-      SpecifiedTradeProductNode@1007 : Codeunit 6192821;
       SpecifiedLineTradeDeliveryHandled@1008 : Boolean;
       SpecifiedTradeProductHandled@1009 : Boolean;
       SpecifiedLineTradeSettlementHandled@1013 : Boolean;
@@ -196,21 +195,34 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
       DiscountAmount@1015 : Decimal;
       CategoryCode@1018 : Code[10];
       VATRate@1019 : Decimal;
+      TempIncludedNoteTempBlob@1020 : TEMPORARY Record 6192868;
+      DiscountBaseAmount@1021 : Decimal;
+      LineInvDiscAmount@1022 : Decimal;
     BEGIN
-      GetLineComments(ServiceCrMemoLine,IncludedNoteTempBlob);
-      CDNCIIMgt.CreateIncludedSupplyChainTradeLineItem(SupplyChainTradeTransactionNode,IncludedSupplyChainTradeLineItem,IncludedNoteTempBlob,ServiceCrMemoLine."Line No.");
+      GetLineComments(ServiceCrMemoLine,TempIncludedNoteTempBlob);
+      CDNCIIMgt.CreateIncludedSupplyChainTradeLineItem(SupplyChainTradeTransactionNode,IncludedSupplyChainTradeLineItem,TempIncludedNoteTempBlob,ServiceCrMemoLine."Line No.");
 
       IF ServiceCrMemoLine.Quantity = 0 THEN
         ServiceCrMemoLine.Quantity := 1;
 
       IF ServiceCrMemoHeader."Prices Including VAT" THEN BEGIN
         UnitPrice := CDNExportMgt.CalcAmountExclVAT(ServiceCrMemoLine."Unit Price", ServiceCrMemoLine."VAT %");
-        DiscountAmount := CDNExportMgt.CalcAmountExclVAT(ServiceCrMemoLine."Line Discount Amount"/ServiceCrMemoLine.Quantity,ServiceCrMemoLine."VAT %");
-        LineAmount := CDNExportMgt.CalcAmountExclVAT(ServiceCrMemoLine."Line Amount",ServiceCrMemoLine."VAT %");
+        DiscountAmount := CDNExportMgt.CalcAmountExclVAT(ServiceCrMemoLine."Line Discount Amount",ServiceCrMemoLine."VAT %");
+        DiscountBaseAmount := CDNExportMgt.CalcAmountExclVAT(ServiceCrMemoLine.Quantity * ServiceCrMemoLine."Unit Price",ServiceCrMemoLine."VAT %");
+        // Line net amount (BT-131) = ~(Amount + ~Inv. Discount Amount excl. VAT); the rounding remainder is carried to the next line (BR-DEC-23)
+        LineInvDiscAmount := InvDiscRounding + CDNExportMgt.CalcAmountExclVAT(ServiceCrMemoLine."Inv. Discount Amount",ServiceCrMemoLine."VAT %");
+        InvDiscRounding := LineInvDiscAmount - ROUND(LineInvDiscAmount,0.01);
+        LineAmount := ROUND(ServiceCrMemoLine.Amount + ROUND(LineInvDiscAmount,0.01),0.01);
       END ELSE BEGIN
         UnitPrice := ServiceCrMemoLine."Unit Price";
-        DiscountAmount := ServiceCrMemoLine."Line Discount Amount"/ServiceCrMemoLine.Quantity;
-        LineAmount := ServiceCrMemoLine."Line Amount";
+        DiscountAmount := ServiceCrMemoLine."Line Discount Amount";
+        DiscountBaseAmount := ServiceCrMemoLine.Quantity * ServiceCrMemoLine."Unit Price";
+        LineAmount := ROUND(ServiceCrMemoLine."Line Amount",0.01);
+      END;
+      // An item price cannot be negative (BR-27), so the sign moves to the quantity
+      IF UnitPrice < 0 THEN BEGIN
+        UnitPrice := -UnitPrice;
+        ServiceCrMemoLine.Quantity := -ServiceCrMemoLine.Quantity;
       END;
 
       OnBeforeSpecifiedTradeProduct(ServiceCrMemoHeader,ServiceCrMemoLine,XmlDoc,IncludedSupplyChainTradeLineItem,SpecifiedTradeProductHandled);
@@ -222,21 +234,21 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
               CDNCIIMgt.CreateSpecifiedTradeProduct(IncludedSupplyChainTradeLineItem,CDNCIIMgt.GetItemGTIN(Item),'0160',Item."No.",'',ServiceCrMemoLine.Description + ServiceCrMemoLine."Description 2",Item.Description);
 
               CDNCIIMgt.CreateSpecifiedLineTradeAgreement(IncludedSupplyChainTradeLineItem,ServiceCrMemoHeader."Your Reference",'',UnitPrice,
-                DiscountAmount,LineAmount/ServiceCrMemoLine.Quantity);
+                0,UnitPrice);
             END;
           ServiceCrMemoLine.Type::"G/L Account":
             BEGIN
               GLAcc.GET(ServiceCrMemoLine."No.");
               CDNCIIMgt.CreateSpecifiedTradeProduct(IncludedSupplyChainTradeLineItem,'','',GLAcc."No.",'',ServiceCrMemoLine.Description + ServiceCrMemoLine."Description 2",GLAcc.Name);
               CDNCIIMgt.CreateSpecifiedLineTradeAgreement(IncludedSupplyChainTradeLineItem,ServiceCrMemoHeader."Your Reference",'',UnitPrice,
-                DiscountAmount,LineAmount/ServiceCrMemoLine.Quantity);
+                0,UnitPrice);
             END;
           ServiceCrMemoLine.Type::Resource:
             BEGIN
               Resource.GET(ServiceCrMemoLine."No.");
               CDNCIIMgt.CreateSpecifiedTradeProduct(IncludedSupplyChainTradeLineItem,'','',Resource."No.",'',ServiceCrMemoLine.Description + ServiceCrMemoLine."Description 2",Resource.Name);
               CDNCIIMgt.CreateSpecifiedLineTradeAgreement(IncludedSupplyChainTradeLineItem,ServiceCrMemoHeader."Your Reference",'',UnitPrice,
-                DiscountAmount,LineAmount/ServiceCrMemoLine.Quantity);
+                0,UnitPrice);
               END;
           ELSE BEGIN
             IF ServiceCrMemoLine."No." = '' THEN
@@ -262,18 +274,20 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
               VATRate := ServiceCrMemoLine."VAT %";
           END;
 
-          CDNCIIMgt.CreateSpecifiedLineTradeSettlement(IncludedSupplyChainTradeLineItem,'VAT',CategoryCode,VATRate,LineAmount);
+        IF ServiceCrMemoLine.Type IN [ServiceCrMemoLine.Type::Item,ServiceCrMemoLine.Type::"G/L Account",ServiceCrMemoLine.Type::Resource] THEN
+          CDNCIIMgt.CreateSpecifiedLineTradeSettlement(IncludedSupplyChainTradeLineItem,'VAT',CategoryCode,VATRate,LineAmount,DiscountAmount,ServiceCrMemoLine."Line Discount %",DiscountBaseAmount)
+        ELSE
+          CDNCIIMgt.CreateSpecifiedLineTradeSettlement(IncludedSupplyChainTradeLineItem,'VAT',CategoryCode,VATRate,LineAmount,0,0,0);
       END;
     END;
 
-    LOCAL PROCEDURE CreateApplicableHeaderTradeSettlement@29(ServiceCrMemoHeader@1003 : Record 5994;VAR XmlDoc@1002 : Codeunit 6192820;VAR RootNode@1001 : Codeunit 6192821;VAR SupplyChainTradeTransactionNode@1000 : Codeunit 6192821);
+    LOCAL PROCEDURE CreateApplicableHeaderTradeSettlement@29(ServiceCrMemoHeader@1003 : Record 5994;VAR XmlDoc@1002 : Codeunit 6192820;VAR SupplyChainTradeTransactionNode@1000 : Codeunit 6192821);
     VAR
       ApplicableHeaderTradeSettlementNode@1017 : Codeunit 6192821;
       SpecifiedTradeAllowanceChargeHandled@1022 : Boolean;
       SpecifiedTradePaymentTermsHandled@1019 : Boolean;
       SpecifiedTradeSettlementHeaderMonetarySummationHandled@1020 : Boolean;
       PaymentType@1007 : 'Bank,KID,FIK';
-      PaymentID@1005 : Integer;
       PaymentIDText@1009 : Text[1024];
       PaymentTermsText@1008 : Text[1024];
       FinancialInstitutionBranchID@1004 : Text[1024];
@@ -282,9 +296,6 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
       AccountID@1016 : Code[50];
       PaymentMeansHandled@1014 : Boolean;
       ApplicableTradeTaxHandled@1013 : Boolean;
-      InvoiceDiscountAmount@1006 : Decimal;
-      Amount@1010 : Decimal;
-      AmountInclVAT@1011 : Decimal;
     BEGIN
       OnBeforeCreateApplicableHeaderTradeSettlement(ServiceCrMemoHeader,XmlDoc,ApplicableHeaderTradeSettlementNode,CreditorReferenceID,PaymentReference);
       CDNCIIMgt.CreateApplicableHeaderTradeSettlement(SupplyChainTradeTransactionNode,ApplicableHeaderTradeSettlementNode,CreditorReferenceID,PaymentReference,CDNIsoMgt.GetCurrencyCodeISO4217(ServiceCrMemoHeader."Currency Code"));
@@ -300,6 +311,7 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
       OnBeforeSpecifiedTradeAllowanceCharge(ServiceCrMemoHeader,XmlDoc,ApplicableHeaderTradeSettlementNode,SpecifiedTradeAllowanceChargeHandled);
       IF NOT SpecifiedTradeAllowanceChargeHandled THEN
         CDNCIIMgt.CreateSpecifiedTradeAllowanceCharge(ApplicableHeaderTradeSettlementNode,TempVATAmtLine,TempVATProdPostingGrCat,ServiceCrMemoHeader."Currency Code");
+      CDNCIIMgt.CreatePaymentDiscountAllowanceCharge(ApplicableHeaderTradeSettlementNode);
 
       PaymentTermsText := GetPaymentTermsNote(ServiceCrMemoHeader);
       OnBeforeSpecifiedTradePaymentTerms(ServiceCrMemoHeader,ApplicableHeaderTradeSettlementNode,PaymentTermsText,SpecifiedTradePaymentTermsHandled);
@@ -307,39 +319,18 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
         CDNCIIMgt.CreateSpecifiedTradePaymentTerms(ApplicableHeaderTradeSettlementNode,PaymentTermsText,ServiceCrMemoHeader."Due Date");
 
       OnBeforeSpecifiedTradeSettlementHeaderMonetarySummation(ServiceCrMemoHeader,ApplicableHeaderTradeSettlementNode,SpecifiedTradeSettlementHeaderMonetarySummationHandled);
-      IF NOT SpecifiedTradeSettlementHeaderMonetarySummationHandled THEN BEGIN
-
-        Amount := GetAmount(ServiceCrMemoHeader);
-        AmountInclVAT := GetAmountInclVAT(ServiceCrMemoHeader);
-
-        IF ServiceCrMemoHeader."Prices Including VAT" THEN
-          InvoiceDiscountAmount := GetInvoiceDiscountAmountExclVAT(ServiceCrMemoHeader)
-        ELSE
-          InvoiceDiscountAmount := GetInvoiceDiscountAmount(ServiceCrMemoHeader);
-
-        CDNCIIMgt.CreateSpecifiedTradeSettlementHeaderMonetarySummation(ApplicableHeaderTradeSettlementNode,
-            Amount + InvoiceDiscountAmount,                                                  // LineTotalAmount
-            0,                                                                               // ChargeTotalAmount
-            InvoiceDiscountAmount,                                                           // AllowanceTotalAmount
-            Amount,                                                                          // TaxBasisTotalAmount
-            AmountInclVAT-Amount,                                                            // TaxTotalAmount
-            ServiceCrMemoHeader."Currency Code",                                             // TaxTotalAmount currencyID
-            AmountInclVAT,                                                                   // GrandTotalAmount
-            0,                                                                               // TotalPrepaidAmount
-            AmountInclVAT                                                                    // DuePayableAmount
-            );
-
-      END;
+      IF NOT SpecifiedTradeSettlementHeaderMonetarySummationHandled THEN
+        CDNCIIMgt.CreateDocumentTotals(ApplicableHeaderTradeSettlementNode,ServiceCrMemoHeader."Currency Code",GetAmountInclVAT(ServiceCrMemoHeader));
     END;
 
-    PROCEDURE CreateApplicableHeaderTradeAgreement@26(VAR XmlDoc@1002 : Codeunit 6192820;VAR RootNode@1001 : Codeunit 6192821;VAR SupplyChainTradeTransactionNode@1000 : Codeunit 6192821;ServiceCrMemoHeader@6086001 : Record 5994;CDNParticipation@6086002 : TEMPORARY Record 6086225;ReceiverIdType@6086000 : Record 6086224;ReceiverIdValue@1007 : Text[250]);
+    PROCEDURE CreateApplicableHeaderTradeAgreement@26(VAR XmlDoc@1002 : Codeunit 6192820;VAR RootNode@1001 : Codeunit 6192821;VAR SupplyChainTradeTransactionNode@1000 : Codeunit 6192821;ServiceCrMemoHeader@6086001 : Record 5994);
     VAR
       Customer@1003 : Record 18;
-      CSCTempFile@1009 : TEMPORARY Record 6192839;
       ApplicableHeaderTradeAgreementNode@1006 : Codeunit 6192821;
       BuyerOrderReferencedDocumentNode@1004 : Codeunit 6192821;
       CreateAdditionalReferencedDocumentHandled@1008 : Boolean;
       ReadStream@1010 : InStream;
+      TempCSCTempFile@1005 : TEMPORARY Record 6192839;
     BEGIN
       IF AppendVarChildNodeTo(SupplyChainTradeTransactionNode,ApplicableHeaderTradeAgreementNode,'ram','ApplicableHeaderTradeAgreement','',TRUE) THEN BEGIN
         AppendChildNodeTo(ApplicableHeaderTradeAgreementNode,'ram','BuyerReference',ReceiverIdValue,TRUE);
@@ -363,18 +354,17 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
 
         // Embed sales invoice attached files to xml
         OnBeforeCreateAdditionalReferencedDocument(ServiceCrMemoHeader,XmlDoc,ApplicableHeaderTradeAgreementNode,CreateAdditionalReferencedDocumentHandled);
-        OnGetFilesToEmbed(ServiceCrMemoHeader,CSCTempFile);
-        IF (NOT CreateAdditionalReferencedDocumentHandled) AND (NOT CSCTempFile.ISEMPTY) THEN BEGIN
-          IF CSCTempFile.FINDFIRST THEN
+        OnGetFilesToEmbed(ServiceCrMemoHeader,TempCSCTempFile);
+        IF (NOT CreateAdditionalReferencedDocumentHandled) AND (NOT TempCSCTempFile.ISEMPTY) THEN
+          IF TempCSCTempFile.FINDFIRST THEN
             REPEAT
-              IF CSCTempFile.Data.HASVALUE THEN BEGIN
-                CSCTempFile.CALCFIELDS(Data);
-                CSCTempFile.Data.CREATEINSTREAM(ReadStream);
-                CDNCIIMgt.CreateAdditionalReferencedDocument(ApplicableHeaderTradeAgreementNode,ReadStream,CSCTempFile.Path,'',0,'');
+              IF TempCSCTempFile.Data.HASVALUE THEN BEGIN
+                TempCSCTempFile.CALCFIELDS(Data);
+                TempCSCTempFile.Data.CREATEINSTREAM(ReadStream);
+                CDNCIIMgt.CreateAdditionalReferencedDocument(ApplicableHeaderTradeAgreementNode,ReadStream,TempCSCTempFile.Path,'',0,'');
               END;
-            UNTIL CSCTempFile.NEXT = 0;
+            UNTIL TempCSCTempFile.NEXT = 0;
         END;
-      END;
     END;
 
     LOCAL PROCEDURE "--- Data Gatherers ---"@6085586();
@@ -408,14 +398,15 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
         EXIT('urn:fdc:peppol.eu:2017:poacc:billing:01:1.0');
     END;
 
-    LOCAL PROCEDURE GetLineComments@2(VAR ServiceCrMemoLine@1007 : Record 5995;VAR IncludedNoteTempBlob@1001 : TEMPORARY Record 6192868) : Boolean;
+    LOCAL PROCEDURE GetLineComments@2(VAR ServiceCrMemoLine@1007 : Record 5995;VAR TempIncludedNoteTempBlob@1002 : TEMPORARY Record 6192868) : Boolean;
     VAR
-      SalesCommentLine@1000 : Record 44;
+      ServiceCommentLine@1003 : Record 5906;
     BEGIN
-      SalesCommentLine.SETRANGE("No.",ServiceCrMemoLine."Document No.");
-      SalesCommentLine.SETRANGE("Document Type",SalesCommentLine."Document Type"::"Posted Invoice");
-      SalesCommentLine.SETRANGE("Document Line No.",ServiceCrMemoLine."Line No.");
-      EXIT(CDNExportMgt.GetSalesCommentsAsStream(SalesCommentLine,IncludedNoteTempBlob))
+      ServiceCommentLine.SETRANGE("Table Name",ServiceCommentLine."Table Name"::"Service Cr.Memo Header");
+      ServiceCommentLine.SETRANGE(Type,ServiceCommentLine.Type::General);
+      ServiceCommentLine.SETRANGE("No.",ServiceCrMemoLine."Document No.");
+      ServiceCommentLine.SETRANGE("Table Line No.",ServiceCrMemoLine."Line No.");
+      EXIT(CDNExportMgt.GetServiceCommentsAsStream(ServiceCommentLine,TempIncludedNoteTempBlob))
     END;
 
     LOCAL PROCEDURE GetTotals@20(ServiceCrMemoHeader@6085575 : Record 5994);
@@ -431,13 +422,11 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
           IF NOT SkipLine THEN BEGIN
             CDNPEPPOLMgt.TransferLineToSalesLine(ServiceCrMemoLine,SalesLine);
             SalesLine.Type := CDNPEPPOLMgt.MapServiceLineTypeToSalesLineType(ServiceCrMemoLine.Type);
-            IF ServiceCrMemoHeader."Prices Including VAT" THEN
-              SalesLine."Inv. Discount Amount" := CDNExportMgt.CalcAmountExclVAT(SalesLine."Inv. Discount Amount",SalesLine."VAT %");
-
-            CDNCIIMgt.GetTotals(SalesLine,TempVATAmtLine);
+            CDNCIIMgt.AddLineToTotals(SalesLine,ServiceCrMemoHeader."Prices Including VAT",TempVATAmtLine);
             CDNCIIMgt.GetTaxCategories(SalesLine,TempVATProdPostingGrCat);
           END;
         UNTIL ServiceCrMemoLine.NEXT = 0;
+      CDNCIIMgt.CompleteTotals(ServiceCrMemoHeader."Payment Discount %",TempVATAmtLine,TempVATProdPostingGrCat);
     END;
 
     LOCAL PROCEDURE GetShipToAddress@6085592(ServiceCrMemoHeader@1002 : Record 5994;VAR ShipToAddress@6085575 : Record 222;VAR GLN@1000 : Text[13]);
@@ -493,72 +482,6 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
           EXIT(ServiceCrMemoHeader."Your Reference");
     END;
 
-    LOCAL PROCEDURE GetInvoiceDiscountAmount@45(ServiceCrMemoHeader@1000 : Record 5994) : Decimal;
-    VAR
-      RecRef@1001 : RecordRef;
-      FieldRef@1002 : FieldRef;
-      InvoiceDiscountAmountExclVAT@1003 : Decimal;
-      ServiceCrMemoLine@1004 : Record 5995;
-    BEGIN
-      RecRef.GETTABLE(ServiceCrMemoHeader);
-      IF RecRef.FIELDEXIST(1305) THEN BEGIN // Invoice Discount Amount
-        FieldRef := RecRef.FIELD(1305);
-        EXIT(FieldRef.VALUE);
-      END ELSE BEGIN
-        ServiceCrMemoLine.SETRANGE("Document No.",ServiceCrMemoHeader."No.");
-        IF ServiceCrMemoLine.FINDSET THEN
-          REPEAT
-            InvoiceDiscountAmountExclVAT += ServiceCrMemoLine."Inv. Discount Amount"
-          UNTIL ServiceCrMemoLine.NEXT = 0;
-        EXIT(InvoiceDiscountAmountExclVAT);
-      END;
-    END;
-
-    LOCAL PROCEDURE GetInvoiceDiscountAmountExclVAT@46(ServiceCrMemoHeader@6086220 : Record 5994) InvoiceDiscountAmountExclVAT : Decimal;
-    VAR
-      ServiceCrMemoLine@6086221 : Record 5995;
-    BEGIN
-      ServiceCrMemoLine.SETRANGE("Document No.",ServiceCrMemoHeader."No.");
-      IF ServiceCrMemoLine.FINDSET THEN
-        REPEAT
-          InvoiceDiscountAmountExclVAT += CDNExportMgt.CalcAmountExclVAT(ServiceCrMemoLine."Inv. Discount Amount",ServiceCrMemoLine."VAT %")
-        UNTIL ServiceCrMemoLine.NEXT = 0;
-    END;
-
-    LOCAL PROCEDURE GetInvoiceDiscountPercentage@50(ServiceCrMemoHeader@1000 : Record 5994) : Decimal;
-    VAR
-      RecRef@1001 : RecordRef;
-      FieldRef@1002 : FieldRef;
-    BEGIN
-      RecRef.GETTABLE(ServiceCrMemoHeader);
-      IF RecRef.FIELDEXIST(121) THEN BEGIN // Invoice Discount Calculation
-        FieldRef := RecRef.FIELD(121);
-        IF FORMAT(FieldRef.VALUE,0,2) = '1' THEN BEGIN // "%"
-          FieldRef := RecRef.FIELD(122); // Invoice Discount Value
-          EXIT(FieldRef.VALUE);
-        END;
-      END ELSE
-        EXIT(0);
-    END;
-
-    LOCAL PROCEDURE GetAmount@4(ServiceCrMemoHeader@1001 : Record 5994) : Decimal;
-    VAR
-      RecRef@1003 : RecordRef;
-      FieldRef@1002 : FieldRef;
-      ServiceCrMemoLine@1000 : Record 5995;
-    BEGIN
-      RecRef.GETTABLE(ServiceCrMemoHeader);
-      IF RecRef.FIELDEXIST(60) THEN BEGIN // Amount
-        FieldRef := RecRef.FIELD(60);
-        FieldRef.CALCFIELD;
-        EXIT(FieldRef.VALUE);
-      END;
-
-      ServiceCrMemoLine.SETRANGE("Document No.",ServiceCrMemoHeader."No.");
-      ServiceCrMemoLine.CALCSUMS(Amount);
-      EXIT(ServiceCrMemoLine.Amount);
-    END;
-
     LOCAL PROCEDURE GetAmountInclVAT@6086222(ServiceCrMemoHeader@1001 : Record 5994) AmountInclVAT : Decimal;
     VAR
       RecRef@1003 : RecordRef;
@@ -597,18 +520,6 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
       EXIT(CDNCIIMgt.AppendVarChildNodeTo(ParentNode,ChildNode,Namespace,NodeName,InnerText,CreateIfBlank));
     END;
 
-    LOCAL PROCEDURE AppendChildNoteFromStream@6086000(VAR ParentNode@1005 : Codeunit 6192821;Namespace@1003 : Text[1024];NodeName@1002 : Text[1024];VAR ReadStream@1001 : InStream) : Boolean;
-    BEGIN
-      EXIT(CDNCIIMgt.AppendChildNoteFromStream(ParentNode,Namespace,NodeName,ReadStream));
-    END;
-
-    LOCAL PROCEDURE AppendAttributeTo@36(VAR Node@1007 : Codeunit 6192821;AttributeName@1004 : Text[1024];AttributeValue@1003 : Text[1024];CreateIfBlank@1001 : Boolean) : Boolean;
-    BEGIN
-      CDNCIIMgt.AppendAttributeTo(Node,AttributeName,AttributeValue,CreateIfBlank);
-
-      EXIT(TRUE);
-    END;
-
     LOCAL PROCEDURE "--- Events ---"@6085585();
     BEGIN
     END;
@@ -629,6 +540,11 @@ OBJECT Codeunit 6086283 CTS-CDN CII Sv. Cr.M.
     LOCAL PROCEDURE OnBeforeCreateExchangedDocument@34(ServiceCrMemoHeader@1003 : Record 5994;VAR XmlDoc@1000 : Codeunit 6192820;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1002 : Boolean);
     BEGIN
       // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetIssueDate@1000(ServiceCrMemoHeader@1000 : Record 5994;VAR IssueDate@1001 : Date);
+    BEGIN
     END;
 
     [Integration]

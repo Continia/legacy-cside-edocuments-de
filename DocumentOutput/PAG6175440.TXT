@@ -1,0 +1,153 @@
+OBJECT Page 6175440 CDO MergeTable Top/Left/Bottom
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-03-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Tabel layout;
+               DEU=Tabellenlayout;
+               ENU=Table Layout;
+               ESP=Table Layout;
+               FRA=Mise en page de la table;
+               NLD=Tabel lay-out;
+               NOR=Tabell layout;
+               SVE=Tabell-layout];
+    SourceTable=Table6175317;
+    PageType=Card;
+    RefreshOnActivate=Yes;
+    OnAfterGetRecord=VAR
+                       EmailTemplateMergeTable@1000 : Record 6175317;
+                     BEGIN
+                       IF EmailTemplateMergeTable.GET("E-Mail Template Code",Number) THEN
+                         LeftColumnVisible := (EmailTemplateMergeTable."Table Type" = EmailTemplateMergeTable."Table Type"::"Fields in rows")
+                       ELSE
+                         LeftColumnVisible := TRUE;
+                       UpdateSample();
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Number }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr=Description }
+
+    { 5   ;1   ;Part      ;
+                CaptionML=[DAN=ùverste rëkker;
+                           DEU=Oberste Zeilen;
+                           ENU=Top rows;
+                           ESP=Top rows;
+                           FRA=Lignes supÇrieures;
+                           NLD=Bovenste rijen;
+                           NOR=Topp rader;
+                           SVE=ôversta raderna];
+                SubPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                            Merge Table Number=FIELD(Number),
+                            Line Type=CONST(Top rows);
+                PagePartID=Page6175441;
+                PartType=Page;
+                ShowFilter=No;
+                UpdatePropagation=Both }
+
+    { 6   ;1   ;Part      ;
+                CaptionML=[DAN=Venstre kolonne;
+                           DEU=Linke Spalte;
+                           ENU=Left column;
+                           ESP=Left column;
+                           FRA=Colonne de gauche;
+                           NLD=Linkerkolom;
+                           NOR=Venstre kolonne;
+                           SVE=VÑnsterkolumn];
+                SubPageView=SORTING(Column No.,Row No.);
+                SubPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                            Merge Table Number=FIELD(Number),
+                            Line Type=CONST(Left Column);
+                PagePartID=Page6175441;
+                Visible=LeftColumnVisible;
+                PartType=Page;
+                ShowFilter=No;
+                UpdatePropagation=Both }
+
+    { 7   ;1   ;Part      ;
+                CaptionML=[DAN=Nederste rëkker;
+                           DEU=Untere Zeilen;
+                           ENU=Bottom rows;
+                           ESP=Bottom rows;
+                           FRA=RangÇes du bas;
+                           NLD=Onderste rijen;
+                           NOR=Nederste rader;
+                           SVE=Nedre raderna];
+                SubPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                            Merge Table Number=FIELD(Number),
+                            Line Type=CONST(Bottom rows);
+                PagePartID=Page6175441;
+                PartType=Page;
+                ShowFilter=No;
+                UpdatePropagation=Both }
+
+    { 9   ;1   ;Group     ;
+                CaptionML=[DAN=Eksempel;
+                           DEU=Beispiel;
+                           ENU=Sample;
+                           ESP=Sample;
+                           FRA=êchantillon;
+                           NLD=Voorbeeld;
+                           NOR=Eksempel;
+                           SVE=Prov];
+                GroupType=Group }
+
+    { 8   ;2   ;Field     ;
+                Name=WebPageViewer;
+                ControlAddIn=[Microsoft.Dynamics.Nav.Client.WebPageViewer;PublicKeyToken=31bf3856ad364e35] }
+
+  }
+  CODE
+  {
+    VAR
+      LeftColumnVisible@1000 : Boolean;
+      WebPageViewerIsReady@1001 : Boolean;
+
+    LOCAL PROCEDURE UpdateSample@4();
+    VAR
+      EmailTemplateMergeTable@1000 : Record 6175317;
+    BEGIN
+      IF WebPageViewerIsReady THEN
+        CurrPage.WebPageViewer.SetContent(GetSampleHtml());
+    END;
+
+    EVENT WebPageViewer@-8::ControlAddInReady@11(callbackUrl@1000 : Text);
+    BEGIN
+      WebPageViewerIsReady := TRUE;
+      UpdateSample();
+    END;
+
+    EVENT WebPageViewer@-8::DocumentReady@12();
+    BEGIN
+    END;
+
+    EVENT WebPageViewer@-8::Callback@13(data@1000 : Text);
+    BEGIN
+    END;
+
+    EVENT WebPageViewer@-8::Refresh@14(callbackUrl@1000 : Text);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

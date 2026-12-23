@@ -1,0 +1,173 @@
+OBJECT Codeunit 6175300 CDO Ver. 2.0 Convert
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=13:28:12;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=VAR
+            EMailTemplateVer1x@1160040000 : Record 6175271;
+            EMailTemplateHeader@1160040001 : Record 6175283;
+          BEGIN
+            IF EMailTemplateHeader.ISEMPTY THEN
+              IF NOT EMailTemplateVer1x.ISEMPTY THEN
+                ConvertTemplates;
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=%1 skabeloner er konverteret til version 2.;DEU=%1 Vorlagen wurden zu Version 2 konvertiert.;ENU=%1 templates converted to version 2.;ESP=%1 plantillas han sido convertidas a versi¢n 2.;FRA=%1 modäles convertis Ö la version 2.;NLD=%1 sjablonen geconverteerd naar versie 2.;NOR=%1 mal er konverteret til versjon 2.;SVE=%1 mallar konverterades till version 2.';
+
+    [External]
+    PROCEDURE ConvertTemplates@1160040000();
+    VAR
+      EMailTemplate@1160040000 : Record 6175271;
+      i@1160040001 : Integer;
+    BEGIN
+      IF EMailTemplate.FINDSET THEN
+        REPEAT
+          ConvertTemplate(EMailTemplate);
+          i += 1;
+        UNTIL EMailTemplate.NEXT = 0;
+
+      EMailTemplate.DELETEALL;
+      MESSAGE(Text001,i);
+    END;
+
+    [External]
+    PROCEDURE ConvertTemplate@1160040001(EMailTemplate@1160040000 : Record 6175271);
+    VAR
+      EMailTemplateHeader@1160040001 : Record 6175283;
+      EMailTemplateLine@1160040002 : Record 6175284;
+    BEGIN
+      IF EMailTemplate."Language Code" = '' THEN BEGIN
+        EMailTemplateHeader.Code := EMailTemplate.Code;
+        EMailTemplateHeader."Report-ID" := EMailTemplate."Report-ID";
+        EMailTemplateHeader.Engine := EMailTemplate.Engine;
+        EMailTemplateHeader."Printer Name" := EMailTemplate."Printer Name";
+
+        EMailTemplateHeader."First Table in Report" := EMailTemplate."To E-Mail Link Table No.";
+
+        // Set Recipient
+        CASE EMailTemplate."To E-Mail Link Field Type" OF
+
+          EMailTemplate."To E-Mail Link Field Type"::"E-Mail":
+            EMailTemplateHeader."E-Mail Address Field" :=
+              STRSUBSTNO('%1,%2',EMailTemplate."To E-Mail Link Table No.",EMailTemplate."To E-Mail Link Field No.");
+
+          EMailTemplate."To E-Mail Link Field Type"::"Customer No. (E-Mail recipients)",
+          EMailTemplate."To E-Mail Link Field Type"::"Vendor No. (E-Mail Recipients)",
+          EMailTemplate."To E-Mail Link Field Type"::"Contact No. (E-Mail Recipients)",
+          EMailTemplate."To E-Mail Link Field Type"::"Bank Account No. (E-Mail recipients)":
+            EMailTemplateHeader."E-Mail Recipients Field" := EMailTemplate."To E-Mail Link Field No.";
+
+          EMailTemplate."To E-Mail Link Field Type"::"Customer No. (Customers E-Mail)":
+            EMailTemplateHeader."E-Mail Address Field" :=
+                STRSUBSTNO('%1,%2,%3,%4',
+                  EMailTemplate."To E-Mail Link Table No.",
+                  EMailTemplate."To E-Mail Link Field No.",
+                  DATABASE::Customer,
+                  102); // E-Mail Field No.
+
+          EMailTemplate."To E-Mail Link Field Type"::"Vendor No. (Vendors E-Mail)":
+            EMailTemplateHeader."E-Mail Address Field" :=
+                STRSUBSTNO('%1,%2,%3,%4',
+                  EMailTemplate."To E-Mail Link Table No.",
+                  EMailTemplate."To E-Mail Link Field No.",
+                  DATABASE::Vendor,
+                  102); // E-Mail Field No.
+
+          EMailTemplate."To E-Mail Link Field Type"::"Contact No. (Contacts E-Mail)":
+            EMailTemplateHeader."E-Mail Address Field" :=
+                STRSUBSTNO('%1,%2,%3,%4',
+                  EMailTemplate."To E-Mail Link Table No.",
+                  EMailTemplate."To E-Mail Link Field No.",
+                  DATABASE::Contact,
+                  102); // E-Mail Field No.
+
+          EMailTemplate."To E-Mail Link Field Type"::"Bank Account No. (E-Mail)":
+            EMailTemplateHeader."E-Mail Address Field" :=
+                STRSUBSTNO('%1,%2,%3,%4',
+                  EMailTemplate."To E-Mail Link Table No.",
+                  EMailTemplate."To E-Mail Link Field No.",
+                  DATABASE::"Bank Account",
+                  102); // E-Mail Field No.
+
+          EMailTemplate."To E-Mail Link Field Type"::"Salesperson Code (E-Mail)":
+            EMailTemplateHeader."E-Mail Address Field" :=
+                STRSUBSTNO('%1,%2,%3,%4',
+                  EMailTemplate."To E-Mail Link Table No.",
+                  EMailTemplate."To E-Mail Link Field No.",
+                  DATABASE::"Salesperson/Purchaser",
+                  5052); // E-Mail Field No.
+
+          EMailTemplate."To E-Mail Link Field Type"::"Employee No. (E-Mail)":
+            EMailTemplateHeader."E-Mail Address Field" :=
+                STRSUBSTNO('%1,%2,%3,%4',
+                  EMailTemplate."To E-Mail Link Table No.",
+                  EMailTemplate."To E-Mail Link Field No.",
+                  DATABASE::Employee,
+                  15); // E-Mail Field No.
+        END;
+
+        // Set Linked To
+        CASE EMailTemplate."To E-Mail Link Field Type" OF
+          EMailTemplate."To E-Mail Link Field Type"::"Customer No. (E-Mail recipients)",
+          EMailTemplate."To E-Mail Link Field Type"::"Customer No. (Customers E-Mail)":
+            BEGIN
+              EMailTemplateHeader."Linked to" := EMailTemplateHeader."Linked to"::Customer;
+              EMailTemplateHeader."Linked to Field No." := EMailTemplate."To E-Mail Link Field No.";
+            END;
+          EMailTemplate."To E-Mail Link Field Type"::"Vendor No. (E-Mail Recipients)",
+          EMailTemplate."To E-Mail Link Field Type"::"Vendor No. (Vendors E-Mail)":
+            BEGIN
+              EMailTemplateHeader."Linked to" := EMailTemplateHeader."Linked to"::Vendor;
+              EMailTemplateHeader."Linked to Field No." := EMailTemplate."To E-Mail Link Field No.";
+            END;
+        END;
+
+        EMailTemplateHeader."E-Mail is Mandatory" := EMailTemplate."E-Mail is Mandatory";
+        EMailTemplateHeader."Test Recipient" := EMailTemplate."Test Recipient";
+
+        EMailTemplateHeader."SMTP Server" := EMailTemplate."SMTP Server";
+        EMailTemplateHeader."Log E-Mails" := EMailTemplate."Log E-Mails";
+        EMailTemplateHeader."Document Group" := EMailTemplate."Document Group";
+        EMailTemplateHeader."Document Folder" := EMailTemplate."Document Folder";
+        EMailTemplateHeader."Do Not Save to Document Folder" := EMailTemplate."Do Not Save to Document Folder";
+
+        EMailTemplateHeader.INSERT;
+      END;
+
+      EMailTemplate.CALCFIELDS("Subject Template","E-Mail Template (Web Archive)","E-Mail Template (HTML)","Background PDF","Merge PDF");
+      EMailTemplateLine.INIT;
+      EMailTemplateLine.Enabled := EMailTemplate.Enabled;
+      EMailTemplateLine."E-Mail Template Code" := EMailTemplate.Code;
+      EMailTemplateLine."Language Code" := EMailTemplate."Language Code";
+      EMailTemplateLine."File Name" := EMailTemplate."File Name";
+      EMailTemplateLine."Subject Template" := EMailTemplate."Subject Template";
+      EMailTemplateLine."Outlook E-Mail Template" := EMailTemplate."E-Mail Template (Web Archive)";
+      EMailTemplateLine."SMTP E-Mail Template" := EMailTemplate."E-Mail Template (HTML)";
+      EMailTemplateLine."Mail Format" := EMailTemplate."Mail Format";
+      EMailTemplateLine."Use Outlook Signature" := EMailTemplate."Use Outlook Signature";
+      EMailTemplateLine."Mail Importance" := EMailTemplate."Mail Importance";
+      EMailTemplateLine."From E-Mail Address" := EMailTemplate."From E-Mail Address";
+      EMailTemplateLine."Fixed Cc Recipient(s)" := EMailTemplate."Fixed Cc Recipient(s)";
+      EMailTemplateLine."Fixed Bcc Recipient(s)" := EMailTemplate."Fixed Bcc Recipient(s)";
+      EMailTemplateLine."Attach Open Documents" := EMailTemplate."Attach Open Documents";
+      EMailTemplateLine."Attach Open Doc. File Name" := EMailTemplate."Attach Open Doc. File Name";
+      EMailTemplateLine."Background PDF File Name" := EMailTemplate."Background PDF File Name";
+      EMailTemplateLine."Background PDF" := EMailTemplate."Background PDF";
+      EMailTemplateLine."Merge PDF" := EMailTemplate."Merge PDF";
+      EMailTemplateLine.INSERT;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

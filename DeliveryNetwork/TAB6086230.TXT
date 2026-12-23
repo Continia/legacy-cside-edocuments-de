@@ -1,0 +1,99 @@
+OBJECT Table 6086230 CTS-CDN XML Export Namespace
+{
+  OBJECT-PROPERTIES
+  {
+    Date=14-04-24;
+    Time=01:00:00;
+    Version List=DNW13.70.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=XML-namespace;
+               DEU=XML-Namespace;
+               ENU=XML Namespace;
+               ESP=XML Namespace;
+               FIN=XML-nimiavaruus;
+               FRA=Espace noms XML;
+               NLD=XML Namespace;
+               NOR=XML-navneomr†de;
+               PLK=Przestrzeä nazw XML;
+               SVE=XML-Namespace;
+               PTG=XML Namespace];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Name                ;Text250       ;OnValidate=BEGIN
+                                                                IF NOT XMLNS THEN
+                                                                  IF STRPOS(Name,'xmlns:') = 0 THEN
+                                                                    Name := STRSUBSTNO('xmlns:%1',Name);
+                                                              END;
+
+                                                   CaptionML=[DAN=Navn;
+                                                              DEU=Name;
+                                                              ENU=Name;
+                                                              ESP=Nombre;
+                                                              FIN=Nimi;
+                                                              FRA=Nom;
+                                                              ITA=Nome;
+                                                              NLD=Naam;
+                                                              NOR=Navn;
+                                                              PLK=Nazwa;
+                                                              SVE=Namn;
+                                                              PTG=Nome] }
+    { 2   ;   ;URL                 ;Text250       ;CaptionML=[DAN=Url;
+                                                              DEU=URL;
+                                                              ENU=URL;
+                                                              ESP=URL;
+                                                              FIN=URL;
+                                                              FRA=URL;
+                                                              NLD=URL;
+                                                              NOR=URL;
+                                                              PLK=Adres URL;
+                                                              SVE=URL;
+                                                              PTG=URL] }
+    { 3   ;   ;XMLNS               ;Boolean       ;OnValidate=BEGIN
+                                                                IF Name = '' THEN
+                                                                  Name := 'xmlns';
+                                                              END;
+
+                                                   CaptionML=[DAN=XMLNS;
+                                                              DEU=XML Namespace;
+                                                              ENU=XMLNS;
+                                                              ESP=XMLNS;
+                                                              FIN=XMLNS;
+                                                              FRA=XMLNS;
+                                                              NLD=XMLNS;
+                                                              NOR=XMLNS;
+                                                              PLK=XMLNS;
+                                                              SVE=XMLNS;
+                                                              PTG=XMLNS] }
+  }
+  KEYS
+  {
+    {    ;Name                                    ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE AddNamespace@1(NamespaceName@1000 : Text[1024];NamespaceUri@1001 : Text[1024]);
+    BEGIN
+      INIT;
+
+      IF NamespaceName = '' THEN BEGIN
+        Name := NamespaceName;
+        VALIDATE(XMLNS,TRUE);
+      END ELSE
+        VALIDATE(Name,NamespaceName);
+
+      VALIDATE(URL,NamespaceUri);
+      INSERT(TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

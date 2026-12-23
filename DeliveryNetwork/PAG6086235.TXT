@@ -1,0 +1,501 @@
+OBJECT Page 6086235 CTS-CDN Outgoing Document List
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-04-25;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=UdgÜende netvërksdokumenter;
+               DEU=Gesendete Netzwerkdokumente;
+               ENU=Outgoing Network Documents;
+               ESP=Documentos de red salientes;
+               FIN=LÑhtevÑt verkkoasiakirjat;
+               FRA=Documents rÇseau sortants;
+               NLD=Uitgaande Netwerkdocument;
+               NOR=UtgÜende Nettverksdokument;
+               PLK=Wychodz•ce dokumenty sieciowe;
+               SVE=UtgÜende NÑtverksdokument;
+               PTG=Documentos de rede de sa°da];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6086229;
+    SourceTableView=WHERE(Direction=CONST(Outgoing));
+    PageType=List;
+    UsageCategory=Lists;
+    OnOpenPage=VAR
+                 CDNDocumentMgt@1000 : Codeunit 6086223;
+               BEGIN
+                 CDNDocumentMgt.GetCDNDocuments(FALSE);
+               END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           ResendVisible := IsResendVisible();
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 10      ;    ;ActionContainer;
+                      Name=General;
+                      CaptionML=[DAN=Generelt;
+                                 DEU=Allgemein;
+                                 ENU=General;
+                                 ESP=General;
+                                 FIN=Yleinen;
+                                 FRA=GÇnÇral;
+                                 ITA=Generale;
+                                 NLD=Algemeen;
+                                 NOR=Generell;
+                                 PLK=Og¢lne;
+                                 SVE=AllmÑnt;
+                                 PTG=Geral];
+                      ActionContainerType=ActionItems }
+      { 11      ;1   ;Action    ;
+                      Name=Open Xml File;
+                      CaptionML=[DAN=èbn Xml-fil;
+                                 DEU=XML-Datei îffnen;
+                                 ENU=Open Xml File;
+                                 ESP=Abrir archivo XML;
+                                 FIN=Avaa Xml-tiedosto;
+                                 FRA=Ouvrir fichier XML;
+                                 NLD=Open XML-bestand;
+                                 NOR=èpne XML fil;
+                                 PLK=Otw¢rz plik XML;
+                                 SVE=ôppna Xml-fil;
+                                 PTG=Abrir ficheiro XML];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=ElectronicDoc;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 Rec.OpenXmlFile;
+                               END;
+                                }
+      { 16      ;1   ;Action    ;
+                      Name=Open Record;
+                      CaptionML=[DAN=Open kilde-dokumentet;
+                                 DEU=Herkunftsdokument aufrufen;
+                                 ENU=Open source document;
+                                 ESP=Abrir documento de origen;
+                                 FIN=Avoimen lÑhdekoodin asiakirja;
+                                 FRA=Ouvrir Source Document;
+                                 NLD=Open bron document;
+                                 NOR=èpent kildedokument;
+                                 PLK=Otw¢rz dokument ´r¢dàowy;
+                                 SVE=ôppen kÑlldokumemt;
+                                 PTG=Abrir documento de origem];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=View;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 RecRef@1000 : RecordRef;
+                                 RecId@1001 : RecordID;
+                                 SalesInvoiceHeader@1002 : Record 112;
+                                 SalesCrMemoHeader@1003 : Record 114;
+                                 ServiceInvoiceHeader@6086220 : Record 5992;
+                                 ServiceCrMemoHeader@6086221 : Record 5994;
+                                 PurchaseHeader@1004 : Record 38;
+                                 SalesHeader@1005 : Record 36;
+                               BEGIN
+                                 RecId := "Source Record ID";
+
+                                 RecRef.OPEN(RecId.TABLENO);
+                                 RecRef := RecId.GETRECORD;
+                                 CASE RecId.TABLENO OF
+                                   112:
+                                     BEGIN
+                                       RecRef.SETTABLE(SalesInvoiceHeader);
+                                       SalesInvoiceHeader.FIND('=');
+                                       PAGE.RUN(132,SalesInvoiceHeader);
+                                     END;
+                                   114:
+                                     BEGIN
+                                       RecRef.SETTABLE(SalesCrMemoHeader);
+                                       SalesCrMemoHeader.FIND('=');
+                                       PAGE.RUN(134,SalesCrMemoHeader);
+                                     END;
+                                   38:
+                                     BEGIN
+                                       RecRef.SETTABLE(PurchaseHeader);
+                                       PurchaseHeader.FIND('=');
+                                       CASE PurchaseHeader."Document Type" OF
+                                         PurchaseHeader."Document Type"::Invoice:
+                                           PAGE.RUN(51,PurchaseHeader);
+                                         PurchaseHeader."Document Type"::Order:
+                                           PAGE.RUN(50,PurchaseHeader);
+                                         PurchaseHeader."Document Type"::"Credit Memo":
+                                           PAGE.RUN(52,PurchaseHeader);
+                                       END;
+                                     END;
+                                   36:
+                                     BEGIN
+                                       RecRef.SETTABLE(SalesHeader);
+                                       SalesHeader.FIND('=');
+                                       PAGE.RUN(42,SalesHeader);
+                                     END;
+                                   5992:
+                                     BEGIN
+                                       RecRef.SETTABLE(ServiceInvoiceHeader);
+                                       ServiceInvoiceHeader.FIND('=');
+                                       PAGE.RUN(5978,ServiceInvoiceHeader);
+                                     END;
+                                   5994:
+                                     BEGIN
+                                       RecRef.SETTABLE(ServiceCrMemoHeader);
+                                       ServiceCrMemoHeader.FIND('=');
+                                       PAGE.RUN(5972,ServiceCrMemoHeader);
+                                     END;
+                                 END;
+                               END;
+                                }
+      { 20      ;1   ;Action    ;
+                      Name=eDocument Card;
+                      CaptionML=[DAN=eDokument kort;
+                                 DEU=eDokumentenkarte;
+                                 ENU=eDocument Card;
+                                 ESP=Ficha eDocumento;
+                                 FIN=eDokumenttikortti;
+                                 FRA=Fiche e-Document;
+                                 NLD=eDocument Kaart;
+                                 NOR=eDokumentkort;
+                                 PLK=Kartoteka e-dokumentu;
+                                 SVE=eDokumentkort;
+                                 PTG=Ficha eDocumento];
+                      ToolTipML=[DAN=èbner det relaterede elektroniske dokumentkort.;
+                                 DEU=ôffnet die zugehîrige elektronische Dokumentenkarte.;
+                                 ENU=Opens the related electronic document card.;
+                                 ESP=Abre la ficha del documento electr¢nico relacionado.;
+                                 FIN=Avaa siihen liittyvÑn sÑhkîisen asiakirjakortin.;
+                                 FRA=Ouvre la fiche du document Çlectronique associÇ.;
+                                 NLD=Opent de bijbehorende elektronische documentkaart.;
+                                 NOR=èpner det relaterte elektroniske dokumentkortet.;
+                                 PLK=Otwiera powi•zan• kartotek© dokumentu elektronicznego.;
+                                 SVE=ôppnar det relaterade elektroniska dokumentkortet.;
+                                 PTG=Abre a ficha de documento eletr¢nico relacionada.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=ElectronicDoc;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 IF Rec.Copy THEN
+                                   IF NOT CONFIRM(OpenCopiedEDocumentCardQst,TRUE) THEN
+                                     EXIT;
+                                 OpenEDocumentCard();
+                               END;
+                                }
+      { 21      ;1   ;Action    ;
+                      Name=Resend;
+                      CaptionML=[DAN=Send igen;
+                                 DEU=Erneut senden;
+                                 ENU=Resend;
+                                 ESP=Reenviar;
+                                 FIN=LÑhetÑ Uudelleen;
+                                 FRA=Renvoyer;
+                                 NLD=Opnieuw verzenden;
+                                 NOR=Send pÜ nytt;
+                                 PLK=Wyòlij ponownie;
+                                 SVE=Skicka igen;
+                                 PTG=Reenviar];
+                      ToolTipML=[DAN=Sender en kopi af eDocumentet;
+                                 DEU=Sendet eine Kopie von eDokument;
+                                 ENU=Sends a copy of eDocument;
+                                 ESP=Env°a una copia del eDocumento;
+                                 FIN=LÑhettÑÑ kopion eDokumentista;
+                                 FRA=Envoie une copie du eDocument;
+                                 NLD=Stuurt een kopie van eDocument;
+                                 NOR=Sender en kopi av eDocument;
+                                 PLK=Wysyàa kopi© e-dokumentu;
+                                 SVE=Skickar en kopia av eDocument;
+                                 PTG=Envia uma c¢pia do eDocumento];
+                      Enabled=ResendVisible;
+                      Image=Reuse;
+                      OnAction=VAR
+                                 DocumentMgt@1000 : Codeunit 6086223;
+                               BEGIN
+                                 IF DocumentMgt.SendDocumentCopy(Rec) THEN
+                                   MESSAGE(ResendMsg);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Netvërksdokumentets system-id.;
+                           DEU=Die System ID des Dokuments.;
+                           ENU=The system ID of the network document.;
+                           ESP=El ID del sistema del documento de red.;
+                           FIN=Verkkoasiakirjan jÑrjestelmÑtunnus.;
+                           FRA=L'ID systäme du document rÇseau.;
+                           NLD=De systeem-ID van het netwerkdocument.;
+                           NOR=System-ID for nettverksdokumentet.;
+                           PLK=Identyfikator systemowy dokumentu sieciowego.;
+                           SVE=System-ID fîr nÑtverksdokumentet.;
+                           PTG=O ID do sistema do documento de rede.];
+                SourceExpr="System ID" }
+
+    { 17  ;2   ;Field     ;
+                Name=Source Record;
+                CaptionML=[DAN=Kildedokument;
+                           DEU=Herkunftsdokument;
+                           ENU=Source Document;
+                           ESP=Documento de origen;
+                           FIN=LÑhdeasiakirja;
+                           FRA=Document source;
+                           NLD=Bron document;
+                           NOR=Kildedokument;
+                           PLK=Dokument ´r¢dàowy;
+                           SVE=KÑlldokument;
+                           PTG=Documento Origem];
+                ToolTipML=[DAN=Kilden, der oprettede netvërksdokumentet.;
+                           DEU=Die Herkunft, die das Dokument erstellt hat.;
+                           ENU=The source that created the network document.;
+                           ESP=La fuente que cre¢ el documento de red.;
+                           FIN=LÑhde, joka loi verkkoasiakirjan.;
+                           FRA=La source qui a crÇÇ le document rÇseau.;
+                           NLD=De bron die het netwerkdocument heeft gemaakt.;
+                           NOR=Kilden som opprettet nettverksdokumentet.;
+                           PLK=çr¢dào, z kt¢rego utworzono dokument sieciowy.;
+                           SVE=KÑllan som skapade nÑtverksdokumentet.;
+                           PTG=A fonte que criou o do documento de rede.];
+                SourceExpr=FORMAT("Source Record ID",0,1) }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Network Name" }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Afsenderens identifikationstype i netvërket.;
+                           DEU=Der Kennungstyp des Absenders innerhalb des Netzwerks.;
+                           ENU=The identifier type of the sender within the network.;
+                           ESP=El tipo de identificador del remitente dentro de la red.;
+                           FIN=Verkon lÑhettÑjÑn tunnistetyyppi.;
+                           FRA=Le type d'identifiant de l'expediteur dans le rÇseau.;
+                           NLD=Het identificatietype van de afzender binnen het netwerk.;
+                           NOR=Identifikasjonstypen til avsenderen i nettverket.;
+                           PLK=Typ identyfikatora nadawcy w sieci.;
+                           SVE=Identifierartypen fîr avsÑndaren inom nÑtverket.;
+                           PTG=O tipo de identificador do remetente dentro da rede.];
+                SourceExpr="Sender ID Type ID";
+                Visible=False }
+
+    { 6086223;2;Field     ;
+                ToolTipML=[DAN=Afsenderens identifikationstype i netvërket.;
+                           DEU=Der Kennungstyp des Absenders innerhalb des Netzwerks.;
+                           ENU=The identifier type of the sender within the network.;
+                           ESP=El tipo de identificador del remitente dentro de la red.;
+                           FIN=Verkon lÑhettÑjÑn tunnistetyyppi.;
+                           FRA=Le type d'identifiant de l'expediteur dans le rÇseau.;
+                           NLD=Het identificatietype van de afzender binnen het netwerk.;
+                           NOR=Identifikasjonstypen til avsenderen i nettverket.;
+                           PLK=Typ identyfikatora nadawcy w sieci.;
+                           SVE=Identifierartypen fîr avsÑndaren inom nÑtverket.;
+                           PTG=O tipo de identificador do remetente dentro da rede.];
+                SourceExpr="Sender Scheme ID" }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=[DAN=Afsenderens identifikation i netvërket.;
+                           DEU=Die Kennung des Absenders innerhalb des Netzwerks.;
+                           ENU=The identifier of the sender within the network.;
+                           ESP=El identificador del remitente dentro de la red.;
+                           FIN=Verkon lÑhettÑjÑn tunniste.;
+                           FRA=L'identifiant de l'expediteur dans le rÇseau.;
+                           NLD=De identificatie van de afzender binnen het netwerk.;
+                           NOR=Identifikatoren til avsenderen i nettverket.;
+                           PLK=Identyfikator nadawcy w sieci.;
+                           SVE=Identifieraren fîr avsÑndaren inom nÑtverket.;
+                           PTG=O identificador do remetente dentro da rede.];
+                SourceExpr="Sender ID Value" }
+
+    { 7   ;2   ;Field     ;
+                ToolTipML=[DAN=Modtagerens identifikationstype i netvërket.;
+                           DEU=Der Kennungstyp des EmpfÑngers innerhalb des Netzwerks.;
+                           ENU=The identifier type of the recipient within the network.;
+                           ESP=El tipo de identificador del receptor dentro de la red.;
+                           FIN=Verkon sisÑllÑ olevan vastaanottimen tunnistetyyppi.;
+                           FRA=Le type d'identifiant de l'expediteur dans le rÇseau.;
+                           NLD=Het identificatietype van de ontvanger binnen het netwerk.;
+                           NOR=Identifikasjonstypen til mottakeren i nettverket.;
+                           PLK=Typ identyfikatora odbiorcy w sieci.;
+                           SVE=Identifierartypen fîr mottagaren inom nÑtverket.;
+                           PTG=O tipo de identificador do receptor dentro da rede.];
+                SourceExpr="Receiver ID Type ID";
+                Visible=False }
+
+    { 6086222;2;Field     ;
+                ToolTipML=[DAN=Modtagerens identifikationstype i netvërket.;
+                           DEU=Der Kennungstyp des EmpfÑngers innerhalb des Netzwerks.;
+                           ENU=The identifier type of the recipient within the network.;
+                           ESP=El tipo de identificador del receptor dentro de la red.;
+                           FIN=Verkon sisÑllÑ olevan vastaanottimen tunnistetyyppi.;
+                           FRA=Le type d'identifiant de l'expediteur dans le rÇseau.;
+                           NLD=Het identificatietype van de ontvanger binnen het netwerk.;
+                           NOR=Identifikasjonstypen til mottakeren i nettverket.;
+                           PLK=Typ identyfikatora odbiorcy w sieci.;
+                           SVE=Identifierartypen fîr mottagaren inom nÑtverket.;
+                           PTG=O tipo de identificador do receptor dentro da rede.];
+                SourceExpr="Receiver Scheme ID" }
+
+    { 8   ;2   ;Field     ;
+                ToolTipML=[DAN=Identifikation af modtageren i netvërket.;
+                           DEU=Die Kennung des EmpfÑngers innerhalb des Netzwerks.;
+                           ENU=The identifier of the recipient within the network.;
+                           ESP=El identificador del receptor dentro de la red.;
+                           FIN=Verkon sisÑllÑ olevan vastaanottimen tunniste.;
+                           FRA=L'identifiant de l'expediteur dans le rÇseau.;
+                           NLD=De identificatie van de ontvanger binnen het netwerk.;
+                           NOR=Identifikatoren til mottakeren i nettverket.;
+                           PLK=Identyfikator odbiorcy w sieci.;
+                           SVE=Mottagarens identifierare inom nÑtverket.;
+                           PTG=O identificador do receptor dentro da rede.];
+                SourceExpr="Receiver ID Value" }
+
+    { 9   ;2   ;Field     ;
+                ToolTipML=[DAN=Netvërksdokumentets netvërksprofil-id.;
+                           DEU=Die Netzwerkprofil-ID des Netzwerkdokuments.;
+                           ENU=The network profile ID of the network document.;
+                           ESP=El ID de perfil de red del documento de red.;
+                           FIN=Verkkoasiakirjan verkkoprofiilin tunnus.;
+                           FRA=L'ID de profil rÇseau du document rÇseau.;
+                           NLD=De netwerkprofiel-ID van het netwerkdocument.;
+                           NOR=Nettverksprofil-ID for nettverksdokumentet.;
+                           PLK=Identyfikator profilu sieciowego dla dokumentu sieciowego.;
+                           SVE=NÑtverksdokumentets nÑtverksprofil-ID.;
+                           PTG=O ID do perfil de rede do documento de rede.];
+                SourceExpr="Network Profile ID";
+                Visible=False }
+
+    { 6086221;2;Field     ;
+                ToolTipML=[DAN=Netvërksdokumentets netvërksprofil-id.;
+                           DEU=Die Netzwerkprofil-ID des Netzwerkdokuments.;
+                           ENU=The network profile ID of the network document.;
+                           ESP=El ID de perfil de red del documento de red.;
+                           FIN=Verkkoasiakirjan verkkoprofiilin tunnus.;
+                           FRA=L'ID de profil rÇseau du document rÇseau.;
+                           NLD=De netwerkprofiel-ID van het netwerkdocument.;
+                           NOR=Nettverksprofil-ID for nettverksdokumentet.;
+                           PLK=Identyfikator profilu sieciowego dla dokumentu sieciowego.;
+                           SVE=NÑtverksdokumentets nÑtverksprofil-ID.;
+                           PTG=O ID do perfil de rede do documento de rede.];
+                SourceExpr="Network Profile Desc" }
+
+    { 13  ;2   ;Field     ;
+                ToolTipML=[DAN=Status for det sendte netvërksdokument.;
+                           DEU=Der Status des gesendeten Netzwerkdokuments.;
+                           ENU=The status of the sent network document.;
+                           ESP=El estado del documento de red enviado.;
+                           FIN=LÑhetetyn verkkoasiakirjan tila.;
+                           FRA=Le statut du document rÇseau envoyÇ.;
+                           NLD=De status van het verzonden netwerkdocument.;
+                           NOR=Status for det sendte nettverksdokumentet.;
+                           PLK=Stan wysàanego dokumentu sieciowego.;
+                           SVE=Status fîr det skickade nÑtverksdokumentet.;
+                           PTG=O estado do documento de rede enviado.];
+                SourceExpr=Status }
+
+    { 22  ;2   ;Field     ;
+                ToolTipML=[DAN=Indikatoren, der viser dette dokument, er en kopi.;
+                           DEU=Der Indikator, der anzeigt, dass dieses Dokument eine Kopie ist.;
+                           ENU=The indicator that shows this document is a copy.;
+                           ESP=El indicador que muestra que este documento es una copia.;
+                           FIN=Ilmaisin joka nÑyttÑÑ tÑmÑ asiakirja on kopio.;
+                           FRA=L'indicateur qui montre que ce document est une copie.;
+                           NLD=De indicator die aangeeft dat dit document een kopie is.;
+                           NOR=Indikatoren som viser dette dokumentet er en kopi.;
+                           PLK=Wska´nik pokazuj•cy, æe ten dokument jest kopi•.;
+                           SVE=Indikatorn som visar detta dokument Ñr en kopia.;
+                           PTG=O indicador que mostra que este documento Ç uma c¢pia.];
+                SourceExpr=Copy }
+
+    { 14  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver tidspunkt for hvornÜr netvërksdokumentet blev oprettet.;
+                           DEU=Gibt das Datum und die Uhrzeit an, zu der das Dokument erstellt wurde.;
+                           ENU=Specifies the date and time when the network document was created.;
+                           ESP=Especifica la fecha y hora en que se cre¢ el documento de red.;
+                           FIN=MÑÑrittÑÑ pÑivÑmÑÑrÑn ja kellonajan, jolloin verkkoasiakirja luotiin.;
+                           FRA=SpÇcifie la date et l…heure auxquelles le document rÇseau a ÇtÇ crÇÇ.;
+                           NLD=Specificeert de datum en tijd waarop het netwerkdocument is gemaakt.;
+                           NOR=Angir dato og klokkeslett nÜr nettverksdokumentet ble opprettet.;
+                           PLK=Okreòla dat© i godzin© utworzenia dokumentu sieciowego.;
+                           SVE=Anger datum och tid nÑr nÑtverksdokumentet skapades.;
+                           PTG=Especifica a data e hora em que o documento de rede foi criado.];
+                SourceExpr=Created }
+
+    { 15  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver dato og tidspunkt, for hvornÜr netvërksdokumentet blev opdateret.;
+                           DEU=Gibt das Datum und die Uhrzeit an, zu der das Dokument aktualisiert wurde.;
+                           ENU=Specifies the date and time when the network document was updated.;
+                           ESP=Especifica la fecha y hora en que se actualiz¢ el documento de red.;
+                           FIN=MÑÑrittÑÑ pÑivÑmÑÑrÑn ja kellonajan, jolloin verkkoasiakirja pÑivitettiin.;
+                           FRA=SpÇcifie la date et l…heure auxquelles le document rÇseau a ÇtÇ mis Ö jour.;
+                           NLD=Specificeert de datum en tijd waarop het netwerkdocument werd bijgewerkt.;
+                           NOR=Angir dato og klokkeslett nÜr nettverksdokumentet ble oppdatert.;
+                           PLK=Okreòla dat© i godzin© aktualizacji dokumentu sieciowego.;
+                           SVE=Anger datum och tid nÑr nÑtverksdokumentet uppdaterades.;
+                           PTG=Especifica a data e hora em que o documento de rede foi atualizado.];
+                SourceExpr=Updated }
+
+    { 12  ;2   ;Field     ;
+                ToolTipML=[DAN=Den unikke identifikation i Continia Delivery Network.;
+                           DEU=Die eindeutige Kennung im Continia Delivery Network.;
+                           ENU=The unique identifier in the Continia Delivery Network.;
+                           ESP=El identificador £nico en Continia Delivery Network.;
+                           FIN=Uniikki tunniste Continia Delivery Networkissa.;
+                           FRA=L'identifiant unique dans le Continia Delivery Network.;
+                           NLD=De unieke identificatie in het Continia Delivery Network.;
+                           NOR=Den unike identifikatoren i Continia Delivery Network.;
+                           PLK=Unikatowy identyfikator w Continia Delivery Network.;
+                           SVE=Den unika identifieraren i Continia Delivery Network.;
+                           PTG=O identificador £nico no Continia Delivery Network.];
+                SourceExpr="CDN GUID";
+                Visible=FALSE }
+
+    { 19  ;0   ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 18  ;1   ;Part      ;
+                Name=CDNReceipts;
+                CaptionML=[DAN=Dokumentkvitteringer;
+                           DEU=Empfangene Belege;
+                           ENU=Document Receipts;
+                           ESP=Recibos de documentos;
+                           FIN=Tositekuitit;
+                           FRA=Reáus de document;
+                           NLD=Documentontvangsten;
+                           NOR=Dokumentkvitteringer;
+                           PLK=Przyj©cia dokument¢w;
+                           SVE=Dokumentkvitton;
+                           PTG=Recibo de Documentos];
+                SubPageLink=Document ID=FIELD(System ID);
+                PagePartID=Page6086236 }
+
+  }
+  CODE
+  {
+    VAR
+      ResendVisible@1000 : Boolean INDATASET;
+      OpenCopiedEDocumentCardQst@1001 : TextConst 'ENU=You are trying to open the "eDocument Card" page of a copied document.This will display the eDocument Card of the original document. \ (If you want to check the XML of the copied document, press the "Open XML File" action.) \\ Do you want to proceed?';
+      ResendMsg@1002 : TextConst 'DAN=Dokumentkopien blev sendt igen.;DEU=Dokumentenkopie erfolgreich erneut gesendet.;ENU=Document copy resent successfully.;ESP=Copia del documento reenviada correctamente.;FIN=Asiakirjan kopio uudelleenlÑhetetty onnistuneesti.;FRA=La copie du document a ÇtÇ renvoyÇe avec succäs.;NLD=Documentkopie succesvol opnieuw verzonden.;NOR=Dokumentkopi ble sendt pÜ nytt.;PLK=Kopia dokumentu zostaàa pomyòlnie wysàana ponownie.;SVE=Dokumentkopian har skickats igen.;PTG=C¢pia do documento reenviada com sucesso.';
+
+    LOCAL PROCEDURE IsResendVisible@2() : Boolean;
+    VAR
+      DocumentMgt@1000 : Codeunit 6086223;
+    BEGIN
+      EXIT(DocumentMgt.CanSendCopy(Rec));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

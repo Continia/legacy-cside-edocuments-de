@@ -1,0 +1,129 @@
+OBJECT Table 6225601 CTS-CDN Code List Value
+{
+  OBJECT-PROPERTIES
+  {
+    Date=16-02-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Kodelistev‘rdier;
+               DEU=Codelistenwert;
+               ENU=Code List Value;
+               ESP=Valor lista c¢digos;
+               FIN=Koodiluettelon Arvo;
+               FRA=Valeur de la liste de code;
+               NLD=Code Lijst waarde;
+               NOR=Kodelisteverdi;
+               PLK=Warto˜† listy kod¢w;
+               SVE=Kodlistv„rde;
+               PTG=Valores Lista C¢digo];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code List ID        ;Text50        ;CaptionML=[DAN=Kodeliste-ID;
+                                                              DEU=Codelisten-ID;
+                                                              ENU=Code List ID;
+                                                              ESP=ID lista c¢digos;
+                                                              FIN=Koodiluettelon Tunnus;
+                                                              FRA=ID Liste Code;
+                                                              NLD=Codelijst ID;
+                                                              NOR=Kodeliste-ID;
+                                                              PLK=Identyfikator listy kod¢w;
+                                                              SVE=Kodlist ID;
+                                                              PTG=ID da Lista de C¢digos] }
+    { 2   ;   ;Code                ;Text100       ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FIN=Koodi;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              PLK=Kod;
+                                                              SVE=Kod;
+                                                              PTG=C¢digo] }
+    { 10  ;   ;Name                ;Text200       ;CaptionML=[DAN=Navn;
+                                                              DEU=Name;
+                                                              ENU=Name;
+                                                              ESP=Nombre;
+                                                              FIN=Nimi;
+                                                              FRA=Nom;
+                                                              ITA=Nome;
+                                                              NLD=Naam;
+                                                              NOR=Navn;
+                                                              PLK=Nazwa;
+                                                              SVE=Namn;
+                                                              PTG=Nome] }
+    { 11  ;   ;Description         ;Text2048      ;CaptionML=[DAN=Beskrivelse;
+                                                              DEU=Beschreibung;
+                                                              ENU=Description;
+                                                              ESP=Descripci¢n;
+                                                              FIN=Kuvaus;
+                                                              FRA=Description;
+                                                              NLD=Omschrijving;
+                                                              NOR=Beskrivelse;
+                                                              PLK=Opis;
+                                                              SVE=Beskrivning;
+                                                              PTG=Descri‡Æo] }
+    { 20  ;   ;Translate to Record ID Tree ID;Integer;
+                                                   CaptionML=[DAN=Overs‘t til tr‘ post-id;
+                                                              DEU=Datensatz-ID Baum-ID šbersetzung;
+                                                              ENU=Translate to Record ID Tree ID;
+                                                              ESP=Traducir a Id.  rbol Id. registro;
+                                                              FIN=K„„nn„ Tallennus Tunnus Puurakenne Tunnus;
+                                                              FRA=Traduire en Record ID Tree ID;
+                                                              NLD=Vertaal naar Record ID hi‰rarchische boomstructuur ID;
+                                                              NOR=Oversett til Record ID Tree ID;
+                                                              PLK=Tˆumacz do ident. drzewa ident. rekordu;
+                                                              SVE=™vers„tt till Record ID Tree ID;
+                                                              PTG=Traduzir para ID da  rvore de ID de registo] }
+    { 25  ;   ;Translate to Record System ID;GUID ;CaptionML=[DAN=Overs‘t til post system-ID;
+                                                              DEU=Datensatzsystem-ID šbersetzung;
+                                                              ENU=Translate to Record System ID;
+                                                              ESP=Traducir a Id. sistema registro;
+                                                              FIN=K„„nn„ muotoon Record System ID;
+                                                              FRA=Traduire en ID System Record;
+                                                              NLD=Vertaal naar Record Systeem ID;
+                                                              NOR=Oversett til Record System ID;
+                                                              PLK=Tˆumacz do ident. systemowego rekordu;
+                                                              SVE=™vers„tt till Record System ID;
+                                                              PTG=Traduzir para ID Registo do Sistema] }
+  }
+  KEYS
+  {
+    {    ;Code List ID,Code                       ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE IsTranslated@1(CodeListTranslMgmt@1000 : Codeunit 6225601);
+    BEGIN
+      CodeListTranslMgmt.CodelistValueIsTranslated(Rec);
+    END;
+
+    PROCEDURE GetTranslateToTableNo@2() : Integer;
+    VAR
+      CodeList@1000 : Record 6225600;
+    BEGIN
+      CodeList.GET("Code List ID");
+      EXIT(CodeList."Translate to Table No.");
+    END;
+
+    PROCEDURE GetTranslateToFieldNo@4() : Integer;
+    VAR
+      CodeList@1000 : Record 6225600;
+    BEGIN
+      CodeList.GET("Code List ID");
+      EXIT(CodeList."Translate to Field No.");
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

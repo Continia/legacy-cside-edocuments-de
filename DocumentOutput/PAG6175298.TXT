@@ -1,0 +1,101 @@
+OBJECT Page 6175298 CDO Setup Wizard User Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=15:36:38;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Brugerops‘tning;
+               DEU=Benutzereinrichtung;
+               ENU=User Setup;
+               ESP=Configuraci¢n usuario;
+               FRA=ParamŠtres Utilisateur;
+               NLD=Gebruikers setup;
+               NOR=Bruker Oppsett;
+               SVE=Anv„ndarinst„llningar];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    SourceTable=Table91;
+    PageType=ListPart;
+    SourceTableTemporary=Yes;
+    OnOpenPage=BEGIN
+                 CreateUpdateTempRecs;
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1160040000;0;Container;
+                ContainerType=ContentArea }
+
+    { 1160040001;1;Group  ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 1160040002;2;Field  ;
+                Name=1160040002;
+                SourceExpr="User ID";
+                Editable=FALSE }
+
+    { 1160040003;2;Field  ;
+                Name=1160040003;
+                SourceExpr="Salespers./Purch. Code";
+                OnValidate=BEGIN
+                             RecChanged := TRUE;
+                           END;
+                            }
+
+  }
+  CODE
+  {
+    VAR
+      RecChanged@1160040000 : Boolean;
+
+    [External]
+    PROCEDURE CreateUpdateTempRecs@1160040000();
+    VAR
+      UserSetup@1160040000 : Record 91;
+    BEGIN
+      IF UserSetup.FINDSET THEN
+        REPEAT
+          Rec := UserSetup;
+          IF FIND THEN BEGIN
+            IF "Salespers./Purch. Code" = '' THEN BEGIN
+              Rec := UserSetup;
+              MODIFY;
+            END;
+          END ELSE
+            INSERT;
+        UNTIL UserSetup.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE UpdateRecs@1160040001();
+    VAR
+      UserSetup@1160040000 : Record 91;
+    BEGIN
+      RESET;
+      IF FINDSET THEN
+        REPEAT
+          IF UserSetup.GET("User ID") THEN BEGIN
+            UserSetup."Salespers./Purch. Code" := "Salespers./Purch. Code";
+            UserSetup.MODIFY;
+          END;
+        UNTIL NEXT = 0;
+      RecChanged := FALSE;
+    END;
+
+    [External]
+    PROCEDURE Changed@1160040002() : Boolean;
+    BEGIN
+      EXIT(RecChanged);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

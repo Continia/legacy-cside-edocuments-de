@@ -1,0 +1,570 @@
+OBJECT Table 6175275 CDO E-Mail Template MergeField
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-12-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01;
+  }
+  PROPERTIES
+  {
+    DataCaptionFields=E-Mail Template Code;
+    OnInsert=BEGIN
+               InitFields;
+             END;
+
+    OnDelete=VAR
+               MergeMLText@1000 : Record 6175319;
+             BEGIN
+               MergeMLText.SetMergeFieldFilter(Rec);
+               MergeMLText.DELETEALL();
+             END;
+
+    CaptionML=[DAN=Email skabelon flettefelter;
+               DEU=E-Mail-Vorlage Seriendruckfelder;
+               ENU=E-Mail Template Merge Field;
+               ESP=Campo plantilla correo electr¢nico;
+               FRA=Champ fusion modŠle e-mail;
+               NLD=E-mailsjabloon samenvoegveld;
+               NOR=E-post mal flettefelt;
+               SVE=E-Post mall sl† samman f„lt];
+    LookupPageID=Page6175275;
+    DrillDownPageID=Page6175275;
+  }
+  FIELDS
+  {
+    { 1   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 5   ;   ;Number              ;Integer       ;CaptionML=[DAN=Nummer;
+                                                              DEU=Nummer;
+                                                              ENU=Number;
+                                                              ESP=N£mero;
+                                                              FRA=Nombre;
+                                                              NLD=Nummer;
+                                                              NOR=Nr.;
+                                                              SVE=Nummer];
+                                                   MinValue=1;
+                                                   MaxValue=9999;
+                                                   NotBlank=Yes }
+    { 6   ;   ;Description         ;Text50        ;CaptionML=[DAN=Beskrivelse;
+                                                              DEU=Beschreibung;
+                                                              ENU=Description;
+                                                              ESP=Descripci¢n;
+                                                              FRA=Description;
+                                                              NLD=Omschrijving;
+                                                              NOR=Beskrivelse;
+                                                              SVE=Beskrivning] }
+    { 7   ;   ;Get Field From      ;Option        ;OnValidate=VAR
+                                                                EMailTemplateHeader@1000 : Record 6175283;
+                                                              BEGIN
+                                                                IF "Get Field From" <> xRec."Get Field From" THEN BEGIN
+                                                                  CASE "Get Field From" OF
+                                                                    "Get Field From"::Table:
+                                                                      BEGIN
+                                                                        EMailTemplateHeader.GET("E-Mail Template Code");
+                                                                        EMailTemplateHeader.TESTFIELD("First Table in Report");
+                                                                        VALIDATE("Get From Table No.",EMailTemplateHeader."First Table in Report");
+                                                                      END;
+                                                                    "Get Field From"::"Setup Table":
+                                                                      VALIDATE("Get From Table No.",0);
+                                                                    "Get Field From"::"E-Mail Contact (First Contact in To)":
+                                                                      VALIDATE("Get From Table No.",DATABASE::Contact);
+                                                                    "Get Field From"::"Sales Person (From User Setup)":
+                                                                      VALIDATE("Get From Table No.",DATABASE::"Salesperson/Purchaser");
+                                                                    "Get Field From"::"Employee (Link via Salesperson and User Setup)":
+                                                                      VALIDATE("Get From Table No.",DATABASE::Employee);
+                                                                    "Get Field From"::UserID:
+                                                                      VALIDATE("Get From Table No.",0);
+                                                                    "Get Field From"::"Company Name":
+                                                                      VALIDATE("Get From Table No.",0);
+                                                                    "Get Field From"::Codeunit:
+                                                                      VALIDATE("Get From Table No.",0);
+                                                                    "Get Field From"::"User Full Name":
+                                                                      VALIDATE("Get From Table No.",0);
+                                                                  END;
+                                                                  VALIDATE("Get From Field No.",0);
+                                                                  "Value From Table Field Array" := '';
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Hent felt fra;
+                                                              DEU=Feld verknpfen mit;
+                                                              ENU=Get Field From;
+                                                              ESP=Obtener campo desde;
+                                                              FRA=Obtenir champ de;
+                                                              NLD=Haal veld van;
+                                                              NOR=Hent felt fra;
+                                                              SVE=H„mta f„lt fr†n];
+                                                   OptionCaptionML=[DAN=Tabel,Ops‘tnings tabel,Email kontakt (f›rste kontakt i til),S‘lger (fra bruger ops‘tning),Medarbejder (link via s‘lger og bruger ops‘tning),Bruger ID,Regnskabsnavn,Codeunit,Brugers fuld navn;
+                                                                    DEU=Tabelle,Einrichtungstabelle,E-Mail-Kontakt (Erster Kontakt in An),Verk„ufer (aus Benutzereinrichtung),Mitarbeiter (Verknpf. . Verk„ufer u. Benutzereinr.),Benutzer-ID,Mandantenname,Codeunit,Benutzer vollst„ndiger Name;
+                                                                    ENU=Table,Setup Table,E-Mail Contact (First Contact in To),Sales Person (From User Setup),Employee (Link via Salesperson and User Setup),UserID,Company Name,Codeunit,User Full Name;
+                                                                    ESP=Tabla,Tabla configuraci¢n,Contacto correo electr¢nico (Primer contacto en 'Para'),Vendedor (de Conf. usuario),Empleado (vinculado v¡a Vendedor y Conf. usuario),Id. usuario,Nombre empresa,Codeunit,Nombre completo usuario;
+                                                                    FRA=Table,ParamŠtres table,E-mail contact (Premier contact en ·),Vendeur (De Config. Utilisateur),Employ‚ (liaison par Vendeur et Config. Utilisateur),ID Utilisateur,Nom Soci‚t‚,Codeunit,Nom utilisateur;
+                                                                    NLD=Tabel,Instellingentabel,E-mailcontact (eerste contactpersoon in Aan),Verkoper (vanuit Gebruikersinstellingen),Medewerker (koppeling via Verkoper en Gebruikersinstellingen),GebruikersID,Bedrijfsnaam,Codeunit,Volledige naam gebruiker;
+                                                                    NOR=Tabell,Oppsettstabell,E-post kontakt(f›rste kontakt i Til),Selger (fra bruker oppsett),Ansatt (fra Selger og Bruker oppsett),Bruker ID,Selskapsnavn,Codeunit,Bruker fult navn;
+                                                                    SVE=Tabell, Inst„llningstabell, E-postkontakt (f”rsta kontakt i Till), S„ljare (Fr†n anv„ndarinst„llning), Anst„lld (l„nk via s„ljare och anv„ndarinst„llning), Anv„ndar-ID, F”retagsnamn, Kodenhet, Anv„ndarens fullst„ndiga namn];
+                                                   OptionString=Table,Setup Table,E-Mail Contact (First Contact in To),Sales Person (From User Setup),Employee (Link via Salesperson and User Setup),UserID,Company Name,Codeunit,User Full Name }
+    { 10  ;   ;Get From Table No.  ;Integer       ;TableRelation=IF (Get Field From=FILTER(Table..Setup Table)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Get From Table Name");
+                                                              END;
+
+                                                   CaptionML=[DAN=Hent fra tabelnr.;
+                                                              DEU=Verknpfung mit Tabellennr.;
+                                                              ENU=Get From Table No.;
+                                                              ESP=Obtener desde n§ tabla;
+                                                              FRA=Obtenir de nø table;
+                                                              NLD=Haal van tabelnr.;
+                                                              NOR=Hent fra Tabell nr.;
+                                                              SVE=H„mta fr†n Tabell Nr.] }
+    { 11  ;   ;Get From Field No.  ;Integer       ;TableRelation=Field.No. WHERE (TableNo=FIELD(Get From Table No.));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Get From Field Name","Get From Field Caption");
+                                                                IF Description = '' THEN
+                                                                  Description := "Get From Field Caption";
+                                                              END;
+
+                                                   CaptionML=[DAN=Hent fra feltnr.;
+                                                              DEU=Verknpfung mit Feldnr.;
+                                                              ENU=Get From Field No.;
+                                                              ESP=Obtener desde n§ campo;
+                                                              FRA=Obtenir de nø champ;
+                                                              NLD=Haal van veldnr.;
+                                                              NOR=Hent fra felt nr.;
+                                                              SVE=H„mta fr†n F„lt Nr.] }
+    { 12  ;   ;Get From Table Name ;Text30        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Get From Table No.)));
+                                                   CaptionML=[DAN=Hent fra tabelnavn;
+                                                              DEU=Verknpfung mit Tabellenname;
+                                                              ENU=Get From Table Name;
+                                                              ESP=Obtener desde nombre tabla;
+                                                              FRA=Obtenir de nom table;
+                                                              NLD=Haal van tabelnaam;
+                                                              NOR=Hent fra tabell navn;
+                                                              SVE=H„mta fr†n Tabell Namn];
+                                                   Editable=No }
+    { 13  ;   ;Get From Field Name ;Text30        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field.FieldName WHERE (TableNo=FIELD(Get From Table No.),
+                                                                                             No.=FIELD(Get From Field No.)));
+                                                   CaptionML=[DAN=Hent fra feltnavn;
+                                                              DEU=Verknpfung mit Feldname;
+                                                              ENU=Get From Field Name;
+                                                              ESP=Obtener desde nombre campo;
+                                                              FRA=Obtenir de nom champ;
+                                                              NLD=Haal van veldnaam;
+                                                              NOR=Hent Fra felt Navn;
+                                                              SVE=H„mta fr†n F„lt Namn];
+                                                   Editable=No }
+    { 14  ;   ;Get From Field Caption;Text80      ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field."Field Caption" WHERE (TableNo=FIELD(Get From Table No.),
+                                                                                                   No.=FIELD(Get From Field No.)));
+                                                   CaptionML=[DAN=Hent fra feltnavn;
+                                                              DEU=Verknpfung mit Feldcaption;
+                                                              ENU=Get From Field Caption;
+                                                              ESP=Obtener desde t¡tulo campo;
+                                                              FRA=Obtenir de l‚gende champ;
+                                                              NLD=Haal van veldbijschrift;
+                                                              NOR=Hent Fra felt verdi;
+                                                              SVE=H„mta fr†n F„lt Rubrik];
+                                                   Editable=No }
+    { 16  ;   ;Codeunit ID         ;Integer       ;TableRelation=IF (Get Field From=CONST(Codeunit)) AllObj."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=BEGIN
+                                                                TESTFIELD("Get Field From","Get Field From"::Codeunit);
+                                                              END;
+
+                                                   CaptionML=[DAN=Codeunit ID;
+                                                              DEU=Codeunit ID;
+                                                              ENU=Codeunit ID;
+                                                              ESP=Id. Codeunit;
+                                                              FRA=ID codeunit;
+                                                              NLD=Codeunit-id;
+                                                              NOR=Codeunit ID;
+                                                              SVE=Codeunit ID];
+                                                   MinValue=0;
+                                                   BlankZero=Yes }
+    { 17  ;   ;Codeunit Parameter  ;Text50        ;OnValidate=BEGIN
+                                                                TESTFIELD("Get Field From","Get Field From"::Codeunit);
+                                                              END;
+
+                                                   CaptionML=[DAN=Codeunit parameter;
+                                                              DEU=Codeunit Parameter;
+                                                              ENU=Codeunit Parameter;
+                                                              ESP=Par metro codeunit;
+                                                              FRA=ParamŠtre codeunit;
+                                                              NLD=Codeunit parameter;
+                                                              NOR=Codeunit Parameter;
+                                                              SVE=Codeunit Parameter] }
+    { 20  ;   ;Type                ;Option        ;CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FRA=Type;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              SVE=Typ];
+                                                   OptionCaptionML=[DAN=Text,Hyperlink,Link til email adresse,,,Billede;
+                                                                    DEU=Text,Hyperlink,Link zur E-Mail-Adresse,,,Bild;
+                                                                    ENU=Text,Hyperlink,Link to E-Mail address,,,Picture;
+                                                                    ESP=Texto,Hiperv¡nculo,V¡nculo a direcci¢n de correo electr¢nico,,,imagen;
+                                                                    FRA=Texte,Lien Hypertexte,Lien vers adresse e-mail,,,image;
+                                                                    NLD=Tekst,Hyperlink,Link naar E-mail adres,,,Foto;
+                                                                    NOR=Tekst,Hyperlink,Link til E-post adresse,,,Bilde;
+                                                                    SVE=Text,Hyperl„nk,L„nk till e-postadress,,,Bild];
+                                                   OptionString=Text,Hyperlink,Link to E-Mail address,,,Picture }
+    { 21  ;   ;Web Address         ;Text250       ;CaptionML=[DAN=Web adresse;
+                                                              DEU=Webadresse;
+                                                              ENU=Web Address;
+                                                              ESP=Direcci¢n web;
+                                                              FRA=Adresse web;
+                                                              NLD=Webadres;
+                                                              NOR=Web adresse;
+                                                              SVE=Webbadress] }
+    { 22  ;   ;Show Text           ;Text80        ;CaptionML=[DAN=Tekst;
+                                                              DEU=Anzuzeigender Text;
+                                                              ENU=Show text;
+                                                              ESP=Mostrar texto;
+                                                              FRA=Afficher texte;
+                                                              NLD=Toon tekst;
+                                                              NOR=Vis tekst;
+                                                              SVE=Visa text] }
+    { 24  ;   ;Format String       ;Text100       ;CaptionML=[DAN=Format streng;
+                                                              DEU=Format String;
+                                                              ENU=Format String;
+                                                              ESP=Cadena de formato;
+                                                              FRA=ChaŒne formatage;
+                                                              NLD=Tekenreeks formaat;
+                                                              NOR=Format streng;
+                                                              SVE=Formatering] }
+    { 26  ;   ;Width               ;Decimal       ;CaptionML=[DAN=Bredde;
+                                                              DEU=Breite;
+                                                              ENU=Width;
+                                                              ESP=Ancho;
+                                                              FRA=Largeur;
+                                                              NLD=Breedte;
+                                                              NOR=Bredde;
+                                                              SVE=Bredd];
+                                                   DecimalPlaces=0:3;
+                                                   MinValue=0;
+                                                   BlankZero=Yes }
+    { 27  ;   ;Height              ;Decimal       ;CaptionML=[DAN=H›jde;
+                                                              DEU=H”he;
+                                                              ENU=Height;
+                                                              ESP=Altura;
+                                                              FRA=Hauteur;
+                                                              NLD=Hoogte;
+                                                              NOR=H›yde;
+                                                              SVE=H”jd];
+                                                   DecimalPlaces=0:3;
+                                                   MinValue=0;
+                                                   BlankZero=Yes }
+    { 30  ;   ;Value From Table Field Array;Text140;
+                                                   CaptionML=[DAN=V‘rdi fra tabel felt array;
+                                                              DEU=Wert aus Tabellenfeld Array;
+                                                              ENU=Value From Table Field Array;
+                                                              ESP=Valor de la matriz de campo de tabla;
+                                                              FRA=Valeur de Table Field Array;
+                                                              NLD=Waarde uit Tabel veldmatrix;
+                                                              NOR=Verdi fra tabel felt array;
+                                                              SVE=V„rde fr†n tabell f„ltmastris];
+                                                   Editable=No }
+  }
+  KEYS
+  {
+    {    ;E-Mail Template Code,Number             ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE InitFields@1060000();
+    VAR
+      EMailTemplateHeader@1060000 : Record 6175283;
+    BEGIN
+      IF "Get Field From" = "Get Field From"::Table THEN BEGIN
+        EMailTemplateHeader.GET("E-Mail Template Code");
+        "Get From Table No." := EMailTemplateHeader."First Table in Report";
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetValue@1000000000(VAR FilterRecord@1000000000 : RecordRef;VAR CIDAttachment@1001 : Record 6175274;FirstMailToContactNo@1000000004 : Code[20];LanguageCode@1003 : Code[10];FormatAsHtml@1160040000 : Boolean) ReturnValue : Text;
+    VAR
+      Salesperson@1000000006 : Record 13;
+      Cont@1000000003 : Record 5050;
+      Employee@1000000007 : Record 5200;
+      UserSetup@1000000005 : Record 91;
+      User@1002 : Record 2000000120;
+      EMailCodeunitParameter@1000000008 : Record 6175277;
+      DOEvents@1000 : Codeunit 6175298;
+      RecRef@1000000001 : RecordRef;
+    BEGIN
+      CASE "Get Field From" OF
+        "Get Field From"::Table:
+          BEGIN
+            ReturnValue := GetRecRefValue(FilterRecord,CIDAttachment,FormatAsHtml);
+          END;
+        "Get Field From"::"Setup Table":
+          BEGIN
+            IF "Get From Table No." > 0 THEN BEGIN
+              RecRef.OPEN("Get From Table No.");
+              IF RecRef.FINDFIRST THEN
+                ReturnValue := GetRecRefValue(RecRef,CIDAttachment,FormatAsHtml);
+              RecRef.CLOSE;
+            END;
+          END;
+        "Get Field From"::"E-Mail Contact (First Contact in To)":
+          IF Cont.GET(FirstMailToContactNo) THEN BEGIN
+            RecRef.GETTABLE(Cont);
+            ReturnValue := GetRecRefValue(RecRef,CIDAttachment,FormatAsHtml);
+            RecRef.CLOSE;
+          END;
+        "Get Field From"::"Sales Person (From User Setup)":
+          IF UserSetup.GET(USERID) AND (UserSetup."Salespers./Purch. Code" <> '') THEN
+            IF Salesperson.GET(UserSetup."Salespers./Purch. Code") THEN BEGIN
+              RecRef.GETTABLE(Salesperson);
+              ReturnValue := GetRecRefValue(RecRef,CIDAttachment,FormatAsHtml);
+              RecRef.CLOSE;
+            END;
+        "Get Field From"::"Employee (Link via Salesperson and User Setup)":
+          IF UserSetup.GET(USERID) AND (UserSetup."Salespers./Purch. Code" <> '') THEN BEGIN
+            Employee.SETRANGE("Salespers./Purch. Code",UserSetup."Salespers./Purch. Code");
+            IF Employee.FINDFIRST THEN BEGIN
+              RecRef.GETTABLE(Employee);
+              ReturnValue := GetRecRefValue(RecRef,CIDAttachment,FormatAsHtml);
+              RecRef.CLOSE;
+            END;
+          END;
+        "Get Field From"::UserID:
+          ReturnValue := USERID;
+        "Get Field From"::"Company Name":
+          ReturnValue := COMPANYNAME;
+        "Get Field From"::Codeunit:
+          BEGIN
+            EMailCodeunitParameter."Table No." := FilterRecord.NUMBER;
+            EMailCodeunitParameter.Position := COPYSTR(FilterRecord.GETPOSITION,1,MAXSTRLEN(EMailCodeunitParameter.Position));
+            EMailCodeunitParameter."Template Code" := "E-Mail Template Code";
+            EMailCodeunitParameter.Parameter := "Codeunit Parameter";
+            EMailCodeunitParameter."Contact No." := FirstMailToContactNo;
+            EMailCodeunitParameter."Format String" := "Format String";
+            IF STRLEN(FilterRecord.GETVIEW) <= MAXSTRLEN(EMailCodeunitParameter.View) THEN
+              EMailCodeunitParameter.View := FilterRecord.GETVIEW;
+            CODEUNIT.RUN("Codeunit ID",EMailCodeunitParameter);
+            ReturnValue := EMailCodeunitParameter.GetReturnValue;
+          END;
+        "Get Field From"::"User Full Name":
+          IF User.READPERMISSION THEN BEGIN
+            User.SETCURRENTKEY("User Name");
+            User.SETRANGE("User Name",USERID);
+            IF User.FINDFIRST THEN
+              ReturnValue := User."Full Name";
+          END;
+      END;
+
+      DOEvents.OnMergeFieldFind(Rec,FilterRecord,FirstMailToContactNo,ReturnValue);
+
+      IF FormatAsHtml THEN BEGIN
+        CASE Type OF
+          Type::Text:
+            IF ("Show Text" <> '') AND (ReturnValue <> '') THEN
+              EXIT(STRSUBSTNO(GetShowText(LanguageCode),ReturnValue));
+          Type::Hyperlink:
+            BEGIN
+              IF ("Show Text" <> '') AND (ReturnValue <> '') THEN
+                EXIT(STRSUBSTNO('<a href="%1">%2</a>',ReturnValue,STRSUBSTNO(GetShowText(LanguageCode),ReturnValue)))
+              ELSE
+                EXIT(STRSUBSTNO('<a href="%1">%1</a>',ReturnValue));
+            END;
+          Type::"Link to E-Mail address":
+            BEGIN
+              IF ("Show Text" <> '') AND (ReturnValue <> '') THEN
+                EXIT(STRSUBSTNO('<a href="mailto:%1">%2</a>',ReturnValue,STRSUBSTNO(GetShowText(LanguageCode),ReturnValue)))
+              ELSE
+                EXIT(STRSUBSTNO('<a href="mailto:%1">%1</a>',ReturnValue));
+            END;
+          Type::Picture:
+            BEGIN
+              CASE ReturnValue OF
+                '':
+                  BEGIN
+                    IF (Width > 0) AND (Height > 0) THEN
+                      EXIT(STRSUBSTNO('<img width="%1" height="%2" style="width: %1px; height: %2px;" src="%3">',Width,Height,"Web Address"))
+                    ELSE
+                      EXIT(STRSUBSTNO('<img src="%1">',"Web Address"));
+                  END;
+                'CDO::Picture':
+                  BEGIN
+                    IF (Width > 0) AND (Height > 0) THEN
+                      EXIT(STRSUBSTNO('<img width="%1" height="%2" style="width: %1px; height: %2px;" src="%3">',Width,Height,'cid:' + CIDAttachment.CID))
+                    ELSE
+                      EXIT(STRSUBSTNO('<img src="%1">','cid:' + CIDAttachment.CID));
+                  END;
+              END;
+            END;
+        END;
+      END ELSE
+        IF (Type=Type::Text) AND ("Show Text" <> '') AND (ReturnValue <> '') THEN
+          EXIT(STRSUBSTNO(GetShowText(LanguageCode),ReturnValue));
+    END;
+
+    LOCAL PROCEDURE GetRecRefValue@5(VAR RecRef@1000 : RecordRef;VAR CIDAttachment@1003 : Record 6175274;FormatAsHtml@1005 : Boolean) ReturnValue : Text;
+    VAR
+      DOTempBlob@1004 : TEMPORARY Record 6175296;
+      DOTableFieldArray@1002 : Codeunit 6175294;
+      FRef@1001 : FieldRef;
+    BEGIN
+      IF "Get From Field No." > 0 THEN BEGIN
+        FRef := RecRef.FIELD("Get From Field No.");
+        IF FORMAT(FRef.TYPE) = 'BLOB' THEN BEGIN
+          IF NOT FormatAsHtml THEN
+            EXIT;
+          FRef.CALCFIELD;
+          CIDAttachment.INIT;
+          CIDAttachment.CID := STRSUBSTNO('MergeField%1',CIDAttachment."Entry No." + 1);
+          CIDAttachment."File Name" := STRSUBSTNO('MergeFieldCID%1.jpg',CIDAttachment."Entry No." + 1);
+          CIDAttachment.Attachment := FRef.VALUE;
+          CIDAttachment.INSERT(TRUE);
+          EXIT('CDO::Picture');
+        END ELSE BEGIN
+          IF FORMAT(FRef.CLASS) ='FlowField' THEN
+            FRef.CALCFIELD;
+
+          EXIT(DOTableFieldArray.UseFormatSting(FRef.VALUE,"Format String"));
+        END;
+      END ELSE BEGIN
+        ReturnValue := DOTableFieldArray.FindFieldReleationValue(RecRef,DOTempBlob,"Value From Table Field Array","Format String");
+        IF (NOT FormatAsHtml) AND (ReturnValue = 'CDO::Picture') THEN
+          ReturnValue := '';
+        IF DOTempBlob.Blob.HASVALUE AND FormatAsHtml THEN BEGIN
+          CIDAttachment.INIT;
+          CIDAttachment.CID := STRSUBSTNO('MergeField%1',CIDAttachment."Entry No." + 1);
+          CIDAttachment."File Name" := STRSUBSTNO('MergeFieldCID%1.jpg',CIDAttachment."Entry No." + 1);
+          CIDAttachment.Attachment := DOTempBlob.Blob;
+          CIDAttachment.INSERT(TRUE);
+          EXIT('CDO::Picture');
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetTableNoName@1060001() : Text[1024];
+    BEGIN
+      IF "Get From Table No." = 0 THEN
+        EXIT;
+      CALCFIELDS("Get From Table Name");
+      EXIT(STRSUBSTNO('%1 (%2)',"Get From Table No.","Get From Table Name"));
+    END;
+
+    [External]
+    PROCEDURE GetFieldNoName@1060002() : Text[1024];
+    BEGIN
+      IF "Get From Field No." = 0 THEN
+        EXIT;
+      CALCFIELDS("Get From Field Name");
+      EXIT(STRSUBSTNO('%1 (%2)',"Get From Field No.","Get From Field Name"));
+    END;
+
+    [External]
+    PROCEDURE IsGetFromTableEditable@2() : Boolean;
+    BEGIN
+      CASE "Get Field From" OF
+        "Get Field From"::Table: EXIT(FALSE);
+        "Get Field From"::"Setup Table": EXIT(TRUE);
+        "Get Field From"::"E-Mail Contact (First Contact in To)": EXIT(FALSE);
+        "Get Field From"::"Sales Person (From User Setup)": EXIT(FALSE);
+        "Get Field From"::"Employee (Link via Salesperson and User Setup)": EXIT(FALSE);
+        "Get Field From"::UserID: EXIT(FALSE);
+        "Get Field From"::"Company Name": EXIT(FALSE);
+        "Get Field From"::Codeunit: EXIT(FALSE);
+        "Get Field From"::"User Full Name":EXIT(FALSE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE IsGetFromFieldEditable@4() : Boolean;
+    BEGIN
+      CASE "Get Field From" OF
+        "Get Field From"::Table: EXIT(TRUE);
+        "Get Field From"::"Setup Table": EXIT(TRUE);
+        "Get Field From"::"E-Mail Contact (First Contact in To)": EXIT(TRUE);
+        "Get Field From"::"Sales Person (From User Setup)": EXIT(TRUE);
+        "Get Field From"::"Employee (Link via Salesperson and User Setup)": EXIT(TRUE);
+        "Get Field From"::UserID: EXIT(FALSE);
+        "Get Field From"::"Company Name":  EXIT(FALSE);
+        "Get Field From"::Codeunit: EXIT(FALSE);
+        "Get Field From"::"User Full Name":EXIT(FALSE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE ValueFromTableFieldArrayAssistEdit@3();
+    VAR
+      Field@1000 : Record 2000000041;
+      FieldsWithRelationPage@1001 : Page 6175316;
+    BEGIN
+      IF IsGetFromFieldEditable THEN BEGIN
+        TESTFIELD("Get From Table No.");
+        Field.SETRANGE(TableNo,"Get From Table No.");
+        FieldsWithRelationPage.SETTABLEVIEW(Field);
+        FieldsWithRelationPage.RUNMODAL;
+        IF FieldsWithRelationPage.OK THEN BEGIN
+          "Value From Table Field Array" := FieldsWithRelationPage.GetTableFieldArray;
+          "Get From Field No." := 0;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ShowValueFromTableFieldArray@1() : Text;
+    VAR
+      DOTableFieldArray@1000 : Codeunit 6175294;
+    BEGIN
+      IF "Value From Table Field Array" <> '' THEN
+        EXIT(DOTableFieldArray.GetTableFieldCaption("Value From Table Field Array"));
+      IF "Get From Field No." > 0 THEN
+        EXIT(GetFieldNoName);
+    END;
+
+    PROCEDURE ShowMLText@14();
+    VAR
+      MergeMLText@1000 : Record 6175319;
+      MergeMLTextsPage@1001 : Page 6175438;
+    BEGIN
+      MergeMLText.SetMergeFieldFilter(Rec);
+      MergeMLTextsPage.SetDefaultText("Show Text");
+      MergeMLTextsPage.SETTABLEVIEW(MergeMLText);
+      MergeMLTextsPage.RUN();
+    END;
+
+    LOCAL PROCEDURE GetShowText@21(LanguageCode@1000 : Code[10]) : Text;
+    VAR
+      MergeMLText@1001 : Record 6175319;
+    BEGIN
+      IF LanguageCode = '' THEN
+        EXIT("Show Text")
+      ELSE BEGIN
+        MergeMLText.SetMergeFieldFilter(Rec);
+        MergeMLText.SETRANGE("Language Code",LanguageCode);
+        MergeMLText.SETFILTER(Text,'<>%1','');
+        IF MergeMLText.FINDFIRST THEN
+          EXIT(MergeMLText.Text)
+        ELSE
+          EXIT("Show Text");
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

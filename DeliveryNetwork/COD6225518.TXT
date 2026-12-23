@@ -1,0 +1,227 @@
+OBJECT Codeunit 6225518 CTS-CDN eDoc. Data Library
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-12-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      IsoMgt@1000 : Codeunit 6086233;
+      LocalizationMgt@1001 : Codeunit 6086235;
+      NetworkMgt@1002 : Codeunit 6225517;
+
+    PROCEDURE ValidateEndPointID@6086227(IDType@6086224 : Record 6086224;VAR IDValue@6086220 : Text;CountryRegion@6086221 : Code[10]);
+    VAR
+      Handled@6086222 : Boolean;
+      PEPPOLMgt@6086223 : Codeunit 6086232;
+    BEGIN
+      OnBeforeValidateEndPointID(IDType,IDValue,CountryRegion,Handled);
+      IF Handled THEN
+        EXIT;
+
+      CASE IDType."Network Name" OF
+        NetworkMgt.GetPeppolNetworkName:
+          BEGIN
+            CASE CountryRegion OF
+              'NO':
+                IF IDType."Identifier Type ID" = '0192' THEN
+                  IDValue := PEPPOLMgt.TrimVATNo(IDValue);
+              'SE':
+                IF IDType."Identifier Type ID" = '0007' THEN
+                  IDValue := PEPPOLMgt.TrimSEVATNo(IDValue);
+            END;
+          END;
+        NetworkMgt.GetNemHandelNetworkName:
+          BEGIN
+            CASE IDType."Identifier Type ID" OF
+              '0002':
+                IF COPYSTR(IDValue,1,2) <> 'DK' THEN
+                  IDValue := 'DK' + IDValue;
+            END;
+          END;
+      END;
+    END;
+
+    PROCEDURE SpecializeIDTypeForCompany@29(VAR IdType@1002 : Record 6086224;CompanyInfo@1000 : Record 79;NetworkName@1001 : Text[30]);
+    BEGIN
+      IF NetworkName = NetworkMgt.GetPeppolNetworkName THEN
+        CASE IsoMgt.GetCountryCodeISO31661(CompanyInfo."Country/Region Code") OF
+          'FR':
+            BEGIN
+              IF LocalizationMgt.GetCompanySIRETNo(CompanyInfo) <> '' THEN
+                IdType.GetSIRETType(NetworkName);
+            END;
+        END;
+    END;
+
+    PROCEDURE SpecializeIDTypeForCustomer@26(VAR IdType@1003 : Record 6086224;Customer@1002 : Record 18;NetworkName@1001 : Text[30]);
+    BEGIN
+      IF NetworkName = NetworkMgt.GetPeppolNetworkName THEN
+        CASE IsoMgt.GetCountryCodeISO31661(Customer."Country/Region Code") OF
+          'FR':
+            BEGIN
+              IF LocalizationMgt.GetCustomerSIRETNo(Customer) <> '' THEN
+                IdType.GetSIRETType(NetworkName);
+            END;
+        END;
+    END;
+
+    PROCEDURE GetPaymentMeansTxt@6085594(PaymentMeansCode@6187471 : Code[2];PaymentType@6085573 : 'Bank,KID,FIK') : Text[1024];
+    BEGIN
+      CASE PaymentMeansCode OF
+        '1':
+          EXIT('Not defined');
+        '31':
+          BEGIN
+            IF PaymentType = PaymentType::KID THEN
+              EXIT('KID')
+            ELSE
+              EXIT('Bank Account');
+          END;
+        '93': EXIT('FIK');
+      ELSE
+        EXIT('N/A');
+      END;
+    END;
+
+    PROCEDURE TranslateVATToPartyID@6085583(VatRegNo@6085573 : Text[30];CountryCode@6085574 : Code[10]) PartyID : Text[50];
+    BEGIN
+      CASE CountryCode OF
+        'NO':
+          EXIT(TrimVATNo(VatRegNo)); // (PEPPOL-COMMON-R041) (NO-R-001)
+        'SE':
+          EXIT(TrimSEVATNo(VatRegNo)); // (PEPPOL-COMMON-R049)
+        'BE':
+          BEGIN
+            VatRegNo := TrimVATNo(VatRegNo);
+            IF STRLEN(VatRegNo) = 9 THEN
+              VatRegNo := '0' + VatRegNo; // (PEPPOL-COMMON-R043)
+            EXIT(VatRegNo);
+          END;
+        'AU':
+          EXIT(TrimVATNo(VatRegNo));
+
+        ELSE
+          EXIT(AddCountrySpecifics(VatRegNo,CountryCode));
+      END;
+    END;
+
+    PROCEDURE TranslateVATToTaxCompanyID@6085582(VatRegNo@6085573 : Text[30];CountryCode@6085574 : Code[10]) TaxCompanyID : Text[50];
+    VAR
+      Handled@1000 : Boolean;
+    BEGIN
+      EXIT(AddCountrySpecifics(VatRegNo,CountryCode));
+    END;
+
+    PROCEDURE TranslateVATToLegalCompanyID@6085580(VatRegNo@6085573 : Text[30];CountryCode@6085574 : Code[10]) LegalCompanyID : Text[50];
+    BEGIN
+      CASE CountryCode OF
+        'DK':
+          EXIT(STRSUBSTNO('DK%1',TrimVATNo(VatRegNo)));
+        'SE':
+          EXIT(TrimSEVATNo(VatRegNo));
+        'BE':
+          BEGIN
+            VatRegNo := TrimVATNo(VatRegNo);
+            IF STRLEN(VatRegNo) = 9 THEN
+              VatRegNo := '0' + VatRegNo; // (PEPPOL-COMMON-R043)
+            EXIT(VatRegNo);
+          END;
+        ELSE
+          EXIT(TrimVATNo(VatRegNo));
+      END;
+    END;
+
+    PROCEDURE TrimVATNo@13(ToTrim@1000 : Text[250]) : Text[1024];
+    VAR
+      TempNo@1001 : Text[1024];
+    BEGIN
+      TempNo := ToTrim;
+      TempNo := DELCHR(TempNo,'=',DELCHR(TempNo,'=','0123456789'));
+      EXIT(DELCHR(TempNo,'=',' '));
+    END;
+
+    PROCEDURE TrimSEVATNo@6187477(VATNo@6187471 : Text[250]) : Text[1024];
+    VAR
+      TempVATNo@6187472 : Text[1024];
+    BEGIN
+      //SE-R-004
+      TempVATNo := TrimVATNo(VATNo);
+      IF COPYSTR(TempVATNo,STRLEN(TempVATNo) - 1,2) = '01' THEN BEGIN
+        TempVATNo := COPYSTR(TempVATNo,1,STRLEN(TempVATNo) - 2);
+        EXIT(TempVATNo);
+      END
+      ELSE
+        EXIT(TempVATNo);
+    END;
+
+    PROCEDURE AddCountrySpecifics@6085613(VATRegNo@6085573 : Text[20];CountryCode@6085574 : Code[10]) ReturnValue : Text[30];
+    VAR
+      Sufix@6085576 : Text[1024];
+      Prefix@6085575 : Text[1024];
+      Handled@6085578 : Boolean;
+    BEGIN
+      Sufix := '';
+
+      VATRegNo := TrimVATNo(VATRegNo);
+
+      // (NO-R-001)
+      IF (CountryCode = 'NO') THEN
+          Sufix := GetMVATxt;
+
+      Prefix := IsoMgt.GetCountryCodeISO31661(CountryCode);
+
+      EXIT(STRSUBSTNO('%1%2%3',Prefix,VATRegNo,Sufix))
+    END;
+
+    PROCEDURE GetMVATxt@6187474() : Text[10];
+    BEGIN
+      //NO-R-001
+      EXIT('MVA');
+    END;
+
+    PROCEDURE SetCustomerIDTypeAndCustomerID@25(TempCustomer@1001 : TEMPORARY Record 18;VAR CustomerIdType@1005 : Record 6086224;VAR CustomerIdValue@1004 : Text[250];NetworkName@1003 : Text);
+    VAR
+      CDNCustomerSetup@6086220 : Record 6086236;
+      DOMgt@6086223 : Codeunit 6086225;
+      CustomerGLN@6086222 : Text[13];
+      LocalizedIdentifier@1000 : Text;
+    BEGIN
+      CDNCustomerSetup.GET(TempCustomer."No.");
+      CustomerGLN := DOMgt.GetCustomerGLN(TempCustomer);
+      IF (CDNCustomerSetup."Use GLN for Party Legal Ident.") AND (CustomerGLN <> '') THEN BEGIN
+        CustomerIdType.GetGLNType(NetworkName);
+        CustomerIdValue := CustomerGLN;
+        EXIT;
+      END;
+
+      CustomerIdType.GetVATIdTypeForCountry(TempCustomer."Country/Region Code",NetworkName,FALSE);
+      SpecializeIDTypeForCustomer(CustomerIdType,TempCustomer,CustomerIdType."Network Name");
+      LocalizedIdentifier := LocalizationMgt.GetCustomerIdentifier(TempCustomer,CustomerIdType,TRUE);
+
+      IF LocalizedIdentifier <> '' THEN BEGIN
+        CustomerIdType := CustomerIdType;
+        CustomerIdValue := LocalizedIdentifier;
+        EXIT;
+      END;
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeValidateEndPointID@6086225(IDType@6086223 : Record 6086224;VAR IdValue@6086220 : Text;CountryRegion@6086221 : Code[10];VAR Handled@6086222 : Boolean);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

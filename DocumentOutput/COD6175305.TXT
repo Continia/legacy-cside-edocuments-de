@@ -1,0 +1,54 @@
+OBJECT Codeunit 6175305 CDO Issue Document
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=15:32:48;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE IssueReminder@1(ReminderHeader@1000 : Record 295);
+    VAR
+      IssuedReminderHeader@1002 : Record 297;
+      ReminderIssue@1001 : Codeunit 393;
+      DocumentOutput@1003 : Codeunit 6175303;
+    BEGIN
+      ReminderHeader.SETRECFILTER;
+      ReminderIssue.Set(ReminderHeader,FALSE,0D);
+      ReminderIssue.RUN;
+
+      ReminderIssue.GetIssuedReminder(IssuedReminderHeader);
+      IssuedReminderHeader.SETRECFILTER;
+      DocumentOutput.DocHandle(FALSE,IssuedReminderHeader,IssuedReminderHeader.FIELDNO("Language Code"),IssuedReminderHeader.GETVIEW(TRUE));
+    END;
+
+    [External]
+    PROCEDURE IssueFinanceChargeMemo@2(FinanceChargeMemoHeader@1000 : Record 302);
+    VAR
+      IssuedFinChargeMemoHeader@1002 : Record 304;
+      FinChrgMemoIssue@1001 : Codeunit 395;
+      DocumentOutput@1003 : Codeunit 6175303;
+    BEGIN
+      FinanceChargeMemoHeader.SETRECFILTER;
+      FinChrgMemoIssue.Set(FinanceChargeMemoHeader,FALSE,0D);
+      FinChrgMemoIssue.RUN;
+
+      FinChrgMemoIssue.GetIssuedFinChrgMemo(IssuedFinChargeMemoHeader);
+      IssuedFinChargeMemoHeader.SETRECFILTER;
+      DocumentOutput.DocHandle(FALSE,IssuedFinChargeMemoHeader,IssuedFinChargeMemoHeader.FIELDNO("Language Code"),IssuedFinChargeMemoHeader.GETVIEW(TRUE));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

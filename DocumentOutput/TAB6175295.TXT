@@ -1,0 +1,137 @@
+OBJECT Table 6175295 CDO Vendor Template Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=09-07-24;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    DataCaptionFields=Vendor No.,Vendor Name;
+    OnInsert=VAR
+               CDOVendorSetup@1160040000 : Record 6175294;
+             BEGIN
+               IF NOT CDOVendorSetup.GET("Vendor No.") THEN BEGIN
+                 CDOVendorSetup.INIT;
+                 CDOVendorSetup."Vendor No." := "Vendor No.";
+                 CDOVendorSetup.INSERT;
+               END;
+             END;
+
+    CaptionML=[DAN=Document Output kreditor skabelon ops‘tning;
+               DEU=Document Output Kreditor Vorlageneinrichtung;
+               ENU=Document Output Vendor Template Setup;
+               ESP=Document Output Configuraci¢n plantilla de proveedor;
+               FRA=Configuration modŠle fournisseur Document Output;
+               NLD=Document Output Leverancierssjablooninstellingen;
+               NOR=Document Output Leverand›r mal oppsett;
+               SVE=Document Output Leverant”r mall setup];
+    LookupPageID=Page6175380;
+    DrillDownPageID=Page6175380;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Vendor No.          ;Code20        ;TableRelation=Vendor;
+                                                   CaptionML=[DAN=Kreditornr.;
+                                                              DEU=Kreditor Nr.;
+                                                              ENU=Vendor No.;
+                                                              ESP=N§ proveedor.;
+                                                              FRA=Nø fournisseur;
+                                                              NLD=Leveranciersnr.;
+                                                              NOR=Leverand›rnr.;
+                                                              SVE=Leverant”rsnr.];
+                                                   NotBlank=Yes }
+    { 3   ;   ;Vendor Name         ;Text100       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Vendor.Name WHERE (No.=FIELD(Vendor No.)));
+                                                   CaptionML=[DAN=Kreditornavn;
+                                                              DEU=Kreditor Name;
+                                                              ENU=Vendor Name;
+                                                              ESP=Nombre proveedor;
+                                                              FRA=Nom fournisseur;
+                                                              NLD=Leveranciersnaam;
+                                                              NOR=Leverand›rnavn;
+                                                              SVE=Leverant”rsnamn];
+                                                   Editable=No }
+    { 6   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header" WHERE (Linked to=CONST(Vendor));
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod];
+                                                   NotBlank=Yes }
+    { 10  ;   ;On E-Mail (SMTP)    ;Option        ;CaptionML=[DAN=Handling ved email (SMTP);
+                                                              DEU=Bei E-Mail (SMTP);
+                                                              ENU=On E-Mail (SMTP);
+                                                              ESP=Al enviar correo electr¢nico (SMTP);
+                                                              FRA=M‚thode d'envoi;
+                                                              NLD=Op e-mail (SMTP);
+                                                              NOR=Ved e-post(SMTP);
+                                                              SVE=Vid E-Post (SMTP)];
+                                                   OptionCaptionML=[DAN=Email,Email og udskriv,Udskriv,,,spring over;
+                                                                    DEU=E-Mail, E-Mail und Druck, Druck,,,šberspringen;
+                                                                    ENU=E-Mail,E-Mail and Print,Print,,,Skip;
+                                                                    ESP=Enviar correo,Enviar correo e imprimir,Imprimir,,,Omitir;
+                                                                    FRA=Envoyer email,Envoyer email et imprimer,Imprimer,,,Ignorer;
+                                                                    NLD=E-Mail, E-Mail en afdrukken, Print,,, overslaan;
+                                                                    NOR=E-post, E-post og Skriv ut, Skriv ut, hopp over;
+                                                                    SVE=E-post, E-post och utskrift, Skriv ut,,, hoppa];
+                                                   OptionString=E-Mail,E-Mail and Print,Print,,,Skip }
+  }
+  KEYS
+  {
+    {    ;Vendor No.,E-Mail Template Code         ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE GetOutputSelections@2(TemplateCode@1007 : Code[20];VAR EmailPdf@1005 : Boolean;VAR EmailXml@1004 : Boolean;VAR DOPrint@1003 : Boolean;VAR AppendToPDF@1002 : Boolean;VAR Skip@1000 : Boolean);
+    BEGIN
+      CASE "On E-Mail (SMTP)" OF
+        "On E-Mail (SMTP)"::"E-Mail":
+           EmailPdf := TRUE;
+        "On E-Mail (SMTP)"::"E-Mail and Print":
+          BEGIN
+            EmailPdf := TRUE;
+            DOPrint := TRUE;
+          END;
+        "On E-Mail (SMTP)"::Print:
+          DOPrint := TRUE;
+        "On E-Mail (SMTP)"::Skip:
+          Skip := TRUE;
+      END;
+    END;
+
+    PROCEDURE GetAsSendCode@1(VAR SendCode@1008 : Record 6175300);
+    VAR
+      DOSetup@1009 : Record 6175281;
+      DOSendCode@1000 : Record 6175300;
+    BEGIN
+      SendCode.INIT;
+      SendCode.Email := SendCode.Email::Skip;
+      CASE "On E-Mail (SMTP)" OF
+        "On E-Mail (SMTP)"::"E-Mail":
+          SendCode.Email := SendCode.Email::PDF;
+        "On E-Mail (SMTP)"::"E-Mail and Print":
+          BEGIN
+            SendCode.Email := SendCode.Email::PDF;
+            SendCode.Print := TRUE;
+          END;
+        "On E-Mail (SMTP)"::Print:
+          SendCode.Print := TRUE;
+        "On E-Mail (SMTP)"::Skip:
+          SendCode.Email := SendCode.Email::Skip;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

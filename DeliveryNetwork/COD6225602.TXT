@@ -1,0 +1,245 @@
+OBJECT Codeunit 6225602 CTS-CDN CodeList Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-02-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE GetCodelistValueName@1(eTableVariant@1001 : Variant;FieldNo@1000 : Integer;ValueCode@1007 : Text) ValueName : Text;
+    VAR
+      eTableRecRef@1003 : RecordRef;
+      CodeListValue@1002 : Record 6225601;
+      CodeListId@1006 : Text;
+      XmlStructureCode@1004 : Code[20];
+      Direction@1005 : 'Incoming,Outgoing';
+    BEGIN
+      IF NOT eTableVariant.ISRECORD THEN
+        EXIT;
+      eTableRecRef.GETTABLE(eTableVariant);
+
+      GetETableHeaderValues(eTableRecRef,XmlStructureCode,Direction);
+      IF NOT FindFirstCodeListId(XmlStructureCode,eTableRecRef.NUMBER,FieldNo,CodeListId) THEN
+        EXIT;
+
+      CodeListValue.SETRANGE("Code List ID",CodeListId);
+      IF CodeListValue.GET(CodeListId,ValueCode) THEN
+        EXIT(CodeListValue.Name);
+    END;
+
+    PROCEDURE GetCodelistValueName2@6(XmlStructureCode@1001 : Code[20];eTableNo@1008 : Integer;FieldNo@1000 : Integer;ValueCode@1007 : Text) ValueName : Text;
+    VAR
+      CodeListValue@1002 : Record 6225601;
+      CodeListId@1006 : Text;
+    BEGIN
+      IF NOT FindFirstCodeListId(XmlStructureCode,eTableNo,FieldNo,CodeListId) THEN
+        EXIT;
+
+      CodeListValue.SETRANGE("Code List ID",CodeListId);
+      IF CodeListValue.GET(CodeListId,ValueCode) THEN
+        EXIT(CodeListValue.Name);
+    END;
+
+    PROCEDURE GetCodelistValueName3@8(CodeListID@1000 : Text[50];ValueCode@1007 : Text) ValueName : Text;
+    VAR
+      CodeListValue@1002 : Record 6225601;
+    BEGIN
+      CodeListValue.SETRANGE("Code List ID",CodeListID);
+      IF CodeListValue.GET(CodeListID,ValueCode) THEN
+        EXIT(CodeListValue.Name);
+    END;
+
+    PROCEDURE ValidateCodelistValue@5(eTableVariant@1008 : Variant;FieldNo@1002 : Integer;VAR ValueCode@1009 : Text);
+    VAR
+      eTableRecRef@1000 : RecordRef;
+      CodeListValue@1001 : Record 6225601;
+      CodeListId@1004 : Text;
+      XmlStructureCode@1005 : Code[20];
+      Direction@1003 : 'Incoming,Outgoing';
+    BEGIN
+      IF NOT eTableVariant.ISRECORD THEN
+        EXIT;
+      eTableRecRef.GETTABLE(eTableVariant);
+
+      GetETableHeaderValues(eTableRecRef,XmlStructureCode,Direction);
+      IF NOT FindFirstCodeListId(XmlStructureCode,eTableRecRef.NUMBER,FieldNo,CodeListId) THEN
+        EXIT;
+
+      CodeListValue.SETRANGE("Code List ID",CodeListId);
+      IF CodeListValue.GET(CodeListId,ValueCode) THEN
+        EXIT;
+
+      CodeListValue.SETFILTER(Code,STRSUBSTNO('@*%1*',ValueCode));
+      IF CodeListValue.FINDFIRST THEN BEGIN
+        ValueCode := CodeListValue.Code;
+        EXIT;
+      END;
+
+      CodeListValue.SETRANGE(Code);
+      CodeListValue.SETFILTER(Name,STRSUBSTNO('@*%1*',ValueCode));
+      IF CodeListValue.FINDFIRST THEN BEGIN
+        ValueCode := CodeListValue.Code;
+        EXIT;
+      END;
+    END;
+
+    PROCEDURE LookupCodelistValues@4(eTableVariant@1008 : Variant;FieldNo@1002 : Integer;VAR TextValue@1009 : Text) Updated : Boolean;
+    VAR
+      eTableRecRef@1000 : RecordRef;
+      CodeListValue@1001 : Record 6225601;
+      CodeListId@1004 : Text;
+      XmlStructureCode@1005 : Code[20];
+      Direction@1003 : 'Incoming,Outgoing';
+      PageRecordSelectEnabled@1007 : Boolean;
+    BEGIN
+      IF NOT eTableVariant.ISRECORD THEN
+        EXIT;
+      eTableRecRef.GETTABLE(eTableVariant);
+
+      GetETableHeaderValues(eTableRecRef,XmlStructureCode,Direction);
+      IF NOT FindFirstCodeListId(XmlStructureCode,eTableRecRef.NUMBER,FieldNo,CodeListId) THEN
+        EXIT;
+
+      PageRecordSelectEnabled := (Direction = Direction::Outgoing);
+
+      CodeListValue.FILTERGROUP(100);
+      CodeListValue.SETRANGE("Code List ID",CodeListId);
+      CodeListValue.FILTERGROUP(0);
+      IF CodeListValue.GET(CodeListId,TextValue) THEN; // Used for user experience
+      IF PageRecordSelectEnabled THEN BEGIN
+        IF PAGE.RUNMODAL(PAGE::"CTS-CDN CodeList Values Select",CodeListValue) = ACTION::LookupOK THEN BEGIN
+          TextValue := CodeListValue.Code;
+          Updated := TRUE;
+        END;
+      END ELSE
+        PAGE.RUNMODAL(PAGE::"CTS-CDN CodeList Values Select",CodeListValue);
+    END;
+
+    PROCEDURE LookupCodelistValuesForCodeList@11(CodeListId@1006 : Text[50];VAR TextValue@1009 : Text) Updated : Boolean;
+    VAR
+      eTableRecRef@1000 : RecordRef;
+      CodeListValue@1001 : Record 6225601;
+      XmlStructureCode@1005 : Code[20];
+      Direction@1003 : 'Incoming,Outgoing';
+      PageRecordSelectEnabled@1007 : Boolean;
+    BEGIN
+      IF CodeListId = '' THEN
+        EXIT;
+
+      CodeListValue.FILTERGROUP(100);
+      CodeListValue.SETRANGE("Code List ID",CodeListId);
+      CodeListValue.FILTERGROUP(0);
+      IF CodeListValue.GET(CodeListId,TextValue) THEN; // Used for user experience
+        IF PAGE.RUNMODAL(PAGE::"CTS-CDN CodeList Values Select",CodeListValue) = ACTION::LookupOK THEN BEGIN
+          TextValue := CodeListValue.Code;
+          Updated := TRUE;
+        END;
+    END;
+
+    PROCEDURE GetCodelistCodeValueFromTranslatedRecord@7(TranslateToRecVariant@1003 : Variant;AssignToEDocRec@1009 : Variant;AssignToFieldNo@1010 : Integer) : Text;
+    VAR
+      CodeListValue@1001 : Record 6225601;
+      AssignToEDocRecRef@1013 : RecordRef;
+      XmlStructureCode@1015 : Code[20];
+      Direction@1014 : 'Incoming,Outgoing';
+    BEGIN
+      AssignToEDocRecRef.GETTABLE(AssignToEDocRec);
+      GetETableHeaderValues(AssignToEDocRecRef,XmlStructureCode,Direction);
+      GetCodelistValueFromTranslatedRecord(TranslateToRecVariant,CodeListValue,XmlStructureCode,AssignToEDocRecRef.NUMBER,AssignToFieldNo);
+      EXIT(CodeListValue.Code);
+    END;
+
+    LOCAL PROCEDURE GetCodelistValueFromTranslatedRecord@17(TranslateToRecVariant@1003 : Variant;VAR CodeListValue@1001 : Record 6225601;XmlStructureCode@1007 : Code[20];eTableNo@1004 : Integer;eTableFieldNo@1005 : Integer);
+    VAR
+      CodeListTranslMgmt@1000 : Codeunit 6225601;
+      XMLStructureMgt@1006 : Codeunit 6225501;
+      TempXmlStructure@1008 : TEMPORARY Record 6225501;
+      TranslateToRecRef@1002 : RecordRef;
+    BEGIN
+      CLEAR(CodeListValue);
+      TranslateToRecRef.GETTABLE(TranslateToRecVariant);
+      XMLStructureMgt.FindFirstXmlStructureEntryByETableField(XmlStructureCode,eTableNo,eTableFieldNo,TempXmlStructure);
+      CodeListTranslMgmt.GetCodelistValueFromTranslatedRecord(TranslateToRecVariant,TempXmlStructure.GetCodeListId,CodeListValue);
+    END;
+
+    PROCEDURE IsValidCodelistCodeValue@9(CodelistValueCode@1004 : Text;AssignToEDocRec@1009 : Variant;AssignToFieldNo@1010 : Integer) : Boolean;
+    VAR
+      CodeListTranslMgmt@1000 : Codeunit 6225601;
+      TempXmlStructure@1008 : TEMPORARY Record 6225501;
+      TranslateToRecRef@1002 : RecordRef;
+      CodeListValue@1001 : Record 6225601;
+      eTableManagement@1012 : Codeunit 6225510;
+      AssignToEDocRecRef@1013 : RecordRef;
+      XmlStructureCode@1015 : Code[20];
+      Direction@1014 : 'Incoming,Outgoing';
+      XMLStructureMgt@1003 : Codeunit 6225501;
+    BEGIN
+      AssignToEDocRecRef.GETTABLE(AssignToEDocRec);
+      GetETableHeaderValues(AssignToEDocRecRef,XmlStructureCode,Direction);
+      IF NOT XMLStructureMgt.FindFirstXmlStructureEntryByETableField(XmlStructureCode,AssignToEDocRecRef.NUMBER,AssignToFieldNo,TempXmlStructure) THEN
+        EXIT(FALSE);
+      EXIT(CodeListValue.GET(TempXmlStructure.GetCodeListId,CodelistValueCode));
+    END;
+
+    LOCAL PROCEDURE FindFirstCodeListId@3(XMLStructureCode@1002 : Code[20];TableNo@1001 : Integer;FieldNo@1000 : Integer;VAR CodeListId@1003 : Text) Found : Boolean;
+    VAR
+      TempCombinedExtStructure@1004 : TEMPORARY Record 6225501;
+      XMLStructureMgt@1005 : Codeunit 6225501;
+      XMLStructureRefs@1006 : Record 6225502;
+    BEGIN
+      XMLStructureMgt.GetCombinedExtensionStructure(TempCombinedExtStructure,XMLStructureCode);
+      TempCombinedExtStructure.SETRANGE("Table No.",TableNo);
+      TempCombinedExtStructure.SETRANGE("Field No.",FieldNo);
+      IF NOT TempCombinedExtStructure.FINDSET THEN
+        EXIT(FALSE);
+      XMLStructureRefs.SETRANGE(Type,XMLStructureRefs.Type::CodeList);
+      REPEAT
+        XMLStructureRefs.SETRANGE("Related Entry ID",TempCombinedExtStructure."Entry ID");
+        IF XMLStructureRefs.FINDFIRST THEN BEGIN
+          CodeListId := XMLStructureRefs.ID;
+          EXIT(TRUE);
+        END;
+      UNTIL TempCombinedExtStructure.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetETableHeaderValues@2(eTableRecRef@1000 : RecordRef;VAR XmlStructureCode@1003 : Code[20];VAR Direction@1005 : Option);
+    VAR
+      HeaderTableRecRef@1002 : RecordRef;
+      HeaderTableNo@1004 : Integer;
+      HeaderTableFieldRef@1001 : FieldRef;
+      eDocTableMgt@1006 : Codeunit 6225510;
+    BEGIN
+      IF eDocTableMgt.IsEDocHeaderRec(eTableRecRef) THEN BEGIN
+        XmlStructureCode := eTableRecRef.FIELD(3).VALUE; // XML Structure Code
+        Direction := eTableRecRef.FIELD(4).VALUE; // Direction
+        EXIT;
+      END;
+      IF eDocTableMgt.IsEDocLineRec(eTableRecRef) THEN BEGIN
+        HeaderTableNo := eDocTableMgt.GetHeaderTableNoFromLineNo(eTableRecRef.NUMBER);
+      END ELSE
+        HeaderTableNo := eTableRecRef.FIELD(4).VALUE; // Header Table No.
+      HeaderTableRecRef.OPEN(HeaderTableNo);
+      HeaderTableFieldRef := HeaderTableRecRef.FIELD(1); // Type
+      HeaderTableFieldRef.SETRANGE(eTableRecRef.FIELD(1).VALUE); // Header Type
+      HeaderTableFieldRef := HeaderTableRecRef.FIELD(2); // No.
+      HeaderTableFieldRef.SETRANGE(eTableRecRef.FIELD(2).VALUE); // Document No.
+      HeaderTableRecRef.FINDFIRST;
+      XmlStructureCode := HeaderTableRecRef.FIELD(3).VALUE; // XML Structure Code
+      Direction := HeaderTableRecRef.FIELD(4).VALUE; // Direction
+      EXIT;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

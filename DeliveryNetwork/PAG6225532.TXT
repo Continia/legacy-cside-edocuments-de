@@ -1,0 +1,98 @@
+OBJECT Page 6225532 CTS-CDN Document Note Card
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-02-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=eDokument node;
+               DEU=eDokument Hinweis;
+               ENU=eDocument Note;
+               ESP=Nota eDocumento;
+               FIN=eDokumentin Huomio;
+               FRA=Remarque e-Document;
+               NLD=eDocument opmerking;
+               NOR=eDokument merknad;
+               PLK=Komentarz do e-dokumentu;
+               SVE=eDokument notering;
+               PTG=Nota do eDocumento];
+    SourceTable=Table6225536;
+    DataCaptionExpr=CurrPageCaption;
+    OnOpenPage=BEGIN
+                 IF "Line No." <> 0 THEN
+                   CurrPageCaption := "Document No." + ' ' + FORMAT("Line No.")
+                 ELSE
+                   CurrPageCaption := "Document No.";
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       DocumentNote := COPYSTR(Rec.GetNoteAsText,1,50);
+                       DocumentNoteEditable := CurrPage.EDITABLE;
+                     END;
+
+    OnNewRecord=BEGIN
+                  DocumentNoteEditable := CurrPage.EDITABLE;
+                END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;    ;Container ;
+                ContainerType=ContentArea }
+
+    { 3   ;1   ;Field     ;
+                CaptionML=[DAN=Note;
+                           DEU=Hinweis;
+                           ENU=Note;
+                           ESP=Nota;
+                           FIN=Muistio;
+                           FRA=Note;
+                           NLD=Opmerking;
+                           NOR=Merknad;
+                           PLK=Uwaga;
+                           SVE=Notera;
+                           PTG=Nota];
+                SourceExpr=DocumentNote;
+                Editable=DocumentNoteEditable;
+                MultiLine=Yes;
+                OnValidate=BEGIN
+                             SetDocumentNote(DocumentNote);
+                           END;
+                            }
+
+    { 2   ;1   ;Field     ;
+                SourceExpr="Language ID" }
+
+  }
+  CODE
+  {
+    VAR
+      DocumentNote@1000 : Text;
+      CurrPageCaption@1001 : Text[250];
+      DocumentNoteEditable@1002 : Boolean;
+
+    [External]
+    PROCEDURE SetDocumentNote@120(NewDocumentNote@1000 : Text);
+    VAR
+      TempBlob@1001 : TEMPORARY Record 6192868;
+      WriteStream@1002 : OutStream;
+    BEGIN
+      CLEAR(Note);
+      IF NewDocumentNote = '' THEN
+        EXIT;
+      TempBlob.INIT;
+      TempBlob.Blob.CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(NewDocumentNote);
+      Note := TempBlob.Blob;
+      IF NOT INSERT THEN
+        MODIFY;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

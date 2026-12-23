@@ -1,0 +1,213 @@
+OBJECT Codeunit 6175315 CDO Remittance Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=07-03-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01.04;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE VendorLedgerEntryEMailRemittance@1(VAR VendorLedgerEntry@1000 : Record 25);
+    VAR
+      Vendor@1002 : Record 23;
+      EMailTemplateLine@1004 : Record 6175284;
+      RecRef@1003 : RecordRef;
+      VariantRec@1005 : Variant;
+    BEGIN
+      IF NOT VendorLedgerEntry.FINDFIRST THEN
+        EXIT;
+
+      VendorLedgerEntry.SETRANGE("Vendor No.",VendorLedgerEntry."Vendor No.");
+      VendorLedgerEntry.SETRANGE("Document Type",VendorLedgerEntry."Document Type"::Payment);
+      IF NOT VendorLedgerEntry.FINDFIRST THEN
+        EXIT;
+
+      Vendor.GET(VendorLedgerEntry."Vendor No.");
+      RecRef.GETTABLE(VendorLedgerEntry);
+      IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(84,GetLedgerReportID(),Vendor."Language Code",RecRef) THEN BEGIN // 84 = P.V.Remit.
+        VariantRec := VendorLedgerEntry;
+        EMailTemplateLine.OpenOutlookEMail(RecRef,VariantRec,84); // 84 = P.V.Remit.
+      END;
+    END;
+
+    [External]
+    PROCEDURE PaymentJournalRemittanceAdvice@2(VAR GenJournalLine@1000 : Record 81);
+    VAR
+      VendorRemittanceAdvicePage@1001 : Page 6175305;
+    BEGIN
+      VendorRemittanceAdvicePage.initPage(GenJournalLine);
+      VendorRemittanceAdvicePage.RUNMODAL;
+    END;
+
+    LOCAL PROCEDURE GetLedgerReportID@3() : Integer;
+    VAR
+      DOSetup@1000 : Record 6175281;
+    BEGIN
+      DOSetup.GET;
+      EXIT(DOSetup.GetRemittanceLedgerReportNo(TRUE));
+    END;
+
+    LOCAL PROCEDURE "-- Gen. Journal Line --"@4();
+    BEGIN
+    END;
+
+    [External]
+    PROCEDURE GenJournalLinePrintPDF@61(VAR GenJournalLine@1000 : Record 81;VAR Vendor@1005 : Record 23);
+    VAR
+      VendorTemp@1006 : TEMPORARY Record 23;
+      LocalGenJournalLine@1004 : Record 81;
+      EMailTemplateLine@1008 : Record 6175284;
+      RecRef@1003 : RecordRef;
+      VariantRec@1007 : Variant;
+      ShowPrintDialog@1001 : Boolean;
+    BEGIN
+      CopyAndSetFilters(LocalGenJournalLine,GenJournalLine);
+      LocalGenJournalLine.SETRANGE("Account No.",Vendor."No.");
+      LocalGenJournalLine.FINDFIRST;
+      RecRef.GETTABLE(LocalGenJournalLine);
+
+      IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(86,GetJnlReportID(),Vendor."Language Code",RecRef) THEN BEGIN // 86 = V.Remittance
+        VariantRec := LocalGenJournalLine;
+        EMailTemplateLine.Print(RecRef,VariantRec,ShowPrintDialog,86); // 86 = V.Remittance
+      END;
+    END;
+
+    [External]
+    PROCEDURE GenJournalLineSaveDoc@63(VAR GenJournalLine@1001 : Record 81;VAR Vendor@1000 : Record 23);
+    VAR
+      VendorTemp@1005 : TEMPORARY Record 23;
+      LocalGenJournalLine@1004 : Record 81;
+      EMailTemplateLine@1006 : Record 6175284;
+      RecRef@1003 : RecordRef;
+      VariantRec@1007 : Variant;
+    BEGIN
+      CopyAndSetFilters(LocalGenJournalLine,GenJournalLine);
+      LocalGenJournalLine.SETRANGE("Account No.",Vendor."No.");
+      LocalGenJournalLine.FINDFIRST;
+      RecRef.GETTABLE(LocalGenJournalLine);
+
+      IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(86,GetJnlReportID(),Vendor."Language Code",RecRef) THEN BEGIN // 86 = V.Remittance
+        VariantRec := LocalGenJournalLine;
+        EMailTemplateLine.SaveDoc(RecRef,VariantRec,86); // 86 = V.Remittance
+      END;
+    END;
+
+    [External]
+    PROCEDURE GenJournalLineOpenEMail@60(VAR GenJournalLine@1000 : Record 81;VAR Vendor@1004 : Record 23);
+    VAR
+      LocalGenJournalLine@1003 : Record 81;
+      EMailTemplateLine@1005 : Record 6175284;
+      RecRef@1002 : RecordRef;
+      VariantRec@1007 : Variant;
+    BEGIN
+      CopyAndSetFilters(LocalGenJournalLine,GenJournalLine);
+      LocalGenJournalLine.SETRANGE("Account No.",Vendor."No.");
+      LocalGenJournalLine.FINDFIRST;
+      RecRef.GETTABLE(LocalGenJournalLine);
+
+      IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(86,GetJnlReportID(),Vendor."Language Code",RecRef) THEN BEGIN // 86 = V.Remittance
+        VariantRec := LocalGenJournalLine;
+        EMailTemplateLine.OpenOutlookEMail(RecRef,VariantRec,86); // 86 = V.Remittance
+      END;
+    END;
+
+    [External]
+    PROCEDURE GenJournalLinePrintEMail@59(VAR GenJournalLine@1000 : Record 81;VAR Vendor@1004 : Record 23);
+    VAR
+      VendorTemp@1005 : TEMPORARY Record 23;
+      LocalGenJournalLine@1003 : Record 81;
+      EMailTemplateLine@1006 : Record 6175284;
+      RecRef@1002 : RecordRef;
+      VariantRec@1007 : Variant;
+    BEGIN
+      CopyAndSetFilters(LocalGenJournalLine,GenJournalLine);
+      VendorTemp.COPY(Vendor,TRUE);
+      IF VendorTemp.FINDSET THEN
+        REPEAT
+          LocalGenJournalLine.SETRANGE("Account No.",VendorTemp."No.");
+          LocalGenJournalLine.FINDFIRST;
+          RecRef.GETTABLE(LocalGenJournalLine);
+          IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(86,GetJnlReportID(),VendorTemp."Language Code",RecRef) THEN BEGIN // 86 = V.Remittance
+            VariantRec := LocalGenJournalLine;
+            EMailTemplateLine.HandleDoc(RecRef,VariantRec,86); // 86 = V.Remittance
+          END;
+        UNTIL VendorTemp.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE GenJournalLineSendToQueue@58(VAR GenJournalLine@1000 : Record 81;VAR Vendor@1004 : Record 23);
+    VAR
+      VendorTemp@1005 : TEMPORARY Record 23;
+      LocalGenJournalLine@1003 : Record 81;
+      EMailTemplateLine@1006 : Record 6175284;
+      RecRef@1002 : RecordRef;
+      VariantRec@1007 : Variant;
+    BEGIN
+      CopyAndSetFilters(LocalGenJournalLine,GenJournalLine);
+      VendorTemp.COPY(Vendor,TRUE);
+      IF VendorTemp.FINDSET THEN
+        REPEAT
+          LocalGenJournalLine.SETRANGE("Account No.",VendorTemp."No.");
+          LocalGenJournalLine.FINDFIRST;
+          RecRef.GETTABLE(LocalGenJournalLine);
+          IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(86,GetJnlReportID(),VendorTemp."Language Code",RecRef) THEN BEGIN // 86 = V.Remittance
+            VariantRec := LocalGenJournalLine;
+            EMailTemplateLine.QueueMailCombined(RecRef,VariantRec,86,0,VendorTemp."No."); // 86 = V.Remittance
+          END;
+        UNTIL VendorTemp.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetJnlReportID@6() : Integer;
+    VAR
+      DOSetup@1000 : Record 6175281;
+    BEGIN
+      DOSetup.GET;
+      EXIT(DOSetup.GetRemittanceJnlReportNo(TRUE));
+    END;
+
+    LOCAL PROCEDURE "-- Show Actions --"@5();
+    BEGIN
+    END;
+
+    [External]
+    PROCEDURE IsQueueActive@17() : Boolean;
+    VAR
+      DOFunctions@1000 : Codeunit 6175299;
+    BEGIN
+      EXIT(DOFunctions.IsQueueActive);
+    END;
+
+    [External]
+    PROCEDURE ShowPrintAction@62() : Boolean;
+    VAR
+      DOFunctions@1000 : Codeunit 6175299;
+    BEGIN
+      EXIT(DOFunctions.ShowPrintAction);
+    END;
+
+    LOCAL PROCEDURE "-- General --"@20();
+    BEGIN
+    END;
+
+    LOCAL PROCEDURE CopyAndSetFilters@21(VAR ToGenJournalLine@1001 : Record 81;VAR FromGenJournalLine@1000 : Record 81);
+    BEGIN
+      ToGenJournalLine.COPY(FromGenJournalLine);
+      ToGenJournalLine.SETRANGE("Journal Template Name",FromGenJournalLine."Journal Template Name");
+      ToGenJournalLine.SETRANGE("Journal Batch Name",FromGenJournalLine."Journal Batch Name");
+      ToGenJournalLine.SETRANGE("Account Type",FromGenJournalLine."Account Type"::Vendor);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

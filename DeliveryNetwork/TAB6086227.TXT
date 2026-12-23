@@ -1,0 +1,380 @@
+OBJECT Table 6086227 CTS-CDN Profile Sel. Parameter
+{
+  OBJECT-PROPERTIES
+  {
+    Date=09-04-25;
+    Time=01:00:00;
+    Version List=DNW13.70.00.25.04;
+  }
+  PROPERTIES
+  {
+    OnInsert=BEGIN
+               IF ("Network Name" = 'peppol') OR ("Network Name" = 'nemhandel') THEN
+                 SetProfileDirFromLicense;
+             END;
+
+    CaptionML=[DAN=Deltagelses-profilrelation;
+               DEU=Teilnehmer Profil Beziehung;
+               ENU=Participation Profile Relation;
+               ESP=Relaci¢n perfil participaci¢n;
+               FIN=Osallistumisprofiilisuhde;
+               FRA=Relation du profil de participation;
+               NLD=Participation Profielrelatie;
+               NOR=Deltakelses-profilrelasjon;
+               PLK=Relacja profilu uczestnictwa;
+               SVE=Relation till deltagande;
+               PTG=Relaá∆o do Perfil de Participaá∆o];
+    LookupPageID=Page6086221;
+    DrillDownPageID=Page6086221;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Network Name        ;Text30        ;TableRelation="CTS-CDN Network";
+                                                   CaptionML=[DAN=Netvërksnavn;
+                                                              DEU=Netzwerkname;
+                                                              ENU=Network Name;
+                                                              ESP=Nombre de red;
+                                                              FIN=Verkon nimi;
+                                                              FRA=Nom rÇseau;
+                                                              NLD=Netwerknaam;
+                                                              NOR=Nettverksnavn;
+                                                              PLK=Nazwa sieci;
+                                                              SVE=NÑtverksnamn;
+                                                              PTG=Nome da rede] }
+    { 2   ;   ;Participation Identifier Type;Integer;
+                                                   CaptionML=[DAN=Deltagelses-identifikationstype;
+                                                              DEU=Typ der Teilnehmerkennung;
+                                                              ENU=Participation Identifier Type;
+                                                              ESP=Tipo identificador participaci¢n;
+                                                              FIN=Osallistumistunnisteen tyyppi;
+                                                              FRA=Type d'identifiant de participation;
+                                                              NLD=Participation Identificatietype;
+                                                              NOR=Deltakelses-identifikasjonstype;
+                                                              PLK=Typ ID uczestnictwa;
+                                                              SVE=Deltagaridentifieringstyp;
+                                                              PTG=Tipo de Identificador de Participaá∆o] }
+    { 3   ;   ;Participation Identifier Value;Text50;
+                                                   CaptionML=[DAN=Deltagelses-identifikationsvërdi;
+                                                              DEU=Wert der Teilnehmerkennung;
+                                                              ENU=Participation Identifier Value;
+                                                              ESP=Valor identificador participaci¢n;
+                                                              FIN=Osallistumistunnisteen arvo;
+                                                              FRA=Valeur de l'identifiant de participation;
+                                                              NLD=Participation Identifier waarde;
+                                                              NOR=Deltakelses-identifikasjonsverdi;
+                                                              PLK=WartoòÜ ID uczestnictwa;
+                                                              SVE=DeltagaridentifieringsvÑrde;
+                                                              PTG=Valor de Identificador de Participaá∆o] }
+    { 4   ;   ;Type                ;Option        ;OnValidate=BEGIN
+                                                                "Lookup Info" := '';
+                                                              END;
+
+                                                   CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FIN=Tyyppi;
+                                                              FRA=Type;
+                                                              ITA=Tipo;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              PLK=Typ;
+                                                              SVE=Typ;
+                                                              PTG=Tipo];
+                                                   OptionCaptionML=[DAN=Gruppe,Profil;
+                                                                    DEU=Gruppe,Profil;
+                                                                    ENU=Group,Profile;
+                                                                    ESP=Grupo,Perfil;
+                                                                    FIN=RyhmÑ,Profiili;
+                                                                    FRA=Groupe,Profil;
+                                                                    NLD=Groep,Profiel;
+                                                                    NOR=Gruppe,profil;
+                                                                    PLK=Grupa,Profil;
+                                                                    SVE=Grupp,Profil;
+                                                                    PTG=Grupo,Perfil];
+                                                   OptionString=Group,Profile }
+    { 5   ;   ;Code                ;Code30        ;TableRelation=IF (Type=CONST(Profile)) "CTS-CDN Network Profile"."Filter Code" WHERE (Network Name=FIELD(Network Name),
+                                                                                                                                         Enabled=CONST(Yes),
+                                                                                                                                         Disabled Date=CONST())
+                                                                                                                                         ELSE IF (Type=CONST(Group)) "CTS-CDN Network Profile Group".Code WHERE (Network Name=FIELD(Network Name));
+                                                   OnValidate=VAR
+                                                                NetworkProfileGroup@6085573 : Record 6086223;
+                                                                NetworkProfile@6085574 : Record 6086222;
+                                                                ProfileID@6085575 : Integer;
+                                                              BEGIN
+                                                                IF Type = Type::Group THEN BEGIN
+                                                                  IF NetworkProfileGroup.GET("Network Name",Code) THEN BEGIN
+                                                                    Description := NetworkProfileGroup.Description;
+                                                                  END;
+                                                                END ELSE
+                                                                  IF EVALUATE(ProfileID,Code) THEN
+                                                                    IF NetworkProfile.GET(ProfileID) THEN
+                                                                      Description := NetworkProfile.Description;
+
+                                                                "Lookup Info" := '';
+                                                              END;
+
+                                                   ValidateTableRelation=No;
+                                                   CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FIN=Koodi;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              PLK=Kod;
+                                                              SVE=Kod;
+                                                              PTG=C¢digo] }
+    { 6   ;   ;Description         ;Text250       ;CaptionML=[DAN=Beskrivelse;
+                                                              DEU=Beschreibung;
+                                                              ENU=Description;
+                                                              ESP=Descripci¢n;
+                                                              FIN=Kuvaus;
+                                                              FRA=Description;
+                                                              NLD=Omschrijving;
+                                                              NOR=Beskrivelse;
+                                                              PLK=Opis;
+                                                              SVE=Beskrivning;
+                                                              PTG=Descriá∆o];
+                                                   Editable=No }
+    { 10  ;   ;Profile Direction   ;Option        ;CaptionML=[DAN=Profilretning;
+                                                              DEU=Profilrichtung;
+                                                              ENU=Profile Direction;
+                                                              ESP=Direcci¢n perfil;
+                                                              FIN=Profiilin suunta;
+                                                              FRA=Direction du profil;
+                                                              NLD=Profiel richting;
+                                                              NOR=Profilretning;
+                                                              PLK=Kierunek profilu;
+                                                              SVE=Profilriktning;
+                                                              PTG=Direá∆o do Perfil];
+                                                   OptionCaptionML=[DAN=UdgÜende,IndgÜende,Begge;
+                                                                    DEU=Ausgehend,Eingehend,Beides;
+                                                                    ENU=Outbound,Inbound,Both;
+                                                                    ESP=Saliente,Entrante,Ambos;
+                                                                    FIN=LÑhtevÑ,Saapuva,Molemmat;
+                                                                    FRA=Sortant,Entrant,Les deux;
+                                                                    NLD=Uitgaand,Inkomend,Beide;
+                                                                    NOR=UtgÜende,IngÜende,Begge;
+                                                                    PLK=Wyjòcie,Wejòcie,Oba;
+                                                                    SVE=UtgÜende,Inkommande,BÜda;
+                                                                    PTG=Para Exterior,Do Exterior,Ambos];
+                                                   OptionString=Outbound,Inbound,Both }
+    { 11  ;   ;Document Category   ;Code20        ;CaptionML=[DAN=Dokumentkategori;
+                                                              DEU=Belegkategorie;
+                                                              ENU=Document Category;
+                                                              ESP=Categor°a de documento;
+                                                              FIN=Asiakirja luokka;
+                                                              FRA=CatÇgorie de Document;
+                                                              NLD=Documentcategorie;
+                                                              NOR=Dokumentkategori;
+                                                              PLK=Kategoria dokumentu;
+                                                              SVE=Dokumentkategori;
+                                                              PTG=Categoria de documento] }
+    { 30  ;   ;Lookup Info         ;Text250       ;CaptionML=[DAN=Mere information;
+                                                              DEU=Mehr Informationen;
+                                                              ENU=More information;
+                                                              ESP=M†s informaci¢n;
+                                                              FIN=LisÑÑ tietoa;
+                                                              FRA=Plus d'information;
+                                                              NLD=Meer informatie;
+                                                              NOR=Mer informasjon;
+                                                              PLK=Wi©cej informacji;
+                                                              SVE=Mer information;
+                                                              PTG=Mais informaáoes] }
+  }
+  KEYS
+  {
+    {    ;Network Name,Participation Identifier Type,Participation Identifier Value,Type,Code;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      ProfileAlreadyRegMsg@6086208 : TextConst 'DAN=Denne profil er allerede registreret. Drilldown for mere information.;DEU=Das Profil ist bereits registriert. Drilldown fÅr weitere Informationen.;ENU=This profile is already registered. Drilldown for more information.;ESP=Este perfil ya est† registrado. Desglose para obtener m†s informaci¢n.;FIN=TÑmÑ profiili on jo rekisterîity. Poraudu saadaksesi lisÑtietoja.;FRA=Ce profil est dÇjÖ enregistrÇ. Explorez pour plus d''informations.;NLD=Dit profiel is al geregistreerd. Drilldown voor meer informatie.;NOR=Denne profilen er allerede registrert. Drilldown for mer informasjon.;PLK=Profil zostaà zarejestrowany. Przejd´ do szczeg¢à¢w, aby uzyskaÜ wi©cej informacji.;SVE=Denna profil Ñr redan registrerad. Drilldown fîr mer information.;PTG=Este perfil j† est† registado. Faáa drilldown para mais informaá∆o.';
+      GroupAlreadyRegMsg@6086207 : TextConst 'DAN=Der er allerede registreret profiler. Drilldown for mere information.;DEU=Profile bereits registriert. Drilldown fÅr weitere Informationen.;ENU=Profiles already registered. Drilldown for more information.;ESP=Perfiles ya registrados. Desglose para obtener m†s informaci¢n.;FIN=Profiilit on jo rekisterîity. Poraudu saadaksesi lisÑtietoja.;FRA=Profil dÇjÖ enregistrÇ. Explorez pour plus d''informations.;NLD=Profielen zijn al geregistreerd. Drilldown voor meer informatie.;NOR=Profiler som allerede er registrert. Drilldown for mer informasjon.;PLK=Profile zostaày zarejestrowane. Przejd´ do szczeg¢à¢w, aby uzyskaÜ wi©cej informacji.;SVE=Profiler Ñr redan registrerade. Drilldown fîr mer information.;PTG=Perfis registados. Faáa drilldown para mais informaá∆o.';
+
+    PROCEDURE GetParticipation@6085574(VAR CDNParticipation@6085573 : Record 6086225);
+    BEGIN
+      CDNParticipation.SETRANGE("Network Name","Network Name");
+      CDNParticipation.SETRANGE("Identifier Type ID","Participation Identifier Type");
+      CDNParticipation.SETRANGE("Identifier Value","Participation Identifier Value");
+      CDNParticipation.FINDFIRST;
+    END;
+
+    PROCEDURE LoadFromParticipation@6085573(VAR Participation@6085573 : TEMPORARY Record 6086225);
+    VAR
+      ParticipProfileRel@6085574 : Record 6086226;
+      NetworkProfileGroup@6085575 : Record 6086223;
+      NetworkProfile@1000 : Record 6086222;
+      DocCatCode@6085576 : Code[20];
+      ProfileDirection@6086200 : Integer;
+    BEGIN
+      // Load Profiles
+      // First the groups
+
+      Participation.FilterProfileRelations(ParticipProfileRel);
+      ParticipProfileRel.SETRANGE(Disabled,0DT);
+
+      NetworkProfileGroup.SETRANGE("Network Name",Participation."Network Name");
+      IF NetworkProfileGroup.FINDSET THEN
+        REPEAT
+          NetworkProfileGroup.CALCFIELDS("No. of Profiles");
+          ParticipProfileRel.CALCFIELDS("Profile Group Code");
+          ParticipProfileRel.SETRANGE("Profile Group Code",NetworkProfileGroup.Code);
+          IF ParticipProfileRel.FINDFIRST THEN BEGIN
+            DocCatCode := ParticipProfileRel."DC Document Category";
+            ProfileDirection := ParticipProfileRel."Profile Direction";
+            ParticipProfileRel.SETRANGE("DC Document Category",DocCatCode);
+            ParticipProfileRel.SETRANGE("Profile Direction",ProfileDirection);
+
+            IF ParticipProfileRel.COUNT = NetworkProfileGroup."No. of Profiles" THEN
+              CreateProfileSelection(Participation,NetworkProfileGroup.Code,DocCatCode,NetworkProfileGroup.Description,
+                ProfileDirection,TRUE);
+          END;
+        UNTIL NetworkProfileGroup.NEXT = 0;
+
+      // Then the profiles
+      ParticipProfileRel.SETRANGE("Profile Group Code");
+      ParticipProfileRel.SETRANGE("DC Document Category");
+      ParticipProfileRel.SETRANGE("Profile Direction");
+
+      IF ParticipProfileRel.FINDSET THEN
+        REPEAT
+          Participation.FilterProfileSelections(Rec);
+          SETRANGE(Type,Type::Group);
+          ParticipProfileRel.CALCFIELDS("Profile Group Code");
+          SETRANGE(Code,ParticipProfileRel."Profile Group Code");
+          SETRANGE("Profile Direction",ParticipProfileRel."Profile Direction");
+
+          IF ISEMPTY THEN BEGIN
+            NetworkProfile.GET(ParticipProfileRel."Profile System ID");
+            CreateProfileSelection(Participation,FORMAT(ParticipProfileRel."Profile System ID"),
+              ParticipProfileRel."DC Document Category",NetworkProfile.Description,ParticipProfileRel."Profile Direction",FALSE);
+          END;
+
+        UNTIL ParticipProfileRel.NEXT = 0;
+
+      RESET;
+    END;
+
+    LOCAL PROCEDURE CreateProfileSelection@6085585(VAR CDNParticipation@6085573 : Record 6086225;NewCode@6085574 : Code[30];DocCatCode@6085576 : Code[20];NewDescription@1000 : Text[250];NewProfileDirection@6086200 : Integer;Group@6085575 : Boolean);
+    BEGIN
+      Rec.INIT;
+      Rec."Network Name" := CDNParticipation."Network Name";
+      Rec."Participation Identifier Type" := CDNParticipation."Identifier Type ID";
+      Rec."Participation Identifier Value" := CDNParticipation."Identifier Value";
+      IF Group THEN
+        Rec.Type := Rec.Type::Group
+      ELSE
+        Rec.Type := Rec.Type::Profile;
+
+      Rec.Description := NewDescription;
+      Rec.VALIDATE(Code,NewCode);
+      Rec."Profile Direction" := NewProfileDirection;
+      Rec."Document Category" := DocCatCode;
+      Rec.INSERT;
+    END;
+
+    PROCEDURE GetDisplayName@6085575() : Text[1024];
+    VAR
+      NetworkProfileGroup@6085573 : Record 6086223;
+      NetworkProfile@6085574 : Record 6086222;
+      ProfileId@6085575 : Integer;
+    BEGIN
+      IF Type = Type::Group THEN BEGIN
+        NetworkProfileGroup.GET("Network Name",Code);
+        EXIT(NetworkProfileGroup.Description);
+      END ELSE BEGIN
+        EVALUATE(ProfileId,Code);
+        NetworkProfile.GET(ProfileId);
+        EXIT(NetworkProfile.Description);
+      END;
+    END;
+
+    PROCEDURE SetProfileDirFromLicense@1();
+    VAR
+      LicenseMgt@1000 : Codeunit 6086228;
+    BEGIN
+      CASE TRUE OF
+        LicenseMgt.HasLicenseAccessToDC AND (LicenseMgt.HasLicenseAccessToDO OR LicenseMgt.HasLicenseAccessToEDocuments):
+          "Profile Direction" := "Profile Direction"::Both;
+        (LicenseMgt.HasLicenseAccessToDC OR LicenseMgt.HasLicenseAccessToEDocuments) AND NOT LicenseMgt.HasLicenseAccessToDO:
+          "Profile Direction" := "Profile Direction"::Inbound;
+        LicenseMgt.HasLicenseAccessToEDocuments OR LicenseMgt.HasLicenseAccessToDO:
+          "Profile Direction" := "Profile Direction"::Outbound;
+      END;
+    END;
+
+    PROCEDURE CheckRegisteredProfiles@2(NetworkName@1004 : Text[30];VAR APNetworkProfiles@1000 : TEMPORARY Record 6086228);
+    VAR
+      NetworkProfile@1003 : Record 6086222;
+      ProfileID@1002 : Integer;
+      RegisteredProfiles@1001 : Text[1024];
+    BEGIN
+      SETFILTER("Profile Direction",'%1|%2',"Profile Direction"::Inbound,"Profile Direction"::Both);
+      IF FINDSET THEN
+        REPEAT
+          IF Type = Type::Profile THEN BEGIN
+            EVALUATE(ProfileID,Code);
+            APNetworkProfiles.SETRANGE("Network Profile ID",ProfileID);
+            IF NOT APNetworkProfiles.ISEMPTY THEN BEGIN
+              VALIDATE("Lookup Info",ProfileAlreadyRegMsg);
+              MODIFY;
+            END;
+          END ELSE BEGIN
+            NetworkProfile.SETRANGE("Network Name",NetworkName);
+            NetworkProfile.SETRANGE("Network Profile Group Code",Code);
+            IF NetworkProfile.FINDSET THEN
+              REPEAT
+                APNetworkProfiles.SETRANGE("Network Profile ID",NetworkProfile."System ID");
+                IF NOT APNetworkProfiles.ISEMPTY THEN BEGIN
+                  IF RegisteredProfiles = '' THEN
+                    RegisteredProfiles := NetworkProfile.Description
+                  ELSE
+                    RegisteredProfiles += ', ' + NetworkProfile.Description;
+                END;
+              UNTIL NetworkProfile.NEXT = 0;
+
+            VALIDATE("Lookup Info",STRSUBSTNO(GroupAlreadyRegMsg,RegisteredProfiles));
+            MODIFY;
+
+          END;
+        UNTIL NEXT = 0;
+    END;
+
+    PROCEDURE IsDocCategoryRequired@3() : Boolean;
+    VAR
+      LicenseMgt@1001 : Codeunit 6086228;
+      XMLStructureSetup@1000 : Record 6225504;
+      ProfileID@1002 : Integer;
+      XmlStructNetProf@1003 : Record 6225509;
+    BEGIN
+      IF NOT LicenseMgt.HasLicenseAccessToEDocuments THEN
+        EXIT(TRUE);
+
+      IF Type = Type::Group THEN
+        EXIT(TRUE);
+
+      IF NOT EVALUATE(ProfileID,Code) THEN
+        EXIT(TRUE);
+
+      XmlStructNetProf.SETRANGE("Network Profile System Id",ProfileID);
+      IF XmlStructNetProf.FINDSET() THEN
+        REPEAT
+          XMLStructureSetup.GET(XmlStructNetProf."XML Structure Code");
+          IF XMLStructureSetup."Electronic Document Type" <> XMLStructureSetup."Electronic Document Type"::eDocumentResponse THEN
+            EXIT(TRUE);
+        UNTIL XmlStructNetProf.NEXT() = 0;
+      EXIT(FALSE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

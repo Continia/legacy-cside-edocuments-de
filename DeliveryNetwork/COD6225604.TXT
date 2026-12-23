@@ -1,0 +1,228 @@
+OBJECT Codeunit 6225604 CTS-CDN CodeList Config Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=31-10-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE RunCodelistInitialTranslation@1();
+    VAR
+      CodeList@1000 : Record 6225600;
+    BEGIN
+      CodeList.SETFILTER("Translate to Table No.",'<>%1',0);
+      IF NOT CodeList.FINDSET THEN
+        EXIT;
+      REPEAT
+        TranslateCodelist(CodeList);
+      UNTIL CodeList.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE TranslateCodelist@3(CodeList@1000 : Record 6225600);
+    VAR
+      IsHandled@1001 : Boolean;
+    BEGIN
+      OnTranslateCodeList(CodeList,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+      CASE CodeList."Translate to Table No." OF
+        DATABASE::Currency: TranslateCodelistToCurrencies(CodeList);
+        DATABASE::"Country/Region": TranslateCodelistToCountriesAndRegions(CodeList);
+        DATABASE::"Unit of Measure": TranslateCodelistToUnitsOfMeasure(CodeList);
+        DATABASE::"CTS-CDN Participation ID Type": TranslateCodelistToParticipationIdTypes(CodeList);
+        DATABASE::"CTS-CDN eDoc. Response Type": TranslateCodelistToEDocumentResponseType(CodeList);
+        DATABASE::"CTS-CDN eDoc. Line Action": TranslateCodelistToEDocumentLineAction(CodeList);
+      END;
+    END;
+
+    LOCAL PROCEDURE TranslateCodelistToCurrencies@4(CodeList@1000 : Record 6225600);
+    VAR
+      Currency@1001 : Record 4;
+      CodeListValue@1002 : Record 6225601;
+    BEGIN
+      Currency.SETFILTER("ISO Code",'<>''''');
+      IF NOT Currency.FINDSET THEN
+        EXIT;
+      REPEAT
+        IF CodeListValue.GET(CodeList.ID,Currency."ISO Code") THEN
+          MapCodelistValueToRecord(CodeListValue,Currency);
+      UNTIL Currency.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE TranslateCodelistToCountriesAndRegions@5(CodeList@1000 : Record 6225600);
+    VAR
+      CountryRegion@1001 : Record 9;
+      CodeListValue@1002 : Record 6225601;
+    BEGIN
+      CountryRegion.SETFILTER("ISO Code",'<>''''');
+      IF NOT CountryRegion.FINDSET THEN
+        EXIT;
+      REPEAT
+        IF CodeListValue.GET(CodeList.ID,CountryRegion."ISO Code") THEN
+          MapCodelistValueToRecord(CodeListValue,CountryRegion);
+      UNTIL CountryRegion.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE TranslateCodelistToUnitsOfMeasure@9(CodeList@1000 : Record 6225600);
+    VAR
+      UnitofMeasure@1001 : Record 204;
+      CodeListValue@1002 : Record 6225601;
+    BEGIN
+      UnitofMeasure.SETFILTER("International Standard Code",'<>''''');
+      IF NOT UnitofMeasure.FINDSET THEN
+        EXIT;
+      REPEAT
+        IF CodeListValue.GET(CodeList.ID,UnitofMeasure."International Standard Code") THEN
+          MapCodelistValueToRecord(CodeListValue,UnitofMeasure);
+      UNTIL UnitofMeasure.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE TranslateCodelistToParticipationIdTypes@6(CodeList@1000 : Record 6225600);
+    VAR
+      ParticipationIDType@1001 : Record 6086224;
+      CodeListValue@1002 : Record 6225601;
+    BEGIN
+      IF STRPOS(CodeList.ID,'urn:oioubl:scheme') = 1 THEN BEGIN
+        ParticipationIDType.SETRANGE("Network Name",'nemhandel');
+        IF ParticipationIDType.FINDSET THEN
+          REPEAT
+            IF CodeListValue.GET(CodeList.ID,ParticipationIDType."Scheme ID") THEN
+              MapCodelistValueToRecord(CodeListValue,ParticipationIDType);
+          UNTIL ParticipationIDType.NEXT = 0;
+        EXIT;
+      END;
+
+      IF CodeList.ID = 'ICD' THEN
+        ParticipationIDType.SETRANGE("ICD Code",TRUE);
+      IF CodeList.ID = 'eas' THEN
+        ParticipationIDType.SETRANGE("Network Name",'peppol');
+      IF NOT ParticipationIDType.FINDSET THEN
+        EXIT;
+      REPEAT
+        IF CodeListValue.GET(CodeList.ID,ParticipationIDType."Identifier Type ID") THEN
+          MapCodelistValueToRecord(CodeListValue,ParticipationIDType);
+      UNTIL ParticipationIDType.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE TranslateCodelistToEDocumentResponseType@8(CodeList@1000 : Record 6225600);
+    VAR
+      eDocResponseType@1001 : Record 6225518;
+      CodeListValue@1002 : Record 6225601;
+      CodelistCode@1003 : Text;
+    BEGIN
+      IF NOT eDocResponseType.FINDSET THEN
+        EXIT;
+      REPEAT
+        CodelistCode := '';
+        CASE CodeList.ID OF
+          'UNCL4343-T111':
+            CASE eDocResponseType.Type OF
+              eDocResponseType.Type::Accepted:
+                CodelistCode := 'AP';
+              eDocResponseType.Type::Changed:
+                CodelistCode := 'CA';
+              eDocResponseType.Type::Rejected:
+                CodelistCode := 'RE';
+              eDocResponseType.Type::InProcess:
+                CodelistCode := 'IP';
+              eDocResponseType.Type::Paid:
+                CodelistCode := 'PD';
+              eDocResponseType.Type::UnderQuery:
+                CodelistCode := 'UQ';
+            END;
+          'UNCL4343-T76':
+            CASE eDocResponseType.Type OF
+              eDocResponseType.Type::Accepted:
+                CodelistCode := 'AP';
+              eDocResponseType.Type::Changed:
+                CodelistCode := 'CA';
+              eDocResponseType.Type::Rejected:
+                CodelistCode := 'RE';
+            END;
+          'urn:oioubl:codelist:responsecode-1.1':
+            CASE eDocResponseType.Type OF
+              eDocResponseType.Type::Accepted:
+                CodelistCode := 'BusinessAccept';
+              eDocResponseType.Type::Rejected:
+                CodelistCode := 'BusinessReject';
+            END;
+        END;
+        IF CodeListValue.GET(CodeList.ID,CodelistCode) THEN
+          MapCodelistValueToRecord(CodeListValue,eDocResponseType);
+      UNTIL eDocResponseType.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE TranslateCodelistToEDocumentLineAction@11(CodeList@1000 : Record 6225600);
+    VAR
+      eDocLineAction@1001 : Record 6225519;
+      CodeListValue@1002 : Record 6225601;
+      CodelistCode@1003 : Text;
+    BEGIN
+      IF NOT eDocLineAction.FINDSET THEN
+        EXIT;
+      REPEAT
+        CodelistCode := '';
+        CASE CodeList.ID OF
+          'UNCL1229':
+            CASE eDocLineAction.Type OF
+              eDocLineAction.Type::Added:
+                CodelistCode := '1';
+              eDocLineAction.Type::Changed:
+                CodelistCode := '3';
+              eDocLineAction.Type::Accepted:
+                CodelistCode := '5';
+              eDocLineAction.Type::NotAccepted:
+                CodelistCode := '7';
+              eDocLineAction.Type::AlreadyDelivered:
+                CodelistCode := '42';
+            END;
+          'UNCL1229_CHANGE':
+            CASE eDocLineAction.Type OF
+              eDocLineAction.Type::Added:
+                CodelistCode := '1';
+              eDocLineAction.Type::Deleted:
+                CodelistCode := '2';
+              eDocLineAction.Type::Changed:
+                CodelistCode := '3';
+              eDocLineAction.Type::NoAction:
+                CodelistCode := '4';
+              eDocLineAction.Type::Reopened:
+                CodelistCode := '74';
+            END;
+        END;
+        IF CodeListValue.GET(CodeList.ID,CodelistCode) THEN
+          MapCodelistValueToRecord(CodeListValue,eDocLineAction);
+      UNTIL eDocLineAction.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE MapCodelistValueToRecord@2(VAR CodeListValue@1000 : Record 6225601;TranslateToRec@1001 : Variant);
+    VAR
+      TranslateToRecRef@1002 : RecordRef;
+      CodeListTranslMgmt@1003 : Codeunit 6225601;
+    BEGIN
+      IF CodeListTranslMgmt.CodelistValueIsTranslated(CodeListValue) THEN
+        EXIT;
+      TranslateToRecRef.GETTABLE(TranslateToRec);
+      CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,TranslateToRecRef);
+      CodeListValue.MODIFY;
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnTranslateCodeList@7(VAR CodeList@1000 : Record 6225600;VAR IsHandled@1001 : Boolean);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

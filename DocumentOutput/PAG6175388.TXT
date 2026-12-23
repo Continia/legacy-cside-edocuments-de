@@ -1,0 +1,176 @@
+OBJECT Page 6175388 CDO Send Codes
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-05-25;
+    Time=14:18:58;
+    Version List=CDOW114.00.00.25.03;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Outputprofiler;
+               DEU=Belegversandprofile;
+               ENU=Output Profiles;
+               ESP=Perfiles de salida;
+               FRA=Profils Output;
+               NLD=Outputprofiel;
+               NOR=Output profiler;
+               SVE=Outputprofiler];
+    ApplicationArea=#All;
+    SourceTable=Table6175300;
+    PageType=List;
+    UsageCategory=Lists;
+    OnOpenPage=BEGIN
+                 SetAllDefaults();
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       UpdateEditable();
+                     END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           UpdateEditable();
+                         END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater;
+                FreezeColumnID=4 }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                ToolTipML=[DAN=Angiver en unik kode for denne sendekode.;
+                           DEU=Gibt einen eindeutigen Code fÅr dieses Belegversandprofil an.;
+                           ENU=Specifies a unique code for this send code.;
+                           ESP=Especifica un c¢digo £nico para este c¢digo de env°o.;
+                           FRA=SpÇcifie un code unique pour ce code envoi.;
+                           NLD=Specificeert een unieke code voor deze verzendcode.;
+                           NOR=Angir en unik kode for denne sendekoden.;
+                           SVE=Anger en unik kod fîr denna sÑndningskod.];
+                SourceExpr="Send Code";
+                StyleExpr=LineStyle }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                ToolTipML=[DAN=Angiver skabelonkoden for denne sendekode.;
+                           DEU=Gibt den Vorlagencode fÅr diesen Belegversandprofil an.;
+                           ENU=Specifies the template code for this send code.;
+                           ESP=Especifica el c¢digo de plantilla para este c¢digo de env°o.;
+                           FRA=SpÇcifie le code modäle pour ce code envoi.;
+                           NLD=Specificeert de sjablooncode voor deze verzendcode.;
+                           NOR=Angir malkoden for denne sendekoden.;
+                           SVE=Anger mallkoden fîr denna sÑndningskod.];
+                SourceExpr=Template }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                ToolTipML=[DAN=Angiver beskrivelsen af denne sendekode.;
+                           DEU=Gibt die Beschreibung fÅr dieses Belegversandprofil an.;
+                           ENU=Specifies the description for this send code.;
+                           ESP=Especifica la descripci¢n de este c¢digo de env°o.;
+                           FRA=SpÇcifie la description pour ce code envoi.;
+                           NLD=Specificeert de beschrijving voor deze verzendcode.;
+                           NOR=Angir beskrivelsen for denne sendekoden.;
+                           SVE=Anger beskrivningen fîr denna sÑndningskod.];
+                SourceExpr=Description }
+
+    { 7   ;2   ;Field     ;
+                Name=7;
+                ToolTipML=[DAN=Angiver, hvad du vil inkludere i emailen for denne sendekode.;
+                           DEU=Gibt an, was Sie in die E-Mail fÅr diesen Sendecode aufnehmen mîchten.;
+                           ENU=Specifies what you want to include in the email for this send code.;
+                           ESP=Especifica lo que desea incluir en el correo electr¢nico para este c¢digo de env°o.;
+                           FRA=SpÇcifie ce que vous souhaitez inclure dans l'e-mail pour ce code envoi.;
+                           NLD=Specificeert wat u in de e-mail voor deze verzendcode wilt opnemen.;
+                           NOR=Angir hva du vil inkludere i e-posten for denne sendekoden.;
+                           SVE=Anger vad du vill inkludera i e-postmeddelandet fîr denna sÑndningskod.];
+                SourceExpr=Email;
+                OnValidate=BEGIN
+                             IF NOT (Email IN[Email::PDF,Email::"PDF and Xml"]) THEN BEGIN
+                               "Create PDF/A" := FALSE;
+                               "Append E-Document to PDF" := FALSE;
+                             END;
+                             UpdateEditable();
+                           END;
+                            }
+
+    { 10  ;2   ;Field     ;
+                Name=10;
+                SourceExpr="Create PDF/A";
+                Editable=CreatePDFAEditable }
+
+    { 8   ;2   ;Field     ;
+                Name=8;
+                ToolTipML=[DAN=Angiver, om denne sendekode skal udskrive.;
+                           DEU=Gibt an, ob dieser Sendecode Ausdrucke erzeugt.;
+                           ENU=Specifies if that this send code outputs print.;
+                           ESP=Especifica si este c¢digo de env°o genera una impresi¢n.;
+                           FRA=SpÇcifie si ce code envoi produit une impression.;
+                           NLD=Geeft aan of deze verzendcode afdrukken uitvoert.;
+                           NOR=Angir om denne sendekoden skal skrive ut.;
+                           SVE=Anger om den hÑr sÑndningskoden matar ut utskrift.];
+                SourceExpr=Print }
+
+    { 9   ;2   ;Field     ;
+                Name=9;
+                ToolTipML=[DAN=Angiver koden for det elektroniske dokument, der skal sendes for denne sendekode. Tildel kun denne kode, hvis du õnsker at generere et e-dokument til denne sendekode.;
+                           DEU=Gibt fÅr diesen Code fÅr das zu versendende elektronische Dokument an. Vergeben Sie diesen Code nur, wenn Sie zu diesem Sendecode einen elektronischen Beleg generieren mîchten.;
+                           ENU=Specifies the code for the electronic document to be sent for this send code. Only assign this code if you want to generate an e-document for this send code.;
+                           ESP=Especifica el c¢digo del documento electr¢nico a enviar para este c¢digo de env°o. Asigne solo este c¢digo si desea generar un documento electr¢nico para este c¢digo de env°o.;
+                           FRA=SpÇcifie le code du document Çlectronique Ö envoyer pour ce code envoi. N'attribuez ce code que si vous souhaitez gÇnÇrer un document Çlectronique pour ce code envoi.;
+                           NLD=Specificeert de code voor het elektronische document dat voor deze verzendcode moet worden verzonden. Wijs deze code alleen toe als u voor deze verzendcode een e-document wilt aanmaken.;
+                           NOR=Angir koden for det elektroniske dokumentet som skal sendes for denne sendingskoden. Tildel kun denne koden hvis du õnsker Ü generere et e-dokument for denne sendekoden.;
+                           SVE=Anger koden fîr det elektroniska dokumentet som ska skickas fîr denna sÑndningskod. Tilldela endast denna kod om du vill skapa ett e-dokument fîr denna sÑndningskod.];
+                SourceExpr="E-Document Send Code";
+                OnValidate=BEGIN
+                             IF "E-Document Send Code" = '' THEN
+                               "Append E-Document to PDF" := FALSE;
+                             UpdateEditable();
+                           END;
+                            }
+
+    { 5   ;2   ;Field     ;
+                Name=5;
+                SourceExpr="Append E-Document to PDF";
+                Editable=AppendToPDFEditable }
+
+    { 11  ;2   ;Field     ;
+                Name="EmbedPDFInEDocument";
+                SourceExpr="Embed PDF in E-Document";
+                HideValue="Embed PDF in E-Document" = FALSE }
+
+    { 12  ;2   ;Field     ;
+                ToolTipML=ENU=If the document cannot be sent in an e-mail, print the document.;
+                ApplicationArea=#All;
+                SourceExpr="Fallback to Print";
+                Visible=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      CreatePDFAEditable@1001 : Boolean;
+      AppendToPDFEditable@1000 : Boolean;
+      LineStyle@1002 : Text;
+
+    LOCAL PROCEDURE UpdateEditable@1();
+    BEGIN
+      CreatePDFAEditable := (Email IN[Email::PDF,Email::"PDF and Xml"]);
+      AppendToPDFEditable := (Email IN[Email::PDF,Email::"PDF and Xml"]) AND ("E-Document Send Code" <> '');
+      IF Default THEN
+        LineStyle := 'Strong'
+      ELSE
+        LineStyle := '';
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

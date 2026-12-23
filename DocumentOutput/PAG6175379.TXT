@@ -1,0 +1,114 @@
+OBJECT Page 6175379 CDO Vendor Setup Card
+{
+  OBJECT-PROPERTIES
+  {
+    Date=10-06-22;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.6.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Document Output kreditor opsëtnings kort;
+               DEU=Document Output Kreditor Einrichtung;
+               ENU=Document Output Vendor Setup Card;
+               ESP=Document Output ficha configuraci¢n proveedor;
+               FRA=Fiche configuration fournisseur Document Output;
+               NLD=Document Output Leveranciersinstellingen kaart;
+               NOR=Document Output Leverandõr oppsett kort;
+               SVE=Document Output Leverantîr instÑllnings kort];
+    SourceTable=Table6175294;
+    DataCaptionFields=Vendor No.,Vendor Name;
+    PageType=Card;
+    OnOpenPage=BEGIN
+                 IF DOSetup.GET THEN
+                   OldOutputProfileVisible := NOT DOSetup."Only Use Output Profiles";
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 1160040002;1;Group  ;
+                CaptionML=[DAN=Generelt;
+                           DEU=Allgemein;
+                           ENU=General;
+                           ESP=General;
+                           FRA=GÇnÇral;
+                           NLD=Algemeen;
+                           NOR=Generelt;
+                           SVE=Generell];
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver kreditornummeret for denne linje.;
+                           DEU=Gibt die Kreditorennummer fÅr diese Zeile an.;
+                           ENU=Specifies the vendor number for this line.;
+                           ESP=Especifica el n£mero de proveedor de esta l°nea.;
+                           FRA=SpÇcifie le numÇro de fournisseur pour cette ligne.;
+                           NLD=Specificeert het leveranciersnummer voor deze regel.;
+                           NOR=Angir leverandõrnummer for denne linjen.;
+                           SVE=Anger leverantîrsnumret fîr denna rad.];
+                SourceExpr="Vendor No.";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver navnet pÜ kreditor.;
+                           DEU=Gibt den Namen des Kreditors an.;
+                           ENU=Specifies the name of the vendor.;
+                           ESP=Especifica el nombre del proveedor.;
+                           FRA=SpÇcifie le nom du fournisseur.;
+                           NLD=Specificeert de naam van de leverancier.;
+                           NOR=Angir navnet pÜ leverandõren.;
+                           SVE=Anger namnet pÜ leverantîren.];
+                SourceExpr="Vendor Name";
+                Visible=FALSE }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den kode, der definerer, hvordan denne debitor skal modtage dokumenter.;
+                           DEU=Gibt den Code an, der definiert, wie dieser Debitor Dokumente erhalten soll.;
+                           ENU=Specifies the code that defines how this customer should receive documents.;
+                           ESP=Especifica el c¢digo que define c¢mo debe recibir los documentos este cliente.;
+                           FRA=SpÇcifie le code qui dÇfinit comment ce client doit recevoir les documents.;
+                           NLD=Specificeert de code die definieert hoe deze klant documenten moet ontvangen.;
+                           NOR=Angir koden som definerer hvordan denne kunden skal motta dokumenter.;
+                           SVE=Anger koden som definierar hur denna kund ska ta emot dokument.];
+                SourceExpr="Send Code" }
+
+    { 1160040000;2;Field  ;
+                ToolTipML=[DAN=Angiver, den outputtype du õnsker for denne kreditor, nÜr du sender dokumenter fra Document Output.;
+                           DEU=Gibt den Ausgabe-Typ fÅr diesen Kreditor an, wenn Dokumente von Document Output gesendet werden.;
+                           ENU=Specifies what output you want for this vendor when sending documents from Document Output.;
+                           ESP=Especifica quÇ salida desea para este proveedor al enviar documentos desde Document Output.;
+                           FRA=SpÇcifie la sortie que vous souhaitez pour ce fournisseur lors de l'envoi de documents Ö partir de Document Output.;
+                           NLD=Specificeert welke uitvoer u voor deze leverancier wilt bij het verzenden van documenten vanuit Document Output.;
+                           NOR=Angir utdata typen du õnsker for denne leverandõren ved sending av dokumenter fra Document Output.;
+                           SVE=Anger vilken utdata du vill ha fîr den hÑr leverantîren nÑr du skickar dokument frÜn Document Output.];
+                SourceExpr="On E-Mail (SMTP)";
+                Visible=OldOutputProfileVisible }
+
+    { 1160040001;2;Field  ;
+                ToolTipML=[DAN=Angiver antallet af skabeloner, der er sat op for denne kreditor.;
+                           DEU=Gibt die Anzahl der eingerichteten Vorlagen fÅr diesen Kreditor an.;
+                           ENU=Specifies the number of templates set up for this vendor.;
+                           ESP=Especifica el n£mero de plantillas configuradas para este proveedor.;
+                           FRA=SpÇcifie le nombre de modäles configurÇs pour ce fournisseur.;
+                           NLD=Specificeert het aantal sjablonen dat voor deze leverancier is ingesteld.;
+                           NOR=Angir antall av maler det er satt opp for denne leverandõren.;
+                           SVE=Anger antalet mallar som stÑllts in fîr den hÑr leverantîren.];
+                SourceExpr="Template Setup";
+                Visible=OldOutputProfileVisible }
+
+  }
+  CODE
+  {
+    VAR
+      DOSetup@1001 : Record 6175281;
+      OldOutputProfileVisible@1000 : Boolean;
+
+    BEGIN
+    END.
+  }
+}
+

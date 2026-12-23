@@ -1,0 +1,58 @@
+OBJECT Codeunit 6086289 CTS-CDN No. Series
+{
+  OBJECT-PROPERTIES
+  {
+    Date=06-08-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      NoSeriesMgt@1000 : Codeunit 396;
+
+    PROCEDURE LookupRelatedNoSeries@2(OriginalNoSeriesCode@1000 : Code[20];DefaultHighlightedNoSeriesCode@1001 : Code[20];VAR NewNoSeriesCode@1002 : Code[20]) : Boolean;
+    BEGIN
+      // SelectSeries
+      EXIT(NoSeriesMgt.SelectSeries(OriginalNoSeriesCode,DefaultHighlightedNoSeriesCode,NewNoSeriesCode));
+    END;
+
+    PROCEDURE InitSeries@6(DefaultNoSeriesCode@1000 : Code[20];OldNoSeriesCode@1001 : Code[20];NewDate@1002 : Date;VAR NewNo@1003 : Code[20];VAR NewNoSeriesCode@1004 : Code[20]);
+    BEGIN
+      NoSeriesMgt.InitSeries(DefaultNoSeriesCode,OldNoSeriesCode,NewDate,NewNo,NewNoSeriesCode);
+    END;
+
+    PROCEDURE GetNextNo@3(NoSeriesCode@1000 : Code[20];SeriesDate@1001 : Date;ModifySeries@1002 : Boolean) Result : Code[20];
+    BEGIN
+      EXIT(NoSeriesMgt.GetNextNo(NoSeriesCode,SeriesDate,ModifySeries));
+    END;
+
+    PROCEDURE PeekNextNo@7(NoSeriesCode@1000 : Code[20];SeriesDate@1001 : Date) : Code[20];
+    BEGIN
+      // TryGetNextNo
+      EXIT(NoSeriesMgt.TryGetNextNo(NoSeriesCode,SeriesDate));
+    END;
+
+    PROCEDURE TestAreRelated@4(DefaultNoSeriesCode@1000 : Code[20];RelatedNoSeriesCode@1001 : Code[20]);
+    BEGIN
+      // TestSeries
+      NoSeriesMgt.TestSeries(DefaultNoSeriesCode,RelatedNoSeriesCode);
+    END;
+
+    PROCEDURE TestManual@5(NoSeriesCode@1000 : Code[20]);
+    BEGIN
+      // TestManual
+      NoSeriesMgt.TestManual(NoSeriesCode);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

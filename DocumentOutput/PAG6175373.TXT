@@ -1,0 +1,255 @@
+OBJECT Page 6175373 CDO Edit HTML E-Mail template
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-02-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    SourceTable=Table6175284;
+    PageType=Card;
+    OnAfterGetRecord=BEGIN
+                       Subject := GetSubject;
+                     END;
+
+    OnQueryClosePage=BEGIN
+                       IF HTMLTemplateChanged THEN
+                         IF NOT CONFIRM(AskSaveTemplateText) THEN
+                           EXIT(FALSE);
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 7       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 8       ;1   ;Action    ;
+                      Name=SaveTemplate;
+                      CaptionML=[DAN=Gem email skabelon;
+                                 DEU=E-Mail-Vorlage speichern;
+                                 ENU=Save E-Mail Template;
+                                 ESP=Guardar plantilla correo electr¢nico;
+                                 FRA=Enregistrer modäle e-mail;
+                                 NLD=Opslaan e-mailsjabloon;
+                                 NOR=Lagre e-post mal;
+                                 SVE=Spara e-post mall];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Save;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 CurrPage.HTMLEditor.RequestSaveEmailTemplate(TRUE,FALSE,FALSE);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                Editable=FALSE;
+                GroupType=Group }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, om skabelonlinjen er aktiveret.;
+                           DEU=Gibt an, ob die Vorlagenzeile aktiviert ist.;
+                           ENU=Specifies if the template line is enabled.;
+                           ESP=Especifica si la l°nea de plantilla est† habilitada.;
+                           FRA=SpÇcifie si la ligne modäle est activÇe.;
+                           NLD=Geeft aan of de sjabloonregel is ingeschakeld.;
+                           NOR=Angir om mallinjen er aktivert.;
+                           SVE=Anger om mallraden Ñr aktiverad.];
+                SourceExpr=Enabled }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver det sprog, der skal bruges i emails for denne skabelonlinje.;
+                           DEU=Gibt die Sprache an, die in E-Mails fÅr diese Vorlagenzeile verwendet werden soll.;
+                           ENU=Specifies the language to be used in emails for this template line.;
+                           ESP=Especifica el idioma que se utilizar† en los correos electr¢nicos para esta l°nea de plantilla.;
+                           FRA=SpÇcifie la langue Ö utiliser dans les e-mails pour cette ligne de modäle.;
+                           NLD=Specificeert de taal die moet worden gebruikt in e-mails voor deze sjabloonregel.;
+                           NOR=Angir sprÜket som skal brukes i e-poster for denne mallinjen.;
+                           SVE=Anger sprÜket som ska anvÑndas i e-postmeddelanden fîr den hÑr mallraden.];
+                SourceExpr="Language Code" }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den dimensionsvërdi, der er angivet i Dimensionskode, eller koden for tabellen, der er angivet i Skabelon variant felt nr.;
+                           DEU=Gibt den im Dimensionscode angegebenen Dimensionswert oder den Code der Tabelle, der im Vorlagenvariante Wert Feld angegeben ist, an.;
+                           ENU=Specifies the dimension value specified in Dimension Code, or the code of the table specified in Template Variant Field No.;
+                           ESP=Especifica el valor de dimensi¢n especificado en C¢digo de dimensi¢n, o el c¢digo de la tabla especificada en No. de campo de variante de plantilla.;
+                           FRA=SpÇcifie la valeur de l'axe analytique spÇcifiÇe dans Code Axe analytique, ou le code de la table spÇcifiÇ dans le champ N¯ champ dynamique modäle.;
+                           NLD=Specificeert de dimensiewaarde die is opgegeven in Dimensiecode, of de code van de tabel die is opgegeven in Sjabloonvariantveldnr.;
+                           NOR=Angir dimensjonsverdien som er spesifisert i Dimensjonskode, eller koden til tabellen spesifisert i Mal Variant Feltnr.;
+                           SVE=Anger dimensionsvÑrdet som anges i Dimension Code, eller koden fîr tabellen som anges i Template Variant Field No.];
+                SourceExpr="Template Variant Value Code" }
+
+    { 12  ;1   ;Group     ;
+                GroupType=Group }
+
+    { 13  ;2   ;Field     ;
+                CaptionML=[DAN=Emne;
+                           DEU=Betreff;
+                           ENU=Subject;
+                           ESP=Asunto;
+                           FRA=Sujet;
+                           NLD=Onderwerp;
+                           NOR=Emne;
+                           SVE=Subject];
+                SourceExpr=Subject;
+                OnValidate=BEGIN
+                             SetSubject(Subject);
+                           END;
+                            }
+
+    { 9   ;1   ;Group     ;
+                CaptionML=[DAN=HTML skabelon;
+                           DEU=HTML-Vorlage;
+                           ENU=HTML Template;
+                           ESP=Plantilla HTML;
+                           FRA=Modäle HTML;
+                           NLD=HTML-sjabloon;
+                           NOR=HTML mal;
+                           SVE=HTML-mall];
+                GroupType=Group }
+
+    { 6   ;2   ;Field     ;
+                Name=HTMLEditor;
+                SourceExpr=HTMLTemplate;
+                ControlAddIn=[Continia.DocumentOutput.HtmlEditor;PublicKeyToken=a200f6a15861727e] }
+
+    { 10  ;0   ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 14  ;1   ;Part      ;
+                SubPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                            Language Code=FIELD(Language Code),
+                            Variant Value Code=FIELD(Template Variant Value Code),
+                            Template Type=CONST(HTML),
+                            CID=CONST('');
+                PagePartID=Page6175376;
+                PartType=Page }
+
+    { 11  ;1   ;Part      ;
+                SubPageLink=E-Mail Template Code=FIELD(E-Mail Template Code);
+                PagePartID=Page6175374;
+                PartType=Page }
+
+    { 15  ;1   ;Part      ;
+                PagePartID=Page6175384;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      Subject@1001 : Text;
+      HTMLTemplate@1000 : Text;
+      HTMLTemplateChanged@1002 : Boolean;
+      AskSaveTemplateText@1003 : TextConst 'DAN=Skabelonen er ikke gemt, vil du lukke uden at gemme?;DEU=Diese vorlage wurde noch nicht gespeichert, mîchten Sie ohne Speichern beenden?;ENU=The template is not saved, do you want to exit without saving?;ESP=La plantilla no se ha guardado, ®desea salir sin guardar los cambios?;FRA=Le modäle n…est pas enregistrÇ, vous souhaitez quitter sans enregistrer les modificationsˇ?;NLD=De sjabloon wordt niet opgeslagen, wilt u afsluiten zonder op te slaan?;NOR=Malen er ikke lagret. Vil du avslutte uten Ü lagre?;SVE=Mallen sparas inte, vill du avsluta utan att spara?';
+
+    LOCAL PROCEDURE SetTemplateFromXML@7(XMLString@1000 : Text);
+    VAR
+      EMailTemplateAttachment@1011 : Record 6175274;
+      StringFunctions@1009 : Codeunit 6175320;
+      XmlMgt@1012 : Codeunit 6175326;
+      XmlDoc@1004 : Codeunit 6175323;
+      XmlTemplate@1002 : Codeunit 6175324;
+      XmlAttachmentsList@1001 : Codeunit 6175325;
+      XMLAttachment@1003 : Codeunit 6175324;
+      XMLAttachmentName@1010 : Codeunit 6175324;
+      XMLAttachmentCID@1006 : Codeunit 6175324;
+      XMLAttachmentData@1007 : Codeunit 6175324;
+      DOTempBlob@1008 : Record 6175296;
+      i@1005 : Integer;
+    BEGIN
+      XmlMgt.LoadXml(XmlDoc,XMLString);
+      IF NOT XmlDoc.SelectSingleNode(XmlTemplate,'root/template') THEN
+        EXIT;
+
+      DOTempBlob.FromBase64String(XmlTemplate.GetInnerText);
+      SetHTMLTemplate(DOTempBlob.ReadAsText);
+
+      SetPlainTextEmailBody(StringFunctions.GetPlainTextFromHtml(StringFunctions.GetBodyFromHtml(DOTempBlob.ReadAsText)));
+
+      EMailTemplateAttachment.SetTemplateFilter(Rec);
+      EMailTemplateAttachment.SETRANGE("Template Type",EMailTemplateAttachment."Template Type"::HTML);
+      EMailTemplateAttachment.SETFILTER(CID,'<>%1','');
+      EMailTemplateAttachment.DELETEALL;
+
+      IF XmlDoc.SelectNodes(XmlAttachmentsList,'root/attachments/attachment') THEN
+        IF XmlAttachmentsList.Count > 0 THEN BEGIN
+          FOR i := 1 TO XmlAttachmentsList.Count  DO BEGIN
+            IF XmlAttachmentsList.ItemOf(XMLAttachment,i) THEN BEGIN
+              XMLAttachment.SelectSingleNode(XMLAttachmentName,'name');
+              XMLAttachment.SelectSingleNode(XMLAttachmentCID,'cid');
+              IF XMLAttachment.SelectSingleNode(XMLAttachmentData,'data') THEN BEGIN
+                DOTempBlob.FromBase64String(XMLAttachmentData.GetInnerText);
+                EMailTemplateAttachment."E-Mail Template Code" := "E-Mail Template Code";
+                EMailTemplateAttachment."Language Code" := "Language Code";
+                EMailTemplateAttachment."Template Variant Field No." := "Template Variant Field No.";
+                EMailTemplateAttachment."Dimension Code" := "Dimension Code";
+                EMailTemplateAttachment."Variant Value Code" := "Template Variant Value Code";
+                EMailTemplateAttachment."Entry No." := i;
+                EMailTemplateAttachment."Template Type" := EMailTemplateAttachment."Template Type"::HTML;
+                EMailTemplateAttachment.Attachment := DOTempBlob.Blob;
+                EMailTemplateAttachment."File Name" := XMLAttachmentName.GetInnerText;
+                EMailTemplateAttachment.CID := XMLAttachmentCID.GetInnerText;
+                EMailTemplateAttachment.INSERT;
+              END;
+            END;
+          END;
+        END;
+    END;
+
+    EVENT HTMLEditor@-6::InitCompleted@7();
+    BEGIN
+      CurrPage.HTMLEditor.SetEmailTemplate(GetXMLTemplate('',FALSE),FALSE);
+    END;
+
+    EVENT HTMLEditor@-6::OnSaveHTML@8(htmlString@1000 : Text);
+    BEGIN
+    END;
+
+    EVENT HTMLEditor@-6::OnSaveEmailTemplate@9(emailTemplateString@1000 : Text);
+    BEGIN
+      SetTemplateFromXML(emailTemplateString);
+      HTMLTemplateChanged := FALSE;
+    END;
+
+    EVENT HTMLEditor@-6::OnHTMLChanged@10(htmlString@1000 : Text);
+    BEGIN
+      HTMLTemplateChanged := TRUE;
+    END;
+
+    EVENT HTMLEditor@-6::OnAttachmentsAdded@11(attachmentsString@1000 : Text);
+    BEGIN
+    END;
+
+    BEGIN
+    {
+      HTMLEditor::InitCompleted()
+      CurrPage.HTMLEditor.SetEmailTemplate(GetXMLTemplate('',FALSE),FALSE);
+
+      HTMLEditor::OnSaveHTML(htmlString : Text)
+
+      HTMLEditor::OnSaveEmailTemplate(emailTemplateString : Text)
+      SetTemplateFromXML(emailTemplateString);
+      HTMLTemplateChanged := FALSE;
+
+      HTMLEditor::OnHTMLChanged(htmlString : Text)
+      HTMLTemplateChanged := TRUE;
+
+      HTMLEditor::OnAttachmentsAdded(attachmentsString : Text)
+    }
+    END.
+  }
+}
+

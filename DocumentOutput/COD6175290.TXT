@@ -1,0 +1,59 @@
+OBJECT Codeunit 6175290 CDO Upgrade to 1.36 - Final
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=13:27:47;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+            TestUpgrade('1.36');
+            TemplatesSetEnabled;
+            SetUpgrade('1.36');
+          END;
+
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE TestUpgrade@1160040001(ToVersion@1160040000 : Code[20]);
+    VAR
+      DOSetup@1160040001 : Record 6175281;
+    BEGIN
+      IF DOSetup.GET THEN BEGIN
+        IF DOSetup."Data Upgrade Version" >= ToVersion THEN
+          ERROR('The upgrade to %1 has already done.',ToVersion);
+      END ELSE BEGIN
+        DOSetup.INIT;
+        DOSetup.INSERT;
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetUpgrade@1160040003(ToVersion@1160040000 : Code[20]);
+    VAR
+      DOSetup@1160040001 : Record 6175281;
+    BEGIN
+      DOSetup.GET;
+      DOSetup."Data Upgrade Version" := ToVersion;
+      DOSetup.MODIFY;
+      COMMIT;
+      MESSAGE('Continia Document Output is upgraded to %1',ToVersion);
+    END;
+
+    [External]
+    PROCEDURE TemplatesSetEnabled@1160040000();
+    VAR
+      EMailTemplate@1160040000 : Record 6175271;
+    BEGIN
+      EMailTemplate.MODIFYALL(Enabled,TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

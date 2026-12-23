@@ -1,0 +1,1205 @@
+OBJECT Table 6175273 CDO E-Mail Log
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-05-25;
+    Time=14:14:49;
+    Version List=CDOW114.00.00.25.03;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6175273=rm,
+                TableData 6175302=rmd;
+    OnInsert=VAR
+               DOSetup@1000 : Record 6175281;
+             BEGIN
+               DOSetup.GET;
+
+               "Stored At" := "Stored At"::"No Data";
+               IF (Type <> Type::Skip) AND "E-Mail".HASVALUE THEN BEGIN
+                 CASE DOSetup."Log Storage Type" OF
+                   DOSetup."Log Storage Type"::Database:
+                     "Stored At" := "Stored At"::Database;
+                   DOSetup."Log Storage Type"::"Azure Blob Storage":
+                     "Stored At" := "Stored At"::"Azure Blob Storage";
+                   DOSetup."Log Storage Type"::"File System":
+                     "Stored At" := "Stored At"::"File System";
+                 END;
+               END;
+
+               CASE "Stored At" OF
+                 "Stored At"::"Azure Blob Storage":
+                   MoveEmalToAzureBlob(TRUE);
+                 "Stored At"::"File System":
+                   MoveEMailToFile(DOSetup."Log Archive Path", TRUE);
+               END;
+             END;
+
+    OnDelete=VAR
+               LogAttachment@1000 : Record 6175302;
+             BEGIN
+               DeleteEMail(); // Called to delete email data (might be stored in the file system or Azure Blob Storage)
+               DeleteAttachments(); // Handles deletion of all attachments and data (data might be stored in the file system or Azure Blob Storage)
+             END;
+
+    CaptionML=[DAN=Document Output Log;
+               DEU=Document Output Protokoll;
+               ENU=Document Output Log;
+               ESP=Document Output Registro;
+               FRA=Journal Document Output;
+               NLD=Document Output logboek;
+               NOR=Document Output Logg;
+               SVE=Dokument Output logg];
+    LookupPageID=Page6175277;
+    DrillDownPageID=Page6175277;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Entry No.           ;Integer       ;CaptionML=[DAN=Lõbenr.;
+                                                              DEU=Lfd. Nr.;
+                                                              ENU=Entry No,;
+                                                              ESP=Nß mov.;
+                                                              FRA=N¯ Çcriture;
+                                                              NLD=Volgnr.;
+                                                              NOR=Lõpenr.,;
+                                                              SVE=Transaktionsnr.] }
+    { 2   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=Email Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modäle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 3   ;   ;Language Code       ;Code10        ;TableRelation=Language;
+                                                   CaptionML=[DAN=Sprogkode;
+                                                              DEU=Sprachcode;
+                                                              ENU=Language Code;
+                                                              ESP=C¢digo idioma;
+                                                              FRA=Code langue;
+                                                              NLD=Taalcode;
+                                                              NOR=SprÜkkode;
+                                                              SVE=SprÜkkod] }
+    { 4   ;   ;User ID             ;Code50        ;CaptionML=[DAN=Bruger-id;
+                                                              DEU=Benutzer-ID;
+                                                              ENU=User ID;
+                                                              ESP=ID usuario;
+                                                              FRA=ID utilisateur;
+                                                              NLD=Gebruikers ID;
+                                                              NOR=Bruker ID;
+                                                              SVE=AnvÑndar-ID] }
+    { 5   ;   ;Date Time           ;DateTime      ;CaptionML=[DAN=Dato/tid;
+                                                              DEU=Datum Zeit;
+                                                              ENU=Date Time;
+                                                              ESP=Fecha hora;
+                                                              FRA=Date Heure;
+                                                              NLD=Datum Tijd;
+                                                              NOR=Dato/tid;
+                                                              SVE=Datum tid] }
+    { 6   ;   ;Report-ID           ;Integer       ;CaptionML=[DAN=Rapport-ID;
+                                                              DEU=Berichts-ID;
+                                                              ENU=Report-ID;
+                                                              ESP=ID de informe;
+                                                              FRA=ID Çtat;
+                                                              NLD=Rapport ID;
+                                                              NOR=Rapport ID;
+                                                              SVE=Rapport-ID] }
+    { 7   ;   ;Record ID           ;RecordID      ;CaptionML=[DAN=Record ID;
+                                                              DEU=Datensatz-ID;
+                                                              ENU=Record ID;
+                                                              ESP=Id. registro;
+                                                              FRA=ID enregistrement;
+                                                              NLD=Record-id;
+                                                              NOR=Record ID;
+                                                              SVE=Post-ID] }
+    { 8   ;   ;Table No.           ;Integer       ;CaptionML=[DAN=Tabelnr.;
+                                                              DEU=Tabellennr.;
+                                                              ENU=Table No.;
+                                                              ESP=Nß tabla;
+                                                              FRA=N¯ table;
+                                                              NLD=Tabelnr.;
+                                                              NOR=Tabell nr.;
+                                                              SVE=Tabell Nr.] }
+    { 9   ;   ;Filter              ;Text250       ;CaptionML=[DAN=Filter;
+                                                              DEU=Filter;
+                                                              ENU=Filter;
+                                                              ESP=Filtro;
+                                                              FRA=Filtre;
+                                                              NLD=Filter;
+                                                              NOR=Filter;
+                                                              SVE=Filter] }
+    { 10  ;   ;To                  ;Text250       ;CaptionML=[DAN=Til;
+                                                              DEU=An;
+                                                              ENU=To;
+                                                              ESP=Para;
+                                                              FRA=∑;
+                                                              NLD=Aan;
+                                                              NOR=Til;
+                                                              SVE=Till] }
+    { 11  ;   ;Cc                  ;Text250       ;CaptionML=[DAN=Cc;
+                                                              DEU=Cc;
+                                                              ENU=Cc;
+                                                              ESP=Cc;
+                                                              FRA=CC;
+                                                              NLD=Cc;
+                                                              NOR=Cc;
+                                                              SVE=Cc] }
+    { 12  ;   ;Bcc                 ;Text250       ;CaptionML=[DAN=Bcc;
+                                                              DEU=Bcc;
+                                                              ENU=Bcc;
+                                                              ESP=Bcc;
+                                                              FRA=BCC;
+                                                              NLD=Bcc;
+                                                              NOR=Bcc;
+                                                              SVE=Bcc] }
+    { 13  ;   ;Linked to Table     ;Option        ;CaptionML=[DAN=Relateret til tabel;
+                                                              DEU=VerknÅpft mit Tabelle;
+                                                              ENU=Linked to Table;
+                                                              ESP=Vinculado a tabla;
+                                                              FRA=LiÇ Ö table;
+                                                              NLD=Gekoppeld aan tabel;
+                                                              NOR=Knyttet til tabell;
+                                                              SVE=Kopplad till tabell];
+                                                   OptionCaptionML=[DAN=" ,Debitor,Kreditor";
+                                                                    DEU=" ,Debitor,Kreditor";
+                                                                    ENU=" ,Customer,Vendor";
+                                                                    ESP=" ,Cliente,Proveedor";
+                                                                    FRA=" ,Client,Fournisseur";
+                                                                    NLD=" ,Klant,Leverancier";
+                                                                    NOR=" ,Kunde,Leverandõr";
+                                                                    SVE=" ,Kund,Leverantîr"];
+                                                   OptionString=[ ,Customer,Vendor] }
+    { 14  ;   ;Linked to Code      ;Code20        ;TableRelation=IF (Linked to Table=CONST(Customer)) Customer
+                                                                 ELSE IF (Linked to Table=CONST(Vendor)) Vendor;
+                                                   CaptionML=[DAN=Relateret til kode;
+                                                              DEU=VerknÅpft mit Code;
+                                                              ENU=Linked to Code;
+                                                              ESP=Vinculado a c¢digo;
+                                                              FRA=LiÇ Ö code;
+                                                              NLD=Gekoppeld aan code;
+                                                              NOR=Knyttet til kode;
+                                                              SVE=Kopplad till kod] }
+    { 15  ;   ;Dimension Code      ;Code20        ;TableRelation=Dimension;
+                                                   CaptionML=[DAN=Dimensionskode;
+                                                              DEU=Dimensionscode;
+                                                              ENU=Dimension Code;
+                                                              ESP=C¢digo dimensi¢n;
+                                                              FRA=Code axe analytique;
+                                                              NLD=Dimensiecode;
+                                                              NOR=Dimensjonskode;
+                                                              SVE=Dimensionskod] }
+    { 16  ;   ;Template Variant Value Code;Code20 ;TableRelation=IF (Dimension Code=FILTER(<>'')) "Dimension Value".Code WHERE (Dimension Code=FIELD(Dimension Code));
+                                                   CaptionML=[DAN=Vërdi for skabelon variantkode;
+                                                              DEU=Vorlagenvariante Wert;
+                                                              ENU=Template Variant Value Code;
+                                                              ESP=C¢digo valor variante plantilla;
+                                                              FRA=Code valeur modäle dynamique;
+                                                              NLD=Sjabloonvariantwaardecode;
+                                                              NOR=Mal variant Verdi kode;
+                                                              SVE=Mall variant vÑrdekod] }
+    { 17  ;   ;Type                ;Option        ;CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FRA=Type;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              SVE=Typ];
+                                                   OptionCaptionML=[DAN=Email,Udskriv,E-Dokument,,,,,Spring over;
+                                                                    DEU=E-Mail, Drucken, E-Doc,,,,,öberspringen;
+                                                                    ENU=E-Mail,Print,E-Doc,,,,,Skip;
+                                                                    ESP=E-Mail,Imprimir,E-Doc,,,,,Omitir;
+                                                                    FRA=E-Mail,Imprimer,E-Doc,,,,,Sauter;
+                                                                    NLD=E-mail,Afdrukken,E-Doc,,,,,Overslaan;
+                                                                    NOR=E-post,Skriv ut,E-Dokument,,,,,Hopp over;
+                                                                    SVE=E-post, Skriv ut, E-dokument,,,,, Hoppa îver];
+                                                   OptionString=E-Mail,Print,E-Doc,,,,,Skip }
+    { 18  ;   ;Combined in Entry No.;Integer      ;CaptionML=[DAN=Flettet med lõbenr.;
+                                                              DEU=Kombiniert in Posten Nr.;
+                                                              ENU=Combined in Entry No.;
+                                                              ESP=Combinado en la entrada No.;
+                                                              FRA=CombinÇ avec N¯ sÇquence;
+                                                              NLD=Gecombineerd in Invoer nr.;
+                                                              NOR=Flettet med Lõpenr.;
+                                                              SVE=Kopplad med lîpnummer.];
+                                                   BlankZero=Yes }
+    { 19  ;   ;Hidden              ;Boolean       ;CaptionML=[DAN=Skjult;
+                                                              DEU=Ausgeblendet;
+                                                              ENU=Hidden;
+                                                              ESP=Oculto;
+                                                              FRA=MasquÇ;
+                                                              NLD=Verborgen] }
+    { 20  ;   ;E-Mail              ;BLOB          ;CaptionML=[DAN=Email;
+                                                              DEU=E-Mail;
+                                                              ENU=Email;
+                                                              ESP=Correo electr¢nico;
+                                                              FRA=&E-mail;
+                                                              NLD=E-mail;
+                                                              NOR=E-post;
+                                                              SVE=E-Post] }
+    { 21  ;   ;File Name           ;Text250       ;CaptionML=[DAN=Filnavn;
+                                                              DEU=Dateiname;
+                                                              ENU=File Name;
+                                                              ESP=Nombre archivo;
+                                                              FRA=Nom fichier;
+                                                              NLD=Bestandsnaam;
+                                                              NOR=Fil navn;
+                                                              SVE=Filnamn] }
+    { 22  ;   ;Sent with           ;Option        ;CaptionML=[DAN=Sendt med;
+                                                              DEU=Versand durch;
+                                                              ENU=Sent with;
+                                                              ESP=Enviado con;
+                                                              FRA=EnvoyÇ avec;
+                                                              NLD=Verstuur met;
+                                                              NOR=Send med;
+                                                              SVE=Skickad med];
+                                                   OptionCaptionML=[DAN=Outlook,SMTP;
+                                                                    DEU=Outlook,SMTP;
+                                                                    ENU=Outlook,SMTP;
+                                                                    ESP=Outlook, SMTP;
+                                                                    FRA=Outlook,SMTP;
+                                                                    NLD=Outlook,SMTP;
+                                                                    NOR=Outlook,SMTP;
+                                                                    SVE=Outlook,SMTP];
+                                                   OptionString=[Outlook,SMTP, ] }
+    { 24  ;   ;SMTP Server         ;Code10        ;TableRelation="CDO SMTP Setup";
+                                                   CaptionML=[DAN=SMTP Server;
+                                                              DEU=SMTP Server;
+                                                              ENU=SMTP Server;
+                                                              ESP=Servidor SMTP;
+                                                              FRA=Serveur SMTP;
+                                                              NLD=SMTP-server;
+                                                              NOR=SMTP Server;
+                                                              SVE=SMTP Server] }
+    { 25  ;   ;From E-Mail Name    ;Text100       ;CaptionML=[DAN=Fra email navn;
+                                                              DEU=Absender Name;
+                                                              ENU=From Email Name;
+                                                              ESP=Nombre remitente;
+                                                              FRA=Nom expÇditeur;
+                                                              NLD=Van e-mailnaam;
+                                                              NOR=Fra e-post navn;
+                                                              SVE=FrÜn E-post namn] }
+    { 26  ;   ;From E-Mail Address ;Text100       ;CaptionML=[DAN=Fra email adresse;
+                                                              DEU=Von E-Mail Adresse;
+                                                              ENU=From Email Address;
+                                                              ESP=Correo electr¢nico remitente;
+                                                              FRA=Adresse expÇditeur;
+                                                              NLD=Van emailadres;
+                                                              NOR=Fra E-post adresse;
+                                                              SVE=AvsÑndare E-post adress] }
+    { 28  ;   ;File Path           ;Text250       ;CaptionML=[DAN=Filsti;
+                                                              DEU=Dateipfad;
+                                                              ENU=File Path;
+                                                              ESP=Ruta archivo;
+                                                              FRA=Chemin fichier;
+                                                              NLD=Bestandspad;
+                                                              NOR=Filsti;
+                                                              SVE=SîkvÑg] }
+    { 29  ;   ;Stored At           ;Option        ;DataClassification=CustomerContent;
+                                                   CaptionML=[DAN=Gemt i;
+                                                              DEU=Gespeichert unter;
+                                                              ENU=Stored At;
+                                                              ESP=Stored At;
+                                                              FRA=StockÇ Ö;
+                                                              NLD=Opgeslagen in;
+                                                              NOR=Lagret pÜ;
+                                                              SVE=Lagrad pÜ];
+                                                   OptionCaptionML=[DAN=Ikke indstillet,Ingen data,Database,Filsystem,Azure Blob Storage;
+                                                                    DEU=Nicht festgelegt, Keine Daten, Datenbank, Dateisystem, Azure Blob Storage;
+                                                                    ENU=Not Set,No Data,Database,File System,Azure Blob Storage;
+                                                                    ESP=Not Set,No Data,Database,File System,Azure Blob Storage;
+                                                                    FRA=Non dÇfini,Aucune donnÇe,Base de donnÇes,Systäme de fichiers,Stockage Blob Azure;
+                                                                    NLD=Niet ingesteld,Geen Data,Database,Bestandssysteem,Azure Blob Opslag;
+                                                                    NOR=Ikke angitt,Ingen data,Database,Filsystem,Azure Blob Storage;
+                                                                    SVE=Ej instÑlld, Inga data, Databas, Filsystem, Azure Blob Storage];
+                                                   OptionString=Not Set,No Data,Database,File System,Azure Blob Storage }
+    { 33  ;   ;Primary Key Field 1 No.;Integer    ;TableRelation=Field.No. WHERE (TableNo=FIELD(Table No.));
+                                                   CaptionML=[DAN=Nr. pÜ primërnõglefelt 1;
+                                                              DEU=PrimÑrschlÅssel Feld 1 Nr.;
+                                                              ENU=Primary Key Field 1 No.;
+                                                              ESP=Nß campo 1 clave primaria;
+                                                              FRA=N¯ champ clÇ primaire 1;
+                                                              NLD=Primaire sleutelveld 1 nr.;
+                                                              NOR=Primër nõkkelfelt 1 Nr.;
+                                                              SVE=Primary Key Field 1 Nr] }
+    { 34  ;   ;Primary Key Field 1 Name;Text80    ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field."Field Caption" WHERE (TableNo=FIELD(Table No.),
+                                                                                                   No.=FIELD(Primary Key Field 1 No.)));
+                                                   CaptionML=[DAN=Navn for primërnõglefelt 1;
+                                                              DEU=PrimÑrschlÅssel Feld 1 Name;
+                                                              ENU=Primary Key Field 1 Name;
+                                                              ESP=Nombre campo 1 clave primaria;
+                                                              FRA=Nom champ clÇ primaire 1;
+                                                              NLD=Primaire sleutelveld 1 naam;
+                                                              NOR=Primër nõkkelfelt 1 Navn;
+                                                              SVE=Primary Key Field 1 Namn] }
+    { 35  ;   ;Primary Key Field 1 Value;Text50   ;CaptionML=[DAN=Vërdi for primërnõglefelt 1;
+                                                              DEU=PrimÑrschlÅssel Feld 1 Wert;
+                                                              ENU=Primary Key Field 1 Value;
+                                                              ESP=Valor campo 1 clave primaria;
+                                                              FRA=Valeur champ clÇ primaire 1;
+                                                              NLD=Primaire sleutelveld 1 waarde;
+                                                              NOR=Primër nõkkelfelt 1 Verdi;
+                                                              SVE=Primary Key Field 1 Value] }
+    { 36  ;   ;Primary Key Field 2 No.;Integer    ;TableRelation=Field.No. WHERE (TableNo=FIELD(Table No.));
+                                                   CaptionML=[DAN=Nr. pÜ primërnõglefelt 2;
+                                                              DEU=PrimÑrschlÅssel Feld 2 Nr.;
+                                                              ENU=Primary Key Field 2 No.;
+                                                              ESP=Nß campo 2 clave primaria;
+                                                              FRA=N¯ champ clÇ primaire 2;
+                                                              NLD=Primaire sleutelveld 2 nr.;
+                                                              NOR=Primër nõkkelfelt 2 Nr.;
+                                                              SVE=Primary Key Field 2 Nr] }
+    { 37  ;   ;Primary Key Field 2 Name;Text80    ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field."Field Caption" WHERE (TableNo=FIELD(Table No.),
+                                                                                                   No.=FIELD(Primary Key Field 2 No.)));
+                                                   CaptionML=[DAN=Navn for primërnõglefelt 2;
+                                                              DEU=PrimÑrschlÅssel Feld 2 Name;
+                                                              ENU=Primary Key Field 2 Name;
+                                                              ESP=Nombre campo 2 clave primaria;
+                                                              FRA=Nom champ clÇ primaire 2;
+                                                              NLD=Primaire sleutelveld 2 naam;
+                                                              NOR=Primër nõkkelfelt 2 Navn;
+                                                              SVE=Primary Key Field 2 Namn] }
+    { 38  ;   ;Primary Key Field 2 Value;Text50   ;CaptionML=[DAN=Vërdi for primërnõglefelt 2;
+                                                              DEU=PrimÑrschlÅssel Feld 2 Wert;
+                                                              ENU=Primary Key Field 2 Value;
+                                                              ESP=Valor campo 2 clave primaria;
+                                                              FRA=Valeur champ clÇ primaire 2;
+                                                              NLD=Primaire sleutelveld 2 waarde;
+                                                              NOR=Primër nõkkelfelt 2 Verdi;
+                                                              SVE=Primary Key Field 2 Value] }
+    { 40  ;   ;Subject             ;Text250       ;CaptionML=[DAN=Emne;
+                                                              DEU=Betreff;
+                                                              ENU=Subject;
+                                                              ESP=Asunto;
+                                                              FRA=Sujet;
+                                                              NLD=Onderwerp;
+                                                              NOR=Emne] }
+    { 42  ;   ;Document Type       ;Option        ;CaptionML=[DAN=Dokumenttype;
+                                                              DEU=Dokumentenart;
+                                                              ENU=Document Type;
+                                                              ESP=Tipo documento;
+                                                              FRA=Type de document;
+                                                              NLD=Documenttype;
+                                                              NOR=Dokument Type];
+                                                   OptionCaptionML=[DAN=" ,,,,,,,,,,,,,,,,,Periodeopgõrelse,Saldoopgõrelse,Kontoudtog";
+                                                                    ENU=" ,,,,,,,,,,,,,,,,,Period Statement,Balance Due Statement,Statement";
+                                                                    ESP=" ,,,,,,,,,,,,,,,,,Extracto periodo,Extracto vencimientos,Extracto"];
+                                                   OptionString=[ ,,,,,,,,,,,,,,,,,Period Statement,Balance Due Statement,Statement] }
+    { 44  ;   ;Planned Sending Date;Date          ;CaptionML=ENU=Planned Sending Date }
+    { 50  ;   ;To BLOB             ;BLOB          ;CaptionML=[DAN=Til;
+                                                              DEU=An;
+                                                              ENU=To;
+                                                              ESP=Para;
+                                                              FRA=∑;
+                                                              NLD=Aan;
+                                                              NOR=Til;
+                                                              SVE=Till] }
+    { 51  ;   ;Cc BLOB             ;BLOB          ;CaptionML=[DAN=Cc;
+                                                              DEU=Cc;
+                                                              ENU=Cc;
+                                                              ESP=Cc;
+                                                              FRA=CC;
+                                                              NLD=Cc;
+                                                              NOR=Cc;
+                                                              SVE=Cc] }
+    { 52  ;   ;Bcc BLOB            ;BLOB          ;CaptionML=[DAN=Bcc;
+                                                              DEU=Bcc;
+                                                              ENU=Bcc;
+                                                              ESP=Bcc;
+                                                              FRA=BCC;
+                                                              NLD=Bcc;
+                                                              NOR=Bcc;
+                                                              SVE=Bcc] }
+    { 56  ;   ;Filter BLOB         ;BLOB          ;CaptionML=[DAN=Filter BLOB;
+                                                              DEU=Filter BLOB;
+                                                              ENU=Filter BLOB;
+                                                              ESP=Filtro BLOB;
+                                                              FRA=Filtre BLOB;
+                                                              NLD=Filter BLOB;
+                                                              NOR=Filter BLOB;
+                                                              SVE=Filter BLOB] }
+    { 60  ;   ;Attachments         ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CDO Log Attachment" WHERE (Log Entry No.=FIELD(Entry No.)));
+                                                   CaptionML=[DAN=Vedhëftede filer;
+                                                              DEU=AnhÑnge;
+                                                              ENU=Attachments;
+                                                              ESP=Adjuntos;
+                                                              FRA=Piäces jointes;
+                                                              NLD=Bijlagen;
+                                                              NOR=Vedlegg];
+                                                   BlankZero=Yes;
+                                                   Editable=No }
+    { 70  ;   ;PDF Password        ;Text100       ;CaptionML=[DAN=Pdf adgangskode;
+                                                              DEU=PDF-Passwort;
+                                                              ENU=PDF Password;
+                                                              ESP=Contrase§a PDF;
+                                                              FRA=Mot de passe PDF;
+                                                              NLD=PDF-wachtwoord;
+                                                              NOR=PDF passord;
+                                                              SVE=PDF-lîsenord] }
+    { 80  ;   ;Print Fallback      ;Boolean       ;DataClassification=SystemMetadata;
+                                                   CaptionML=ENU=Print Fallback;
+                                                   Editable=No }
+  }
+  KEYS
+  {
+    {    ;Entry No.                               ;Clustered=Yes }
+    {    ;E-Mail Template Code,Language Code,Template Variant Value Code }
+    {    ;Record ID                                }
+    {    ;SMTP Server,Sent with,Date Time          }
+    {    ;Hidden                                   }
+    {    ;Table No.,Primary Key Field 1 Value,Primary Key Field 2 Value }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=Slet %1 %2s fõr %3?;DEU=Lîsche %1 %2 vor dem %3?;ENU=Delete %1 %2s before %3?;ESP=®Eliminar %1 %2s antes de %3?;FRA=Supprimer %1 %2s avant %3?;NLD=Verwijderen %1 %2s voor %3?;NOR=Slett %1 %2 fõr %3?;SVE=Ta bort %1 %2 innan %3?';
+      Text002@1160040001 : TextConst 'DAN=Sletter Email log poster\E-Mail-skabelonkode #1##################;DEU=Lîsche E-Mail ProtokolleintrÑge\E-Mail-Vorlage Code #1##################;ENU=Deletes E-mail log entries\E-Mail Template Code #1##################;ESP=Eliminando movs. log correo electr¢nico\C¢digo plantilla correo electr¢nico #1##################;FRA=Supprime EntrÇes de journal\Code modäle E-mail#1##################;NLD=Hiermee verwijdert u E-mail log entries\E-Mail sjablooncode #1 / ###;NOR=Sletter e-post logg poster\e-post mal kode #1##################;SVE=Raderar e-post loggposter\E-post mallkod #1##################';
+      FileExists@1000 : TextConst 'DAN=Fil %1 findes allerede.;DEU=Datei %1 existiert bereits.;ENU=File %1 already exists.;ESP=Ya existe el archivo %1.;FRA=Fichier %1 existe dÇjÖ.;NLD=Bestand %1 bestaat al.;NOR=Fil %1 finnes allerede.;SVE=Filen %1 finns redan.';
+      AzureBlobStorage@1001 : Codeunit 6175352;
+
+    [External]
+    PROCEDURE InitNewEntry@1000000000(NewType@1000 : Integer;SentWith@1160040007 : Integer;EMailTemplateCode@1000000001 : Code[20];LanguageCode@1000000006 : Code[10];TemplateVariantValueCode@1160040004 : Code[20];ReportID@1000000000 : Integer;RecRef@1000000007 : RecordRef;LinkedToTable@1160040005 : Integer;LinkedToCode@1160040006 : Code[20];Recipients@1000000002 : Text;CC@1000000003 : Text;BCC@1000000004 : Text;Filename@1000000005 : Text;NewSubject@1001 : Text);
+    VAR
+      KeyFldRef@1160040002 : FieldRef;
+      PrimaryKeyRef@1160040001 : KeyRef;
+      NoOfPrimaryKeyFields@1160040000 : Integer;
+      i@1160040003 : Integer;
+    BEGIN
+      RESET;
+      LOCKTABLE;
+      IF FINDLAST THEN;
+      INIT;
+      CLEAR("E-Mail");
+
+      "Entry No." += 1;
+      Type := NewType;
+      "Sent with" := SentWith;
+      "E-Mail Template Code" := EMailTemplateCode;
+      "Language Code" := LanguageCode;
+      "Template Variant Value Code" := TemplateVariantValueCode;
+      "User ID" := USERID;
+      "Date Time" := CURRENTDATETIME;
+      "Report-ID" := ReportID;
+      "Record ID" := RecRef.RECORDID;
+      "Linked to Table" := LinkedToTable;
+      "Linked to Code" := LinkedToCode;
+      SetTo(Recipients);
+      SetCc(CC);
+      SetBcc(BCC);
+      "File Name" := COPYSTR(Filename,1,MAXSTRLEN("File Name"));
+      Subject := NewSubject;
+
+      PrimaryKeyRef := RecRef.KEYINDEX(1);
+      NoOfPrimaryKeyFields := PrimaryKeyRef.FIELDCOUNT;
+      IF NoOfPrimaryKeyFields > 2 THEN
+        NoOfPrimaryKeyFields := 2;
+      FOR i := 1 TO NoOfPrimaryKeyFields DO BEGIN
+        KeyFldRef := PrimaryKeyRef.FIELDINDEX(i);
+        CASE i OF
+          1:
+            BEGIN
+              "Primary Key Field 1 No." := KeyFldRef.NUMBER;
+              "Primary Key Field 1 Value" := FORMAT(KeyFldRef.VALUE,0,2);
+            END;
+          2:
+            BEGIN
+              "Primary Key Field 2 No." := KeyFldRef.NUMBER;
+              "Primary Key Field 2 Value" := FORMAT(KeyFldRef.VALUE,0,2);
+            END;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetNoOfLog@1060000(EMailTemplateCode@1160040000 : Code[20];RecRef@1060000 : RecordRef) : Integer;
+    VAR
+      EMailLog@1060001 : Record 6175273;
+    BEGIN
+      EMailLog.SETCURRENTKEY("Record ID");
+      IF EMailTemplateCode <> '' THEN
+        EMailLog.SETRANGE("E-Mail Template Code",EMailTemplateCode);
+      EMailLog.SETFILTER("Record ID",FORMAT(RecRef.RECORDID));
+      EXIT(EMailLog.COUNT);
+    END;
+
+    [External]
+    PROCEDURE ShowLog@10(RecRef@1000 : RecordRef);
+    BEGIN
+      SETCURRENTKEY("Record ID");
+      SETFILTER("Record ID",FORMAT(RecRef.RECORDID));
+      PAGE.RUN(0,Rec);
+    END;
+
+    [External]
+    PROCEDURE DeleteOldLogEntries@1160040000();
+    VAR
+      EMailTemplateHeader@1160040000 : Record 6175283;
+      Window@1160040001 : Dialog;
+    BEGIN
+      IF GUIALLOWED THEN
+        Window.OPEN(Text002);
+      IF EMailTemplateHeader.FINDSET THEN
+        REPEAT
+          IF GUIALLOWED THEN
+            Window.UPDATE(1,EMailTemplateHeader.Code);
+          TemplateDeleteOldLogEntries(EMailTemplateHeader,FALSE);
+        UNTIL EMailTemplateHeader.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE TemplateDeleteOldLogEntries@1160040002(EMailTemplateHeader@1160040000 : Record 6175283;ConfirmDelete@1160040002 : Boolean);
+    VAR
+      EMailLog@1160040001 : Record 6175273;
+    BEGIN
+      IF FORMAT(EMailTemplateHeader."Keep E-Mail log for") = '' THEN
+        EXIT;
+
+      EMailLog.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+      EMailLog.SETFILTER("Date Time",'..%1',CREATEDATETIME(CALCDATE(EMailTemplateHeader."Keep E-Mail log for",WORKDATE) - 1,235959.999T));
+      IF ConfirmDelete THEN
+        IF NOT CONFIRM(Text001,FALSE,EMailLog.COUNT,TABLECAPTION,CALCDATE(EMailTemplateHeader."Keep E-Mail log for",WORKDATE)) THEN
+          EXIT;
+
+      EMailLog.DeleteAllEmailAndAttachments();
+    END;
+
+    [External]
+    PROCEDURE DeleteAllEmailAndAttachments@11();
+    VAR
+      LogAttachment@1000 : Record 6175302;
+    BEGIN
+      IF NOT HASFILTER THEN
+        ERROR('This function shold only be called with a filter.');
+      IF FINDSET THEN
+        REPEAT
+          UpdateStoredAtBasedOnFilePath();
+
+          IF "Stored At" <> "Stored At"::"No Data" THEN BEGIN
+            DeleteEMail();
+            DeleteAttachments();
+            "Stored At" := "Stored At"::"No Data";
+            MODIFY;
+          END;
+        UNTIL NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE DeleteEMail@32();
+    BEGIN
+      UpdateStoredAtBasedOnFilePath();
+
+      CASE "Stored At" OF
+        "Stored At"::Database:
+            CLEAR("E-Mail");
+        "Stored At"::"Azure Blob Storage":
+            AzureBlobStorage.DeleteFile(GetLogFileName());
+        "Stored At"::"File System":
+            ERASE(GetLogFileName());
+      END;
+    END;
+
+    [External]
+    PROCEDURE DeleteLogAndAttachmentData@25();
+    VAR
+      LogAttachment@1000 : Record 6175302;
+    BEGIN
+      // This function should only be called from one of the move functions.
+
+      // Remove attachment data
+      LogAttachment.SETRANGE("Log Entry No.", "Entry No.");
+      IF LogAttachment.FINDSET THEN
+        REPEAT
+          LogAttachment.DeleteAttachmentData(Rec);
+          LogAttachment.MODIFY();
+        UNTIL LogAttachment.NEXT = 0;
+
+      // Remove log data
+      DeleteEMail();
+    END;
+
+    LOCAL PROCEDURE DeleteAttachments@22();
+    VAR
+      LogAttachment@1000 : Record 6175302;
+    BEGIN
+      // Removes attachments (and its data)
+      LogAttachment.SETRANGE("Log Entry No.", "Entry No.");
+      IF LogAttachment.FINDSET THEN
+        REPEAT
+          LogAttachment.DeleteAttachmentData(Rec);
+          LogAttachment.DELETE();
+        UNTIL LogAttachment.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE SetTo@1160040030(NewTo@1160040000 : Text);
+    VAR
+      WriteStream@1160040001 : OutStream;
+    BEGIN
+      "To" := COPYSTR(NewTo,1,MAXSTRLEN("To"));
+      CLEAR("To BLOB");
+      "To BLOB".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(NewTo);
+    END;
+
+    [External]
+    PROCEDURE GetTo@1160040031() ReturnValue : Text;
+    VAR
+      ReadStream@1160040000 : InStream;
+      TextLine@1160040001 : Text;
+      CrLf@1160040002 : Text[2];
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+      CALCFIELDS("To BLOB");
+      IF "To BLOB".HASVALUE THEN BEGIN
+        "To BLOB".CREATEINSTREAM(ReadStream);
+        ReadStream.READTEXT(ReturnValue);
+        WHILE NOT ReadStream.EOS DO BEGIN
+          ReadStream.READTEXT(TextLine);
+          ReturnValue += CrLf + TextLine;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetCc@2(NewCc@1160040000 : Text);
+    VAR
+      WriteStream@1160040001 : OutStream;
+    BEGIN
+      Cc := COPYSTR(NewCc,1,MAXSTRLEN(Cc));
+      CLEAR("To BLOB");
+      "To BLOB".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(NewCc);
+    END;
+
+    [External]
+    PROCEDURE GetCc@1() ReturnValue : Text;
+    VAR
+      ReadStream@1160040000 : InStream;
+      TextLine@1160040001 : Text;
+      CrLf@1160040002 : Text[2];
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+      CALCFIELDS("To BLOB");
+      IF "Cc BLOB".HASVALUE THEN BEGIN
+        "Cc BLOB".CREATEINSTREAM(ReadStream);
+        ReadStream.READTEXT(ReturnValue);
+        WHILE NOT ReadStream.EOS DO BEGIN
+          ReadStream.READTEXT(TextLine);
+          ReturnValue += CrLf + TextLine;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetBcc@4(NewBcc@1160040000 : Text);
+    VAR
+      WriteStream@1160040001 : OutStream;
+    BEGIN
+      Bcc := COPYSTR(NewBcc,1,MAXSTRLEN(Bcc));
+      CLEAR("Bcc BLOB");
+      "Bcc BLOB".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(NewBcc);
+    END;
+
+    [External]
+    PROCEDURE GetBcc@3() ReturnValue : Text;
+    VAR
+      ReadStream@1160040000 : InStream;
+      TextLine@1160040001 : Text;
+      CrLf@1160040002 : Text[2];
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+      CALCFIELDS("Bcc BLOB");
+      IF "Bcc BLOB".HASVALUE THEN BEGIN
+        "Bcc BLOB".CREATEINSTREAM(ReadStream);
+        ReadStream.READTEXT(ReturnValue);
+        WHILE NOT ReadStream.EOS DO BEGIN
+          ReadStream.READTEXT(TextLine);
+          ReturnValue += CrLf + TextLine;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetFilterText@5(NewFilter@1000 : Text);
+    VAR
+      WriteStream@1001 : OutStream;
+    BEGIN
+      Filter := COPYSTR(NewFilter,1,MAXSTRLEN(Filter));
+      CLEAR("Filter BLOB");
+      "Filter BLOB".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(NewFilter);
+    END;
+
+    [External]
+    PROCEDURE GetFilterText@6() ReturnValue : Text;
+    VAR
+      ReadStream@1002 : InStream;
+      TextLine@1001 : Text;
+      CrLf@1000 : Text[2];
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+      CALCFIELDS("Filter BLOB");
+      IF "Filter BLOB".HASVALUE THEN BEGIN
+        "Filter BLOB".CREATEINSTREAM(ReadStream);
+        ReadStream.READTEXT(ReturnValue);
+        WHILE NOT ReadStream.EOS DO BEGIN
+          ReadStream.READTEXT(TextLine);
+          ReturnValue += CrLf + TextLine;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetEMail@9(MailBody@1000 : Text);
+    VAR
+      WriteStream@1001 : OutStream;
+    BEGIN
+      CLEAR("E-Mail");
+      "E-Mail".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(MailBody);
+    END;
+
+    [External]
+    PROCEDURE GetEMail@12() ReturnValue : Text;
+    VAR
+      ReadStream@1000 : InStream;
+      TextLine@1002 : Text;
+      CrLf@1001 : Text[2];
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+
+      GetEMailFromStorage();
+
+      IF "E-Mail".HASVALUE THEN BEGIN
+        "E-Mail".CREATEINSTREAM(ReadStream);
+        ReadStream.READTEXT(ReturnValue);
+        WHILE NOT ReadStream.EOS DO BEGIN
+          ReadStream.READTEXT(TextLine);
+          ReturnValue += CrLf + TextLine;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetEMailFromStorage@18();
+    VAR
+      DOTempBlob@1000 : TEMPORARY Record 6175296;
+    BEGIN
+      UpdateStoredAtBasedOnFilePath();
+
+      CASE "Stored At" OF
+        "Stored At"::Database:
+          CALCFIELDS("E-Mail");
+        "Stored At"::"Azure Blob Storage":
+          BEGIN
+            IF AzureBlobStorage.FileExists(GetLogFileName()) THEN BEGIN
+                AzureBlobStorage.LoadFile(GetLogFileName(), DOTempBlob);
+                "E-Mail" := DOTempBlob.Blob
+            END ELSE
+                CLEAR("E-Mail");
+          END;
+        "Stored At"::"File System":
+          BEGIN
+            IF EXISTS(GetLogFileName()) THEN
+              "E-Mail".IMPORT(GetLogFileName())
+            ELSE
+              CLEAR("E-Mail");
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE HasEmail@17() : Boolean;
+    BEGIN
+      UpdateStoredAtBasedOnFilePath();
+
+      IF "Stored At" = "Stored At"::"No Data" THEN
+        EXIT(FALSE);
+
+      CASE "Stored At" OF
+        "Stored At"::Database:
+          BEGIN
+            CALCFIELDS("E-Mail");
+            EXIT("E-Mail".HASVALUE);
+          END;
+        "Stored At"::"Azure Blob Storage":
+          EXIT(AzureBlobStorage.FileExists(GetLogFileName()));
+        "Stored At"::"File System":
+          EXIT(EXISTS(GetLogFileName()));
+      END;
+
+      EXIT(FALSE);
+    END;
+
+    [External]
+    PROCEDURE GetLogAttachment@19(VAR DOFile@1000 : Record 6175301);
+    VAR
+      LogAttachment@1001 : Record 6175302;
+    BEGIN
+      LogAttachment.SETRANGE("Log Entry No.","Entry No.");
+      IF LogAttachment.FINDSET THEN
+        REPEAT
+          LogAttachment.LoadAttachementData(Rec);
+          IF LogAttachment.Attachment.HASVALUE THEN BEGIN
+            DOFile."Entry No." += 1;
+            DOFile.SetFilename(LogAttachment."File Name");
+            DOFile."File Blob" := LogAttachment.Attachment;
+            DOFile.INSERT;
+          END;
+        UNTIL LogAttachment.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE ShowSaveEMail@7();
+    VAR
+      DOSetup@1007 : Record 6175281;
+      EMailTemplateHeader@1006 : Record 6175283;
+      DOLog@1000 : Record 6175273;
+      DOFile@1002 : TEMPORARY Record 6175301;
+      DOEMail@1003 : Codeunit 6175280;
+      DOEMailPage@1004 : Page 6175343;
+      ReadStream@1001 : InStream;
+    BEGIN
+      UpdateStoredAtBasedOnFilePath();
+
+      IF "Combined in Entry No." > 0 THEN BEGIN
+        IF DOLog.GET("Combined in Entry No.") THEN BEGIN
+          IF NOT DOLog.HasEmail() THEN
+            EXIT;
+          DOLog.GetEMailFromStorage();
+        END ELSE
+          EXIT;
+      END ELSE BEGIN
+        IF NOT HasEmail() THEN
+          EXIT;
+        GetEMailFromStorage();
+        DOLog := Rec;
+      END;
+
+      IF "E-Mail".HASVALUE THEN BEGIN
+        IF DOLog."File Name" = 'e-mail.xml' THEN BEGIN // DO Email
+          DOEMail.Init;
+
+          DOEMail.SetFromAddress("From E-Mail Address");
+          EMailTemplateHeader.GET("E-Mail Template Code");
+
+          DOEMail.SetFromAddressLookup(EMailTemplateHeader."From E-Mail");
+          DOEMail.SetShowFromAddress(EMailTemplateHeader."Show From E-Mail Address");
+          DOEMail.SetSendingMethodAndFromAddress("From E-Mail Name","From E-Mail Address","SMTP Server");
+
+          DOEMail.SetMailBodyAndCIDAttachemntsWithXml(DOLog.GetEMail());
+          DOEMail.SetSubject(Subject);
+
+          DOSetup.GET();
+          IF DELCHR(DOSetup."Test Recipient") <> '' THEN
+            DOEMail.SetToRecipients(DOSetup."Test Recipient")
+          ELSE
+            IF DELCHR(EMailTemplateHeader."Test Recipient") <> '' THEN
+              DOEMail.SetToRecipients(EMailTemplateHeader."Test Recipient")
+            ELSE BEGIN
+              DOEMail.SetToRecipients(DOLog."To");
+              DOEMail.SetCcRecipients(DOLog.Cc);
+              DOEMail.SetBccRecipients(DOLog.Bcc);
+            END;
+
+          DOLog.GetLogAttachment(DOFile);
+          DOEMail.SetAttachmentsCopy(DOFile);
+
+          DOEMailPage.SetEMailCU(DOEMail);
+          DOEMailPage.SetOpenFromLog(DOLog);
+          DOEMailPage.SetEMailIsEditable(FALSE);
+          DOEMailPage.RUN
+        END ELSE BEGIN // Outlook or SMTP Email
+          DOLog."E-Mail".CREATEINSTREAM(ReadStream);
+          DOWNLOADFROMSTREAM(ReadStream,'','','',DOLog."File Name");
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ShowSaveEMailPossible@8() : Boolean;
+    VAR
+      DOLog@1000 : Record 6175273;
+      LogAttachment@1001 : Record 6175302;
+    BEGIN
+      IF "Combined in Entry No." = 0 THEN BEGIN
+        IF (NOT HasEmail()) THEN BEGIN
+          // If no email data was found
+          // - ensure that no attachments are stored either
+          // - and that the "Stored At" field is set to "No Data"
+          LogAttachment.SETRANGE("Log Entry No.", "Entry No.");
+          IF (("Stored At" <> "Stored At"::"No Data") OR LogAttachment.ISEMPTY()) THEN BEGIN
+              DeleteAttachments();
+              "Stored At" := "Stored At"::"No Data";
+              MODIFY;
+          END;
+
+          EXIT(FALSE);
+        END;
+
+        EXIT(TRUE);
+      END ELSE
+        IF DOLog.GET("Combined in Entry No.") THEN
+          EXIT(DOLog.HasEmail());
+    END;
+
+    [External]
+    PROCEDURE GetLogFileName@16() Filename : Text;
+    VAR
+      FileMgt@1000 : Codeunit 419;
+      FileExtension@1001 : Text;
+    BEGIN
+      FileExtension := FileMgt.GetExtension("File Name");
+      IF (FileExtension = '') THEN
+        FileExtension := 'pdf';
+
+      Filename := STRSUBSTNO('%1.%2', "Entry No.", FileExtension);
+
+      IF ("File Path" <> '') THEN
+        Filename := STRSUBSTNO('%1%2', "File Path", Filename); // Prefix with the file path
+    END;
+
+    [External]
+    PROCEDURE MoveEMailToFile@13(FilePath@1001 : Text;OnInsert@1003 : Boolean);
+    VAR
+      OldEMailLog@1004 : Record 6175273;
+      LogAttachment@1002 : Record 6175302;
+    BEGIN
+      UpdateStoredAtBasedOnFilePath();
+
+      IF "Stored At" = "Stored At"::"No Data" THEN
+          EXIT;
+
+      IF NOT OnInsert THEN BEGIN
+         IF "Stored At" = "Stored At"::"File System" THEN // Already in file system
+            EXIT;
+
+        // Keep a reference to the old log entry so that we know where to remove email and attachment data from
+        OldEMailLog := Rec;
+
+        // Load the email from where it is currently stored
+        GetEMailFromStorage();
+      END;
+
+      IF "E-Mail".HASVALUE THEN BEGIN
+        "File Path" := FilePath;
+        "E-Mail".EXPORT(GetLogFileName());
+        CLEAR("E-Mail");
+        "Stored At" := "Stored At"::"File System";
+      END ELSE
+        "Stored At" := "Stored At"::"No Data";
+
+      IF OnInsert THEN
+          EXIT; // No attachments to move (inserted in CU Log Management)
+
+      MODIFY;
+
+      // Move attachments
+      LogAttachment.SETRANGE("Log Entry No.", "Entry No.");
+      IF LogAttachment.FINDSET THEN
+        REPEAT
+          LogAttachment.MoveToFilesystem(OldEMailLog, FilePath, FALSE);
+        UNTIL LogAttachment.NEXT = 0;
+
+      // Commit before removing data from where it was previously stored (to ensure that we don't loose data if something fails)
+      COMMIT;
+
+      // Remove log data (where it was peviously stored)
+      MoveLogCleanup(OldEMailLog);
+    END;
+
+    [External]
+    PROCEDURE MoveEMailToBlob@14();
+    VAR
+      OldEMailLog@1003 : Record 6175273;
+      LogAttachment@1002 : Record 6175302;
+    BEGIN
+      UpdateStoredAtBasedOnFilePath();
+
+      IF "Stored At" = "Stored At"::"No Data" THEN
+          EXIT;
+
+      IF "Stored At" = "Stored At"::Database THEN
+          EXIT; // Already in database
+
+      // Keep a reference to the old log entry so that we know where to remove email and attachment data from
+      OldEMailLog := Rec;
+
+      // Load the email from where it is currently stored
+      GetEMailFromStorage();
+
+      IF ("E-Mail".HASVALUE) THEN
+          "Stored At" := "Stored At"::Database
+      ELSE
+          "Stored At" := "Stored At"::"No Data";
+
+      "File Path" := '';
+      MODIFY;
+
+      // Move attachments
+      LogAttachment.SETRANGE("Log Entry No.", "Entry No.");
+      IF LogAttachment.FINDSET THEN
+        REPEAT
+          LogAttachment.MoveToDatabase(OldEMailLog);
+        UNTIL LogAttachment.NEXT = 0;
+
+      // Commit before removing data from where it was previously stored (to ensure that we don't loose data if something fails)
+      COMMIT;
+
+      // Remove log data (where it was peviously stored)
+      MoveLogCleanup(OldEMailLog);
+    END;
+
+    [External]
+    PROCEDURE MoveEmalToAzureBlob@29(OnInsert@1003 : Boolean);
+    VAR
+      OldEMailLog@1001 : Record 6175273;
+      LogAttachment@1000 : Record 6175302;
+    BEGIN
+      UpdateStoredAtBasedOnFilePath();
+
+      IF "Stored At" = "Stored At"::"No Data" THEN
+          EXIT;
+
+      IF NOT OnInsert THEN BEGIN
+        IF "Stored At" = "Stored At"::"Azure Blob Storage" THEN // Already in Azure Blob
+            EXIT;
+
+        // Keep a reference to the old log entry so that we know where to remove email and attachment data from
+        OldEMailLog := Rec;
+
+        // Load the email from where it is currently stored
+        GetEMailFromStorage();
+      END;
+
+      "File Path" := '';
+
+      IF "E-Mail".HASVALUE THEN BEGIN
+        AzureBlobStorage.SaveFile(GetLogFileName(), "E-Mail");
+        CLEAR("E-Mail");
+        "Stored At" := "Stored At"::"Azure Blob Storage";
+      END ELSE
+        "Stored At" := "Stored At"::"No Data";
+
+      IF OnInsert THEN
+          EXIT; // No attachments to move (inserted in CU Log Management)
+
+      MODIFY;
+
+      LogAttachment.SETRANGE("Log Entry No.", "Entry No.");
+      IF LogAttachment.FINDSET THEN
+        REPEAT
+          LogAttachment.MoveToAzureBlob(OldEMailLog, FALSE);
+        UNTIL LogAttachment.NEXT = 0;
+
+      // Commit before removing data from where it was previously stored (to ensure that we don't loose data if something fails)
+      COMMIT;
+
+      // Remove log data (where it was peviously stored)
+      MoveLogCleanup(OldEMailLog);
+    END;
+
+    LOCAL PROCEDURE MoveLogCleanup@21(OldEmailLog@1000 : Record 6175273);
+    BEGIN
+      // Remove log data (where it was peviously stored)
+      OldEmailLog.DeleteLogAndAttachmentData();
+
+      IF ("Stored At" = "Stored At"::"No Data") THEN
+          DeleteAttachments();
+    END;
+
+    [External]
+    PROCEDURE ShowPassword@15();
+    BEGIN
+      IF "PDF Password" <> '' THEN
+        MESSAGE("PDF Password");
+    END;
+
+    LOCAL PROCEDURE UpdateStoredAtBasedOnFilePath@20();
+    VAR
+      EmailDataExists@1001 : Boolean;
+      LogAttachment@1002 : Record 6175302;
+    BEGIN
+      // In versions <= 9.0.2 "File Path" was used to control where log data was stored.
+      // This function sets the new "Stored At" field based on the value of "File Path" to determine where the log is stored.
+
+      IF "Entry No." = 0 THEN
+        EXIT;
+
+      IF ("Stored At" <> "Stored At"::"Not Set") THEN
+          EXIT;
+
+      // Set "Stored At" based on "File Path"
+      // 1) Blank = was stored in BLOB field in DB
+      // 2) AzureBlobStorage: = was stored in Azure Blob Storage
+      // else = was stored in File System
+
+      CASE "File Path" OF
+        '':
+          "Stored At" := "Stored At"::Database;
+        'AzureBlobStorage:': // Previously fetched using: AzureBlobStorage.GetAzureID()
+          BEGIN
+            "Stored At" := "Stored At"::"Azure Blob Storage";
+            "File Path" := '';
+          END;
+        ELSE // File System
+          "Stored At" := "Stored At"::"File System";
+      END;
+
+      MODIFY;
+
+      // Check if email data actually exist
+      CASE "Stored At" OF
+        "Stored At"::Database:
+          BEGIN
+            CALCFIELDS("E-Mail");
+            EmailDataExists := "E-Mail".HASVALUE;
+          END;
+        "Stored At"::"Azure Blob Storage":
+          EmailDataExists := AzureBlobStorage.FileExists(GetLogFileName());
+        "Stored At"::"File System":
+          EmailDataExists := EXISTS(GetLogFileName());
+      END;
+
+      IF NOT EmailDataExists THEN BEGIN
+        // If email data has been deleted then ensure attachments are deleted as well (if any)
+        DeleteAttachments();
+        "Stored At" := "Stored At"::"No Data";
+        MODIFY;
+      END;
+    END;
+
+    BEGIN
+    {
+
+      Database = CommitSafe
+      File System = Not CommitSafe
+      Azure Blod = Not CommitSafe
+
+      LoadEMailFromStorage(DOLog,DOFile,OldPath,DeleteIfSafe);
+                                          OldStorageCommitSafe
+
+      SaveEMailToStorage(DOFile,NewPath);
+
+      IF NOT OldStorageCommitSafe THEN BEGIN
+        COMMIT;
+        DeleteEMailAndAttachmentFromStorage(OldPath);
+      END;
+    }
+    END.
+  }
+}
+

@@ -1,0 +1,775 @@
+OBJECT Page 6175280 CDO Customer Card
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-09-24;
+    Time=09:45:44;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Dokument Output debitorkort;
+               DEU=Document Output Debitorenkarte;
+               ENU=Document Output Customer Card;
+               ESP=Ficha cliente Document Output;
+               FRA=Fiche client Document Output;
+               NLD=Document Output klantenkaart;
+               NOR=Document Output Kundekort;
+               SVE=Document Output kundkort];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    LinksAllowed=No;
+    SourceTable=Table18;
+    DataCaptionExpr=GetPageCaption();
+    PageType=Card;
+    PromotedActionCategoriesML=[DAN=Ny,Proces,Rapport,Debitor,Kontoudtog,Kontoudtog rapport;
+                                DEU=Neu,Verarbeiten,Bericht,Debitor,Auszug,Auszugsbericht;
+                                ENU=New,Process,Report,Customer,Statement,Statement report;
+                                ESP=Nuevo,Proceso,Informe,Cliente,Extracto,Informe de extracto;
+                                FRA=Nouveau,Traiter,Etat,Client,RelevÇ,Etat relevÇ;
+                                NLD=Nieuw,Proces,Rapport,Klant,Afschrift,Afschriftrapport;
+                                NOR=Ny,Prosess,Rapport,Kunde,Statistikk,Kontoutdrag;
+                                SVE=Ny, Process, Rapport, Kund, Uttalande, Uttalande rapport];
+    OnOpenPage=VAR
+                 ReportSelection@1000 : Record 77;
+               BEGIN
+                 IF GETFILTER("Date Filter") = '' THEN
+                   SETFILTER("Date Filter",'%1..%2',CALCDATE('<-1M><-CM>',WORKDATE),CALCDATE('<-1M><+CM>',WORKDATE));
+                 DateFilter := GETFILTER("Date Filter");
+                 UpdateDateFilter();
+                 DOEMailHandler.SetReportSelectionUsage(ReportSelection.Usage::"C.Statement");
+               END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           IF NOT DOCustomerSetup.GET("No.") THEN BEGIN
+                             DOCustomerSetup.INIT();
+                             DOCustomerSetup."Customer No."  := "No.";
+                             DOCustomerSetup.INSERT(TRUE);
+                           END;
+                           FindNextStatementInfo(AutomaticDocument);
+                           FindLedgerDates();
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 36      ;    ;ActionContainer;
+                      ActionContainerType=RelatedInformation }
+      { 38      ;1   ;Action    ;
+                      ShortCutKey=Ctrl+F7;
+                      CaptionML=[DAN=Post&er;
+                                 DEU=&Posten;
+                                 ENU=Ledger E&ntries;
+                                 ESP=Movimientos;
+                                 FRA=&Ecritures Comptable;
+                                 NLD=P&osten;
+                                 NOR=Poster;
+                                 SVE=Transaktioner];
+                      RunObject=Page 25;
+                      RunPageView=SORTING(Customer No.);
+                      RunPageLink=Customer No.=FIELD(No.);
+                      Promoted=Yes;
+                      Image=CustomerLedger;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes }
+      { 59      ;1   ;Action    ;
+                      Name=Calendar;
+                      CaptionML=[DAN=Kalender;
+                                 DEU=Kalender;
+                                 ENU=Calendar;
+                                 ESP=Calendario;
+                                 FRA=Calendrier;
+                                 NLD=Kalender];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Calendar;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes;
+                      OnAction=VAR
+                                 CustomerCalendar@1000 : Page 6175449;
+                               BEGIN
+                                 CustomerCalendar.SetCustomer(Rec);
+                                 CustomerCalendar.RUN();
+                               END;
+                                }
+      { 35      ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 33      ;1   ;Action    ;
+                      Name=OpenEMail;
+                      CaptionML=[DAN=èbn email;
+                                 DEU=E-Mail anzeigen;
+                                 ENU=Open E-Mail;
+                                 ESP=Abrir correo electr¢nico;
+                                 FRA=Ouvrir e-mail;
+                                 NLD=Open E-Mail;
+                                 NOR=èpen e-post;
+                                 SVE=ôppna e-post];
+                      ToolTipML=[DAN="èbner emailen med den genererede email fra skabelonen og eventuelle vedhëftede filer. ";
+                                 DEU="ôffnet die E-Mail mit dem generierten E-Mail-Text aus der Vorlage und allen AnhÑngen. ";
+                                 ENU=Opens the email with the generated email body from the template and any attachments.;
+                                 ESP="Abre el eMail con el cuerpo del correo electr¢nico generado a partir de la plantilla y sus archivos adjuntos. ";
+                                 FRA="Ouvre l'e-mail avec le corps de l'e-mail gÇnÇrÇ Ö partir du modäle et de toutes les piäces jointes. ";
+                                 NLD="Opent de e-mail met de gegenereerde e-mailtekst van de sjabloon en eventuele bijlagen. ";
+                                 NOR="èpner e-posten med den genererte e-postteksten fra malen, og eventuelle vedlegg. ";
+                                 SVE="ôppnar e-postmeddelandet med den genererade e-posttexten frÜn mallen och eventuella bilagor. "];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=SendEmailPDF;
+                      PromotedCategory=Category5;
+                      OnAction=BEGIN
+                                 EMail(FALSE);
+                               END;
+                                }
+      { 32      ;1   ;Action    ;
+                      Name=EMailSMTP;
+                      CaptionML=[DAN=Send email;
+                                 DEU=E-Mail senden;
+                                 ENU=Send E-Mail;
+                                 ESP=Enviar correo electr¢nico;
+                                 FRA=Envoyer e-mail;
+                                 NLD=Stuur E-Mail;
+                                 NOR=Send e-post;
+                                 SVE=Skicka e-post];
+                      ToolTipML=[DAN=Sender emailen med den genererede email fra skabelonen og eventuelle vedhëftede filer.;
+                                 DEU=Sendet die E-Mail mit dem generierten E-Mail-Text aus der Vorlage und beinhalteten AnhÑngen.;
+                                 ENU=Sends the email with the generated email body from the template and included attachments.;
+                                 ESP=Env°a el eMail con el cuerpo del correo electr¢nico generado a partir de la plantilla y sus archivos adjuntos.;
+                                 FRA=Envoie l'e-mail avec le corps de l'e-mail gÇnÇrÇ Ö partir du modäle et les piäces jointes incluses.;
+                                 NLD=Verzendt de e-mail met de gegenereerde e-mailtekst van de sjabloon en de bijgevoegde bijlagen.;
+                                 NOR=Sender e-posten med den genererte e-postteksten fra malen, og eventuelle vedlegg.;
+                                 SVE=Skickar e-postmeddelandet med den genererade e-posttexten frÜn mallen och bifogade bilagor.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=SendEmailPDF;
+                      PromotedCategory=Category5;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 EMail(TRUE);
+                               END;
+                                }
+      { 34      ;1   ;Action    ;
+                      Name=SendToQueue;
+                      CaptionML=[DAN=Send til kõ;
+                                 DEU=Zur Warteschlange hinzufÅgen;
+                                 ENU=Send to Queue;
+                                 ESP=Enviar a la cola;
+                                 FRA=Envoyer Ö la file d'attente;
+                                 NLD=Stuur naar wachtrij;
+                                 NOR=Send til kõ;
+                                 SVE=Skicka till kî];
+                      ToolTipML=[DAN=Sender alle dokumenter til Document Output kõen.;
+                                 DEU=Sendet alle Dokumente in die Document Output Warteschlange.;
+                                 ENU=Sends all the documents to the document output queue.;
+                                 ESP=Env°a todos los documentos a la cola de salida de documentos.;
+                                 FRA=Envoie tous les documents Ö la file d'attente de Document Output.;
+                                 NLD=Stuurt alle documenten naar de Document Output wachtrij.;
+                                 NOR=Sender alle dokumenter til Document Output kõen.;
+                                 SVE=Skickar alla dokument till Document Output kîn.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=SendEmailPDF;
+                      PromotedCategory=Category5;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 SendToQueue();
+                               END;
+                                }
+      { 37      ;    ;ActionContainer;
+                      ActionContainerType=Reports }
+      { 30      ;1   ;Action    ;
+                      Name=PrintPDF;
+                      CaptionML=[DAN=Udskriv PDF;
+                                 DEU=PDF drucken;
+                                 ENU=Print PDF;
+                                 ESP=Imprimir PDF;
+                                 FRA=Imprimer PDF;
+                                 NLD=PDF-bestand afdrukken;
+                                 NOR=Skriv ut PDF;
+                                 SVE=Skriv ut PDF];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Print;
+                      PromotedCategory=Category6;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 PrintPDF();
+                               END;
+                                }
+      { 29      ;1   ;Action    ;
+                      Name=Print;
+                      CaptionML=[DAN=Udskriv;
+                                 DEU=Drucken;
+                                 ENU=Print;
+                                 ESP=Imprimir;
+                                 FRA=Imprimer;
+                                 NLD=Afdrukken;
+                                 NOR=Skriv ut;
+                                 SVE=Skriv ut];
+                      Promoted=Yes;
+                      Image=Print;
+                      PromotedCategory=Category6;
+                      PromotedOnly=Yes;
+                      OnAction=VAR
+                                 Cust@1000000000 : Record 18;
+                                 DOSetup@1001 : Record 6175281;
+                               BEGIN
+                                 Cust.COPY(Rec);
+                                 Cust.SETRECFILTER;
+                                 Cust.SETFILTER("Date Filter",DateFilter);
+                                 DOSetup.GET;
+                                 REPORT.RUNMODAL(DOSetup.GetCustStatementReportNo(TRUE),TRUE,FALSE,Cust);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="No.";
+                Editable=FALSE }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr=Name;
+                Editable=FALSE }
+
+    { 44  ;2   ;Field     ;
+                SourceExpr=DOCustomerSetup."Send Code";
+                CaptionClass=DOCustomerSetup.FIELDCAPTION("Send Code");
+                TableRelation="CDO Send Code" WHERE (Default=CONST(Yes));
+                OnValidate=BEGIN
+                             DOCustomerSetup.MODIFY(TRUE);
+                           END;
+                            }
+
+    { 43  ;2   ;Field     ;
+                Lookup=Yes;
+                SourceExpr=DOCustomerSetup."Automatic Documents";
+                CaptionClass=DOCustomerSetup.FIELDCAPTION("Automatic Documents");
+                TableRelation="CDO Automatic Document";
+                LookupPageID=CDO Automatic Documents;
+                OnValidate=BEGIN
+                             DOCustomerSetup.MODIFY(TRUE);
+                             FindNextStatementInfo(AutomaticDocument);
+                           END;
+                            }
+
+    { 27  ;2   ;Field     ;
+                SourceExpr="Language Code";
+                Importance=Additional;
+                Editable=FALSE }
+
+    { 13  ;2   ;Field     ;
+                SourceExpr="E-Mail";
+                Importance=Additional;
+                Editable=FALSE }
+
+    { 12  ;2   ;Field     ;
+                SourceExpr="Home Page";
+                Importance=Additional;
+                Editable=FALSE }
+
+    { 25  ;1   ;Group     ;
+                CaptionML=[DAN=Kontoudtog;
+                           DEU=Kontoauszug;
+                           ENU=Statement;
+                           ESP=Extracto;
+                           FRA=RelevÇ;
+                           NLD=Afschrift;
+                           NOR=Kontoutdrag;
+                           SVE=Kontoutdrag];
+                GroupType=Group }
+
+    { 26  ;2   ;Field     ;
+                CaptionML=[DAN=Datofilter;
+                           DEU=Datumsfilter;
+                           ENU=Date Filter;
+                           ESP=Filtro fecha;
+                           FRA=Filtre date;
+                           NLD=Datumfilter;
+                           NOR=Dato filter;
+                           SVE=Datumfilter];
+                SourceExpr=DateFilter;
+                OnValidate=VAR
+                             TextManagement@1000 : Codeunit 41;
+                           BEGIN
+                             TextManagement.MakeDateFilter(DateFilter);
+                             UpdateDateFilter();
+                           END;
+                            }
+
+    { 31  ;2   ;Field     ;
+                CaptionML=[DAN=Modtagere;
+                           DEU=EmpfÑnger;
+                           ENU=Recipients;
+                           ESP=Destinatarios;
+                           FRA=Destinataires;
+                           NLD=Ontvangers;
+                           NOR=Mottakere;
+                           SVE=Mottagare];
+                SourceExpr=DOEMailHandler.GetRecipientsDescription(Rec,"Language Code") }
+
+    { 41  ;2   ;Field     ;
+                SourceExpr="Print Statements";
+                Importance=Additional }
+
+    { 42  ;2   ;Field     ;
+                SourceExpr="Last Statement No.";
+                Importance=Additional }
+
+    { 58  ;1   ;Group     ;
+                CaptionML=[DAN=Statistik;
+                           DEU=Statistik;
+                           ENU=Statistics;
+                           ESP=Estad°sticas;
+                           FRA=Statistiques;
+                           NLD=Statistieken;
+                           NOR=Statistikk];
+                GroupType=Group }
+
+    { 22  ;2   ;Group     ;
+                CaptionML=[DAN=Belõb;
+                           DEU=BetrÑge;
+                           ENU=Amounts;
+                           ESP=Importes;
+                           FRA=Montants;
+                           NLD=Bedragen;
+                           NOR=Belõp;
+                           SVE=Belopp];
+                Editable=FALSE;
+                GroupType=Group }
+
+    { 6   ;3   ;Field     ;
+                SourceExpr="Balance (LCY)" }
+
+    { 5   ;3   ;Field     ;
+                SourceExpr=Balance;
+                Importance=Additional }
+
+    { 8   ;3   ;Field     ;
+                SourceExpr="Balance Due (LCY)" }
+
+    { 7   ;3   ;Field     ;
+                SourceExpr="Balance Due";
+                Importance=Additional }
+
+    { 39  ;3   ;Field     ;
+                DrillDown=Yes;
+                SourceExpr=NetChangeLCY;
+                CaptionClass='3,' + FIELDCAPTION("Net Change (LCY)");
+                Importance=Additional;
+                Editable=FALSE;
+                OnDrillDown=VAR
+                              CustLedgerEntry@1000 : Record 21;
+                            BEGIN
+                              CustLedgerEntry.SETCURRENTKEY("Customer No.");
+                              CustLedgerEntry.SETRANGE("Customer No.","No.");
+                              CustLedgerEntry.SETFILTER("Posting Date",DateFilter);
+                              PAGE.RUN(0,CustLedgerEntry);
+                            END;
+                             }
+
+    { 40  ;3   ;Field     ;
+                SourceExpr=NetChange;
+                CaptionClass='3,' + FIELDCAPTION("Net Change");
+                Importance=Additional;
+                Editable=FALSE;
+                OnDrillDown=VAR
+                              CustLedgerEntry@1000 : Record 21;
+                            BEGIN
+                              CustLedgerEntry.SETCURRENTKEY("Customer No.");
+                              CustLedgerEntry.SETRANGE("Customer No.","No.");
+                              CustLedgerEntry.SETFILTER("Posting Date",DateFilter);
+                              PAGE.RUN(0,CustLedgerEntry);
+                            END;
+                             }
+
+    { 10  ;3   ;Field     ;
+                SourceExpr="Payments (LCY)";
+                Importance=Additional }
+
+    { 9   ;3   ;Field     ;
+                SourceExpr=Payments;
+                Importance=Additional }
+
+    { 28  ;3   ;Field     ;
+                SourceExpr="Outstanding Orders (LCY)";
+                Importance=Additional }
+
+    { 11  ;3   ;Field     ;
+                SourceExpr="Outstanding Orders";
+                Importance=Additional }
+
+    { 18  ;3   ;Field     ;
+                SourceExpr="Outstanding Invoices (LCY)";
+                Importance=Additional }
+
+    { 17  ;3   ;Field     ;
+                SourceExpr="Outstanding Invoices";
+                Importance=Additional }
+
+    { 47  ;2   ;Group     ;
+                CaptionML=[DAN=Poster;
+                           DEU=Posten;
+                           ENU=Ledger Entries;
+                           ESP=Movimientos contables;
+                           FRA=Ecritures Comptable;
+                           NLD=Posten;
+                           NOR=Poster;
+                           SVE=Transaktioner];
+                GroupType=Group }
+
+    { 46  ;3   ;Field     ;
+                CaptionML=[DAN=Fõrste èben dato;
+                           DEU=Erstes offenes Datum;
+                           ENU=First Open Date;
+                           ESP=Primera fecha disponible;
+                           FRA=Date de la premiäre ouverture;
+                           NLD=Eerste Open datum];
+                SourceExpr=FirstOpenLedgerDate;
+                Editable=FALSE;
+                OnDrillDown=BEGIN
+                              OpenLedgerEntries();
+                            END;
+                             }
+
+    { 45  ;3   ;Field     ;
+                CaptionML=[DAN=Seneste Dato;
+                           DEU=Letztes Datum;
+                           ENU=Last Date;
+                           ESP=Ultima fecha;
+                           FRA=Derniäre date;
+                           NLD=Laatste datum];
+                SourceExpr=LastLedgerDate;
+                Editable=FALSE;
+                OnDrillDown=BEGIN
+                              OpenLedgerEntries();
+                            END;
+                             }
+
+    { 57  ;1   ;Group     ;
+                CaptionML=[DAN=Periode kontoudtog;
+                           DEU=Auszugszeitraum;
+                           ENU=Period Statement;
+                           ESP=Extracto periodo;
+                           FRA=RelevÇ periode;
+                           NLD=Periode afschrift;
+                           NOR=Kontoutdrag;
+                           SVE=Period Rapport];
+                GroupType=Group }
+
+    { 56  ;2   ;Field     ;
+                SourceExpr=AutomaticDocument."Automatic Period Statement";
+                CaptionClass=AutomaticDocument.FIELDCAPTION("Automatic Period Statement");
+                Editable=FALSE }
+
+    { 55  ;2   ;Field     ;
+                CaptionML=[DAN=Periode beskrivelse;
+                           DEU=Periodenbeschreibung;
+                           ENU=Period Description;
+                           ESP=Descripci¢n del per°odo;
+                           FRA=Description de la pÇriode;
+                           NLD=Periodebeschrijving];
+                SourceExpr=PeriodDescription;
+                Editable=FALSE }
+
+    { 54  ;2   ;Group     ;
+                CaptionML=[DAN=Nëste kontoudtogs periode;
+                           DEU=NÑchster periodischer Kontoauszug;
+                           ENU=Next Period Statement;
+                           ESP=Pr¢ximo extracto periodo;
+                           FRA=RelevÇ pÇriode suivante;
+                           NLD=Volgende Periode Statement];
+                GroupType=Group }
+
+    { 53  ;3   ;Field     ;
+                CaptionML=[DAN=Nëste afsendelsesdato;
+                           DEU=NÑchstes Versanddatum;
+                           ENU=Next Sending Date;
+                           ESP=Pr¢xima fecha env°o;
+                           FRA=Prochaine date d'envoi;
+                           NLD=Volgende verzenddatum];
+                SourceExpr=NextSendingDate;
+                Editable=FALSE }
+
+    { 52  ;3   ;Field     ;
+                CaptionML=[DAN=Periode;
+                           DEU=Periode;
+                           ENU=Period;
+                           ESP=Periodo;
+                           FRA=PÇriode;
+                           NLD=Periode;
+                           NOR=Periode;
+                           SVE=Period];
+                SourceExpr=PeriodText;
+                Editable=FALSE }
+
+    { 51  ;1   ;Group     ;
+                CaptionML=[DAN=Forfalden kontoudtog;
+                           DEU=FÑlligkeits-Kontoauszug;
+                           ENU=Due Date Statement;
+                           ESP=Extracto fecha vencimiento;
+                           FRA=RelevÇ date d'ÇchÇance;
+                           NLD=Vervaldatum statement];
+                GroupType=Group }
+
+    { 50  ;2   ;Field     ;
+                SourceExpr=AutomaticDocument."Automatic Due Date Statement";
+                CaptionClass=AutomaticDocument.FIELDCAPTION("Automatic Due Date Statement");
+                Editable=FALSE }
+
+    { 49  ;2   ;Field     ;
+                CaptionML=[DAN=íldste forfaldsdato;
+                           DEU=éltestes FÑlligkeitsdatum;
+                           ENU=Oldest Due Date;
+                           ESP=Fecha vencimiento m†s antigua;
+                           FRA=Date d'ÇchÇance la plus ancienne;
+                           NLD=Oudste vervaldatum];
+                SourceExpr=FirstDueDate;
+                Editable=FALSE }
+
+    { 48  ;2   ;Field     ;
+                CaptionML=[DAN=Lëngste forfaldsperiode;
+                           DEU=LÑngste FÑlligkeitsperiode;
+                           ENU=Longest Due Period;
+                           ESP=Per°odo de vencimiento m†s largo;
+                           FRA=PÇriode d'ÇchÇance la plus longue;
+                           NLD=Langste vervaldatum];
+                SourceExpr=DueDuration;
+                Editable=FALSE }
+
+    { 23  ;1   ;Group     ;
+                CaptionML=[DAN=Rykker;
+                           DEU=Mahnung;
+                           ENU=Reminder;
+                           ESP=Recordatorio;
+                           FRA=Relance;
+                           NLD=Herinnering;
+                           NOR=Purring;
+                           SVE=PÜminelse];
+                Editable=FALSE;
+                GroupType=Group }
+
+    { 14  ;2   ;Field     ;
+                SourceExpr="Reminder Terms Code" }
+
+    { 16  ;2   ;Field     ;
+                SourceExpr="Reminder Amounts (LCY)" }
+
+    { 15  ;2   ;Field     ;
+                SourceExpr="Reminder Amounts";
+                Importance=Additional }
+
+    { 24  ;1   ;Group     ;
+                CaptionML=[DAN=Rentenota;
+                           DEU=Zinsrechnung;
+                           ENU=Finance Charge;
+                           ESP=Cargo financiero;
+                           FRA=Charge financiäre;
+                           NLD=Financiâle Toeslag;
+                           NOR=Rentenota;
+                           SVE=Finansieringsavgift];
+                Editable=FALSE;
+                GroupType=Group }
+
+    { 19  ;2   ;Field     ;
+                SourceExpr="Fin. Charge Terms Code" }
+
+    { 21  ;2   ;Field     ;
+                SourceExpr="Fin. Charge Memo Amounts (LCY)" }
+
+    { 20  ;2   ;Field     ;
+                SourceExpr="Finance Charge Memo Amounts";
+                Importance=Additional }
+
+  }
+  CODE
+  {
+    VAR
+      DOCustomerSetup@1004 : Record 6175286;
+      AutomaticDocument@1014 : Record 6175325;
+      DOEMailHandler@1001 : Codeunit 6175303;
+      DateFilter@1000 : Text;
+      NetChange@1002 : Decimal;
+      NetChangeLCY@1003 : Decimal;
+      PeriodText@1007 : Text;
+      PeriodDescription@1006 : Text;
+      NextSendingDate@1005 : Date;
+      StartDate@1013 : Date;
+      EndDate@1012 : Date;
+      FirstOpenLedgerDate@1011 : Date;
+      LastLedgerDate@1010 : Date;
+      FirstDueDate@1009 : Date;
+      DueDuration@1008 : Duration;
+
+    LOCAL PROCEDURE EMail@1000000003(UseSMTP@1000 : Boolean);
+    VAR
+      Cust@1000000003 : Record 18;
+      ReportSelection@1002 : Record 77;
+      DOSetup@1001 : Record 6175281;
+      EMailTemplateLine@1000000002 : Record 6175284;
+      FilterRecord@1000000000 : RecordRef;
+      VariantRecord@1000000001 : Variant;
+    BEGIN
+      DOSetup.GET;
+      Cust.COPY(Rec);
+      Cust.SETRECFILTER;
+      Cust.SETRANGE("Balance (LCY)");
+      Cust.SETRANGE("Balance Due (LCY)");
+      Cust.SETFILTER("Date Filter",DateFilter);
+      FilterRecord.GETTABLE(Cust);
+      VariantRecord := Cust;
+
+      IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(ReportSelection.Usage::"C.Statement",DOSetup.GetCustStatementReportNo(TRUE),Cust."Language Code",FilterRecord) THEN
+        IF UseSMTP THEN
+          EMailTemplateLine.SendSMTPMail(FilterRecord,VariantRecord,85) // C.Statement
+        ELSE
+          EMailTemplateLine.OpenOutlookEMail(FilterRecord,VariantRecord,85); // C.Statement
+    END;
+
+    LOCAL PROCEDURE SendToQueue@1160040002();
+    VAR
+      Cust@1160040006 : Record 18;
+      ReportSelection@1000 : Record 77;
+      DOSetup@1160040005 : Record 6175281;
+      EMailTemplateLine@1160040004 : Record 6175284;
+      FilterRecord@1160040001 : RecordRef;
+      VariantRecord@1160040000 : Variant;
+    BEGIN
+      DOSetup.GET;
+      Cust.COPY(Rec);
+      Cust.SETRECFILTER;
+      Cust.SETRANGE("Balance (LCY)");
+      Cust.SETRANGE("Balance Due (LCY)");
+      Cust.SETFILTER("Date Filter",DateFilter);
+      FilterRecord.GETTABLE(Cust);
+      VariantRecord := Cust;
+      IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(ReportSelection.Usage::"C.Statement",DOSetup.GetCustStatementReportNo(TRUE),Cust."Language Code",FilterRecord) THEN
+        EMailTemplateLine.QueueMail(FilterRecord,VariantRecord,85,0); // C.Statement
+    END;
+
+    LOCAL PROCEDURE PrintPDF@12();
+    VAR
+      Cust@1004 : Record 18;
+      DOSetup@1003 : Record 6175281;
+      EMailTemplateLine@1002 : Record 6175284;
+      FilterRecord@1001 : RecordRef;
+      VariantRecord@1000 : Variant;
+    BEGIN
+      DOSetup.GET;
+      Cust.COPY(Rec);
+      Cust.SETRECFILTER;
+      Cust.SETRANGE("Balance (LCY)");
+      Cust.SETRANGE("Balance Due (LCY)");
+      Cust.SETFILTER("Date Filter",DateFilter);
+      FilterRecord.GETTABLE(Cust);
+      VariantRecord := Cust;
+
+      IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(85,DOSetup.GetCustStatementReportNo(TRUE),Cust."Language Code",FilterRecord) THEN
+        EMailTemplateLine.Print(FilterRecord,VariantRecord,TRUE,85) // C.Statement
+    END;
+
+    LOCAL PROCEDURE IsInQueue@2() ReturnValue : Boolean;
+    VAR
+      DOQueueEntry@1160040001 : Record 6175282;
+      RecRef@1160040000 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      ReturnValue := DOQueueEntry.IsInQueue(RecRef,'');
+      RecRef.CLOSE;
+    END;
+
+    LOCAL PROCEDURE UpdateDateFilter@1();
+    BEGIN
+      SETFILTER("Date Filter",DateFilter);
+      SETFILTER("Date Filter",'..%1',GETRANGEMAX("Date Filter"));
+      CalcNetChange();
+    END;
+
+    LOCAL PROCEDURE CalcNetChange@3();
+    VAR
+      Cust@1000 : Record 18;
+    BEGIN
+      Cust := Rec;
+      Cust.SETFILTER("Date Filter",DateFilter);
+      Cust.CALCFIELDS("Net Change","Net Change (LCY)");
+      NetChange := Cust."Net Change";
+      NetChangeLCY := Cust."Net Change (LCY)";
+    END;
+
+    LOCAL PROCEDURE FindNextStatementInfo@4(VAR AutomaticDocument@1001 : Record 6175325);
+    VAR
+      AutomaticPeriodStatement@1000 : Record 6175326;
+    BEGIN
+      CLEAR(AutomaticDocument);
+      CLEAR(AutomaticPeriodStatement);
+      PeriodText := '';
+      PeriodDescription := '';
+      NextSendingDate := 0D;
+      StartDate := 0D;
+      EndDate := 0D;
+      IF AutomaticDocument.GET(DOCustomerSetup."Automatic Documents") THEN
+        IF AutomaticDocument."Automatic Period Statement" <> '' THEN BEGIN
+          AutomaticPeriodStatement.GET(AutomaticDocument."Automatic Period Statement");
+          NextSendingDate := AutomaticPeriodStatement.NextSendingDate(WORKDATE);
+          PeriodDescription := AutomaticPeriodStatement.GetPeriodDescription(NextSendingDate);
+          AutomaticPeriodStatement.GetPeriodDates(StartDate,EndDate,NextSendingDate,"No.");
+          PeriodText := STRSUBSTNO('%1 - %2',StartDate,EndDate);
+        END;
+    END;
+
+    LOCAL PROCEDURE FindLedgerDates@5();
+    VAR
+      CustLedgerEntry@1000 : Record 21;
+    BEGIN
+      FirstOpenLedgerDate := 0D;
+      LastLedgerDate := 0D;
+      CustLedgerEntry.SETCURRENTKEY("Customer No.","Posting Date");
+      CustLedgerEntry.SETRANGE("Customer No.","No.");
+      CustLedgerEntry.SETRANGE(Open,TRUE);
+      IF CustLedgerEntry.FINDFIRST THEN
+        FirstOpenLedgerDate := CustLedgerEntry."Posting Date";
+
+      CustLedgerEntry.SETRANGE(Open);
+      IF CustLedgerEntry.FINDLAST THEN
+        LastLedgerDate := CustLedgerEntry."Posting Date";
+
+      FirstDueDate := 0D;
+      DueDuration := 0;
+
+      CustLedgerEntry.SETCURRENTKEY("Customer No.",Open,Positive,"Due Date");
+      CustLedgerEntry.SETRANGE(Open,TRUE);
+      CustLedgerEntry.SETRANGE(Positive,TRUE);
+      IF CustLedgerEntry.FINDFIRST THEN BEGIN
+        IF CustLedgerEntry."Due Date" < WORKDATE THEN BEGIN
+          FirstDueDate := CustLedgerEntry."Due Date";
+          DueDuration := ROUND(CREATEDATETIME(WORKDATE,0T) - CREATEDATETIME(CustLedgerEntry."Due Date",0T),86400000);
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE OpenLedgerEntries@7();
+    VAR
+      CustLedgerEntry@1000 : Record 21;
+    BEGIN
+      CustLedgerEntry.SETCURRENTKEY("Customer No.","Posting Date");
+      CustLedgerEntry.ASCENDING(FALSE);
+      CustLedgerEntry.SETRANGE("Customer No.","No.");
+      PAGE.RUN(0,CustLedgerEntry);
+    END;
+
+    LOCAL PROCEDURE GetPageCaption@6() : Text;
+    BEGIN
+      EXIT(STRSUBSTNO('%1 - %2 / Workdate: %3',"No.",Name,WORKDATE))
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

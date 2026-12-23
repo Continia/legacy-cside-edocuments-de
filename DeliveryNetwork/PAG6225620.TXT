@@ -1,0 +1,118 @@
+OBJECT Page 6225620 CTS-CDN eDoc. Rec. Cap. FacBox
+{
+  OBJECT-PROPERTIES
+  {
+    Date=06-08-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=eDokument modtagelsesfunktionener;
+               DEU=eDocuments Empfangsm”glichkeiten;
+               ENU=eDocuments Receiving Capabilities;
+               ESP=Capacidad de recepci¢n eDocuments;
+               FIN=eDokumenttien Vastaanottoominaisuudet;
+               FRA=Capacit‚s de r‚ception eDocuments;
+               NLD=Ontvangstmogelijkheden voor eDocumenten;
+               NOR=eDocuments mottaksfunksjoner;
+               PLK=Mo¾liwo˜ci odbioru e-dokument¢w;
+               SVE=Mottagningsf”rm†ga f”r eDokument;
+               PTG=Capacidade de Recebimento de eDocumentos];
+    SourceTable=Table6225620;
+    PageType=ListPart;
+    SourceTableTemporary=Yes;
+    OnAfterGetRecord=BEGIN
+                       IF Rec.Disabled THEN
+                           StyleExpr := 'Unfavorable'
+                       ELSE
+                           StyleExpr := 'Standard';
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=NetworkProfileName;
+                CaptionML=[DAN=Netv‘rksprofil;
+                           DEU=Netzwerkprofil;
+                           ENU=Network Profile;
+                           ESP=Perfil de red;
+                           FIN=Verkkoprofiili;
+                           FRA=Profil r‚seau;
+                           NLD=Netwerkprofiel;
+                           NOR=Nettverksprofil;
+                           PLK=Profil sieciowy;
+                           SVE=N„tverksprofil;
+                           PTG=Perfil Rede];
+                SourceExpr=GetNetworkProfileName;
+                StyleExpr=StyleExpr }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Last Checked";
+                StyleExpr=StyleExpr }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Indikerer at den aktuelle netv‘rksprofil er deaktiveret;
+                           DEU=Zeigt an, dass das aktuelle Netzwerkprofil deaktiviert ist;
+                           ENU=Indicates that the current network profile is disabled.;
+                           ESP=Indica que el perfil de red actual est  deshabilitado.;
+                           FIN=Osoittaa, ett„ nykyinen verkkoprofiili on poistettu k„yt”st„.;
+                           FRA=Indique que le profil r‚seau actuel est d‚sactiv‚;
+                           NLD=Geeft aan dat het huidige netwerkprofiel is uitgeschakeld;
+                           NOR=Indikerer at gjeldende nettverksprofil er deaktivert.;
+                           PLK=Oznacza, ¾e bie¾¥cy profil sieciowy jest wyˆ¥czony.;
+                           SVE=Indikerar att nuvarande n„tverksprofil „r inaktiverad;
+                           PTG=Indica que o perfil de rede atual est  desativado.];
+                SourceExpr=Disabled;
+                StyleExpr=StyleExpr }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="Supported by eDocuments" }
+
+  }
+  CODE
+  {
+    VAR
+      StyleExpr@1000 : Text;
+
+    LOCAL PROCEDURE GetNetworkProfileName@1() : Text;
+    VAR
+      NetworkProfile@1000 : Record 6086222;
+    BEGIN
+      IF NetworkProfile.GET("Network Profile ID") THEN
+        EXIT(NetworkProfile.Description);
+    END;
+
+    PROCEDURE SetCacheSelection@6085574(VAR TempPartProfRelCache@6085573 : TEMPORARY Record 6225620);
+    VAR
+      Original@6085574 : TEMPORARY Record 6225620;
+    BEGIN
+      Original := TempPartProfRelCache;
+      RESET;
+      DELETEALL;
+      IF TempPartProfRelCache.FINDSET THEN
+        REPEAT
+          INIT;
+          TRANSFERFIELDS(TempPartProfRelCache,TRUE);
+          INSERT;
+        UNTIL TempPartProfRelCache.NEXT = 0;
+
+      CurrPage.UPDATE(FALSE);
+
+      TempPartProfRelCache := Original;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

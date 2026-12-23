@@ -1,0 +1,108 @@
+OBJECT Page 6086236 CTS-CDN Doc. Receipt Factbox
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-12-24;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Dokumentkvitteringer;
+               DEU=Empfangene Belege;
+               ENU=Document Receipts;
+               ESP=Recibos de documentos;
+               FIN=Tositekuitit;
+               FRA=Reáus de document;
+               NLD=Documentontvangsten;
+               NOR=Dokumentkvitteringer;
+               PLK=Przyj©cia dokument¢w;
+               SVE=Dokumentkvitton;
+               PTG=Recibo de Documentos];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6086237;
+    PageType=ListPart;
+    ActionList=ACTIONS
+    {
+      { 8       ;    ;ActionContainer;
+                      Name=General;
+                      CaptionML=[DAN=Generelt;
+                                 DEU=Allgemein;
+                                 ENU=General;
+                                 ESP=General;
+                                 FIN=Yleinen;
+                                 FRA=GÇnÇral;
+                                 ITA=Generale;
+                                 NLD=Algemeen;
+                                 NOR=Generell;
+                                 PLK=Og¢lne;
+                                 SVE=AllmÑnt;
+                                 PTG=Geral];
+                      ActionContainerType=ActionItems }
+      { 9       ;1   ;Action    ;
+                      Name=OpenFile;
+                      CaptionML=[DAN=èbn Xml-fil;
+                                 DEU=XML-Datei îffnen;
+                                 ENU=Open Xml File;
+                                 ESP=Abrir archivo XML;
+                                 FIN=Avaa Xml-tiedosto;
+                                 FRA=Ouvrir fichier XML;
+                                 NLD=Open XML-bestand;
+                                 NOR=èpne XML fil;
+                                 PLK=Otw¢rz plik XML;
+                                 SVE=ôppna Xml-fil;
+                                 PTG=Abrir ficheiro XML];
+                      OnAction=BEGIN
+                                 Rec.OpenXmlFile;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Type }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Error Code" }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Error Message" }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr=Created }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr="CDN GUID";
+                Visible=FALSE }
+
+  }
+  CODE
+  {
+
+    PROCEDURE FilterDocumentReceipts@1(DocumentCDNGuid@1001 : GUID);
+    VAR
+      Document@1000 : Record 6086229;
+    BEGIN
+      Rec.RESET;
+      IF NOT Document.FindDocumentByGUID(DocumentCDNGuid) THEN
+        Rec.SETRANGE("System ID",0)
+      ELSE
+        Rec.SETRANGE("Document ID",Document."System ID");
+      CurrPage.UPDATE;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

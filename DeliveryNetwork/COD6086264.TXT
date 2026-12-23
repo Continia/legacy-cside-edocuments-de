@@ -1,0 +1,39 @@
+OBJECT Codeunit 6086264 CTS-CDN Item Reference Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-11-22;
+    Time=01:00:00;
+    Version List=DNW13.70.00.5.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE IsItemReferenceInUse@6086221() InUse : Boolean;
+    BEGIN
+      EXIT(FALSE);
+    END;
+
+    PROCEDURE GetItemLineReference@6086227(Variant@6086220 : Variant) : Code[50];
+    VAR
+      RecRef@6086221 : RecordRef;
+      FieldRef@6086222 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(Variant);
+      IF RecRef.FIELDEXIST(5705) THEN BEGIN // Cross-Reference No
+        FieldRef := RecRef.FIELD(5705);
+        EXIT(FieldRef.VALUE);
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

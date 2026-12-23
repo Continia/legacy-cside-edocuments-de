@@ -1,0 +1,315 @@
+OBJECT Table 6225500 CTS-CDN eDocuments Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-07-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    CaptionML=[@@@="Continia eDocuments should not be translated as it's the name of the feature. ";
+               DAN=Opsëtning af Continia eDocuments;
+               DEU=Continia eDokument Einrichtung;
+               ENU=Continia eDocuments Setup;
+               ESP=Configuraci¢n eDocumentos Continia;
+               FIN=Continia eDokumentin Asetukset;
+               FRA=Configuration Continia e-Documents;
+               NLD=Continia eDocumenten instellingen;
+               NOR=Continia eDokument oppsett;
+               PLK=Konfiguracja e-Dokumenty Continia;
+               SVE=Continia eDokument instÑllning;
+               PTG=Configuraá∆o do Continia eDocumentos];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Primary Key         ;Code10        ;CaptionML=[DAN=Primërnõgle;
+                                                              DEU=PrimÑrschlÅssel;
+                                                              ENU=Primary Key;
+                                                              ESP=Clave primaria;
+                                                              FIN=Ensisijainen avain;
+                                                              FRA=ClÇ primaire;
+                                                              NLD=Primaire sleutel;
+                                                              NOR=Primërnõkkel;
+                                                              PLK=Klucz podstawowy;
+                                                              SVE=PrimÑrnyckel;
+                                                              PTG=Chave Prim†ria] }
+    { 10  ;   ;EBilling Document Nos.;Code20      ;TableRelation="No. Series";
+                                                   OnValidate=BEGIN
+                                                                ValidateNoSeries("EBilling Document Nos.");
+                                                              END;
+
+                                                   ValidateTableRelation=No;
+                                                   TestTableRelation=No;
+                                                   CaptionML=[@@@=eBilling should not be translated.;
+                                                              DAN=eBilling dokumentnumre;
+                                                              DEU=eBilling Dokumenten-Nummernserie;
+                                                              ENU=eBilling Document Nos;
+                                                              ESP=N£meros de documento de eBilling;
+                                                              FIN=eBilling Asiakirja Nro.;
+                                                              FRA=N¯ documents eBilling;
+                                                              NLD=eBilling Document Nrs.;
+                                                              NOR=eBilling dokumentnr.;
+                                                              PLK=Seria num. dokumentu eBilling;
+                                                              SVE=eBilling nr-serie;
+                                                              PTG=N.ß Documentos de eBilling] }
+    { 11  ;   ;EOrder Document Nos.;Code20        ;TableRelation="No. Series";
+                                                   OnValidate=BEGIN
+                                                                ValidateNoSeries("EOrder Document Nos.");
+                                                              END;
+
+                                                   ValidateTableRelation=No;
+                                                   TestTableRelation=No;
+                                                   CaptionML=[@@@=eOrder should not be translated.;
+                                                              DAN=eOrder dokumentnumre;
+                                                              DEU=eOrder Dokumenten-Nummernserie;
+                                                              ENU=eOrder Document Nos;
+                                                              ESP=Nos. documento eOrder;
+                                                              FIN=eOrder Asiakirjan Nro.;
+                                                              FRA=N¯ document eOrder;
+                                                              NLD=eOrder Document Nrs.;
+                                                              NOR=eOrder dokumentnr.;
+                                                              PLK=Seria num. dokumentu eOrder;
+                                                              SVE=eOrder nr-serie;
+                                                              PTG=N.ß Documentos de eOrder] }
+    { 12  ;   ;EDocument Resp. Document Nos.;Code20;
+                                                   TableRelation="No. Series";
+                                                   OnValidate=BEGIN
+                                                                ValidateNoSeries("EOrder Document Nos.");
+                                                              END;
+
+                                                   ValidateTableRelation=No;
+                                                   TestTableRelation=No;
+                                                   CaptionML=[DAN=eDokument svardokument numre;
+                                                              DEU=eDokumentantwort-Dokumenten-Nrs.;
+                                                              ENU=eDocument Response Document Nos;
+                                                              ESP=Nos. documento respuesta eDocumento;
+                                                              FIN=eDokumentin Vastausasiakirjan Nro;
+                                                              FRA=NumÇro de document de rÇponse e-Documents;
+                                                              NLD=eDocument Respons Documentnrs;
+                                                              NOR=eDokument svardokument nr.;
+                                                              PLK=Seria num. dokumentu odpowiedzi na e-dokument;
+                                                              SVE=eDokument Response Document Nos;
+                                                              PTG=N.ß do documento de resposta do eDocument] }
+    { 13  ;   ;EOrder Response Document Nos.;Code20;
+                                                   TableRelation="No. Series";
+                                                   OnValidate=BEGIN
+                                                                ValidateNoSeries("EOrder Document Nos.");
+                                                              END;
+
+                                                   ValidateTableRelation=No;
+                                                   TestTableRelation=No;
+                                                   CaptionML=[DAN=eOrdre svardokument numre;
+                                                              DEU=eBestellantwort Dokumenten-Nrs.;
+                                                              ENU=eOrder Response Document Nos;
+                                                              ESP=Nos. documento respuesta ePedido;
+                                                              FIN=eTilauksen Vastausasiakirjan Nro;
+                                                              FRA=NumÇro de document de rÇponse e-Commande;
+                                                              NLD=e-Order Respons Documentnrs;
+                                                              NOR=eOrdre svardokument nr.;
+                                                              PLK=Seria num. dokumentu odpowiedzi na e-zam¢wienie;
+                                                              SVE=eOrder svarsdokument nr;
+                                                              PTG=N.ß do documento de resposta do eOrder] }
+    { 30  ;   ;Send eOrder Response;Option        ;CaptionML=[DAN=Send opdateringer;
+                                                              DEU=Aktualisierungen senden;
+                                                              ENU=Send Updates;
+                                                              ESP=Enviar actualizaciones;
+                                                              FIN=LÑhetÑ PÑivitykset;
+                                                              FRA=Envoyer les mises Ö jour;
+                                                              NLD=Updates verzenden;
+                                                              NOR=Send oppdateringer;
+                                                              PLK=Wyòlij aktualizacje;
+                                                              SVE=Skicka uppdateringar;
+                                                              PTG=Enviar atualizaá‰es];
+                                                   OptionCaptionML=[DAN=Manuelt,Ved frigivelse,Ved registrering,Ved bogfõring af leverance;
+                                                                    DEU=Manuell,Bei Freigabe,Bei Registrierung,Bei Lieferungsbuchung;
+                                                                    ENU=Manually,When Releasing,When Registering,When Posting Shipment;
+                                                                    ESP=Manual,Al liberar,Al crear,Al registrar env°o;
+                                                                    FIN=Manuaalisesti,Vapautettaessa,RekisterîitÑessÑ,LÑhetettÑessÑ Toimitus;
+                                                                    FRA=Manuellement, lors de la libÇration, lors de l'enregistrement, lors de l'enregistrement de l'envoi;
+                                                                    NLD=Handmatig,Bij vrijgave,Bij registratie,Bij het boeken van de verzending;
+                                                                    NOR=Manuelt,Ved frigitt,Ved registrering,Ved bokfõring av forsendelse;
+                                                                    PLK=R©cznie,Podczas zwalniania,Podczas rejestrowania,Podczas ksi©gowania wydania;
+                                                                    SVE=Manuellt,vid frislÑppning,vid registrering,vid bokfîring av fîrsÑndelse;
+                                                                    PTG=Manualmente,ao libertar, ao publicar, ao registar o envio];
+                                                   OptionString=Manually,OnRelease,OnRegister,OnPost }
+    { 31  ;   ;Send eBilling In Process;Option    ;CaptionML=[DAN=Under forsendelse;
+                                                              DEU=In Bearbeitung senden;
+                                                              ENU=Send In Process;
+                                                              ESP=Enviar en proceso;
+                                                              FIN=LÑhetys KÑynnissÑ;
+                                                              FRA=Envoi en cours;
+                                                              NLD=Versturen in verwerking;
+                                                              NOR=Send pÜgÜr;
+                                                              PLK=Wyòlij gdy w trakcie;
+                                                              SVE=Skicka pÜgÜr;
+                                                              PTG=Enviar em processo];
+                                                   OptionCaptionML=[DAN=Manuelt,Ved import,Ved registrering,Ved godkendelse;
+                                                                    DEU=Manuell,Beim Importieren,Beim Registrieren,Beim Genehmigen;
+                                                                    ENU=Manually,When Importing,When Registering,When Approving;
+                                                                    ESP=Manual,Al importar,Al registrar,Al aprobar;
+                                                                    FIN=Manuaalisesti,LÑhetettÑessÑ,Vapauttaessa,HyvÑksyttÑessÑ;
+                                                                    FRA=Manuellement, lors de l'importation, lors de l'enregistrement, lors de l'approbation;
+                                                                    NLD=Handmatig,Bij importeren,Bij registratie,Bij goedkeuring;
+                                                                    NOR=Manuelt,Ved import,Ved registrering,Ved godkjenning;
+                                                                    PLK=R©cznie,Podczas importu,Podczas rejestracji,Podczas zatwierdzania;
+                                                                    SVE=Manuellt, Vid import, Vid registrering, Vid godkÑnnande;
+                                                                    PTG=Manualmente,ao importar, ao publicar, ao aprovar];
+                                                   OptionString=Manually,OnImport,OnRegister,OnApproval }
+    { 32  ;   ;Send eBilling Accepted;Option      ;CaptionML=[DAN=Afsendelse accepteret;
+                                                              DEU=Akzeptiert senden;
+                                                              ENU=Send Accepted;
+                                                              ESP=Env°o aceptado;
+                                                              FIN=LÑhetÑ HyvÑksytty;
+                                                              FRA=Envoi acceptÇ;
+                                                              NLD=Verzenden geaccepteerd;
+                                                              NOR=Send akseptert;
+                                                              PLK=Wyòlij gdy zaakceptowane;
+                                                              SVE=Skicka accepterat;
+                                                              PTG=Envio aceito];
+                                                   OptionCaptionML=[DAN=Manuelt,Ved registrering,Ved frigivelse,Ved bogfõring;
+                                                                    DEU=Manuell,beim Registrieren,Beim Freigeben,Beim Buchen;
+                                                                    ENU=Manually,When Registering,When Releasing,When Posting;
+                                                                    ESP=Manual,Al crear,Al liberar,Al registrar;
+                                                                    FIN=Manuaalisesti,RekisterîityessÑÑn,Vapauttaessa,LÑhetettÑessÑ;
+                                                                    FRA=Manuellement, lors de l'enregistrement, lors de la libÇration, lors de la comptabilisation;
+                                                                    NLD=Handmatig,Bij registratie,Bij vrijgave,Bij boeken;
+                                                                    NOR=Manuelt,Ved registrering,Ved frigitt,Ved bokfõring;
+                                                                    PLK=R©cznie,Podczas rejestrowania,Podczas zwalniania,Podczas ksi©gowania;
+                                                                    SVE=Manuellt,Vid registrering,Vid SlÑppning,Vid bokfîring;
+                                                                    PTG=Manualmente,ao libertar, ao publicar, ao registar];
+                                                   OptionString=Manually,OnRegister,OnRelease,OnPost }
+    { 33  ;   ;Send eBilling Rejected;Option      ;CaptionML=[DAN=Afsendelse afvist;
+                                                              DEU=Abgelehnt senden;
+                                                              ENU=Send Rejected;
+                                                              ESP=Enviar rechazado;
+                                                              FIN=LÑhetÑ HylÑtty;
+                                                              FRA=Envoi rejetÇ;
+                                                              NLD=Afwijzing verzenden;
+                                                              NOR=Send avvist;
+                                                              PLK=Wyòlij gdy odrzucone;
+                                                              SVE=Skicka avvisad;
+                                                              PTG=Envio rejeitado];
+                                                   OptionCaptionML=[DAN=Manuelt,Ved afvisning;
+                                                                    DEU=Manuell, Beim Ablehnen;
+                                                                    ENU=Manually,When Rejecting;
+                                                                    ESP=Manual,Al rechazar;
+                                                                    FIN=Manuaalisesti, Kun HylÑtÑÑn;
+                                                                    FRA=Manuellement, lors du rejet;
+                                                                    NLD=Handmatig,Bij Afwijzing;
+                                                                    NOR=Manuelt,Ved avvisning;
+                                                                    PLK=R©cznie,Podczas odrzucania;
+                                                                    SVE=Manuellt, vid avvisande;
+                                                                    PTG=Manualmente, ao rejeitar];
+                                                   OptionString=Manually,OnReject }
+    { 34  ;   ;Send eBilling Paid  ;Option        ;CaptionML=[DAN=Send betalingsmeddelelse;
+                                                              DEU=Bezahlt senden;
+                                                              ENU=Send Paid;
+                                                              ESP=Enviar pagado;
+                                                              FIN=LÑhetÑ Maksettu;
+                                                              FRA=Envoi payÇ;
+                                                              NLD=Betaling verzonden;
+                                                              NOR=Send betalt;
+                                                              PLK=Wyòlij gdy zapàacone;
+                                                              SVE=Skicka Betalt;
+                                                              PTG=Enviar pagamento];
+                                                   OptionCaptionML=[DAN=Manuelt,Ved bogfõring,Ved bogfõring af betalingskladde;
+                                                                    DEU=Manuell,Beim Buchen,Beim Buchen vom Zahlungsbuch.-Blatt;
+                                                                    ENU=Manually,When Posting,When Posting Payment Journal;
+                                                                    ESP=Manual,Al registrar,Al registrar diario pagos;
+                                                                    FIN=Manuaalisesti,Kirjattessa,Kirjattaessa maksupÑivÑkirja;
+                                                                    FRA=Manuellement, lors de la comptabilisation, lors de la comptabilisation du journal de paiement;
+                                                                    NLD=Handmatig,Bij Boeken,Bij het boeken van het Betalingsdagboek;
+                                                                    NOR=Manuelt,Ved bokfõring,Ved bokfõring av betalingskladd;
+                                                                    PLK=R©cznie,Podczas ksi©gowania,Podczas ksi©gowania dziennika pàatnoòci;
+                                                                    SVE=Manuellt, Vid bokfîring, Vid bokfîring av betalningsjournal;
+                                                                    PTG=Manualmente,ao registar, ao registar diario de pagamento];
+                                                   OptionString=Manually,OnPost,OnJournalPosting }
+    { 35  ;   ;Send eOrder Rejected;Option        ;CaptionML=[DAN=Afsendelse afvist;
+                                                              DEU=Abgelehnt senden;
+                                                              ENU=Send Rejected;
+                                                              ESP=Enviar rechazado;
+                                                              FIN=LÑhetÑ HylÑtty;
+                                                              FRA=Envoi rejetÇ;
+                                                              NLD=Afwijzing verzenden;
+                                                              NOR=Send avvist;
+                                                              PLK=Wyòlij gdy odrzucone;
+                                                              SVE=Skicka avvisad;
+                                                              PTG=Envio rejeitado];
+                                                   OptionCaptionML=[DAN=Manuelt,Ved afvisning,Ved sletning;
+                                                                    DEU=Manuell,Beim Ablehnen,Beim Lîschen;
+                                                                    ENU=Manually,When Rejecting,When Deleting;
+                                                                    ESP=Manual,Al rechazar,Al borrar;
+                                                                    FIN=Manuaalisesti, HylÑttÑessÑ, Poistettaessa;
+                                                                    FRA=Manuellement, lors du rejet, lors de la suppression;
+                                                                    NLD=Handmatig,Bij Afwijzen,Bij Verwijderen;
+                                                                    NOR=Manuelt,Ved avvisning,Ved sletting;
+                                                                    PLK=R©cznie,Podczas odrzucania,Podczas usuwania;
+                                                                    SVE=Manuellt, Vid avvisande, Vid borttagning;
+                                                                    PTG=Manualmente, ao rejeitar, ao eliminar];
+                                                   OptionString=Manually,OnReject }
+    { 40  ;   ;Handle Incoming eBilling Docs.;Boolean;
+                                                   InitValue=Yes;
+                                                   CaptionML=[DAN=HÜndtere indkommende eFakturerings-dokumenter;
+                                                              DEU=Eingehende eRechnungsdokumente verarbeiten;
+                                                              ENU=Handle Incoming eBilling Documents;
+                                                              ESP=Gestionar documentos eFacturaci¢n entrantes;
+                                                              FIN=KÑsittele Saapuvia eLaskutus Asiakirjoja;
+                                                              FRA=GÇrer les documents eFacturation entrants;
+                                                              NLD=Inkomende eBilling documenten behandelen;
+                                                              NOR=HÜndtere innkommende eBilling dokumenter;
+                                                              PLK=Obsàuga przychodz•cych dokument¢w e-fakturowania;
+                                                              SVE=Hantera inkommande e-faktureringsdokument;
+                                                              PTG=Lidar com Documentos de eFaturamento Recebidos] }
+  }
+  KEYS
+  {
+    {    ;Primary Key                             ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    LOCAL PROCEDURE ValidateNoSeries@6086220(NoSeriesCode@6086220 : Code[20]);
+    VAR
+      DCProxy@6086221 : Codeunit 6086227;
+    BEGIN
+      DCProxy.InvalidCharsInNoSeriesByCode(NoSeriesCode);
+    END;
+
+    PROCEDURE GetNoSeriesForETableNo@6225500(eTableNo@6225500 : Integer) : Code[20];
+    BEGIN
+      GET;
+      CASE eTableNo OF
+        DATABASE::"CTS-CDN eBilling Header":
+          EXIT("EBilling Document Nos.");
+      //  DATABASE::"CTS-CDN eOrder Header":
+      //    EXIT("EOrder Document Nos.");
+      END;
+    END;
+
+    PROCEDURE HasNoSeriesForETableNo@6225501(eTableNo@6225500 : Integer) : Boolean;
+    BEGIN
+      EXIT(GetNoSeriesForETableNo(eTableNo) <> '');
+    END;
+
+    PROCEDURE CheckNoSeriesForETableNo@6225507(eTableNo@6225500 : Integer);
+    BEGIN
+      CASE eTableNo OF
+        DATABASE::"CTS-CDN eBilling Header":
+          TESTFIELD("EBilling Document Nos.")
+      //  DATABASE::"CTS-CDN eOrder Header":
+      //    TESTFIELD("EOrder Document Nos.")
+      END;
+    END;
+
+    BEGIN
+    {
+      // Move this to 6225509 when translations are done
+    }
+    END.
+  }
+}
+

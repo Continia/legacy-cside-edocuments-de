@@ -1,0 +1,175 @@
+OBJECT Codeunit 6175343 CDO Microsoft Graph Rest Api
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-12-22;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.7.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE SendMailNow@5(OAuthCredential@1000 : Record 6175309;MailMessageBuilder@1002 : Codeunit 6175344);
+    BEGIN
+      OAuthCredential.TESTFIELD(Email);
+      SendMailWithAccessToken(MailMessageBuilder,OAuthCredential.RequestToken(FALSE),'')
+    END;
+
+    PROCEDURE SendMailDraft@2(OAuthCredential@1004 : Record 6175309;MailMessageBuilder@1000 : Codeunit 6175344);
+    VAR
+      MessageId@1001 : Text;
+    BEGIN
+      OAuthCredential.TESTFIELD(Email);
+      MessageId := CreateDraft(MailMessageBuilder,OAuthCredential.RequestToken(FALSE),'');
+      SendDraft(MessageId,OAuthCredential.RequestToken(FALSE),'');
+    END;
+
+    PROCEDURE SendMailWithAccessToken@1(MailMessageBuilder@1011 : Codeunit 6175344;AccessToken@1006 : Text;FromAddress@1000 : Text);
+    VAR
+      HttpClient@1002 : Codeunit 6175322;
+      Success@1004 : Boolean;
+      Response@1003 : Text;
+    BEGIN
+      HttpClient.AddAuthorizationHeader('Bearer ' + AccessToken);
+      IF FromAddress = '' THEN
+        Response := HttpClient.Post('https://graph.microsoft.com/v1.0/me/sendMail/',  MailMessageBuilder.GetMailAsJsonMessage, 'application/json',FALSE, Success)
+      ELSE
+        Response := HttpClient.Post(STRSUBSTNO('https://graph.microsoft.com/v1.0/users/%1/sendMail',FromAddress), MailMessageBuilder.GetMailAsJsonMessage, 'application/json',FALSE, Success);
+
+      IF NOT Success THEN
+        ERROR(Response);
+    END;
+
+    PROCEDURE SendMailDraftWithAccessToken@12(MailMessageBuilder@1000 : Codeunit 6175344;AccessToken@1003 : Text;FromAddress@1002 : Text);
+    VAR
+      MessageId@1001 : Text;
+    BEGIN
+      MessageId := CreateDraft(MailMessageBuilder,AccessToken,FromAddress);
+
+      SendDraft(MessageId,AccessToken,FromAddress);
+    END;
+
+    LOCAL PROCEDURE CreateDraft@4(MailMessageBuilder@1004 : Codeunit 6175344;AccessToken@1006 : Text;FromAddress@1003 : Text) MessageId : Text;
+    VAR
+      HttpClient@1000 : Codeunit 6175322;
+      JsonMgt@1005 : Codeunit 6175347;
+      MailMessage@1007 : Codeunit 6175348;
+      Success@1001 : Boolean;
+      Response@1002 : Text;
+    BEGIN
+      HttpClient.UseTls12();
+      HttpClient.AddAuthorizationHeader('Bearer ' + AccessToken);
+
+      MailMessage.WriteStartObject('');
+      MailMessageBuilder.GetMailAsJsonDraft(MailMessage);
+      MailMessage.WriteEndObject();
+
+      IF FromAddress = '' THEN
+        Response := HttpClient.Post('https://graph.microsoft.com/v1.0/me/messages',MailMessage.GetJSonAsText(),'application/json',FALSE,Success)
+      ELSE
+        Response := HttpClient.Post(STRSUBSTNO('https://graph.microsoft.com/v1.0/users/%1/messages',FromAddress),MailMessage.GetJSonAsText(),'application/json',FALSE,Success);
+
+      IF NOT Success THEN
+        ERROR(Response);
+
+      JsonMgt.Parse(Response);
+      JsonMgt.GetAsString('id', MessageId);
+    END;
+
+    LOCAL PROCEDURE TestAttachment@7(MessageId@1002 : Text;AccessToken@1001 : Text;FromAddress@1000 : Text);
+    VAR
+      DOTempBlob@1003 : Record 6175296;
+      ReadStream@1004 : InStream;
+    BEGIN
+      DOTempBlob.ImportFromServerFile('D:\temp\CDO Source.rar');
+      DOTempBlob.Blob.CREATEINSTREAM(ReadStream);
+      AddAttachmentToDraft(MessageId,AccessToken,FromAddress,'CDO Source.rar',ReadStream);
+    END;
+
+    LOCAL PROCEDURE AddAttachmentToDraft@3(MessageId@1006 : Text;AccessToken@1004 : Text;FromAddress@1005 : Text;Filename@1009 : Text;ReadStream@1010 : InStream);
+    VAR
+      HttpClient@1003 : Codeunit 6175322;
+      HttpClient2@1012 : Codeunit 6175322;
+      JsonMgt@1011 : Codeunit 6175347;
+      MemoryStream@1014 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.MemoryStream";
+      FullArrayHelper@1013 : DotNet "'mscorlib'.System.Array";
+      Success@1002 : Boolean;
+      Response@1001 : Text;
+      json@1007 : Text;
+      UploadUrl@1008 : Text;
+    BEGIN
+      // https://learn.microsoft.com/en-us/graph/api/attachment-createuploadsession?view=graph-rest-1.0&tabs=http
+
+      // Copy file to byte array
+      MemoryStream := MemoryStream.MemoryStream;
+      COPYSTREAM(MemoryStream,ReadStream);
+      FullArrayHelper := MemoryStream.ToArray;
+      MemoryStream.Close;
+
+      json := STRSUBSTNO('{ "AttachmentItem": { "attachmentType": "file", "name": "%1", "size": %2 } }',Filename,FullArrayHelper.Length);
+
+      HttpClient.UseTls12();
+      HttpClient.AddAuthorizationHeader('Bearer ' + AccessToken);
+      IF FromAddress = '' THEN
+        Response := HttpClient.Post(STRSUBSTNO('https://graph.microsoft.com/v1.0/me/messages/%1/attachments/createUploadSession',MessageId),  json, 'application/json',FALSE, Success)
+      ELSE
+        Response := HttpClient.Post(STRSUBSTNO('https://graph.microsoft.com/v1.0//users/%1/messages/%2/attachments/createUploadSession',FromAddress,MessageId),json, 'application/json',FALSE, Success);
+
+      IF NOT Success THEN
+        ERROR(Response);
+
+      JsonMgt.Parse(Response);
+      JsonMgt.GetAsString('uploadUrl', UploadUrl);
+
+      HttpClient2.UseTls12();
+      Response := HttpClient2.PutRequestForMSGraph(UploadUrl,FullArrayHelper,Success);
+
+      IF NOT Success THEN
+        ERROR(Response);
+    END;
+
+    LOCAL PROCEDURE SendDraft@6(MessageId@1004 : Text;AccessToken@1003 : Text;FromAddress@1005 : Text);
+    VAR
+      HttpClient@1000 : Codeunit 6175322;
+      Success@1001 : Boolean;
+      Response@1002 : Text;
+    BEGIN
+      HttpClient.UseTls12();
+      HttpClient.AddAuthorizationHeader('Bearer ' + AccessToken);
+      IF FromAddress = '' THEN
+        Response := HttpClient.Post(STRSUBSTNO('https://graph.microsoft.com/v1.0/me/messages/%1/send',MessageId), '', '',FALSE, Success)
+      ELSE
+        Response := HttpClient.Post(STRSUBSTNO('https://graph.microsoft.com/v1.0/users/%1/messages/%2/send',FromAddress,MessageId), '', '',FALSE, Success);
+    END;
+
+    LOCAL PROCEDURE TestSaveToFile@11(FileName@1000 : Text;Content@1001 : Text);
+    VAR
+      TestFile@1002 : File;
+      OutStream@1003 : OutStream;
+    BEGIN
+      TestFile.CREATE(FileName);
+      TestFile.CREATEOUTSTREAM(OutStream);
+      OutStream.WRITETEXT(Content);
+      TestFile.CLOSE;
+    END;
+
+    PROCEDURE GetClientSecretAccessToken@8() : Text;
+    VAR
+      DOAzureDirectorySetup@1003 : Record 6175308;
+    BEGIN
+      DOAzureDirectorySetup.LOCKTABLE();
+      DOAzureDirectorySetup.GET();
+      EXIT(DOAzureDirectorySetup.RequestToken(FALSE));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

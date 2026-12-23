@@ -1,0 +1,2152 @@
+OBJECT Page 6086220 CTS-CDN Onboarding Wizard
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-03-25;
+    Time=01:00:00;
+    Version List=DNW19.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Continia Delivery Network onboarding;
+               DEU=Continia Delivery Network Onboarding;
+               ENU=Continia Delivery Network Onboarding;
+               ESP=Continia Delivery Network Onboarding;
+               FIN=Continia Delivery Networkin kÑyttîînotto;
+               FRA=IntÇgration Continia Delivery Network;
+               NLD=Continia Delivery Network onboarding;
+               NOR=Continia Delivery Network onboarding;
+               PLK=Continia Delivery Network Onboarding;
+               SVE=Continia Delivery Network Onboarding;
+               PTG=Continia Delivery Network Onboarding];
+    LinksAllowed=No;
+    SourceTable=Table6086225;
+    PageType=NavigatePage;
+    UsageCategory=Administration;
+    SourceTableTemporary=Yes;
+    OnInit=BEGIN
+             LoadTopBanners;
+           END;
+
+    OnOpenPage=BEGIN
+                 ShowIntroStep;
+               END;
+
+    ActionList=ACTIONS
+    {
+      { 8       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 15      ;1   ;Action    ;
+                      Name=BackAction;
+                      CaptionML=[DAN=Tilbage;
+                                 DEU=ZurÅck;
+                                 ENU=Back;
+                                 ESP=Volver;
+                                 FIN=Edellinen;
+                                 FRA=Retour;
+                                 NLD=Terug;
+                                 NOR=Tilbake;
+                                 PLK=Wstecz;
+                                 SVE=Tillbaka;
+                                 PTG=Voltar];
+                      Enabled=BackEnabled;
+                      InFooterBar=Yes;
+                      Image=PreviousRecord;
+                      OnAction=BEGIN
+                                 NextStep(TRUE);
+                               END;
+                                }
+      { 14      ;1   ;Action    ;
+                      Name=NextAction;
+                      CaptionML=[DAN=Nëste;
+                                 DEU=Weiter;
+                                 ENU=Next;
+                                 ESP=Siguiente;
+                                 FIN=Seuraava;
+                                 FRA=Suivant;
+                                 NLD=Volgende;
+                                 NOR=Neste;
+                                 PLK=Nast©pny;
+                                 SVE=NÑsta;
+                                 PTG=Seguinte];
+                      Enabled=NextEnabled;
+                      InFooterBar=Yes;
+                      Image=NextRecord;
+                      OnAction=BEGIN
+                                 NextStep(FALSE);
+                               END;
+                                }
+      { 9       ;1   ;Action    ;
+                      Name=FinishAction;
+                      CaptionML=[DAN=Udfõr;
+                                 DEU=Beenden;
+                                 ENU=Finish;
+                                 ESP=Finalizar;
+                                 FIN=Valmis;
+                                 FRA=Terminer;
+                                 NLD=Gereed;
+                                 NOR=Ferdig;
+                                 PLK=Zako‰cz;
+                                 SVE=Avsluta;
+                                 PTG=Terminar];
+                      Enabled=FinishEnabled;
+                      InFooterBar=Yes;
+                      Image=Approve;
+                      OnAction=BEGIN
+                                 IF PEPPOLNetwork THEN
+                                   WizardHelper.SendParticipationToCDN(TempParticipation,TempProfileSelection,EditMode);
+                                 IF NemHandelNetwork THEN
+                                   WizardHelper.SendParticipationToCDN(TempParticipationNemH,TempProfileSelectionNemH,EditMode);
+                                 CurrPage.CLOSE;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;    ;Container ;
+                Name=Content;
+                ContainerType=ContentArea }
+
+    { 6085576;1;Group     ;
+                Name=MediaRepositoryStandardGroup;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=TopBannerVisible AND NOT DoneVisible;
+                Editable=FALSE;
+                GroupType=Group }
+
+    { 6085575;2;Field     ;
+                Name=MediaResourcesStandard;
+                SourceExpr=TempMediaRepositoryStandard.Image;
+                Editable=FALSE;
+                ShowCaption=No }
+
+    { 6085574;1;Group     ;
+                Name=MediaRepositoryDoneGroup;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=TopBannerVisible AND DoneVisible;
+                Editable=FALSE;
+                GroupType=Group }
+
+    { 6085573;2;Field     ;
+                Name=MediaResourcesDone;
+                SourceExpr=TempMediaRepositoryDone.Image;
+                Editable=FALSE;
+                ShowCaption=No }
+
+    { 11  ;1   ;Group     ;
+                Name=Step1;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=IntroVisible;
+                GroupType=Group }
+
+    { 18  ;2   ;Group     ;
+                Name=Step1.1;
+                CaptionML=[DAN=Velkommen til Continia Delivery Network onboarding wizarden;
+                           DEU=Willkommen beim Onboarding-Assistenten von Continia Delivery Network;
+                           ENU=Welcome to the Continia Delivery Network onboarding wizard;
+                           ESP=Bienvenido al asistente de Onboarding de Continia Delivery Network;
+                           FIN=Tervetuloa Continia Delivery Networkin ohjattuun kÑyttîînottotoimintoon;
+                           FRA=Bienvenue dans l'assistant d'intÇgration Continia Delivery Network;
+                           NLD=Welkom bij de onboarding-wizard van Continia Delivery Network;
+                           NOR=Velkommen til Continia Delivery Network onboarding wizard;
+                           PLK=Witamy w kreatorze Continia Delivery Network onboarding;
+                           SVE=VÑlkommen till Continia Delivery Network onboarding wizard;
+                           PTG=Bem-vindo ao assistente de Onboarding do Continia Delivery Network];
+                GroupType=Group }
+
+    { 19  ;3   ;Group     ;
+                Name=Para1.1.1;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Continia Delivery Network er en service, der integreres i forskellige elektroniske dataudvekslingsnetvërk, sÜsom PEPPOL eDelivery Network. Dette betyder, at hvis dine leverandõrer allerede er tilsluttet PEPPOL eDelivery Network, kan du bede dem om at sende dokumenter pÜ denne mÜde. Via Continia Delivery Network havner disse dokumenter automatisk direkte i din Business Central, klar til behandling.;
+                                     DEU=Continia Delivery Network ist ein Dienst, der in verschiedene elektronische Datenaustauschnetzwerke wie das PEPPOL eDelivery Network integriert ist. Dies bedeutet, dass Sie Ihre Lieferanten auffordern kînnen, Dokumente auf diese Weise zu senden, wenn sie bereits mit dem PEPPOL eDelivery-Netzwerk verbunden sind. öber das Continia Delivery Network landen diese Dokumente automatisch direkt in Business Central und kînnen verarbeitet werden.;
+                                     ENU=Continia Delivery Network is a service that integrates into various electronic data exchange networks such as the PEPPOL eDelivery Network. This means that if your vendors are already connected to the PEPPOL eDelivery Network, you can ask them to send documents this way. Through Continia Delivery Network, these documents will automatically end up directly in your Business Central, ready to process.;
+                                     ESP=Continia Delivery Network es un servicio que se integra en varias redes electr¢nicas de intercambio de datos, como la PEPPOL eDelivery Network. Esto significa que si sus proveedores ya est†n conectados a la red PEPPOL eDelivery Network, puede pedirles que env°en documentos de esta manera. A travÇs de Continia Delivery Network, estos documentos terminar†n de forma autom†tica directamente en su Business Central, listos para procesar.;
+                                     FIN=Continia Delivery Network on palvelu, joka integroituu erilaisiin sÑhkîisiin tiedonvaihtoverkkoihin, kuten PEPPOL eDelivery Networkiin. TÑmÑ tarkoittaa, ettÑ jos toimittajasi jo kÑyttÑvÑt PEPPOL eDelivery NetworkiÑ, voit pyytÑÑ heitÑ lÑhettÑmÑÑn asiakirjat tÑllÑ tavalla. Continia Delivery Networkin kautta nÑmÑ asiakirjat pÑÑtyvÑt automaattisesti suoraan Business Centraliin, valmiina kÑsiteltÑvÑksi.;
+                                     FRA=Continia Delivery Network est un service qui s'intägre dans divers rÇseaux d'Çchange de donnÇes Çlectroniques tels que le PEPPOL eDelivery Network. Cela signifie que si vos fournisseurs sont dÇjÖ connectÇs au rÇseau PEPPOL eDelivery, vous pouvez leur demander d'envoyer des documents de cette maniäre. GrÉce Ö Continia Delivery Network, ces documents se retrouveront automatiquement directement dans votre Business Central, pràts Ö àtre traitÇs.;
+                                     NLD=Continia Delivery Network is een dienst die integreert in verschillende elektronische gegevensuitwisselingsnetwerken zoals het PEPPOL eDelivery Network. Dit betekent dat als uw leveranciers al zijn verbonden met het PEPPOL eDelivery Network, u hen kunt vragen documenten op deze manier te verzenden. Via Continia Delivery Network komen deze documenten automatisch rechtstreeks in uw Business Central terecht, klaar voor verwerking.;
+                                     NOR=Continia Delivery Network er en tjeneste som integreres i forskjellige elektroniske datautvekslingsnettverk, for eksempel PEPPOL eDel Delivery Network. Dette betyr at hvis leverandõrene dine allerede er koblet til PEPPOL e-leveransenettverk, kan du be dem sende dokumenter pÜ denne mÜten. Gjennom Continia Delivery Network vil disse dokumentene automatisk havne direkte i Business Central, klare til behandling.;
+                                     PLK=Continia Delivery Network to usàuga, kt¢ra integruje si© z r¢ænymi sieciami elektronicznej wymiany danych, takimi jak PEPPOL eDelivery Network. Oznacza to, æe jeòli Twoi dostawcy s• juæ poà•czeni z sieci• PEPPOL eDelivery Network, moæesz poprosiÜ ich o przesàanie dokument¢w w ten spos¢b. Dzi©ki Continia Delivery Network dokumenty te automatycznie trafi• bezpoòrednio do Business Central, gotowe do przetworzenia.;
+                                     SVE=Continia Delivery Network Ñr en tjÑnst som integreras i olika elektroniska datautbytesnÑtverk, till exempel PEPPOL eDel Delivery Network. Detta betyder att om dina leverantîrer redan Ñr anslutna till PEPPOL e-leveransnÑtverket, kan du be dem att skicka dokument pÜ detta sÑtt. Genom Continia Delivery Network kommer dessa dokument automatiskt att hamna direkt i din Business Central, redo att behandlas.;
+                                     PTG=Continia Delivery Network Ç um serviáo que integra v†rias redes eletr¢nicas de troca de dados, como a PEPPOL eDelivery Network. Isso significa que, se os fornecedores j† estiverem conectados Ö PEPPOL eDelivery Network, poder† solicitar que eles enviem documentos dessa maneira. AtravÇs do Continia Delivery Network, esses documentos irao automaticamente para o Business Central, prontos para serem processados.] }
+
+    { 20  ;3   ;Group     ;
+                Name=Para1.1.2;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Denne guide hjëlper dig med at registrere virksomheden som en modtagerdeltager i Continia Delivery Network.;
+                                     DEU=Mit diesem Assistenten kînnen Sie das Unternehmen als EmpfÑnger im Continia Delivery Network registrieren.;
+                                     ENU=This wizard will help you register the company as a recipient participant in the Continia Delivery Network.;
+                                     ESP=Este asistente le ayudar† a registrar la empresa como participante receptor en Continia Delivery Network.;
+                                     FIN=TÑmÑ ohjattu toiminto auttaa sinua rekisterîimÑÑn yrityksen vastaanottajajÑseneksi Continia Delivery Networkissa.;
+                                     FRA=Cet assistant vous aidera Ö enregistrer la sociÇtÇ en tant que participant destinataire dans la Continia Delivery Network.;
+                                     NLD=Deze wizard helpt u bij het registreren van het bedrijf als deelnemer aan het Continia Delivery Network.;
+                                     NOR=Denne veiviseren vil hjelpe deg med Ü registrere selskapet som mottakerdeltaker i Continia Delivery Network.;
+                                     PLK=Kreator pomoæe Ci zarejestrowaÜ firm© jako uczestnik odbiorca w Continia Delivery Network.;
+                                     SVE=Den hÑr guiden hjÑlper dig att registrera fîretaget som mottagare i Continia Delivery Network.;
+                                     PTG=Este assistente ir† ajud†-lo a registar a empresa como participante receptora na Continia Delivery Network.] }
+
+    { 21  ;2   ;Group     ;
+                Name=Para1.2;
+                CaptionML=[DAN=Lad os komme i gang!;
+                           DEU=Auf geht es!;
+                           ENU=Let's go!;
+                           ESP=≠Vamos!;
+                           FIN=Aloita!;
+                           FRA=Allons-y !;
+                           NLD=Laten we beginnen!;
+                           NOR=Kom igjen!;
+                           PLK=Zaczynajmy.;
+                           SVE=Nu kîr vi!;
+                           PTG=Vamos Comeáar!];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Vëlg Nëste for at udfylde dine virksomhedsoplysninger for at registrere dig som deltager i Continia Delivery Network.;
+                                     DEU=WÑhlen Sie Weiter, um Ihre Unternehmensinformationen einzugeben und sich als Teilnehmer im Continia Delivery Network zu registrieren.;
+                                     ENU=Choose Next to fill out your company information to register as a participant in the Continia Delivery Network.;
+                                     ESP=Elija Siguiente para completar la informaci¢n de su empresa y registrarse como participante en Continia Delivery Network.;
+                                     FIN=Valitse Seuraava tÑyttÑÑksesi yrityksesi tiedot rekisterîityÑksesi osallistujaksi Continia Delivery Networkiin.;
+                                     FRA=Choisissez Suivant pour remplir vos informations sociÇtÇ et enregistrer la sociÇtÇ comme participant au Continia Delivery Network.;
+                                     NLD=Kies Volgende om uw bedrijfsinformatie in te vullen om u te registreren als deelnemer in het Continia Delivery Network.;
+                                     NOR=Velg Neste for Ü fylle ut selskapsinformasjonen for Ü registrere deg som deltaker i Continia Delivery Network.;
+                                     PLK=Wybierz Dalej, aby wypeàniÜ informacje o firmie i zarejestrowaÜ si© jako uczestnik sieci Continia Delivery.;
+                                     SVE=VÑlj NÑsta fîr att fylla fîretagsinformationen fîr att registrera dig som deltagare i Continia Delivery Network.;
+                                     PTG=Escolha Seguinte para preencher as informaá‰es da empresa para a registar como participante na Continia Delivery Network.] }
+
+    { 6085583;1;Group     ;
+                Name=Step1Edit;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=EditIntroVisible;
+                GroupType=Group }
+
+    { 6085582;2;Group     ;
+                Name=Step1.1Edit;
+                CaptionML=[DAN=Velkommen til Continia Delivery Network onboarding guide;
+                           DEU=Willkommen beim Onboarding-Assistenten von Continia Delivery Network;
+                           ENU=Welcome to the Continia Delivery Network onboarding wizard;
+                           ESP=Bienvenido al asistente de Onboarding de Continia Delivery Network;
+                           FIN=Tervetuloa Continia Delivery Networkin ohjattuun kÑyttîînottotoimintoon;
+                           FRA=Bienvenue dans l'assistant d'intÇgration Continia Delivery Network;
+                           NLD=Welkom bij de onboarding-wizard van Continia Delivery Network;
+                           NOR=Velkommen til Continia Delivery Network onboarding wizard;
+                           PLK=Witamy w kreatorze Continia Delivery Network onboarding;
+                           SVE=VÑlkommen till Continia Delivery Network onboarding wizard;
+                           PTG=Bem-vindo ao assistente de Onboarding do Continia Delivery Network];
+                GroupType=Group }
+
+    { 6085581;3;Group     ;
+                Name=Para1.1.1Edit;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Continia Delivery Network er en service, der integreres i forskellige elektroniske dataudvekslingsnetvërk, sÜsom PEPPOL eDelivery Network. Dette betyder, at hvis dine leverandõrer allerede er tilsluttet PEPPOL eDelivery Network, kan du bede dem om at sende dokumenter pÜ denne mÜde. Via Continia Delivery Network havner disse dokumenter automatisk direkte i din Business Central, klar til behandling.;
+                                     DEU=Continia Delivery Network ist ein Dienst, der in verschiedene elektronische Datenaustauschnetzwerke wie das PEPPOL eDelivery Network integriert ist. Dies bedeutet, dass Sie Ihre Lieferanten auffordern kînnen, Dokumente auf diese Weise zu senden, wenn sie bereits mit dem PEPPOL eDelivery-Netzwerk verbunden sind. öber das Continia Delivery Network landen diese Dokumente automatisch direkt in Business Central und kînnen verarbeitet werden.;
+                                     ENU=Continia Delivery Network is a service that integrates into various electronic data exchange networks such as the PEPPOL eDelivery Network. This means that if your vendors are already connected to the PEPPOL eDelivery Network, you can ask them to send documents this way. Through Continia Delivery Network, these documents will automatically end up directly in your Business Central, ready to process.;
+                                     ESP=Continia Delivery Network es un servicio que se integra en varias redes electr¢nicas de intercambio de datos, como la PEPPOL eDelivery Network. Esto significa que si sus proveedores ya est†n conectados a la red PEPPOL eDelivery Network, puede pedirles que env°en documentos de esta manera. A travÇs de Continia Delivery Network, estos documentos terminar†n de forma autom†tica directamente en su Business Central, listos para procesar.;
+                                     FIN=Continia Delivery Network on palvelu, joka integroituu erilaisiin sÑhkîisiin tiedonvaihtoverkkoihin, kuten PEPPOL eDelivery Networkiin. TÑmÑ tarkoittaa, ettÑ jos toimittajasi jo kÑyttÑvÑt PEPPOL eDelivery NetworkiÑ, voit pyytÑÑ heitÑ lÑhettÑmÑÑn asiakirjat tÑllÑ tavalla. Continia Delivery Networkin kautta nÑmÑ asiakirjat pÑÑtyvÑt automaattisesti suoraan Business Centraliin, valmiina kÑsiteltÑvÑksi.;
+                                     FRA=Continia Delivery Network est un service qui s'intägre dans divers rÇseaux d'Çchange de donnÇes Çlectroniques tels que le PEPPOL eDelivery Network. Cela signifie que si vos fournisseurs sont dÇjÖ connectÇs au rÇseau PEPPOL eDelivery, vous pouvez leur demander d'envoyer des documents de cette maniäre. GrÉce Ö Continia Delivery Network, ces documents se retrouveront automatiquement directement dans votre Business Central, pràts Ö àtre traitÇs.;
+                                     NLD=Continia Delivery Network is een dienst die integreert in verschillende elektronische gegevensuitwisselingsnetwerken zoals het PEPPOL eDelivery Network. Dit betekent dat als uw leveranciers al zijn verbonden met het PEPPOL eDelivery Network, u hen kunt vragen documenten op deze manier te verzenden. Via Continia Delivery Network komen deze documenten automatisch rechtstreeks in uw Business Central terecht, klaar voor verwerking.;
+                                     NOR=Continia Delivery Network er en tjeneste som integreres i forskjellige elektroniske datautvekslingsnettverk, for eksempel PEPPOL eDel Delivery Network. Dette betyr at hvis leverandõrene dine allerede er koblet til PEPPOL e-leveransenettverk, kan du be dem sende dokumenter pÜ denne mÜten. Gjennom Continia Delivery Network vil disse dokumentene automatisk havne direkte i Business Central, klare til behandling.;
+                                     PLK=Continia Delivery Network to usàuga, kt¢ra integruje si© z r¢ænymi sieciami elektronicznej wymiany danych, takimi jak PEPPOL eDelivery Network. Oznacza to, æe jeòli Twoi dostawcy s• juæ poà•czeni z sieci• PEPPOL eDelivery Network, moæesz poprosiÜ ich o przesàanie dokument¢w w ten spos¢b. Dzi©ki Continia Delivery Network dokumenty te automatycznie trafi• bezpoòrednio do Business Central, gotowe do przetworzenia.;
+                                     SVE=Continia Delivery Network Ñr en tjÑnst som integreras i olika elektroniska datautbytesnÑtverk, till exempel PEPPOL eDel Delivery Network. Detta betyder att om dina leverantîrer redan Ñr anslutna till PEPPOL e-leveransnÑtverket, kan du be dem att skicka dokument pÜ detta sÑtt. Genom Continia Delivery Network kommer dessa dokument automatiskt att hamna direkt i din Business Central, redo att behandlas.;
+                                     PTG=Continia Delivery Network Ç um serviáo que integra v†rias redes eletr¢nicas de troca de dados, como a PEPPOL eDelivery Network. Isso significa que, se os fornecedores j† estiverem conectados Ö PEPPOL eDelivery Network, poder† solicitar que eles enviem documentos dessa maneira. AtravÇs do Continia Delivery Network, esses documentos irao automaticamente para o Business Central, prontos para serem processados.] }
+
+    { 6085577;2;Group     ;
+                Name=Para1.2Edit;
+                CaptionML=[DAN=Lad os komme i gang!;
+                           DEU=Auf geht es!;
+                           ENU=Let's go!;
+                           ESP=≠Vamos!;
+                           FIN=Aloita!;
+                           FRA=Allons-y !;
+                           NLD=Laten we beginnen!;
+                           NOR=Kom igjen!;
+                           PLK=Zaczynajmy.;
+                           SVE=Nu kîr vi!;
+                           PTG=Vamos Comeáar!];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Vëlg Nëste for at opdatere dine virksomhedsoplysninger i Continia Delivery Network.;
+                                     DEU=WÑhlen Sie Weiter, um Ihre Unternehmensinformationen im Continia Delivery Network zu aktualisieren.;
+                                     ENU=Choose Next to update your company information in the Continia Delivery Network.;
+                                     ESP=Elija Siguiente para actualizar la informaci¢n de su empresa en Continia Delivery Network.;
+                                     FIN=Valitse Seuraava pÑivittÑÑksesi yrityksesi tiedot Continia Delivery Networkissa.;
+                                     FRA=Choisissez Suivant pour mettre Ö jour les informations de votre entreprise dans le Continia Delivery Network.;
+                                     NLD=Kies Volgende om uw bedrijfsinformatie in het Continia Delivery Network bij te werken.;
+                                     NOR=Velg Neste for Ü oppdatere selskapsinformasjonen din i Continia Delivery Network.;
+                                     PLK=Wybierz Dalej, aby zaktualizowaÜ informacje o firmie w Continia Delivery Network.;
+                                     SVE=VÑlj NÑsta fîr att uppdatera fîretagsinformationen i Continia Delivery Network.;
+                                     PTG=Escolha Seguinte para atualizar as informaá‰es da sua empresa na Continia Delivery Network.] }
+
+    { 12  ;1   ;Group     ;
+                Name=ChooseNetworkStep2;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=ChooseNetworkVisible;
+                GroupType=Group }
+
+    { 7   ;2   ;Group     ;
+                Name=Para2.1;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Vëlg det netvërk, du vil blive registreret som deltager i. Du kan vëlge et eller begge.;
+                                     DEU=Bitte wÑhlen Sie das Netzwerk aus, in dem Sie als Teilnehmer registriert werden mîchten. Sie kînnen eines oder beide auswÑhlen.;
+                                     ENU=Please choose the network you want to be registered as a participant in. You can choose one or both.;
+                                     ESP=Elija la red en la que desea registrarse como participante. Puede elegir una o ambas.;
+                                     FIN=Valitse verkko, jonka osallistujaksi haluat rekisterîityÑ. Voit valita yhden tai molemmat.;
+                                     FRA=Veuillez choisir le rÇseau auquel vous souhaitez vous inscrire en tant que participant. Vous pouvez en choisir un ou les deux.;
+                                     NLD=Kies het netwerk waarin u als deelnemer wilt worden geregistreerd. U kunt een of beide kiezen.;
+                                     NOR=Velg nettverket hvor du vil bli registrert som deltaker. Du kan velge ett eller begge.;
+                                     PLK=Wybierz sieÜ, w kt¢rej chcesz byÜ zarejestrowany jako uczestnik. Moæesz wybraÜ jedn• lub obie.;
+                                     SVE=VÑlj det nÑtverk du vill ansluta till. Du kan vÑlja ett eller bÜda.;
+                                     PTG=Escolha a rede na qual se pretende registar como participante. Pode escolher uma ou ambas.] }
+
+    { 51  ;3   ;Field     ;
+                Name=Space1;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                HideValue=TRUE }
+
+    { 16  ;3   ;Field     ;
+                Name=NemHandelNetwork;
+                CaptionML=[DAN=NemHandel netvërk;
+                           DEU=NemHandel Netzwerk;
+                           ENU=NemHandel Network;
+                           ESP=Red NemHandel;
+                           FIN=NemHandel verkko;
+                           FRA=RÇseau NemHandel;
+                           NLD=NemHandel-netwerk;
+                           NOR=NemHandel Network;
+                           PLK=SieÜ NemHandel;
+                           SVE=NemHandel NÑtverk;
+                           PTG=Rede NemHandel];
+                ToolTipML=[DAN=Angiver om du vil registrere virksomheden i NemHandel netvërket.;
+                           DEU=Gibt an, ob Sie das Unternehmen im NemHandel-Netzwerk registrieren mîchten.;
+                           ENU=Specifies if you want to register the company in the NemHandel network.;
+                           ESP=Especifica si desea registrar la empresa en la red NemHandel.;
+                           FIN=MÑÑrittÑÑ, haluatko rekisterîidÑ yrityksen NemHandel-verkkoon.;
+                           FRA=Indique si vous souhaitez enregistrer la sociÇtÇ dans le rÇseau NemHandel.;
+                           NLD=Geeft aan of u het bedrijf in het NemHandel-netwerk wilt registreren.;
+                           NOR=Angir om du vil registrere selskapet i NemHandel-nettverket.;
+                           PLK=Okreòla, czy naleæy zarejestrowaÜ firm© w sieci NemHandel.;
+                           SVE=Anger om du vill registrera fîretaget i NemHandel-nÑtverket.;
+                           PTG=Especifica se deseja registar a empresa na rede NemHandel.];
+                SourceExpr=NemHandelNetwork }
+
+    { 13  ;3   ;Field     ;
+                Name=PEPPOLNetwork;
+                CaptionML=[DAN=PEPPOL netvërk;
+                           DEU=PEPPOL-Netzwerk;
+                           ENU=PEPPOL Network;
+                           ESP=Red PEPPOL;
+                           FIN=PEPPOL-verkko;
+                           FRA=RÇseau PEPPOL;
+                           NLD=PEPPOL-netwerk;
+                           NOR=PEPPOL nettverk;
+                           PLK=SieÜ PEPPOL;
+                           SVE=PEPPOL-nÑtverk;
+                           PTG=Rede PEPPOL];
+                ToolTipML=[DAN=Angiver om du vil registrere virksomheden i PEPPOL netvërket.;
+                           DEU=Gibt an, ob Sie das Unternehmen im PEPPOL-Netzwerk registrieren mîchten.;
+                           ENU=Specifies if you want to register the company in the PEPPOL network.;
+                           ESP=Especifica si desea registrar la empresa en la red PEPPOL.;
+                           FIN=MÑÑrittÑÑ, haluatko rekisterîidÑ yrityksen PEPPOL-verkkoon.;
+                           FRA=Indique si vous souhaitez enregistrer la sociÇtÇ dans le rÇseau PEPPOL.;
+                           NLD=Geeft aan of u het bedrijf in het PEPPOL-netwerk wilt registreren.;
+                           NOR=Angir om du vil registrere selskapet i PEPPOL-nettverket.;
+                           PLK=Okreòla, czy zarejestrowaÜ firm© w sieci PEPPOL.;
+                           SVE=Anger om du vill registrera fîretaget i PEPPOL-nÑtverket.;
+                           PTG=Especifica se deseja registar a empresa na rede PEPPOL.];
+                SourceExpr=PEPPOLNetwork }
+
+    { 2   ;1   ;Group     ;
+                Name=PEPPOLStep3;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=PEPPOLParticipInfoVisible;
+                GroupType=Group }
+
+    { 33  ;2   ;Group     ;
+                Name=Para3.1;
+                CaptionML=[DAN=PEPPOL registrering;
+                           DEU=PEPPOL-Registrierung;
+                           ENU=PEPPOL Registration;
+                           ESP=Registro PEPPOL;
+                           FIN=PEPPOL-rekisterîinti;
+                           FRA=Enregistrement PEPPOL;
+                           NLD=PEPPOL-registratie;
+                           NOR=PEPPOL registrering;
+                           PLK=Rejestracja PEPPOL;
+                           SVE=PEPPOL-registrering;
+                           PTG=Registo PEPPOL];
+                Visible=NOT EditMode;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Udfyld dine virksomhedsoplysninger til PEPPOL-registreringen i nedenstÜende felter.;
+                                     DEU=Bitte geben Sie Ihre Unternehmensinformationen fÅr die PEPPOL-Registrierung in die folgenden Felder ein.;
+                                     ENU=Please fill out your company information for the PEPPOL registration in the fields below.;
+                                     ESP=Complete la informaci¢n de su empresa para el registro PEPPOL en los campos a continuaci¢n.;
+                                     FIN=TÑytÑ yrityksesi tiedot PEPPOL-rekisterîintiÑ varten alla oleviin kenttiin.;
+                                     FRA=Veuillez remplir les informations relatives Ö votre entreprise pour l'enregistrement PEPPOL dans les champs ci-dessous.;
+                                     NLD=Vul uw bedrijfsgegevens in voor de PEPPOL-registratie in de onderstaande velden.;
+                                     NOR=Fyll ut selskapsinformasjonen din for PEPPOL registreringen i feltene nedenfor.;
+                                     PLK=Wypeànij informacje o firmie dla rejestracji PEPPOL w poniæszych polach.;
+                                     SVE=Fyll i fîretagsinformationen fîr PEPPOL-registrering i fÑlten nedan.;
+                                     PTG=Preencha as informaá‰es da empresa para o registo do PEPPOL nos campos abaixo.] }
+
+    { 5   ;2   ;Group     ;
+                Name=Para3.1Edit;
+                CaptionML=[DAN=PEPPOL registrering;
+                           DEU=PEPPOL-Registrierung;
+                           ENU=PEPPOL Registration;
+                           ESP=Registro PEPPOL;
+                           FIN=PEPPOL-rekisterîinti;
+                           FRA=Enregistrement PEPPOL;
+                           NLD=PEPPOL-registratie;
+                           NOR=PEPPOL registrering;
+                           PLK=Rejestracja PEPPOL;
+                           SVE=PEPPOL-registrering;
+                           PTG=Registo PEPPOL];
+                Visible=EditMode;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Rediger dine virksomhedsoplysninger til PEPPOL-registreringen i nedenstÜende felter.;
+                                     DEU=Bearbeiten Sie Ihre Unternehmensinformationen fÅr die PEPPOL-Registrierung in den folgenden Feldern.;
+                                     ENU=Edit your company information for the PEPPOL registration in the fields below.;
+                                     ESP=Edite la informaci¢n de su empresa para el registro PEPPOL en los campos siguientes.;
+                                     FIN=Muokkaa yrityksesi tietoja PEPPOL-rekisterîintiÑ varten alla oleviin kenttiin.;
+                                     FRA=Modifiez les informations de votre sociÇtÇ pour l'inscription PEPPOL dans les champs ci-dessous.;
+                                     NLD=Bewerk uw bedrijfsinformatie voor de PEPPOL-registratie in de onderstaande velden.;
+                                     NOR=Rediger selskapsinformasjonen din for PEPPOL-registreringen i feltene nedenfor.;
+                                     PLK=Edytuj informacje o firmie dla rejestracji PEPPOL w poniæszych polach.;
+                                     SVE=Redigera fîretagsinformationen fîr PEPPOL-registreringen i fÑlten nedan.;
+                                     PTG=Edite as informaá‰es da empresa para o registo do PEPPOL nos campos abaixo.] }
+
+    { 22  ;2   ;Group     ;
+                Name=Para3.2;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=PEPPOLParticipInfoVisible;
+                GroupType=Group;
+                InstructionalTextML=[DAN="";
+                                     DEU="";
+                                     ENU="";
+                                     ESP="";
+                                     FIN="";
+                                     FRA="";
+                                     NLD="";
+                                     NOR="";
+                                     PLK="";
+                                     SVE="";
+                                     PTG=""] }
+
+    { 6085579;3;Field     ;
+                Name=PEPPOLParticipationIDType;
+                Lookup=Yes;
+                CaptionML=[DAN=Identifikationstype-id;
+                           DEU=Kennungstyp ID;
+                           ENU=Identifier Type ID;
+                           ESP=ID tipo identificador;
+                           FIN=Tunnisteen tyypin tunnus;
+                           FRA=Identifiant type ID;
+                           NLD=Identificatietype ID;
+                           NOR=Identifikasjonstype-ID;
+                           PLK=Identyfikator typu identyfikatora;
+                           SVE=Identifieringstyp ID;
+                           PTG=ID do tipo de identificador];
+                ToolTipML=[DAN=Identifikationstypen for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Der Kennungstyp des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten.;
+                           ENU=The identifier type of the company that you want to join to the network.;
+                           ESP=El tipo de identificador de la empresa que desea unirse a la red.;
+                           FIN=Sen yrityksen tunnistetyyppi, jonka haluat liittÑÑ verkkoon.;
+                           FRA=Le type d'identifiant de la sociÇtÇ que vous souhaitez joindre au rÇseau.;
+                           NLD=Het ID type van het bedrijf waarmee u lid wilt worden van het netwerk.;
+                           NOR=Identifikasjonstypen for selskapet du vil tilslutte til nettverket.;
+                           PLK=Typ identyfikatora firmy, kt¢r• chcesz doà•czyÜ do sieci.;
+                           SVE=Identifieringstypen fîr fîretaget som du vill ansluta till nÑtverket.;
+                           PTG=O tipo de identificador da empresa que deseja associar Ö rede.];
+                SourceExpr=TempIdTypes."Scheme ID";
+                Editable=IdentifierTypeEnabled;
+                OnValidate=BEGIN
+                             ValidateIdentifierType;
+                             ValidateIdentifierValue;
+                             UpdateProfileListPart(TRUE);
+                           END;
+
+                OnLookup=BEGIN
+                           IF NOT IdentifierTypeEnabled THEN
+                             EXIT(FALSE);
+
+                           ParticipIdTypeLookup(Text);
+                           TempIdTypes."Scheme ID" := Text;
+                           ValidateIdentifierValue;
+                         END;
+                          }
+
+    { 27  ;3   ;Field     ;
+                Name=PEPPOLParticipationID;
+                CaptionML=[DAN=Identifikationsvërdi;
+                           DEU=Kennung Wert;
+                           ENU=Identifier Value;
+                           ESP=Valor identificador;
+                           FIN=Tunnisteen arvo;
+                           FRA=Valeur identifiant;
+                           NLD=ID-waarde;
+                           NOR=Identifikasjonsverdi;
+                           PLK=WartoòÜ identyfikatora;
+                           SVE=IdentifieringsvÑrde;
+                           PTG=Valor do Identificador];
+                ToolTipML=[DAN=Identifikationsvërdien for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Die Kennung des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten.;
+                           ENU=The identifier value of the company that you want to join to the network.;
+                           ESP=El valor del identificador de la empresa que desea unirse a la red.;
+                           FIN=Sen yrityksen tunnistearvo, jonka haluat liittÑÑ verkkoon.;
+                           FRA=La valeur d'identifiant de la sociÇtÇ que vous souhaitez rejoindre le rÇseau.;
+                           NLD=De ID-waarde van het bedrijf waarmee u lid wilt worden van het netwerk.;
+                           NOR=Identifikasjonsverdien til selskapet du vil tilslutte til nettverket.;
+                           PLK=WartoòÜ identyfikatora firmy, kt¢r• chcesz doà•czyÜ do sieci.;
+                           SVE=IdentifieringsvÑrdet fîr fîretaget som du vill ansluta till nÑtverket.;
+                           PTG=O valor do identificador da empresa que deseja associar Ö rede.];
+                SourceExpr=TempParticipation."Identifier Value";
+                Editable=NOT EditMode;
+                OnValidate=BEGIN
+                             ValidateIdentifierValue;
+                             UpdateProfileListPart(TRUE);
+                             CurrPage.UPDATE(FALSE);
+                           END;
+                            }
+
+    { 28  ;3   ;Field     ;
+                Name=PEPPOLCompanyName;
+                CaptionML=[DAN=Regnskabsnavn;
+                           DEU=Mandantenname;
+                           ENU=Company Name;
+                           ESP=Nombre empresa;
+                           FIN=Yrityksen nimi;
+                           FRA=Nom sociÇtÇ;
+                           NLD=Bedrijfsnaam;
+                           NOR=Selskapsnavn;
+                           PLK=Nazwa firmy;
+                           SVE=Fîretagsnamn;
+                           PTG=Nome Empresa];
+                ToolTipML=[DAN=Det juridiske navn for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Der rechtliche Name des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten.;
+                           ENU=The legal name of the company that you want to join to the network.;
+                           ESP=El nombre legal de la empresa que desea unirse a la red.;
+                           FIN=Yrityksen virallinen nimi, jonka haluat liittÑÑ verkkoon.;
+                           FRA=Le nom lÇgal de la sociÇtÇ que vous souhaitez rejoindre le rÇseau;
+                           NLD=De officiâle naam van het bedrijf waarmee u lid wilt worden in het netwerk;
+                           NOR=Det juridiske navnet pÜ selskapet du vil tilslutte til nettverket.;
+                           PLK=Nazwa firmy, kt¢r• chcesz doà•czyÜ do sieci.;
+                           SVE=Det juridiska namnet pÜ fîretaget som du vill ansluta till nÑtverket.;
+                           PTG=A nome da empresa que deseja incluir na rede];
+                SourceExpr=TempParticipation."Company Name" }
+
+    { 30  ;3   ;Field     ;
+                Name=PEPPOLVAT;
+                CaptionML=[DAN=SE/CVR-nr.;
+                           DEU=USt-IdNr.;
+                           ENU=VAT Registration No.;
+                           ESP=CIF/NIF;
+                           FIN=ALV-rekisterinro.;
+                           FRA=NumÇro identification TVA;
+                           NLD=Btw-nummer;
+                           NOR=Organisasjonsnr.;
+                           PLK=NIP;
+                           SVE=Momsregistreringsnr;
+                           PTG=Nß Contribuinte];
+                ToolTipML=[DAN=Momsregistreringsnummeret for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Die Umsatzsteuer-Identifikationsnummer des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten;
+                           ENU=The VAT registration number of the company that you want to join to the network.;
+                           ESP=El n£mero de CIF/NIF de la empresa que desea unirse a la red.;
+                           FIN=Sen yrityksen ALV-rekisterinumero, jonka haluat liittÑÑ verkkoon.;
+                           FRA=Le NumÇro d'identification TVA de la sociÇtÇ que vous souhaitez rejoindre le rÇseau.;
+                           NLD=Het btw-registratienummer van het bedrijf waarmee u lid wilt worden in het netwerk.;
+                           NOR=Momsregistreringsnummeret til selskapet du vil tilslutte til nettverket.;
+                           PLK=Numer NIP firmy, kt¢r• chcesz doà•czyÜ do sieci.;
+                           SVE=Momsregistreringsnumret fîr det fîretag som du vill ansluta till nÑtverket.;
+                           PTG=O Nß Contribuinte da empresa que pretende associar Ö rede.];
+                SourceExpr=TempParticipation."VAT Registration No.";
+                OnValidate=BEGIN
+                             IF EditMode THEN
+                               MESSAGE(STRSUBSTNO(ValueChangedInfo,TempParticipation.FIELDNAME("VAT Registration No.")));
+                           END;
+                            }
+
+    { 23  ;3   ;Field     ;
+                Name=PEPPOLAddress;
+                CaptionML=[DAN=Adresse;
+                           DEU=Adresse;
+                           ENU=Address;
+                           ESP=Direcci¢n;
+                           FIN=Osoite;
+                           FRA=Adresse;
+                           ITA=Indirizzo;
+                           NLD=Adres;
+                           NOR=Adresse;
+                           PLK=Adres;
+                           SVE=Adress;
+                           PTG=Endereáo];
+                ToolTipML=[DAN=Den juridiske adresse for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Die rechtliche Adresse des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten;
+                           ENU=The legal address of the company that you want to join to the network.;
+                           ESP=La direcci¢n legal de la empresa que desea unirse a la red.;
+                           FIN=Yrityksen virallinen osoite, jonka haluat liittÑÑ verkkoon.;
+                           FRA=L'adresse lÇgale de la sociÇtÇ que vous souhaitez rejoindre le rÇseau;
+                           NLD=Het officiâle adres van het bedrijf waarmee u lid wilt worden in het netwerk.;
+                           NOR=Den juridiske adressen til selskapet du vil tilslutte til nettverket.;
+                           PLK=Adres firmy, kt¢r• chcesz doà•czyÜ do sieci.;
+                           SVE=Den juridiska adressen till fîretaget som du vill ansluta till nÑtverket.;
+                           PTG=A morada fiscal da empresa que deseja incluir na rede.];
+                SourceExpr=TempParticipation.Address }
+
+    { 40  ;3   ;Field     ;
+                Name=PEPPOLPostCode;
+                CaptionML=[DAN=Postnr.;
+                           DEU=PLZ-Code;
+                           ENU=Post Code;
+                           ESP=C¢digo postal;
+                           FIN=Postinro;
+                           FRA=Code postal;
+                           ITA=CAP;
+                           NLD=Postcode;
+                           NOR=Postnr.;
+                           PLK=Kod pocztowy;
+                           SVE=Postnr;
+                           PTG=C¢d. Postal];
+                ToolTipML=[DAN=Det juridiske postnummer for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Die rechtliche Postleitzahl des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten.;
+                           ENU=The legal post code of the company that you want to join to the network.;
+                           ESP=El c¢digo postal legal de la empresa que desea unirse a la red.;
+                           FIN=Sen yrityksen virallinen postinumero, jonka haluat liittÑÑ verkkoon.;
+                           FRA=Le code postal lÇgal de la sociÇtÇ que vous souhaitez rejoindre le rÇseau.;
+                           NLD=De wettelijke postcode van het bedrijf waarmee u lid wilt worden van het netwerk.;
+                           NOR=Det juridiske postnummeret til selskapet du vil tilslutte til nettverket.;
+                           PLK=Kod pocztowy firmy, kt¢r• chcesz doà•czyÜ do sieci.;
+                           SVE=Det juridiska postnumret fîr det fîretag som du vill ansluta till nÑtverket.;
+                           PTG=O c¢digo postal da empresa que deseja incluir na rede.];
+                SourceExpr=TempParticipation."Post Code" }
+
+    { 41  ;3   ;Field     ;
+                Name=PEPPOLCountry;
+                CaptionML=[DAN=Lande-/omrÜdekode;
+                           DEU=Land / Region Code;
+                           ENU=Country/Region Code;
+                           ESP=C¢digo pa°s/regi¢n;
+                           FIN=Maa-/aluekoodi;
+                           FRA=Code pays/rÇgion;
+                           NLD=Land-/regiocode;
+                           NOR=Lands-/regionkode;
+                           PLK=Kod kraju/regionu;
+                           SVE=Lands-/regionkod;
+                           PTG=C¢d. Pa°s/Regi∆o];
+                ToolTipML=[@@@=ISO 3166-1 should not be translated;
+                           DAN=Den juridiske landekode for den virksomhed, du õnsker at tilslutte til netvërket. Skal angives i ISO 3166-1 format.;
+                           DEU=Der LÑndercode des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten. Muss im ISO 3166-1-Format angegeben werden.;
+                           ENU=The legal country code of the company that you want to join to the network. Must be stated in the ISO 3166-1 format.;
+                           ESP=El c¢digo de pa°s oficial de la empresa que desea unir a la red. Debe indicarse en el formato ISO 3166-1.;
+                           FIN=Sen yrityksen laillinen maakoodi, jonka haluat liittÑÑ verkkoon. On ilmoitettava ISO 3166-1 -muodossa.;
+                           FRA=Le code lÇgal du pays de l'entreprise que vous souhaitez rejoindre le rÇseau. Doit àtre dÇclarÇ au format ISO 3166-1.;
+                           NLD=De wettelijke landcode van het bedrijf dat u aan het netwerk wilt toevoegen. Moet worden vermeld in het ISO 3166-1-formaat.;
+                           NOR=Den juridiske landkoden til selskapet du õnsker Ü bli med i nettverket. MÜ oppgis i ISO 3166-1 format.;
+                           PLK=Kod kraju firmy, kt¢r• chcesz doà•czyÜ do sieci. Naleæy podaÜ w formacie ISO 3166-1.;
+                           SVE=Den juridiska landskoden fîr fîretaget som du vill ansluta till nÑtverket. MÜste anges i formatet ISO 3166-1.;
+                           PTG=O c¢digo legal do pa°s da empresa que vocà deseja associar Ö rede. Deve ser declarado no formato ISO 3166-1.];
+                SourceExpr=TempParticipation."Country/Region Code";
+                Editable=NOT EditMode;
+                OnValidate=BEGIN
+                             ValidatePeppolCountryCode;
+                           END;
+
+                OnLookup=BEGIN
+                           IF EditMode THEN
+                             EXIT;
+                           TempParticipation.LookupCountryCode;
+                           ValidatePeppolCountryCode;
+                         END;
+                          }
+
+    { 42  ;3   ;Field     ;
+                Name=PEPPOLYourName;
+                CaptionML=[DAN=Dit navn;
+                           DEU=Ihr Name;
+                           ENU=Your Name;
+                           ESP=Su nombre;
+                           FIN=Sinun nimesi;
+                           FRA=Votre nom;
+                           NLD=Uw naam;
+                           NOR=Navnet ditt;
+                           PLK=Imi© i nazwisko;
+                           SVE=Ditt namn;
+                           PTG=O seu Nome];
+                ToolTipML=[DAN=Dit navn gemmes pÜ registreringen som en person, der er autoriseret af virksomheden til at tilmelde sig netvërkstjenesten.;
+                           DEU=Ihr Name wird in der Registrierung als die Person gespeichert, die berechtigt ist, das Unternehmen beim Netzwerkdienst anzumelden.;
+                           ENU=Your name will be stored on the registration as the person authorized to sign up the company to the network service.;
+                           ESP=Su nombre se almacenar† en el registro como la persona autorizada para inscribir a la empresa en el servicio de red.;
+                           FIN=Nimesi tallennetaan rekisterîintiin henkilînÑ, joka on valtuutettu rekisterîimÑÑn yrityksen verkkopalveluun.;
+                           FRA=Votre nom sera enregistrÇ sur l'enregistrement en tant que personne autorisÇe Ö inscrire la sociÇtÇ au service rÇseau.;
+                           NLD=Uw naam wordt bij de registratie opgeslagen als de persoon die bevoegd is om het bedrijf aan te melden bij de netwerkdienst.;
+                           NOR=Navnet ditt vil lagres ved registreringen som den person som har autorisasjon til Ü registrere selskapet til nettverkstjenesten.;
+                           PLK=Twoje imi© i nazwisko b©dzie przechowywane przy rejestracji jako osoby upowaænionej do zarejestrowania firmy w usàudze sieciowej.;
+                           SVE=Ditt namn lagras i registreringen som en person som Ñr auktoriserad av fîretaget att registrera sig fîr nÑttjÑnsten.;
+                           PTG=O seu nome ser† armazenado no registo como a pessoa autorizada a inscrever a empresa no serviáo de rede.];
+                SourceExpr=TempParticipation."Your Name" }
+
+    { 43  ;3   ;Field     ;
+                Name=PEPPOLContactName;
+                CaptionML=[DAN=Kontaktnavn;
+                           DEU=Kontaktname;
+                           ENU=Contact Name;
+                           ESP=Nombre contacto;
+                           FIN=Kontaktin nimi;
+                           FRA=Nom contact;
+                           NLD=Contactnaam;
+                           NOR=Kontakt navn;
+                           PLK=Nazwa kontaktu;
+                           SVE=Kontakt namn;
+                           PTG=Nome Contato];
+                ToolTipML=[DAN=Navnet pÜ den person i virksomheden, der er ansvarlig for netvërkstjenesten.;
+                           DEU=Der Name der Person, die innerhalb des Unternehmens fÅr den Netzwerkdienst verantwortlich ist.;
+                           ENU=The name of the person within the company who is responsible for the network service.;
+                           ESP=El nombre de la persona responsable dentro de la empresa del servicio de red.;
+                           FIN=Sen henkilîn nimi yrityksessÑ, joka vastaa verkkopalvelusta.;
+                           FRA=Le nom de la personne responsable au sein de la sociÇtÇ du service rÇseau;
+                           NLD=De naam van de persoon die binnen het bedrijf verantwoordelijk is voor de netwerkdienst;
+                           NOR=Navnet pÜ den som er ansvarlig i selskapet for nettverkstjenesten;
+                           PLK=Nazwisko osoby w firmie, kt¢ra jest odpowiedzialna za usàug© sieciow•.;
+                           SVE=Namnet pÜ den person som Ñr ansvarig fîr nÑtverksservicefîretaget.;
+                           PTG=O nome da pessoa dentro da empresa que Ç respons†vel pelo serviáo de rede.];
+                SourceExpr=TempParticipation."Contact Name" }
+
+    { 35  ;3   ;Field     ;
+                Name=PEPPOLPhoneNo;
+                CaptionML=[DAN=Kontakt telefonnummer;
+                           DEU=Kontakt Telefonnummer;
+                           ENU=Contact Phone No.;
+                           ESP=Nß telÇfono contacto;
+                           FIN=Kontaktin puhelinnro.;
+                           FRA=N¯ tÇlÇphone contact;
+                           NLD=Contact Telefoonnr.;
+                           NOR=Kontakt telefonnummer;
+                           PLK=Nr telefonu kontaktu;
+                           SVE=Kontakt telefonnummer;
+                           PTG=Nß Telefone Contacto];
+                ToolTipML=[DAN=Telefonnummeret pÜ den person i virksomheden, der er ansvarlig for netvërkstjenesten.;
+                           DEU=Die Telefonnummer der Person, die innerhalb des Unternehmens fÅr den Netzwerkdienst verantwortlich ist.;
+                           ENU=The phone number of the person within the company who is responsible for the network service.;
+                           ESP=El n£mero de telÇfono de la persona responsable dentro de la empresa del servicio de red.;
+                           FIN=Yrityksen verkkopalvelusta vastaavan henkilîn puhelinnumero.;
+                           FRA=Le numÇro de tÇlÇphone de la personne responsable au sein de la sociÇtÇ du service rÇseau.;
+                           NLD=Het telefoonnummer van de persoon die binnen het bedrijf verantwoordelijk is voor de netwerkdienst.;
+                           NOR=Telefonnummeret til den ansvarlige i selskapet for nettverkstjenesten.;
+                           PLK=Numer telefonu osoby w firmie, kt¢ra jest odpowiedzialna za usàug© sieciow•.;
+                           SVE=Telefonnumret pÜ den som Ñr ansvarig inom fîretaget fîr nÑtverkstjÑnsten.;
+                           PTG=O n£mero de telefone da pessoa dentro da empresa respons†vel pelo serviáo de rede.];
+                SourceExpr=TempParticipation."Contact Phone No." }
+
+    { 36  ;3   ;Field     ;
+                Name=PEPPOLEmail;
+                CaptionML=[DAN=Kontakt e-mail;
+                           DEU=Kontakt E-Mail;
+                           ENU=Contact Email;
+                           ESP=Correo electr¢nico contacto;
+                           FIN=Kontakti sÑhkîposti;
+                           FRA=E-mail contact;
+                           NLD=Contact e-mail;
+                           NOR=Kontakt e-post;
+                           PLK=Adres e-mail kontaktu;
+                           SVE=Kontakt E-post;
+                           PTG=E-mail Contacto];
+                ToolTipML=[DAN=E-mail adressen pÜ den person i virksomheden, der er ansvarlig for netvërkstjenesten.;
+                           DEU=Die E-Mail-Adresse der Person, die innerhalb des Unternehmens fÅr den Netzwerkdienst verantwortlich ist.;
+                           ENU=The e-mail address of the person within the company who is responsible for the network service.;
+                           ESP=El correo electr¢nico de la persona responsable dentro de la empresa del servicio de red.;
+                           FIN=Yrityksen verkkopalvelusta vastaavan henkilîn sÑhkîpostiosoite.;
+                           FRA=L'adresse e-mail de la personne responsable au sein de la sociÇtÇ du service rÇseau.;
+                           NLD=Het e-mailadres van de persoon die binnen het bedrijf verantwoordelijk is voor de netwerkdienst.;
+                           NOR=E-postadressen til den ansvarlige i selskapet for nettverkstjenesten.;
+                           PLK=Adres e-mail osoby w firmie, kt¢ra jest odpowiedzialna za usàug© sieciow•.;
+                           SVE=E-postadressen till den som Ñr ansvarig inom fîretaget fîr nÑtverkstjÑnsten.;
+                           PTG=O email da pessoa dentro da empresa que Ç respons†vel pelo serviáo de rede.];
+                SourceExpr=TempParticipation."Contact Email" }
+
+    { 37  ;3   ;Field     ;
+                Name=PEPPOLPublish;
+                CaptionML=[DAN=Publicer i registreringsdatabasen;
+                           DEU=Im Verzeichnis verîffentlichen;
+                           ENU=Publish In Registry;
+                           ESP=Publicar en el registro;
+                           FIN=Julkaise rekisterissÑ;
+                           FRA=Publier dans registre;
+                           NLD=Publiceer in het register;
+                           NOR=Publiser i registeret;
+                           PLK=Publikuj w rejestrze;
+                           SVE=Publicera i register;
+                           PTG=Publicar no Registo];
+                ToolTipML=[DAN=Angiver, om deltagelsen registreres i det offentlige netvërksregister.;
+                           DEU=Gibt an, ob die Teilnahme im îffentlichen Netzwerkregister verîffentlicht sein darf.;
+                           ENU=Specifies if the participation may be registered in the network public registry.;
+                           ESP=Especifica si la participaci¢n puede registrarse en el registro p£blico de la red.;
+                           FIN=MÑÑrittÑÑ, voidaanko osallistuminen rekisterîidÑ verkon julkiseen rekisteriin.;
+                           FRA=SpÇcifie si la participation peut àtre enregistrÇe dans le registre public du rÇseau.;
+                           NLD=Geeft aan of de Participation mag worden geregistreerd in het openbare register.;
+                           NOR=Angir om deltakelsen kan vëre registrert i det offentlige nettverksregisteret.;
+                           PLK=Okreòla, czy uczestnictwo moæe zostaÜ zarejestrowane w publicznym rejestrze sieci.;
+                           SVE=Anger om deltagandet kan registreras i det offentliga nÑtverkets register.;
+                           PTG=Especifica se a participaá∆o pode ser registada no registo p£blico da rede.];
+                SourceExpr=TempParticipation."Publish in Registry" }
+
+    { 52  ;2   ;Group     ;
+                Name=Para3.3;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                GroupType=Group }
+
+    { 53  ;3   ;Part      ;
+                Name=SelectProfilesPeppol;
+                CaptionML=[DAN=Vëlg de profiler, du vil blive registreret med;
+                           DEU=Bitte wÑhlen Sie die Profile aus, bei denen Sie registriert werden mîchten;
+                           ENU=Please select the profiles you want to be registered with;
+                           ESP=Por favor, seleccione los perfiles con los que desea registrarse;
+                           FIN=Valitse profiilit, joihin haluat rekisterîityÑ;
+                           FRA=Veuillez sÇlectionner les profils avec lesquels vous souhaitez vous inscrire;
+                           NLD=Selecteer de profielen waarmee u geregistreerd wilt worden;
+                           NOR=Velg profilene du vil bli registrert med;
+                           PLK=Wybierz profile, kt¢rych chcesz uæyÜ do rejestracji;
+                           SVE=VÑlj de profiler du vill registreras med;
+                           PTG=Selecione os perfis com os quais se deseja registar];
+                PagePartID=Page6086224;
+                Enabled=SelectProfilesEnabled;
+                PartType=Page }
+
+    { 4   ;1   ;Group     ;
+                Name=NemHandelStep4;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=NemHandelParticipInfoVisible;
+                GroupType=Group }
+
+    { 34  ;2   ;Group     ;
+                Name=Para4.1;
+                CaptionML=[DAN=NemHandel registrering;
+                           DEU=NemHandel Registrierung;
+                           ENU=NemHandel Registration;
+                           ESP=Registro NemHandel;
+                           FIN=NemHandel rekisterîinti;
+                           FRA=Enregistrement NemHandel;
+                           NLD=NemHandel-registratie;
+                           NOR=NemHandel Registrering;
+                           PLK=Rejestracja NemHandel;
+                           SVE=NemHandel-registrering;
+                           PTG=Registo NemHandel];
+                Visible=NOT EditMode;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Udfyld dine virksomhedsoplysninger til NemHandel-registreringen i nedenstÜende felter.;
+                                     DEU=Bitte geben Sie Ihre Unternehmensinformationen fÅr die NemHandel-Registrierung in die folgenden Felder ein.;
+                                     ENU=Please fill out your company information for the NemHandel registration in the fields below.;
+                                     ESP=Complete la informaci¢n de su empresa para el registro NemHandel en los campos a continuaci¢n.;
+                                     FIN=TÑytÑ yrityksesi tiedot NemHandel-rekisterîintiÑ varten alla oleviin kenttiin.;
+                                     FRA=Veuillez remplir les informations relatives Ö votre entreprise pour l'enregistrement NemHandel dans les champs ci-dessous.;
+                                     NLD=Vul a. u. b. uw bedrijfsgegevens in voor de NemHandel-registratie in de onderstaande velden.;
+                                     NOR=Fyll ut selskapsinformasjonen din for NemHandel-registreringen i feltene nedenfor.;
+                                     PLK=Wypeànij informacje o firmie dla rejestracji NemHandel w poniæszych polach.;
+                                     SVE=Fyll i fîretagsinformationen fîr NemHandel-registreringen i fÑlten nedan.;
+                                     PTG=Preencha as informaá‰es da empresa para o registo do NemHanel nos campos abaixo.] }
+
+    { 6   ;2   ;Group     ;
+                Name=Para4.1Edit;
+                CaptionML=[DAN=NemHandel registrering;
+                           DEU=NemHandel Registrierung;
+                           ENU=NemHandel Registration;
+                           ESP=Registro NemHandel;
+                           FIN=NemHandel rekisterîinti;
+                           FRA=Enregistrement NemHandel;
+                           NLD=NemHandel-registratie;
+                           NOR=NemHandel Registrering;
+                           PLK=Rejestracja NemHandel;
+                           SVE=NemHandel-registrering;
+                           PTG=Registo NemHandel];
+                Visible=EditMode;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Rediger dine virksomhedsoplysninger til NemHandel-registreringen i nedenstÜende felter.;
+                                     DEU=Bearbeiten Sie Ihre Unternehmensinformationen fÅr die NemHandel-Registrierung in den folgenden Feldern.;
+                                     ENU=Edit your company information for the NemHandel registration in the fields below.;
+                                     ESP=Edite la informaci¢n de su empresa para el registro NemHandel en los campos siguientes.;
+                                     FIN=Muokkaa yrityksesi tietoja NemHandel-rekisterîintiÑ varten alla oleviin kenttiin.;
+                                     FRA=Modifiez les informations de votre participant pour l'inscription au NemHandel dans les champs ci-dessous.;
+                                     NLD=Bewerk uw bedrijfsgegevens voor de NemHandel-registratie in de onderstaande velden.;
+                                     NOR=Rediger selskapsinformasjonen for NemHandel registreringen i feltene nedenfor.;
+                                     PLK=Edytuj informacje o firmie dla rejestracji NemHandel w poniæszych polach.;
+                                     SVE=Redigera fîretagsinformationen fîr NemHandel-registreringen i fÑlten nedan.;
+                                     PTG=Edite as informaá‰es da empresa para o registo do NemHandel nos campos abaixo.] }
+
+    { 3   ;2   ;Group     ;
+                Name=Para4.2;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=NemHandelParticipInfoVisible;
+                GroupType=Group;
+                InstructionalTextML=[DAN="";
+                                     DEU="";
+                                     ENU="";
+                                     ESP="";
+                                     FIN="";
+                                     FRA="";
+                                     NLD="";
+                                     NOR="";
+                                     PLK="";
+                                     SVE="";
+                                     PTG=""] }
+
+    { 6085580;3;Field     ;
+                Name=NemHParticipationIDType;
+                Lookup=Yes;
+                CaptionML=[DAN=Identifikationstype;
+                           DEU=Kennungstyp;
+                           ENU=Identifier Type;
+                           ESP=Tipo identificador;
+                           FIN=Tunnisteen tyyppi;
+                           FRA=Type identifiant;
+                           NLD=Identificatietype;
+                           NOR=Identifikasjonstype;
+                           PLK=Typ identyfikatora;
+                           SVE="Identifieringstyp ";
+                           PTG=Tipo Identificador];
+                ToolTipML=[DAN=Identifikationstypen for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Der Kennungstyp des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten.;
+                           ENU=The identifier type of the company that you want to join to the network.;
+                           ESP=El tipo de identificador de la empresa que desea unirse a la red.;
+                           FIN=Sen yrityksen tunnistetyyppi, jonka haluat liittÑÑ verkkoon.;
+                           FRA=Le type d'identifiant de la sociÇtÇ que vous souhaitez joindre au rÇseau.;
+                           NLD=Het ID type van het bedrijf waarmee u lid wilt worden van het netwerk.;
+                           NOR=Identifikasjonstypen for selskapet du vil tilslutte til nettverket.;
+                           PLK=Typ identyfikatora firmy, kt¢r• chcesz doà•czyÜ do sieci.;
+                           SVE=Identifieringstypen fîr fîretaget som du vill gÜ med i nÑtverket.;
+                           PTG=O tipo de identificador da empresa que deseja associar Ö rede.];
+                SourceExpr=TempIdTypesNemH."Scheme ID";
+                Editable=IdentifierTypeEnabled;
+                OnValidate=BEGIN
+                             ValidateIdentifierType;
+                             UpdateProfileListPart(TRUE);
+                           END;
+
+                OnLookup=BEGIN
+                           IF NOT IdentifierTypeEnabled THEN
+                             EXIT(FALSE);
+
+                           ParticipIdTypeLookup(Text);
+                           TempIdTypesNemH."Scheme ID" := Text;
+                           ValidateIdentifierValue;
+                         END;
+                          }
+
+    { 47  ;3   ;Field     ;
+                Name=NemHParticipationID;
+                CaptionML=[DAN=Identifikationsvërdi;
+                           DEU=Kennung Wert;
+                           ENU=Identifier Value;
+                           ESP=Valor identificador;
+                           FIN=Tunnisteen arvo;
+                           FRA=Valeur identifiant;
+                           NLD=ID-waarde;
+                           NOR=Identifikasjonsverdi;
+                           PLK=WartoòÜ identyfikatora;
+                           SVE=IdentifieringsvÑrde;
+                           PTG=Valor do Identificador];
+                ToolTipML=[DAN=Identifikationsvërdien for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Die Kennung des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten.;
+                           ENU=The identifier value of the company that you want to join to the network.;
+                           ESP=El valor del identificador de la empresa que desea unirse a la red.;
+                           FIN=Sen yrityksen tunnistearvo, jonka haluat liittÑÑ verkkoon.;
+                           FRA=La valeur d'identifiant de la sociÇtÇ que vous souhaitez rejoindre le rÇseau.;
+                           NLD=De ID-waarde van het bedrijf waarmee u lid wilt worden van het netwerk.;
+                           NOR=Identifikasjonsverdien til selskapet du vil tilslutte til nettverket.;
+                           PLK=WartoòÜ identyfikatora firmy, kt¢r• chcesz doà•czyÜ do sieci.;
+                           SVE=IdentifieringsvÑrdet fîr fîretaget som du vill ansluta till nÑtverket.;
+                           PTG=O valor do identificador da empresa que deseja associar Ö rede.];
+                SourceExpr=TempParticipationNemH."Identifier Value";
+                Editable=NOT EditMode;
+                OnValidate=BEGIN
+                             ValidateIdentifierValue;
+                             UpdateProfileListPart(TRUE);
+                             CurrPage.UPDATE(FALSE);
+                           END;
+                            }
+
+    { 46  ;3   ;Field     ;
+                Name=NemHCompanyName;
+                CaptionML=[DAN=Regnskabsnavn;
+                           DEU=Mandantenname;
+                           ENU=Company Name;
+                           ESP=Nombre empresa;
+                           FIN=Yrityksen nimi;
+                           FRA=Nom sociÇtÇ;
+                           NLD=Bedrijfsnaam;
+                           NOR=Selskapsnavn;
+                           PLK=Nazwa firmy;
+                           SVE=Fîretagsnamn;
+                           PTG=Nome Empresa];
+                ToolTipML=[DAN=Det juridiske navn for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Der rechtliche Name des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten;
+                           ENU=The legal name of the company that you want to join to the network;
+                           ESP=El nombre legal de la empresa que desea unirse a la red.;
+                           FIN=Yrityksen virallinen nimi, jonka haluat liittÑÑ verkkoon;
+                           FRA=Le nom lÇgal de la sociÇtÇ que vous souhaitez rejoindre le rÇseau;
+                           NLD=De officiâle naam van het bedrijf waarmee u lid wilt worden in het netwerk;
+                           NOR=Det juridiske navnet pÜ selskapet du vil tilslutte til nettverket.;
+                           PLK=Nazwa firmy, kt¢r• chcesz doà•czyÜ do sieci;
+                           SVE=Det juridiska namnet pÜ fîretaget som du vill ansluta till nÑtverket;
+                           PTG=A nome da empresa que deseja incluir na rede];
+                SourceExpr=TempParticipationNemH."Company Name" }
+
+    { 32  ;3   ;Field     ;
+                Name=NemHVAT;
+                CaptionML=[DAN=SE/CVR-nr.;
+                           DEU=USt-IdNr.;
+                           ENU=VAT Registration No.;
+                           ESP=CIF/NIF;
+                           FIN=ALV-rekisterinro.;
+                           FRA=NumÇro identification TVA;
+                           NLD=Btw-nummer;
+                           NOR=Organisasjonsnr.;
+                           PLK=NIP;
+                           SVE=Momsregistreringsnr;
+                           PTG=Nß Contribuinte];
+                ToolTipML=[DAN=Momsregistreringsnummeret for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Die Umsatzsteuer-Identifikationsnummer des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten;
+                           ENU=The VAT registration number of the company that you want to join to the network;
+                           ESP=El n£mero de CIF/NIF de la empresa que desea unirse a la red.;
+                           FIN=Sen yrityksen ALV-rekisterinumero, jonka haluat liittÑÑ verkkoon;
+                           FRA=Le NumÇro d'identification TVA de la sociÇtÇ que vous souhaitez rejoindre le rÇseau.;
+                           NLD=Het btw-registratienummer van het bedrijf waarmee u lid wilt worden in het netwerk;
+                           NOR=Momsregistreringsnummeret til selskapet du vil tilslutte til nettverket.;
+                           PLK=Numer NIP firmy, kt¢r• chcesz doà•czyÜ do sieci;
+                           SVE=Momsregistreringsnumret fîr det fîretag som du vill ansluta till nÑtverket;
+                           PTG=O Nß Contribuinte da empresa que pretende associar Ö rede];
+                SourceExpr=TempParticipationNemH."VAT Registration No.";
+                OnValidate=BEGIN
+                             IF EditMode THEN
+                               MESSAGE(STRSUBSTNO(ValueChangedInfo,TempParticipationNemH.FIELDNAME("VAT Registration No.")));
+                           END;
+                            }
+
+    { 54  ;3   ;Field     ;
+                Name=NemHAddress;
+                CaptionML=[DAN=Adresse;
+                           DEU=Adresse;
+                           ENU=Address;
+                           ESP=Direcci¢n;
+                           FIN=Osoite;
+                           FRA=Adresse;
+                           ITA=Indirizzo;
+                           NLD=Adres;
+                           NOR=Adresse;
+                           PLK=Adres;
+                           SVE=Adress;
+                           PTG=Endereáo];
+                ToolTipML=[DAN=Den juridiske adresse for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Die rechtliche Adresse des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten;
+                           ENU=The legal address of the company that you want to join to the network;
+                           ESP=La direcci¢n legal de la empresa que desea unirse a la red.;
+                           FIN=Yrityksen virallinen osoite, jonka haluat liittÑÑ verkkoon;
+                           FRA=L'adresse lÇgale de la sociÇtÇ que vous souhaitez rejoindre le rÇseau;
+                           NLD=Het officiâle adres van het bedrijf waarmee u lid wilt worden in het netwerk;
+                           NOR=Den juridiske adressen til selskapet du vil tilslutte til nettverket.;
+                           PLK=Adres firmy, kt¢r• chcesz doà•czyÜ do sieci;
+                           SVE=Den juridiska adressen till fîretaget som du vill ansluta till nÑtverket;
+                           PTG=A morada fiscal da empresa que deseja incluir na rede.];
+                SourceExpr=TempParticipationNemH.Address }
+
+    { 50  ;3   ;Field     ;
+                Name=NemHPostCode;
+                CaptionML=[DAN=Postnr.;
+                           DEU=PLZ-Code;
+                           ENU=Post Code;
+                           ESP=C¢digo postal;
+                           FIN=Postinro;
+                           FRA=Code postal;
+                           ITA=CAP;
+                           NLD=Postcode;
+                           NOR=Postnr.;
+                           PLK=Kod pocztowy;
+                           SVE=Postnr;
+                           PTG=C¢d. Postal];
+                ToolTipML=[DAN=Det juridiske postnummer for den virksomhed som du vil tilslutte til netvërket.;
+                           DEU=Die rechtliche Postleitzahl des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten;
+                           ENU=The legal post code of the company that you want to join to the network;
+                           ESP=El c¢digo postal legal de la empresa que desea unirse a la red.;
+                           FIN=Sen yrityksen laillinen postinumero, jonka haluat liittÑÑ verkkoon;
+                           FRA=Le code postal lÇgal de la sociÇtÇ que vous souhaitez rejoindre le rÇseau;
+                           NLD=De wettelijke postcode van het bedrijf waarmee u lid wilt worden van het netwerk;
+                           NOR=Det juridiske postnummeret til selskapet du vil tilslutte til nettverket.;
+                           PLK=Kod pocztowy firmy, kt¢r• chcesz doà•czyÜ do sieci;
+                           SVE=Det juridiska postnumret fîr det fîretag som du vill ansluta till nÑtverket;
+                           PTG=O c¢digo postal da empresa que deseja incluir na rede.];
+                SourceExpr=TempParticipationNemH."Post Code" }
+
+    { 49  ;3   ;Field     ;
+                Name=NemHCountry;
+                CaptionML=[DAN=Lande-/omrÜdekode;
+                           DEU=Land / Region Code;
+                           ENU=Country/Region Code;
+                           ESP=C¢digo pa°s/regi¢n;
+                           FIN=Maa-/aluekoodi;
+                           FRA=Code pays/rÇgion;
+                           NLD=Land-/regiocode;
+                           NOR=Lands-/regionkode;
+                           PLK=Kod kraju/regionu;
+                           SVE=Lands-/regionkod;
+                           PTG=C¢d. Pa°s/Regi∆o];
+                ToolTipML=[@@@=ISO 3166-1 should not be translated;
+                           DAN=Den juridiske landekode for den virksomhed, du õnsker at tilslutte til netvërket. Skal angives i ISO 3166-1 format.;
+                           DEU=Der LÑndercode des Unternehmens, mit dem Sie dem Netzwerk beitreten mîchten. Muss im ISO 3166-1-Format angegeben werden.;
+                           ENU=The legal country code of the company that you want to join to the network. Must be stated in the ISO 3166-1 format.;
+                           ESP=El c¢digo de pa°s oficial de la empresa que desea unir a la red. Debe indicarse en el formato ISO 3166-1.;
+                           FIN=Sen yrityksen laillinen maakoodi, jonka haluat liittÑÑ verkkoon. On ilmoitettava ISO 3166-1 -muodossa.;
+                           FRA=Le code lÇgal du pays de l'entreprise que vous souhaitez rejoindre le rÇseau. Doit àtre dÇclarÇ au format ISO 3166-1.;
+                           NLD=De wettelijke landcode van het bedrijf dat u aan het netwerk wilt toevoegen. Moet worden vermeld in het ISO 3166-1-formaat.;
+                           NOR=Den juridiske landkoden til selskapet du õnsker Ü bli med i nettverket. MÜ oppgis i ISO 3166-1 format.;
+                           PLK=Kod kraju firmy, kt¢r• chcesz doà•czyÜ do sieci. Naleæy podaÜ w formacie ISO 3166-1.;
+                           SVE=Den juridiska landskoden fîr fîretaget som du vill ansluta till nÑtverket. MÜste anges i formatet ISO 3166-1.;
+                           PTG=O c¢digo legal do pa°s da empresa que vocà deseja associar Ö rede. Deve ser declarado no formato ISO 3166-1.];
+                SourceExpr=TempParticipationNemH."Country/Region Code";
+                Editable=NOT EditMode;
+                OnValidate=BEGIN
+                             TempParticipationNemH.ValidateCountryCode;
+                           END;
+
+                OnLookup=BEGIN
+                           IF EditMode THEN
+                             EXIT;
+                           TempParticipationNemH.LookupCountryCode;
+                           TempParticipationNemH.ValidateCountryCode;
+                         END;
+                          }
+
+    { 45  ;3   ;Field     ;
+                Name=NemHYourName;
+                CaptionML=[DAN=Dit navn;
+                           DEU=Ihr Name;
+                           ENU=Your Name;
+                           ESP=Su nombre;
+                           FIN=Sinun nimesi;
+                           FRA=Votre nom;
+                           NLD=Uw naam;
+                           NOR=Navnet ditt;
+                           PLK=Imi© i nazwisko;
+                           SVE=Ditt namn;
+                           PTG=O seu Nome];
+                SourceExpr=TempParticipationNemH."Your Name" }
+
+    { 44  ;3   ;Field     ;
+                Name=NemHContactName;
+                CaptionML=[DAN=Kontaktnavn;
+                           DEU=Kontaktname;
+                           ENU=Contact Name;
+                           ESP=Nombre contacto;
+                           FIN=Kontaktin nimi;
+                           FRA=Nom contact;
+                           NLD=Contactnaam;
+                           NOR=Kontakt navn;
+                           PLK=Nazwa kontaktu;
+                           SVE=Kontakt namn;
+                           PTG=Nome Contato];
+                SourceExpr=TempParticipationNemH."Contact Name" }
+
+    { 39  ;3   ;Field     ;
+                Name=NemHPhoneNo;
+                CaptionML=[DAN=Kontakt telefonnummer;
+                           DEU=Kontakt Telefonnummer;
+                           ENU=Contact Phone No.;
+                           ESP=Nß telÇfono contacto;
+                           FIN=Kontaktin puhelinnro.;
+                           FRA=N¯ tÇlÇphone contact;
+                           NLD=Contact Telefoonnr.;
+                           NOR=Kontakt telefonnummer;
+                           PLK=Nr telefonu kontaktu;
+                           SVE=Kontakt telefonnummer;
+                           PTG=Nß Telefone Contacto];
+                ToolTipML=[DAN=Telefonnummeret pÜ den person i virksomheden, der er ansvarlig for netvërkstjenesten.;
+                           DEU=Die Telefonnummer der Person, die innerhalb des Unternehmens fÅr den Netzwerkdienst verantwortlich ist.;
+                           ENU=The phone number of the person within the company who is responsible for the network service.;
+                           ESP=El n£mero de telÇfono de la persona responsable dentro de la empresa del servicio de red.;
+                           FIN=Yrityksen verkkopalvelusta vastaavan henkilîn puhelinnumero.;
+                           FRA=Le numÇro de tÇlÇphone de la personne responsable au sein de la sociÇtÇ du service rÇseau.;
+                           NLD=Het telefoonnummer van de persoon die binnen het bedrijf verantwoordelijk is voor de netwerkdienst.;
+                           NOR=Telefonnummeret til den ansvarlige i selskapet for nettverkstjenesten.;
+                           PLK=Numer telefonu osoby w firmie, kt¢ra jest odpowiedzialna za usàug© sieciow•.;
+                           SVE=Telefonnumret pÜ den som Ñr ansvarig inom fîretaget fîr nÑtverkstjÑnsten.;
+                           PTG=O n£mero de telefone da pessoa na empresa respons†vel pelo serviáo de rede.];
+                SourceExpr=TempParticipationNemH."Contact Phone No." }
+
+    { 38  ;3   ;Field     ;
+                Name=NemHEmail;
+                CaptionML=[DAN=Kontakt e-mail;
+                           DEU=Kontakt E-Mail;
+                           ENU=Contact Email;
+                           ESP=Correo electr¢nico contacto;
+                           FIN=Kontakti sÑhkîposti;
+                           FRA=E-mail contact;
+                           NLD=Contact e-mail;
+                           NOR=Kontakt e-post;
+                           PLK=Adres e-mail kontaktu;
+                           SVE=Kontakt E-post;
+                           PTG=E-mail Contacto];
+                ToolTipML=[DAN=E-mail adressen pÜ den person i virksomheden, der er ansvarlig for netvërkstjenesten.;
+                           DEU=Die E-Mail-Adresse der Person, die innerhalb des Unternehmens fÅr den Netzwerkdienst verantwortlich ist.;
+                           ENU=The e-mail address of the person within the company who is responsible for the network service.;
+                           ESP=El correo electr¢nico de la persona responsable dentro de la empresa del servicio de red.;
+                           FIN=Yrityksen verkkopalvelusta vastaavan henkilîn sÑhkîpostiosoite.;
+                           FRA=L'adresse e-mail de la personne responsable au sein de la sociÇtÇ du service rÇseau.;
+                           NLD=Het e-mailadres van de persoon die binnen het bedrijf verantwoordelijk is voor de netwerkdienst.;
+                           NOR=E-postadressen til den ansvarlige i selskapet for nettverkstjenesten.;
+                           PLK=Adres e-mail osoby w firmie, kt¢ra jest odpowiedzialna za usàug© sieciow•.;
+                           SVE=E-postadressen till den som Ñr ansvarig inom fîretaget fîr nÑtverkstjÑnsten.;
+                           PTG=O email da pessoa dentro da empresa que Ç respons†vel pelo serviáo de rede.];
+                SourceExpr=TempParticipationNemH."Contact Email" }
+
+    { 26  ;3   ;Field     ;
+                Name=NemHPublish;
+                CaptionML=[DAN=Publicer i registreringsdatabasen;
+                           DEU=Im Verzeichnis verîffentlichen;
+                           ENU=Publish In Registry;
+                           ESP=Publicar en el registro;
+                           FIN=Julkaise rekisterissÑ;
+                           FRA=Publier dans registre;
+                           NLD=Publiceer in het register;
+                           NOR=Publiser i registeret;
+                           PLK=Publikuj w rejestrze;
+                           SVE=Publicera i register;
+                           PTG=Publicar no Registo];
+                ToolTipML=[DAN=Angiver, om deltagelsen registreres i det offentlige netvërksregister.;
+                           DEU=Gibt an, ob die Teilnahme im îffentlichen Netzwerkregister verîffentlicht sein darf.;
+                           ENU=Specifies if the participation may be registered in the network public registry.;
+                           ESP=Especifica si la participaci¢n puede registrarse en el registro p£blico de la red.;
+                           FIN=MÑÑrittÑÑ, voidaanko osallistuminen rekisterîidÑ verkon julkiseen rekisteriin.;
+                           FRA=SpÇcifie si la participation peut àtre enregistrÇe dans le registre public du rÇseau.;
+                           NLD=Geeft aan of de Participation mag worden geregistreerd in het openbare register.;
+                           NOR=Angir om deltakelsen kan vëre registrert i det offentlige nettverksregisteret.;
+                           PLK=Okreòla, czy uczestnictwo moæe zostaÜ zarejestrowane w publicznym rejestrze sieci.;
+                           SVE=Anger om deltagandet kan registreras i det offentliga nÑtverkets register.;
+                           PTG=Especifica se a participaá∆o pode ser registada no registo p£blico.];
+                SourceExpr=TempParticipationNemH."Publish in Registry" }
+
+    { 31  ;2   ;Group     ;
+                Name=Para4.3;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                GroupType=Group }
+
+    { 29  ;3   ;Part      ;
+                Name=SelectProfilesNemH;
+                CaptionML=[DAN=Vëlg de profiler, du vil blive registreret med;
+                           DEU=Bitte wÑhlen Sie die Profile aus, bei denen Sie registriert werden mîchten;
+                           ENU=Please select the profiles you want to be registered with;
+                           ESP=Por favor, seleccione los perfiles con los que desea registrarse;
+                           FIN=Valitse profiilit, joihin haluat rekisterîityÑ;
+                           FRA=Veuillez sÇlectionner les profils avec lesquels vous souhaitez vous inscrire;
+                           NLD=Selecteer de profielen waarmee u geregistreerd wilt worden;
+                           NOR=Velg profilene du vil bli registrert med;
+                           PLK=Wybierz profile, kt¢rych chcesz uæyÜ do rejestracji;
+                           SVE=VÑlj de profiler du vill registreras med;
+                           PTG=Selecione os perfis com os quais se deseja registar];
+                PagePartID=Page6086224;
+                Enabled=SelectProfilesEnabled;
+                PartType=Page;
+                ShowFilter=No }
+
+    { 10  ;1   ;Group     ;
+                Name=Step5;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=DoneVisible;
+                GroupType=Group }
+
+    { 25  ;2   ;Group     ;
+                Name=Para5.1;
+                CaptionML=[DAN=Det var det!;
+                           DEU=Das wars!;
+                           ENU=That's it!;
+                           ESP=≠Eso es!;
+                           FIN=Valmis!;
+                           FRA=VoilÖ !;
+                           NLD=Dat is alles!;
+                           NOR=Det var det!;
+                           PLK=Gotowe.;
+                           SVE=Det Ñr allt!;
+                           PTG=Est† pronto!];
+                Visible=NOT EditMode;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Vëlg Udfõr for at sende registreringen til Continia Delivery Network.;
+                                     DEU=WÑhlen Sie Beenden, um die Registrierung fÅr den Beitritt zum Continia Delivery Network zu senden.;
+                                     ENU=Choose Finish to send the registration to join the Continia Delivery Network.;
+                                     ESP=Elija Finalizar para enviar el registro para unirse a Continia Delivery Network.;
+                                     FIN=Valitse Valmis lÑhettÑÑksesi rekisterîinnin liittyÑksesi Continia Delivery Networkiin.;
+                                     FRA=Choisissez Terminer pour envoyer l'enregistrement pour rejoindre le Continia Delivery Network.;
+                                     NLD=Kies Voltooien om de registratie te verzenden om lid te worden van het Continia Delivery Network.;
+                                     NOR=Velg Fullfõr for Ü sende registreringen for Ü bli med i Continia Delivery Network.;
+                                     PLK=Wybierz Zako‰cz, aby wysàaÜ rejestracj© i doà•czyÜ do usàugi Continia Delivery Network.;
+                                     SVE=VÑlj Slutfîr fîr att skicka registreringen och gÜ med i Continia Delivery Network.;
+                                     PTG=Escolha Terminar para enviar o registro para aderir Ö Continia Delivery Network.] }
+
+    { 6085584;2;Group     ;
+                Name=Para5.2;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                Visible=NOT EditMode;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Vi validerer oplysninger og giver dig besked, nÜr vi har godkendt din registrering. Vër opmërksom pÜ, at dette er en manuel proces, og du bõr forvente 1-2 dage, fõr din registrering er afsluttet.;
+                                     DEU=Wir werden die bereitgestellten Informationen prÅfen und Sie informieren, wenn wir Ihre Registrierung freigegeben haben. Bitte beachten Sie, dass dies ein manueller Prozess ist und Sie mit 1-2 Tagen rechnen sollten, bevor Ihre Registrierung abgeschlossen ist.;
+                                     ENU=We will validate the information provided, and let you know when we have approved your registration. Please be aware that this is a manual process, and you should expect 1Õ2 days before your registration is complete.;
+                                     ESP=Validaremos la informaci¢n proporcionada y le avisaremos cuando hayamos aprobado su registro. Tenga en cuenta que este es un proceso manual y puede demorar entre 1 y 2 d°as antes de que se complete su registro.;
+                                     FIN=Vahvistamme antamasi tiedot ja ilmoitamme sinulle, kun olemme hyvÑksyneet rekisterîintisi. Huomaa, ettÑ tÑmÑ on manuaalinen prosessi, ja sinun pitÑisi odottaa 1-2 pÑivÑÑ ennen kuin rekisterîinti on valmis.;
+                                     FRA=Nous validerons les informations fournies et vous informerons lorsque nous aurons approuvÇ votre inscription. Veuillez noter qu'il s'agit d'un processus manuel et que vous devez attendre 1 Ö 2 jours avant la fin de votre inscription.;
+                                     NLD=We zullen de verstrekte informatie valideren en u laten weten wanneer we uw registratie hebben goedgekeurd. Houd er rekening mee dat dit een handmatig proces is en dat u 1 Ö 2 dagen kunt verwachten, voordat uw registratie is voltooid.;
+                                     NOR=Vi vil validere informasjonen som er gitt, og gi deg beskjed nÜr vi har godkjent registreringen. Vër oppmerksom pÜ at dette er en manuell prosess, og du bõr forvente 1Õ2 dager fõr registreringen er fullfõrt.;
+                                     PLK=Sprawdzimy poprawnoòÜ podanych informacji i poinformujemy Ci©, kiedy zatwierdzimy Twoj• rejestracj©. Naleæy pami©taÜ, æe jest to proces r©czny i jego uko‰czenie moæe potrwaÜ 1-2 dni.;
+                                     SVE=Vi validerar informationen och meddelar dig nÑr vi har godkÑnt din registrering. TÑnk pÜ att detta Ñr en manuell process. Du kan fîrvÑnta dig svar 1Õ2 dagar.;
+                                     PTG=Validaremos as informaá‰es fornecidas e informaremos quando aprovarmos o seu registo. Esteja ciente que este Ç um processo manual e deve esperar entre 1 a 2 dias antes que o seu registo seja conclu°do.] }
+
+    { 17  ;2   ;Group     ;
+                Name=Para5.1Edit;
+                CaptionML=[DAN=Det var det!;
+                           DEU=Das wars!;
+                           ENU=That's it!;
+                           ESP=≠Eso es!;
+                           FIN=Valmis!;
+                           FRA=VoilÖ !;
+                           NLD=Dat is alles!;
+                           NOR=Det var det!;
+                           PLK=Gotowe.;
+                           SVE=Det Ñr allt!;
+                           PTG=Est† pronto!];
+                Visible=EditMode;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Vëlg Udfõr for at sende de nye registreringsoplysninger til Continia Delivery Network.;
+                                     DEU=WÑhlen Sie Beenden aus, um die neuen Registrierungsinformationen an das Continia Delivery Network zu senden.;
+                                     ENU=Choose Finish to send the new registration information to Continia Delivery Network.;
+                                     ESP=Elija Finalizar para enviar la nueva informaci¢n de registro a Continia Delivery Network.;
+                                     FIN=Valitse Valmis lÑhettÑÑksesi uudet rekisterîintitiedot Continia Delivery Networkiin.;
+                                     FRA=Choisissez Terminer pour envoyer les nouvelles informations d'enregistrement Ö Continia Delivery Network.;
+                                     NLD=Kies Voltooien om de nieuwe registratie-informatie naar het Continia Delivery Network te versturen.;
+                                     NOR=Velg Fullfõr for Ü sende de nye registreringsopplysninger til Continia Delivery Network.;
+                                     PLK=Wybierz Zako‰cz, aby wysàaÜ informacje o nowej rejestracji do usàugi Continia Delivery Network.;
+                                     SVE=VÑlj Slutfîr fîr att skicka den nya registreringsinformationen till Continia Delivery Network.;
+                                     PTG=Escolha Terminar para enviar a informaá∆o do novo registo para a Continia Delivery Network.] }
+
+    { 6085585;2;Group     ;
+                Name=Para5.3;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Du kan altid se status for din registrering pÜ Continia Delivery Network-deltagelsersiden.;
+                                     DEU=Sie kînnen den Status Ihrer Registrierung jederzeit auf der Seite Continia Delivery Network Teilnahmen.;
+                                     ENU=You can always check the status of your registration in the Continia Delivery Network Participations page.;
+                                     ESP=Siempre puede comprobar el estado de su registro en la p†gina Participaciones de Continia Delivery Network.;
+                                     FIN=Voit aina tarkistaa rekisterîitymisesi tilan Continia Delivery Network Participations -sivulta.;
+                                     FRA=Vous pouvez toujours vÇrifier l'Çtat de votre enregistrement dans la page Participations Continia Delivery Network.;
+                                     NLD=U kunt de status van uw registratie altijd controleren in de Continia Delivery Network Participation.;
+                                     NOR=Du kan alltid sjekke statusen for registreringen pÜ Continia Delivery Network-deltakelser.;
+                                     PLK=Stan rejestracji moæna zawsze sprawdziÜ na stronie Uczestnictwo Continia Delivery Network.;
+                                     SVE=Du kan alltid kontrollera status fîr din registrering pÜ sidan fîr Continia Delivery Network-deltagandesida.;
+                                     PTG=Pode sempre verificar o estado do seu registo na p†gina de Participaá‰es Continia Delivery Network.] }
+
+  }
+  CODE
+  {
+    VAR
+      TempParticipation@6085573 : TEMPORARY Record 6086225;
+      TempProfileSelection@6085574 : TEMPORARY Record 6086227;
+      TempIdTypes@6085578 : TEMPORARY Record 6086224;
+      APNetworkProfiles@6085588 : TEMPORARY Record 6086228;
+      TempParticipationNemH@1021 : TEMPORARY Record 6086225;
+      TempProfileSelectionNemH@1019 : TEMPORARY Record 6086227;
+      TempIdTypesNemH@1006 : TEMPORARY Record 6086224;
+      APNetworkProfilesNemH@1020 : TEMPORARY Record 6086228;
+      WizardHelper@6086201 : Codeunit 6086230;
+      TempMediaRepositoryStandard@6085606 : TEMPORARY Record 9400;
+      TempMediaRepositoryDone@6085605 : TEMPORARY Record 9400;
+      Step@1015 : 'Intro,Choose Network,PEPPOL Participation Information,NemHandel Participation Information,Done';
+      BackEnabled@1014 : Boolean;
+      NextEnabled@1013 : Boolean;
+      FinishEnabled@1010 : Boolean;
+      TopBannerVisible@1042 : Boolean;
+      IntroVisible@1009 : Boolean;
+      EditIntroVisible@6085583 : Boolean;
+      ChooseNetworkVisible@1002 : Boolean;
+      PEPPOLParticipInfoVisible@1008 : Boolean;
+      NemHandelParticipInfoVisible@1000 : Boolean;
+      ErrorVisible@1001 : Boolean;
+      DoneVisible@1004 : Boolean;
+      NemHandelNetwork@1003 : Boolean;
+      PEPPOLNetwork@1005 : Boolean;
+      MustChooseANetworkErr@6085593 : TextConst 'DAN=Du skal vëlge mindst et netvërk.;DEU=Sie mÅssen ein oder mehrere Netzwerke auswÑhlen.;ENU=You must select one or more networks.;ESP=Debe seleccionar una o m†s redes.;FIN=Sinun on valittava yksi tai useampi verkko.;FRA=Vous devez sÇlectionner un ou plusieurs rÇseaux.;NLD=U moet een of meer netwerken selecteren.;NOR=Du mÜ velge ett eller flere nettverk.;PLK=Naleæy wybraÜ przynajmniej jedn• sieÜ.;SVE=Du mÜste vÑlja en eller flera nÑtverk.;PTG=Vocà deve selecionar uma ou mais redes.';
+      NoCDNMetadata@6085589 : TextConst 'DAN=Der opstod en fejl under kommunikationen med Continia Delivery Network.\\Prõv igen senere.;DEU=Bei der Kommunikation mit Continia Delivery Network ist ein Problem aufgetreten.\\Bitte versuchen Sie es spÑter erneut.;ENU="There was a problem communication with Continia Delivery Network.\\Please try again later. ";ESP="Hubo un problema de comunicaci¢n con Continia Delivery Network.\\Vuelva a intentarlo m†s tarde. ";FIN="Yhteydenotossa Continia Delivery Networkin kanssa oli ongelma.\\YritÑ myîhemmin uudelleen. ";FRA="Un probläme de communication avec Continia Delivery Network est survenu.\\Veuillez rÇessayer plus tard. ";NLD="Er is een probleem opgetreden bij de communicatie met Continia Delivery Network.\\Probeer het later opnieuw. ";NOR="Det oppsto en kommunikasjonsproblem med Continia Delivery Network.\\Prõv igjen senere. ";PLK="Wyst•pià problem z poà•czeniem z Continia Delivery Network.\\Spr¢buj ponownie p¢´niej. ";SVE="Det gick inte att kommunicera med Continia Delivery Network.\\Fîrsîk igen senare. ";PTG="Ocorreu um problema de comunicaá∆o com a Continia Delivery Network.\\Tente novamente mais tarde. "';
+      IdentifierTypeEnabled@1016 : Boolean;
+      PEPPOLID@1011 : Text;
+      NemHandelID@1012 : Text;
+      PrevStep@1017 : 'Intro,Choose Network,PEPPOL Participation Information,NemHandel Participation Information,Error,Done';
+      SelectProfilesEnabled@1018 : Boolean;
+      EditMode@1007 : Boolean;
+      ProfilesLoaded@6085575 : Boolean;
+      LastCountryCode@6086200 : Code[20];
+
+      ValueChangedInfo@6086202 : TextConst
+        'DAN=Vër opmërksom pÜ, at nÜr du ëndrer %1, skal din deltagelse igennem godkendelsesprocessen ved Continia, fõr du kan sende eller modtage dokumenter.\\Dette kan tage op til 1-2 dage.',
+        'DEU=Bitte beachten Sie, dass bei einem Wechsel von %1 Ihre Teilnahme erneut durch Continia freigegeben werden muss, bevor Sie Netzwerkdokumente senden oder empfangen kînnen.\\Das kann bis zu 1 bis 2 Tage in Anspruch nehmen.',
+        'ENU=Please be aware that when changing %1 your participation must go through the approval process with Continia before you can send or receive network documents.\\This can take up to 1-2 days.',
+        'ESP=Tenga en cuenta que al cambiar %1 su participaci¢n debe pasar por el proceso de aprobaci¢n de Continia antes de poder enviar o recibir documentos en red.\\Esto puede tardar entre 1 y 2 d°as.',
+        'FIN=Huomaa, ettÑ kun vaihdat %1 osallistumisesi on lÑpÑistÑvÑ hyvÑksymisprosessi Continian kanssa ennen kuin voit lÑhettÑÑ tai vastaanottaa verkkoasiakirjoja.\\TÑmÑ voi kestÑÑ 1-2 pÑivÑÑ.',
+        'FRA=Veuillez noter que lorsque vous modifiez %1 votre participation doit passer par le processus d''approbation de Continia avant que vous puissiez envoyer ou recevoir des documents rÇseau.\\Cela peut prendre jusqu''Ö 1 ou 2 jours.',
+        'NLD=Houd er rekening mee dat bij het veranderen van %1, uw Participation door het proces van goedkeuring door Continia moet gaan voordat u netwerk documenten kunt ontvangen of verzenden.\\Dit kan 1 tot 2 dagen duren.',
+        'NOR=Vër oppmerksom pÜ at nÜr du endrer %1 skal din deltakelse gjennomgÜ en godkjenningsprosess med Continia fõr du kan sende eller motta nettverksdokumenter.\\Dette kan ta opptil 1-2 dager.',
+        'PLK=Naleæy pami©taÜ, æe po zmianie %1 uczestnictwo musi przejòÜ proces akceptacji przez Continia, zanim moæliwe b©dzie wysyàanie lub odbieranie dokument¢w sieciowych. Moæe to potrwaÜ 1-2 dni.',
+        'SVE=TÑnk pÜ att nÑr du Ñndrar %1 mÜste ditt deltagande gÜ igenom godkÑnnandeprocessen med Continia innan du kan skicka eller ta emot nÑtverksdokument.\\Det kan ta upp till 1-2 dagar.',
+        'PTG=Esteja ciente de que, ao alterar %1 , a sua participaá∆o deve passar pelo processo de aprovaá∆o com a Continia antes de enviar ou receber documentos da rede.\\Isto pode demorar entre 1 a 2 dias.';
+      ISO31661Txt@6086221 : TextConst 'DAN=ISO 3166-1;DEU=ISO 3166-1;ENU=ISO 3166-1;ESP=ISO 3166-1;FIN=ISO 3166-1;FRA=ISO 3166-1;NLD=ISO 3166-1;NOR=ISO 3166-1;PLK=ISO 3166-1;SVE=ISO 3166-1;PTG=ISO 3166-1';
+      CDNMessageHandler@6086222 : Codeunit 6086298;
+
+    LOCAL PROCEDURE NextStep@3(Backwards@1000 : Boolean);
+    BEGIN
+      IF Backwards THEN
+        Step := Step - 1
+      ELSE BEGIN
+        IF NOT StepValidation THEN
+          EXIT;
+        Step := Step + 1;
+      END;
+
+      CASE Step OF
+        Step::Intro:
+          ShowIntroStep;
+        Step::"Choose Network":
+          BEGIN
+            IF EditMode THEN BEGIN
+              IF "Network Name" = 'peppol' THEN
+                PEPPOLNetwork := TRUE
+              ELSE
+                NemHandelNetwork := TRUE;
+              NextStep(Backwards);
+            END ELSE BEGIN
+              IF WizardHelper.IsNemHandelActive THEN
+                ShowChooseNetworkStep
+              ELSE BEGIN
+                PEPPOLNetwork := TRUE;
+                NextStep(Backwards);
+              END;
+            END;
+          END;
+        Step::"PEPPOL Participation Information":
+          BEGIN
+            IF PEPPOLNetwork THEN
+              ShowPEPPOLParticipInfoStep
+            ELSE
+              NextStep(Backwards);
+          END;
+        Step::"NemHandel Participation Information":
+          BEGIN
+            IF NemHandelNetwork THEN
+              ShowNemHandelParticipInfoStep
+            ELSE
+              NextStep(Backwards);
+          END;
+        Step::Done:
+          ShowDoneStep;
+      END;
+      CurrPage.UPDATE(FALSE);
+    END;
+
+    LOCAL PROCEDURE StepValidation@5() : Boolean;
+    VAR
+      ErrorMessage@1005 : Text;
+      CDNNetwork@1000 : Record 6086221;
+    BEGIN
+      CASE Step OF
+        Step::"Choose Network":
+          IF NOT NemHandelNetwork AND NOT PEPPOLNetwork THEN
+            ErrorMessage := MustChooseANetworkErr;
+
+        Step::"PEPPOL Participation Information":
+          BEGIN
+            IF NOT PEPPOLNetwork THEN
+              EXIT(TRUE);
+
+            //Validate participation information filled in and call webservice
+            IF NOT ValidateParticipation THEN
+              EXIT(FALSE);
+          END;
+        Step::"NemHandel Participation Information":
+          BEGIN
+            IF NOT NemHandelNetwork THEN
+              EXIT(TRUE);
+
+            //Validate participation information filled in and call webservice
+            IF NOT ValidateParticipation THEN
+              EXIT(FALSE);
+          END;
+      END;
+
+      IF ErrorMessage <> '' THEN
+        ERROR(ErrorMessage)
+      ELSE
+        EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE ShowIntroStep@1();
+    VAR
+      CDNNetwork@1001 : Record 6086221;
+      CDNParticipationIDType@1002 : Record 6086224;
+      CDNNetworkProfile@1003 : Record 6086222;
+      ConfigMgt@608220 : Codeunit 6086236;
+    BEGIN
+      ResetWizardControls;
+
+      IF EditMode THEN
+        EditIntroVisible := TRUE
+      ELSE
+        IntroVisible := TRUE;
+
+      BackEnabled := FALSE;
+      ConfigMgt.RunParticipationMgt();
+      ConfigMgt.CreateIDValueRegEx;
+
+      IF CDNNetwork.ISEMPTY OR CDNParticipationIDType.ISEMPTY OR CDNNetworkProfile.ISEMPTY THEN
+          ERROR(NoCDNMetadata);
+    END;
+
+    LOCAL PROCEDURE ShowChooseNetworkStep@14();
+    VAR
+      CDNNetwork@1001 : Record 6086221;
+    BEGIN
+      ResetWizardControls;
+      ChooseNetworkVisible := TRUE;
+
+      CDNNetwork.GET('peppol');
+    END;
+
+    LOCAL PROCEDURE ShowPEPPOLParticipInfoStep@2();
+    BEGIN
+      IF PEPPOLNetwork THEN BEGIN
+        ResetWizardControls;
+        PEPPOLParticipInfoVisible := TRUE;
+        SelectProfilesEnabled := FALSE;
+        IdentifierTypeEnabled := TRUE;
+        IF EditMode THEN BEGIN
+          BackEnabled := FALSE;
+          IdentifierTypeEnabled := FALSE;
+        END;
+
+        IF DELETE THEN;
+        "Network Name" := 'peppol';
+        INSERT;
+
+        WizardHelper.InitParticipationInfo("Network Name",TempParticipation,TempProfileSelection,
+          TempIdTypes,EditMode,ProfilesLoaded,IdentifierTypeEnabled,LastCountryCode);
+        UpdateProfileListPart(FALSE);
+      END ELSE
+        NextStep(FALSE);
+    END;
+
+    LOCAL PROCEDURE ShowNemHandelParticipInfoStep@13();
+    BEGIN
+      ResetWizardControls;
+      NemHandelParticipInfoVisible := TRUE;
+      SelectProfilesEnabled := FALSE;
+      IF EditMode THEN
+        BackEnabled := FALSE;
+
+      IF DELETE THEN;
+      "Network Name" := 'nemhandel';
+      INSERT;
+
+      WizardHelper.InitParticipationInfo("Network Name",TempParticipationNemH,TempProfileSelectionNemH,
+        TempIdTypesNemH,EditMode,ProfilesLoaded,IdentifierTypeEnabled,LastCountryCode);
+      UpdateProfileListPart(FALSE);
+    END;
+
+    LOCAL PROCEDURE ShowDoneStep@6();
+    BEGIN
+      ResetWizardControls;
+      DoneVisible := TRUE;
+      NextEnabled := FALSE;
+      FinishEnabled := TRUE;
+      ProfilesLoaded := TRUE;
+    END;
+
+    LOCAL PROCEDURE ResetWizardControls@10();
+    BEGIN
+      // Buttons
+      BackEnabled := TRUE;
+      NextEnabled := TRUE;
+      FinishEnabled := FALSE;
+
+      // Tabs
+      IntroVisible := FALSE;
+      EditIntroVisible := FALSE;
+      ChooseNetworkVisible := FALSE;
+      PEPPOLParticipInfoVisible := FALSE;
+      NemHandelParticipInfoVisible := FALSE;
+      ErrorVisible := FALSE;
+      DoneVisible := FALSE;
+    END;
+
+    LOCAL PROCEDURE LoadTopBanners@40();
+    VAR
+      MediaRessourceMgt@6085573 : Codeunit 6192853;
+    BEGIN
+      TopBannerVisible := MediaRessourceMgt.GetMediaRessource(TempMediaRepositoryStandard,TempMediaRepositoryDone,'AssistedSetup-NoText-400px.png','AssistedSetupDone-NoText-400px.png');
+    END;
+
+    LOCAL PROCEDURE ValidateParticipation@21() Continue : Boolean;
+    VAR
+      SavePlaceholderParticipation@6085573 : Record 6086225;
+      NetworkProfile@6085578 : Record 6086222;
+      NetworkProfileGroup@6085575 : Record 6086223;
+      ParticipationMgt@6085574 : Codeunit 6086222;
+      NoOfProfiles@6085576 : Integer;
+      ProfileID@6085577 : Integer;
+      RegisteredProfiles@6085579 : Text[1024];
+    BEGIN
+      CASE "Network Name" OF
+        'peppol':
+          BEGIN
+            WizardHelper.ValidateParticipInfo(TempParticipation,TempProfileSelection);
+            TempProfileSelection.RESET;
+            TempProfileSelection.SETRANGE("Network Name","Network Name");
+            TempProfileSelection.DELETEALL;
+            CurrPage.SelectProfilesPeppol.PAGE.GetProfileSelection(TempProfileSelection);
+            Continue := WizardHelper.ValidateParticipProfiles("Network Name",TempParticipation,TempProfileSelection,APNetworkProfiles,EditMode,ProfilesLoaded);
+          END;
+        'nemhandel':
+          BEGIN
+            WizardHelper.ValidateParticipInfo(TempParticipationNemH,TempProfileSelectionNemH);
+            TempProfileSelectionNemH.RESET;
+            TempProfileSelectionNemH.SETRANGE("Network Name","Network Name");
+            TempProfileSelectionNemH.DELETEALL;
+            CurrPage.SelectProfilesNemH.PAGE.GetProfileSelection(TempProfileSelectionNemH);
+            Continue := WizardHelper.ValidateParticipProfiles("Network Name",TempParticipationNemH,TempProfileSelectionNemH,APNetworkProfilesNemH,EditMode,ProfilesLoaded);
+          END;
+      END;
+
+      IF NOT Continue THEN
+        UpdateProfileListPart(FALSE);
+    END;
+
+    LOCAL PROCEDURE UpdateProfileListPart@8(FromOnValidate@6085574 : Boolean);
+    VAR
+      ProfileSelParameterFilter@6085573 : Record 6086227;
+    BEGIN
+      CASE "Network Name" OF
+        'peppol':
+          BEGIN
+            IF (TempParticipation."Identifier Value" <> '') AND (TempParticipation."Identifier Type ID" <> 0) THEN
+              SelectProfilesEnabled := TRUE;
+            IF NOT ProfilesLoaded THEN BEGIN
+              TempProfileSelection.DELETEALL;
+              CurrPage.SelectProfilesPeppol.PAGE.GetProfileSelection(TempProfileSelection);
+              ProfilesLoaded := FALSE;
+            END;
+
+            IF FromOnValidate THEN
+              UpdateParticipProfiles;
+
+            TempProfileSelection.RESET;
+
+            TempParticipation.FilterProfileSelections(TempProfileSelection);
+
+            CurrPage.SelectProfilesPeppol.PAGE.ClearProfileSelections;
+            CurrPage.SelectProfilesPeppol.PAGE.SETTABLEVIEW(TempProfileSelection);
+            APNetworkProfiles.RESET;
+            CurrPage.SelectProfilesPeppol.PAGE.SetAPProfileLookup(APNetworkProfiles);
+            CurrPage.SelectProfilesPeppol.PAGE.SetProfileSelection(TempProfileSelection);
+          END;
+
+        'nemhandel':
+          BEGIN
+            IF (TempParticipationNemH."Identifier Value" <> '') AND (TempParticipationNemH."Identifier Type ID" <> 0) THEN
+              SelectProfilesEnabled := TRUE;
+            IF NOT ProfilesLoaded THEN BEGIN
+              CurrPage.SelectProfilesNemH.PAGE.GetProfileSelection(TempProfileSelectionNemH);
+              UpdateParticipProfilesNemH;
+              ProfilesLoaded := TRUE;
+            END;
+
+            IF FromOnValidate THEN
+              UpdateParticipProfilesNemH;
+
+            TempProfileSelectionNemH.RESET;
+
+            TempParticipationNemH.FilterProfileSelections(TempProfileSelectionNemH);
+
+            CurrPage.SelectProfilesNemH.PAGE.ClearProfileSelections;
+            CurrPage.SelectProfilesNemH.PAGE.SETTABLEVIEW(TempProfileSelectionNemH);
+            APNetworkProfilesNemH.RESET;
+            CurrPage.SelectProfilesNemH.PAGE.SetAPProfileLookup(APNetworkProfilesNemH);
+            CurrPage.SelectProfilesNemH.PAGE.SetProfileSelection(TempProfileSelectionNemH);
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE ValidateIdentifierType@11();
+    VAR
+      ParticipationIDType@1000 : Record 6086224;
+      Id@1002 : Integer;
+    BEGIN
+      IF "Network Name" = 'nemhandel' THEN
+        IF TempIdTypesNemH."Scheme ID" = '' THEN BEGIN
+          TempParticipationNemH."Identifier Type ID" := 0;
+          EXIT;
+        END;
+
+      IF "Network Name" = 'peppol' THEN
+        IF TempIdTypes."Scheme ID" = '' THEN BEGIN
+          TempParticipation."Identifier Type ID" := 0;
+          EXIT;
+        END;
+
+      ParticipationIDType.SETRANGE("Network Name",Rec."Network Name");
+      ParticipationIDType.SETRANGE("Scheme ID",TempIdTypes."Scheme ID");
+      ParticipationIDType.FINDFIRST;
+    END;
+
+    PROCEDURE ValidateIdentifierValue@7();
+    VAR
+      ParticipationMgt@6086200 : Codeunit 6086222;
+    BEGIN
+      IF "Network Name" = 'peppol' THEN
+        ParticipationMgt.ValidateIdentifierValue(TempIdTypes,TempParticipation."Identifier Value");
+      IF "Network Name" = 'nemhandel' THEN
+        ParticipationMgt.ValidateIdentifierValue(TempIdTypesNemH,TempParticipationNemH."Identifier Value");
+    END;
+
+    PROCEDURE EditParticipation@19(ParticipationToEdit@1000 : Record 6086225);
+    VAR
+      CDNParticipProfileRel@1001 : Record 6086226;
+      CDNParticipantIDType@6085573 : Record 6086224;
+      CDNNetworkProfile@6085574 : Record 6086222;
+      CDNNetworkProfileGroup@6085575 : Record 6086223;
+      DocCatCode@6085576 : Code[20];
+      ProfileSelParameterFilter@6085577 : Record 6086227;
+    BEGIN
+      EditMode := TRUE;
+      IF ParticipationToEdit."Registration Status" = ParticipationToEdit."Registration Status"::Connected THEN
+        CurrPage.SelectProfilesPeppol.PAGE.SetParticipConnected(TRUE);
+
+      IF DELETE THEN;
+      "Network Name" := ParticipationToEdit."Network Name";
+      INSERT;
+
+      WizardHelper.InitParticipationInfo("Network Name",TempParticipation,TempProfileSelection,
+        TempIdTypes,EditMode,ProfilesLoaded,IdentifierTypeEnabled,LastCountryCode);
+      // Load Participation data
+      TempParticipation.INIT;
+      TempParticipation := ParticipationToEdit;
+
+      // Load Id Type Temp Table
+      TempIdTypes.INIT;
+      CDNParticipantIDType.GET(TempParticipation."Identifier Type ID");
+      TempIdTypes := CDNParticipantIDType;
+      TempIdTypes.INSERT;
+
+      // Load Profiles
+      TempProfileSelection.LoadFromParticipation(TempParticipation);
+
+      ProfilesLoaded := TRUE;
+    END;
+
+    PROCEDURE EditParticipationNemH@41(ParticipationToEdit@1000 : Record 6086225);
+    VAR
+      CDNParticipProfileRel@1001 : Record 6086226;
+      CDNParticipantIDType@6085573 : Record 6086224;
+      CDNNetworkProfile@6085574 : Record 6086222;
+      CDNNetworkProfileGroup@6085575 : Record 6086223;
+      DocCatCode@6085576 : Code[20];
+      ProfileSelParameterFilter@6085577 : Record 6086227;
+    BEGIN
+      EditMode := TRUE;
+      IF ParticipationToEdit."Registration Status" = ParticipationToEdit."Registration Status"::Connected THEN
+        CurrPage.SelectProfilesNemH.PAGE.SetParticipConnected(TRUE);
+
+      IF DELETE THEN;
+      "Network Name" := ParticipationToEdit."Network Name";
+      INSERT;
+
+      WizardHelper.InitParticipationInfo("Network Name",TempParticipationNemH,TempProfileSelectionNemH,
+        TempIdTypesNemH,EditMode,ProfilesLoaded,IdentifierTypeEnabled,LastCountryCode);
+      // Load Participation data
+      TempParticipationNemH.INIT;
+      TempParticipationNemH := ParticipationToEdit;
+
+      // Load Id Type Temp Table
+      TempIdTypesNemH.INIT;
+      CDNParticipantIDType.GET(TempParticipationNemH."Identifier Type ID");
+      TempIdTypesNemH := CDNParticipantIDType;
+      TempIdTypesNemH.INSERT;
+
+      // Load Profiles
+      TempProfileSelectionNemH.LoadFromParticipation(TempParticipationNemH);
+
+      ProfilesLoaded := TRUE;
+    END;
+
+    LOCAL PROCEDURE UpdateParticipProfiles@6085577();
+    VAR
+      ProfileSelParameter@6085573 : TEMPORARY Record 6086227;
+      Found@6085574 : Boolean;
+    BEGIN
+      Found := FALSE;
+
+      TempProfileSelection.SETFILTER("Lookup Info",'<>%1','');
+      TempProfileSelection.MODIFYALL("Lookup Info",'');
+      TempProfileSelection.SETRANGE("Lookup Info");
+
+      TempProfileSelection.RESET;
+      TempProfileSelection.SETRANGE("Network Name","Network Name");
+      IF TempProfileSelection.FINDSET THEN
+        REPEAT
+          IF (TempProfileSelection."Participation Identifier Type" <> TempParticipation."Identifier Type ID") OR
+            (TempProfileSelection."Participation Identifier Value" <> TempParticipation."Identifier Value")
+          THEN BEGIN
+            ProfileSelParameter.INIT;
+            ProfileSelParameter.TRANSFERFIELDS(TempProfileSelection,TRUE);
+            ProfileSelParameter."Participation Identifier Type" := TempParticipation."Identifier Type ID";
+            ProfileSelParameter."Participation Identifier Value" := TempParticipation."Identifier Value";
+            ProfileSelParameter.INSERT;
+            Found := TRUE;
+          END;
+        UNTIL TempProfileSelection.NEXT = 0;
+
+      IF NOT Found THEN
+        EXIT;
+
+      TempProfileSelection.DELETEALL;
+
+      IF ProfileSelParameter.FINDSET THEN
+        REPEAT
+          TempProfileSelection.INIT;
+          TempProfileSelection.TRANSFERFIELDS(ProfileSelParameter,TRUE);
+          TempProfileSelection.INSERT;
+        UNTIL ProfileSelParameter.NEXT = 0;
+
+      ProfileSelParameter.DELETEALL;
+    END;
+
+    LOCAL PROCEDURE UpdateParticipProfilesNemH@35();
+    VAR
+      ProfileSelParameterNemH@6085573 : TEMPORARY Record 6086227;
+      Found@6085574 : Boolean;
+    BEGIN
+      Found := FALSE;
+
+      TempProfileSelectionNemH.SETFILTER("Lookup Info",'<>%1','');
+      TempProfileSelectionNemH.MODIFYALL("Lookup Info",'');
+      TempProfileSelectionNemH.SETRANGE("Lookup Info");
+
+      TempProfileSelectionNemH.RESET;
+      TempProfileSelectionNemH.SETRANGE("Network Name","Network Name");
+      IF TempProfileSelectionNemH.FINDSET THEN
+        REPEAT
+          IF (TempProfileSelectionNemH."Participation Identifier Type" <> TempParticipationNemH."Identifier Type ID") OR
+            (TempProfileSelectionNemH."Participation Identifier Value" <> TempParticipationNemH."Identifier Value")
+          THEN BEGIN
+            ProfileSelParameterNemH.INIT;
+            ProfileSelParameterNemH.TRANSFERFIELDS(TempProfileSelectionNemH,TRUE);
+            ProfileSelParameterNemH."Participation Identifier Type" := TempParticipationNemH."Identifier Type ID";
+            ProfileSelParameterNemH."Participation Identifier Value" := TempParticipationNemH."Identifier Value";
+            ProfileSelParameterNemH.INSERT;
+            Found := TRUE;
+          END;
+        UNTIL TempProfileSelectionNemH.NEXT = 0;
+
+      IF NOT Found THEN
+        EXIT;
+
+      TempProfileSelectionNemH.DELETEALL;
+
+      IF ProfileSelParameterNemH.FINDSET THEN
+        REPEAT
+          TempProfileSelectionNemH.INIT;
+          TempProfileSelectionNemH.TRANSFERFIELDS(ProfileSelParameterNemH,TRUE);
+          TempProfileSelectionNemH.INSERT;
+        UNTIL ProfileSelParameterNemH.NEXT = 0;
+
+      ProfileSelParameterNemH.DELETEALL;
+    END;
+
+    LOCAL PROCEDURE CleanProfileSelections@6085573();
+    BEGIN
+      TempProfileSelection.RESET;
+      TempProfileSelection.DELETEALL(TRUE);
+    END;
+
+    LOCAL PROCEDURE ValidateParticipCountry@6086202();
+    VAR
+      DefaultParticipIDType@6086200 : Record 6086224;
+      ParticipationMgt@6086201 : Codeunit 6086222;
+    BEGIN
+      TempIdTypes.SETRANGE("Network Name","Network Name");
+      TempIdTypes.DELETEALL;
+      IF TempParticipation."Country/Region Code" IN ['NO','BE'] THEN BEGIN
+        IdentifierTypeEnabled := FALSE;
+        DefaultParticipIDType.GetDefIdTypeForCountry(TempParticipation."Country/Region Code","Network Name",TRUE);
+        TempParticipation."Identifier Type ID" := TempIdTypes."System ID";
+        TempIdTypes := DefaultParticipIDType;
+        TempIdTypes.INSERT;
+      END ELSE BEGIN
+        IdentifierTypeEnabled := TRUE;
+        DefaultParticipIDType.SETRANGE("Network Name","Network Name");
+        IF TempParticipation."Country/Region Code" <> '' THEN
+          DefaultParticipIDType.SETRANGE("Default in Country",TempParticipation."Country/Region Code")
+        ELSE
+          DefaultParticipIDType.SETRANGE(Default,TRUE);
+        IF DefaultParticipIDType.FINDFIRST THEN BEGIN
+          TempParticipation."Identifier Type ID" := DefaultParticipIDType."System ID";
+          TempIdTypes := DefaultParticipIDType;
+          TempIdTypes.INSERT;
+        END;
+      END;
+
+      ParticipationMgt.ValidateIdentifierValue(TempIdTypes,TempParticipation."Identifier Value");
+    END;
+
+    LOCAL PROCEDURE ParticipIdTypeLookup@6086205(VAR Text@6085573 : Text[50]);
+    VAR
+      ParticipantIDType@6085575 : Record 6086224;
+      ParticipIDTypeList@6085574 : Page 6086223;
+      EmptyGUID@6086220 : GUID;
+    BEGIN
+      ParticipantIDType.SETRANGE("Network Name","Network Name");
+      ParticipantIDType.SETFILTER("CDN GUID",'<>%1',EmptyGUID);
+      ParticipantIDType.SETRANGE(Enabled,TRUE);
+      ParticipantIDType.FilterOutDisabled();
+
+      ParticipIDTypeList.SETTABLEVIEW(ParticipantIDType);
+      IF Text <> '' THEN BEGIN
+        ParticipantIDType.SETRANGE("Scheme ID",Text);
+        IF ParticipantIDType.FINDFIRST THEN
+          ParticipIDTypeList.SETRECORD(ParticipantIDType)
+        ELSE BEGIN
+          ParticipantIDType.SETFILTER("Scheme ID",STRSUBSTNO('@*%1*',Text));
+          ParticipIDTypeList.SETTABLEVIEW(ParticipantIDType);
+        END;
+      END;
+
+      ParticipIDTypeList.LOOKUPMODE(TRUE);
+
+      IF ParticipIDTypeList.RUNMODAL = ACTION::LookupOK THEN BEGIN
+        ParticipIDTypeList.GETRECORD(ParticipantIDType);
+
+        Text := ParticipantIDType."Scheme ID";
+
+        IF "Network Name" = 'nemhandel' THEN BEGIN
+          TempIdTypesNemH.SETRANGE("Network Name","Network Name");
+          TempIdTypesNemH.DELETEALL;
+          TempIdTypesNemH := ParticipantIDType;
+          TempIdTypesNemH.INSERT;
+
+          TempParticipationNemH."Identifier Type ID" := ParticipantIDType."System ID";
+        END ELSE BEGIN
+          TempIdTypes.SETRANGE("Network Name","Network Name");
+          TempIdTypes.DELETEALL;
+          TempIdTypes := ParticipantIDType;
+          TempIdTypes.INSERT;
+
+          TempParticipation."Identifier Type ID" := ParticipantIDType."System ID";
+        END;
+        UpdateProfileListPart(TRUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE ValidatePeppolCountryCode@4();
+    BEGIN
+      TempParticipation.ValidateCountryCode;
+      ValidateParticipCountry;
+      IF (LastCountryCode <> TempParticipation."Country/Region Code") OR
+        (TempParticipation."Identifier Type ID" <> TempProfileSelection."Participation Identifier Type")
+        THEN
+          TempProfileSelection.DELETEALL;
+
+      WizardHelper.FillDefaultProfiles(TempParticipation,TempProfileSelection);
+      UpdateProfileListPart(FALSE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

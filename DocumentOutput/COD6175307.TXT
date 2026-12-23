@@ -1,0 +1,462 @@
+OBJECT Codeunit 6175307 CDO Electronic Document Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-03-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 112=rimd,
+                TableData 114=rimd,
+                TableData 297=rimd,
+                TableData 5992=rimd,
+                TableData 5994=rimd;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      PerformanceMgt@1000 : Codeunit 6175304;
+
+    PROCEDURE SendElectronicDocument@1(VAR VariantRec@1000 : Variant;EDocCode@1008 : Code[20];EMailTemplateLine@1006 : Record 6175284;UpdateNoPrinted@1016 : Boolean;LogXml@1017 : Boolean;SendEDoc@1019 : Boolean);
+    VAR
+      EMailTemplateHeader@1011 : Record 6175283;
+      EDocSendCode@1009 : Record 6175299;
+      DOFileTemp@1012 : TEMPORARY Record 6175301;
+      SalesInvoiceHeader@1002 : Record 112;
+      SalesCrMemoHeader@1003 : Record 114;
+      IssuedReminderHeader@1018 : Record 297;
+      ServiceInvoiceHeader@1005 : Record 5992;
+      ServiceCrMemoHeader@1007 : Record 5994;
+      DOEDocumentResponse@1001 : Codeunit 6175311;
+      LogMgt@1010 : Codeunit 6175319;
+      DOEvents@1020 : Codeunit 6175298;
+      RecRef@1004 : RecordRef;
+      EmailPdf@1013 : Boolean;
+      EmailXml@1014 : Boolean;
+      DOPrint@1015 : Boolean;
+      IsHandled@1021 : Boolean;
+    BEGIN
+      PerformanceMgt.EventBegin('CU 6175307 - SendElectronicDocument');
+      RecRef.GETTABLE(VariantRec);
+
+      IF EDocCode = '' THEN BEGIN
+        EMailTemplateHeader.GET(EMailTemplateLine."E-Mail Template Code");
+        EMailTemplateHeader.EMailPrint(EDocCode,EmailPdf,EmailXml,DOPrint,RecRef);
+        IF EDocCode = '' THEN BEGIN
+          PerformanceMgt.EventEnd;
+          EXIT;
+        END;
+      END;
+
+      EDocSendCode.GET(EDocCode);
+
+      IF RecRef.FINDSET THEN
+        REPEAT
+          CASE RecRef.NUMBER OF
+            DATABASE::"Sales Invoice Header":
+              BEGIN
+                IsHandled := FALSE;
+                DOEvents.OnBeforeEDoc(EMailTemplateLine,EDocCode,RecRef,UpdateNoPrinted,LogXml,SendEDoc,IsHandled);
+                IF IsHandled THEN
+                  EXIT;
+                RecRef.SETTABLE(SalesInvoiceHeader);
+                SalesInvoiceHeader.SETRECFILTER;
+
+                IF NOT SendVandDocument(SalesInvoiceHeader, EDocSendCode."Electronic Document Format") THEN BEGIN
+
+                  // Validation
+                  IF EDocSendCode."Sales Invoice Validation CU ID" > 0 THEN
+                    CODEUNIT.RUN(EDocSendCode."Sales Invoice Validation CU ID",SalesInvoiceHeader);
+
+                  // Export
+                  CASE EDocSendCode."Sales Invoice Export Type" OF
+                    EDocSendCode."Sales Invoice Export Type"::Report:
+                      BEGIN
+                        EDocSendCode.TESTFIELD("Sales Invoice Export ID");
+                        REPORT.RUNMODAL(EDocSendCode."Sales Invoice Export ID",FALSE,FALSE,SalesInvoiceHeader);
+                      END;
+                    EDocSendCode."Sales Invoice Export Type"::Codeunit:
+                      BEGIN
+                        EDocSendCode.TESTFIELD("Sales Invoice Export ID");
+                        CODEUNIT.RUN(EDocSendCode."Sales Invoice Export ID",SalesInvoiceHeader);
+                      END;
+                  END;
+                  DOEDocumentResponse.RenameFileNames(RecRef,EMailTemplateLine);
+
+                  // Add response to log and export file
+                  IF SendEDoc THEN BEGIN
+                    DOEDocumentResponse.GetExportResponse(DOFileTemp);
+                    IF DOFileTemp.FINDSET THEN
+                      REPEAT
+                        DOFileTemp.CALCFIELDS("File Blob");
+                        // Log if no delivery CU
+                        IF (EDocSendCode."Sales Invoice Delivery CU ID" = 0) AND LogXml THEN
+                          LogMgt.CreateEDocLogEntries(EMailTemplateLine,SalesInvoiceHeader,DOFileTemp."File Blob",DOFileTemp.Filename);
+                        // Export file
+                        ExportResponseFile(EDocSendCode."Export Folder",DOFileTemp);
+
+                        CreateSalesSourceDocs(RecRef,SalesInvoiceHeader."No.",DOFileTemp);
+                      UNTIL DOFileTemp.NEXT = 0;
+
+                    // Delivery
+                    IF SendEDoc AND (EDocSendCode."Sales Invoice Delivery CU ID" > 0) THEN BEGIN
+                      CODEUNIT.RUN(EDocSendCode."Sales Invoice Delivery CU ID",SalesInvoiceHeader);
+                      CreateLogOnDelivery(DOFileTemp,SalesInvoiceHeader,EMailTemplateLine);
+                    END;
+                    IF NOT DOFileTemp.ISEMPTY THEN
+                      DOFileTemp.SETFILTER("Entry No.",'>%1',DOFileTemp."Entry No.");
+                  END;
+                  IF UpdateNoPrinted THEN BEGIN
+                    SalesInvoiceHeader.FIND;
+                    SalesInvoiceHeader."No. Printed" += 1;
+                    SalesInvoiceHeader.MODIFY;
+                  END;
+                END; // SendVandDocument
+                DOEvents.OnAfterEDoc(EMailTemplateLine,EDocCode,RecRef,UpdateNoPrinted,LogXml,SendEDoc);
+              END;
+
+            DATABASE::"Sales Cr.Memo Header":
+              BEGIN
+                IsHandled := FALSE;
+                DOEvents.OnBeforeEDoc(EMailTemplateLine,EDocCode,RecRef,UpdateNoPrinted,LogXml,SendEDoc,IsHandled);
+                IF IsHandled THEN
+                  EXIT;
+                RecRef.SETTABLE(SalesCrMemoHeader);
+                SalesCrMemoHeader.SETRECFILTER;
+
+                IF NOT SendVandDocument(SalesCrMemoHeader,EDocSendCode."Electronic Document Format") THEN BEGIN
+
+                  // Validation
+                  IF EDocSendCode."Credit Memo Validation CU ID" > 0 THEN
+                    CODEUNIT.RUN(EDocSendCode."Credit Memo Validation CU ID",SalesCrMemoHeader);
+
+                  // Export
+                  CASE EDocSendCode."Credit Memo Export Type" OF
+                    EDocSendCode."Credit Memo Export Type"::Report:
+                      BEGIN
+                        EDocSendCode.TESTFIELD("Credit Memo Export ID");
+                        REPORT.RUNMODAL(EDocSendCode."Credit Memo Export ID",FALSE,FALSE,SalesCrMemoHeader);
+                      END;
+                    EDocSendCode."Credit Memo Export Type"::Codeunit:
+                      BEGIN
+                        EDocSendCode.TESTFIELD("Credit Memo Export ID");
+                        CODEUNIT.RUN(EDocSendCode."Credit Memo Export ID",SalesCrMemoHeader);
+                      END;
+                  END;
+                  DOEDocumentResponse.RenameFileNames(RecRef,EMailTemplateLine);
+
+                  // Add response to log and export file
+                  IF SendEDoc THEN BEGIN
+                    DOEDocumentResponse.GetExportResponse(DOFileTemp);
+                    IF DOFileTemp.FINDSET THEN
+                      REPEAT
+                        DOFileTemp.CALCFIELDS("File Blob");
+                        // Log if no delivery CU
+                        IF (EDocSendCode."Credit Memo Delivery CU ID" = 0) AND LogXml THEN
+                          LogMgt.CreateEDocLogEntries(EMailTemplateLine,SalesCrMemoHeader,DOFileTemp."File Blob",DOFileTemp.Filename);
+                        // Export file
+                        ExportResponseFile(EDocSendCode."Export Folder",DOFileTemp);
+                        CreateSalesSourceDocs(RecRef,SalesInvoiceHeader."No.",DOFileTemp);
+                      UNTIL DOFileTemp.NEXT = 0;
+
+                    // Delivery
+                    IF EDocSendCode."Credit Memo Delivery CU ID" > 0 THEN BEGIN
+                      CODEUNIT.RUN(EDocSendCode."Credit Memo Delivery CU ID",SalesCrMemoHeader);
+                      CreateLogOnDelivery(DOFileTemp,SalesCrMemoHeader,EMailTemplateLine);
+                    END;
+                    IF NOT DOFileTemp.ISEMPTY THEN
+                      DOFileTemp.SETFILTER("Entry No.",'>%1',DOFileTemp."Entry No.");
+                  END;
+                  IF UpdateNoPrinted THEN BEGIN
+                    SalesCrMemoHeader.FIND;
+                    SalesCrMemoHeader."No. Printed" += 1;
+                    SalesCrMemoHeader.MODIFY;
+                  END;
+                END; // SendVandDocument
+                DOEvents.OnAfterEDoc(EMailTemplateLine,EDocCode,RecRef,UpdateNoPrinted,LogXml,SendEDoc);
+              END;
+
+            DATABASE::"Issued Reminder Header":
+              BEGIN
+                IsHandled := FALSE;
+                DOEvents.OnBeforeEDoc(EMailTemplateLine,EDocCode,RecRef,UpdateNoPrinted,LogXml,SendEDoc,IsHandled);
+                IF IsHandled THEN
+                  EXIT;
+                RecRef.SETTABLE(IssuedReminderHeader);
+                IssuedReminderHeader.SETRECFILTER;
+
+                // Validation
+                IF EDocSendCode."Reminder Validation CU ID" > 0 THEN
+                  CODEUNIT.RUN(EDocSendCode."Reminder Validation CU ID",IssuedReminderHeader);
+
+                // Export
+                CASE EDocSendCode."Reminder Export Type" OF
+                  EDocSendCode."Reminder Export Type"::Report:
+                    BEGIN
+                      EDocSendCode.TESTFIELD("Reminder Export ID");
+                      REPORT.RUNMODAL(EDocSendCode."Reminder Export ID",FALSE,FALSE,IssuedReminderHeader);
+                    END;
+                  EDocSendCode."Reminder Export Type"::Codeunit:
+                    BEGIN
+                      EDocSendCode.TESTFIELD("Reminder Export ID");
+                      CODEUNIT.RUN(EDocSendCode."Reminder Export ID",IssuedReminderHeader);
+                    END;
+                END;
+                DOEDocumentResponse.RenameFileNames(RecRef,EMailTemplateLine);
+
+                // Add response to log and export file
+                IF SendEDoc THEN BEGIN
+                  DOEDocumentResponse.GetExportResponse(DOFileTemp);
+                  IF DOFileTemp.FINDSET THEN
+                    REPEAT
+                      DOFileTemp.CALCFIELDS("File Blob");
+
+                      // Log if no delivery CU
+                      IF (EDocSendCode."Reminder Delivery CU ID" = 0) AND LogXml THEN
+                        LogMgt.CreateEDocLogEntries(EMailTemplateLine,IssuedReminderHeader,DOFileTemp."File Blob",DOFileTemp.Filename);
+
+                      // Export file
+                      ExportResponseFile(EDocSendCode."Export Folder",DOFileTemp);
+                    UNTIL DOFileTemp.NEXT = 0;
+
+                  // Delivery
+                  IF EDocSendCode."Reminder Delivery CU ID" > 0 THEN BEGIN
+                    CODEUNIT.RUN(EDocSendCode."Reminder Delivery CU ID",IssuedReminderHeader);
+                    CreateLogOnDelivery(DOFileTemp,IssuedReminderHeader,EMailTemplateLine);
+                  END;
+
+                  IF NOT DOFileTemp.ISEMPTY THEN
+                    DOFileTemp.SETFILTER("Entry No.",'>%1',DOFileTemp."Entry No.");
+                END;
+
+                IF UpdateNoPrinted THEN BEGIN
+                    IssuedReminderHeader.FIND;
+                  IssuedReminderHeader."No. Printed" += 1;
+                  IssuedReminderHeader.MODIFY;
+                END;
+                DOEvents.OnAfterEDoc(EMailTemplateLine,EDocCode,RecRef,UpdateNoPrinted,LogXml,SendEDoc);
+              END;
+
+            DATABASE::"Service Invoice Header":
+              BEGIN
+                IsHandled := FALSE;
+                DOEvents.OnBeforeEDoc(EMailTemplateLine,EDocCode,RecRef,UpdateNoPrinted,LogXml,SendEDoc,IsHandled);
+                IF IsHandled THEN
+                  EXIT;
+                RecRef.SETTABLE(ServiceInvoiceHeader);
+                ServiceInvoiceHeader.SETRECFILTER;
+
+                IF NOT SendVandDocument(ServiceInvoiceHeader,EDocSendCode."Electronic Document Format") THEN BEGIN
+                  // Validation
+                  IF EDocSendCode."Ser.SalesInv. Validation CU ID" > 0 THEN
+                    CODEUNIT.RUN(EDocSendCode."Ser.SalesInv. Validation CU ID",ServiceInvoiceHeader);
+
+                  // Export
+                  CASE EDocSendCode."Service Sales Inv. Export Type" OF
+                    EDocSendCode."Service Sales Inv. Export Type"::Report:
+                      BEGIN
+                        EDocSendCode.TESTFIELD("Service Sales Inv. Export ID");
+                        REPORT.RUNMODAL(EDocSendCode."Service Sales Inv. Export ID",FALSE,FALSE,ServiceInvoiceHeader);
+                      END;
+                    EDocSendCode."Service Sales Inv. Export Type"::Codeunit:
+                      BEGIN
+                        EDocSendCode.TESTFIELD("Service Sales Inv. Export ID");
+                        CODEUNIT.RUN(EDocSendCode."Service Sales Inv. Export ID",ServiceInvoiceHeader);
+                      END;
+                  END;
+                  DOEDocumentResponse.RenameFileNames(RecRef,EMailTemplateLine);
+
+                  // Add response to log and export file
+                  IF SendEDoc THEN BEGIN
+                    DOEDocumentResponse.GetExportResponse(DOFileTemp);
+                    IF DOFileTemp.FINDSET THEN
+                      REPEAT
+                        DOFileTemp.CALCFIELDS("File Blob");
+                        // Log if no delivery CU
+                        IF (EDocSendCode."Ser. Sales Inv. Delivery CU ID" = 0) AND LogXml THEN
+                          LogMgt.CreateEDocLogEntries(EMailTemplateLine,ServiceInvoiceHeader,DOFileTemp."File Blob",DOFileTemp.Filename);
+                        // Export file
+                        ExportResponseFile(EDocSendCode."Export Folder",DOFileTemp);
+                      UNTIL DOFileTemp.NEXT = 0;
+
+                    // Delivery
+                    IF EDocSendCode."Ser. Sales Inv. Delivery CU ID" > 0 THEN BEGIN
+                      CODEUNIT.RUN(EDocSendCode."Ser. Sales Inv. Delivery CU ID",ServiceInvoiceHeader);
+                      CreateLogOnDelivery(DOFileTemp,ServiceInvoiceHeader,EMailTemplateLine);
+                    END;
+                    IF NOT DOFileTemp.ISEMPTY THEN
+                      DOFileTemp.SETFILTER("Entry No.",'>%1',DOFileTemp."Entry No.");
+                  END;
+                  IF UpdateNoPrinted THEN BEGIN
+                    ServiceInvoiceHeader.FIND;
+                    ServiceInvoiceHeader."No. Printed" += 1;
+                    ServiceInvoiceHeader.MODIFY;
+                  END;
+                END; // SendVandDocument
+                DOEvents.OnAfterEDoc(EMailTemplateLine,EDocCode,RecRef,UpdateNoPrinted,LogXml,SendEDoc);
+              END;
+
+            DATABASE::"Service Cr.Memo Header":
+              BEGIN
+                IsHandled := FALSE;
+                DOEvents.OnBeforeEDoc(EMailTemplateLine,EDocCode,RecRef,UpdateNoPrinted,LogXml,SendEDoc,IsHandled);
+                IF IsHandled THEN
+                  EXIT;
+                RecRef.SETTABLE(ServiceCrMemoHeader);
+                ServiceCrMemoHeader.SETRECFILTER;
+                IF NOT SendVandDocument(ServiceCrMemoHeader,EDocSendCode."Electronic Document Format") THEN BEGIN
+
+                  // Validation
+                  IF EDocSendCode."Ser. Cr. Memo Validation CU ID" > 0 THEN
+                    CODEUNIT.RUN(EDocSendCode."Ser. Cr. Memo Validation CU ID",ServiceCrMemoHeader);
+
+                  // Export
+                  CASE EDocSendCode."Service Cr. Memo Export Type" OF
+                    EDocSendCode."Service Cr. Memo Export Type"::Report:
+                      BEGIN
+                        EDocSendCode.TESTFIELD("Service Credit Memo Export ID");
+                        REPORT.RUNMODAL(EDocSendCode."Service Credit Memo Export ID",FALSE,FALSE,ServiceCrMemoHeader);
+                      END;
+                    EDocSendCode."Service Cr. Memo Export Type"::Codeunit:
+                      BEGIN
+                        EDocSendCode.TESTFIELD("Service Credit Memo Export ID");
+                        CODEUNIT.RUN(EDocSendCode."Service Credit Memo Export ID",ServiceCrMemoHeader);
+                      END;
+                  END;
+                  DOEDocumentResponse.RenameFileNames(RecRef,EMailTemplateLine);
+
+                  // Add response to log and export file
+                  IF SendEDoc THEN BEGIN
+                    DOEDocumentResponse.GetExportResponse(DOFileTemp);
+                    IF DOFileTemp.FINDSET THEN
+                      REPEAT
+                        DOFileTemp.CALCFIELDS("File Blob");
+                        // Log if no delivery CU
+                        IF (EDocSendCode."Service Cr.Memo Delivery CU ID" = 0) AND LogXml THEN
+                          LogMgt.CreateEDocLogEntries(EMailTemplateLine,ServiceCrMemoHeader,DOFileTemp."File Blob",DOFileTemp.Filename);
+                        // Export file
+                        ExportResponseFile(EDocSendCode."Export Folder",DOFileTemp);
+                      UNTIL DOFileTemp.NEXT = 0;
+
+                    // Delivery
+                    IF EDocSendCode."Service Cr.Memo Delivery CU ID" > 0 THEN BEGIN
+                      CODEUNIT.RUN(EDocSendCode."Service Cr.Memo Delivery CU ID",ServiceCrMemoHeader);
+                      CreateLogOnDelivery(DOFileTemp,ServiceCrMemoHeader,EMailTemplateLine);
+                    END;
+
+                    IF NOT DOFileTemp.ISEMPTY THEN
+                      DOFileTemp.SETFILTER("Entry No.",'>%1',DOFileTemp."Entry No.");
+                  END;
+                  IF UpdateNoPrinted THEN BEGIN
+                    ServiceCrMemoHeader.FIND;
+                    ServiceCrMemoHeader."No. Printed" += 1;
+                    ServiceCrMemoHeader.MODIFY;
+                  END;
+                END; // SendVandDocument
+                DOEvents.OnAfterEDoc(EMailTemplateLine,EDocCode,RecRef,UpdateNoPrinted,LogXml,SendEDoc);
+              END;
+          END;
+        UNTIL RecRef.NEXT = 0;
+      IF RecRef.COUNT > 1 THEN BEGIN
+        DOFileTemp.RESET;
+        DOEDocumentResponse.SetExportResponse(DOFileTemp);
+      END;
+      PerformanceMgt.EventEnd;
+    END;
+
+    LOCAL PROCEDURE CreateLogOnDelivery@9(VAR DOFileTemp@1002 : Record 6175301;VariantRec@1003 : Variant;EMailTemplateLine@1004 : Record 6175284);
+    VAR
+      DOEDocumentResponse@1007 : Codeunit 6175311;
+      LogMgt@1006 : Codeunit 6175319;
+      DeliveryOK@1001 : Boolean;
+      ErrorMessage@1000 : Text;
+    BEGIN
+      // Create log on delivery
+      DOEDocumentResponse.GetDeliveryResponse(DeliveryOK,ErrorMessage);
+      IF DeliveryOK THEN
+        IF DOFileTemp.FINDSET THEN
+          REPEAT
+            DOFileTemp.CALCFIELDS("File Blob");
+            LogMgt.CreateEDocLogEntries(EMailTemplateLine,VariantRec,DOFileTemp."File Blob",DOFileTemp.Filename);
+          UNTIL DOFileTemp.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE ExportResponseFile@6(ExportFolder@1000 : Text;VAR DOFile@1001 : Record 6175301);
+    BEGIN
+      IF ExportFolder = '' THEN
+        EXIT;
+      DOFile.ExportServerFile(ExportFolder + DOFile.Filename);
+    END;
+
+    PROCEDURE GetEdocCode@2(RecordVariant@1000 : Variant) EDocCode : Code[20];
+    VAR
+      EMailTemplateHeader@1010 : Record 6175283;
+      EMailTemplateLine@1009 : Record 6175284;
+      SalesHeader@1002 : Record 36;
+      SalesInvoiceHeader@1003 : Record 112;
+      SalesCrMemoHeader@1004 : Record 114;
+      ServiceInvoiceHeader@1005 : Record 5992;
+      ServiceCrMemoHeader@1006 : Record 5994;
+      DOEMailHandler@1007 : Codeunit 6175303;
+      RecRef@1001 : RecordRef;
+      ReportID@1008 : Integer;
+      EmailPdf@1013 : Boolean;
+      EmailXml@1012 : Boolean;
+      DOPrint@1011 : Boolean;
+    BEGIN
+      RecRef.GETTABLE(RecordVariant);
+      ReportID := DOEMailHandler.GetReportID(RecRef);
+      IF ReportID = -1 THEN
+        EXIT('');
+
+      IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(DOEMailHandler.GetReportSelectionFromTable(RecRef),ReportID,'',RecRef) THEN BEGIN
+        EMailTemplateHeader.GET(EMailTemplateLine."E-Mail Template Code");
+        EMailTemplateHeader.EMailPrint(EDocCode,EmailPdf,EmailXml,DOPrint,RecRef);
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateSalesSourceDocs@3(RecordFilter@1001 : RecordRef;DocumentNo@1006 : Code[20];VAR DOFile@1000 : Record 6175301);
+    VAR
+      DOSetup@1003 : Record 6175281;
+      IncomingDocumentAttachment@1005 : Record 133;
+      ImportAttachmentIncDoc@1004 : Codeunit 134;
+      FileName@1002 : Text;
+    BEGIN
+      IF NOT DOSetup.GET() THEN
+        EXIT;
+
+      IF NOT DOSetup."Create Sales Source Documents" THEN
+        EXIT;
+
+      CLEAR(IncomingDocumentAttachment.Content);
+      IncomingDocumentAttachment.Content := DOFile."File Blob";
+
+      IF IncomingDocumentAttachment.Content.HASVALUE THEN BEGIN
+        IncomingDocumentAttachment.SetFiltersFromMainRecord(RecordFilter,IncomingDocumentAttachment);
+        FileName := STRSUBSTNO('Digital Document %1',DocumentNo);
+        ImportAttachmentIncDoc.ImportAttachment(IncomingDocumentAttachment,FileName);
+      END;
+    END;
+
+    LOCAL PROCEDURE SendVandDocument@11(PostedDocumentVariant@1001 : Variant;ElectronicFormat@1000 : Code[20]) : Boolean;
+    VAR
+      TempDocumentSendingProfile@1003 : TEMPORARY Record 60;
+      ReportDistributionManagement@1002 : Codeunit 452;
+    BEGIN
+      IF ElectronicFormat = '' THEN
+        EXIT(FALSE);
+      TempDocumentSendingProfile."Electronic Format" := ElectronicFormat;
+      ReportDistributionManagement.VANDocumentReport(PostedDocumentVariant,TempDocumentSendingProfile);
+      EXIT(TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

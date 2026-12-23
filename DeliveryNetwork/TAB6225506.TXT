@@ -1,0 +1,126 @@
+OBJECT Table 6225506 CTS-CDN XML Structure Ext.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=16-02-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=XML-strukturudvidelse;
+               DEU=XML-Struktur Erweiterung;
+               ENU=XML Structure Extension;
+               ESP=Extensi¢n de estructura XML;
+               FIN=XML-Rakennelaajennus;
+               FRA=Extension structure XML;
+               NLD=XML Structuur Extensie;
+               NOR=XML strukturutvidelse;
+               PLK=Rozszerzenie struktury XML;
+               SVE=XML Structure Extension;
+               PTG=ExtensÆo de estrutura XML];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Extension Code      ;Code20        ;CaptionML=[DAN=Udvidelseskode;
+                                                              DEU=Erweiterungscode;
+                                                              ENU=Extension Code;
+                                                              ESP=C¢digo extensi¢n;
+                                                              FIN=Laajennuskoodi;
+                                                              FRA=Code extension;
+                                                              NLD=Extensiecode;
+                                                              NOR=Utvidelseskode;
+                                                              PLK=Kod rozszerzenia;
+                                                              SVE=Till„ggskod;
+                                                              PTG=C¢digo de extensÆo] }
+    { 2   ;   ;Reference Entry ID  ;GUID          ;CaptionML=[DAN=Referencel›benr;
+                                                              DEU=Referenz Eintrags-ID;
+                                                              ENU=Reference Entry ID;
+                                                              ESP=Id. anotaci¢n referencia;
+                                                              FIN=Viitemerkint„ ID;
+                                                              FRA=ID de ligne de r‚f‚rence;
+                                                              NLD=Referentie Ingave ID;
+                                                              NOR=Referansel›penr;
+                                                              PLK=Identyfikator zapisu odwoˆania;
+                                                              SVE=Referenspost-ID;
+                                                              PTG=ID de Referˆncia de Movimento];
+                                                   Description=Entry of the standard XML Structure that should be replaced or removed. }
+    { 3   ;   ;Extension Entry ID  ;GUID          ;CaptionML=[DAN=Udvidelsesl›benr;
+                                                              DEU=Erweiterung Eintrags-ID;
+                                                              ENU=Extension Entry ID;
+                                                              ESP=ID entrada extensi¢n;
+                                                              FIN=Laajennusmerkint„ ID;
+                                                              FRA=ID denregistrement d'extension;
+                                                              NLD=Exyensie Ingave ID;
+                                                              NOR=Udvidelsesl›penr;
+                                                              PLK=Identyfikator zapisu rozszerzenia;
+                                                              SVE=Till„ggs l”p-ID;
+                                                              PTG=ID de Movimento de ExtensÆo];
+                                                   Description=New extension Entry that should replace or be added. }
+    { 4   ;   ;Type                ;Option        ;OnValidate=VAR
+                                                                EmptyGuid@1000 : GUID;
+                                                              BEGIN
+                                                                CASE Type OF
+                                                                  Type::Replace:
+                                                                    BEGIN
+                                                                      Rec.TESTFIELD(Where,Rec.Where::" ");
+                                                                      Rec.TESTFIELD("Extension Entry ID");
+                                                                      Rec.TESTFIELD("Reference Entry ID");
+                                                                    END;
+                                                                  Type::Remove:
+                                                                    BEGIN
+                                                                      Rec.TESTFIELD(Where,Rec.Where::" ");
+                                                                      Rec.TESTFIELD("Extension Entry ID",EmptyGuid);
+                                                                      Rec.TESTFIELD("Reference Entry ID");
+                                                                    END;
+                                                                  Type::Add:
+                                                                    BEGIN
+                                                                      Rec.TESTFIELD("Extension Entry ID");
+                                                                      Rec.TESTFIELD("Reference Entry ID");
+                                                                    END;
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FIN=Tyyppi;
+                                                              FRA=Type;
+                                                              ITA=Tipo;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              PLK=Typ;
+                                                              SVE=Typ;
+                                                              PTG=Tipo];
+                                                   OptionString=Replace,Add,Remove }
+    { 5   ;   ;Where               ;Option        ;CaptionML=[DAN=Hvor;
+                                                              DEU=Position;
+                                                              ENU=Where;
+                                                              ESP=D¢nde;
+                                                              FIN=Miss„;
+                                                              FRA=O—;
+                                                              NLD=Waar;
+                                                              NOR=Hvor;
+                                                              PLK=Gdzie;
+                                                              SVE=Var;
+                                                              PTG=Onde];
+                                                   OptionString=[ ,Before,After];
+                                                   Description=When the Type is Add, this will be used to define where should the Extension Entry be added. }
+  }
+  KEYS
+  {
+    {    ;Extension Code,Reference Entry ID,Extension Entry ID,Type;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

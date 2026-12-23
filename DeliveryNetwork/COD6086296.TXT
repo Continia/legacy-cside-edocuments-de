@@ -1,0 +1,63 @@
+OBJECT Codeunit 6086296 CTS-CDN Fill Registration No.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-02-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    TableNo=6086225;
+    OnRun=BEGIN
+            FillRegistrationNoInCompanyInfo(Rec);
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE FillRegistrationNoInCompanyInfo@1(Participation@1002 : Record 6086225);
+    VAR
+      CompanyInfo@1001 : Record 79;
+      NetworkMgt@1000 : Codeunit 6225517;
+    BEGIN
+      IF Participation.ISTEMPORARY THEN
+          EXIT;
+
+      IF NOT (Participation."Network Name" = NetworkMgt.GetNemHandelNetworkName) THEN
+          EXIT;
+
+      IF NOT (Participation."Registration Status" = Participation."Registration Status"::Connected) THEN
+          EXIT;
+
+      CompanyInfo.GET;
+      IF CompanyInfo."Registration No." = Participation."VAT Registration No." THEN
+          EXIT;
+
+      IF NOT ((CompanyInfo."Registration No." = '') AND (Participation."VAT Registration No." <> '')) THEN
+          EXIT;
+
+
+      IF NOT IsValidCVRNumber(Participation."VAT Registration No.") THEN
+          EXIT;
+
+      CompanyInfo.VALIDATE("Registration No.",Participation."VAT Registration No.");
+      CompanyInfo.MODIFY;
+    END;
+
+    PROCEDURE IsValidCVRNumber@2(CVRNumber@1000 : Text[20]) : Boolean;
+    VAR
+      RegexMgt@1001 : Codeunit 6192845;
+    BEGIN
+      IF NOT RegexMgt.IsMatch(CVRNumber,'^(\d{8}|A/S\d{3,6})$') THEN
+          EXIT(FALSE)
+      ELSE
+          EXIT(TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

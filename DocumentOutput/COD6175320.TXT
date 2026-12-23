@@ -1,0 +1,148 @@
+OBJECT Codeunit 6175320 CDO String Functions
+{
+  OBJECT-PROPERTIES
+  {
+    Date=26-04-23;
+    Time=14:00:00;
+    Version List=CDOW19.00.00.8.00.03;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE AddString@1(String1@1000 : Text;String2@1001 : Text;Delimiter@1002 : Text) : Text;
+    BEGIN
+      IF (String1 <> '') AND (String2 <> '') THEN
+        EXIT(STRSUBSTNO('%1%2%3',String1,Delimiter,String2))
+      ELSE
+        IF String1 <> '' THEN
+          EXIT(String1)
+        ELSE
+          IF String2 <> '' THEN
+            EXIT(String2);
+    END;
+
+    [TryFunction]
+    PROCEDURE ReadStreamToString@2(VAR ReadStream@1000 : InStream;VAR ReturnValue@1001 : Text);
+    VAR
+      CrLf@1002 : Text[2];
+      TextLine@1003 : Text;
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+
+      ReadStream.READTEXT(TextLine);
+      ReturnValue := TextLine;
+
+      WHILE NOT ReadStream.EOS DO BEGIN
+          ReadStream.READTEXT(TextLine);
+          ReturnValue += CrLf + TextLine;
+      END;
+    END;
+
+    PROCEDURE CutAtSeperator@3(VAR String@1000 : Text;Seperator@1003 : Text[1]) ReturnValue : Text;
+    VAR
+      Pos@1002 : Integer;
+    BEGIN
+      Pos := STRPOS(String,Seperator);
+      IF Pos > 0 THEN BEGIN
+        ReturnValue := COPYSTR(String,1,Pos - 1);
+        String := COPYSTR(String,Pos + 1);
+      END ELSE BEGIN
+        ReturnValue := String;
+        String := '';
+      END;
+    END;
+
+    PROCEDURE Replace@4(String@1000 : Text;Find@1004 : Text;Replace@1001 : Text) : Text;
+    VAR
+      Pos@1002 : Integer;
+      FindLength@1003 : Integer;
+    BEGIN
+      FindLength := STRLEN(Find);
+      WHILE STRPOS(String, Find) > 0 DO BEGIN
+        Pos := STRPOS(String, Find);
+        String := DELSTR(String, Pos) + Replace + COPYSTR(String, Pos + FindLength);
+      END;
+      EXIT(String);
+    END;
+
+    PROCEDURE Contains@5(String@1000 : Text;Value@1001 : Text) : Boolean;
+    BEGIN
+      EXIT(STRPOS(String, Value) > 0)
+    END;
+
+    PROCEDURE GetBodyFromHtml@6(HtmlText@1000 : Text) : Text;
+    VAR
+      StartPos@1001 : Integer;
+      EndPos@1002 : Integer;
+    BEGIN
+      StartPos := STRPOS(LOWERCASE(HtmlText),'<body>');
+      IF StartPos = 0 THEN
+        EXIT;
+
+      EndPos := STRPOS(LOWERCASE(HtmlText),'</body>');
+      IF (EndPos = 0) OR (EndPos < StartPos)  THEN
+        EXIT;
+      StartPos += 6;
+      EXIT(COPYSTR(HtmlText,StartPos,EndPos - StartPos));
+    END;
+
+    PROCEDURE GetPlainTextFromHtml@7(HtmlText@1000 : Text) ReturnValue : Text;
+    VAR
+      HttpUtility@1002 : DotNet "'System.Web, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Web.HttpUtility";
+      CrLf@1001 : Text[2];
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+
+      ReturnValue := HttpUtility.HtmlDecode(HtmlText);
+      //ReturnValue := RegexReplace(HtmlText,'(>|$)(\W)+<',''); // Whitespace
+      ReturnValue := RegexReplace(ReturnValue,'<(br|BR)\s{0,1}\/{0,1}>',CrLf); // Replase <br> with CrLf
+      //ReturnValue := RegexReplace(ReturnValue,'<(/p|/P)\s{0,1}>',CrLf); // Replace </p> with CrLf
+      ReturnValue := RegexReplace(ReturnValue,'<[^>]*(>|$)',''); // Replace tags
+      ReturnValue := RegexReplaceMultiline(ReturnValue,'^ +',''); // Whitespace in beginning of each line
+    END;
+
+    PROCEDURE RegexReplace@55(Input@1000 : Text;Pattern@1001 : Text;Replacement@1002 : Text) : Text;
+    VAR
+      Regex@1003 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Text.RegularExpressions.Regex";
+      NewString@1004 : Text;
+    BEGIN
+      Regex := Regex.Regex(Pattern);
+      NewString := Regex.Replace(Input,Replacement);
+      EXIT(NewString);
+    END;
+
+    PROCEDURE RegexReplaceMultiline@27(Input@1000 : Text;Pattern@1001 : Text;Replacement@1002 : Text) : Text;
+    VAR
+      Regex@1003 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Text.RegularExpressions.Regex";
+      RegexOptions@1005 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Text.RegularExpressions.RegexOptions";
+      NewString@1004 : Text;
+    BEGIN
+      Regex := Regex.Regex(Pattern,RegexOptions.Multiline);
+      NewString := Regex.Replace(Input,Replacement);
+      EXIT(NewString);
+    END;
+
+    PROCEDURE RegexReplaceIgnoreCase@52(Input@1000 : Text;Pattern@1001 : Text;Replacement@1002 : Text) : Text;
+    VAR
+      Regex@1003 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Text.RegularExpressions.Regex";
+      RegexOptions@1005 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Text.RegularExpressions.RegexOptions";
+      NewString@1004 : Text;
+    BEGIN
+      Regex := Regex.Regex(Pattern,RegexOptions.IgnoreCase);
+      NewString := Regex.Replace(Input,Replacement);
+      EXIT(NewString);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

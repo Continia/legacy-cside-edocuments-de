@@ -1,0 +1,301 @@
+OBJECT Codeunit 6225603 CTS-CDN Identifier Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=20:32:36;
+    Version List=DNW114.00.00.25.04x;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      NoParticipationIDTypeErr@1003 : TextConst '@@@=No Participation ID Type found with Recipient ID Type GLN;DAN=Ingen %1 fundet med %2 %3.;DEU=Es wurde keine %1 fÅr %2 %3 gefunden.;ENU=No %1 found with %2 %3.;ESP=No se encuentra %1 con %2 %3.;FIN=Numero %1 ei lîytynyt yhdessÑ %2 %3.;FRA=Aucun %1 trouvÇ avec %2 %3.;NLD=Geen %1 gevonden met %2 %3.;NOR=Ingen %1 funnet med %2 %3.;PLK=Nie znaleziono %1 z %2 %3.;SVE=Ingen %1 hittades med %2 %3.;PTG=Nenhum %1 encontrado com %2 %3.';
+
+    PROCEDURE GetCustomerParticipantInfo@4(CustomerSetup@1004 : Record 6086236;VAR IdTypeId@1002 : Integer;VAR IdValue@1000 : Text[1024]);
+    VAR
+      Customer@1012 : Record 18;
+      CompanyInfo@1011 : Record 79;
+      IdType@1010 : Record 6086224;
+      ElectronicFormat@1001 : Record 6086250;
+      ParticipationMgt@1008 : Codeunit 6086222;
+      eDocDataLibrary@1007 : Codeunit 6225518;
+      LocalizationMgt@1006 : Codeunit 6086235;
+      CountryCode@1003 : Code[10];
+    BEGIN
+      IdTypeId := 0;
+      IdValue := '';
+
+      IF (CustomerSetup."Electronic Format" = '') THEN
+        EXIT;
+
+      IF NOT ElectronicFormat.GET(CustomerSetup."Electronic Format") THEN
+        EXIT;
+
+      IF ElectronicFormat."Network Name" = '' THEN
+        EXIT;
+
+      CASE CustomerSetup."CDN Receiver Type" OF
+        CustomerSetup."CDN Receiver Type"::VAT:
+          IF (IdTypeId = 0) OR (IdValue = '') THEN BEGIN
+            IF CustomerSetup."Customer No." = '' THEN BEGIN
+              CompanyInfo.GET;
+              IdType.GetVATIdTypeForCountry(CompanyInfo."Country/Region Code",ElectronicFormat."Network Name",FALSE);
+              IdValue := LocalizationMgt.GetCompanyIdentifier(CompanyInfo,IdType,FALSE);
+              CountryCode := CompanyInfo."Country/Region Code";
+            END ELSE BEGIN
+              Customer.GET(CustomerSetup."Customer No.");
+              IdType.GetVATIdTypeForCountry(Customer."Country/Region Code",ElectronicFormat."Network Name",FALSE);
+              IdValue := LocalizationMgt.GetCustomerIdentifier(Customer,IdType,FALSE);
+              CountryCode := Customer."Country/Region Code";
+            END;
+
+            eDocDataLibrary.ValidateEndPointID(IdType,IdValue,CountryCode);
+
+            IdTypeId := IdType."System ID";
+            ParticipationMgt.ValidateIdentifierValue2(IdType,IdValue,ElectronicFormat."Network Name");
+          END;
+        CustomerSetup."CDN Receiver Type"::GLN:
+          IF (IdTypeId = 0) OR (IdValue = '') THEN BEGIN
+            IdType.GetGLNType(ElectronicFormat."Network Name");
+            IdTypeId := IdType."System ID";
+            IF CustomerSetup."Customer No." = '' THEN BEGIN
+              CompanyInfo.GET;
+              IdValue := CompanyInfo.GLN;
+            END ELSE BEGIN
+              Customer.GET(CustomerSetup."Customer No.");
+              IdValue := Customer.GLN;
+            END;
+          END;
+        CustomerSetup."CDN Receiver Type"::Other:
+          BEGIN
+            IdTypeId := CustomerSetup."CDN Receiver ID Type";
+            IdValue := CustomerSetup."CDN Receiver ID Value";
+            IF IdType.GET(IdTypeId) THEN;
+          END;
+      END;
+    END;
+
+    PROCEDURE GetVendorParticipantInfo@2(VendorSetup@1000 : Record 6086239;VAR IdTypeId@1001 : Integer;VAR IdValue@1003 : Text[1024]);
+    VAR
+      Vendor@1009 : Record 23;
+      CompanyInfo@1010 : Record 79;
+      IdType@1012 : Record 6086224;
+      ConfigMgt@1008 : Codeunit 6086236;
+      ElectronicFormat@1005 : Record 6086250;
+      ParticipationMgt@6086200 : Codeunit 6086222;
+      eDocDataLibrary@1006 : Codeunit 6225518;
+      LocalizationMgt@6086220 : Codeunit 6086235;
+      CountryCode@1004 : Code[10];
+    BEGIN
+      IdTypeId := 0;
+      IdValue := '';
+
+      IF (VendorSetup."Electronic Format" = '') THEN
+        EXIT;
+
+      IF NOT ElectronicFormat.GET(VendorSetup."Electronic Format") THEN
+        EXIT;
+
+      IF ElectronicFormat."Network Name" = '' THEN
+        EXIT;
+
+      CASE VendorSetup."Vendor ID Type" OF
+        VendorSetup."Vendor ID Type"::VAT:
+          IF (IdTypeId = 0) OR (IdValue = '') THEN BEGIN
+            IF VendorSetup."Vendor No." = '' THEN BEGIN
+              CompanyInfo.GET;
+              IdType.GetVATIdTypeForCountry(CompanyInfo."Country/Region Code",ElectronicFormat."Network Name",FALSE);
+              IdValue := LocalizationMgt.GetCompanyIdentifier(CompanyInfo,IdType,FALSE);
+              CountryCode := CompanyInfo."Country/Region Code";
+            END ELSE BEGIN
+              Vendor.GET(VendorSetup."Vendor No.");
+              IdType.GetVATIdTypeForCountry(Vendor."Country/Region Code",ElectronicFormat."Network Name",FALSE);
+              IdValue := LocalizationMgt.GetVendorIdentifier(Vendor);
+              CountryCode := Vendor."Country/Region Code";
+            END;
+
+            eDocDataLibrary.ValidateEndPointID(IdType,IdValue,CountryCode);
+
+            IdTypeId := IdType."System ID";
+            ParticipationMgt.ValidateIdentifierValue2(IdType,IdValue,ElectronicFormat."Network Name");
+          END;
+        VendorSetup."Vendor ID Type"::GLN:
+          IF (IdTypeId = 0) OR (IdValue = '') THEN BEGIN
+            IdType.GetGLNType(ElectronicFormat."Network Name");
+            IdTypeId := IdType."System ID";
+            IF VendorSetup."Vendor No." = '' THEN BEGIN
+              CompanyInfo.GET;
+              IdValue := CompanyInfo.GLN;
+            END ELSE BEGIN
+              Vendor.GET(VendorSetup."Vendor No.");
+              IdValue := Vendor.GLN;
+            END;
+          END;
+        VendorSetup."Vendor ID Type"::Other:
+          BEGIN
+            IdTypeId := VendorSetup."Vendor ID Type ID";
+            IdValue := VendorSetup."Vendor ID Value";
+            IF IdType.GET(IdTypeId) THEN;
+          END;
+      END;
+    END;
+
+    PROCEDURE GetParticipationDisplayName@1(ParticipationGUID@1000 : GUID) : Text[1024];
+    VAR
+      Participation@1001 : Record 6086225;
+    BEGIN
+      Participation.SETCURRENTKEY("CDN GUID");
+      Participation.SETRANGE("CDN GUID",ParticipationGUID);
+      IF Participation.FINDFIRST THEN
+        EXIT(Participation.GetDisplayName);
+    END;
+
+    [External]
+    PROCEDURE IdTypeLookup@6085576(NetworkName@1002 : Text;VAR Text@6085573 : Text[50];VAR TypeID@1000 : Integer;VAR SchemeID@1001 : Text[50]);
+    VAR
+      ParticipantIDType@6085575 : Record 6086224;
+      ParticipIDTypeList@6085574 : Page 6086223;
+    BEGIN
+      ParticipantIDType.SETRANGE(Enabled,TRUE);
+      ParticipantIDType.FilterOutDisabled();
+      IF NetworkName <> '' THEN
+        ParticipantIDType.SETRANGE("Network Name",NetworkName);
+      ParticipIDTypeList.SETTABLEVIEW(ParticipantIDType);
+      IF Text <> '' THEN BEGIN
+        ParticipantIDType.SETRANGE("Scheme ID",Text);
+        IF ParticipantIDType.FINDFIRST THEN
+          ParticipIDTypeList.SETRECORD(ParticipantIDType)
+        ELSE BEGIN
+          ParticipantIDType.SETFILTER("Scheme ID",STRSUBSTNO('@*%1*',Text));
+          ParticipIDTypeList.SETTABLEVIEW(ParticipantIDType);
+        END;
+      END;
+
+      ParticipIDTypeList.LOOKUPMODE(TRUE);
+
+      IF ParticipIDTypeList.RUNMODAL = ACTION::LookupOK THEN BEGIN
+        ParticipIDTypeList.GETRECORD(ParticipantIDType);
+
+        Text := ParticipantIDType."Scheme ID";
+        TypeID := ParticipantIDType."System ID";
+        SchemeID := ParticipantIDType."Scheme ID";
+      END;
+    END;
+
+    [External]
+    PROCEDURE IdTypeLookupSender@13(NetworkName@1002 : Text;VAR Text@6085573 : Text[50];VAR TypeID@1000 : Integer;VAR SchemeID@1001 : Text[50]);
+    VAR
+      ParticipantIDType@6085575 : Record 6086224;
+      ParticipIDTypeList@6085574 : Page 6086223;
+    BEGIN
+      IF NetworkName <> '' THEN
+        ParticipantIDType.SETRANGE("Network Name",NetworkName);
+      ParticipIDTypeList.SETTABLEVIEW(ParticipantIDType);
+      IF Text <> '' THEN BEGIN
+        ParticipantIDType.SETRANGE("Scheme ID",Text);
+        IF ParticipantIDType.FINDFIRST THEN
+          ParticipIDTypeList.SETRECORD(ParticipantIDType)
+        ELSE BEGIN
+          ParticipantIDType.SETFILTER("Scheme ID",STRSUBSTNO('@*%1*',Text));
+          ParticipIDTypeList.SETTABLEVIEW(ParticipantIDType);
+        END;
+      END;
+
+      ParticipIDTypeList.LOOKUPMODE(TRUE);
+
+      IF ParticipIDTypeList.RUNMODAL = ACTION::LookupOK THEN BEGIN
+        ParticipIDTypeList.GETRECORD(ParticipantIDType);
+
+        Text := ParticipantIDType."Scheme ID";
+        TypeID := ParticipantIDType."System ID";
+        SchemeID := ParticipantIDType."Scheme ID";
+      END;
+    END;
+
+    [External]
+    PROCEDURE ParticipationLookup@15(NetworkName@1001 : Text;VAR Text@6085573 : Text[1024];VAR ParticipationDisplayName@1002 : Text;VAR ParticipationGUID@1000 : GUID) : Boolean;
+    VAR
+      CDNParticipStatusList@6085574 : Page 6086226;
+      CDNParticipation@6085575 : Record 6086225;
+      CDNIDType@1003 : Record 6086224;
+    BEGIN
+      CDNParticipation.FILTERGROUP(2);
+      CDNParticipation.SETRANGE("Registration Status",CDNParticipation."Registration Status"::Connected);
+      CDNParticipation.SETRANGE("Has Outbound Profile",TRUE);
+      CDNParticipation.SETFILTER("Network Name",NetworkName);
+      CDNParticipation.FILTERGROUP(0);
+
+      CDNParticipStatusList.SETTABLEVIEW(CDNParticipation);
+      IF Text <> '' THEN BEGIN
+        CDNParticipation.SETCURRENTKEY("CDN GUID");
+        CDNParticipation.SETRANGE("CDN GUID",ParticipationGUID);
+        IF CDNParticipation.FINDFIRST THEN
+          CDNParticipStatusList.SETRECORD(CDNParticipation);
+      END;
+
+      CDNParticipStatusList.LOOKUPMODE(TRUE);
+
+      IF CDNParticipStatusList.RUNMODAL = ACTION::LookupOK THEN BEGIN
+        CDNParticipStatusList.GETRECORD(CDNParticipation);
+
+        Text := CDNParticipation.GetDisplayName;
+        ParticipationDisplayName := Text;
+        ParticipationGUID := CDNParticipation."CDN GUID";
+        EXIT(TRUE);
+      END;
+
+      EXIT(FALSE);
+    END;
+
+    PROCEDURE ValidateEndPointID@6086227(IDType@6086224 : Record 6086224;IDValue@6086220 : Text;CountryRegion@6086221 : Code[10]) : Text;
+    VAR
+      Handled@6086222 : Boolean;
+      PEPPOLMgt@6086223 : Codeunit 6086232;
+    BEGIN
+      CASE IDType."Network Name" OF
+        'peppol':
+          BEGIN
+            CASE CountryRegion OF
+              'NO':
+                IF IDType."Identifier Type ID" = '0192' THEN
+                  IDValue := PEPPOLMgt.TrimVATNo(IDValue);
+              'SE':
+                IF IDType."Identifier Type ID" = '0007' THEN
+                  IDValue := PEPPOLMgt.TrimSEVATNo(IDValue);
+            END;
+          END;
+        'nemhandel':
+          BEGIN
+            CASE IDType."Identifier Type ID" OF
+              '0002':
+                IF COPYSTR(IDValue,1,2) <> 'DK' THEN
+                  IDValue := 'DK' + IDValue;
+            END;
+          END;
+      END;
+
+      EXIT(IDValue);
+    END;
+
+    PROCEDURE GetCanonicalIdValue@3(ReceiverIdTypeSystemId@1000 : Integer;ReceiverIdValue@1001 : Text) : Text;
+    VAR
+      ParticipCacheMgt@1002 : Codeunit 6225522;
+      CanonicalIdValue@1003 : Text;
+    BEGIN
+      IF ParticipCacheMgt.TryGetCanonicalIdValue(ReceiverIdTypeSystemId,ReceiverIdValue,CanonicalIdValue) THEN
+        EXIT(CanonicalIdValue);
+
+      EXIT(ReceiverIdValue);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

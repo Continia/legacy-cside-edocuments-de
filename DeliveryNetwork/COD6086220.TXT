@@ -1,0 +1,241 @@
+OBJECT Codeunit 6086220 CTS-CDN API Url Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=31-05-24;
+    Time=01:00:00;
+    Version List=DNW13.70.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      PageMandatoryErr@6085573 : TextConst 'DAN=Side er obligatorisk for den aktuelle url-forespõrgselsparameter. Det kan ikke vëre negativt eller nul.;DEU=Page ist fÅr den aktuellen URL-Parameter obligatorisch und darf nicht negativ oder null/leer sein.;ENU=Page is a mandatory for the current URL query parameter. It cannot be negative or zero.;ESP=P†gina es obligatorio para el par†metro de consulta de URL actual. No puede ser negativo ni cero.;FIN=Sivu on pakollinen nykyiselle URL-kyselyparametrille. Se ei voi olla negatiivinen tai nolla.;FRA=La page est obligatoire pour le paramätre de requàte URL actuel. Il ne peut pas àtre nÇgatif ou nul.;NLD=Pagina is verplicht voor de huidige URL query parameter. Het mag niet negatief of nul zijn.;NOR=Siden er obligatorisk for gjeldende URL-parameter. Det kan ikke vëre negativt eller null.;PLK=Strona jest obowi•zkowa dla parametru zapytania bieæ•cego adresu URL. Nie moæe zawieraÜ wartoòci ujemnej ani byÜ r¢wna zeru.;SVE=Sidan Ñr obligatorisk fîr den aktuella URL-frÜgeparametern. Det kan inte vara negativt eller noll.;PTG=P†gina Ç obrigat¢ria para o parÉmetro da query da URL atual. N∆o pode ser negativo ou zero.';
+      PageSizeMandatoryErr@6085574 : TextConst 'DAN=PageSize er obligatorisk for den aktuelle Url-forespõrgselsparameter. Det kan ikke vëre negativt eller nul.;DEU=PageSize ist fÅr den aktuellen URL-Parameter obligatorisch und darf nicht negativ oder null/leer sein.;ENU=PageSize is a mandatory for the current URL query parameter. It cannot be negative or zero.;ESP=Tama§o de p†gina es obligatorio para el par†metro de consulta de URL actual. No puede ser negativo ni cero.;FIN=PageSize on pakollinen nykyiselle URL-kyselyparametrille. Se ei voi olla negatiivinen tai nolla.;FRA=La taille de page page est obligatoire pour le paramätre de requàte URL actuel. Il ne peut pas àtre nÇgatif ou nul.;NLD=PageSize is verplicht voor de huidige URL query parameter. Het mag niet negatief of nul zijn.;NOR=PageSize er obligatorisk for gjeldende URL-spõrringsparameter. Det kan ikke vëre negativt eller null.;PLK=Rozmiar strony jest obowi•zkowy dla parametru zapytania bieæ•cego adresu URL. Nie moæe zawieraÜ wartoòci ujemnej ani byÜ r¢wny zero.;SVE=PageSize Ñr ett obligatoriskt fîr den aktuella URL-frÜgeparametern. Det kan inte vara negativt eller noll.;PTG=PageSize Ç obrigat¢ria para o parÉmetro da query da URL atual. N∆o pode ser negativo ou zero.';
+      PageNotNegativeErr@6085576 : TextConst 'DAN=Siden kan ikke indeholde en negativ vërdi.;DEU=Page darf keinen negativen Wert enthalten.;ENU=Page cannot contain a negative value.;ESP=P†gina no puede contener un valor negativo.;FIN=Sivu ei voi sisÑltÑÑ negatiivista arvoa.;FRA=La page ne peut pas contenir de valeur nÇgative.;NLD=Pagina mag geen negatieve waarde bevatten.;NOR=Siden kan ikke inneholde en negativ verdi.;PLK=Strona nie moæe zawieraÜ wartoòci ujemnej.;SVE=Sidan fÜr inte innehÜlla ett negativt vÑrde.;PTG=A P†gina n∆o pode conter um valor negativo.';
+      PageSizeNotNegativeErr@6085575 : TextConst 'DAN=PageSize kan ikke indeholde en negativ vërdi.;DEU=PageSize darf keinen negativen Wert enthalten.;ENU=PageSize cannot contain a negative value.;ESP=Tama§o de p†gina no puede contener un valor negativo.;FIN=PageSize ei voi sisÑltÑÑ negatiivista arvoa.;FRA=La taille de page ne peut pas contenir de valeur nÇgative.;NLD=PageSize mag geen negatieve waarde bevatten.;NOR=PageSize kan ikke inneholde en negativ verdi.;PLK=Rozmiar strony nie moæe zawieraÜ wartoòci ujemnej.;SVE=PageSize kan inte innehÜlla ett negativt vÑrde.;PTG=PageSize n∆o pode conter um valor negativo.';
+      NetworkNameNotBlankErr@6085577 : TextConst 'DAN=Netvërksnavn kan ikke vëre tomt.;DEU=Netzwerkname darf nicht leer sein.;ENU=NetworkName cannot be empty.;ESP=Nombre de red no puede estar vac°o.;FIN=NetworkName ei voi olla tyhjÑ.;FRA=Le nom du rÇseau ne peut pas àtre vide.;NLD=Netwerknaam mag niet leeg zijn.;NOR=NetworkName kan ikke vëre blankt.;PLK=Nazwa sieci nie moæe byÜ pusta.;SVE=NÑtverksnamn fÜr inte vara tomt.;PTG=O Nome da Rede n∆o pode ser vazio.';
+      Participation@6085582 : TextConst 'DAN=Deltagelse;DEU=Teilnahme;ENU=Participation;ESP=Participaci¢n;FIN=Osallistuminen;FRA=Participation;NLD=Participation;NOR=Deltakelse;PLK=Uczestnictwo;SVE=Deltagande;PTG=Participaá∆o';
+      ParticipationProfile@6085581 : TextConst 'DAN=Deltagelsesprofil;DEU=Teilnahmeprofil;ENU=Participation Profile;ESP=Perfil de participaci¢n;FIN=Osallistumisprofiili;FRA=Profil participation;NLD=Participation Profiel;NOR=Deltakelsesprofil;PLK=Profil uczestnictwa;SVE=Deltagande profil;PTG=Perfil de participaá∆o';
+      Document@6085580 : TextConst 'DAN=Dokument;DEU=Dokument;ENU=Document;ESP=Documento;FIN=Asiakirja;FRA=Document;NLD=Document;NOR=Dokument;PLK=Dokument;SVE=Dokument;PTG=Documento';
+      DocumentReceipt@6085579 : TextConst 'DAN=Kvittering til netvërksdokument;DEU=Empfang von Netzwerkdokumenten;ENU=Network Document Receipt;ESP=Recibo de documento de red;FIN=Verkkoasiakirjan kuitti;FRA=Reáu document rÇseau;NLD=Netwerk Document Ontvangst;NOR=Nettverksdokumentmottak;PLK=Przyj©cie dokumentu sieciowego;SVE=Kvitto fîr nÑtverksdokument;PTG=Recibo de Documento de Rede';
+      GuidNotNullErr@6085578 : TextConst 'DAN=%1 GUID kan ikke vëre nul.;DEU=%1 GUID darf nicht null/leer sein.;ENU=%1 GUID cannot be null.;ESP=%1 GUID no puede ser nulo.;FIN=%1 GUID ei voi olla nolla.;FRA=%1 GUID ne peut pas àtre nul.;NLD=%1 GUID mag niet nul zijn.;NOR=%1 GUID kan ikke vëre null.;PLK=%1 GUID nie moæe zawieraÜ wartoòci zerowej.;SVE=%1 GUID kan inte vara noll.;PTG=%1 GUID n∆o pode ser nulo.';
+
+    PROCEDURE BaseUrl@1() : Text[1024];
+    VAR
+      Core@1001 : Codeunit 6192833;
+      LocalizationMgt@1000 : Codeunit 6192827;
+      LocalizedBaseUrl@1002 : Text;
+    BEGIN
+      CASE TRUE OF
+        Core.IsDev:
+          EXIT('https://devcdnapi.continiaonline.com/api/v1.0/');
+        Core.IsDemo:
+          EXIT('https://democdnapi.continiaonline.com/api/v1.0/');
+        ELSE BEGIN
+          LocalizedBaseUrl := GetBaseUrlForLocalization(LocalizationMgt.Localization);
+          IF LocalizedBaseUrl <> '' THEN
+            EXIT(LocalizedBaseUrl)
+          ELSE
+            EXIT('https://cdnapi.continiaonline.com/api/v1.0/');
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetBaseUrlForLocalization@10(Localization@1000 : Code[5]) : Text;
+    BEGIN
+      OnBeforeGetBaseUrlForLocalization(Localization);
+
+      CASE Localization OF
+        'NZ','AU':
+          EXIT('https://aue-cdnapi.continiaonline.com/api/v1.0/');
+        'NL':
+          EXIT('https://weu-cdnapi.continiaonline.com/api/v1.0/');
+      END;
+    END;
+
+    PROCEDURE NetworkBaseUrl@19(NetworkName@1000 : Text[30]) : Text[1024];
+    BEGIN
+      IF NetworkName = '' THEN
+        ERROR(NetworkNameNotBlankErr);
+
+      EXIT(STRSUBSTNO('%1networks/%2',BaseUrl,NetworkName));
+    END;
+
+    PROCEDURE NetworksUrl@2() : Text[1024];
+    BEGIN
+      EXIT(STRSUBSTNO(BaseUrl + 'networks.xml'));
+    END;
+
+    PROCEDURE NetworkIdTypesUrl@3(NetworkName@1000 : Text[30];Page@1001 : Integer;PageSize@1002 : Integer) : Text[1024];
+    BEGIN
+      ValidatePageAndPageSize(Page,PageSize);
+
+      EXIT(STRSUBSTNO('%1/id_types.xml?page=%2&page_size=%3',NetworkBaseUrl(NetworkName),Page,PageSize));
+    END;
+
+    PROCEDURE NetworkProfilesUrl@4(NetworkName@1000 : Text[30];Page@1002 : Integer;PageSize@1001 : Integer) : Text[1024];
+    BEGIN
+      ValidatePageAndPageSize(Page,PageSize);
+
+      EXIT(STRSUBSTNO('%1/profiles.xml?page=%2&page_size=%3',NetworkBaseUrl(NetworkName),Page,PageSize));
+    END;
+
+    PROCEDURE ParticipationLookupsUrl@5(NetworkName@1000 : Text[30];IdType@6085573 : Text[4];IdValue@6085574 : Text[50]) : Text[1024];
+    BEGIN
+      EXIT(STRSUBSTNO('%1/participation_lookups.xml?id_type=%2&id_value=%3',NetworkBaseUrl(NetworkName),IdType,IdValue));
+    END;
+
+    PROCEDURE NetworkParticipationsUrl@13(NetworkName@1000 : Text[30];Page@1002 : Integer;PageSize@1001 : Integer) : Text[1024];
+    BEGIN
+      ValidatePageAndPageSizeNotNegative(Page,PageSize);
+
+      IF (Page = 0) AND (PageSize = 0) THEN
+        EXIT(STRSUBSTNO('%1/%2',NetworkBaseUrl(NetworkName),'participations.xml'));
+
+      ValidatePageAndPageSize(Page,PageSize);
+      EXIT(STRSUBSTNO('%1/participations.xml?page=%2&page_size=%3',NetworkBaseUrl(NetworkName),Page,PageSize));
+    END;
+
+    PROCEDURE ParticipationUrl@18(NetworkName@1000 : Text[30];ParticipationGuid@1001 : GUID) : Text[1024];
+    BEGIN
+      IF ISNULLGUID(ParticipationGuid) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,Participation));
+
+      EXIT(STRSUBSTNO('%1/participations/%2.xml',NetworkBaseUrl(NetworkName),GetGUIDAsText(ParticipationGuid)));
+    END;
+
+    PROCEDURE ParticipationProfilesUrl@32(NetworkName@1000 : Text[30];ParticipationGuid@6085573 : GUID;Page@1003 : Integer;PageSize@1002 : Integer) : Text[1024];
+    BEGIN
+      IF ISNULLGUID(ParticipationGuid) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,Participation));
+      ValidatePageAndPageSizeNotNegative(Page,PageSize);
+
+      IF (Page = 0) AND (PageSize = 0) THEN
+        EXIT(STRSUBSTNO('%1/participations/%2/profiles.xml',NetworkBaseUrl(NetworkName),GetGUIDAsText(ParticipationGuid)));
+
+      ValidatePageAndPageSize(Page,PageSize);
+      EXIT(STRSUBSTNO('%1/participations/%2/profiles.xml?page=%3&page_size=%4',
+            NetworkBaseUrl(NetworkName),GetGUIDAsText(ParticipationGuid),Page,PageSize));
+    END;
+
+    PROCEDURE ParticipationProfileUrl@36(NetworkName@1000 : Text[30];ParticipationGuid@1001 : GUID;ParticipationProfileGuid@1002 : GUID) : Text[1024];
+    BEGIN
+      IF ISNULLGUID(ParticipationGuid) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,Participation));
+      IF ISNULLGUID(ParticipationProfileGuid) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,ParticipationProfile));
+
+      EXIT(NetworkBaseUrl(NetworkName) + '/participations/' + GetGUIDAsText(ParticipationGuid) + '/profiles/' + GetGUIDAsText(ParticipationProfileGuid) + '.xml');
+    END;
+
+    PROCEDURE NetworkDocumentsUrl@52(NetworkName@6085573 : Text[30];Page@6085575 : Integer;PageSize@6085574 : Integer) : Text[1024];
+    BEGIN
+      ValidatePageAndPageSizeNotNegative(Page,PageSize);
+
+      IF (Page = 0) AND (PageSize = 0) THEN
+        EXIT(STRSUBSTNO('%1/documents.xml',NetworkBaseUrl(NetworkName)));
+
+      ValidatePageAndPageSize(Page,PageSize);
+      EXIT(STRSUBSTNO('%1/documents.xml?page=%2&page_size=%3',NetworkBaseUrl(NetworkName),Page,PageSize));
+    END;
+
+    PROCEDURE NetworkDocumentUrl@6085578(NetworkName@6085573 : Text[30];DocumentGUID@6085574 : GUID) : Text[1024];
+    BEGIN
+      IF ISNULLGUID(DocumentGUID) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,Document));
+
+      EXIT(STRSUBSTNO('%1/documents/%2.xml',NetworkBaseUrl(NetworkName),GetGUIDAsText(DocumentGUID)));
+    END;
+
+    PROCEDURE ParticipationDocumentsUrl@6085573(NetworkName@6085574 : Text[30];ParticipationGUID@6085573 : GUID;Page@6085575 : Integer;PageSize@6085576 : Integer;StartDateTime@1000 : DateTime;Incoming@1001 : Boolean) : Text[1024];
+    BEGIN
+      IF ISNULLGUID(ParticipationGUID) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,Participation));
+
+      IF StartDateTime = 0DT THEN
+        StartDateTime := CREATEDATETIME(DMY2DATE(1,1,2000),000000T);
+
+      ValidatePageAndPageSize(Page,PageSize);
+      EXIT(STRSUBSTNO('%1/participations/%2/documents.xml?page=%3&page_size=%4&start_date_utc=%5&direction=%6',NetworkBaseUrl(NetworkName),
+        GetGUIDAsText(ParticipationGUID),Page,PageSize,FORMAT(StartDateTime,0,9),GetDocDirectionEnum(Incoming)));
+    END;
+
+    PROCEDURE ParticipDocumentsCountUrl@6086220(NetworkName@6085574 : Text[30];ParticipationGUID@6085573 : GUID;Incoming@1001 : Boolean) : Text[1024];
+    BEGIN
+      IF ISNULLGUID(ParticipationGUID) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,Participation));
+
+      EXIT(STRSUBSTNO('%1/participations/%2/documents/$count.xml?direction=%3',NetworkBaseUrl(NetworkName),
+        GetGUIDAsText(ParticipationGUID),GetDocDirectionEnum(Incoming)));
+    END;
+
+    PROCEDURE ParticipProfileDocumentsCountUrl@6(NetworkName@6085574 : Text[30];ParticipationGUID@6085573 : GUID;ParticipationProfileGUID@1000 : GUID;Incoming@1001 : Boolean) : Text[1024];
+    BEGIN
+      IF ISNULLGUID(ParticipationGUID) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,Participation));
+      IF ISNULLGUID(ParticipationProfileGUID) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,ParticipationProfile));
+
+      EXIT(STRSUBSTNO('%1/participations/%2/profiles/%3/documents/$count.xml?direction=%4',NetworkBaseUrl(NetworkName),
+        GetGUIDAsText(ParticipationGUID),GetGUIDAsText(ParticipationProfileGUID),GetDocDirectionEnum(Incoming)));
+    END;
+
+    PROCEDURE DocumentReceiptsUrl@6085574(NetworkName@6085573 : Text[30];Page@1001 : Integer;PageSize@1000 : Integer) : Text[1024];
+    BEGIN
+      EXIT(STRSUBSTNO('%1/document_receipts.xml?page=%2&page_size=%3',NetworkBaseUrl(NetworkName),Page,PageSize));
+    END;
+
+    PROCEDURE KYCDocumentationUrl@6085575(NetworkName@6085574 : Text[30];ParticipationGUID@6085573 : GUID) : Text[1024];
+    BEGIN
+      IF ISNULLGUID(ParticipationGUID) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,Participation));
+
+      EXIT(STRSUBSTNO('%1/participations/%2/kyc_documentation.xml',NetworkBaseUrl(NetworkName),GetGUIDAsText(ParticipationGUID)));
+    END;
+
+    LOCAL PROCEDURE ValidatePageAndPageSize@8(Page@6085574 : Integer;PageSize@6085573 : Integer);
+    BEGIN
+      IF Page <= 0 THEN
+        ERROR(PageMandatoryErr);
+      IF PageSize <= 0 THEN
+        ERROR(PageSizeMandatoryErr);
+    END;
+
+    LOCAL PROCEDURE ValidatePageAndPageSizeNotNegative@14(Page@6085574 : Integer;PageSize@6085573 : Integer);
+    BEGIN
+      IF Page < 0 THEN
+        ERROR(PageNotNegativeErr);
+      IF PageSize < 0 THEN
+        ERROR(PageSizeNotNegativeErr);
+    END;
+
+    PROCEDURE GetGUIDAsText@35(Value@6085573 : GUID) : Text[36];
+    BEGIN
+      EXIT(DELCHR(Value,'<>','{}'))
+    END;
+
+    PROCEDURE GetDocDirectionEnum@7(Incoming@1000 : Boolean) : Text[1024];
+    BEGIN
+      IF Incoming THEN
+        EXIT('IncomingEnum')
+      ELSE
+        EXIT('OutgoingEnum');
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetBaseUrlForLocalization@11(VAR Localization@1000 : Code[5]);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

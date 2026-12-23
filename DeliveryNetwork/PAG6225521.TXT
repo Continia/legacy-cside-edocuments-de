@@ -1,0 +1,106 @@
+OBJECT Page 6225521 CTS-CDN eCase Relations
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=eHandel relationer;
+               DEU=eOrdner Beziehungen;
+               ENU=eCase Relations;
+               ESP=Relaciones de eCasos;
+               FIN=eKansion suhteet;
+               FRA=Relations e-Dossier;
+               NLD=eCase Relaties;
+               NOR=eHandel relasjoner;
+               PLK=Relacje e-sprawy;
+               SVE=eMapprelation;
+               PTG=Relaá∆o Caso eletr¢nico];
+    SourceTable=Table6225521;
+    PageType=List;
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 4   ;2   ;Field     ;
+                Name=RelationRecord;
+                CaptionML=[DAN=Relation post;
+                           DEU=VerknÅpfung-Datensatz;
+                           ENU=Relation Record;
+                           ESP=Registro relaci¢n;
+                           FIN=Suhdetietue;
+                           FRA=Enregistrement Relation;
+                           NLD=Relatie Record;
+                           NOR=Relasjon post;
+                           PLK=Rekord relacji;
+                           SVE=Relation Record;
+                           PTG=Registo de Relaá∆o];
+                ToolTipML=[DAN=Specificerer tabellen og postidentifikatoren relateret til eHandlen.;
+                           DEU=Gibt die Tabelle und den Datensatzidentifikator fÅr den eOrdner an.;
+                           ENU=Specifies the table and the record identifier related to the eCase.;
+                           ESP=Especifica la tabla y el identificador de registro relacionado con el eCaso.;
+                           FIN=MÑÑrittÑÑ eKansioon liittyvÑn taulukon ja tietueen tunnisteen.;
+                           FRA=SpÇcifie la table et l'identifiant d'enregistrement liÇs Ö l'e-Dossier.;
+                           NLD=Specificeert de tabel en de record ID die verband houden met de eCase.;
+                           NOR=Spesifiserer tabellen og postidentifikatoren relatert til eHandel.;
+                           PLK=Okreòla tabel© i identyfikator rekordu powi•zane z e-spraw•.;
+                           SVE=Specificerar tabellen och postidentifieraren relaterad till eMappen.;
+                           PTG=Especifica a tabela e o identificador do ficheiro relacionado ao Caso eletr¢nico.];
+                SourceExpr=GetRelationRecord }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Specificerer tabelnummeret relateret til eHandlen.;
+                           DEU=Gibt die Tabellennummer an, die mit dem eOrdner verknÅpft ist.;
+                           ENU=Specifies the table number related to the eCase.;
+                           ESP=Especifica el n£mero de tabla asociado a este eCaso.;
+                           FIN=MÑÑrittÑÑ eKansioon liittyvÑn taulukon numeron.;
+                           FRA=SpÇcifie le numÇro de table associÇ Ö l'e-Dossier.;
+                           NLD=Specificeert het Tabelnummer gerelateerd aan de eCase.;
+                           NOR=Angir tabellnummeret knyttet til eHandel.;
+                           PLK=Okreòla numer tabeli powi•zanej z e-spraw•.;
+                           SVE=Anger tabellnumret relaterat till eMappen.;
+                           PTG=Especifica o nß da tabela relacionada com o Caso eletr¢nico.];
+                SourceExpr="Table No.";
+                Visible=FALSE }
+
+  }
+  CODE
+  {
+
+    LOCAL PROCEDURE GetRelationRecord@1() : Text;
+    VAR
+      RelationRecRef@1000 : RecordRef;
+      RelationRecordId@1001 : RecordID;
+      i@1002 : Integer;
+      RecordText@1003 : Text;
+      KeyRef@1005 : KeyRef;
+      FieldRef@1004 : FieldRef;
+    BEGIN
+      RelationRecordId := "Relation Record ID";
+      RelationRecRef := RelationRecordId.GETRECORD;
+      KeyRef := RelationRecRef.KEYINDEX(1);
+      FOR i := 1 TO KeyRef.FIELDCOUNT DO BEGIN
+        FieldRef := KeyRef.FIELDINDEX(i);
+        IF RecordText = '' THEN
+          RecordText := FORMAT(FieldRef.VALUE)
+        ELSE
+          RecordText := STRSUBSTNO('%1 %2',RecordText,FieldRef.VALUE);
+      END;
+      EXIT(STRSUBSTNO('%1: %2',RelationRecRef.CAPTION,RecordText));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,60 @@
+OBJECT Codeunit 6175286 CDO Queue Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=13:27:24;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    TableNo=6175282;
+    OnRun=BEGIN
+            Rec.LOCKTABLE;
+            Rec.HandleEntry;
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=Behandler Document Output k›...;DEU=Verarbeite Document Output Warteschlange...;ENU=Processing Document Output Queue...;ESP=Procesando cola Document Output...;FRA=Traitement file d''attente Document Output...;NLD=Verwerken Document Output wachtrij...;NOR=Danner Document Output K›´;SVE=Bearbetar Document Output k”...';
+
+    [External]
+    PROCEDURE SendQueue@1160040000(BatchNo@1000 : Integer);
+    VAR
+      DocOutputQueueEntry@1160040000 : Record 6175282;
+      Window@1160040003 : Dialog;
+      DOSetup@1001 : Record 6175281;
+    BEGIN
+      DOSetup.GET;
+      IF GUIALLOWED THEN
+        Window.OPEN(Text001);
+      IF BatchNo <> -1 THEN
+        DocOutputQueueEntry.SETRANGE("Batch No.",BatchNo);
+
+      IF DOSetup."Max. no. of document retries" > 0 THEN
+        DocOutputQueueEntry.SETFILTER("No. of retries",'<%1',DOSetup."Max. no. of document retries");
+
+      IF DocOutputQueueEntry.FINDSET THEN
+        REPEAT
+          IF DocOutputQueueEntry.Error THEN BEGIN
+            DocOutputQueueEntry."No. of retries" += 1;
+            DocOutputQueueEntry.MODIFY;
+          END;
+
+          COMMIT;
+          CLEARLASTERROR;
+          IF NOT CODEUNIT.RUN(CODEUNIT::"CDO Queue Management",DocOutputQueueEntry) THEN BEGIN
+            DocOutputQueueEntry.Error := TRUE;
+            DocOutputQueueEntry.SetErrorMessage(GETLASTERRORTEXT);
+            DocOutputQueueEntry.MODIFY;
+          END;
+        UNTIL DocOutputQueueEntry.NEXT = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

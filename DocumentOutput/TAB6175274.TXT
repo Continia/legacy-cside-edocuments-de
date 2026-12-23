@@ -1,0 +1,277 @@
+OBJECT Table 6175274 CDO E-Mail Template Attachment
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=15:31:50;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    DataCaptionFields=E-Mail Template Code,Language Code,File Name;
+    OnInsert=BEGIN
+               "Entry No." := NextEntryNo;
+             END;
+
+    CaptionML=[DAN=Email skabelon vedh‘ftede filer;
+               DEU=E-Mail-Vorlage Anhang;
+               ENU=E-Mail Template Attachment;
+               ESP=Adjunto plantilla correo electr¢nico;
+               FRA=PiŠce jointe modŠle e-mail;
+               NLD=E-mailsjabloon bijlage;
+               NOR=E-post mal vedlegg;
+               SVE=E-Post mall Bilaga];
+    LookupPageID=Page6175274;
+    DrillDownPageID=Page6175274;
+  }
+  FIELDS
+  {
+    { 1   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 2   ;   ;Language Code       ;Code10        ;TableRelation=Language;
+                                                   CaptionML=[DAN=Sprogkode;
+                                                              DEU=Sprachcode;
+                                                              ENU=Language Code;
+                                                              ESP=C¢digo idioma;
+                                                              FRA=Code langue;
+                                                              NLD=Taalcode;
+                                                              NOR=Spr†kkode;
+                                                              SVE=Spr†kkod] }
+    { 3   ;   ;Entry No.           ;Integer       ;CaptionML=[DAN=L›benr.;
+                                                              DEU=Eintrag Nr.;
+                                                              ENU=Entry No.;
+                                                              ESP=N§ mov.;
+                                                              FRA=Nø ‚criture;
+                                                              NLD=Volgnr.;
+                                                              NOR=L›penr.;
+                                                              SVE=Transaktionsnr.] }
+    { 4   ;   ;Attachment          ;BLOB          ;CaptionML=[DAN=Vedh‘fted fil;
+                                                              DEU=Anhang;
+                                                              ENU=Attachment;
+                                                              ESP=Archivo adjunto;
+                                                              FRA=PiŠce jointe;
+                                                              NLD=Bijlage;
+                                                              NOR=Vedlegg;
+                                                              SVE=Bilaga] }
+    { 5   ;   ;File Name           ;Text250       ;CaptionML=[DAN=Filnavn;
+                                                              DEU=Dateiname;
+                                                              ENU=File Name;
+                                                              ESP=Nombre archivo;
+                                                              FRA=Nom fichier;
+                                                              NLD=Bestandsnaam;
+                                                              NOR=Fil navn;
+                                                              SVE=Filnamn] }
+    { 6   ;   ;Template Type       ;Option        ;CaptionML=[DAN=Skabelon type;
+                                                              DEU=Vorlagentyp;
+                                                              ENU=Template Type;
+                                                              ESP=Tipo plantilla;
+                                                              FRA=Type modŠle;
+                                                              NLD=Sjabloontype;
+                                                              NOR=Mal type;
+                                                              SVE=Malltyp];
+                                                   OptionCaptionML=[DAN=Outlook,HTML;
+                                                                    DEU=Outlook,HTML;
+                                                                    ENU=Outlook,HTML;
+                                                                    ESP=Outlook,HTML;
+                                                                    FRA=Outlook,HTML;
+                                                                    NLD=Outlook, HTML;
+                                                                    NOR=Outlook,HTML;
+                                                                    SVE=Outlook,HTML];
+                                                   OptionString=Outlook,HTML }
+    { 7   ;   ;Content Type        ;Text30        ;CaptionML= }
+    { 8   ;   ;CID                 ;Text250       ;CaptionML=[DAN=CID;
+                                                              DEU=CID;
+                                                              ENU=CID;
+                                                              ESP=CID;
+                                                              FRA=CID;
+                                                              NLD=CID;
+                                                              NOR=CID;
+                                                              SVE=CID] }
+    { 9   ;   ;Variant Value Code  ;Code20        ;TableRelation=IF (Dimension Code=FILTER(<>'')) "Dimension Value".Code WHERE (Dimension Code=FIELD(Dimension Code));
+                                                   CaptionML=[DAN=V‘rdi for variantkode;
+                                                              DEU=Variantenwert Code;
+                                                              ENU=Variant Value Code;
+                                                              ESP=C¢digo valor variable;
+                                                              FRA=Code valeur variant;
+                                                              NLD=Variant waardecode;
+                                                              NOR=Variant verdi kode;
+                                                              SVE=Variantv„rdeskod] }
+    { 10  ;   ;Template Variant Field No.;Integer ;CaptionML=[DAN=Skabelon variant feltnr.;
+                                                              DEU=Vorlagenvariante Feldnr.;
+                                                              ENU=Template Variant Field No.;
+                                                              ESP=N§ campo variante plantilla;
+                                                              FRA=Nø champ dynamique modŠle;
+                                                              NLD=Sjabloonvariantveldnr.;
+                                                              NOR=Mal variant felt Nr.;
+                                                              SVE=Mall variant f„ltnr.];
+                                                   BlankZero=Yes }
+    { 12  ;   ;Dimension Code      ;Code20        ;TableRelation=Dimension;
+                                                   CaptionML=[DAN=Dimensionskode;
+                                                              DEU=Dimensionscode;
+                                                              ENU=Dimension Code;
+                                                              ESP=C¢digo dimensi¢n;
+                                                              FRA=Code axe analytique;
+                                                              NLD=Dimensiecode;
+                                                              NOR=Dimensjonskode;
+                                                              SVE=Dimensionskod] }
+  }
+  KEYS
+  {
+    {    ;E-Mail Template Code,Template Type,Language Code,Variant Value Code,Entry No.;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040005 : TextConst 'DAN=Den vedh‘ftede fil er tom.;DEU=Der Anhang ist leer.;ENU=The attachment is empty.;ESP=El adjunto est  vac¡o.;FRA=La piŠce jointe est vide.;NLD=De bijlage is leeg.;NOR=Det er ikke noen vedlegg.;SVE=Bilagan „r tom.';
+      Text002@1160040008 : TextConst 'DAN=Vil du fjerne %1 %2?;DEU=M”chten Sie %1 %2 l”schen?;ENU=Do you want to remove %1 %2?;ESP=¨Desea eliminar %1 %2?;FRA=Voulez-vous supprimer %1 %2ÿ?;NLD=Wilt u %1 %2 verwijderen?;NOR=Vil du fjerne %1 %2?;SVE=Vill du ta bort %1 %2?';
+
+    [External]
+    PROCEDURE SetTemplateFilter@1160040005(EMailTemplateLine@1160040000 : Record 6175284);
+    BEGIN
+      SETRANGE("E-Mail Template Code",EMailTemplateLine."E-Mail Template Code");
+      SETRANGE("Language Code",EMailTemplateLine."Language Code");
+      SETRANGE("Variant Value Code",EMailTemplateLine."Template Variant Value Code");
+    END;
+
+    [External]
+    PROCEDURE OpenAttachment@1160040000();
+    VAR
+      ReadStream@1000 : InStream;
+    BEGIN
+      CALCFIELDS(Attachment);
+      IF NOT Attachment.HASVALUE THEN
+        ERROR(Text001);
+
+      Attachment.CREATEINSTREAM(ReadStream);
+      DOWNLOADFROMSTREAM(ReadStream,'','','',"File Name");
+    END;
+
+    [External]
+    PROCEDURE ImportAttachmentFromClient@1160040002();
+    VAR
+      WriteStream@1001 : OutStream;
+      ReadStream@1000 : InStream;
+      FileName@1160040002 : Text[1024];
+    BEGIN
+      IF UPLOADINTOSTREAM('','','',FileName,ReadStream) THEN BEGIN
+        INIT;
+        "E-Mail Template Code" := GETRANGEMIN("E-Mail Template Code");
+        "Template Type" := GETRANGEMIN("Template Type");
+        "Language Code" := GETRANGEMIN("Language Code");
+        "Variant Value Code" := GETRANGEMIN("Variant Value Code");
+        "Entry No." := NextEntryNo;
+        Attachment.CREATEOUTSTREAM(WriteStream);
+        COPYSTREAM(WriteStream,ReadStream);
+        "File Name" := COPYSTR(FileName,1,MAXSTRLEN("File Name"));
+        INSERT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE RemoveAttachment@1160040003();
+    BEGIN
+      IF CONFIRM(Text002,FALSE,TABLECAPTION,"File Name") THEN
+        DELETE(TRUE);
+    END;
+
+    [External]
+    PROCEDURE GetContentType@1() : Text;
+    VAR
+      FileMgt@1000 : Codeunit 419;
+      FileType@1001 : Text;
+    BEGIN
+      IF "Content Type" = '' THEN BEGIN
+        FileType := FileMgt.GetExtension("File Name");
+        IF FileType <> '' THEN
+          EXIT('image/' + FileType);
+      END ELSE
+        EXIT("Content Type");
+    END;
+
+    [External]
+    PROCEDURE IsImage@3() : Boolean;
+    VAR
+      DOString@1000 : Codeunit 6175320;
+    BEGIN
+      EXIT (DOString.Contains(GetContentType(), 'image'));
+    END;
+
+    [External]
+    PROCEDURE GetAttachmentFileAsBase64@5() : Text;
+    VAR
+      DOTempBlob@1000 : TEMPORARY Record 6175296;
+    BEGIN
+      CALCFIELDS(Attachment);
+      DOTempBlob.Blob := Attachment;
+      EXIT(DOTempBlob.ToBase64String());
+    END;
+
+    [External]
+    PROCEDURE GetAsBase64ImageForHTML@4() : Text;
+    VAR
+      Base64Str@1000 : Text;
+    BEGIN
+      IF IsImage() THEN BEGIN
+      Base64Str := GetAttachmentFileAsBase64();
+      IF Base64Str <> '' THEN
+        EXIT(STRSUBSTNO('data:%1;base64,%2', GetContentType(), GetAttachmentFileAsBase64()));
+      END;
+      EXIT('');
+    END;
+
+    [External]
+    PROCEDURE NextEntryNo@1160040004() : Integer;
+    VAR
+      EMailTemplateAttachment@1160040000 : Record 6175274;
+      EMailTemplateAttachmentTemp@1000 : TEMPORARY Record 6175274;
+    BEGIN
+      IF RecordIsTemporary(Rec) THEN BEGIN
+        EMailTemplateAttachmentTemp.COPY(Rec,TRUE);
+        EMailTemplateAttachmentTemp.RESET;
+        EMailTemplateAttachmentTemp.SETRANGE("E-Mail Template Code", "E-Mail Template Code");
+        EMailTemplateAttachmentTemp.SETRANGE("Template Type", "Template Type");
+        EMailTemplateAttachmentTemp.SETRANGE("Language Code", "Language Code");
+        EMailTemplateAttachmentTemp.SETRANGE("Variant Value Code", "Variant Value Code");
+        IF EMailTemplateAttachmentTemp.FINDLAST THEN
+          EXIT(EMailTemplateAttachmentTemp."Entry No." + 1)
+        ELSE
+          EXIT(1);
+      END ELSE BEGIN
+        EMailTemplateAttachment.SETRANGE("E-Mail Template Code", "E-Mail Template Code");
+        EMailTemplateAttachment.SETRANGE("Template Type", "Template Type");
+        EMailTemplateAttachment.SETRANGE("Language Code", "Language Code");
+        EMailTemplateAttachment.SETRANGE("Variant Value Code", "Variant Value Code");
+        IF EMailTemplateAttachment.FINDLAST THEN
+          EXIT(EMailTemplateAttachment."Entry No." + 1)
+        ELSE
+          EXIT(1);
+      END;
+    END;
+
+    LOCAL PROCEDURE RecordIsTemporary@2(VariantRecord@1000 : Variant) ReturnValue : Boolean;
+    VAR
+      RecRef@1001 : RecordRef;
+    BEGIN
+      IF NOT VariantRecord.ISRECORD THEN
+        ERROR('You can only use RecordIsTemporary with record.');
+      RecRef.GETTABLE(VariantRecord);
+      ReturnValue := RecRef.ISTEMPORARY;
+      RecRef.CLOSE;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

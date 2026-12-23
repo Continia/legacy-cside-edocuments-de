@@ -1,0 +1,145 @@
+OBJECT Codeunit 6175288 CDO Data Upgrade
+{
+  OBJECT-PROPERTIES
+  {
+    Date=06-09-24;
+    Time=13:33:31;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    Subtype=Upgrade;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      UpgradeTagMgt@1000 : Codeunit 9999;
+
+    [UpgradePerCompany]
+    PROCEDURE DataUpgradeSendCode1@1();
+    VAR
+      SendCode@1001 : Record 6175300;
+      CurrentDataVersion@1000 : Code[20];
+    BEGIN
+      RunNewDataUpgrade();
+
+      CurrentDataVersion := '3.23';
+      IF NOT UpgradeTo(CurrentDataVersion) THEN
+        EXIT;
+
+      // Make sure upgrade is needed.
+      SendCode.SETRANGE("E-Mail",TRUE);
+      IF SendCode.ISEMPTY() THEN
+        EXIT;
+
+      SendCode.RESET();
+
+      IF SendCode.FINDSET THEN
+        REPEAT
+          CASE SendCode."E-Mail" OF
+            TRUE:
+              IF SendCode."E-Document Send Code" = '' THEN
+                SendCode.Email := SendCode.Email::PDF
+              ELSE
+                SendCode.Email := SendCode.Email::"PDF and Xml";
+            FALSE: SendCode.Email := SendCode.Email::Skip;
+          END;
+          SendCode.MODIFY;
+        UNTIL SendCode.NEXT = 0;
+
+      SetUpgrade(CurrentDataVersion);
+    END;
+
+    [UpgradePerCompany]
+    PROCEDURE UpgradeAutStatementSetupWithConfirmation@6();
+    VAR
+      AutStatementUpgradeMgt@1002 : Codeunit 6175361;
+      ConfirmMgt@1000 : Codeunit 27;
+      ConfirmUpgradeMsg@1001 : TextConst 'DAN=Aktivering af denne funktion vil opgradere opsëtningen af funktionen Automatiske Dokumenter. Vil du fortsëtte?;DEU=Hiermit wird die Einrichtung der Funktion "Automatischer Kontoauszug" aktualisiert. Mîchten Sie fortfahren?;ENU=Enabling this feature will upgrade the setup of the Automatic Statement feature. Do you want to continue?;ESP=Habilitar esta caracter°stica actualizar† la configuraci¢n de la funci¢n de extracto autom†tico. ®Desea continuar?;FRA=L''activation de cette fonctionnalitÇ mettra Ö niveau la configuration de la fonctionnalitÇ RelevÇ automatique. Voulez-vous continuer ?;NLD=Door deze functie in te schakelen wordt de setup van de functie Automatisch afschrift geÅpgraded. Wilt u doorgaan?';
+      EventHandler@1003 : Codeunit 6175317;
+      FeatureMgt@1004 : Codeunit 6192865;
+      SkipFirstTimeConfirm@1005 : Boolean;
+      ConfirmUpgradeDoneMsg@1006 : TextConst 'DAN=Opgraderingen af funktionaliteten Automatiske Dokumenter er allerede fuldfõrt. Vil du starte forfra?;DEU=Das Upgrade fÅr Erweiterte Automatische KontoauszÅge ist bereits abgeschlossen. Mîchten Sie noch einmal starten?;ENU=The upgrade for Enhanced Automatic Statements has already been completed. Do you want to start over?;ESP=La actualizaci¢n de Extractos Autom†ticos Mejorados ya se ha completado. ®Quiere empezar de nuevo?;FRA=La mise Ö niveau des relevÇs automatiques avancÇs est terminÇe. Voulez-vous recommencer ?;NLD=De upgrade voor Verbeterde Automatische Statements is al voltooid. Wilt u opnieuw beginnen?';
+      NoUpgradeDataMsg@1007 : TextConst 'DAN=Der er ingen data at opgradere.;DEU=Es gibt keine Daten zum Upgrade.;ENU=There is no data to upgrade.;ESP=No hay datos para actualizar.;FRA=Il n''y a pas de donnÇes Ö mettre Ö jour.;NLD=Er zijn geen gegevens om te upgraden.';
+    BEGIN
+      SkipFirstTimeConfirm := FALSE;
+      IF UpgradeTagMgt.HasUpgradeTag('ContiniaCDO-AutStatementUpgrade') THEN
+        BEGIN
+          SkipFirstTimeConfirm := TRUE;
+          IF NOT ConfirmMgt.ConfirmProcess(ConfirmUpgradeDoneMsg, FALSE) THEN
+            EXIT;
+        END;
+
+      IF AutStatementUpgradeMgt.IsUpgradeDataEmpty() THEN
+        BEGIN
+          IF SkipFirstTimeConfirm THEN
+            MESSAGE(NoUpgradeDataMsg);
+          IF NOT UpgradeTagMgt.HasUpgradeTag('ContiniaCDO-AutStatementUpgrade') THEN
+            UpgradeTagMgt.SetUpgradeTag('ContiniaCDO-AutStatementUpgrade');
+          EXIT;
+        END;
+
+      // Confirm user wants to upgrade
+      IF NOT SkipFirstTimeConfirm THEN
+        IF ConfirmMgt.ConfirmProcess(ConfirmUpgradeMsg, FALSE) THEN
+          PAGE.RUN(PAGE::"CDO Assist. Aut. Statement Upg")
+        ELSE
+          FeatureMgt.DisableFeature(EventHandler.GetProductCode(), 'AUTSTATEMENT');
+    END;
+
+    PROCEDURE UpgradeTo@1160040001(ToVersion@1160040000 : Code[20]) : Boolean;
+    VAR
+      DOSetup@1160040001 : Record 6175281;
+    BEGIN
+      IF DOSetup.GET THEN BEGIN
+        IF DOSetup."Data Upgrade Version" < ToVersion THEN
+          EXIT(TRUE);
+      END ELSE BEGIN
+        DOSetup.INIT;
+        DOSetup.INSERT;
+        EXIT(TRUE);
+      END;
+    END;
+
+    PROCEDURE SetUpgrade@1160040003(ToVersion@1160040000 : Code[20]);
+    VAR
+      DOSetup@1160040001 : Record 6175281;
+    BEGIN
+      DOSetup.GET;
+      DOSetup."Data Upgrade Version" := ToVersion;
+      DOSetup.MODIFY;
+    END;
+
+    PROCEDURE RunNewDataUpgrade@2();
+    BEGIN
+      TemplateHeaderUpgrade1();
+    END;
+
+    PROCEDURE TemplateHeaderUpgrade1@4();
+    VAR
+      MailTemplateHeader@1000 : Record 6175283;
+    BEGIN
+      IF UpgradeTagMgt.HasUpgradeTag('ContiniaCDO-TemplateHeaderUpgrade1') THEN
+        EXIT;
+
+      MailTemplateHeader.MODIFYALL("Merge all reports to one doc.",TRUE);
+      MailTemplateHeader.MODIFYALL("Use reports for email attachm.",TRUE);
+
+      UpgradeTagMgt.SetUpgradeTag('ContiniaCDO-TemplateHeaderUpgrade1');
+    END;
+
+    [EventSubscriber(Codeunit,9999,OnGetPerCompanyUpgradeTags,"",Skip,Skip)]
+    PROCEDURE OnGetPerCompanyUpgradeTags@3(VAR TempUpgradeTags@1000 : TEMPORARY Record 9999);
+    BEGIN
+      UpgradeTagMgt.RegisterUpgradeTag('ContiniaCDO-TemplateHeaderUpgrade1',TempUpgradeTags);
+      UpgradeTagMgt.RegisterUpgradeTag('ContiniaCDO-AutStatementUpgrade', TempUpgradeTags);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

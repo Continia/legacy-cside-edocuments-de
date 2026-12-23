@@ -1,0 +1,60 @@
+OBJECT Page 6175448 CDO Aut. Due Date Statement
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-12-24;
+    Time=10:20:25;
+    Version List=CDOW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Automatisk forfaldsdato kontoudtog;
+               DEU=Automatischer F„lligkeits-Kontoauszug;
+               ENU=Aut. Due Date Statement;
+               ESP=Extracto autom tico fecha vencimiento;
+               FRA=Relev‚ automatique date d'‚ch‚ance;
+               NLD=Aut. Vervaldatum afschrift];
+    ApplicationArea=#All;
+    SourceTable=Table6175327;
+    PageType=List;
+    UsageCategory=Lists;
+    OnOpenPage=VAR
+                 DOCoreEventHandler@1000 : Codeunit 6175317;
+               BEGIN
+                 DOCoreEventHandler.CheckFeatureIsEnabled('AUTSTATEMENT',TRUE);
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Code }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Send statement if Bal.Due D.F." }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Do not send if neg. balance" }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="E-Mail Template Code" }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr=Output }
+
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

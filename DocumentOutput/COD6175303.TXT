@@ -1,0 +1,678 @@
+OBJECT Codeunit 6175303 CDO E-Mail Handler
+{
+  OBJECT-PROPERTIES
+  {
+    Date=16-01-25;
+    Time=15:26:06;
+    Version List=CDOW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    OnRun=VAR
+            SalesHeader@1000 : Record 36;
+          BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      WrongVariableType@1000 : TextConst 'DAN=Du kan ikke kalde denne funktion med denne variabeltype.;DEU=Sie k”nnen diese Funktion mit diesem Variablentyp nicht aufrufen.;ENU=You can not call this function with this variable type.;ESP=No puede llamar a esta funci¢n con este tipo de variable.;FRA=Vous ne pouvez pas appeler cette fonction avec ce genre de variable.;NLD=U kunt deze functie niet aanroepen met dit type variabele.;NOR=Du kan ikke kalle denne funksjonen med denne variabeltype.;SVE=Du kan inte anropa funktionen med denna variabeltyp.';
+      OutputAction@1001 : 'Print,EMailOpen,EMailSend,,,,CreateElectronicDoc,,,Handle,,,,ClientPrintPDF,,,SaveAsPDF';
+      TemplateCodeFilter@1002 : Code[20];
+      ReportSelectionUsageIsSet@1005 : Boolean;
+      GlobalReportSelectionUsage@1004 : Integer;
+      GlobalLanguageCode@1006 : Code[20];
+      RecRefFilter@1003 : RecordRef;
+
+    [External]
+    PROCEDURE HasRecipients@11(VariantRec@1001 : Variant;LanguageCode@1000 : Code[10]) ReturnValue : Boolean;
+    VAR
+      EMailTemplateLine@1005 : Record 6175284;
+      RecRef@1004 : RecordRef;
+    BEGIN
+      IF FindEMailTemplateLine(EMailTemplateLine,RecRef,VariantRec,LanguageCode) THEN BEGIN
+        ReturnValue := NOT EMailTemplateLine.RecipientsIsEmpty(RecRef);
+        RecRef.CLOSE;
+      END ELSE
+        ReturnValue := FALSE;
+    END;
+
+    [External]
+    PROCEDURE GetRecipientsDescription@10(VariantRec@1000 : Variant;LanguageCode@1008 : Code[10]) ReturnValue : Text;
+    VAR
+      EMailTemplateLine@1004 : Record 6175284;
+      RecRef@1003 : RecordRef;
+    BEGIN
+      IF FindEMailTemplateLine(EMailTemplateLine,RecRef,VariantRec,LanguageCode) THEN BEGIN
+        ReturnValue := EMailTemplateLine.GetRecipientsDescription(RecRef);
+        RecRef.CLOSE;
+      END ELSE
+        ReturnValue := '-';
+    END;
+
+    [External]
+    PROCEDURE SetRecipients@15(VariantRec@1001 : Variant;LanguageCode@1000 : Code[10]);
+    VAR
+      EMailTemplateHeader@1006 : Record 6175283;
+      EMailTemplateLine@1005 : Record 6175284;
+      TemplateRecipientSetup@1007 : Record 6175315;
+      EMailRecipient@1009 : Record 6175272;
+      DOEvents@1002 : Codeunit 6175298;
+      RecRef@1004 : RecordRef;
+      FRef@1008 : FieldRef;
+      IsHandled@1003 : Boolean;
+    BEGIN
+      IF FindEMailTemplateLine(EMailTemplateLine,RecRef,VariantRec,LanguageCode) THEN BEGIN
+        IF EMailTemplateHeader.GET(EMailTemplateLine."E-Mail Template Code") THEN BEGIN
+          TemplateRecipientSetup.SETRANGE("E-Mail Template Code", EMailTemplateHeader.Code);
+          TemplateRecipientSetup.SETFILTER("E-Mail Recipients Field", '>0');
+          IF TemplateRecipientSetup.FINDFIRST() THEN BEGIN
+            FRef := RecRef.FIELD(TemplateRecipientSetup."E-Mail Recipients Field");
+
+            DOEvents.OnSetRecipientsSetCustomeFilter(FRef,EMailRecipient,IsHandled);
+
+            IF NOT IsHandled THEN BEGIN
+              CASE FRef.RELATION OF
+                DATABASE::Customer:
+                  EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Customer);
+                DATABASE::Vendor:
+                  EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Vendor);
+                DATABASE::Contact:
+                  EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Contact);
+                DATABASE::"Bank Account":
+                  EMailRecipient.SETRANGE(Table,EMailRecipient.Table::"Bank Account");
+                ELSE
+                  CASE EMailTemplateHeader."First Table in Report" OF
+                    DATABASE::Customer:
+                      EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Customer);
+                    DATABASE::Vendor:
+                      EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Vendor);
+                    DATABASE::Contact:
+                      EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Contact);
+                    DATABASE::"Bank Account":
+                      EMailRecipient.SETRANGE(Table,EMailRecipient.Table::"Bank Account");
+                    ELSE
+                      CASE EMailTemplateHeader."Linked to" OF
+                        EMailTemplateHeader."Linked to"::Customer:
+                          EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Customer);
+                        EMailTemplateHeader."Linked to"::Vendor:
+                          EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Vendor);
+                        ELSE
+                          EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Customer);
+                      END;
+                  END;
+              END;
+            END;
+
+            EMailRecipient.SETRANGE("No.",FORMAT(FRef.VALUE));
+            PAGE.RUNMODAL(PAGE::"CDO E-Mail Recipients",EMailRecipient);
+          END;
+          RecRef.CLOSE;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetReportSelectionUsage@23(ReportSelectionUsage@1000 : Integer);
+    BEGIN
+      ReportSelectionUsageIsSet := TRUE;
+      GlobalReportSelectionUsage := ReportSelectionUsage;
+    END;
+
+    [External]
+    PROCEDURE ClearReportSelectionUsage@24();
+    BEGIN
+      ReportSelectionUsageIsSet := FALSE;
+      GlobalReportSelectionUsage := 0;
+    END;
+
+    [External]
+    PROCEDURE SetLanguageCode@25(LanguageCode@1000 : Code[20]);
+    BEGIN
+      GlobalLanguageCode := LanguageCode;
+    END;
+
+    [External]
+    PROCEDURE FindEMailTemplateLine@21(VAR EMailTemplateLine@1000 : Record 6175284;VAR RecRef@1005 : RecordRef;VariantRec@1002 : Variant;LanguageCode@1001 : Code[10]) : Boolean;
+    VAR
+      ReportID@1004 : Integer;
+      ReportSelectionUsage@1003 : Integer;
+    BEGIN
+      IF NOT VariantRec.ISRECORD THEN
+        ERROR(WrongVariableType);
+
+      RecRef.GETTABLE(VariantRec);
+
+      IF ReportSelectionUsageIsSet THEN
+        ReportSelectionUsage  := GlobalReportSelectionUsage
+      ELSE
+        ReportSelectionUsage := GetReportSelectionFromTable(RecRef);
+
+      ReportID := GetReportID(RecRef);
+
+      IF (ReportSelectionUsage = -1) AND (ReportID = -1) THEN BEGIN
+        RecRef.CLOSE;
+        EXIT(FALSE);
+      END;
+
+      EXIT(EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(ReportSelectionUsage,ReportID,LanguageCode,RecRef))
+    END;
+
+    [External]
+    PROCEDURE DocPrint@1(UseQueue@1000 : Boolean;VariantRec@1001 : Variant;LanguageCodeFieldNo@1002 : Integer;TableView@1003 : Text;ShowPrintDialog@1004 : Boolean);
+    BEGIN
+      RunReport(UseQueue,VariantRec,LanguageCodeFieldNo,TableView,OutputAction::Print,ShowPrintDialog);
+    END;
+
+    [External]
+    PROCEDURE DocClientPrintPDF@9(VariantRec@1003 : Variant;LanguageCodeFieldNo@1002 : Integer;TableView@1001 : Text;ShowPrintDialog@1000 : Boolean);
+    BEGIN
+      RunReport(FALSE,VariantRec,LanguageCodeFieldNo,TableView,OutputAction::ClientPrintPDF,ShowPrintDialog);
+    END;
+
+    [External]
+    PROCEDURE DocEMailOpen@2(VariantRec@1000 : Variant;LanguageCodeFieldNo@1001 : Integer;TableView@1002 : Text);
+    BEGIN
+      RunReport(FALSE,VariantRec,LanguageCodeFieldNo,TableView,OutputAction::EMailOpen,FALSE);
+    END;
+
+    [External]
+    PROCEDURE DocEMailSend@3(UseQueue@1000 : Boolean;VariantRec@1001 : Variant;LanguageCodeFieldNo@1002 : Integer;TableView@1003 : Text);
+    BEGIN
+      RunReport(UseQueue,VariantRec,LanguageCodeFieldNo,TableView,OutputAction::EMailSend,FALSE);
+    END;
+
+    [External]
+    PROCEDURE DocCreateElectronicDoc@4(UseQueue@1000 : Boolean;VariantRec@1001 : Variant;LanguageCodeFieldNo@1002 : Integer;TableView@1003 : Text);
+    BEGIN
+      RunReport(UseQueue,VariantRec,LanguageCodeFieldNo,TableView,OutputAction::CreateElectronicDoc,FALSE);
+    END;
+
+    [External]
+    PROCEDURE DocSave@6(VariantRec@1002 : Variant;LanguageCodeFieldNo@1001 : Integer;TableView@1000 : Text);
+    BEGIN
+      RunReport(FALSE,VariantRec,LanguageCodeFieldNo,TableView,OutputAction::SaveAsPDF,FALSE);
+    END;
+
+    [External]
+    PROCEDURE DocHandle@5(UseQueue@1003 : Boolean;VariantRec@1000 : Variant;LanguageCodeFieldNo@1004 : Integer;TableView@1005 : Text);
+    VAR
+      ReportSelection@1002 : Record 77;
+      RecRef@1001 : RecordRef;
+    BEGIN
+      RunReport(UseQueue,VariantRec,LanguageCodeFieldNo,TableView,OutputAction::Handle,FALSE);
+    END;
+
+    [External]
+    PROCEDURE SetTemplateCodeFilter@13(NewTemplateCodeFilter@1000 : Code[20]);
+    BEGIN
+      TemplateCodeFilter := NewTemplateCodeFilter;
+    END;
+
+    [External]
+    PROCEDURE SetRecRefFilter@14(VAR RecRef@1000 : RecordRef);
+    BEGIN
+      RecRefFilter := RecRef;
+    END;
+
+    LOCAL PROCEDURE RunReport@12(UseQueue@1004 : Boolean;VariantRec@1003 : Variant;LanguageCodeFieldNo@1002 : Integer;TableView@1005 : Text;OutputActionInt@1000 : Integer;ShowPrintDialog@1008 : Boolean);
+    VAR
+      DOEvents@1009 : Codeunit 6175298;
+      RecRef@1001 : RecordRef;
+      ReportSelectionUsage@1006 : Integer;
+      ReportID@1007 : Integer;
+      IsHandled@1010 : Boolean;
+    BEGIN
+      IF NOT VariantRec.ISRECORD THEN
+        ERROR(WrongVariableType);
+
+      RecRef.GETTABLE(VariantRec);
+      RecRef.SETVIEW(TableView);
+      IF NOT RecRef.FINDFIRST THEN BEGIN
+        RecRef.CLOSE;
+        EXIT;
+      END;
+
+      DOEvents.OnFindReportID(ReportID,RecRef,IsHandled);
+      IF IsHandled THEN BEGIN
+        RunReportID(UseQueue,VariantRec,LanguageCodeFieldNo,TableView,ReportID,-1,OutputActionInt,ShowPrintDialog);
+        RecRef.CLOSE;
+        EXIT;
+      END;
+
+      IF ReportSelectionUsageIsSet THEN
+        ReportSelectionUsage := GlobalReportSelectionUsage
+      ELSE
+        ReportSelectionUsage := GetReportSelectionFromTable(RecRef);
+      IF ReportSelectionUsage >= 0 THEN
+        RunReportSelection(UseQueue,VariantRec,LanguageCodeFieldNo,TableView,ReportSelectionUsage,OutputActionInt,ShowPrintDialog)
+      ELSE BEGIN
+        ReportID := GetReportIDFromTable(RecRef);
+        IF ReportID = -1 THEN BEGIN
+          RecRef.CLOSE;
+          EXIT;
+        END;
+        RunReportID(UseQueue,VariantRec,LanguageCodeFieldNo,TableView,ReportID,-1,OutputActionInt,ShowPrintDialog);
+      END;
+      RecRef.CLOSE;
+    END;
+
+    [External]
+    PROCEDURE RunReportSelection@8(UseQueue@1003 : Boolean;VariantRec@1002 : Variant;LanguageCodeFieldNo@1007 : Integer;TableView@1009 : Text;ReportSelectionUsage@1008 : Integer;OutputActionInt@1004 : Integer;ShowPrintDialog@1011 : Boolean);
+    VAR
+      ReportSelection@1001 : Record 77;
+    BEGIN
+      ReportSelection.SETRANGE(Usage,ReportSelectionUsage);
+      ReportSelection.SETFILTER("Report ID",'<>0');
+      IF ReportSelection.FINDFIRST THEN
+        RunReportID(UseQueue,VariantRec,LanguageCodeFieldNo,TableView,ReportSelection."Report ID",ReportSelection.Usage,OutputActionInt,ShowPrintDialog);
+    END;
+
+    [External]
+    PROCEDURE RunReportID@17(UseQueue@1005 : Boolean;VariantRec@1004 : Variant;LanguageCodeFieldNo@1003 : Integer;TableView@1002 : Text;ReportID@1001 : Integer;ReportSelectionUsage@1011 : Integer;OutputActionInt@1000 : Integer;ShowPrintDialog@1008 : Boolean);
+    VAR
+      EMailTemplateHeader@1013 : Record 6175283;
+      EMailTemplateLine@1009 : Record 6175284;
+      CDOElectronicDoc@1010 : Codeunit 6175307;
+      EMailTemplateMgt@1020 : Codeunit 6175296;
+      RecRef@1007 : RecordRef;
+      FRef@1012 : FieldRef;
+      LanguageFRef@1014 : FieldRef;
+      NewVariantRec@1006 : Variant;
+      LanguageCode@1015 : Code[20];
+      CombineDocToOnePDF@1017 : Boolean;
+      TemplateFound@1019 : Boolean;
+      SavedFilter@1016 : Text;
+      SavedRecID@1018 : RecordID;
+    BEGIN
+      IF RecRefFilter.NUMBER > 0 THEN
+        RecRef := RecRefFilter.DUPLICATE
+      ELSE BEGIN
+        RecRef.GETTABLE(VariantRec);
+        RecRef.SETVIEW(TableView);
+      END;
+
+      IF TemplateCodeFilter <> '' THEN
+        EMailTemplateLine.SETRANGE("E-Mail Template Code",TemplateCodeFilter);
+
+      IF LanguageCodeFieldNo > 0 THEN BEGIN
+        LanguageFRef := RecRef.FIELD(LanguageCodeFieldNo);
+        LanguageCode := FORMAT(LanguageFRef.VALUE)
+      END ELSE
+        LanguageCode := GlobalLanguageCode;
+
+      IF TemplateCodeFilter = '' THEN BEGIN
+         IF ReportSelectionUsage = -1 THEN
+           TemplateFound := EMailTemplateMgt.FindTemplateWithReportID(EMailTemplateLine,ReportID,LanguageCode,RecRef)
+         ELSE BEGIN
+           TemplateFound := EMailTemplateMgt.FindTemplateWithReportSelection(EMailTemplateLine,ReportSelectionUsage ,LanguageCode,RecRef);
+           IF NOT TemplateFound THEN
+             TemplateFound := EMailTemplateMgt.FindTemplateWithReportID(EMailTemplateLine,ReportID,LanguageCode,RecRef);
+         END;
+      END ELSE BEGIN
+         TemplateFound := EMailTemplateMgt.FindTemplateWithCode(EMailTemplateLine,TemplateCodeFilter,LanguageCode,RecRef);
+         IF TemplateFound THEN BEGIN
+           EMailTemplateLine.CALCFIELDS("Report-ID");
+           ReportID := EMailTemplateLine."Report-ID";
+         END;
+      END;
+
+      IF TemplateFound THEN BEGIN
+        EMailTemplateHeader.GET(EMailTemplateLine."E-Mail Template Code");
+
+        // Combine Documents filters
+        IF (EMailTemplateHeader."Combine Documents to one PDF" > 0) AND (EMailTemplateLine."Combine Documents" <> EMailTemplateLine."Combine Documents"::"Disable combine") AND (UseQueue = FALSE) THEN BEGIN
+          CombineDocToOnePDF := TRUE;
+          FRef := RecRef.FIELD(EMailTemplateHeader."Combine Documents to one PDF");
+          SavedFilter := FRef.GETFILTER;
+          IF STRPOS(TableView,' WHERE(') > 0 THEN
+            TableView := STRSUBSTNO('%1(%2)%3',COPYSTR(TableView,1,STRPOS(TableView,'SORTING(') + 6),FRef.NAME,COPYSTR(TableView,STRPOS(TableView,' WHERE(')))
+          ELSE
+            TableView := STRSUBSTNO('%1(%2)',COPYSTR(TableView,1,STRPOS(TableView,'SORTING(') + 6),FRef.NAME);
+          RecRef.SETVIEW(TableView);
+        END;
+      END ELSE
+        EXIT; // No Template found
+
+      NewVariantRec := RecRef;
+
+      IF RecRef.FINDSET THEN
+        REPEAT
+          IF LanguageCodeFieldNo > 0 THEN BEGIN
+            LanguageFRef := RecRef.FIELD(LanguageCodeFieldNo);
+            LanguageCode := FORMAT(LanguageFRef.VALUE)
+          END ELSE
+            LanguageCode := GlobalLanguageCode;
+
+          EMailTemplateLine.RESET;
+          IF EMailTemplateMgt.FindTemplateWithCode(EMailTemplateLine,EMailTemplateHeader.Code,LanguageCode,RecRef) THEN BEGIN
+            IF CombineDocToOnePDF THEN BEGIN
+              FRef := RecRef.FIELD(EMailTemplateHeader."Combine Documents to one PDF");
+              FRef.SETRANGE(FRef.VALUE);
+              SetRecRefPrimaryKeyFilter(RecRef);
+            END ELSE BEGIN
+              RecRef.RESET;
+              RecRef.SETRECFILTER;
+            END;
+
+            RecRef.SETTABLE(NewVariantRec);
+
+            IF UseQueue THEN
+              EMailTemplateLine.QueueMail(RecRef,NewVariantRec,ReportSelectionUsage,0)
+            ELSE BEGIN
+              CASE OutputActionInt OF
+                OutputAction::Print:
+                  EMailTemplateLine.Print(RecRef,NewVariantRec,ShowPrintDialog,ReportSelectionUsage);
+               OutputAction::ClientPrintPDF:
+                 BEGIN
+                   EMailTemplateLine."Print uses" := EMailTemplateLine."Print uses"::"PDF (From Client)";
+                   EMailTemplateLine.Print(RecRef,NewVariantRec,ShowPrintDialog,ReportSelectionUsage);
+                 END;
+                OutputAction::EMailOpen:
+                  EMailTemplateLine.OpenOutlookEMail(RecRef,NewVariantRec,ReportSelectionUsage);
+                OutputAction::EMailSend:
+                  EMailTemplateLine.SendSMTPMail(RecRef,NewVariantRec,ReportSelectionUsage);
+                OutputAction::CreateElectronicDoc:
+                  EMailTemplateLine.SendElectronicDocument(RecRef, ReportSelectionUsage);
+                OutputAction::Handle:
+                  EMailTemplateLine.HandleDoc(RecRef,NewVariantRec,ReportSelectionUsage);
+                OutputAction::SaveAsPDF:
+                  EMailTemplateLine.SaveDoc(RecRef,NewVariantRec,ReportSelectionUsage);
+              END;
+            END;
+
+            IF RecRefFilter.NUMBER > 0 THEN BEGIN
+              SavedRecID := RecRef.RECORDID;
+              RecRef := RecRefFilter.DUPLICATE;
+              RecRef.GET(SavedRecID);
+            END;
+
+            RecRef.SETVIEW(TableView);
+
+            IF CombineDocToOnePDF THEN
+              FRef.SETFILTER(SavedFilter);
+          END;
+        UNTIL RecRef.NEXT = 0;
+      RecRef.CLOSE;
+    END;
+
+    [External]
+    PROCEDURE GetReportSelectionFromTable@7(RecRef@1000 : RecordRef) : Integer;
+    VAR
+      ReportSelection@1003 : Record 77;
+      SalesHeader@1001 : Record 36;
+      PurchaseHeader@1002 : Record 38;
+      ServiceHeader@1004 : Record 5900;
+      ServiceContractHeader@1005 : Record 5965;
+      GeneralJournalLine@1009 : Record 81;
+      VendorLedgerEntry@1010 : Record 25;
+      DOEvents@1006 : Codeunit 6175298;
+      UsageAsInt@1008 : Integer;
+      IsHandled@1007 : Boolean;
+    BEGIN
+      DOEvents.OnGetReportSelectionFromTable(RecRef, UsageAsInt, IsHandled);
+      IF IsHandled THEN
+        EXIT(UsageAsInt);
+
+      CASE RecRef.NUMBER OF
+        DATABASE::Customer:
+          EXIT(-1); // Customer
+
+        // Sales
+        DATABASE::"Sales Header":
+          BEGIN
+            RecRef.SETTABLE(SalesHeader);
+            CASE SalesHeader."Document Type" OF
+              SalesHeader."Document Type"::Quote:
+                EXIT(ReportSelection.Usage::"S.Quote");
+              SalesHeader."Document Type"::Order:
+                EXIT(ReportSelection.Usage::"S.Order");
+              SalesHeader."Document Type"::Invoice:
+                EXIT(ReportSelection.Usage::"S.Invoice Draft"); // S.Invoice Draft
+              SalesHeader."Document Type"::"Blanket Order":
+                EXIT(ReportSelection.Usage::"S.Blanket");
+              SalesHeader."Document Type"::"Return Order":
+                EXIT(ReportSelection.Usage::"S.Return");
+              SalesHeader."Document Type"::"Credit Memo":
+                EXIT(ReportSelection.Usage::"S.Cr.Memo");
+            END;
+          END;
+        DATABASE::"Sales Shipment Header":
+          EXIT(ReportSelection.Usage::"S.Shipment");
+        DATABASE::"Sales Invoice Header":
+          EXIT(ReportSelection.Usage::"S.Invoice");
+        DATABASE::"Sales Cr.Memo Header":
+          EXIT(ReportSelection.Usage::"S.Cr.Memo");
+        DATABASE::"Return Receipt Header":
+          EXIT(ReportSelection.Usage::"S.Ret.Rcpt.");
+
+        DATABASE::"Issued Reminder Header":
+          EXIT(ReportSelection.Usage::Reminder);
+        DATABASE::"Issued Fin. Charge Memo Header":
+          EXIT(ReportSelection.Usage::"Fin.Charge");
+
+        // Purchase
+        DATABASE::"Purchase Header":
+          BEGIN
+            RecRef.SETTABLE(PurchaseHeader);
+            CASE PurchaseHeader."Document Type" OF
+              PurchaseHeader."Document Type"::Quote:
+                EXIT(ReportSelection.Usage::"P.Quote");
+              PurchaseHeader."Document Type"::Order:
+                EXIT(ReportSelection.Usage::"P.Order");
+              PurchaseHeader."Document Type"::Invoice:
+                EXIT(ReportSelection.Usage::"P.Invoice");
+              PurchaseHeader."Document Type"::"Blanket Order":
+                EXIT(ReportSelection.Usage::"P.Blanket");
+              PurchaseHeader."Document Type"::"Return Order":
+                EXIT(ReportSelection.Usage::"P.Return");
+              PurchaseHeader."Document Type"::"Credit Memo":
+                EXIT(ReportSelection.Usage::"P.Cr.Memo");
+            END;
+          END;
+        DATABASE::"Purch. Rcpt. Header":
+          EXIT(ReportSelection.Usage::"P.Receipt");
+        DATABASE::"Purch. Inv. Header":
+          EXIT(ReportSelection.Usage::"P.Invoice");
+        DATABASE::"Purch. Cr. Memo Hdr.":
+          EXIT(ReportSelection.Usage::"P.Cr.Memo");
+        DATABASE::"Return Shipment Header":
+          EXIT(ReportSelection.Usage::"P.Ret.Shpt.");
+
+        // Remittance
+        DATABASE::"Gen. Journal Line":
+          BEGIN
+            RecRef.SETTABLE(GeneralJournalLine);
+            IF (GeneralJournalLine."Account Type" = GeneralJournalLine."Account Type"::Vendor) AND (GeneralJournalLine."Document Type" = GeneralJournalLine."Document Type"::Payment) THEN
+              EXIT(86); // ReportSelection.Usage 86 = V.Remittance
+          END;
+        DATABASE::"Vendor Ledger Entry":
+          BEGIN
+            RecRef.SETTABLE(VendorLedgerEntry);
+            CASE VendorLedgerEntry."Document Type" OF
+              VendorLedgerEntry."Document Type"::Payment:
+                EXIT(84); // ReportSelection.Usage 84 = P.V.Remit.
+            END;
+          END;
+
+        // Service
+        DATABASE::"Service Header":
+          BEGIN
+            RecRef.SETTABLE(ServiceHeader);
+            CASE ServiceHeader."Document Type" OF
+              ServiceHeader."Document Type"::Quote:
+                EXIT(ReportSelection.Usage::"SM.Quote");
+              ServiceHeader."Document Type"::Order:
+                EXIT(ReportSelection.Usage::"SM.Order");
+              ServiceHeader."Document Type"::Invoice:
+                EXIT(ReportSelection.Usage::"SM.Test");
+              ServiceHeader."Document Type"::"Credit Memo":
+                EXIT(ReportSelection.Usage::"SM.Test");
+            END;
+          END;
+        DATABASE::"Service Contract Header":
+          BEGIN
+            RecRef.SETTABLE(ServiceContractHeader);
+            CASE ServiceContractHeader."Contract Type" OF
+              ServiceContractHeader."Contract Type"::Quote:
+                EXIT(ReportSelection.Usage::"SM.Contract Quote");
+              ServiceContractHeader."Contract Type"::Contract:
+                EXIT(ReportSelection.Usage::"SM.Contract");
+            END;
+          END;
+        DATABASE::"Service Shipment Header":
+          EXIT(ReportSelection.Usage::"SM.Shipment");
+        DATABASE::"Service Invoice Header":
+          EXIT(ReportSelection.Usage::"SM.Invoice");
+        DATABASE::"Service Cr.Memo Header":
+          EXIT(ReportSelection.Usage::"SM.Credit Memo");
+      END;
+      EXIT(-1);
+    END;
+
+    [External]
+    PROCEDURE GetReportID@18(VAR RecRef@1002 : RecordRef) ReportID : Integer;
+    VAR
+      ReportSelection@1001 : Record 77;
+      DOEvents@1003 : Codeunit 6175298;
+      ReportSelectionUsage@1000 : Integer;
+      IsHandled@1004 : Boolean;
+    BEGIN
+      DOEvents.OnFindReportID(ReportID,RecRef,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
+      IF ReportSelectionUsageIsSet THEN
+        ReportSelectionUsage := GlobalReportSelectionUsage
+      ELSE
+        ReportSelectionUsage := GetReportSelectionFromTable(RecRef);
+
+      IF ReportSelectionUsage >= 0 THEN BEGIN
+        ReportSelection.SETRANGE(Usage,ReportSelectionUsage);
+        ReportSelection.SETFILTER("Report ID",'<>0');
+        ReportSelection.SETRANGE("Use for Email Attachment",TRUE);
+        IF ReportSelection.FINDFIRST THEN
+          ReportID := ReportSelection."Report ID"
+        ELSE
+          ReportID := -1;
+      END ELSE
+        ReportID := GetReportIDFromTable(RecRef);
+    END;
+
+    [External]
+    PROCEDURE GetReportIDFromTable@19(RecRef@1000 : RecordRef) : Integer;
+    VAR
+      DOSetup@1001 : Record 6175281;
+      EMailTemplateHeader@1002 : Record 6175283;
+      WarehouseActivityHeader@1003 : Record 5766;
+      DOEVents@1005 : Codeunit 6175298;
+      CustomReportID@1004 : Integer;
+    BEGIN
+      CASE RecRef.NUMBER OF
+        DATABASE::Customer:
+          BEGIN
+            DOSetup.GET;
+            EXIT(DOSetup.GetCustStatementReportNo(TRUE));
+          END;
+        DATABASE::"Warehouse Activity Header":
+          BEGIN
+            DOSetup.GET();
+            RecRef.SETTABLE(WarehouseActivityHeader);
+            CASE WarehouseActivityHeader.Type OF
+              WarehouseActivityHeader.Type::Pick,WarehouseActivityHeader.Type::"Invt. Pick":
+                IF DOSetup."Picking List Report" > 0 THEN
+                  EXIT(DOSetup."Picking List Report")
+                ELSE
+                  EXIT(REPORT::"Picking List");
+              WarehouseActivityHeader.Type::"Put-away",WarehouseActivityHeader.Type::"Invt. Put-away":
+                IF DOSetup."Put-away List Report" > 0 THEN
+                  EXIT(DOSetup."Put-away List Report")
+                ELSE
+                  EXIT(REPORT::"Put-away List");
+            END;
+          END;
+        ELSE
+          BEGIN
+            DOEVents.OnGetReportIDFromTable(CustomReportID, RecRef);
+            IF CustomReportID > 0 THEN
+              EXIT(CustomReportID);
+
+            EMailTemplateHeader.SETRANGE("First Table in Report",RecRef.NUMBER);
+            IF EMailTemplateHeader.FINDFIRST AND (EMailTemplateHeader.NEXT = 0) THEN
+              EXIT(EMailTemplateHeader."Report-ID");
+          END;
+      END;
+      EXIT(-1);
+    END;
+
+    LOCAL PROCEDURE GetRecFilter@16(VAR RecRef@1000 : RecordRef) FilterString : Text;
+    VAR
+      FilterRec@1003 : RecordRef;
+      FRef@1002 : FieldRef;
+      KRef@1001 : KeyRef;
+    BEGIN
+      IF RecRef.FINDSET THEN
+        REPEAT
+          FilterRec := RecRef.DUPLICATE;
+          FilterRec.SETRECFILTER;
+          KRef := FilterRec.KEYINDEX(1);
+          FRef := KRef.FIELDINDEX(1);
+          IF FilterString = '' THEN
+            FilterString := FRef.GETFILTER
+          ELSE
+            FilterString += '|' + FRef.GETFILTER;
+        UNTIL RecRef.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE SetRecRefPrimarykey@20(VAR RecRef@1000 : RecordRef;FilterString@1001 : Text);
+    VAR
+      FRef@1003 : FieldRef;
+      KRef@1002 : KeyRef;
+    BEGIN
+      RecRef.RESET;
+      KRef := RecRef.KEYINDEX(1);
+      FRef := KRef.FIELDINDEX(1);
+      FRef.SETFILTER(FilterString);
+    END;
+
+    LOCAL PROCEDURE SetRecRefPrimaryKeyFilter@22(VAR RecRef@1000 : RecordRef);
+    VAR
+      FilterRec@1003 : RecordRef;
+      FRef@1002 : FieldRef;
+      KRef@1001 : KeyRef;
+      FilterString@1005 : ARRAY [20] OF Text;
+      i@1004 : Integer;
+    BEGIN
+      IF RecRef.FINDSET THEN BEGIN
+        REPEAT
+          FilterRec := RecRef.DUPLICATE;
+          FilterRec.SETRECFILTER;
+          KRef := FilterRec.KEYINDEX(1);
+          IF KRef.FIELDCOUNT > 20 THEN
+              ERROR('Combine Documents to one PDF. Primary Key with more then 20 fields is not allowed.');
+          FOR i := 1 TO KRef.FIELDCOUNT DO BEGIN
+            FRef := KRef.FIELDINDEX(i);
+            IF FilterString[i] = '' THEN
+              FilterString[i] := FRef.GETFILTER
+            ELSE
+              IF FRef.GETFILTER <> FilterString[i] THEN
+                FilterString[i] += '|' + FRef.GETFILTER;
+            END;
+        UNTIL RecRef.NEXT = 0;
+
+        RecRef.RESET;
+        KRef := RecRef.KEYINDEX(1);
+        FOR i := 1 TO KRef.FIELDCOUNT DO BEGIN
+          FRef := KRef.FIELDINDEX(i);
+          FRef.SETFILTER(FilterString[i]);
+        END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

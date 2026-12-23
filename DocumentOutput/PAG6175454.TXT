@@ -1,0 +1,161 @@
+OBJECT Page 6175454 CDO Copy Templ. Line Dialog
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-09-24;
+    Time=14:30:35;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Kopier email skabelonlinje;
+               DEU=E-Mail-Vorlagenzeile kopieren;
+               ENU=Copy E-Mail Template Line;
+               ESP=Copiar l°nea plantilla correo electr¢nico;
+               FRA=Copier la ligne du modäle e-mail;
+               NLD=Kopieer e-mailsjabloonregel];
+    PageType=StandardDialog;
+    OnQueryClosePage=BEGIN
+                       IF CloseAction <> ACTION::OK THEN
+                         EXIT(TRUE);
+
+                       ValidateValues();
+                       EXIT(TRUE);
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;    ;Container ;
+                Name=Content;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Main;
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                Name=LanguageCodeControl;
+                CaptionML=[DAN=Sprogkode;
+                           DEU=Sprachcode;
+                           ENU=Language Code;
+                           ESP=C¢digo idioma;
+                           FRA=Code langue;
+                           NLD=Taalcode;
+                           NOR=SprÜkkode];
+                ToolTipML=[DAN=Angiver det sprog, der skal bruges i emails for denne skabelonlinje.;
+                           DEU=Gibt die Sprache an, die in E-Mails fÅr diese Vorlagenzeile verwendet werden soll.;
+                           ENU=Specifies the language to be used in emails for this template line.;
+                           ESP=Especifica el idioma que se utilizar† en los correos electr¢nicos para esta l°nea de plantilla.;
+                           FRA=SpÇcifie la langue Ö utiliser dans les e-mails pour cette ligne de modäle.;
+                           NLD=Specificeert de taal die moet worden gebruikt in e-mails voor deze sjabloonregel.;
+                           NOR=Angir sprÜket som skal brukes i e-poster for denne mallinjen.;
+                           SVE=Anger sprÜket som ska anvÑndas i e-postmeddelanden fîr den hÑr mallraden.];
+                ApplicationArea=#All;
+                SourceExpr=DataRecord."Language Code";
+                TableRelation=Language;
+                OnValidate=BEGIN
+                             ValidateValues();
+                           END;
+                            }
+
+    { 4   ;2   ;Field     ;
+                Name=VariantCodeControl;
+                Lookup=Yes;
+                ToolTipML=[DAN=Angiver den dimensionsvërdi, der er angivet i Dimensionskode, eller koden for tabellen, der er angivet i Skabelon variant felt nr.;
+                           DEU=Gibt den im Dimensionscode angegebenen Dimensionswert oder den Code der Tabelle, der im Vorlagenvariante Wert Feld angegeben ist, an.;
+                           ENU=Specifies the dimension value specified in Dimension Code, or the code of the table specified in Template Variant Field No.;
+                           ESP=Especifica el valor de dimensi¢n especificado en C¢digo de dimensi¢n, o el c¢digo de la tabla especificada en No. de campo de variante de plantilla.;
+                           FRA=SpÇcifie la valeur de l'axe analytique spÇcifiÇe dans Code Axe analytique, ou le code de la table spÇcifiÇ dans le champ N¯ champ dynamique modäle.;
+                           NLD=Specificeert de dimensiewaarde die is opgegeven in Dimensiecode, of de code van de tabel die is opgegeven in Sjabloonvariantveldnr.;
+                           NOR=Angir dimensjonsverdien som er spesifisert i Dimensjonskode, eller koden til tabellen spesifisert i Mal Variant Feltnr.;
+                           SVE=Anger dimensionsvÑrdet som anges i Dimension Code, eller koden fîr tabellen som anges i Template Variant Field No.];
+                ApplicationArea=#All;
+                SourceExpr=DataRecord."Template Variant Value Code";
+                CaptionClass='3,' + VariantCaption;
+                OnValidate=BEGIN
+                             ValidateValues();
+                           END;
+
+                OnLookup=VAR
+                           DimensionValue@1000 : Record 349;
+                           Field@1001 : Record 2000000041;
+                           RecRef@1002 : RecordRef;
+                           FRef@1003 : FieldRef;
+                           KRef@1004 : KeyRef;
+                           VariantRec@1005 : Variant;
+                         BEGIN
+                           IF DataRecord."Dimension Code" <> '' THEN
+                             BEGIN
+                               DimensionValue."Dimension Code" := DataRecord."Dimension Code";
+                               DimensionValue.Code := DataRecord."Template Variant Value Code";
+                               DimensionValue.SETRANGE("Dimension Code", DataRecord."Dimension Code");
+                               IF PAGE.RUNMODAL(0, DimensionValue) = ACTION::LookupOK THEN
+                                 DataRecord.VALIDATE(DataRecord."Template Variant Value Code", DimensionValue.Code)
+                             END
+                             ELSE
+                               IF DataRecord."Template Variant Field No." > 0 THEN
+                                 BEGIN
+                                   DataRecord.CALCFIELDS("First Table in Report");
+                                   IF Field.GET(DataRecord."First Table in Report", DataRecord."Template Variant Field No.") THEN
+                                     IF Field.RelationTableNo > 0 THEN
+                                       BEGIN
+                                         RecRef.OPEN(Field.RelationTableNo);
+                                         VariantRec := RecRef;
+                                         IF PAGE.RUNMODAL(0, VariantRec) = ACTION::LookupOK THEN
+                                           BEGIN
+                                             RecRef := VariantRec;
+                                             IF Field.RelationFieldNo > 0 THEN
+                                               FRef := RecRef.FIELD(Field.RelationFieldNo)
+                                             ELSE
+                                               BEGIN
+                                                 KRef := RecRef.KEYINDEX(1);
+                                                 FRef := KRef.FIELDINDEX(1);
+                                               END;
+                                             DataRecord.VALIDATE("Template Variant Value Code", FORMAT(FRef.VALUE));
+                                           END;
+                                       END;
+                                 END;
+                         END;
+                          }
+
+  }
+  CODE
+  {
+    VAR
+      DataRecord@1000 : Record 6175284;
+      VariantCaption@1001 : Text[1024];
+
+    PROCEDURE SetVariantCaption@3(NewVariantCaption@1000 : Text[1024]);
+    BEGIN
+      VariantCaption := NewVariantCaption;
+    END;
+
+    PROCEDURE SetDataRecord@4(Rec@1000 : Record 6175284);
+    BEGIN
+      DataRecord := Rec;
+    END;
+
+    PROCEDURE GetDataRecord@5(VAR Rec@1000 : Record 6175284);
+    BEGIN
+      Rec := DataRecord;
+    END;
+
+    LOCAL PROCEDURE ValidateValues@6();
+    VAR
+      CheckRec@1000 : Record 6175284;
+      ValuesMustBeUniqueErr@1001 : TextConst 'DAN=Sprogkode/Variant kodekombination skal vëre unik!;DEU=Die Kombination Sprachcode/Variantencode muss eindeutig sein!;ENU=The Language Code/Variant Code combination must be unique!;ESP=≠La combinaci¢n de C¢digo de idioma/C¢digo de variante debe ser £nica!;FRA=La combinaison Code langue/Champ dynamique doit àtre unique !;NLD=De combinatie van taalcode en variantcode moet uniek zijn!';
+    BEGIN
+      CheckRec.RESET();
+      CheckRec.SETRANGE("E-Mail Template Code", DataRecord."E-Mail Template Code");
+      CheckRec.SETRANGE("Language Code", DataRecord."Language Code");
+      CheckRec.SETRANGE("Template Variant Value Code", DataRecord."Template Variant Value Code");
+      IF NOT CheckRec.ISEMPTY() THEN
+          ERROR(ValuesMustBeUniqueErr);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

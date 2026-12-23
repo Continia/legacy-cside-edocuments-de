@@ -1,0 +1,248 @@
+OBJECT Codeunit 6225533 CTS-CDN Create eBilling Resp.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=07-04-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6225516=im,
+                TableData 6225530=i;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CDNLocalizationMgt@1000 : Codeunit 6086235;
+      eDocDataLibrary@1001 : Codeunit 6225518;
+      CreateEDocument@1002 : Codeunit 6225500;
+      eDocResponseTypeOpt@1003 : Record 6225518;
+
+    PROCEDURE CreateEBillingRespHeader@3(DocHeader@1000 : Variant;eBillingHeader@1001 : Record 6225510;ResponseType@1002 : Option;EffectiveDate@1004 : Date;VAR eBillingRespHeaderVar@1005 : Variant;ShowValidationError@1023 : Boolean) Created : Boolean;
+    VAR
+      TempVendor@1003 : TEMPORARY Record 23;
+      DocumentStatus@1007 : Record 6225552;
+      DocStatusCondition@1008 : Record 6225553;
+      VendorSetup@1006 : Record 6086239;
+      NetworkProfile@1016 : Record 6086222;
+      CDNVariantDataMgt@1009 : Codeunit 6225515;
+      NetworkDocMgt@1010 : Codeunit 6225516;
+      XMLStructureSetup@1011 : Record 6225504;
+      eBillingRespHeader@1013 : Record 6225516;
+      DocHeaderRef@1014 : RecordRef;
+      eCaseMgt@1015 : Codeunit 6225521;
+      Participation@1017 : Record 6086225;
+      VendorNo@1018 : Code[20];
+      SourceNo@1019 : FieldRef;
+      XmlStructureCode@1021 : Code[20];
+      IdentifierMgt@1022 : Codeunit 6225603;
+      ResponseSupported@1024 : Boolean;
+      ReceiverIdType@1025 : Record 6086224;
+      SenderIdType@1012 : Record 6086224;
+      CodeListMgt@1026 : Codeunit 6225602;
+      TempCompanyInformation@1028 : TEMPORARY Record 79;
+      TempSalespersonPurchaser@1027 : TEMPORARY Record 13;
+      TempContact@1029 : TEMPORARY Record 5050;
+      Handled@1030 : Boolean;
+      SendingProfile@1031 : Codeunit 6225507;
+    BEGIN
+      DocHeaderRef.GETTABLE(DocHeader);
+      CASE DocHeaderRef.NUMBER OF
+        DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",DATABASE::"Purch. Cr. Memo Hdr.":
+          BEGIN
+            VendorNo := CDNVariantDataMgt.GetBillToCustomer(DocHeader);
+          END;
+        6085590:
+          BEGIN
+            SourceNo := DocHeaderRef.FIELD(46); // Source No.
+            VendorNo := SourceNo.VALUE;
+          END;
+      END;
+
+      IF EBillingResponseExists(eBillingHeader,eBillingRespHeader,ResponseType) THEN BEGIN
+        eBillingRespHeaderVar := eBillingRespHeader;
+        EXIT(FALSE);
+      END;
+
+      IF NOT VendorSetup.GET(VendorNo) THEN
+        EXIT(FALSE);
+
+      XmlStructureCode := NetworkDocMgt.GetEBillingRespXMLStructureCodeFor(eBillingHeader);
+      IF NOT XMLStructureSetup.GET(XmlStructureCode) THEN
+        EXIT(FALSE);
+
+      Handled := FALSE;
+      OnBeforeGetParticipation(Participation,VendorSetup,DocHeader,Handled);
+      IF NOT Handled THEN BEGIN
+        Participation.SETCURRENTKEY("CDN GUID");
+        Participation.SETRANGE("CDN GUID",VendorSetup."Participation GUID");
+      END;
+
+      IF NOT Participation.FINDFIRST THEN
+        EXIT(FALSE);
+
+      IdentifierMgt.GetVendorParticipantInfo(VendorSetup,VendorSetup."Vendor ID Type ID",VendorSetup."Vendor ID Value");
+
+      IF NOT SendingProfile.SelectNetworkProfile(NetworkProfile,VendorSetup,XMLStructureSetup,ShowValidationError) THEN
+        EXIT(FALSE);
+
+      CLEAR(eBillingRespHeader);
+      eBillingRespHeader.INIT;
+      eBillingRespHeader.Type := eBillingHeader.Type;
+      eBillingRespHeader."XML Structure Code" := XmlStructureCode;
+
+      eBillingRespHeader."Network Profile" := NetworkProfile."System ID";
+      eBillingRespHeader."Network Name" := NetworkProfile."Network Name";
+      eBillingRespHeader."Profile ID" := NetworkProfile."Process Identifier";
+      eBillingRespHeader."Participation GUID" := Participation."CDN GUID";
+      eBillingRespHeader.Direction := eBillingRespHeader.Direction::Outgoing;
+      eBillingRespHeader."Business Record ID" := DocHeaderRef.RECORDID;
+      eBillingRespHeader."eDocument Record ID" := eBillingHeader.RECORDID;
+      eBillingRespHeader."Response CodeList Code" := TranslateResponseCodes(eBillingRespHeader."Network Name",ResponseType,ResponseSupported);
+      IF NOT ResponseSupported THEN
+        EXIT(FALSE);
+      eBillingRespHeader."Response Effective Date" := EffectiveDate;
+      eBillingRespHeader.INSERT(TRUE);
+
+      eCaseMgt.CopyCaseRelation(eBillingHeader,eBillingRespHeader);
+
+      eBillingRespHeader."Document ID" := eBillingRespHeader."No.";
+      eBillingRespHeader."Document Status" := eBillingRespHeader."Document Status"::Draft;
+      eBillingRespHeader."Reference Document ID" := eBillingHeader."Document ID";
+      eBillingRespHeader."Issue Date" := TODAY;
+
+      // General Information
+      CreateEDocument.SetParticipation(Participation);
+      eBillingRespHeader."Vendor Endpoint Id" := VendorSetup."Vendor ID Value";
+      ReceiverIdType.GET(VendorSetup."Vendor ID Type ID");
+      eBillingRespHeader."Vendor Endpoint Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(ReceiverIdType,eBillingRespHeader,eBillingRespHeader.FIELDNO("Vendor Endpoint Scheme"));
+      eBillingRespHeader."Vendor Network Profile ID" := ReceiverIdType."System ID";
+
+      eBillingRespHeader."Customer Endpoint Id" := Participation."Identifier Value";
+      SenderIdType.GET(Participation."Identifier Type ID");
+      eBillingRespHeader."Customer Endpoint Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(SenderIdType,eBillingRespHeader,eBillingRespHeader.FIELDNO("Customer Endpoint Scheme"));
+      eBillingRespHeader."Cust. Network Profile ID" := SenderIdType."System ID";
+
+      eBillingRespHeader.MODIFY;
+
+      // Sender Party
+      CreateEDocument.CreateTempSalesPerson(DocHeader,TempSalespersonPurchaser);
+      CreateEDocument.CreateTempCompanyInformation(TempCompanyInformation);
+      CreateEDocument.CreateSenderParty(DATABASE::"CTS-CDN eDocument Resp. Header",eBillingRespHeader.Type,eBillingRespHeader."No.",TempSalespersonPurchaser,TempCompanyInformation);
+
+      // Receiver Party
+      CreateEDocument.CreateTempVendor(DocHeader,TempVendor);
+      CreateEDocument.CreateTempContact(DocHeader,TempContact);
+      CreateEDocument.CreateReceiverPartyFromVendor(DATABASE::"CTS-CDN eDocument Resp. Header",eBillingRespHeader.Type,eBillingRespHeader."No.",TempContact,TempVendor);
+
+      // Recipient Party
+      CreateRecipientParty(eBillingHeader);
+
+      // Issuer Party
+      CreateIssuerParty(eBillingHeader);
+
+      CreateEDocument.FillMissingValuesWithDefault(eBillingRespHeader);
+      eBillingRespHeader.GET(eBillingRespHeader.RECORDID);
+
+      eBillingRespHeaderVar := eBillingRespHeader;
+
+      Created := TRUE;
+
+      OnAfterCreateEDocument(DocHeader,eBillingHeader,ResponseType,eBillingRespHeaderVar);
+    END;
+
+    LOCAL PROCEDURE CreateRecipientParty@16(eBillingHeader@1000 : Record 6225510);
+    VAR
+      PartyInformation@1001 : Record 6225530;
+      CustomerParty@1002 : Record 6225530;
+    BEGIN
+      PartyInformation.INIT;
+      PartyInformation."Header Table No." := DATABASE::"CTS-CDN eDocument Resp. Header";
+      PartyInformation."Header Type" := eBillingHeader.Type;
+      PartyInformation."Document No." := eBillingHeader."No.";
+      PartyInformation.Type := PartyInformation.Type::AccountingCustomer;
+    END;
+
+    LOCAL PROCEDURE CreateIssuerParty@17(eBillingHeader@1000 : Record 6225510);
+    VAR
+      PartyInformation@1002 : Record 6225530;
+      SupplierParty@1001 : Record 6225530;
+    BEGIN
+    END;
+
+    LOCAL PROCEDURE TranslateResponseCodes@2(NetworkName@1003 : Text;ResponseType@1002 : Option;VAR ResponseSupported@1005 : Boolean) : Text;
+    VAR
+      PEPPOLResponseCode@1000 : 'AB,IP,UQ,RE,CA,AP,PD';
+      NemHandelResponseCode@1001 : 'BusinessAccept,BusinessReject';
+      NetworkManagement@1004 : Codeunit 6225517;
+    BEGIN
+      ResponseSupported := TRUE;
+      CASE NetworkName OF
+        NetworkManagement.GetNemHandelNetworkName:
+          CASE ResponseType OF
+            eDocResponseTypeOpt.Type::Accepted:
+              EXIT(FORMAT(NemHandelResponseCode::BusinessAccept));
+            eDocResponseTypeOpt.Type::Rejected:
+              EXIT(FORMAT(NemHandelResponseCode::BusinessReject));
+            ELSE
+              ResponseSupported := FALSE;
+          END;
+        NetworkManagement.GetPeppolNetworkName:
+          CASE ResponseType OF
+            eDocResponseTypeOpt.Type::Accepted:
+              EXIT(FORMAT(PEPPOLResponseCode::AP));
+            eDocResponseTypeOpt.Type::Rejected:
+              EXIT(FORMAT(PEPPOLResponseCode::RE));
+            eDocResponseTypeOpt.Type::Changed:
+              EXIT(FORMAT(PEPPOLResponseCode::CA));
+            eDocResponseTypeOpt.Type::InProcess:
+              EXIT(FORMAT(PEPPOLResponseCode::IP));
+            eDocResponseTypeOpt.Type::Paid:
+              EXIT(FORMAT(PEPPOLResponseCode::PD));
+            eDocResponseTypeOpt.Type::UnderQuery:
+              EXIT(FORMAT(PEPPOLResponseCode::UQ));
+            eDocResponseTypeOpt.Type::CondAccept:
+              EXIT(FORMAT(PEPPOLResponseCode::CA));
+            ELSE
+              ResponseSupported := FALSE
+          END;
+        ELSE
+          ResponseSupported := FALSE
+      END;
+    END;
+
+    LOCAL PROCEDURE EBillingResponseExists@1(eBillingHeader@1002 : Record 6225510;VAR eBillingRespHeader@1000 : Record 6225516;ResponseType@1001 : Option) : Boolean;
+    VAR
+      CodeListMgt@1003 : Codeunit 6225602;
+      eDocResponseType@1004 : Record 6225518;
+      ResponseCode@1005 : Text;
+    BEGIN
+      eBillingRespHeader.SETRANGE("Reference Document ID",eBillingHeader."Document ID");
+      eBillingRespHeader.SETFILTER("Document Status",'<>%1',eBillingRespHeader."Document Status"::Failed);
+      IF NOT eBillingRespHeader.FINDFIRST THEN
+        EXIT(FALSE);
+      eDocResponseType.GET(ResponseType);
+      ResponseCode := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(eDocResponseType,eBillingRespHeader,eBillingRespHeader.FIELDNO("Response CodeList Code"));
+      eBillingRespHeader.SETRANGE("Response CodeList Code",ResponseCode);
+      EXIT(eBillingRespHeader.FINDFIRST);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateEDocument@18(DocHeader@1004 : Variant;eBillingHeader@1003 : Record 6225510;ResponseType@1002 : Option;VAR eBillingRespHeaderVar@1000 : Variant);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetParticipation@30(VAR Participation@1000 : Record 6086225;VendorSetup@1004 : Record 6086239;DocHeader@1003 : Variant;VAR Handled@1002 : Boolean);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

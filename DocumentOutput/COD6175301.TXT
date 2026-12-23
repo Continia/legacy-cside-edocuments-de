@@ -1,0 +1,151 @@
+OBJECT Codeunit 6175301 CDO Sales-Post and Handle
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-05-23;
+    Time=14:00:00;
+    Version List=CDOW110.00.00.8.01;
+  }
+  PROPERTIES
+  {
+    TableNo=36;
+    OnRun=BEGIN
+            SalesHeader.COPY(Rec);
+            PostAndHandle;
+            Rec := SalesHeader;
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      SalesHeader@1000 : Record 36;
+      NotSupportedDocumentTypeErr@1001 : TextConst '@@@="%1 = Document Type";DAN=Bilagstype %1 understõttes ikke.;DEU=Belegart %1 wird nicht unterstÅtzt.;ENU=Document type %1 is not supported.;ESP=Tipo documento %1 no est† soportado.;FRA=Le type de documents %1 n''est pas supportÇ.;NLD=Documenttype %1 wordt niet ondersteund.;NOR=Dokument type %1 er ikke stõttet.;SVE=Dokument typ %1 stîds inte.';
+
+    LOCAL PROCEDURE PostAndHandle@1();
+    VAR
+      ApplicationAreaSetup@1002 : Record 9178;
+      DOEvents@1001 : Codeunit 6175298;
+      LinesInstructionMgt@1003 : Codeunit 1320;
+      IsHandled@1000 : Boolean;
+    BEGIN
+      DOEvents.OnBeforePostAndHandleSalesHeader(SalesHeader,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
+      IF ApplicationAreaSetup.IsFoundationEnabled THEN
+        LinesInstructionMgt.SalesCheckAllLinesHaveQuantityAssigned(SalesHeader);
+
+      IF NOT SalesHeader.IsApprovedForPosting THEN
+        EXIT;
+
+      IF NOT (SalesHeader."Document Type" IN[SalesHeader."Document Type"::Invoice,SalesHeader."Document Type"::"Credit Memo",SalesHeader."Document Type"::Order,SalesHeader."Document Type"::"Return Order"]) THEN
+        ERROR(STRSUBSTNO(NotSupportedDocumentTypeErr,SalesHeader."Document Type"));
+
+      IF SalesHeader."Document Type" IN [SalesHeader."Document Type"::Order,SalesHeader."Document Type"::"Return Order"] THEN BEGIN
+        CODEUNIT.RUN(CODEUNIT::"Sales-Post (Yes/No)",SalesHeader);
+        IF (SalesHeader."Document Type" = SalesHeader."Document Type"::Order) AND NOT (SalesHeader.Ship OR SalesHeader.Invoice) THEN
+          EXIT;
+        IF (SalesHeader."Document Type" = SalesHeader."Document Type"::"Return Order") AND NOT (SalesHeader.Receive OR SalesHeader.Invoice) THEN
+          EXIT;
+      END ELSE
+        CODEUNIT.RUN(CODEUNIT::"Sales-Post",SalesHeader);
+
+      COMMIT;
+
+      HandlePostedDocuments(SalesHeader);
+    END;
+
+    LOCAL PROCEDURE HandlePostedDocuments@2(SalesHeader@1000 : Record 36);
+    VAR
+      SalesShipmentHeader@1001 : Record 110;
+      ReturnReceiptHeader@1006 : Record 6660;
+      SalesInvoiceHeader@1002 : Record 112;
+      SalesCrMemoHeader@1003 : Record 114;
+      DOEvents@1005 : Codeunit 6175298;
+      DOEMailHandler@1004 : Codeunit 6175303;
+      IsHandled@1007 : Boolean;
+    BEGIN
+      DOEvents.OnBeforeSendPostAndHandleSalesHeader(SalesHeader,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
+      CASE SalesHeader."Document Type" OF
+        SalesHeader."Document Type"::Order:
+          BEGIN
+            IF SalesHeader.Ship THEN BEGIN
+              SalesShipmentHeader.GET(SalesHeader."Last Shipping No.");
+              SalesShipmentHeader.SETRECFILTER;
+
+              IsHandled := FALSE;
+              DOEvents.OnBeforeSendPostAndHandleSalesShipmentHeader(SalesShipmentHeader,IsHandled);
+              IF NOT IsHandled THEN
+                DOEMailHandler.DocHandle(FALSE,SalesShipmentHeader,SalesShipmentHeader.FIELDNO("Language Code"),SalesShipmentHeader.GETVIEW(TRUE));
+            END;
+            IF SalesHeader.Invoice THEN BEGIN
+              SalesInvoiceHeader.GET(SalesHeader."Last Posting No.");
+              SalesInvoiceHeader.SETRECFILTER;
+
+              IsHandled := FALSE;
+              DOEvents.OnBeforeSendPostAndHandleSalesInvoiceHeader(SalesInvoiceHeader,IsHandled);
+              IF NOT IsHandled THEN
+                DOEMailHandler.DocHandle(FALSE,SalesInvoiceHeader,SalesInvoiceHeader.FIELDNO("Language Code"),SalesInvoiceHeader.GETVIEW(TRUE));
+            END;
+          END;
+        SalesHeader."Document Type"::Invoice:
+          BEGIN
+            IF SalesHeader."Last Posting No." = '' THEN
+              SalesInvoiceHeader.GET(SalesHeader."No.")
+            ELSE
+              SalesInvoiceHeader.GET(SalesHeader."Last Posting No.");
+            SalesInvoiceHeader.SETRECFILTER;
+
+            IsHandled := FALSE;
+            DOEvents.OnBeforeSendPostAndHandleSalesInvoiceHeader(SalesInvoiceHeader,IsHandled);
+            IF NOT IsHandled THEN
+              DOEMailHandler.DocHandle(FALSE,SalesInvoiceHeader,SalesInvoiceHeader.FIELDNO("Language Code"),SalesInvoiceHeader.GETVIEW(TRUE));
+          END;
+        SalesHeader."Document Type"::"Credit Memo":
+          BEGIN
+            IF SalesHeader."Last Posting No." = '' THEN
+              SalesCrMemoHeader.GET(SalesHeader."No.")
+            ELSE
+              SalesCrMemoHeader.GET(SalesHeader."Last Posting No.");
+            SalesCrMemoHeader.SETRECFILTER;
+
+            IsHandled := FALSE;
+            DOEvents.OnBeforeSendPostAndHandleSalesCrMemoHeader(SalesCrMemoHeader,IsHandled);
+            IF NOT IsHandled THEN
+              DOEMailHandler.DocHandle(FALSE,SalesCrMemoHeader,SalesCrMemoHeader.FIELDNO("Language Code"),SalesCrMemoHeader.GETVIEW(TRUE));
+          END;
+        SalesHeader."Document Type"::"Return Order":
+          BEGIN
+            IF SalesHeader.Receive THEN BEGIN
+              ReturnReceiptHeader.GET(SalesHeader."Last Return Receipt No.");
+              ReturnReceiptHeader.SETRECFILTER;
+
+              IsHandled := FALSE;
+              DOEvents.OnBeforeSendPostAndHandleReturnReceiptHeader(ReturnReceiptHeader,IsHandled);
+              IF NOT IsHandled THEN
+                DOEMailHandler.DocHandle(FALSE,ReturnReceiptHeader,ReturnReceiptHeader.FIELDNO("Language Code"),ReturnReceiptHeader.GETVIEW(TRUE));
+            END;
+            IF SalesHeader.Invoice THEN BEGIN
+              SalesCrMemoHeader.GET(SalesHeader."Last Posting No.");
+              SalesCrMemoHeader.SETRECFILTER;
+
+              IsHandled := FALSE;
+              DOEvents.OnBeforeSendPostAndHandleSalesCrMemoHeader(SalesCrMemoHeader,IsHandled);
+              IF NOT IsHandled THEN
+                DOEMailHandler.DocHandle(FALSE,SalesCrMemoHeader,SalesCrMemoHeader.FIELDNO("Language Code"),SalesCrMemoHeader.GETVIEW(TRUE));
+            END;
+          END;
+        ELSE
+          ERROR(STRSUBSTNO(NotSupportedDocumentTypeErr,SalesHeader."Document Type"));
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

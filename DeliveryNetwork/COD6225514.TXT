@@ -1,0 +1,422 @@
+OBJECT Codeunit 6225514 CTS-CDN eDocuments Config. Mgt
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-05-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      DownloadProcessDlgMsg@1000 : TextConst 'DAN=Ops‘tningsfiler hentes fra Continia Online...;DEU=Konfigurationsdateien von Continia Online herunterladen...;ENU=Downloading configuration files from Continia Online...;ESP=Descargando archivos de configuraci¢n de Continia Online...;FIN=Asetustiedostojen lataaminen Continia Onlinesta...;FRA=T‚l‚chargement de fichiers de configuration … partir de Continia Online...;NLD=Configuratiebestanden downloaden van Continia Online...;NOR=Laster ned konfigurasjonsfiler fra Continia Online...;PLK=Pobieranie plik¢w konfiguracyjnych z Continia Online...;SVE=H„mtar konfigurationsfiler fr†n Continia Online...;PTG=A transferir ficheiros de configura‡Æo do Continia Online...';
+      InvalidStatusErr@1001 : TextConst 'DAN=Kommunikationen med Continia Online mislykkedes.\Http-fejl: %1 - Meddelelse: %2.;DEU=Die Anfrage an Continia Online ist fehlgeschlagen.\Http Error: %1 - Meldung: %2.;ENU=The request to Continia Online failed.\Http error: %1 - Message: %2.;ESP=La llamada a Continia Online ha fallado.\Http error: %1 - Mensaje: %2.;FIN=Pyynt” Continia Onlineen ep„onnistui.\Http-virhe: %1 - Viesti: %2.;FRA=La demande … Continia Online a ‚chou‚e.\Erreur HTTP: %1 - Message: %2.;NLD=Het verzoek aan Continia Online is mislukt.\Http-fout: %1 - Bericht: %2.;NOR=Foresp›rselen til Continia Online mislyktes.\Http-feil: %1 - Melding: %2.;PLK=½¥danie do usˆugi Continia Online nie powiodˆo si©.\Bˆ¥d Http: %1 - Komunikat: %2.;SVE="Beg„ran till Continia Online misslyckades.\Http fel: %1 - Meddelande: %2. ";PTG=A solicita‡ao para Continia Online falhou.\Http error: %1 - Message: %2.';
+      eBillingNoSeriesDescriptionTxt@1002 : TextConst 'DAN=Document Capture elektroniske faktureringsdokumenter;DEU=Document Capture Elektronische Abrechnungsdokumente;ENU=Document Capture Electronic Billing Documents;ESP=Documentos facturaci¢n electr¢nica Document Capture;FIN=Document Capture S„hk”iset Laskutusasiakirjat;FRA=Documents de facturation ‚lectronique Document Capture;NLD=Document Capture Elektronische Facturatie Documenten;NOR=Document Capture elektroniske faktureringsdokumenter;PLK=Dokumenty elektronicznego fakturowania w Document Capture;SVE=Document Capture elektronis-kfakturadokument;PTG=Documentos de eFatura‡Æo do Document Capture';
+      eOrderingNoSeriesDescriptionTxt@1003 : TextConst 'DAN=Document Capture elektroniske ordredokumenter;DEU=Document Capture Elektronische Bestelldokumente;ENU=Document Capture Electronic Ordering Documents;ESP=Documentos pedidos electr¢nicos Document Capture;FIN=Document Capture S„hk”iset Tilausasiakirjat;FRA=Documents de commande ‚lectronique Document Capture;NLD=Document Capture Elektronische Order Documenten;NOR=Document Capture elektroniske ordredokumenter;PLK=Dokumenty zam¢wieä elektronicznych Document Capture;SVE=Document Capture Elektroniska orderdokument;PTG=Documentos de eEncomenda do Document Capture';
+      eDocumentResponseNoSeriesDescriptionTxt@1004 : TextConst 'DAN=Document Capture elektroniske dokumentsvar;DEU=Document Capture Elektronische Dokumentantworten;ENU=Document Capture Electronic Document Responses;ESP=Respuestas documentos electr¢nicos Document Capture;FIN=Dokumentoi Capture S„hk”iset Asiakirjavastaukset;FRA=R‚ponses document ‚lectronique Document Capture;NLD=Document Capture Elektronische Document Responses;NOR=Document Capture elektroniske dokumentsvar;PLK=Odpowiedzi na dokumenty elektroniczne Document Capture;SVE=Document Capture elektroniska dokumentsvar;PTG=Resposta documentos eletronicos do Document Capture';
+      eOrderResponseNoSeriesDescriptionTxt@1005 : TextConst 'DAN=Document Capture elektroniske ordresvar;DEU=Document Capture Elektronische Bestellantworten;ENU=Document Capture Electronic Order Responses;ESP=Respuestas pedidos electr¢nicos Document Capture;FIN=Dokumentoi Capture S„hk”iset Tilausvastaukset;FRA=R‚ponses Commande ‚lectronique Document Capture;NLD=Document Capture Elektronische Order Responses;NOR=Document Capture elektroniske ordresvar;PLK=Odpowiedzi na elektroniczne zam¢wienia Document Capture;SVE=Document Capture Elektroniska ordersvar;PTG=Resposta encomendas eletronicas do Document Capture';
+
+    PROCEDURE DownloadAndImportConfig@3(LanguageId@1002 : Integer;ShowDialog@1001 : Boolean);
+    VAR
+      TempSetupFile@1000 : Record 6192868;
+      ImportEDocConfig@1003 : Codeunit 6225513;
+    BEGIN
+      DownloadConfigFile(TempSetupFile,LanguageId,ShowDialog);
+      ImportEDocConfig.ImportEDocumentConfigFromFile(TempSetupFile);
+      CreateDefaultEDocSetup();
+    END;
+
+    PROCEDURE DownloadConfigFile@6085576(VAR TempSetupFile@6085577 : TEMPORARY Record 6192868;LanguageId@6085573 : Integer;ShowDialog@1001 : Boolean) : Boolean;
+    VAR
+      DownloadUrl@6085574 : Text[1024];
+      Window@1002 : Dialog;
+    BEGIN
+      IF LanguageId = 0 THEN
+        LanguageId := 9225; // en-GB = W1
+      DownloadUrl := GetSetupConfigResourceUrl(LanguageId);
+
+      IF ShowDialog THEN
+        Window.OPEN(DownloadProcessDlgMsg);
+
+      IF NOT DownloadFile(DownloadUrl,TempSetupFile,FALSE,FALSE) THEN BEGIN // Cannot find the selected localization -fallback to W1
+        DownloadUrl := GetSetupConfigResourceUrl(9225); // en-GB = W1
+        DownloadFile(DownloadUrl,TempSetupFile,FALSE,TRUE);
+      END;
+
+      IF ShowDialog THEN
+        Window.CLOSE;
+    END;
+
+    LOCAL PROCEDURE GetSetupConfigResourceUrl@6085573(LanguageId@1003 : Integer) Url : Text[1024];
+    VAR
+      DCProxy@1000 : Codeunit 6086227;
+    BEGIN
+      Url := LOWERCASE(STRSUBSTNO('%1/config/%2/%3/config.xml',GetSetupBaseUrl,GetConfigVersion,DCProxy.GetCultureNameById(LanguageId)));
+    END;
+
+    LOCAL PROCEDURE GetConfigVersion@4() : Text;
+    BEGIN
+      EXIT('250400');
+    END;
+
+    PROCEDURE DownloadFile@2(FromUrl@1160040001 : Text[1024];VAR TempBlob@1004 : TEMPORARY Record 6192868;IncludeToken@6085573 : Boolean;ShowError@1001 : Boolean) : Boolean;
+    VAR
+      Http@1006 : Codeunit 6192812;
+    BEGIN
+      CLEAR(TempBlob);
+      IF IncludeToken THEN
+        Http.AddRequestHeader('Authorization','Bearer ' + GetAccessToken);
+
+      IF NOT Http.ExecuteRequestWithBlob(FromUrl,Http.GetMethodAsInteger('GET'),ShowError,TempBlob) THEN BEGIN
+        IF ShowError THEN
+          ERROR(STRSUBSTNO(InvalidStatusErr,Http.GetStatusCode,COPYSTR(Http.GetResponseResult,1,1024)))
+        ELSE
+          EXIT(FALSE);
+      END;
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE GetAccessToken@1() : Text[1024];
+    VAR
+      Core@1000 : Codeunit 6192833;
+    BEGIN
+      EXIT(Core.RequestAccessToken(FALSE));
+    END;
+
+    LOCAL PROCEDURE ValidateCredentials@6085593() : Boolean;
+    VAR
+      Core@1000 : Codeunit 6192833;
+      CredentialMgnt@1001 : Codeunit 6192863;
+    BEGIN
+      IF NOT Core.HasClientCredentials(FALSE) THEN
+        EXIT(FALSE);
+    END;
+
+    PROCEDURE CreateDefaultEDocSetup@5();
+    VAR
+      eTableSetup@1000 : Record 6225500;
+      ParticipationMgt@1001 : Codeunit 6086222;
+      CodeListConfigMgt@1002 : Codeunit 6225604;
+      ConfigMgt@1004 : Codeunit 6086236;
+    BEGIN
+      IF NOT eTableSetup.GET() THEN
+        EXIT;
+
+      CreateNoSeries(eTableSetup."EBilling Document Nos.",eBillingNoSeriesDescriptionTxt,'EB000001');
+      CreateNoSeries(eTableSetup."EOrder Document Nos.",eOrderingNoSeriesDescriptionTxt,'EO000001');
+      CreateNoSeries(eTableSetup."EDocument Resp. Document Nos.",eDocumentResponseNoSeriesDescriptionTxt,'EDR000001');
+      CreateNoSeries(eTableSetup."EOrder Response Document Nos.",eOrderResponseNoSeriesDescriptionTxt,'EOR000001');
+
+      ConfigMgt.RunParticipationMgt();
+      MapNetworkProfilesOnXMLStructures;
+      CodeListConfigMgt.RunCodelistInitialTranslation();
+      MapAllActionTypeCodelists;
+    END;
+
+    LOCAL PROCEDURE CreateNoSeries@11(Code@1002 : Code[20];Description@1003 : Text;StartingNo@1004 : Code[20]);
+    VAR
+      NoSeries@1001 : Record 308;
+      NoSeriesLine@1000 : Record 309;
+    BEGIN
+      IF NOT NoSeries.GET(Code) THEN BEGIN
+        NoSeries.Code := Code;
+        NoSeries.Description := Description;
+        NoSeries."Default Nos." := TRUE;
+        NoSeries.INSERT;
+
+        NoSeriesLine."Series Code" := Code;
+        NoSeriesLine."Line No." := 10000;
+        NoSeriesLine."Starting No." := StartingNo;
+        NoSeriesLine."Increment-by No." := 1;
+        NoSeriesLine.INSERT(TRUE);
+      END;
+    END;
+
+    PROCEDURE MapNetworkProfilesOnXMLStructures@6();
+    VAR
+      TempCombinedExtStructureForProcessId@1000 : TEMPORARY Record 6225501;
+      TempCombinedExtStructureForDocId@1005 : TEMPORARY Record 6225501;
+      XmlStructureSetup@1001 : Record 6225504;
+      XmlStructureMgt@1003 : Codeunit 6225501;
+      MappingHandled@1004 : Boolean;
+    BEGIN
+      XmlStructureSetup.CALCFIELDS("Supported by Network Profiles");
+      XmlStructureSetup.SETRANGE("Supported by Network Profiles",0);
+      IF NOT XmlStructureSetup.FINDSET() THEN
+        EXIT;
+      REPEAT
+        CLEAR(TempCombinedExtStructureForDocId);
+        XmlStructureMgt.GetCombinedExtensionStructure(TempCombinedExtStructureForProcessId,XmlStructureSetup.Code);
+        TempCombinedExtStructureForDocId.COPY(TempCombinedExtStructureForProcessId,TRUE);
+        TempCombinedExtStructureForProcessId.SETRANGE("Format Identifier",TRUE);
+        IF TempCombinedExtStructureForProcessId.FINDSET() THEN
+          REPEAT
+            MappingHandled := HandlePeppolProfileMapping(XmlStructureSetup,TempCombinedExtStructureForDocId,TempCombinedExtStructureForProcessId."Default Value");
+          UNTIL (TempCombinedExtStructureForProcessId.NEXT() = 0) OR MappingHandled;
+          XmlStructureSetup.RecalculateSupportedProfilesPriorities();
+      UNTIL XmlStructureSetup.NEXT() = 0;
+    END;
+
+    LOCAL PROCEDURE HandlePeppolProfileMapping@7(VAR XmlStructureSetup@1000 : Record 6225504;VAR TempCombinedExtStructureForDocId@1001 : TEMPORARY Record 6225501;ProcessIdentifier@1002 : Text) Handled : Boolean;
+    VAR
+      NetworkProfile@1003 : Record 6086222;
+      NetworkMgt@1004 : Codeunit 6225517;
+    BEGIN
+      NetworkProfile.SETRANGE("Network Name",NetworkMgt.GetPeppolNetworkName);
+      NetworkProfile.SETRANGE("Process Identifier",ProcessIdentifier);
+      IF NetworkProfile.FINDSET() THEN BEGIN
+        REPEAT
+          TempCombinedExtStructureForDocId.SETRANGE("Format Identifier",TRUE);
+          TempCombinedExtStructureForDocId.SETFILTER("Default Value",STRSUBSTNO('%1',NetworkProfile.GetDocumentCustomizationId));
+          IF TempCombinedExtStructureForDocId.FINDFIRST() THEN
+            SavePEPPOLNetworkProfileOnStructure(XmlStructureSetup,NetworkProfile,TempCombinedExtStructureForDocId,NetworkProfile.GetAbsolutePriority());
+        UNTIL NetworkProfile.NEXT() = 0;
+        Handled := TRUE;
+      END;
+    END;
+
+    LOCAL PROCEDURE SavePEPPOLNetworkProfileOnStructure@8(VAR XMLStructureSetup@1005 : Record 6225504;NetworkProfile@1001 : Record 6086222;XMLStructureForDocID@1000 : Record 6225501;Priority@1006 : Integer);
+    VAR
+      XMLStructureForRootName@1004 : Record 6225501;
+      ElectronicFormat@1002 : Record 6086250;
+      XmlStructNetProf@1003 : Record 6225509;
+    BEGIN
+      IF NOT XMLStructureForRootName.GET(XMLStructureForDocID."Parent Entry ID") THEN
+        EXIT;
+
+      IF COPYSTR(XMLStructureForRootName."XML Path",STRPOS(XMLStructureForRootName."XML Path",':')+1) <> NetworkProfile.GetDocumentRootNodeName THEN
+        EXIT;
+
+      IF NOT ElectronicFormat.GET(XMLStructureSetup."Electronic Format") THEN
+        EXIT;
+
+      IF ElectronicFormat."Network Name" <> NetworkProfile."Network Name" THEN
+        EXIT;
+
+      XmlStructNetProf.INIT();
+      XmlStructNetProf."XML Structure Code" := XMLStructureSetup.Code;
+      XmlStructNetProf."Network Profile System Id" := NetworkProfile."System ID";
+      XmlStructNetProf.Priority := Priority;
+      XmlStructNetProf.INSERT();
+    END;
+
+    PROCEDURE MapAllActionTypeCodelists@10();
+    BEGIN
+      MapCodelistUNCL1229;
+      MapCodelistUNCL4343T111;
+      MapCodelistUNCL4343T76;
+    END;
+
+    LOCAL PROCEDURE MapCodelistUNCL1229@12();
+    VAR
+      CodeList@1000 : Record 6225600;
+      CodeListValue@1001 : Record 6225601;
+      eDocLineAction@1003 : Record 6225519;
+      CodeListTranslMgmt@1002 : Codeunit 6225601;
+      LineActionRef@1004 : RecordRef;
+    BEGIN
+      IF NOT CodeList.GET('UNCL1229') THEN
+        EXIT;
+
+      IF eDocLineAction.FINDSET THEN
+        REPEAT
+          CASE eDocLineAction.Type OF
+            eDocLineAction.Type::Accepted:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'5') THEN BEGIN
+                  LineActionRef.GETTABLE(eDocLineAction);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,LineActionRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocLineAction.Type::Added:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'1') THEN BEGIN
+                  LineActionRef.GETTABLE(eDocLineAction);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,LineActionRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocLineAction.Type::AlreadyDelivered:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'42') THEN BEGIN
+                  LineActionRef.GETTABLE(eDocLineAction);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,LineActionRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocLineAction.Type::Changed:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'3') THEN BEGIN
+                  LineActionRef.GETTABLE(eDocLineAction);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,LineActionRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocLineAction.Type::NotAccepted:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'7') THEN BEGIN
+                  LineActionRef.GETTABLE(eDocLineAction);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,LineActionRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            END;
+        UNTIL eDocLineAction.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE MapCodelistUNCL4343T76@13();
+    VAR
+      CodeList@1004 : Record 6225600;
+      CodeListValue@1003 : Record 6225601;
+      eDocRespType@1002 : Record 6225518;
+      CodeListTranslMgmt@1001 : Codeunit 6225601;
+      eDocRespTypeRef@1000 : RecordRef;
+    BEGIN
+      IF NOT CodeList.GET('UNCL4343-T76') THEN
+        EXIT;
+
+      IF eDocRespType.FINDSET THEN
+        REPEAT
+          CASE eDocRespType.Type OF
+            eDocRespType.Type::Accepted:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'AP') THEN BEGIN
+                  eDocRespTypeRef.GETTABLE(eDocRespType);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,eDocRespTypeRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocRespType.Type::Changed:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'CA') THEN BEGIN
+                  eDocRespTypeRef.GETTABLE(eDocRespType);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,eDocRespTypeRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocRespType.Type::Rejected:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'RE') THEN BEGIN
+                  eDocRespTypeRef.GETTABLE(eDocRespType);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,eDocRespTypeRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+          END;
+        UNTIL eDocRespType.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE MapCodelistUNCL4343T111@14();
+    VAR
+      CodeList@1004 : Record 6225600;
+      CodeListValue@1003 : Record 6225601;
+      eDocRespType@1002 : Record 6225518;
+      CodeListTranslMgmt@1001 : Codeunit 6225601;
+      eDocRespTypeRef@1000 : RecordRef;
+    BEGIN
+      IF NOT CodeList.GET('UNCL4343-T76') THEN
+        EXIT;
+
+      IF eDocRespType.FINDSET THEN
+        REPEAT
+          CASE eDocRespType.Type OF
+            eDocRespType.Type::Accepted:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'AP') THEN BEGIN
+                  eDocRespTypeRef.GETTABLE(eDocRespType);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,eDocRespTypeRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocRespType.Type::CondAccept:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'CA') THEN BEGIN
+                  eDocRespTypeRef.GETTABLE(eDocRespType);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,eDocRespTypeRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocRespType.Type::Rejected:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'RE') THEN BEGIN
+                  eDocRespTypeRef.GETTABLE(eDocRespType);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,eDocRespTypeRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocRespType.Type::InProcess:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'IP') THEN BEGIN
+                  eDocRespTypeRef.GETTABLE(eDocRespType);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,eDocRespTypeRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocRespType.Type::Paid:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'PD') THEN BEGIN
+                  eDocRespTypeRef.GETTABLE(eDocRespType);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,eDocRespTypeRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+            eDocRespType.Type::UnderQuery:
+              BEGIN
+                IF CodeListValue.GET(CodeList.ID,'UQ') THEN BEGIN
+                  eDocRespTypeRef.GETTABLE(eDocRespType);
+                  CodeListTranslMgmt.MapCodelistValueToRecord(CodeListValue,eDocRespTypeRef);
+                  CodeListValue.MODIFY;
+                END;
+              END;
+          END;
+        UNTIL eDocRespType.NEXT = 0;
+    END;
+
+    PROCEDURE GetSetupBaseUrl@6085579() : Text[1024];
+    BEGIN
+      CASE TRUE OF
+        IsContiniaCompanySetupEmpty: // if empty company, assume the is prod
+          EXIT('http://download.continiaonline.com/prod/cdn');
+        IsDev:
+          EXIT('http://download.continiaonline.com/dev/cdn');
+        IsDemo:
+          EXIT('http://download.continiaonline.com/demo/cdn');
+        ELSE
+          EXIT('http://download.continiaonline.com/prod/cdn');
+      END;
+    END;
+
+    LOCAL PROCEDURE IsDev@1160040025() : Boolean;
+    VAR
+      Core@1000 : Codeunit 6192833;
+    BEGIN
+      EXIT(Core.IsDev);
+    END;
+
+    LOCAL PROCEDURE IsDemo@1160040029() : Boolean;
+    VAR
+      Core@1000 : Codeunit 6192833;
+    BEGIN
+      EXIT(Core.IsDemo);
+    END;
+
+    LOCAL PROCEDURE IsContiniaCompanySetupEmpty@6085575() : Boolean;
+    VAR
+      ContiniaCompanySetup@6085573 : Record 6192811;
+    BEGIN
+      EXIT(ContiniaCompanySetup.ISEMPTY);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

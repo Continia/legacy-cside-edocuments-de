@@ -1,0 +1,79 @@
+OBJECT Page 6175402 CDO Sig. Merge Field FactBox
+{
+  OBJECT-PROPERTIES
+  {
+    Date=28-02-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Flettefelter;
+               DEU=Seriendruckfelder;
+               ENU=Merge Fields;
+               ESP=Campos plantilla;
+               FRA=Champs fusion;
+               NLD=Velden samenvoegen;
+               NOR=Flett felt;
+               SVE=Sl† samman f„lt];
+    SourceTable=Table6175275;
+    PageType=CardPart;
+    OnOpenPage=BEGIN
+                 SelectedTemplateHeader.FINDFIRST();
+                 UpdateFilter();
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Field     ;
+                Name=SelectedTemplateHeader;
+                CaptionML=[DAN=Email skabelonkode;
+                           DEU=E-Mail-Vorlagencode;
+                           ENU=E-Mail Template Code;
+                           ESP=C¢digo plantilla correo electr¢nico;
+                           FRA=Code modŠle e-mail;
+                           NLD=E-mailsjablooncode;
+                           NOR=E-post mal kode;
+                           SVE=E-Post mall kod];
+                SourceExpr=SelectedTemplateHeader.Code;
+                TableRelation="CDO E-Mail Template Header";
+                OnLookup=VAR
+                           EMailTemplateHeader@1000 : Record 6175283;
+                         BEGIN
+                           IF PAGE.RUNMODAL(0,EMailTemplateHeader) = ACTION::LookupOK THEN BEGIN
+                             SelectedTemplateHeader.Code := EMailTemplateHeader.Code;
+                             UpdateFilter();
+                           END;
+                         END;
+                          }
+
+    { 4   ;1   ;Group     ;
+                GroupType=Repeater }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr=Number }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr=Description }
+
+  }
+  CODE
+  {
+    VAR
+      SelectedTemplateHeader@1000 : Record 6175283;
+
+    LOCAL PROCEDURE UpdateFilter@18();
+    BEGIN
+      Rec.SETFILTER("E-Mail Template Code", SelectedTemplateHeader.Code);
+      CurrPage.UPDATE(FALSE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,535 @@
+OBJECT Codeunit 6175276 CDO E-Mail Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-06-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.01.01;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1000000000 : TextConst 'DAN=Til;DEU=An;ENU=To;ESP=Para;FRA=∑;NLD=Aan;NOR=Til;SVE=Till';
+      Text002@1000000001 : TextConst 'DAN=Cc;DEU=Cc;ENU=Cc;ESP=Cc;FRA=CC;NLD=Cc;NOR=Cc;SVE=Cc';
+      Text003@1000000002 : TextConst 'DAN=Bcc;DEU=Bcc;ENU=Bcc;ESP=Bcc;FRA=BCC;NLD=Bcc;NOR=Bcc;SVE=Bcc';
+      PrintText@1160040000 : TextConst 'DAN=Udskriv;DEU=Drucken;ENU=Print;ESP=Imprimir;FRA=Imprimer;NLD=Afdrukken;NOR=Skriv ut;SVE=Skriv ut';
+      SkipText@1160040001 : TextConst 'DAN=Spring over;DEU=öberspringen;ENU=Skip;ESP=Omitir;FRA=Sauter;NLD=Overslaan;NOR=Hopp over;SVE=Hoppa îver';
+      InvalidEmailAddressErr@1000 : TextConst 'DAN=Emailadressen %1 er ikke gyldig.;DEU=Die E-Mail-Adresse %1 ist ungÅltig.;ENU=The email address %1 is not valid.;ESP=La direcci¢n de correo electr¢nico %1 no es v†lida.;FRA=L''adresse email %1 n''est pas valide.;NLD=Het e-mailadres ''%1'' is niet geldig.;NOR=E-postadressen %1 er ikke gyldig.;SVE=E-postadressen ''%1'' Ñr inte giltig.';
+
+    PROCEDURE SalesHeaderPostAmount@1000000000(SalesHeader@1000000000 : Record 36;VAR AmountExclVAT@1000000020 : Decimal;VAR AmountInclVAT@1000000022 : Decimal);
+    VAR
+      TempSalesLine@1000000013 : TEMPORARY Record 37;
+      TotalSalesLine@1000000012 : Record 37;
+      TotalSalesLineLCY@1000000011 : Record 37;
+      SalesPost@1000000004 : Codeunit 80;
+      VATAmount@1000000001 : Decimal;
+      VATAmountText@1000000021 : Text[30];
+      ProfitLCY@1000000019 : Decimal;
+      ProfitPct@1000000018 : Decimal;
+      TotalAdjCostLCY@1000000015 : Decimal;
+    BEGIN
+      CLEAR(AmountExclVAT);
+      CLEAR(AmountInclVAT);
+
+      SalesPost.GetSalesLines(SalesHeader,TempSalesLine,1);
+      CLEAR(SalesPost);
+
+      SalesPost.SumSalesLinesTemp(
+        SalesHeader,TempSalesLine,1,TotalSalesLine,TotalSalesLineLCY,
+        VATAmount,VATAmountText,ProfitLCY,ProfitPct,TotalAdjCostLCY);
+
+      IF SalesHeader."Prices Including VAT" THEN BEGIN
+        AmountExclVAT := TotalSalesLine.Amount;
+        AmountInclVAT := AmountExclVAT + VATAmount;
+      END ELSE BEGIN
+        AmountExclVAT := TotalSalesLine.Amount;
+        AmountInclVAT := TotalSalesLine."Amount Including VAT";
+      END;
+    END;
+
+    PROCEDURE CustStatementRecipients@1000000002(Cust@1000000000 : Record 18) ReturnValue : Text;
+    VAR
+      DOSetup@1160040001 : Record 6175281;
+      ReportSelection@1000000001 : Record 77;
+      EMailTemplateLine@1000000002 : Record 6175284;
+      FilterRecord@1000000006 : RecordRef;
+      Recipients@1000000003 : Text;
+      Cc@1000000004 : Text;
+      Bcc@1000000005 : Text;
+      DoNotAttachOpenDoc@1160040000 : Boolean;
+    BEGIN
+      FilterRecord.GETTABLE(Cust);
+      DOSetup.GET;
+      IF EMailTemplateLine.FindTemplate(DOSetup.GetCustStatementReportNo(TRUE),Cust."Language Code",FilterRecord) THEN
+        EMailTemplateLine.GetRecipients(Recipients,Cc,Bcc,FilterRecord,DoNotAttachOpenDoc);
+
+      EXIT(FormatRecipients(Recipients,Cc,Bcc));
+    END;
+
+    PROCEDURE CustStatementAut@1160040017(Cust@1160040000 : Record 18) : Text;
+    VAR
+      DOCustSetup@1160040001 : Record 6175286;
+    BEGIN
+      IF DOCustSetup.GET(Cust."No.") THEN
+        EXIT(FORMAT(DOCustSetup."Automatic statement"))
+      ELSE
+        EXIT(FORMAT(DOCustSetup."Automatic statement"));
+    END;
+
+    PROCEDURE SalesHeaderRecipients@1160040004(SalesHeader@1000000000 : Record 36) ReturnValue : Text;
+    VAR
+      ReportSelection@1000000001 : Record 77;
+      FilterRecord@1000000006 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(SalesHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,SalesHeader."Language Code",FALSE));
+    END;
+
+    PROCEDURE SalesHeaderEMailPrint@1160040011(VAR EDocCode@1000 : Code[20];SalesHeader@1160040000 : Record 36) : Text;
+    VAR
+      ReportSelection@1160040002 : Record 77;
+      FilterRecord@1160040001 : RecordRef;
+      Emailpdf@1003 : Boolean;
+      EmailXml@1002 : Boolean;
+      Print@1001 : Boolean;
+    BEGIN
+      FilterRecord.GETTABLE(SalesHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN BEGIN
+        GetEMailPrint(EDocCode,Emailpdf,EmailXml,Print,FilterRecord,ReportSelection,SalesHeader."Language Code");
+        EXIT(GetEMailPrintText(SalesHeaderRecipients(SalesHeader),Emailpdf,EmailXml,Print));
+      END;
+    END;
+
+    PROCEDURE SalesHeaderShipmentRecipients@1160040006(SalesHeader@1000000000 : Record 36) ReturnValue : Text;
+    VAR
+      ReportSelection@1000000001 : Record 77;
+      FilterRecord@1160040000 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(SalesHeader);
+      ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Shipment");
+      EXIT(GetRecipients(ReportSelection,FilterRecord,SalesHeader."Language Code",FALSE));
+    END;
+
+    PROCEDURE SalesHeaderShipmentEMailPrint@1160040012(VAR EDocCode@1000 : Code[20];SalesHeader@1160040000 : Record 36) : Text;
+    VAR
+      ReportSelection@1160040002 : Record 77;
+      FilterRecord@1160040001 : RecordRef;
+      Emailpdf@1003 : Boolean;
+      EmailXml@1002 : Boolean;
+      Print@1001 : Boolean;
+    BEGIN
+      FilterRecord.GETTABLE(SalesHeader);
+      ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Shipment");
+      GetEMailPrint(EDocCode,Emailpdf,EmailXml,Print,FilterRecord,ReportSelection,SalesHeader."Language Code");
+      EXIT(GetEMailPrintText(SalesHeaderShipmentRecipients(SalesHeader),Emailpdf,EmailXml,Print));
+    END;
+
+    PROCEDURE SalesHeaderReceiveRecipients@1160040007(SalesHeader@1000000000 : Record 36) ReturnValue : Text;
+    VAR
+      ReportSelection@1000000001 : Record 77;
+      FilterRecord@1160040000 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(SalesHeader);
+      ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Ret.Rcpt.");
+      EXIT(GetRecipients(ReportSelection,FilterRecord,SalesHeader."Language Code",FALSE));
+    END;
+
+    PROCEDURE SalesHeaderReceiveEMailPrint@1160040016(VAR EDocCode@1000 : Code[20];SalesHeader@1160040000 : Record 36) : Text;
+    VAR
+      ReportSelection@1160040002 : Record 77;
+      FilterRecord@1160040001 : RecordRef;
+      Emailpdf@1003 : Boolean;
+      EmailXml@1002 : Boolean;
+      Print@1001 : Boolean;
+    BEGIN
+      FilterRecord.GETTABLE(SalesHeader);
+      ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Ret.Rcpt.");
+      GetEMailPrint(EDocCode,Emailpdf,EmailXml,Print,FilterRecord,ReportSelection,SalesHeader."Language Code");
+      EXIT(
+        GetEMailPrintText(
+          SalesHeaderReceiveRecipients(SalesHeader),Emailpdf,EmailXml,Print));
+    END;
+
+    PROCEDURE SalesHeaderInvoiceRecipients@1000000001(SalesHeader@1000000000 : Record 36) ReturnValue : Text;
+    VAR
+      ReportSelection@1000000001 : Record 77;
+      FilterRecord@1160040000 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(SalesHeader);
+      ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Invoice");
+      EXIT(GetRecipients(ReportSelection,FilterRecord,SalesHeader."Language Code",FALSE));
+    END;
+
+    PROCEDURE SalesHeaderInvoiceEMailPrint@1160040014(VAR EDocCode@1000 : Code[20];SalesHeader@1160040000 : Record 36) : Text;
+    VAR
+      ReportSelection@1160040002 : Record 77;
+      FilterRecord@1160040001 : RecordRef;
+      Emailpdf@1003 : Boolean;
+      EmailXml@1002 : Boolean;
+      Print@1001 : Boolean;
+    BEGIN
+      FilterRecord.GETTABLE(SalesHeader);
+      ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Invoice");
+      GetEMailPrint(EDocCode,Emailpdf,EmailXml,Print,FilterRecord,ReportSelection,SalesHeader."Language Code");
+      EXIT(GetEMailPrintText(SalesHeaderInvoiceRecipients(SalesHeader),Emailpdf,EmailXml,Print));
+    END;
+
+    PROCEDURE SalesHeaderCrMemoRecipients@1160040005(SalesHeader@1000000000 : Record 36) ReturnValue : Text;
+    VAR
+      ReportSelection@1000000001 : Record 77;
+      FilterRecord@1000000006 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(SalesHeader);
+      ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Cr.Memo");
+      EXIT(GetRecipients(ReportSelection,FilterRecord,SalesHeader."Language Code",FALSE));
+    END;
+
+    PROCEDURE SalesHeaderCrMemoEMailPrint@1160040015(VAR EDocCode@1000 : Code[20];SalesHeader@1160040000 : Record 36) : Text;
+    VAR
+      ReportSelection@1160040002 : Record 77;
+      FilterRecord@1160040001 : RecordRef;
+      Emailpdf@1003 : Boolean;
+      EmailXml@1002 : Boolean;
+      Print@1001 : Boolean;
+    BEGIN
+      FilterRecord.GETTABLE(SalesHeader);
+      ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Cr.Memo");
+      GetEMailPrint(EDocCode,Emailpdf,EmailXml,Print,FilterRecord,ReportSelection,SalesHeader."Language Code");
+      EXIT(GetEMailPrintText(SalesHeaderCrMemoRecipients(SalesHeader),Emailpdf,EmailXml,Print));
+    END;
+
+    PROCEDURE SalesShipmentRecipients@1000000003(SalesShipmentHeader@1000000000 : Record 110) ReturnValue : Text;
+    VAR
+      ReportSelection@1000000001 : Record 77;
+      FilterRecord@1000000006 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(SalesShipmentHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,SalesShipmentHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE SalesInvRecipients@1000000007(SalesInvHeader@1000000000 : Record 112) ReturnValue : Text;
+    VAR
+      ReportSelection@1000000001 : Record 77;
+      FilterRecord@1000000006 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(SalesInvHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,SalesInvHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE SalesCrMemoRecipients@1000000005(SalesCrMemoHeader@1000000000 : Record 114) ReturnValue : Text;
+    VAR
+      ReportSelection@1000000001 : Record 77;
+      FilterRecord@1000000006 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(SalesCrMemoHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,SalesCrMemoHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE SalesReturnReceiptRecipients@1000000004(ReturnReceiptHeader@1000000000 : Record 6660) ReturnValue : Text;
+    VAR
+      ReportSelection@1000000001 : Record 77;
+      FilterRecord@1000000006 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(ReturnReceiptHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,ReturnReceiptHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE ReminderRecipients@1160040018(ReminderHeader@1160040000 : Record 295) : Text;
+    VAR
+      ReportSelection@1160040002 : Record 77;
+      FilterRecord@1160040001 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(ReminderHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,ReminderHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE ReminderIssuedRecipients@1160040019(ReminderHeader@1160040000 : Record 295) : Text;
+    VAR
+      ReportSelection@1160040002 : Record 77;
+      FilterRecord@1160040001 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(ReminderHeader);
+      ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Reminder);
+      EXIT(GetRecipients(ReportSelection,FilterRecord,ReminderHeader."Language Code",FALSE));
+    END;
+
+    PROCEDURE IssuedReminderRecipients@1060000(IssuedReminderHeader@1060006 : Record 297) : Text;
+    VAR
+      ReportSelection@1060005 : Record 77;
+      FilterRecord@1060003 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(IssuedReminderHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,IssuedReminderHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE FinChargeMemoRecipients@1160040020(FinanceChargeMemoHeader@1160040000 : Record 302) : Text;
+    VAR
+      ReportSelection@1160040002 : Record 77;
+      FilterRecord@1160040001 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(FinanceChargeMemoHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,FinanceChargeMemoHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE FinChargeMemoIssuedRecipients@1160040021(FinanceChargeMemoHeader@1160040000 : Record 302) : Text;
+    VAR
+      ReportSelection@1160040002 : Record 77;
+      FilterRecord@1160040001 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(FinanceChargeMemoHeader);
+      ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"Fin.Charge");
+      EXIT(GetRecipients(ReportSelection,FilterRecord,FinanceChargeMemoHeader."Language Code",FALSE));
+    END;
+
+    PROCEDURE IssuedFinChrgMemoRecipients@1060001(IssuedFinChrgMemoHeader@1060000 : Record 304) : Text;
+    VAR
+      ReportSelection@1060006 : Record 77;
+      FilterRecord@1060004 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(IssuedFinChrgMemoHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,IssuedFinChrgMemoHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE ServShipmentRecipients@1160040000(ServShptHeader@1160040000 : Record 5990) ReturnValue : Text;
+    VAR
+      ReportSelection@1160040006 : Record 77;
+      FilterRecord@1160040004 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(ServShptHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,ServShptHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE ServInvRecipients@1160040001(ServInvHeader@1160040000 : Record 5992) ReturnValue : Text;
+    VAR
+      ReportSelection@1160040006 : Record 77;
+      FilterRecord@1160040004 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(ServInvHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,ServInvHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE ServCrMemoRecipients@1160040002(ServCrMemoHeader@1160040000 : Record 5994) ReturnValue : Text;
+    VAR
+      ReportSelection@1160040006 : Record 77;
+      FilterRecord@1160040004 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(ServCrMemoHeader);
+      IF GetReportSelectionFilter(FilterRecord,ReportSelection) THEN
+        EXIT(GetRecipients(ReportSelection,FilterRecord,ServCrMemoHeader."Language Code",TRUE));
+    END;
+
+    PROCEDURE VendRemittanceAdvRecipients@1160040003(GenJnlLine@1160040000 : Record 81) : Text;
+    VAR
+      Vend@1160040007 : Record 23;
+      DOSetup@1000 : Record 6175281;
+      EMailTemplateLine@1160040006 : Record 6175284;
+      FilterRecord@1160040005 : RecordRef;
+      Recipients@1160040004 : Text;
+      Cc@1160040003 : Text;
+      Bcc@1160040002 : Text;
+      DoNotAttachOpenDoc@1160040001 : Boolean;
+    BEGIN
+      IF (GenJnlLine."Account Type" <>  GenJnlLine."Account Type"::Vendor) OR (GenJnlLine."Account No." = '') THEN
+        EXIT;
+      IF NOT Vend.GET(GenJnlLine."Account No.") THEN
+        CLEAR(Vend);
+      FilterRecord.GETTABLE(GenJnlLine);
+      DOSetup.GET;
+      IF EMailTemplateLine.FindTemplate(DOSetup.GetRemittanceJnlReportNo(TRUE),Vend."Language Code",FilterRecord) THEN BEGIN
+        EMailTemplateLine.CALCFIELDS("First Table in Report");
+        EMailTemplateLine.TESTFIELD("First Table in Report",DATABASE::"Gen. Journal Line");
+        EMailTemplateLine.GetRecipients(Recipients,Cc,Bcc,FilterRecord,DoNotAttachOpenDoc);
+      END;
+      EXIT(FormatRecipients(Recipients,Cc,Bcc));
+    END;
+
+    LOCAL PROCEDURE GetRecipients@1160040013(VAR ReportSelection@1160040000 : Record 77;VAR FilterRecord@1160040001 : RecordRef;LanguageCode@1160040006 : Code[10];TestTableNo@1160040008 : Boolean) : Text;
+    VAR
+      EMailTemplateLine@1160040007 : Record 6175284;
+      Recipients@1160040004 : Text;
+      Cc@1160040003 : Text;
+      Bcc@1160040002 : Text;
+      DoNotAttachOpenDoc@1160040005 : Boolean;
+    BEGIN
+      ReportSelection.SETFILTER("Report ID",'<>0');
+      ReportSelection.SETRANGE("Use for Email Body",TRUE);
+      IF ReportSelection.FINDSET THEN
+        REPEAT
+          IF EMailTemplateLine.FindTemplate(ReportSelection."Report ID",LanguageCode,FilterRecord) THEN BEGIN
+            EMailTemplateLine.CALCFIELDS("First Table in Report");
+            IF TestTableNo THEN
+              EMailTemplateLine.TESTFIELD("First Table in Report",FilterRecord.NUMBER);
+            EMailTemplateLine.GetRecipients(Recipients,Cc,Bcc,FilterRecord,DoNotAttachOpenDoc);
+          END;
+        UNTIL ReportSelection.NEXT = 0;
+      EXIT(FormatRecipients(Recipients,Cc,Bcc));
+    END;
+
+    PROCEDURE FormatRecipients@1000000006(Recipients@1000000002 : Text;Cc@1000000001 : Text;Bcc@1000000000 : Text) ReturnValue : Text;
+    BEGIN
+      IF (Cc = '') AND (Bcc = '') THEN
+        EXIT(Recipients)
+      ELSE BEGIN
+        IF Recipients <> '' THEN
+          ReturnValue := Text001 + ': ' + Recipients;
+        IF Cc <> '' THEN
+          ReturnValue := ReturnValue + ', ' + Text002 + ': ' + Cc;
+        IF Bcc <> '' THEN
+          ReturnValue := ReturnValue + ', ' + Text003 + ': ' + Bcc;
+      END;
+    END;
+
+    PROCEDURE GetReportSelectionFilter@1160040008(VAR FilterRecord@1160040000 : RecordRef;VAR ReportSelection@1160040001 : Record 77) : Boolean;
+    VAR
+      SalesHeader@1160040002 : Record 36;
+    BEGIN
+      ReportSelection.RESET;
+      CASE FilterRecord.NUMBER OF
+        DATABASE::"Sales Header":
+          BEGIN
+            FilterRecord.SETTABLE(SalesHeader);
+            CASE SalesHeader."Document Type" OF
+              SalesHeader."Document Type"::Quote:
+                ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Quote");
+              SalesHeader."Document Type"::"Blanket Order":
+                ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Blanket");
+              SalesHeader."Document Type"::Order:
+                ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Order");
+              SalesHeader."Document Type"::"Return Order":
+                ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Return");
+              SalesHeader."Document Type"::Invoice:
+                ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Invoice");
+              SalesHeader."Document Type"::"Credit Memo":
+                ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Cr.Memo");
+              ELSE
+                EXIT(FALSE);
+            END;
+        END;
+        DATABASE::"Sales Shipment Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Shipment");
+        DATABASE::"Sales Invoice Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Invoice");
+        DATABASE::"Sales Cr.Memo Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Cr.Memo");
+        DATABASE::"Return Receipt Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Ret.Rcpt.");
+
+        DATABASE::"Reminder Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"Rem.Test");
+        DATABASE::"Issued Reminder Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Reminder);
+
+        DATABASE::"Finance Charge Memo Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"F.C.Test");
+        DATABASE::"Issued Fin. Charge Memo Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"Fin.Charge");
+
+        DATABASE::"Service Shipment Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Shipment");
+        DATABASE::"Service Invoice Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Invoice");
+        DATABASE::"Service Cr.Memo Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Credit Memo");
+      END;
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE GetEMailPrintText@1160040009(Recipient@1160040001 : Text;EmailPdf@1002 : Boolean;EmailXml@1001 : Boolean;DOPrint@1000 : Boolean) : Text;
+    BEGIN
+      IF (Recipient = '') THEN BEGIN
+        EXIT(PrintText);
+      END ELSE BEGIN
+        IF DOPrint AND (EmailPdf OR EmailXml) THEN
+          EXIT(STRSUBSTNO('%1, %2',PrintText,Recipient));
+        IF EmailPdf OR EmailXml THEN
+          EXIT(Recipient);
+        IF DOPrint THEN
+          EXIT(PrintText);
+        EXIT(SkipText);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetEMailPrint@1160040010(VAR EDocCode@1000 : Code[20];VAR Emailpdf@1001 : Boolean;VAR EmailXml@1002 : Boolean;VAR DOPrint@1003 : Boolean;VAR FilterRecord@1160040000 : RecordRef;VAR ReportSelection@1160040001 : Record 77;LanguageCode@1160040004 : Code[10]);
+    VAR
+      EMailTemplateHeader@1160040002 : Record 6175283;
+      EMailTemplateLine@1160040003 : Record 6175284;
+    BEGIN
+      ReportSelection.SETFILTER("Report ID",'<>0');
+      ReportSelection.SETRANGE("Use for Email Attachment",TRUE);
+      IF ReportSelection.FINDFIRST THEN
+        IF EMailTemplateLine.FindTemplate(ReportSelection."Report ID",LanguageCode,FilterRecord) THEN BEGIN
+          EMailTemplateHeader.GET(EMailTemplateLine."E-Mail Template Code");
+          EMailTemplateHeader.EMailPrint(EDocCode,Emailpdf,EmailXml,DOPrint,FilterRecord);
+        END;
+    END;
+
+    PROCEDURE CheckValidEmailAddresses@1(Recipients@1001 : Text);
+    VAR
+      TmpRecipients@1000 : Text;
+    BEGIN
+       Recipients := DELCHR(Recipients, '<>');
+        IF Recipients = '' THEN
+           EXIT;
+
+      Recipients := CONVERTSTR(Recipients,',',';');
+
+      TmpRecipients := DELCHR(Recipients, '<>', ';');
+      WHILE STRPOS(TmpRecipients, ';') > 1 DO BEGIN
+        CheckValidEmailAddress(COPYSTR(TmpRecipients, 1, STRPOS(TmpRecipients, ';') - 1));
+        TmpRecipients := COPYSTR(TmpRecipients, STRPOS(TmpRecipients, ';') + 1);
+      END;
+      CheckValidEmailAddress(TmpRecipients);
+    END;
+
+    PROCEDURE CheckValidEmailAddress@3(EmailAddress@1000 : Text);
+    VAR
+      String@1003 : Codeunit 6175320;
+      EmailAddressToTest@1002 : Text;
+      TextAfterAt@1001 : Text;
+    BEGIN
+      IF EmailAddress = '' THEN
+        EXIT;
+
+      EmailAddress := CONVERTSTR(EmailAddress,',',';');
+
+      EmailAddressToTest := String.CutAtSeperator(EmailAddress,';');
+      REPEAT
+        IF (EmailAddressToTest[1] = '@') OR (EmailAddressToTest[STRLEN(EmailAddressToTest)] = '@') THEN
+          ERROR(InvalidEmailAddressErr,EmailAddressToTest);
+
+        // Only one @
+        IF STRLEN(EmailAddressToTest) <> STRLEN(DELCHR(EmailAddressToTest,'=','@')) + 1 THEN
+          ERROR(InvalidEmailAddressErr,EmailAddressToTest);
+
+        TextAfterAt := COPYSTR(EmailAddressToTest,STRPOS(EmailAddressToTest,'@') + 1);
+
+        // . after @
+        IF STRPOS(TextAfterAt,'.') = 0 THEN
+          ERROR(InvalidEmailAddressErr,EmailAddressToTest);
+
+        EmailAddressToTest := String.CutAtSeperator(EmailAddress,';');
+      UNTIL EmailAddressToTest = '';
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

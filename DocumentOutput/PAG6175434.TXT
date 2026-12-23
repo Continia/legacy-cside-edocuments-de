@@ -1,0 +1,84 @@
+OBJECT Page 6175434 CDO Log Attachments Part
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=10:07:14;
+    Version List=CDOW114.00.00.9.00.03;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=Vedh‘ftede filer;
+               DEU=Protokollanh„nge;
+               ENU=Log Attachments;
+               ESP=Log Attachments;
+               FRA=Journal piŠces jointes;
+               NLD=Log Bijlagen;
+               NOR=Logg vedlegg;
+               SVE=Logga bilagor];
+    SourceTable=Table6175302;
+    PageType=ListPart;
+    ActionList=ACTIONS
+    {
+      { 7       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 8       ;1   ;Action    ;
+                      Name=SaveAction;
+                      ShortCutKey=Return;
+                      CaptionML=[DAN=Gem vedh‘ftet fil;
+                                 DEU=Anhang speichern;
+                                 ENU=Save attachment;
+                                 ESP=Save attachment;
+                                 FRA=Enregistrer la piŠce jointe;
+                                 NLD=Bijlage opslaan;
+                                 NOR=Lagre vedlegg;
+                                 SVE=Spara bilaga];
+                      ToolTipML=[DAN=Gemmer den vedh‘ftede fil.;
+                                 DEU=Speichert den Anhang.;
+                                 ENU=Saves the attachment.;
+                                 ESP=Saves the attachment.;
+                                 FRA=Enregistre la piŠce jointe.;
+                                 NLD=Slaat de bijlage op.;
+                                 NOR=Lagre vedlegget.;
+                                 SVE=Sparar bilagan.];
+                      Image=Save;
+                      OnAction=BEGIN
+                                 IF "Entry No." > 0 THEN
+                                   SaveAttachment();
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                SourceExpr="Log Entry No.";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                SourceExpr="Entry No.";
+                Visible=FALSE }
+
+    { 5   ;2   ;Field     ;
+                Name=5;
+                SourceExpr="File Name" }
+
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

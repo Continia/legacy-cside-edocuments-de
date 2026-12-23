@@ -1,0 +1,405 @@
+OBJECT Table 6175271 CDO E-Mail Template
+{
+  OBJECT-PROPERTIES
+  {
+    Date=26-06-24;
+    Time=16:06:40;
+    Version List=CDOW19.00.00.8.01;
+  }
+  PROPERTIES
+  {
+    DataCaptionFields=Code,Report Name;
+    OnDelete=VAR
+               EMailTemplate@1000000000 : Record 6175271;
+               EMailTemplateMergeField@1000000001 : Record 6175275;
+               EMailTemplateAttachment@1000000002 : Record 6175274;
+             BEGIN
+             END;
+
+    OnRename=VAR
+               EMailTemplate@1000 : Record 6175271;
+               EMailTemplate2@1001 : Record 6175271;
+             BEGIN
+             END;
+
+    CaptionML=[DAN=Email skabelon;
+               DEU=E-Mail-Vorlage;
+               ENU=E-Mail Template;
+               ESP=Plantilla correo electr¢nico;
+               FRA=Modäle e-mail;
+               NLD=E-mailsjabloon;
+               NOR=E-post mal;
+               SVE=E-Post mall];
+    LookupPageID=Page6175271;
+    DrillDownPageID=Page6175271;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code20        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              SVE=Kod];
+                                                   NotBlank=Yes }
+    { 2   ;   ;Report-ID           ;Integer       ;CaptionML=[DAN=Rapport-ID;
+                                                              DEU=Berichts-ID;
+                                                              ENU=Report-ID;
+                                                              ESP=ID de informe;
+                                                              FRA=ID Çtat;
+                                                              NLD=Rapport ID;
+                                                              NOR=Rapport ID;
+                                                              SVE=Rapport-ID];
+                                                   BlankZero=Yes }
+    { 3   ;   ;Report Name         ;Text250       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Report),
+                                                                                                                Object ID=FIELD(Report-ID)));
+                                                   CaptionML=[DAN=Rapportnavn;
+                                                              DEU=Berichtsname;
+                                                              ENU=Report Name;
+                                                              ESP=Nombre informe;
+                                                              FRA=Nom Çtat;
+                                                              NLD=Rapportnaam;
+                                                              NOR=Rapport Navn;
+                                                              SVE=Rapportnamn];
+                                                   Editable=No }
+    { 4   ;   ;Language Code       ;Code10        ;TableRelation=Language;
+                                                   CaptionML=[DAN=Sprogkode;
+                                                              DEU=Sprachcode;
+                                                              ENU=Language Code;
+                                                              ESP=C¢digo idioma;
+                                                              FRA=Code langue;
+                                                              NLD=Taalcode;
+                                                              NOR=SprÜkkode;
+                                                              SVE=SprÜkkod] }
+    { 5   ;   ;Engine              ;Option        ;InitValue=Document Output Setup;
+                                                   CaptionML=[DAN=Engine;
+                                                              DEU=Berichtsausgabe;
+                                                              ENU=Engine;
+                                                              ESP=Motor;
+                                                              FRA=Moteur;
+                                                              NLD=Engine;
+                                                              NOR=Motor;
+                                                              SVE=post];
+                                                   OptionCaptionML=[DAN=,,,Printer driver,Bullzip-PDF,bioPDF,Document Output opsëtning,Continia PDF;
+                                                                    DEU=,,,Druckertreiber,Bullzip-PDF,bioPDF,Document Output Einrichtung,Continia PDF;
+                                                                    ENU=,,,Printer driver,Bullzip-PDF,bioPDF,Document Output Setup,Continia PDF;
+                                                                    ESP=,,,Driver impresora,Bullzip-PDF,bioPDF,Configuraci¢n Document Output,Continia PDF;
+                                                                    FRA=,,,Printer driver,Bullzip-PDF,bioPDF,Configuration Document Output,Continia PDF;
+                                                                    NLD=,,,Printer driver,Bullzip-PDF,bioPDF,Document Output instellingen,Continia PDF;
+                                                                    NOR=,,,Printer driver,Bullzip-PDF,bioPDF,Document Output Setup,Continia PDF;
+                                                                    SVE=,,,Skrivar drivrutin,Bullzip-PDF,bioPDF,Document Output Setup,Continia PDF];
+                                                   OptionString=NAV-PDF,NAV-Excel,NAV-Word,Printer driver,Bullzip-PDF,bioPDF,Document Output Setup,Continia PDF }
+    { 6   ;   ;Printer Name        ;Text250       ;CaptionML=[DAN=Printernavn;
+                                                              DEU=Druckername;
+                                                              ENU=Printer Name;
+                                                              ESP=Nombre impresora;
+                                                              FRA=Nom imprimante;
+                                                              NLD=Printernaam;
+                                                              NOR=Skriver navn;
+                                                              SVE=Skrivarnamn] }
+    { 7   ;   ;File Name           ;Text250       ;CaptionML=[DAN=Filnavn;
+                                                              DEU=Dateiname;
+                                                              ENU=File Name;
+                                                              ESP=Nombre archivo;
+                                                              FRA=Nom fichier;
+                                                              NLD=Bestandsnaam;
+                                                              NOR=Fil navn;
+                                                              SVE=Filnamn] }
+    { 8   ;   ;To E-Mail Link Table No.;Integer   ;CaptionML=[DAN=Til email adr. fra tabel;
+                                                              DEU=An E-Mail-Verkn. Tabellennr.;
+                                                              ENU=To E-Mail Link Table No.;
+                                                              ESP=Nß tabla vinculada destinatario correo;
+                                                              FRA=N¯ table lien destinataire;
+                                                              NLD=Aan E-mail linktabelnr.;
+                                                              NOR=Link for Send til E-post;
+                                                              SVE=Till E-Post lÑnk FÑlt Nr.] }
+    { 9   ;   ;To E-Mail Link Field Type;Option   ;CaptionML=[DAN=Til email adr. fra felttype;
+                                                              DEU=An E-Mail-VerknÅpf. Feldtyp;
+                                                              ENU=To E-Mail Link Field Type;
+                                                              ESP=Tipo campo vinculado destinatario correo;
+                                                              FRA=Type champ lien destinataire;
+                                                              NLD=Aan E-mail linkveldtype;
+                                                              NOR=Link for Send til E-post adr. felt type;
+                                                              SVE=Till E-Post lÑnk FÑlt Typ];
+                                                   OptionCaptionML=[DAN=Email,Debitornr. (Email modtagere),Debitornr. (Debitors email),Kreditornr. (Email modtagere),Kreditornr. (Kreditors email),Kontaktnr. (Email modtagere),Kontaktnr. (Kontakts email),Bank (Email modtagere),Bank (Email),,Sëlger (Email),Medarbejdernr. (Em;
+                                                                    DEU=E-Mail,Debitorennr. (E-Mail-EmpfÑnger),Debitorennr. (Debitor E-Mail),Kreditorennr. (E-Mail-EmpfÑnger),Kreditorennr. (Kreditor E-Mail),Kontaktnr. (E-Mail-EmpfÑnger),Kontaktnr. (Kontakt E-Mail),Bankkontonr. (E-Mail-EmpfÑnger),Bankkontonr. (E-Mail),,VerkÑufercode (E-Mail),Mitarbeiternr. (E-Mail);
+                                                                    ENU=E-Mail,Customer No. (E-Mail recipients),Customer No. (Customers E-Mail),Vendor No. (E-Mail Recipients),Vendor No. (Vendors E-Mail),Contact No. (E-Mail Recipients),Contact No. (Contacts E-Mail),Bank Account No. (E-Mail recipients),Bank Account No. (E-Mail),,Salesperson Code (E-Mail),Employee No. (E-Mail);
+                                                                    ESP="Correo electr¢nico,Nß cliente (destinatarios correo electr¢nico),Nß cliente (correo electr¢nico clientes),Nß proveedor (destinatarios correo electr¢nico),Nß proveedor (correo electr¢nico proveedores),Nß contacto (destinatarios correo electr¢nico),Nß ";
+                                                                    FRA=E-Mail,Nr. Client (E-mail Destinataires),Nr. Client (E-mail Client),Nr. Fournisseur (E-mail Destinataires),Nr. Fournisseur (E-mail Fournisseur),Nr. Contact (E-mail Destinataires),Nr. Contact (E-mail Contact),Nr. Compte Bancaire (E-mail Destinataire);
+                                                                    NLD=E-mail,Klantnr. (E-mailontvangers),Klantnr. (Klant e-mail),Leveranciersnr. (E-mailontvangers),Leveranciersnr. (Leverancier e-mail),Contactnr. (E-mailontvangers),Contactnr. (Contact e-mail),Bankrekeningnr. (E-mailontvangers),Bankrekeningnr. (Bank e-mail),,Verkopercode(E-mail),Werknemernr (E-mail);
+                                                                    NOR=E-post,Kunde Nr. (E-post mottakere),Kunde Nr. (Kunde E-post),Leverandõr Nr. (E-post mottakere),Leverandõr Nr. (Leverandõr E-post),Kontakt Nr. (E-post mottakere),Kontakt Nr. (Kontakt E-post),Bankkonto Nr. (E-post mottakere),Bankkonto Nr. (E-post),,Sel;
+                                                                    SVE=E-post,Kund  Nr (E-post mottagare),Kund Nr (Kunds E-post),Leverantîr Nr (E-post mottagare),Leverantîr Nr (Leverantîrens E-post),Kontakt Nr (E-post mottagare),Kontakt Nr - (Kontakts E-post),Bankkonto Nr Õ (E-post mottagare),Bankkonto Nr (E-post),SÑlja];
+                                                   OptionString=E-Mail,Customer No. (E-Mail recipients),Customer No. (Customers E-Mail),Vendor No. (E-Mail Recipients),Vendor No. (Vendors E-Mail),Contact No. (E-Mail Recipients),Contact No. (Contacts E-Mail),Bank Account No. (E-Mail recipients),Bank Account No. (E-Mail),,Salesperson Code (E-Mail),Employee No. (E-Mail) }
+    { 10  ;   ;To E-Mail Link Field No.;Integer   ;TableRelation=Field.No. WHERE (TableNo=FIELD(To E-Mail Link Table No.));
+                                                   OnValidate=VAR
+                                                                Field@1060000 : Record 2000000041;
+                                                              BEGIN
+                                                              END;
+
+                                                   CaptionML=[DAN=Til email adr. fra felt;
+                                                              DEU=An E-Mail-VerknÅpf. Feldnr.;
+                                                              ENU=To E-Mail Link Field No.;
+                                                              ESP=Nß campo vinculado destinatario correo;
+                                                              FRA=N¯ champ lien destinataire;
+                                                              NLD=Aan E-mail linkveldnr.;
+                                                              NOR=Link for Send til E-post felt nr.;
+                                                              SVE=Till E-Post lÑnk FÑlt Nr.] }
+    { 11  ;   ;To E-Mail Link Table Name;Text250  ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Table),
+                                                                                                                Object ID=FIELD(To E-Mail Link Table No.)));
+                                                   CaptionML=[DAN=Til email adr. fra tabelnavn;
+                                                              DEU=An E-Mail-Verkn. Tabellenname;
+                                                              ENU=To E-Mail Link Table Name;
+                                                              ESP=Nombre tabla vinculada destinatario correo;
+                                                              FRA=Nom table lien destinataire;
+                                                              NLD=Aan E-mail linktabelnaam;
+                                                              NOR=Link for Send til E-post tabell navn;
+                                                              SVE=Till E-Post lÑnk FÑlt Namn];
+                                                   Editable=No }
+    { 12  ;   ;To E-Mail Link Field Name;Text30   ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field.FieldName WHERE (TableNo=FIELD(To E-Mail Link Table No.),
+                                                                                             No.=FIELD(To E-Mail Link Field No.)));
+                                                   CaptionML=[DAN=Til email adr. fra feltnavn;
+                                                              DEU=An E-Mail-VerknÅpf. Feldname;
+                                                              ENU=To E-Mail Link Field Name;
+                                                              ESP=Nombre campo vinculado destinatario correo;
+                                                              FRA=Nom champ lien destinataire;
+                                                              NLD=Aan E-mail linkveldnaam;
+                                                              NOR=Link for Send til E-post felt navn;
+                                                              SVE=Till E-Post lÑnk FÑlt Namn];
+                                                   Editable=No }
+    { 14  ;   ;E-Mail is Mandatory ;Boolean       ;CaptionML=[DAN=Email adresse skal angives;
+                                                              DEU=E-Mail ist erforderlich;
+                                                              ENU=E-Mail is mandatory;
+                                                              ESP=Correo electr¢nico obligatorio;
+                                                              FRA=E-mail est obligatoire;
+                                                              NLD=E-mail is verplicht;
+                                                              NOR=E-post er obligatorisk;
+                                                              SVE=E-Post behîver anges] }
+    { 15  ;   ;Enabled             ;Boolean       ;CaptionML=[DAN=Aktiveret;
+                                                              DEU=Aktiviert;
+                                                              ENU=Enabled;
+                                                              ESP=Habilitado;
+                                                              FRA=ActivÇ;
+                                                              NLD=Ingeschakeld;
+                                                              NOR=Aktivert;
+                                                              SVE=Aktiverad] }
+    { 18  ;   ;Test Recipient      ;Text80        ;CaptionML=[DAN=Test modtager;
+                                                              DEU=TestempfÑnger;
+                                                              ENU=Test Recipient;
+                                                              ESP=Destinatario prueba;
+                                                              FRA=Destinataire test;
+                                                              NLD=Testontvanger;
+                                                              NOR=Test Mottaker;
+                                                              SVE=Testmottagare] }
+    { 20  ;   ;Subject Template    ;BLOB          ;CaptionML=[DAN=Emne skabelon;
+                                                              DEU=Betreff-Vorlage;
+                                                              ENU=Subject Template;
+                                                              ESP=Plantilla asunto;
+                                                              FRA=Modäle sujet;
+                                                              NLD=Onderwerpsjabloon;
+                                                              NOR=Emne mal;
+                                                              SVE=émnesmall] }
+    { 21  ;   ;E-Mail Template (Web Archive);BLOB ;CaptionML=[DAN=E-Mail skabelon (Web arkiv);
+                                                              DEU=E-Mail-Vorlage (Webarchiv);
+                                                              ENU=E-Mail Template (Web Archive);
+                                                              ESP=Plantilla correo electr¢nico (Archivo web);
+                                                              FRA=Modäle e-mail (Archive Web);
+                                                              NLD=E-mailsjabloon (Webarchief);
+                                                              NOR=E-post mal (Web arkiv);
+                                                              SVE=E-Post mall (Webbarkiv)] }
+    { 22  ;   ;E-Mail Template (HTML);BLOB        ;CaptionML=[DAN=E-Mail skabelon (HTML);
+                                                              DEU=E-Mail-Vorlage (HTML);
+                                                              ENU=E-Mail Template (HTML);
+                                                              ESP=Plantilla correo electr¢nico (HTML);
+                                                              FRA=Modäle e-mail (HTML);
+                                                              NLD=E-mailsjabloon (HTML);
+                                                              NOR=E-post mal (HTML);
+                                                              SVE=E-Post mall (HTML)] }
+    { 30  ;   ;Mail Format         ;Option        ;CaptionML=[DAN=Mailformat;
+                                                              DEU=E-Mail-Format;
+                                                              ENU=Mail format;
+                                                              ESP=Formato correo;
+                                                              FRA=Format e-mail;
+                                                              NLD=Mailformaat;
+                                                              NOR=E-post format;
+                                                              SVE=E-Post format];
+                                                   OptionCaptionML=[DAN=HTML,Almindelig tekst,RTF;
+                                                                    DEU=HTML,Nur-Text,RTF;
+                                                                    ENU=HTML,Plain Text,RTF;
+                                                                    ESP=HTML,Texto sencillo,RTF;
+                                                                    FRA=HTML,Texte Plain,RTF;
+                                                                    NLD=HTML,Tekst zonder opmaak,RTF;
+                                                                    NOR=HTML,Plain Text,RTF;
+                                                                    SVE=HTML,Plain Text,RTF];
+                                                   OptionString=HTML,Plain Text,RTF }
+    { 32  ;   ;Use Outlook Signature;Boolean      ;CaptionML=[DAN=Brug Outlook signatur;
+                                                              DEU=Benutze Outlook-Signatur;
+                                                              ENU=Use Outlook Signature;
+                                                              ESP=Utilizar firma de Outlook;
+                                                              FRA=Utilisation signature Outlook;
+                                                              NLD=Gebruik Outlookhandtekening;
+                                                              NOR=Bruk Outlook signatur;
+                                                              SVE=AnvÑnd Outlook signatur] }
+    { 33  ;   ;Mail Importance     ;Option        ;InitValue=Normal;
+                                                   CaptionML=[DAN=Mail prioritet;
+                                                              DEU=E-Mail-Wichtigkeit;
+                                                              ENU=Mail Importance;
+                                                              ESP=Importancia correo;
+                                                              FRA=Importance e-mail;
+                                                              NLD=Mailbelang;
+                                                              NOR=E-post viktighet;
+                                                              SVE=E-Post betydelse];
+                                                   OptionCaptionML=[DAN=Lav,Normal,Hõj;
+                                                                    DEU=Niedrig,Normal,Hoch;
+                                                                    ENU=Low,Normal,High;
+                                                                    ESP=Bajo,Normal,Alto;
+                                                                    FRA=Bas,Normal,Haut;
+                                                                    NLD=Laag,Normaal,Hoog;
+                                                                    NOR=Lav,Normal,Hõy;
+                                                                    SVE=LÜg,Normal,Hîg];
+                                                   OptionString=Low,Normal,High }
+    { 34  ;   ;From E-Mail Address ;Text250       ;CaptionML=[DAN=Fra email adresse;
+                                                              DEU=Von E-Mail Adresse;
+                                                              ENU=From E-Mail Address;
+                                                              ESP=Correo electr¢nico remitente;
+                                                              FRA=Adresse expÇditeur;
+                                                              NLD=Van emailadres;
+                                                              NOR=Fra E-post adresse;
+                                                              SVE=AvsÑndare E-post adress] }
+    { 36  ;   ;Fixed Cc Recipient(s);Text250      ;CaptionML=[DAN=Fast cc modtager;
+                                                              DEU=Feste(r) Cc-EmpfÑnger;
+                                                              ENU=Fixed Cc Recipient(s);
+                                                              ESP=Destinatario(s) Cc fijos;
+                                                              FRA=Destinataire(s) en CC par dÇfaut;
+                                                              NLD=Vaste Cc-geadresseerde(n);
+                                                              NOR=Fast Cc modtager;
+                                                              SVE=Fasta Cc mottagare] }
+    { 37  ;   ;Fixed Bcc Recipient(s);Text250     ;CaptionML=[DAN=Fast bcc modtager;
+                                                              DEU=Feste(r) Bcc-EmpfÑnger;
+                                                              ENU=Fixed Bcc Recipient(s);
+                                                              ESP=Destinatario(s) Bcc fijos;
+                                                              FRA=Destinataire(s) en BCC par dÇfaut;
+                                                              NLD=Vaste Bcc-geadresseerde(n);
+                                                              NOR=Fast Bcc modtager;
+                                                              SVE=Fasta Bcc mottagare] }
+    { 39  ;   ;SMTP Server         ;Code10        ;TableRelation="CDO SMTP Setup";
+                                                   CaptionML=[DAN=SMTP Server;
+                                                              DEU=SMTP Server;
+                                                              ENU=SMTP Server;
+                                                              ESP=Servidor SMTP;
+                                                              FRA=Serveur SMTP;
+                                                              NLD=SMTP-server;
+                                                              NOR=SMTP Server;
+                                                              SVE=SMTP Server] }
+    { 40  ;   ;Log E-Mails         ;Boolean       ;InitValue=Yes;
+                                                   CaptionML=[DAN=Log emails;
+                                                              DEU=Protokolliere E-Mails;
+                                                              ENU=Log E-Mails;
+                                                              ESP=Log correos electr¢nicos;
+                                                              FRA=Journal e-mails;
+                                                              NLD=Log E-mails;
+                                                              NOR=Logg E-poster;
+                                                              SVE=Logg E-Posts] }
+    { 44  ;   ;Attach Open Documents;Boolean      ;CaptionML=[DAN=Vedhëft Übne dokumenter;
+                                                              DEU=Offene Posten anhÑngen;
+                                                              ENU=Attach Open Documents;
+                                                              ESP=Adjuntar documentos abiertos;
+                                                              FRA=Joindre Documents Ouverts;
+                                                              NLD=Open documenten opslaan als bijlage;
+                                                              NOR=Legg ved èpen dokumenter;
+                                                              SVE=Bifoga Open Documents] }
+    { 45  ;   ;Attach Open Doc. File Name;Text250 ;CaptionML=[DAN=Filnavn til vedhëftede Übne dok.;
+                                                              DEU=Offene Dok. Dateinamen anfÅgen;
+                                                              ENU=Attach Open Doc. File Name;
+                                                              ESP=Nombre archivo adjuntar doc. abierto;
+                                                              FRA=Joindre Nom Fichier Ouv.;
+                                                              NLD=Open document bijlagenaam;
+                                                              NOR=Legg ved èpen dok. fil navn;
+                                                              SVE=Bifoga Open Doc. Fil Namn] }
+    { 50  ;   ;Document Group      ;Code20        ;TableRelation="CDO Document Group";
+                                                   CaptionML=[DAN=Dokumentgruppe;
+                                                              DEU=E-Mail Vorlagengruppe;
+                                                              ENU=Document Group;
+                                                              ESP=Grupo documento;
+                                                              FRA=Groupe document;
+                                                              NLD=Documentgroep;
+                                                              NOR=Dokument gruppe;
+                                                              SVE=Dokument grupp] }
+    { 60  ;   ;Document Folder     ;Text250       ;CaptionML=[DAN=Dokument mappe;
+                                                              DEU=Dokumentenordner;
+                                                              ENU=Document Folder;
+                                                              ESP=Ruta documento;
+                                                              FRA=RÇpertoire document;
+                                                              NLD=Documentfolder;
+                                                              NOR=Dokument mappe;
+                                                              SVE=Dokument mapp] }
+    { 61  ;   ;Do Not Save to Document Folder;Boolean;
+                                                   CaptionML=[DAN=Gem ikke til dokument mappe;
+                                                              DEU=Bitte nicht im Ordner speichern.;
+                                                              ENU=Do Not Save to Document Folder;
+                                                              ESP=No guardar en ruta documento;
+                                                              FRA=Ne pas enregistrer dans rÇpertoire document;
+                                                              NLD=Sla niet in de documenten folder op;
+                                                              NOR=Ikke lagre til Dokument mappe;
+                                                              SVE=Spara inte till dokumentmapp] }
+    { 70  ;   ;Use Doc. Output in Std. NAV;Option ;CaptionML=[DAN=Brug Document Output i std. NAV actions;
+                                                              DEU=Benutze Document Output bei Standard NAV Funktionen.;
+                                                              ENU=Use Document Output in Std. NAV actions;
+                                                              ESP=Utilizar Document Output en acciones est†ndar de NAV;
+                                                              FRA=Utiliser Document Output dans les action de NAV standard;
+                                                              NLD=Gebruik Document Output in standaard NAV acties;
+                                                              NOR=Bruk Document Output i standard NAV handlinger;
+                                                              SVE=AnvÑnd Document Output fîr Std. NAV ÜtgÑrder];
+                                                   OptionCaptionML=[DAN=" ,Ja";
+                                                                    DEU=" ,Yes";
+                                                                    ENU=" ,Yes";
+                                                                    ESP=" ,S°";
+                                                                    FRA=" ,Oui";
+                                                                    NLD=" ,Ja";
+                                                                    NOR=" ,Ja";
+                                                                    SVE=" ,Ja"];
+                                                   OptionString=[ ,Yes] }
+    { 100 ;   ;Background PDF File Name;Text250   ;CaptionML=[DAN=Baggrund PDF filnavn;
+                                                              DEU=Hintergrund-PDF Dateiname;
+                                                              ENU=Background PDF File Name;
+                                                              ESP=Nombre archivo PDF fondo;
+                                                              FRA=Nom fichier PDF Fond;
+                                                              NLD=Achtergrond PDF-bestandsnaam;
+                                                              NOR=PDF bakgrunnsmal filnavn;
+                                                              SVE=PDF schablonfilnamn] }
+    { 101 ;   ;Background PDF      ;BLOB          ;CaptionML=[DAN=Baggrund PDF;
+                                                              DEU=Hintergrund-PDF;
+                                                              ENU=Background PDF;
+                                                              ESP=PDF fondo;
+                                                              FRA=PDF Fond;
+                                                              NLD=Achtergrond PDF;
+                                                              NOR=Background PDF;
+                                                              SVE=PDF schablon] }
+    { 104 ;   ;Merge PDF           ;BLOB          ;CaptionML=[DAN=Flette PDF fil;
+                                                              DEU=ZusammengefÅgte PDF Datei;
+                                                              ENU=Merge PDF file;
+                                                              ESP=Combinar PDF;
+                                                              FRA=Fusionner fichier PDF;
+                                                              NLD=Merge PDF-bestand;
+                                                              NOR=Flett PDF fil;
+                                                              SVE=SlÜ samman PDF fil] }
+  }
+  KEYS
+  {
+    {    ;Code,Language Code                      ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,355 @@
+OBJECT Codeunit 6175313 CDO UnhandledPurchasePagesMgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=24-03-23;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.8.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      FilterCount@1000 : Integer;
+
+    PROCEDURE IsQueueActive@17() : Boolean;
+    VAR
+      DOFunctions@1000 : Codeunit 6175299;
+    BEGIN
+      EXIT(DOFunctions.IsQueueActive);
+    END;
+
+    PROCEDURE ShowPrintAction@2() : Boolean;
+    VAR
+      DOFunctions@1000 : Codeunit 6175299;
+    BEGIN
+      EXIT(DOFunctions.ShowPrintAction);
+    END;
+
+    PROCEDURE StopFilterCountAt@73(NewFilterCount@1000 : Integer);
+    BEGIN
+      FilterCount := NewFilterCount;
+    END;
+
+    LOCAL PROCEDURE StopAtFilterCount@81(CurrCount@1000 : Integer) : Boolean;
+    BEGIN
+      IF FilterCount = 0 THEN
+        EXIT(FALSE)
+      ELSE
+        EXIT(CurrCount >= FilterCount);
+    END;
+
+    PROCEDURE "--Purchase Header--"@4();
+    BEGIN
+    END;
+
+    PROCEDURE PurchaseHeaderPrintPDF@1(VAR PurchaseHeader@1000 : Record 38);
+    VAR
+      LocalPurchaseHeader@1004 : Record 38;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+      ShowPrintDialog@1001 : Boolean;
+    BEGIN
+      LocalPurchaseHeader.COPY(PurchaseHeader);
+      RecRef.GETTABLE(LocalPurchaseHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      ShowPrintDialog := (RecRef.COUNT = 1);
+      DocOutput.DocClientPrintPDF(LocalPurchaseHeader,LocalPurchaseHeader.FIELDNO("Language Code"),LocalPurchaseHeader.GETVIEW(TRUE),ShowPrintDialog); // GetView does not include marks
+    END;
+
+    PROCEDURE PurchaseHeaderSaveDoc@3(VAR PurchaseHeader@1000 : Record 38);
+    VAR
+      LocalPurchaseHeader@1004 : Record 38;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+    BEGIN
+      LocalPurchaseHeader.COPY(PurchaseHeader);
+      RecRef.GETTABLE(LocalPurchaseHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocSave(LocalPurchaseHeader,LocalPurchaseHeader.FIELDNO("Language Code"),LocalPurchaseHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE PurchaseHeaderOpenEMail@24(VAR PurchaseHeader@1004 : Record 38);
+    VAR
+      LocalPurchaseHeader@1003 : Record 38;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalPurchaseHeader.COPY(PurchaseHeader);
+      RecRef.GETTABLE(LocalPurchaseHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocEMailOpen(LocalPurchaseHeader,LocalPurchaseHeader.FIELDNO("Language Code"),LocalPurchaseHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE PurchaseHeaderPrintEMail@23(VAR PurchaseHeader@1000 : Record 38);
+    VAR
+      LocalPurchaseHeader@1003 : Record 38;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalPurchaseHeader.COPY(PurchaseHeader);
+      RecRef.GETTABLE(LocalPurchaseHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocHandle(FALSE,LocalPurchaseHeader,LocalPurchaseHeader.FIELDNO("Language Code"),LocalPurchaseHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE PurchaseHeaderSendToQueue@22(VAR PurchaseHeader@1000 : Record 38);
+    VAR
+      LocalPurchaseHeader@1003 : Record 38;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalPurchaseHeader.COPY(PurchaseHeader);
+      RecRef.GETTABLE(LocalPurchaseHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocHandle(TRUE,LocalPurchaseHeader,LocalPurchaseHeader.FIELDNO("Language Code"),LocalPurchaseHeader.GETVIEW(TRUE)); // Does not include marks
+    END;
+
+    PROCEDURE PurchaseHeaderSetFilters@21(VAR PurchaseHeader@1005 : Record 38;NoPrintedFilter@1004 : Text;EMailLogFilter@1003 : Text;StatusFilter@1000 : ' ,Open,Released,Pending Approval,Pending Prepayment';OnlyDocWithEMail@1002 : ' ,With E-Mail only,Without E-Mail');
+    VAR
+      DocOutput@1001 : Codeunit 6175303;
+      NoOfMarkedRecs@1006 : Integer;
+    BEGIN
+      PurchaseHeader.CLEARMARKS;
+      PurchaseHeader.MARKEDONLY(FALSE);
+
+      IF StatusFilter = StatusFilter::" " THEN
+        PurchaseHeader.SETRANGE(Status)
+      ELSE
+        PurchaseHeader.SETRANGE(Status,StatusFilter - 1);
+
+      PurchaseHeader.SETFILTER("No. Printed",NoPrintedFilter);
+      IF (OnlyDocWithEMail <> OnlyDocWithEMail::" ") OR (EMailLogFilter <> '') THEN
+        IF PurchaseHeader.FINDSET THEN BEGIN
+          REPEAT
+            CASE OnlyDocWithEMail OF
+              OnlyDocWithEMail::" ":
+                IF PurchaseHeaderInLogFilter(PurchaseHeader,EMailLogFilter) THEN BEGIN
+                  PurchaseHeader.MARK(TRUE);
+                  NoOfMarkedRecs += 1;
+                END;
+              OnlyDocWithEMail::"With E-Mail only":
+                IF DocOutput.HasRecipients(PurchaseHeader,PurchaseHeader."Language Code") AND PurchaseHeaderInLogFilter(PurchaseHeader,EMailLogFilter) THEN BEGIN
+                  PurchaseHeader.MARK(TRUE);
+                  NoOfMarkedRecs += 1;
+                END;
+              OnlyDocWithEMail::"Without E-Mail":
+                IF (NOT DocOutput.HasRecipients(PurchaseHeader,PurchaseHeader."Language Code")) AND PurchaseHeaderInLogFilter(PurchaseHeader,EMailLogFilter) THEN BEGIN
+                  PurchaseHeader.MARK(TRUE);
+                  NoOfMarkedRecs += 1;
+                END;
+            END;
+          UNTIL (PurchaseHeader.NEXT = 0) OR StopAtFilterCount(NoOfMarkedRecs);
+          PurchaseHeader.MARKEDONLY(TRUE);
+        END;
+    END;
+
+    PROCEDURE PurchaseHeaderInLogFilter@20(VAR PurchaseHeader@1002 : Record 38;EMailLogFilter@1001 : Text) : Boolean;
+    VAR
+      IntegerTemp@1160040000 : TEMPORARY Record 2000000026;
+    BEGIN
+      IntegerTemp.SETFILTER(Number,EMailLogFilter);
+      IntegerTemp.Number := PurchaseHeaderGetLogInfo(PurchaseHeader);
+      IntegerTemp.INSERT;
+      IF NOT IntegerTemp.ISEMPTY THEN
+        EXIT(TRUE);
+      IntegerTemp.DELETE;
+    END;
+
+    PROCEDURE PurchaseHeaderGetLogInfo@19(VAR PurchaseHeader@1001 : Record 38) : Integer;
+    VAR
+      EMailLog@1060000 : Record 6175273;
+      RecRef@1060001 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(PurchaseHeader);
+      EXIT(EMailLog.GetNoOfLog('',RecRef));
+    END;
+
+    PROCEDURE PurchaseHeaderIsInQueue@18(VAR PurchaseHeader@1001 : Record 38) : Boolean;
+    VAR
+      DOQueueEntry@1160040001 : Record 6175282;
+      RecRef@1160040000 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(PurchaseHeader);
+      EXIT(DOQueueEntry.IsInQueue(RecRef,''));
+    END;
+
+    PROCEDURE "--Vendor Ledger--"@5();
+    BEGIN
+    END;
+
+    PROCEDURE VendorLedgerPrint@6(VAR VendorLedgerEntry@1000 : Record 25);
+    VAR
+      LocalVendorLedgerEntry@1005 : Record 25;
+      Vendor@1004 : Record 23;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+      ShowPrintDialog@1001 : Boolean;
+    BEGIN
+      LocalVendorLedgerEntry.COPY(VendorLedgerEntry);
+      RecRef.GETTABLE(LocalVendorLedgerEntry);
+      IF NOT Vendor.GET(LocalVendorLedgerEntry."Vendor No.") THEN
+        CLEAR(Vendor);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      ShowPrintDialog := (RecRef.COUNT = 1);
+      DocOutput.DocPrint(FALSE,LocalVendorLedgerEntry,Vendor.FIELDNO("Language Code"),LocalVendorLedgerEntry.GETVIEW(TRUE),ShowPrintDialog); // GetView does not include marks
+    END;
+
+    PROCEDURE VendorLedgerPrintPDF@61(VAR VendorLedgerEntry@1000 : Record 25);
+    VAR
+      LocalVendorLedgerEntry@1005 : Record 25;
+      Vendor@1004 : Record 23;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+      ShowPrintDialog@1001 : Boolean;
+    BEGIN
+      LocalVendorLedgerEntry.COPY(VendorLedgerEntry);
+      RecRef.GETTABLE(LocalVendorLedgerEntry);
+      IF NOT Vendor.GET(LocalVendorLedgerEntry."Vendor No.") THEN
+        CLEAR(Vendor);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      ShowPrintDialog := (RecRef.COUNT = 1);
+      DocOutput.DocClientPrintPDF(LocalVendorLedgerEntry,Vendor.FIELDNO("Language Code"),LocalVendorLedgerEntry.GETVIEW(TRUE),ShowPrintDialog); // GetView does not include marks
+    END;
+
+    PROCEDURE VendorLedgerSaveDoc@63(VAR VendorLedgerEntry@1000 : Record 25);
+    VAR
+      LocalVendorLedgerEntry@1004 : Record 25;
+      Vendor@1001 : Record 23;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+    BEGIN
+      LocalVendorLedgerEntry.COPY(VendorLedgerEntry);
+      RecRef.GETTABLE(LocalVendorLedgerEntry);
+      IF NOT Vendor.GET(LocalVendorLedgerEntry."Vendor No.") THEN
+        CLEAR(Vendor);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocSave(LocalVendorLedgerEntry,Vendor.FIELDNO("Language Code"),LocalVendorLedgerEntry.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE VendorLedgerOpenEMail@60(VAR VendorLedgerEntry@1004 : Record 25);
+    VAR
+      LocalVendorLedgerEntry@1003 : Record 25;
+      Vendor@1000 : Record 23;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalVendorLedgerEntry.COPY(VendorLedgerEntry);
+      RecRef.GETTABLE(LocalVendorLedgerEntry);
+      IF NOT Vendor.GET(LocalVendorLedgerEntry."Vendor No.") THEN
+        CLEAR(Vendor);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocEMailOpen(LocalVendorLedgerEntry,Vendor.FIELDNO("Language Code"),LocalVendorLedgerEntry.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE VendorLedgerPrintEMail@59(VAR VendorLedgerEntry@1000 : Record 25);
+    VAR
+      LocalVendorLedgerEntry@1004 : Record 25;
+      Vendor@1003 : Record 23;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalVendorLedgerEntry.COPY(VendorLedgerEntry);
+      RecRef.GETTABLE(LocalVendorLedgerEntry);
+      IF NOT Vendor.GET(LocalVendorLedgerEntry."Vendor No.") THEN
+        CLEAR(Vendor);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocHandle(FALSE,LocalVendorLedgerEntry,Vendor.FIELDNO("Language Code"),LocalVendorLedgerEntry.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE VendorLedgerSendToQueue@58(VAR VendorLedgerEntry@1000 : Record 25);
+    VAR
+      LocalVendorLedgerEntry@1004 : Record 25;
+      Vendor@1003 : Record 23;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalVendorLedgerEntry.COPY(VendorLedgerEntry);
+      RecRef.GETTABLE(LocalVendorLedgerEntry);
+      IF NOT Vendor.GET(LocalVendorLedgerEntry."Vendor No.") THEN
+        CLEAR(Vendor);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocHandle(TRUE,LocalVendorLedgerEntry,Vendor.FIELDNO("Language Code"),LocalVendorLedgerEntry.GETVIEW(TRUE)); // Does not include marks
+    END;
+
+    PROCEDURE VendorLedgerSetFilters@10(VAR VendorLedgerEntry@1005 : Record 25;DueDateFilter@1004 : Text;EMailLogFilter@1003 : Text;OnlyDocWithEMail@1002 : ' ,With E-Mail only,Without E-Mail');
+    VAR
+      DocOutput@1001 : Codeunit 6175303;
+      Vendor@1007 : Record 23;
+      NoOfMarkedRecs@1000 : Integer;
+    BEGIN
+      VendorLedgerEntry.CLEARMARKS;
+      VendorLedgerEntry.MARKEDONLY(FALSE);
+
+      VendorLedgerEntry.SETCURRENTKEY("Vendor No.",Open,Positive,"Due Date");
+
+      VendorLedgerEntry.SETFILTER("Due Date",DueDateFilter);
+      IF (OnlyDocWithEMail <> OnlyDocWithEMail::" ") OR (EMailLogFilter <> '') THEN
+        IF VendorLedgerEntry.FINDSET THEN BEGIN
+          REPEAT
+            IF Vendor."No." <> VendorLedgerEntry."Vendor No." THEN
+              IF NOT Vendor.GET(VendorLedgerEntry."Vendor No.") THEN
+                CLEAR(Vendor."Language Code");
+
+            CASE OnlyDocWithEMail OF
+              OnlyDocWithEMail::" ":
+                IF VendorLedgerInLogFilter(VendorLedgerEntry,EMailLogFilter) THEN BEGIN
+                  VendorLedgerEntry.MARK(TRUE);
+                  NoOfMarkedRecs += 1;
+                END;
+              OnlyDocWithEMail::"With E-Mail only":
+                IF DocOutput.HasRecipients(VendorLedgerEntry,Vendor."Language Code") AND VendorLedgerInLogFilter(VendorLedgerEntry,EMailLogFilter) THEN BEGIN
+                  VendorLedgerEntry.MARK(TRUE);
+                  NoOfMarkedRecs += 1;
+                END;
+              OnlyDocWithEMail::"Without E-Mail":
+                IF (NOT DocOutput.HasRecipients(VendorLedgerEntry,Vendor."Language Code")) AND VendorLedgerInLogFilter(VendorLedgerEntry,EMailLogFilter) THEN BEGIN
+                  VendorLedgerEntry.MARK(TRUE);
+                  NoOfMarkedRecs += 1;
+                END;
+            END;
+          UNTIL (VendorLedgerEntry.NEXT = 0) OR StopAtFilterCount(NoOfMarkedRecs);
+          VendorLedgerEntry.MARKEDONLY(TRUE);
+        END;
+    END;
+
+    PROCEDURE VendorLedgerInLogFilter@9(VAR VendorLedgerEntry@1002 : Record 25;EMailLogFilter@1001 : Text) : Boolean;
+    VAR
+      IntegerTemp@1160040000 : TEMPORARY Record 2000000026;
+    BEGIN
+      IntegerTemp.SETFILTER(Number,EMailLogFilter);
+      IntegerTemp.Number := VendorLedgerGetLogInfo(VendorLedgerEntry);
+      IntegerTemp.INSERT;
+      IF NOT IntegerTemp.ISEMPTY THEN
+        EXIT(TRUE);
+      IntegerTemp.DELETE;
+    END;
+
+    PROCEDURE VendorLedgerGetLogInfo@8(VAR VendorLedgerEntry@1001 : Record 25) : Integer;
+    VAR
+      EMailLog@1060000 : Record 6175273;
+      RecRef@1060001 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(VendorLedgerEntry);
+      EXIT(EMailLog.GetNoOfLog('',RecRef));
+    END;
+
+    PROCEDURE VendorLedgerIsInQueue@7(VAR VendorLedgerEntry@1001 : Record 25) : Boolean;
+    VAR
+      DOQueueEntry@1160040001 : Record 6175282;
+      RecRef@1160040000 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(VendorLedgerEntry);
+      EXIT(DOQueueEntry.IsInQueue(RecRef,''));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,838 @@
+OBJECT Codeunit 6086225 CTS-CDN Document Output Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=15:42:12;
+    Version List=DNW17.00.00.25.04x;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CDOCustSetCardParticip@1001 : TextConst 'DAN=Angiver den deltagelse der vil blive brugt til afsendelse af dokumenter til kunden igennem Continia Delivery Network.;DEU=Gibt die Teilnahme an, die zum Senden von Dokumenten an den Debitor ber das Continia Delivery Network verwendet wird.;ENU=Specifies the participation used to send documents to the customer through the Continia Delivery Network.;ESP=Especifica la participaci¢n utilizada para enviar documentos al cliente a trav‚s de Continia Delivery Network.;FIN=M„„ritt„„ osallistumisen, jota k„ytet„„n asiakirjojen l„hett„miseen asiakkaalle Continia Delivery Networkin kautta.;FRA=Sp‚cifie la participation utilis‚e pour l''envoi de documents au client via la Continia Delivery Network.;NLD=Specificeert de Participation die wordt gebruikt om documenten naar de klant te verzenden via het Continia Delivery Network.;NOR=Angir deltakelse som brukes til † sende dokumenter til kunden gjennom Continia Delivery Network.;PLK=Okre˜la uczestnictwo, jakiego u¾ywa si© do wysyˆania dokument¢w do nabywcy za po˜rednictwem Continia Delivery Network.;SVE=Anger det deltagande som anv„nds f”r att skicka dokument till kunden via Continia Delivery Network.;PTG=Especifica a participa‡Æo utilizada para enviar documentos ao cliente atrav‚s da Continia Delivery Network.';
+      CDOCDNFieldsMissingErr@1000 : TextConst 'DAN=Continia Delivery Network kr‘ver specifikke felter fra Document Output, som ikke er til stede. Unders›g om du har den nyeste version af Document Output installeret.;DEU=Fr das Continia Delivery Network sind bestimmte Felder aus Document Output erforderlich, die nicht vorhanden sind. Stellen Sie sicher, dass Sie die neueste Version von Document Output installiert haben.;ENU=Continia Delivery Network requires specific fields from Document Output which is not present. Please verify that you have the latest version of Document Output installed.;ESP=Continia Delivery Network requiere campos espec¡ficos de Document Output que no est n presentes. Verifique que tiene instalada la £ltima versi¢n de Document Output.;FIN=Continia Delivery Network vaatii tiettyj„ kentti„ asiakirjatulosteesta, joita ei ole olemassa. Varmista, ett„ sinulla on uusin Document Output -versio asennettuna.;FRA=Continia Delivery Network requiert des champs sp‚cifiques de Document Output qui ne sont pas pr‚sents. Veuillez v‚rifier que la derniŠre version de Document Output est install‚e.;NLD=Continia Delivery Network vereist specifieke velden van Document Output die niet aanwezig zijn. Controleer of u de nieuwste versie van Document Output heeft ge‹nstalleerd.;NOR=Continia Delivery Network krever spesifikke felt fra Document Output som ikke er til stede. Kontroller at du har den nyeste versjonen av Document Output installert.;PLK=Continia Delivery Network wymaga okre˜lonych p¢l z Document Output, kt¢ry nie jest obecny. Nale¾y sprawdzi†, czy zainstalowano najnowsz¥ wersj© programu Document Output.;SVE=Continia Delivery Network kr„ver specifika f„lt fr†n Document Output som inte finns. Kontrollera att du har den senaste versionen av Document Output installerad.;PTG=A Continia Delivery Network requer campos espec¡ficos do Document Output que nÆo estÆo presentes. Verifique se tem a versÆo mais recente do Document Output instalada.';
+      DocumentVariant@6086220 : Variant;
+
+    [External]
+    PROCEDURE GetSenderInfoForCustomer@1(CustomerNo@1001 : Code[20];VAR SenderIDType@1007 : Record 6086224;VAR SenderIDValue@1008 : Text[250];CDOTemplateCode@1013 : Code[20]);
+    VAR
+      CompanyInfo@1010 : Record 79;
+      Field@1015 : Record 2000000041;
+      CDNCustomerSetup@1005 : Record 6086236;
+      Participation@1018 : Record 6086225;
+      ParticipationMgt@1011 : Codeunit 6086222;
+      DOPageHelper@1020 : Codeunit 6086239;
+      CDNLocalizationMgt@1004 : Codeunit 6086235;
+      RecRef@1002 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      CDOSenderType@1006 : 'VAT,GLN,Custom';
+      CDOSenderIDTypeID@1000 : Integer;
+      CDOSenderIDValue@1009 : Text[250];
+      ProfileCode@1012 : Code[20];
+      ParticipationGUID@1016 : GUID;
+      EmptyGUID@1017 : GUID;
+      CodeunitID@1019 : Integer;
+      SalesInvExportCU@1014 : Integer;
+    BEGIN
+      // [External]
+      Field.SETRANGE(TableNo,GetCDOEDocSendCodeTableNo);
+      Field.SETFILTER("No.",'>=%1&<=%2',200,202);
+      IF Field.ISEMPTY THEN
+        ERROR(CDOCDNFieldsMissingErr);
+
+      ProfileCode := GetOutputProfileForCustomer(CustomerNo,CDOTemplateCode);
+
+      GetEDocSendCodeRef(RecRef,ProfileCode,TRUE);
+
+      FieldRef := RecRef.FIELD(200); // Sender Type
+      CDOSenderType := FieldRef.VALUE;
+
+      FieldRef := RecRef.FIELD(201); // Sender Custom ID Type ID
+      CDOSenderIDTypeID := FieldRef.VALUE;
+
+      FieldRef := RecRef.FIELD(202); // Sender Custom ID Value
+      CDOSenderIDValue := FieldRef.VALUE;
+
+      FieldRef := RecRef.FIELD(203); // Participation GUID
+      ParticipationGUID := FieldRef.VALUE;
+
+      FieldRef := RecRef.FIELD(24); // Sales Invoice Export ID
+      SalesInvExportCU := FieldRef.VALUE;
+
+      SenderIDType."Network Name" := DOPageHelper.GetNetworkNameFrom(SalesInvExportCU,FALSE);
+
+      IF ISDOTTemplate(RecRef,CustomerNo,CDOTemplateCode) THEN
+        ParticipationGUID := EmptyGUID;
+
+      IF ParticipationGUID <> EmptyGUID THEN BEGIN
+        Participation.SETCURRENTKEY("CDN GUID");
+        Participation.SETRANGE("CDN GUID",ParticipationGUID);
+        IF Participation.FINDFIRST THEN BEGIN
+          SenderIDType.GET(Participation."Identifier Type ID");
+          SenderIDValue := Participation."Identifier Value";
+          EXIT;
+        END;
+      END;
+
+      CASE CDOSenderType OF
+        CDOSenderType::VAT:
+          BEGIN
+            CompanyInfo.GET;
+            SenderIDType.GetVATIdTypeForCountry(CompanyInfo."Country/Region Code",SenderIDType."Network Name",FALSE);
+            SenderIDValue := CDNLocalizationMgt.GetCompanyIdentifier(CompanyInfo,SenderIDType,FALSE);
+
+            ParticipationMgt.ValidateIdentifierValue2(SenderIDType,SenderIDValue,SenderIDType."Network Name");
+          END;
+        CDOSenderType::GLN:
+          BEGIN
+            CompanyInfo.GET;
+            SenderIDType.GetGLNType(SenderIDType."Network Name");
+            IF CompanyInfoGLNFieldExists AND (CDOSenderIDValue = '') THEN BEGIN
+              SenderIDValue := GetCompanyInfoGLN(CompanyInfo);
+            END ELSE
+              SenderIDValue := CDOSenderIDValue;
+          END;
+        CDOSenderType::Custom:
+          BEGIN
+            SenderIDType.GET(CDOSenderIDTypeID);
+            SenderIDValue := CDOSenderIDValue;
+
+            ParticipationMgt.ValidateIdentifierValue2(SenderIDType,SenderIDValue,SenderIDType."Network Name");
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetReceiverInfoForCustomer@16(CustomerNo@1001 : Code[20];VAR ReceiverIDType@1007 : Record 6086224;VAR ReceiverIDValue@1008 : Text[250]);
+    VAR
+      CDNLocalizationMgt@1011 : Codeunit 6086235;
+      ParticipationMgt@1012 : Codeunit 6086222;
+      DOPageHelper@1015 : Codeunit 6086239;
+      Field@1005 : Record 2000000041;
+      Customer@1010 : Record 18;
+      CDNCustomerSetup@6086221 : Record 6086236;
+    BEGIN
+      // [External]
+      IF NOT CDNCustomerSetup.GET(CustomerNo) THEN BEGIN
+        CDNCustomerSetup.INIT;
+        CDNCustomerSetup.VALIDATE("Customer No.",CustomerNo);
+        CDNCustomerSetup.INSERT(TRUE);
+      END;
+
+      ReceiverIDType."Network Name" := GetNetworkNameForCustomer(CustomerNo);
+
+      IF CDNCustomerSetup."Use GLN from Document" THEN
+        IF GetReceiverInfoFromDocument(CustomerNo,ReceiverIDType,ReceiverIDValue) THEN
+          EXIT;
+
+      CASE CDNCustomerSetup."CDN Receiver Type" OF
+        CDNCustomerSetup."CDN Receiver Type"::VAT:
+          BEGIN
+            Customer.GET(CustomerNo);
+            ReceiverIDType.GetVATIdTypeForCountry(Customer."Country/Region Code",ReceiverIDType."Network Name",FALSE);
+            ReceiverIDValue := CDNLocalizationMgt.GetCustomerIdentifier(Customer,ReceiverIDType,FALSE);
+
+            ValidateEndPointID(ReceiverIDType,ReceiverIDValue,Customer."Country/Region Code");
+
+            ParticipationMgt.ValidateIdentifierValue2(ReceiverIDType,ReceiverIDValue,ReceiverIDType."Network Name");
+          END;
+        CDNCustomerSetup."CDN Receiver Type"::GLN:
+          BEGIN
+            Customer.GET(CustomerNo);
+            ReceiverIDType.GetGLNType(ReceiverIDType."Network Name");
+            IF CustomerGLNFieldExists AND (CDNCustomerSetup."CDN Receiver ID Value" = '') THEN BEGIN
+              ReceiverIDValue := GetCustomerGLN(Customer);
+            END ELSE
+              ReceiverIDValue := CDNCustomerSetup."CDN Receiver ID Value";
+          END;
+        CDNCustomerSetup."CDN Receiver Type"::Other:
+          BEGIN
+            ReceiverIDType.GET(CDNCustomerSetup."CDN Receiver ID Type");
+            ReceiverIDValue := CDNCustomerSetup."CDN Receiver ID Value";
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE CompanyInfoGLNFieldExists@11() : Boolean;
+    VAR
+      Field@1000 : Record 2000000041;
+    BEGIN
+      // [External]
+      EXIT(Field.GET(DATABASE::"Company Information",90));
+    END;
+
+    [External]
+    PROCEDURE CustomerGLNFieldExists@12() : Boolean;
+    VAR
+      Field@1000 : Record 2000000041;
+    BEGIN
+      // [External]
+      EXIT(Field.GET(DATABASE::Customer,90));
+    END;
+
+    [External]
+    PROCEDURE VendorGLNFieldExists@15() : Boolean;
+    VAR
+      Field@1000 : Record 2000000041;
+    BEGIN
+      // [External]
+      EXIT(Field.GET(DATABASE::Vendor,90));
+    END;
+
+    [External]
+    PROCEDURE GetCompanyInfoGLN@24(CompanyInfo@1001 : Record 79) : Text[13];
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1000 : FieldRef;
+    BEGIN
+      // [External]
+      RecRef.GETTABLE(CompanyInfo);
+      FieldRef := RecRef.FIELD(90);
+      EXIT(FieldRef.VALUE);
+    END;
+
+    [External]
+    PROCEDURE GetCustomerGLN@25(Customer@1003 : Record 18) : Text[13];
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1000 : FieldRef;
+    BEGIN
+      // [External]
+      RecRef.GETTABLE(Customer);
+      IF RecRef.FIELDEXIST(90) THEN BEGIN
+        FieldRef := RecRef.FIELD(90);
+        EXIT(FieldRef.VALUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetVendorGLN@6086600(Vendor@1003 : Record 23) : Text[13];
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1000 : FieldRef;
+    BEGIN
+      // [External]
+      RecRef.GETTABLE(Vendor);
+      IF RecRef.FIELDEXIST(90) THEN BEGIN
+        FieldRef := RecRef.FIELD(90);
+        EXIT(FieldRef.VALUE);
+      END;
+    END;
+
+    PROCEDURE GetEDocSendCodeFromSetup@6086220(CustomerNo@1004 : Code[20];CDOTemplateCode@1003 : Code[20]) EDocSendCode : Code[20];
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      FilterFieldRef@1001 : FieldRef;
+      FilterFieldRef2@1000 : FieldRef;
+      OutputProfile@1006 : Code[20];
+    BEGIN
+      OutputProfile := GetCDOCustomerOutputProfile(CustomerNo);
+
+      RecRef.OPEN(GetCDOSendCodeTableNo);
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(OutputProfile);
+      FilterFieldRef2 := RecRef.FIELD(12);
+      FilterFieldRef2.SETRANGE(CDOTemplateCode);
+      IF NOT RecRef.FINDFIRST THEN
+        EXIT;
+
+      FieldRef := RecRef.FIELD(18);
+      EDocSendCode := FieldRef.VALUE;
+      RecRef.CLOSE;
+    END;
+
+    PROCEDURE GetCDOCustomerOutputProfile@6086000(CustomerNo@1004 : Code[20]) OutputProfile : Code[20];
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      FilterFieldRef@1001 : FieldRef;
+      Handled@1000 : Boolean;
+    BEGIN
+      OnBeforeGetCustomerOutputProfile(CustomerNo,OutputProfile,Handled);
+      IF Handled THEN
+        EXIT;
+
+      OutputProfile := GetCDODocumentOutputProfile;
+      IF OutputProfile <> '' THEN
+          EXIT(OutputProfile);
+
+      RecRef.OPEN(GetCDOCustomerSetupTableNo);
+      FilterFieldRef := RecRef.FIELD(1); // Customer No
+      FilterFieldRef.SETRANGE(CustomerNo);
+      IF NOT RecRef.FINDFIRST THEN
+        EXIT;
+
+      FieldRef := RecRef.FIELD(GetCDOCustSetupOutputProfileFieldNo); // Output Profile
+      OutputProfile := FieldRef.VALUE;
+      RecRef.CLOSE;
+    END;
+
+    PROCEDURE GetCDODocumentOutputProfile@17() OutputProfile : Code[20];
+    VAR
+      VersionMgt@1004 : Codeunit 6192828;
+      RecRef@1000 : RecordRef;
+      FieldRef@1001 : FieldRef;
+      FilterFieldRef@1002 : FieldRef;
+      Handled@1003 : Boolean;
+    BEGIN
+      OnBeforeGetDocumentOutputProfile(DocumentVariant,OutputProfile,Handled);
+      IF Handled THEN
+        EXIT;
+
+      IF VersionMgt.NavVersion <= 180000 THEN
+        EXIT;
+
+      IF NOT DocumentVariant.ISRECORD THEN
+        EXIT;
+
+      RecRef.GETTABLE(DocumentVariant);
+
+      IF NOT RecRef.FIELDEXIST(6175271) THEN
+        EXIT;
+      FieldRef := RecRef.FIELD(6175271); // Output Profile
+      OutputProfile := FieldRef.VALUE;
+    END;
+
+    PROCEDURE GetOutputProfileForCustomer@18(CustomerNo@1004 : Code[20];CDOTemplateCode@1003 : Code[20]) EDocSendCode : Code[20];
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      FilterFieldRef@1001 : FieldRef;
+      FilterFieldRef2@1000 : FieldRef;
+      OutputProfile@1006 : Code[20];
+    BEGIN
+      OutputProfile := GetCDOCustomerOutputProfile(CustomerNo);
+
+      RecRef.OPEN(GetCDOSendCodeTableNo);
+      FilterFieldRef := RecRef.FIELD(1); // Send Code
+      FilterFieldRef.SETRANGE(OutputProfile);
+      FilterFieldRef2 := RecRef.FIELD(12); // Template
+      FilterFieldRef2.SETRANGE(CDOTemplateCode);
+      IF NOT RecRef.FINDFIRST THEN
+        EXIT;
+
+      FieldRef := RecRef.FIELD(1); // Send Code
+      EDocSendCode := FieldRef.VALUE;
+      RecRef.CLOSE;
+    END;
+
+    PROCEDURE GetParticipGuidForCustomer@6086221(CustomerNo@1005 : Code[20];CDOTemplateCode@1004 : Code[20]) ParticipationGUID : GUID;
+    VAR
+      RecRef@1003 : RecordRef;
+      FilterFieldRef@1002 : FieldRef;
+      FieldRef@1001 : FieldRef;
+      EDocSendCode@1000 : Code[20];
+      CodeunitID@1006 : Integer;
+      EmptyGUID@1007 : GUID;
+    BEGIN
+      EDocSendCode := GetEDocSendCodeFromSetup(CustomerNo,CDOTemplateCode);
+
+      RecRef.OPEN(GetCDOEDocSendCodeTableNo);
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(EDocSendCode);
+      RecRef.FINDFIRST;
+
+      FieldRef := RecRef.FIELD(203); // Participation GUID
+      ParticipationGUID := FieldRef.VALUE;
+
+      IF IsDOTemplateInvoice(CustomerNo,CDOTemplateCode) THEN BEGIN
+        FieldRef := RecRef.FIELD(26); // Sales Invoice Delivery CU ID
+        CodeunitID := FieldRef.VALUE;
+        IF CodeunitID <> CODEUNIT::"CTS-CDN E-Doc. Inv. Delivery" THEN
+          ParticipationGUID := EmptyGUID;
+      END ELSE
+        IF IsDOTemplateCreditM(CustomerNo,CDOTemplateCode) THEN BEGIN
+          FieldRef := RecRef.FIELD(36); //Credit Memo Delivery CU ID
+          CodeunitID := FieldRef.VALUE;
+        IF CodeunitID <> CODEUNIT::"CTS-CDN E-Doc. Cr.M. Delivery" THEN
+          ParticipationGUID := EmptyGUID;
+        END;
+    END;
+
+    PROCEDURE GetCDOCustomerSetupTableNo@2() : Integer;
+    VAR
+      VersionMgt@1000 : Codeunit 6192828;
+    BEGIN
+      IF VersionMgt.NavVersion > 180000 THEN
+        EXIT(18)
+      ELSE
+        EXIT(6175286);
+    END;
+
+    LOCAL PROCEDURE GetCDOCustSetupOutputProfileFieldNo@7() : Integer;
+    VAR
+      VersionMgt@1000 : Codeunit 6192828;
+    BEGIN
+      IF VersionMgt.NavVersion > 180000 THEN
+        EXIT(6175271)
+      ELSE
+        EXIT(52);
+    END;
+
+    PROCEDURE GetCDOEDocSendCodeTableNo@9() : Integer;
+    BEGIN
+      EXIT(6175299);
+    END;
+
+    PROCEDURE GetCDOSendCodeTableNo@14() : Integer;
+    BEGIN
+      EXIT(6175300);
+    END;
+
+    [External]
+    PROCEDURE PrePostValidate@13(SalesHeader@1000 : Record 36);
+    VAR
+      DOProxy@1004 : Codeunit 6086229;
+      SalesCrMemoHeader@1001 : Record 114;
+      SalesInvoiceHeader@1002 : Record 112;
+      EDocSendCode@1003 : Code[20];
+      ObjType@1005 : 'TableData,Table,Form,Report,Dataport,Codeunit,XMLport,MenuSuite,Page,System,FieldNumber';
+      Handled@6086220 : Boolean;
+    BEGIN
+      // [External]
+      IF NOT HasExecutePermission(ObjType::Table,6086220) THEN
+        EXIT;
+
+      IF (SalesHeader."Document Type" = SalesHeader."Document Type"::"Credit Memo") OR (SalesHeader."Document Type" = SalesHeader."Document Type"::"Return Order") THEN BEGIN
+        SalesCrMemoHeader.TRANSFERFIELDS(SalesHeader);
+        EDocSendCode := DOProxy.GetEDocCode(SalesCrMemoHeader);
+
+      END ELSE BEGIN
+        SalesInvoiceHeader.TRANSFERFIELDS(SalesHeader);
+        EDocSendCode := DOProxy.GetEDocCode(SalesInvoiceHeader);
+      END;
+
+      OnBeforePrePostValidate(SalesHeader,EDocSendCode,Handled);
+      IF Handled THEN
+        EXIT;
+
+      CASE EDocSendCode OF
+        'PEPPOLBIS3':
+          CODEUNIT.RUN(6086250,SalesHeader);
+        'XRECHNUNG2':
+          CODEUNIT.RUN(6086253,SalesHeader);
+        'OIOUBL':
+          CODEUNIT.RUN(6086277,SalesHeader);
+      END;
+    END;
+
+    [External]
+    PROCEDURE PrePostValidateService@6086222(ServiceHeader@1000 : Record 5900);
+    VAR
+      DOProxy@1004 : Codeunit 6086229;
+      EDocSendCode@1003 : Code[20];
+      ServiceCrMemoHeader@6086220 : Record 5994;
+      ServiceInvoiceHeader@6086221 : Record 5992;
+      ObjType@1001 : 'TableData,Table,Form,Report,Dataport,Codeunit,XMLport,MenuSuite,Page,System,FieldNumber';
+      Handled@6086222 : Boolean;
+    BEGIN
+      // [External]
+      IF NOT HasExecutePermission(ObjType::Table,6086220) THEN
+        EXIT;
+
+      IF (ServiceHeader."Document Type" = ServiceHeader."Document Type"::"Credit Memo") THEN BEGIN
+        ServiceCrMemoHeader.TRANSFERFIELDS(ServiceHeader);
+        EDocSendCode := DOProxy.GetEDocCode(ServiceCrMemoHeader);
+
+      END ELSE BEGIN
+        ServiceInvoiceHeader.TRANSFERFIELDS(ServiceHeader);
+        EDocSendCode := DOProxy.GetEDocCode(ServiceInvoiceHeader);
+      END;
+
+      OnBeforePrePostValidateServ(ServiceHeader,EDocSendCode,Handled);
+      IF Handled THEN
+        EXIT;
+
+      CASE EDocSendCode OF
+        'PEPPOLBIS3':
+          CODEUNIT.RUN(6086266,ServiceHeader);
+        'XRECHNUNG2':
+          CODEUNIT.RUN(6086258,ServiceHeader);
+      END;
+    END;
+
+    PROCEDURE GetTemplateCode@3(RecRef@1001 : RecordRef) ReturnValue : Code[20];
+    VAR
+      ReportSelection@1000 : Record 77;
+      EMailTemplateHeader@1002 : RecordRef;
+      FRef@1003 : FieldRef;
+      RecID@6086220 : RecordID;
+      ReportSelectionUsage@1004 : Integer;
+    BEGIN
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header":
+          ReportSelectionUsage := ReportSelection.Usage::"S.Invoice";
+        DATABASE::"Sales Cr.Memo Header":
+          ReportSelectionUsage := ReportSelection.Usage::"S.Cr.Memo";
+        DATABASE::"Service Invoice Header":
+          ReportSelectionUsage := ReportSelection.Usage::"SM.Invoice";
+        DATABASE::"Service Cr.Memo Header":
+          ReportSelectionUsage := ReportSelection.Usage::"SM.Credit Memo";
+        DATABASE::"Issued Reminder Header":
+          ReportSelectionUsage := ReportSelection.Usage::Reminder;
+        ELSE
+          EXIT('');
+      END;
+
+      EMailTemplateHeader.OPEN(6175283); // CDO E-Mail Template Header
+
+      FRef := EMailTemplateHeader.FIELD(10); // First Table in Report
+      FRef.SETRANGE(RecRef.NUMBER); // First Table in Report
+
+      FRef := EMailTemplateHeader.FIELD(12); // Report Selection Usage
+      FRef.SETRANGE(ReportSelectionUsage + 1); // Report Selection Usage + one because DO usage has an added blank in the start of the option
+
+      IF EMailTemplateHeader.FINDSET THEN BEGIN // Template with Report Selection
+        REPEAT
+          FRef := EMailTemplateHeader.FIELD(1); // Code
+          IF HasEnabledLines(FORMAT(FRef.VALUE)) THEN BEGIN
+            ReturnValue := FRef.VALUE; // Code
+            EMailTemplateHeader.CLOSE();
+            EXIT;
+          END;
+        UNTIL EMailTemplateHeader.NEXT() = 0;
+      END ELSE BEGIN // Template with Report-ID
+        FRef.SETRANGE(); // Remove filter on Report Selection Usage
+        ReportSelection.SETRANGE(Usage,ReportSelectionUsage);
+        ReportSelection.SETFILTER("Report ID",'>0');
+        ReportSelection.SETRANGE("Use for Email Attachment",TRUE);
+        IF NOT ReportSelection.FINDFIRST THEN BEGIN
+          EMailTemplateHeader.CLOSE;
+          EXIT('');
+        END;
+        FRef := EMailTemplateHeader.FIELD(6); // Report-ID
+        FRef.SETRANGE(ReportSelection."Report ID"); // Report-ID
+        IF EMailTemplateHeader.FINDSET THEN BEGIN
+          REPEAT
+            FRef := EMailTemplateHeader.FIELD(1); // Code
+            IF HasEnabledLines(FORMAT(FRef.VALUE)) THEN BEGIN
+              ReturnValue := FRef.VALUE; // Code
+              EMailTemplateHeader.CLOSE;
+              EXIT;
+            END;
+          UNTIL EMailTemplateHeader.NEXT() = 0;
+        END;
+      END;
+      EMailTemplateHeader.CLOSE();
+    END;
+
+    LOCAL PROCEDURE HasEnabledLines@6(EMailTemplateCode@1002 : Code[20]) ReturnValue : Boolean;
+    VAR
+      EMailTemplateLine@1000 : RecordRef;
+      FRef@1001 : FieldRef;
+    BEGIN
+      EMailTemplateLine.OPEN(6175284); // CDO E-Mail Template Line
+
+      FRef := EMailTemplateLine.FIELD(1); // E-Mail Template Code
+      FRef.SETRANGE(EMailTemplateCode); // E-Mail Template Code
+
+      FRef := EMailTemplateLine.FIELD(5); // Enabled
+      FRef.SETRANGE(TRUE); // Enable
+
+      ReturnValue := NOT EMailTemplateLine.ISEMPTY();
+      EMailTemplateLine.CLOSE;
+    END;
+
+    LOCAL PROCEDURE ISDOTTemplate@6086228(RecRef@6086220 : RecordRef;CustomerNo@6086221 : Code[20];CDOTemplateCode@6086222 : Code[20]) : Boolean;
+    VAR
+      FieldRef@6086223 : FieldRef;
+      CodeunitID@6086224 : Integer;
+    BEGIN
+      IF IsDOTemplateInvoice(CustomerNo,CDOTemplateCode) THEN BEGIN
+        FieldRef := RecRef.FIELD(26); // Sales Invoice Delivery CU ID
+        CodeunitID := FieldRef.VALUE;
+        IF CodeunitID <> CODEUNIT::"CTS-CDN E-Doc. Inv. Delivery" THEN
+          EXIT(TRUE)
+      END;
+
+      IF IsDOTemplateInvoice(CustomerNo,CDOTemplateCode) THEN BEGIN
+        FieldRef := RecRef.FIELD(36); // Credit Memo Delivery CU ID
+        CodeunitID := FieldRef.VALUE;
+        IF CodeunitID <> CODEUNIT::"CTS-CDN E-Doc. Cr.M. Delivery" THEN
+          EXIT(TRUE)
+      END;
+
+      IF IsDOTemplateServCreditM(CustomerNo,CDOTemplateCode) THEN BEGIN
+        FieldRef := RecRef.FIELD(56); //Ser. Sales Inv. Delivery CU ID
+        CodeunitID := FieldRef.VALUE;
+      IF CodeunitID <> CODEUNIT::"CTS-CDN E-Doc. Sv. Inv. Deliv." THEN
+        EXIT(TRUE)
+      END;
+
+      IF IsDOTemplateServCreditM(CustomerNo,CDOTemplateCode) THEN BEGIN
+        FieldRef := RecRef.FIELD(66); //Service Cr.Memo Delivery CU ID
+        CodeunitID := FieldRef.VALUE;
+      IF CodeunitID <> CODEUNIT::"CTS-CDN E-Doc. Sv. Cr.M.Deliv." THEN
+        EXIT(TRUE)
+      END;
+    END;
+
+    LOCAL PROCEDURE IsDOTemplateInvoice@5(CustomerNo@1001 : Code[20];CDOTemplateCode@1002 : Code[20]) : Boolean;
+    VAR
+      SalesInvoiceHeader@1000 : Record 112;
+      RecRef@1003 : RecordRef;
+    BEGIN
+      SalesInvoiceHeader."Sell-to Customer No." := CustomerNo;
+      SalesInvoiceHeader."Bill-to Customer No." := CustomerNo;
+      RecRef.GETTABLE(SalesInvoiceHeader);
+      IF GetTemplateCode(RecRef) = CDOTemplateCode THEN
+        EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE IsDOTemplateCreditM@8(CustomerNo@1000 : Code[20];CDOTemplateCode@1001 : Code[20]) : Boolean;
+    VAR
+      SalesCrMemoHeader@1002 : Record 114;
+      RecRef@1003 : RecordRef;
+    BEGIN
+      SalesCrMemoHeader."Sell-to Customer No." := CustomerNo;
+      SalesCrMemoHeader."Bill-to Customer No." := CustomerNo;
+      RecRef.GETTABLE(SalesCrMemoHeader);
+      IF GetTemplateCode(RecRef) = CDOTemplateCode THEN
+        EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE IsDOTemplateServInvoice@6086231(CustomerNo@1001 : Code[20];CDOTemplateCode@1002 : Code[20]) : Boolean;
+    VAR
+      ServiceInvoiceHeader@1000 : Record 5992;
+      RecRef@1003 : RecordRef;
+    BEGIN
+      ServiceInvoiceHeader."Customer No." := CustomerNo;
+      ServiceInvoiceHeader."Bill-to Customer No." := CustomerNo;
+      RecRef.GETTABLE(ServiceInvoiceHeader);
+      IF GetTemplateCode(RecRef) = CDOTemplateCode THEN
+        EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE IsDOTemplateServCreditM@6086230(CustomerNo@1000 : Code[20];CDOTemplateCode@1001 : Code[20]) : Boolean;
+    VAR
+      ServiceCrMemoHeader@1002 : Record 5994;
+      RecRef@1003 : RecordRef;
+    BEGIN
+      ServiceCrMemoHeader."Customer No." := CustomerNo;
+      ServiceCrMemoHeader."Bill-to Customer No." := CustomerNo;
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      IF GetTemplateCode(RecRef) = CDOTemplateCode THEN
+        EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    PROCEDURE HasExecutePermission@1160040001(ObjType@1160040003 : 'TableData,Table,Form,Report,Dataport,Codeunit,XMLport,MenuSuite,Page,System,FieldNumber';ObjectNumber@1160040002 : Integer) : Boolean;
+    VAR
+      LicensePermission@1160040000 : Record 2000000043;
+    BEGIN
+      IF LicensePermission.GET(ObjType,ObjectNumber) THEN
+        IF LicensePermission."Execute Permission" = LicensePermission."Execute Permission"::Yes THEN
+          EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    PROCEDURE CorrectDemoData@4();
+    VAR
+      NetworkProfile@6086220 : Record 6086222;
+      DemoIDType@6086221 : Record 6086224;
+      CDNIDType@6086226 : Record 6086224;
+      CustSetup@6086222 : Record 6086236;
+      RecRef@6086223 : RecordRef;
+      FieldRef@6086224 : FieldRef;
+      EmptyGUID@6086225 : GUID;
+      IDTypeField@6086229 : FieldRef;
+      IDTypeIDField@6086228 : FieldRef;
+      IDValueField@6086227 : FieldRef;
+    BEGIN
+      NetworkProfile.SETRANGE("CDN GUID",EmptyGUID);
+      NetworkProfile.DELETEALL;
+
+      DemoIDType.SETRANGE("CDN GUID",EmptyGUID);
+      IF DemoIDType.FINDSET THEN
+        REPEAT
+          CDNIDType.SETRANGE("Network Name",DemoIDType."Network Name");
+          CDNIDType.SETRANGE("Identifier Type ID",DemoIDType."Identifier Type ID");
+          CDNIDType.SETRANGE("Scheme ID",DemoIDType."Scheme ID");
+          CDNIDType.SETFILTER("CDN GUID",'<>%1',EmptyGUID);
+          IF CDNIDType.FINDFIRST THEN BEGIN
+            CustSetup.SETRANGE("CDN Receiver ID Type",DemoIDType."System ID");
+            CustSetup.MODIFYALL("CDN Receiver ID Type",CDNIDType."System ID");
+
+            RecRef.OPEN(6175299);
+            IDTypeIDField := RecRef.FIELD(201); // Sender Custom ID Type ID
+            IDTypeIDField.SETRANGE(DemoIDType."System ID");
+            IF RecRef.FINDFIRST THEN BEGIN
+              IDTypeIDField.VALIDATE(CDNIDType."System ID");
+              RecRef.MODIFY;
+            END;
+            RecRef.CLOSE;
+
+            DemoIDType.DELETE;
+          END;
+
+        UNTIL DemoIDType.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetEDocSendCodeRef@10(VAR RecRef@1000 : RecordRef;EDocSendCode@1001 : Code[20];ShowError@1005 : Boolean) : Boolean;
+    VAR
+      FilterFieldRef@1002 : FieldRef;
+      OutputProfileRef@1004 : RecordRef;
+      EDocCodeFieldRef@1003 : FieldRef;
+    BEGIN
+      OutputProfileRef.OPEN(GetCDOSendCodeTableNo);
+      FilterFieldRef := OutputProfileRef.FIELD(1);
+      FilterFieldRef.SETRANGE(EDocSendCode);
+      FilterFieldRef := OutputProfileRef.FIELD(18);
+      FilterFieldRef.SETFILTER('<>%1','');
+      IF ShowError THEN
+        OutputProfileRef.FINDFIRST
+      ELSE
+        IF NOT OutputProfileRef.FINDFIRST THEN
+          EXIT(FALSE);
+
+      EDocCodeFieldRef := OutputProfileRef.FIELD(18); // eDocument Setup Code
+      EDocSendCode := EDocCodeFieldRef.VALUE;
+
+      RecRef.OPEN(GetCDOEDocSendCodeTableNo);
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(EDocSendCode);
+      IF RecRef.FINDFIRST THEN
+        EXIT(TRUE);
+    END;
+
+    PROCEDURE GetNetworkNameForCustomer@6086226(CustomerNo@6086220 : Code[20]) NetworkName : Text[30];
+    VAR
+      DOPageHelper@6086227 : Codeunit 6086239;
+      RecRef@6086222 : RecordRef;
+      SendCodeRef@6086225 : RecordRef;
+      FilterFieldRef@6086221 : FieldRef;
+      FieldRef@6086223 : FieldRef;
+      OutputProfile@6086224 : Code[20];
+      SalesInvExportCU@6086226 : Integer;
+    BEGIN
+      OutputProfile := GetCDOCustomerOutputProfile(CustomerNo);
+      IF OutputProfile = '' THEN
+        EXIT('');
+
+      IF NOT GetEDocSendCodeRef(SendCodeRef,OutputProfile,FALSE) THEN
+        EXIT('');
+
+      FieldRef := SendCodeRef.FIELD(24); // Sales Invoice Export ID
+      SalesInvExportCU := FieldRef.VALUE;
+
+      NetworkName := DOPageHelper.GetNetworkNameFrom(SalesInvExportCU,FALSE);
+    END;
+
+    PROCEDURE ValidateEndPointID@6086227(IDType@6086224 : Record 6086224;VAR IDValue@6086220 : Text;CountryRegion@6086221 : Code[10]);
+    VAR
+      Handled@6086222 : Boolean;
+      PEPPOLMgt@6086223 : Codeunit 6086232;
+    BEGIN
+      OnBeforeValidateEndPointID(IDType,IDValue,CountryRegion,Handled);
+      IF Handled THEN
+        EXIT;
+
+      CASE IDType."Network Name" OF
+        'peppol':
+          BEGIN
+            CASE CountryRegion OF
+              'NO':
+                IF IDType."Identifier Type ID" = '0192' THEN
+                  IDValue := PEPPOLMgt.TrimVATNo(IDValue);
+              'SE':
+                IF IDType."Identifier Type ID" = '0007' THEN
+                  IDValue := PEPPOLMgt.TrimSEVATNo(IDValue);
+            END;
+          END;
+        'nemhandel':
+          BEGIN
+            CASE IDType."Identifier Type ID" OF
+              '0002':
+                IF COPYSTR(IDValue,1,2) <> 'DK' THEN
+                  IDValue := 'DK' + IDValue;
+            END;
+          END;
+      END;
+    END;
+
+    PROCEDURE SetDocumentVariant@6086229(FromRecord@6086220 : Variant);
+    BEGIN
+      DocumentVariant := FromRecord;
+    END;
+
+    LOCAL PROCEDURE GetReceiverInfoFromDocument@6086232(CustomerNo@6086222 : Code[20];VAR ReceiverIDType@6086221 : Record 6086224;VAR ReceiverIDValue@6086220 : Text[250]) : Boolean;
+    VAR
+      RecRef@6086225 : RecordRef;
+      FieldRef@6086223 : FieldRef;
+      FieldValue@6086224 : Code[13];
+      LocalizationMgt@6086226 : Codeunit 6192827;
+    BEGIN
+      IF LocalizationMgt.Localization = 'DK' THEN BEGIN
+        RecRef.GETTABLE(DocumentVariant);
+        IF RecRef.FIELDEXIST(13600) THEN BEGIN
+          FieldRef := RecRef.FIELD(13600); // EAN No.
+          FieldValue := FieldRef.VALUE;
+          IF FieldValue <> '' THEN BEGIN
+            ReceiverIDType.GetGLNType(ReceiverIDType."Network Name");
+            ReceiverIDValue := FieldValue;
+            EXIT(TRUE);
+          END;
+        END;
+        IF RecRef.FIELDEXIST(13630) THEN BEGIN
+          FieldRef := RecRef.FIELD(13630); // OIOUBL-GLN
+          FieldValue := FieldRef.VALUE;
+          IF FieldValue <> '' THEN BEGIN
+            ReceiverIDType.GetGLNType(ReceiverIDType."Network Name");
+            ReceiverIDValue := FieldValue;
+            EXIT(TRUE);
+          END;
+        END;
+      END;
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforePrePostValidate@6086223(SalesHeader@6086220 : Record 36;EDocSendCode@6086222 : Code[20];VAR Handled@6086221 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforePrePostValidateServ@6086224(ServiceHeader@6086220 : Record 5900;EDocSendCode@6086222 : Code[20];VAR Handled@6086221 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeValidateEndPointID@6086225(IDType@6086223 : Record 6086224;VAR IdValue@6086220 : Text;CountryRegion@6086221 : Code[10];VAR Handled@6086222 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCustomerOutputProfile@19(CustomerNo@6086223 : Code[20];VAR OutputProfile@6086220 : Code[20];VAR Handled@6086222 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetDocumentOutputProfile@20(DocumentVariant@1000 : Variant;VAR OutputProfile@1002 : Code[20];VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

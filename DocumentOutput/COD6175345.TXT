@@ -1,0 +1,218 @@
+OBJECT Codeunit 6175345 CDO OAuth Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-12-22;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.7.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      HttpMgt@1003 : Codeunit 6175322;
+
+    PROCEDURE MSIDAuthorizeUsingDeviceCode@1(ClientId@1012 : Text;DirectoryId@1007 : Text;VAR UserCode@1006 : Text;VAR DeviceCode@1005 : Text;VAR VerificationUri@1004 : Text;VAR ExpiresIn@1003 : Integer;VAR Interval@1002 : Integer;VAR ResponseMessage@1001 : Text;VAR ErrorMessage@1016 : Text) : Boolean;
+    VAR
+      HttpMgt@1015 : Codeunit 6175322;
+      Url@1014 : Text;
+      Response@1013 : Text;
+      Parameters@1011 : Text;
+      Success@1010 : Boolean;
+      JsonMgt@1017 : Codeunit 6175347;
+    BEGIN
+      Parameters := 'client_id=' + ClientId + '&scope=' + GetMSIDScope();
+      Response := HttpMgt.Post(GetMSIDAuthorizeDeviceCodeUrl(DirectoryId), Parameters, 'application/x-www-form-urlencoded', FALSE, Success);
+
+      IF (NOT Success) THEN BEGIN
+        ErrorMessage:= 'An error occurred';
+        IF Response <> '' THEN BEGIN
+          JsonMgt.Parse(Response);
+          JsonMgt.GetAsString('error_description', ErrorMessage);
+        END;
+        EXIT(FALSE);
+      END;
+
+      JsonMgt.Parse(Response);
+      JsonMgt.GetAsString('user_code', UserCode);
+      JsonMgt.GetAsString('device_code', DeviceCode);
+      JsonMgt.GetAsString('verification_uri', VerificationUri);
+      JsonMgt.GetAsInteger('expires_in', ExpiresIn);
+      JsonMgt.GetAsInteger('interval', Interval);
+      JsonMgt.GetAsString('message', ResponseMessage);
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE MSIDAuthenticateUsingDeviceCode@2(ClientId@1008 : Text;DirectoryId@1009 : Text;DeviceCode@1015 : Text;VAR AccessToken@1013 : Text;VAR RefreshToken@1012 : Text;VAR IdToken@1011 : Text;VAR AccessTokenExpireDatetime@1014 : DateTime;VAR ErrorMessage@1016 : Text) : Boolean;
+    VAR
+      Parameters@1003 : Text;
+      HttpUtility@1001 : DotNet "'System.Web, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Web.HttpUtility";
+    BEGIN
+      Parameters := 'client_id=' + ClientId + '&device_code=' + HttpUtility.UrlEncode(DeviceCode) + '&grant_type=device_code';
+      EXIT(MSIDAuthenticate(DirectoryId, Parameters, AccessToken, RefreshToken, IdToken, AccessTokenExpireDatetime, ErrorMessage));
+    END;
+
+    PROCEDURE MSIDAuthenticateUsingClientSecret@6(DirectoryId@1009 : Text;ClientId@1008 : Text;ClientSecret@1015 : Text;VAR AccessToken@1013 : Text;VAR AccessTokenExpireDatetime@1014 : DateTime;VAR ErrorMessage@1016 : Text) : Boolean;
+    VAR
+      Parameters@1003 : Text;
+      RefreshToken@1007 : Text;
+      IdToken@1010 : Text;
+    BEGIN
+      Parameters := 'client_id=' + ClientId + '&client_secret=' + ClientSecret + '&grant_type=client_credentials';
+      Parameters += '&scope=' + MSGraphScope('.default');
+      EXIT(MSIDAuthenticate(DirectoryId, Parameters, AccessToken, RefreshToken, IdToken, AccessTokenExpireDatetime, ErrorMessage));
+    END;
+
+    PROCEDURE MSIDRefreshToken@3(OAuthCred@1000 : Record 6175309) : Boolean;
+    VAR
+      Parameters@1003 : Text;
+      AccessToken@1009 : Text;
+      RefreshToken@1008 : Text;
+      IdToken@1007 : Text;
+      AccessTokenExpireDatetime@1006 : DateTime;
+      ErrorMessage@1004 : Text;
+    BEGIN
+      IF OAuthCred.Provider <> OAuthCred.Provider::Microsoft THEN BEGIN
+        ERROR('Not a Microsoft issued token.');
+        EXIT(FALSE);
+      END;
+
+      Parameters := 'client_id=' + OAuthCred.GetClientId() + '&refresh_token=' + OAuthCred.GetRefreshToken() + '&grant_type=refresh_token';
+
+      IF NOT MSIDAuthenticate(OAuthCred.GetDirectoryId(), Parameters, AccessToken, RefreshToken, IdToken, AccessTokenExpireDatetime, ErrorMessage) THEN BEGIN
+        OAuthCred.ErrorMessage := ErrorMessage;
+        OAuthCred.MODIFY;
+        ERROR(ErrorMessage);
+      END;
+
+      OAuthCred.SetAccessToken(AccessToken);
+      OAuthCred.SetRefreshToken(RefreshToken);
+      OAuthCred.SetIdToken(IdToken);
+      OAuthCred."Access Token Expires At" := AccessTokenExpireDatetime;
+      OAuthCred.Provider := OAuthCred.Provider::Microsoft;
+      OAuthCred.ErrorMessage := '';
+      OAuthCred.MODIFY;
+
+      EXIT(TRUE)
+    END;
+
+    LOCAL PROCEDURE MSIDAuthenticate@10(DirectoryId@1009 : Text;Parameters@1015 : Text;VAR AccessToken@1013 : Text;VAR RefreshToken@1012 : Text;VAR IdToken@1011 : Text;VAR AccessTokenExpireDatetime@1010 : DateTime;VAR ErrorMessage@1016 : Text) : Boolean;
+    VAR
+      Response@1005 : Text;
+      Success@1002 : Boolean;
+      JsonMgt@1000 : Codeunit 6175347;
+      JWT@1001 : Codeunit 6175346;
+      JWTTokenExpiry@1003 : Integer;
+    BEGIN
+      HttpMgt.UseTls12();
+      Response := HttpMgt.Post(GetMSIDAuthenticationUrl(DirectoryId), Parameters, 'application/x-www-form-urlencoded', FALSE, Success);
+
+      IF (NOT Success) THEN BEGIN
+        ErrorMessage:= 'An error occurred';
+        IF Response <> '' THEN BEGIN
+          JsonMgt.Parse(Response);
+          JsonMgt.GetAsString('error_description', ErrorMessage);
+        END;
+        EXIT(FALSE)
+      END;
+
+      JsonMgt.Parse(Response);
+      JsonMgt.GetAsString('access_token', AccessToken);
+      JsonMgt.GetAsString('refresh_token', RefreshToken);
+
+      JsonMgt.GetAsString('id_token', IdToken);
+
+      // Get access token expiry
+      JWT.Load(AccessToken);
+      JsonMgt.Parse(JWT.GetPayload);
+      JsonMgt.GetAsInteger('exp', JWTTokenExpiry);
+      AccessTokenExpireDatetime := JWT.UnixTimestampToDatetime(JWTTokenExpiry);
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE ReplaceString@5(String@1000 : Text;Find@1001 : Text;Replace@1002 : Text) : Text;
+    VAR
+      Position@1003 : Integer;
+      FindLength@1004 : Integer;
+    BEGIN
+      FindLength := STRLEN(Find);
+      WHILE STRPOS(String,Find) > 0 DO BEGIN
+        Position := STRPOS(String,Find);
+        String := DELSTR(String, Position) + Replace + COPYSTR(String, Position + FindLength);
+      END;
+      EXIT(String);
+    END;
+
+    PROCEDURE GetMSIDCDOMailAppClientId@9() : Text;
+    BEGIN
+      EXIT('b55a3a0b-ad7f-41bf-b8a7-db93d058bf87');
+    END;
+
+    PROCEDURE GetTestDirectoryId@13() : Text;
+    BEGIN
+      EXIT('e5d023bb-54c7-48f4-95ca-e75254ef20ad');
+    END;
+
+    PROCEDURE OpenUrl@4(Url@1000 : Text;CopyString@1001 : Text);
+    VAR
+      Clipboard@1002 : DotNet "'System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Windows.Forms.Clipboard" RUNONCLIENT;
+    BEGIN
+      IF CopyString <> '' THEN Clipboard.SetText(CopyString);
+      HYPERLINK(Url);
+    END;
+
+    LOCAL PROCEDURE GetMSIDAuthorizeDeviceCodeUrl@7(DirectoryId@1000 : Text) : Text;
+    BEGIN
+      EXIT(ReplaceString('https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/devicecode', '{tenant_id}', DirectoryId));
+    END;
+
+    LOCAL PROCEDURE GetMSIDAuthenticationUrl@8(DirectoryId@1000 : Text) : Text;
+    BEGIN
+      EXIT(ReplaceString('https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token', '{tenant_id}', DirectoryId));
+    END;
+
+    LOCAL PROCEDURE GetMSIDScope@11() : Text;
+    VAR
+      HttpUtility@1000 : DotNet "'System.Web, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Web.HttpUtility";
+      Scope@1001 : Text;
+    BEGIN
+      // Scopes explained:
+      // https://learn.microsoft.com/en-us/azure/active-directory/develop/scopes-oidc
+
+      // offline_access is important as it enables refresh tokens
+      // openid is important to get id token
+      // email is important to get email in id token
+      Scope := 'offline_access openid email';
+
+      Scope += ' ' + MSGraphScope('Mail.ReadWrite');
+      Scope += ' ' + MSGraphScope('Mail.Send');
+      // Default scope notes:
+      // https://dev.to/425show/just-what-is-the-default-scope-in-the-microsoft-identity-platform-azure-ad-2o4d
+      // .default asks for all permissions registered in the app. Not suitable for device code authorization as it won't re-prompt if new permissions are added.
+      // Scope += ' ' + MSGraphScope('.default');
+      EXIT(HttpUtility.UrlEncode(Scope));
+    END;
+
+    LOCAL PROCEDURE MSGraphScope@22(Permission@1000 : Text) : Text;
+    BEGIN
+      IF Permission = '' THEN
+        EXIT('');
+
+      EXIT('https://graph.microsoft.com/' + Permission);
+    END;
+
+    BEGIN
+    {
+      MSID = Microsoft Identity Platform
+    }
+    END.
+  }
+}
+

@@ -1,0 +1,934 @@
+OBJECT Codeunit 6225532 CTS-CDN Create eOrder
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=20:37:11;
+    Version List=DNW114.00.00.25.04x;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6225512=im;
+    OnRun=VAR
+            SalesInvoiceHeader@1000 : Record 112;
+            PurchaseHeader@1001 : Record 38;
+          BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      VendorSetup@1000 : Record 6086239;
+      XMLStructureSetup@1003 : Record 6225504;
+      CDNVariantDataMgt@1001 : Codeunit 6225515;
+      CDNCreateEDocument@1007 : Codeunit 6225500;
+      NetworkManagement@1010 : Codeunit 6225517;
+      NetworkProfile@1004 : Record 6086222;
+      Participation@1005 : Record 6086225;
+      DocumentInProgress@1006 : TextConst '@@@="%1=Document No,%2=Document Status";DAN=Dokumentet kan ikke oprettes, fordi %1 allerede er %2;DEU=Das Dokument kann nicht erstellt werden, da %1 bereits %2 ist;ENU=Document can not be created because %1 is already %2;ESP=No se puede crear el documento porque %1 ya est† %2;FIN=Asiakirjaa ei voida luoda, koska %1 on jo %2;FRA=Le document ne peut pas àtre crÇÇ car %1 est dÇjÖ %2;NLD=Het Document kan niet worden gemaakt omdat %1 al %2 is;NOR=Dokumentet kan ikke opprettes fordi %1 allerede er %2;PLK=Nie moæna utworzyÜ dokumentu, poniewaæ %1 wynosi juæ %2;SVE=Dokumentet kan inte skapas eftersom %1 redan Ñr %2;PTG=O documento n∆o pode ser criado porque %1 j† Ç %2';
+      XMLStructureNotFound@1008 : TextConst 'DAN=Der blev ikke fundet en XML-struktur for ordre nr. %1, leverandõr nr. %2, elektronisk format %3.;DEU=FÅr Bestellnr. %1, Kreditorennr. %2, elektronisches Format %3 wurde keine XML-Struktur gefunden.;ENU=An XML Structure was not found for Order No. %1, Vendor No. %2, Electronic Format %3.;ESP=No se encontr¢ una estructura XML para No. Pedido %1, No. Proveedor %2 y Formato Electr¢nico %3.;FIN=XML-rakennetta ei lîytynyt Tilausnumerolle %1, Toimittajan Numerolle %2, SÑhkîiselle Muodolle %3.;FRA=Aucune structure XML n''a ÇtÇ trouvÇe pour le numÇro de commande %1, le numÇro de fournisseur %2, le format Çlectronique %3.;NLD=Er is geen XML Structuur gevonden voor Ordernummer %1, Leveranciersnummer %2, Elektronisch formaat %3.;NOR=En XML-struktur ble ikke funnet for bestillingsnr. %1, leverandõrnr. %2, elektronisk format %3.;PLK=Nie znaleziono struktury XML dla numeru zam¢wienia %1, numeru dostawcy %2, formatu elektronicznego %3.;SVE=En XML-struktur hittades inte fîr ordernummer %1, leverantîrsnummer %2, elektroniskt format %3.;PTG=N∆o foi encontrada uma estrutura XML o n£mero do pedido %1, n£mero do fornecedor %2, formato eletr¢nico %3.';
+      eCase@1009 : Record 6225520;
+      eOrderTypeOption@1002 : Record 6225512;
+      CodelistValueHasNotTranslationErr@1011 : TextConst '@@@="%1 =eDocument Response Type, %2 = Response type like Accepted, Changed, etc";DAN=%1 har ingen oversat kodelistevërdikode for %2.;DEU=%1 hat keinen Åbersetzten Codelistenwertcode fÅr %2.;ENU=%1 has no translated code list value code for %2.;ESP=%1 no tiene ning£n c¢digo de valor en la lista de c¢digos traducidos para %2.;FIN=%1 ei sisÑllÑ kÑÑnnettyÑ koodiluettelon arvokoodia %2.;FRA=%1 n''a pas de code de valeur traduit pour %2.;NLD=%1 heeft geen vertaalde Code Lijst Waarde Code voor %2.;NOR=%1 har ingen oversatt kodelisteverdikode for %2.;PLK=%1 nie ma przetàumaczonego kodu wartoòci listy kod¢w dla %2.;SVE=%1 har ingen îversatt kodlista vÑrdekod fîr %2.;PTG=%1 n∆o tem nenhum c¢digo de valor traduzido na lista de c¢digos para %2.';
+      eDocAlreadySentMsg@1012 : TextConst 'DAN=%1 %2 er allerede sendt.;DEU=%1 %2 wurde bereits gesendet.;ENU=%1 %2 has already been sent.;ESP=%1 %2 ya se ha enviado.;FIN=%1 %2 on jo lÑhetetty.;FRA=%1 %2 a dÇjÖ ÇtÇ envoyÇ.;NLD=%1 %2 is al verzonden.;NOR=%1 %2 er allerede sendt.;PLK=%1 %2 zostaà juæ wysàany.;SVE=%1 %2 har redan skickats.;PTG=%1 %2 j† foram enviados.';
+      eOrderAlreadyCancelledErr@1013 : TextConst 'DAN=eOrdre er allerede annulleret. Se eDokument status.;DEU=eBestellung bereits storniert. Siehe eDocument Status.;ENU=eOrder already cancelled. See eDocument Status.;ESP=ePedido ya cancelado. Consulte estado eDocument.;FIN=eTilaus on jo peruutettu. Katso eDocument Tila.;FRA=eCommande dÇjÖ annulÇe. Voir le statut du document Çlectronique.;NLD=eOrder is al geannuleerd. Zie eDocument Status.;NOR=eOrder allerede kansellert. Se eDocument status.;PLK=E-zam¢wienie zostaào juæ anulowane. Zobacz stan e-dokumentu.;SVE=eOrder redan avbruten. Se eDokument-status.;PTG=ePedido j† cancelado. Veja Estado do eDocumento.';
+      eOrderChangeAlreadySendMsg@1014 : TextConst 'DAN=eOrdre ëndring %1 er allerede sendt. Annuller venligst ordren og opret en ny, hvis du õnsker at ëndre den igen.;DEU=Die eBestellÑnderung %1 wurde bereits versendet. Bitte stornieren Sie die Bestellung und erstellen Sie eine neue, falls Sie sie diese erneut Ñndern mîchten.;ENU=eOrder Change %1 has already been sent. Please cancel the order and create a new one in case you would like to change it once more.;ESP=El cambio de ePedido %1 ya ha sido enviado. Por favor, cancele el pedido y cree uno nuevo en caso de que desee modificarlo una vez m†s.;FIN=eTilauksen muutos %1 on jo lÑhetetty. Peruuta tilaus ja luo uusi, jos haluat muuttaa sitÑ vielÑ kerran.;FRA=L''eCommande de modification %1 a dÇjÖ ÇtÇ envoyÇe. Veuillez annuler la commande et en crÇer une nouvelle au cas oó vous souhaiteriez la modifier Ö nouveau.;NLD=eOrder Wijziging %1 is al verzonden. Annuleer de bestelling en maak een nieuwe aan als u deze nogmaals wilt wijzigen.;NOR=eOrder Change %1 er allerede sendt. Vennligst annuler bestillingen og opprett en ny i tilfelle du õnsker Ü endre den en gang til.;PLK=Zmiana e-zam¢wienia %1 zostaàa juæ wysàana. Anuluj zam¢wienie i utw¢rz nowe, jeòli zajdzie potrzeba ponownej zmiany.;SVE=eOrder Ñndring %1 har redan skickats. VÑnligen avbryt ordern och skapa en ny om du vill Ñndra den en gÜng till.;PTG=A Alteraá∆o do eOrder %1 j† foi enviada. Cancele o pedido e crie outro, caso queira alter†-lo.';
+
+    PROCEDURE CreateEOrderCancellation@3(DocHeader@1003 : Variant;SendToVendorNo@1002 : Code[20];VAR eOrderCancellationHeader@1001 : Record 6225512;eOrderReferenceHeader@1004 : Record 6225512) Created : Boolean;
+    VAR
+      VendorSetup@1000 : Record 6086239;
+    BEGIN
+      IF EOrderCancelled(eOrderCancellationHeader,eOrderReferenceHeader) THEN BEGIN
+        MESSAGE(eOrderAlreadyCancelledErr);
+        EXIT(FALSE);
+      END;
+      CLEAR(eOrderCancellationHeader);
+      EXIT(CreateEOrderHeader(DocHeader,SendToVendorNo,eOrderCancellationHeader,eOrderReferenceHeader,eOrderTypeOption.Type::Cancellation));
+    END;
+
+    PROCEDURE CreateEOrderChange@1(DocHeader@1007 : Variant;SendToVendorNo@1006 : Code[20];VAR eOrderChangeHeader@1001 : Record 6225512;eOrderReferenceHeader@1002 : Record 6225512) Created : Boolean;
+    VAR
+      VendorSetup@1000 : Record 6086239;
+      eOrderCancellationHeader@1003 : Record 6225512;
+    BEGIN
+      IF EOrderCancelled(eOrderCancellationHeader,eOrderReferenceHeader) THEN BEGIN
+        MESSAGE(eOrderAlreadyCancelledErr);
+        EXIT(FALSE);
+      END;
+      IF EOrderChangeExists(eOrderChangeHeader,eOrderReferenceHeader) THEN BEGIN
+        MESSAGE(eOrderChangeAlreadySendMsg,eOrderChangeHeader."No.");
+        EXIT(FALSE);
+      END;
+      CLEAR(eOrderChangeHeader);
+      EXIT(CreateEOrderHeader(DocHeader,SendToVendorNo,eOrderChangeHeader,eOrderReferenceHeader,eOrderTypeOption.Type::Change));
+    END;
+
+    PROCEDURE CreateEOrderDocument@2(DocHeader@1000 : Variant;SendToVendorNo@1024 : Code[20];VAR eOrderHeader@1025 : Record 6225512) Created : Boolean;
+    VAR
+      eOrderReferenceHeader@1001 : Record 6225512;
+    BEGIN
+      // eOrderReferenceHeader is not initialized record for eOrder since it has no reference to any other eOrder
+      EXIT(CreateEOrderHeader(DocHeader,SendToVendorNo,eOrderHeader,eOrderReferenceHeader,eOrderTypeOption.Type::Order));
+    END;
+
+    LOCAL PROCEDURE CreateEOrderHeader@22(DocHeader@1000 : Variant;SendToVendorNo@1024 : Code[20];VAR eOrderHeader@1025 : Record 6225512;eOrderReferenceHeader@1033 : Record 6225512;eOrderType@1031 : Option) Created : Boolean;
+    VAR
+      DummyPurchaseHeaderDelete@1002 : Record 38;
+      PurchCommentLine@1003 : Record 43;
+      DocHeaderRef@1004 : RecordRef;
+      GLSetup@1005 : Record 98;
+      TempSalespersonPurchaser@1009 : TEMPORARY Record 13;
+      TempCompanyInformation@1008 : TEMPORARY Record 79;
+      TempVendor@1007 : TEMPORARY Record 23;
+      TempContact@1006 : TEMPORARY Record 5050;
+      ReceiverIdType@1011 : Record 6086224;
+      SenderIdType@1001 : Record 6086224;
+      TempeOrderLine@1012 : TEMPORARY Record 6225513;
+      TempVATSpecification@1013 : TEMPORARY Record 6225542;
+      TempAllowanceCharge@1022 : TEMPORARY Record 6225533;
+      eCaseMgt@1026 : Codeunit 6225521;
+      IdentifierMgt@1027 : Codeunit 6225603;
+      CodeListMgt@1028 : Codeunit 6225602;
+      ReceiverIdValue@1010 : Text[250];
+      DiscountAmount@1014 : Decimal;
+      PaymentMeansCode@1020 : Code[2];
+      PaymentType@1019 : 'Bank,KID,FIK';
+      PaymentID@1018 : Text[1024];
+      AccountID@1017 : Code[50];
+      FinancialInstitutionBranchID@1016 : Text[1024];
+      DueDate@1015 : Date;
+      PaymentTermsNode@1021 : Text[250];
+      XMLStructureCode@1023 : Code[20];
+      BusDocRecordID@1029 : RecordID;
+      NetworkDocMgt@1032 : Codeunit 6225516;
+      SendingProfile@1030 : Codeunit 6225507;
+      Handled@1034 : Boolean;
+    BEGIN
+      IF NOT VendorSetup.GET(CDNVariantDataMgt.GetBillToCustomer(DocHeader)) THEN BEGIN
+        VendorSetup.INIT;
+        VendorSetup."Vendor No." := CDNVariantDataMgt.GetBillToCustomer(DocHeader);
+        VendorSetup.INSERT;
+      END;
+
+      CASE eOrderType OF
+        eOrderTypeOption.Type::Order:
+          XMLStructureCode := CDNVariantDataMgt.GetXMLStructure(VendorSetup."Electronic Format",DocHeader);
+        eOrderTypeOption.Type::Cancellation:
+          XMLStructureCode := NetworkDocMgt.GetOrderCancellationXMLStructureCodeFor(eOrderReferenceHeader);
+        eOrderTypeOption.Type::Change:
+          XMLStructureCode := NetworkDocMgt.GetOrderChangeXMLStructureCodeFor(eOrderReferenceHeader);
+      END;
+
+      IF XMLStructureCode = '' THEN
+        ERROR(STRSUBSTNO(XMLStructureNotFound,CDNVariantDataMgt.GetDocumentNo(DocHeader),VendorSetup."Vendor No.",VendorSetup."Electronic Format"));
+
+      Handled := FALSE;
+      OnBeforeGetParticipation(Participation,VendorSetup,DocHeader,Handled);
+      IF NOT Handled THEN BEGIN
+        Participation.SETCURRENTKEY("CDN GUID");
+        Participation.SETRANGE("CDN GUID",VendorSetup."Participation GUID");
+        Participation.FINDFIRST;
+      END;
+
+      IdentifierMgt.GetVendorParticipantInfo(VendorSetup,VendorSetup."Vendor ID Type ID",VendorSetup."Vendor ID Value");
+
+      XMLStructureSetup.GET(XMLStructureCode);
+      SendingProfile.SelectNetworkProfile(NetworkProfile,VendorSetup,XMLStructureSetup,TRUE);
+
+      CDNVariantDataMgt.GetRecordId(DocHeader,BusDocRecordID);
+
+      eOrderHeader.INIT;
+      eOrderHeader.Type := eOrderType;
+      eOrderHeader."XML Structure Code" := XMLStructureSetup.Code;
+      eOrderHeader."Business Record ID" := BusDocRecordID;
+      eOrderHeader.INSERT(TRUE);
+      IF NOT eCaseMgt.HasCaseRelation(DocHeader) THEN
+        eCaseMgt.InitiateCase(DocHeader,eCase.Type::Purchase);
+      eCaseMgt.CopyCaseRelation(DocHeader,eOrderHeader);
+
+      // General Information
+      eOrderHeader."Participation GUID" := Participation."CDN GUID";
+      eOrderHeader."Network Name" := NetworkProfile."Network Name";
+      eOrderHeader."Network Profile" := NetworkProfile."System ID";
+      eOrderHeader."Profile ID" := NetworkProfile."Process Identifier";
+
+      CDNCreateEDocument.SetParticipation(Participation);
+
+      eOrderHeader."Document Status" := eOrderHeader."Document Status"::Draft;
+      eOrderHeader.Direction := eOrderHeader.Direction::Outgoing;
+      IF eOrderType <> eOrderTypeOption.Type::Order THEN
+        eOrderHeader."Order Reference ID" := eOrderReferenceHeader."Document ID";
+      IF eOrderType = eOrderTypeOption.Type::Change THEN
+        eOrderHeader."Change Sequence Number" := eOrderReferenceHeader."Change Sequence Number" + 1;
+
+      // Endpoint Information
+      ReceiverIdType.GET(VendorSetup."Vendor ID Type ID");
+      eOrderHeader."Vendor Endpoint Id" := VendorSetup."Vendor ID Value";
+      eOrderHeader."Vendor Endpoint Id" := COPYSTR(IdentifierMgt.GetCanonicalIdValue(ReceiverIdType."System ID",VendorSetup."Vendor ID Value"),1,MAXSTRLEN(eOrderHeader."Vendor Endpoint Id"));
+      eOrderHeader."Vendor Endpoint Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(ReceiverIdType,eOrderHeader,eOrderHeader.FIELDNO("Vendor Endpoint Scheme"));
+      eOrderHeader."Vendor Network Profile ID" := ReceiverIdType."System ID";
+
+      eOrderHeader."Customer Endpoint Id" := Participation."Identifier Value";
+      SenderIdType.GET(Participation."Identifier Type ID");
+      eOrderHeader."Customer Endpoint Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(SenderIdType,eOrderHeader,eOrderHeader.FIELDNO("Customer Endpoint Scheme"));
+      eOrderHeader."Cust. Network Profile ID" := SenderIdType."System ID";
+
+      DocHeaderRef.GETTABLE(DocHeader);
+      CASE eOrderType OF
+        eOrderTypeOption.Type::Order:
+          eOrderHeader."Document ID" := CDNVariantDataMgt.GetDocumentNo(DocHeader);
+        eOrderTypeOption.Type::Change:
+          eOrderHeader."Document ID" := STRSUBSTNO('%1-%2-%3',eOrderReferenceHeader."Document ID",eOrderHeader.Type,eOrderHeader."Change Sequence Number");
+        eOrderTypeOption.Type::Cancellation:
+          eOrderHeader."Document ID" := STRSUBSTNO('%1-%2',eOrderReferenceHeader."Document ID",eOrderHeader.Type);
+      END;
+      eOrderHeader."Vendor Order No." := CDNVariantDataMgt.GetExternalDocumentNo(DocHeader);
+      eOrderHeader."Buyer Reference" := CDNVariantDataMgt.GetDocumentNo(DocHeader);
+      eOrderHeader."Issue Date" := CDNVariantDataMgt.GetPostingDate(DocHeader);
+      eOrderHeader."Requested Delivery Start Date" := CDNVariantDataMgt.GetRequestedReceiptDate(DocHeader);
+      eOrderHeader."Document Type Code" := CDNVariantDataMgt.GetUNCL1001Code(DocHeader); // UNCL1001 subset
+      eOrderHeader."Shipment Method Code" := CDNVariantDataMgt.GetShipmentMethodCode(DocHeader);
+      eOrderHeader."Ship-to Code" := CDNVariantDataMgt.GetShipToCode(DocHeader);
+
+      // Notes
+      PurchCommentLine.SETRANGE("Document Type",CDNVariantDataMgt.GetDocumentType(DocHeader));
+      PurchCommentLine.SETRANGE("No.",CDNVariantDataMgt.GetDocumentNo(DocHeader));
+      PurchCommentLine.SETRANGE("Document Line No.",0);
+      PurchCommentLine.SETFILTER(Comment,'<>%1','');
+      IF PurchCommentLine.FINDSET THEN
+        REPEAT
+          CDNCreateEDocument.CreateNotes(DATABASE::"CTS-CDN eOrder Header",eOrderHeader.Type,eOrderHeader."No.",PurchCommentLine."Document Line No.",PurchCommentLine."Line No.",PurchCommentLine.Comment);
+        UNTIL PurchCommentLine.NEXT = 0;
+
+      // Currency
+      IF CDNVariantDataMgt.GetCurrencyCode(DocHeader) = '' THEN BEGIN
+        GLSetup.GET;
+        eOrderHeader."Currency Code" := GLSetup."LCY Code"
+      END ELSE
+        eOrderHeader."Currency Code" := CDNVariantDataMgt.GetCurrencyCode(DocHeader);
+
+      // Delivery Location
+      CDNCreateEDocument.CreateDeliveryLocationPartyFromDocument(DATABASE::"CTS-CDN eOrder Header",eOrderHeader.Type,eOrderHeader."No.",DocHeader);
+
+      // SellerSupplierParty
+      IF VendorSetup."Use Doc. Info. SellerSupplier" THEN
+        CDNCreateEDocument.CreateTempVendorFromDoc(DocHeader,TempVendor)
+      ELSE
+        CDNCreateEDocument.CreateTempVendor(DocHeader,TempVendor);
+      CDNCreateEDocument.CreateTempContact(DocHeader,TempContact);
+      CDNCreateEDocument.CreateSupplierPartyFromVendor(DATABASE::"CTS-CDN eOrder Header",eOrderHeader.Type,eOrderHeader."No.",TempContact,TempVendor);
+
+      // Party Identification SellerSupplierParty
+      CDNCreateEDocument.CreateSupplierPartyIDFromVendor(DATABASE::"CTS-CDN eOrder Header",eOrderHeader.Type,eOrderHeader."No.",TempVendor,Participation."Network Name");
+
+      // BuyerCustomerParty
+      CDNCreateEDocument.CreateTempSalesPerson(DocHeader,TempSalespersonPurchaser);
+      CDNCreateEDocument.CreateTempCompanyInformation(TempCompanyInformation);
+      CDNCreateEDocument.CreateCustomerPartyFromCompanyInfo(DATABASE::"CTS-CDN eOrder Header",eOrderHeader.Type,eOrderHeader."No.",TempCompanyInformation,TempSalespersonPurchaser);
+
+      // Party Identification BuyerCustomerParty
+      CDNCreateEDocument.CreateCustomerPartyIDFromCompInfo(DATABASE::"CTS-CDN eOrder Header",eOrderHeader.Type,eOrderHeader."No.",TempCompanyInformation);
+
+      DiscountAmount := GetTotalLineDiscount(DocHeader);
+
+      // Monetary Total
+      eOrderHeader."Line Amount Net" := CDNVariantDataMgt.GetAmount(DocHeader) + DiscountAmount;    // LineExtensionAmount
+      eOrderHeader.Amount := CDNVariantDataMgt.GetAmount(DocHeader);
+      eOrderHeader."Amount Incl. VAT" := CDNVariantDataMgt.GetAmountInclVAT(DocHeader);             // TaxInclusiveAmount
+      eOrderHeader."Discount Amount" := DiscountAmount;                                       // AllowanceTotalAmount
+      eOrderHeader."Charge Amount" := 0;                                                      // ChargeTotalAmount
+      eOrderHeader."Prepaid Amount" := 0;                                                     // PrepaidAmount
+      eOrderHeader."Rounding Amount" := 0;                                                    // PayableRoundingAmount
+      eOrderHeader."Payable Amount" := CDNVariantDataMgt.GetAmountInclVAT(DocHeader);               // PayableAmount
+      eOrderHeader."VAT Amount" := CDNVariantDataMgt.GetAmountInclVAT(DocHeader) - CDNVariantDataMgt.GetAmount(DocHeader);
+
+      // eOrderLines
+      IF eOrderType <> eOrderTypeOption.Type::Cancellation THEN BEGIN
+        CreateEOrderLines(eOrderHeader,eOrderReferenceHeader,DocHeader,TempeOrderLine,TempAllowanceCharge,eOrderType);
+        OnBeforeCreateEOrderLine(eOrderHeader,TempeOrderLine);
+        IF TempeOrderLine.FINDSET THEN
+          REPEAT
+            CDNCreateEDocument.CreateeOrderLine(TempeOrderLine);
+            // TaxSubTotal Line
+            CreateVATSpecificationLine(eOrderHeader,TempeOrderLine,TempVATSpecification);
+            OnBeforeCreateVATSpecificationLine(eOrderHeader,DocHeader,TempVATSpecification);
+            CDNCreateEDocument.CreateVATSpecificationLine(TempVATSpecification);
+          UNTIL TempeOrderLine.NEXT = 0;
+      END;
+
+      // Allowance Charge
+      TempAllowanceCharge.RESET;
+      OnBeforeCreateAllowanceCharge(eOrderHeader,DocHeader,TempAllowanceCharge);
+      IF TempAllowanceCharge.FINDSET THEN
+        REPEAT
+          CDNCreateEDocument.CreateAllowanceCharge(TempAllowanceCharge);
+        UNTIL TempAllowanceCharge.NEXT = 0;
+
+      // TaxSubTotal Header
+      CreateVATSpecificationHeader(eOrderHeader,TempeOrderLine,TempVATSpecification);
+      OnBeforeCreateVATSpecificationHeader(eOrderHeader,DocHeader,TempVATSpecification);
+      IF TempVATSpecification.FINDSET THEN
+        REPEAT
+          CDNCreateEDocument.CreateVATSpecificationHeader(TempVATSpecification);
+        UNTIL TempVATSpecification.NEXT = 0;
+
+      eOrderHeader.HandleLineAmounts();
+      FillReactionToResponse(eOrderHeader);
+      eOrderHeader.MODIFY;
+
+      CDNCreateEDocument.FillMissingValuesWithDefault(eOrderHeader);
+      eOrderHeader.GET(eOrderHeader.RECORDID);
+
+      COMMIT;
+
+      OnAfterCreateEDocument(DocHeader,SendToVendorNo,eOrderHeader);
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateEOrderLines@7(VAR eOrderHeader@1000 : Record 6225512;eOrderReferenceHeader@1005 : Record 6225512;DocHeader@1010 : Variant;VAR TempEOrderLine@1001 : TEMPORARY Record 6225513;VAR TempAllowanceCharge@1009 : TEMPORARY Record 6225533;eOrderType@1004 : Option);
+    VAR
+      InvoicePeriodEndDate@1003 : Date;
+      InvoicePeriodStartDate@1002 : Date;
+      I@1008 : Integer;
+      DocLines@1011 : RecordRef;
+      eOrderReferenceLine@1015 : Record 6225513;
+      LineRemoved@1016 : Boolean;
+      LineChanged@1017 : Boolean;
+    BEGIN
+      I := 0;
+      CDNVariantDataMgt.GetDocumentLines(DocHeader,DocLines);
+      eOrderReferenceLine.SETRANGE("Document Type",eOrderReferenceHeader.Type);
+      eOrderReferenceLine.SETRANGE("Document No.",eOrderReferenceHeader."No.");
+      IF eOrderReferenceLine.FINDSET THEN REPEAT
+        I += 1;
+        LineChanged := FALSE;
+        LineRemoved := NOT CDNVariantDataMgt.GoToDocumentLine(DocLines,eOrderReferenceLine."Line No.");
+
+        TempEOrderLine.INIT;
+        TempEOrderLine."Document Type" := eOrderHeader.Type;
+        TempEOrderLine."Document No." := eOrderHeader."No.";
+
+        IF LineRemoved THEN BEGIN
+          AssignEOrderLineFromEOrderReferenceLine(TempEOrderLine,eOrderReferenceLine);
+        END ELSE BEGIN
+          AssignEOrderLineFromDocLine(eOrderHeader,TempEOrderLine,DocLines,I);
+          CreateLineDiscount(TempEOrderLine,DocLines,TempAllowanceCharge);
+          CreateHeaderDiscount(TempEOrderLine,TempAllowanceCharge,DocHeader,DocLines,eOrderHeader."Network Name");
+          LineChanged := IsEOrderLineChanged(TempEOrderLine,eOrderReferenceLine);
+        END;
+        TempEOrderLine.Status := GetOrderLineStatusCode(eOrderHeader,LineRemoved,LineChanged,FALSE);
+        TempEOrderLine.INSERT;
+      UNTIL eOrderReferenceLine.NEXT = 0;
+
+      IF DocLines.FINDSET THEN
+        REPEAT
+          IF NOT eOrderReferenceLine.GET(eOrderReferenceHeader.Type,eOrderReferenceHeader."No.",CDNVariantDataMgt.GetLineLineNo(DocLines)) THEN BEGIN
+            I += 1;
+            TempEOrderLine.INIT;
+            TempEOrderLine."Document Type" := eOrderHeader.Type;
+            TempEOrderLine."Document No." := eOrderHeader."No.";
+            AssignEOrderLineFromDocLine(eOrderHeader,TempEOrderLine,DocLines,I);
+            CreateLineDiscount(TempEOrderLine,DocLines,TempAllowanceCharge);
+            CreateHeaderDiscount(TempEOrderLine,TempAllowanceCharge,DocHeader,DocLines,eOrderHeader."Network Name");
+            IF eOrderType = eOrderTypeOption.Type::Change THEN
+              TempEOrderLine.Status := GetOrderLineStatusCode(eOrderHeader,FALSE,FALSE,TRUE);
+            TempEOrderLine.INSERT;
+          END;
+        UNTIL DocLines.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE AssignEOrderLineFromEOrderReferenceLine@31(VAR TempEOrderLine@1001 : TEMPORARY Record 6225513;eOrderReferenceLine@1002 : Record 6225513);
+    BEGIN
+      TempEOrderLine.TRANSFERFIELDS(eOrderReferenceLine,FALSE);
+      TempEOrderLine."Line No." := eOrderReferenceLine."Line No.";
+    END;
+
+    LOCAL PROCEDURE AssignEOrderLineFromDocLine@37(eOrderHeader@1004 : Record 6225512;VAR TempEOrderLine@1001 : TEMPORARY Record 6225513;DocLines@1000 : RecordRef;I@1002 : Integer);
+    VAR
+      Item@1008 : Record 27;
+      UoM@1007 : Record 204;
+      Resource@1006 : Record 156;
+      VATPostingSetup@1003 : Record 325;
+      LineType@1005 : ' ,G/L Account,Item,Resource,Fixed Asset,Charge (Item)';
+      CodeListMgt@1009 : Codeunit 6225602;
+    BEGIN
+      TempEOrderLine."Line No." := CDNVariantDataMgt.GetLineLineNo(DocLines);
+      TempEOrderLine.Description := CDNVariantDataMgt.GetLineDesc(DocLines);
+      TempEOrderLine.ID := FORMAT(I);
+
+      TempEOrderLine.Quantity := CDNVariantDataMgt.GetLineQuantity(DocLines);
+      TempEOrderLine."Line Amount" := CDNVariantDataMgt.GetLineAmount(DocLines) + CDNVariantDataMgt.GetLineInvoiceDiscountAmount(DocLines);
+      TempEOrderLine."Base Quantity" := 1;
+      IF CDNVariantDataMgt.GetLineQuantity(DocLines) <> 0 THEN
+          TempEOrderLine."Base Quantity Price" := (CDNVariantDataMgt.GetLineAmount(DocLines) + CDNVariantDataMgt.GetLineLineDiscountAmount(DocLines) + CDNVariantDataMgt.GetLineInvoiceDiscountAmount(DocLines)) /
+            CDNVariantDataMgt.GetLineQuantity(DocLines);
+      TempEOrderLine.Amount := CDNVariantDataMgt.GetLineAmount(DocLines);
+      TempEOrderLine."Amount Incl. VAT" := CDNVariantDataMgt.GetLineAmountInclVAT(DocLines);
+      TempEOrderLine."Partial Delivery" := CDNVariantDataMgt.GetLinePartialDelivery(DocLines);
+      TempEOrderLine."Requested Delivery Start Date" := CDNVariantDataMgt.GetLineRequestedReceiptDate(DocLines);
+      CreateLineDelivery(TempEOrderLine);
+
+      CLEAR(VATPostingSetup);
+      CDNVariantDataMgt.GetLineVATPostingSetup(DocLines,VATPostingSetup);
+      TempEOrderLine."VAT Category Id" := GetCodelistValidTaxCategory(eOrderHeader."Network Name",VATPostingSetup,TempEOrderLine,TempEOrderLine.FIELDNO("VAT Category Id"));
+      TempEOrderLine."VAT %" := CDNVariantDataMgt.GetLineVATPercent(DocLines);
+      TempEOrderLine."Business Doc. Line ID" := DocLines.RECORDID;
+      IF NetworkManagement.GetNemHandelNetworkName = eOrderHeader."Network Name" THEN BEGIN
+        TempEOrderLine."VAT Scheme Id" := '63';
+        TempEOrderLine."VAT Category Id Scheme" := 'urn:oioubl:id:taxcategoryid-1.1';
+        TempEOrderLine."VAT Category Id Sch. CodeList" := '320';
+        TempEOrderLine."VAT Scheme Id Scheme" := 'urn:oioubl:id:taxschemeid-1.1';
+        TempEOrderLine."VAT Scheme Id Scheme CodeList" := '320';
+        TempEOrderLine."VAT Scheme Name" := 'Moms';
+      END ELSE
+        TempEOrderLine."VAT Scheme Id" := 'VAT';
+
+
+      LineType := CDNVariantDataMgt.GetLineType(DocLines);
+      CASE LineType OF
+        LineType::Item:
+          BEGIN
+            Item.GET(CDNVariantDataMgt.GetLineNo(DocLines));
+            TempEOrderLine.Name := Item.Description;
+            TempEOrderLine."Buyers Identification" := Item."No.";
+            TempEOrderLine."Sellers Identification" := Item."Vendor Item No.";
+            TempEOrderLine."Standard Identification" := GetItemGTIN(Item);
+            TempEOrderLine."Standard ID Scheme" := '0160';
+            UoM.GET(CDNVariantDataMgt.GetLineUoM(DocLines));
+            TempEOrderLine."Unit of Measure Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(UoM,TempEOrderLine,TempEOrderLine.FIELDNO("Unit of Measure Code"));
+            TempEOrderLine."Unit of Measure" := UoM.Description;
+            IF TempEOrderLine."Unit of Measure Code" = '' THEN
+              TempEOrderLine."Unit of Measure Code" := UoM."International Standard Code";
+            // Base Unit of Measure is the same as line Unit of Measure
+            TempEOrderLine."Base Unit of Measure" := UoM.Description;
+            TempEOrderLine."Base Unit of Measure Code" := TempEOrderLine."Unit of Measure Code";
+          END;
+        LineType::Resource:
+          BEGIN
+            Resource.GET(CDNVariantDataMgt.GetLineNo(DocLines));
+            TempEOrderLine.Name := Resource.Name;
+            TempEOrderLine."Buyers Identification" := Resource."No.";
+            UoM.GET(CDNVariantDataMgt.GetLineUoM(DocLines));
+            TempEOrderLine."Unit of Measure Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(UoM,TempEOrderLine,TempEOrderLine.FIELDNO("Unit of Measure Code"));
+            IF TempEOrderLine."Unit of Measure Code" = '' THEN
+              TempEOrderLine."Unit of Measure Code" := UoM."International Standard Code";
+            TempEOrderLine."Unit of Measure" := UoM.Description;
+            // Base Unit of Measure is the same as line Unit of Measure
+            TempEOrderLine."Base Unit of Measure" := UoM.Description;
+            TempEOrderLine."Base Unit of Measure Code" := TempEOrderLine."Unit of Measure Code";
+          END;
+        LineType::"G/L Account":
+          BEGIN
+            TempEOrderLine.Name := CDNVariantDataMgt.GetLineDesc(DocLines);
+            TempEOrderLine."Buyers Identification" := CDNVariantDataMgt.GetLineNo(DocLines);
+            TempEOrderLine."Unit of Measure Code" := 'EA';
+            TempEOrderLine."Base Unit of Measure Code" := 'EA';
+          END;
+        LineType::"Charge (Item)":
+          BEGIN
+            IF TempEOrderLine.Name = '' THEN
+              TempEOrderLine.Name := COPYSTR(TempEOrderLine.Description,1,MAXSTRLEN(TempEOrderLine.Name));
+            IF TempEOrderLine."Unit of Measure Code" = '' THEN
+              TempEOrderLine."Unit of Measure Code" := 'EA';
+            IF TempEOrderLine."Base Unit of Measure Code"  = '' THEN
+              TempEOrderLine."Base Unit of Measure Code" := 'EA';
+          END;
+        LineType::" ":
+          BEGIN
+            TempEOrderLine.Quantity := 1; // Quantity has to be more than zero
+            TempEOrderLine."Base Quantity" := 1;
+            TempEOrderLine.Name := CDNVariantDataMgt.GetLineDesc(DocLines);
+            IF TempEOrderLine.Name = '' THEN
+              TempEOrderLine.Name := 'Text';
+            TempEOrderLine."Unit of Measure Code" := 'EA';
+            TempEOrderLine."Base Unit of Measure Code" := 'EA';
+            IF NetworkManagement.GetNemHandelNetworkName = eOrderHeader."Network Name" THEN
+              TempEOrderLine."VAT Category Id" := 'ZeroRated';
+            IF NetworkManagement.GetPeppolNetworkName = eOrderHeader."Network Name" THEN
+              TempEOrderLine."VAT Category Id" := 'E';
+          END;
+      END;
+
+      TempEOrderLine."Net Amount" := CDNVariantDataMgt.GetLineAmount(DocLines);
+      TempEOrderLine."Net Amount Inc. VAT" := CDNVariantDataMgt.GetLineAmountInclVAT(DocLines);
+
+      TempEOrderLine."Gross Unit Price" := CDNVariantDataMgt.GetLineUnitPrice(DocLines);
+      TempEOrderLine."Gross Amount" := TempEOrderLine.Quantity * TempEOrderLine."Gross Unit Price";
+      TempEOrderLine."Gross Amount Incl. VAT" := (1 + CDNVariantDataMgt.GetLineVATPercent(DocLines) / 100) * TempEOrderLine."Gross Amount";
+    END;
+
+    LOCAL PROCEDURE IsEOrderLineChanged@40(TempEOrderLine@1001 : TEMPORARY Record 6225513;eOrderReferenceLine@1000 : Record 6225513) : Boolean;
+    BEGIN
+      IF eOrderReferenceLine.Quantity <> TempEOrderLine.Quantity THEN
+        EXIT(TRUE);
+      IF eOrderReferenceLine."Gross Unit Price" <> TempEOrderLine."Gross Unit Price" THEN
+        EXIT(TRUE);
+      IF eOrderReferenceLine.Name <> TempEOrderLine.Name THEN
+        EXIT(TRUE);
+      IF eOrderReferenceLine."Requested Delivery Start Date" <> TempEOrderLine."Requested Delivery Start Date" THEN
+        EXIT(TRUE);
+      IF eOrderReferenceLine."Requested Delivery Start Time" <> TempEOrderLine."Requested Delivery Start Time" THEN
+        EXIT(TRUE);
+      IF eOrderReferenceLine."Requested Delivery End Date" <> TempEOrderLine."Requested Delivery End Date" THEN
+        EXIT(TRUE);
+      IF eOrderReferenceLine."Requested Delivery End Time" <> TempEOrderLine."Requested Delivery End Time" THEN
+        EXIT(TRUE);
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE CreatePaymentTerms@6(Rec@1001 : Variant;XMLStructureCode@1002 : Code[20];VAR PaymentTermsNode@1000 : Text[250]);
+    VAR
+      PaymentTerms@1006 : Record 3;
+      DiscDateCalc@1005 : Text[250];
+      NoOfDays@1004 : Integer;
+      LF@1003 : Char;
+    BEGIN
+      PaymentTerms.GET(CDNVariantDataMgt.GetPaymentTermsCode(Rec));
+      CASE XMLStructureCode OF
+        'XRECHNUNG':
+          BEGIN
+            DiscDateCalc := FORMAT(PaymentTerms."Discount Date Calculation");
+            IF DiscDateCalc <> '' THEN BEGIN
+              NoOfDays := CALCDATE(PaymentTerms."Discount Date Calculation",CDNVariantDataMgt.GetPostingDate(Rec)) - CDNVariantDataMgt.GetPostingDate(Rec);
+              LF := 10;
+              PaymentTermsNode := STRSUBSTNO('#SKONTO#TAGE=%1#PROZENT=%2#%3',NoOfDays,FORMAT(PaymentTerms."Discount %",0,'<Precision,2:2><Standard Format,9>'),FORMAT(LF)); // (BR-DE-18)
+            END ELSE
+              PaymentTermsNode := PaymentTerms.Description;
+          END;
+
+        'PEPPOL':
+          PaymentTermsNode := PaymentTerms.Description;
+
+        ELSE
+          PaymentTermsNode := PaymentTerms.Description;
+      END;
+    END;
+
+    LOCAL PROCEDURE CreatePaymentMeans@6086225(Rec@6086226 : Variant;VAR PaymentMeansCode@6086225 : Code[2];VAR PaymentType@6086224 : 'Bank,KID,FIK';VAR PaymentID@6086223 : Text[1024];VAR AccountID@6086222 : Code[50];VAR FinancialInstitutionBranchID@6086221 : Text[1024];VAR DueDate@6086220 : Date);
+    VAR
+      CompanyInformation@1000 : Record 79;
+    BEGIN
+      PaymentMeansCode := GetPaymentMeansCode(PaymentType);
+      IF PaymentType = PaymentType::Bank THEN BEGIN
+        CompanyInformation.GET;
+        IF CompanyInformation."Bank Account No." <> '' THEN BEGIN
+          IF AccountID = '' THEN
+            AccountID := CompanyInformation."Bank Account No.";
+          IF FinancialInstitutionBranchID = '' THEN
+            FinancialInstitutionBranchID := CompanyInformation."Bank Branch No.";
+        END ELSE BEGIN
+          IF AccountID = '' THEN
+            AccountID := CompanyInformation.IBAN;
+          IF FinancialInstitutionBranchID = '' THEN
+            FinancialInstitutionBranchID := DELCHR(CompanyInformation."SWIFT Code",'=',' ');
+        END;
+      END;
+
+      DueDate := CDNVariantDataMgt.GetDueDate(Rec);
+    END;
+
+    LOCAL PROCEDURE CreateVATSpecificationLine@8(VAR eOrderHeader@1004 : Record 6225512;TempeOrderLine@1000 : TEMPORARY Record 6225513;VAR TempVATSpecification@1001 : TEMPORARY Record 6225542);
+    VAR
+      VATProductPostingGroupCategory@1005 : TEMPORARY Record 324;
+    BEGIN
+      TempVATSpecification.INIT;
+      TempVATSpecification."Header Table No." := DATABASE::"CTS-CDN eOrder Header";
+      TempVATSpecification."Header Type" := eOrderHeader.Type;
+      TempVATSpecification."Document No." := eOrderHeader."No.";
+      TempVATSpecification."VAT Category Id (ISO)" := TempeOrderLine."VAT Category Id";
+      TempVATSpecification."VAT Scheme Id" := TempeOrderLine."VAT Scheme Id";
+      TempVATSpecification."VAT %" := TempeOrderLine."VAT %";
+      TempVATSpecification."Document Line No." := TempeOrderLine."Line No.";
+
+      TempVATSpecification."VAT Base Amount" :=  TempeOrderLine.Amount;//Amount;
+      TempVATSpecification."VAT Amount" :=  TempeOrderLine."Amount Incl. VAT" - TempeOrderLine.Amount;
+      IF NetworkManagement.GetNemHandelNetworkName = eOrderHeader."Network Name" THEN
+        TempVATSpecification."VAT Scheme Id" := '63'
+      ELSE
+        TempVATSpecification."VAT Scheme Id" := 'VAT';
+
+      IF TempVATSpecification."VAT Category Id (ISO)" IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE] THEN
+        IF VATProductPostingGroupCategory.GET(TempVATSpecification."VAT Category Id (ISO)") THEN
+          TempVATSpecification."VAT Exemption Reason" := VATProductPostingGroupCategory.Description;
+
+      TempVATSpecification.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateVATSpecificationHeader@25(VAR eOrderHeader@1004 : Record 6225512;VAR TempEOrderLine@1000 : TEMPORARY Record 6225513;VAR TempVATSpecification@1001 : TEMPORARY Record 6225542);
+    VAR
+      VATProductPostingGroupCategory@1005 : TEMPORARY Record 324;
+    BEGIN
+      IF TempEOrderLine.FINDSET() THEN
+        REPEAT
+          TempVATSpecification.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eOrder Header");
+          TempVATSpecification.SETRANGE("Header Type",eOrderHeader.Type);
+          TempVATSpecification.SETRANGE("Document No.",eOrderHeader."No.");
+          TempVATSpecification.SETRANGE("VAT Category Id",TempVATSpecification.GetVatCategory(TempEOrderLine."VAT Category Id",TempEOrderLine."VAT Scheme Id"));
+          TempVATSpecification.SETRANGE("VAT %",TempEOrderLine."VAT %");
+          TempVATSpecification.SETRANGE("Document Line No.",0);
+          IF NOT TempVATSpecification.FINDFIRST THEN BEGIN
+            TempVATSpecification.INIT;
+            TempVATSpecification."Header Table No." := DATABASE::"CTS-CDN eOrder Header";
+            TempVATSpecification."Header Type" := eOrderHeader.Type;
+            TempVATSpecification."Document No." := eOrderHeader."No.";
+            TempVATSpecification."VAT Scheme Id" := TempEOrderLine."VAT Scheme Id";
+            TempVATSpecification."VAT Category Id (ISO)" := TempEOrderLine."VAT Category Id";
+            TempVATSpecification."VAT %" := TempEOrderLine."VAT %";
+            TempVATSpecification."Document Line No." := 0;
+            TempVATSpecification.INSERT(TRUE);
+          END;
+
+          TempVATSpecification."VAT Base Amount" += TempEOrderLine."Line Amount";
+          TempVATSpecification."VAT Amount" += TempEOrderLine."Amount Incl. VAT" - TempEOrderLine.Amount;
+          IF NetworkManagement.GetNemHandelNetworkName = eOrderHeader."Network Name" THEN
+            TempVATSpecification."VAT Scheme Id" := '63'
+          ELSE
+            TempVATSpecification."VAT Scheme Id" := 'VAT';
+
+          IF TempVATSpecification."VAT Category Id (ISO)" IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE] THEN
+            IF VATProductPostingGroupCategory.GET(TempVATSpecification."VAT Category Id (ISO)") THEN
+              TempVATSpecification."VAT Exemption Reason" := VATProductPostingGroupCategory.Description;
+
+          TempVATSpecification.MODIFY;
+        UNTIL TempEOrderLine.NEXT = 0;
+
+      TempVATSpecification.RESET;
+      TempVATSpecification.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eOrder Header");
+      TempVATSpecification.SETRANGE("Header Type",eOrderHeader.Type);
+      TempVATSpecification.SETRANGE("Document No.",eOrderHeader."No.");
+      TempVATSpecification.SETRANGE("Document Line No.",0);
+    END;
+
+    LOCAL PROCEDURE CreateHeaderDiscount@17(TempEOrderLine@1004 : TEMPORARY Record 6225513;VAR TempHeaderAllowanceCharge@1002 : TEMPORARY Record 6225533;DocHeader@1006 : Variant;DocLines@1000 : RecordRef;NetworkName@1005 : Text[30]);
+    VAR
+      VATPostingSetup@1003 : Record 325;
+      EntryNo@1001 : Integer;
+      InvoiceDiscountAmount@1007 : Decimal;
+    BEGIN
+      InvoiceDiscountAmount := CDNVariantDataMgt.GetLineInvoiceDiscountAmount(DocLines);
+      IF InvoiceDiscountAmount = 0 THEN
+        EXIT;
+
+      TempHeaderAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eOrder Header");
+      TempHeaderAllowanceCharge.SETRANGE("Header Type",TempEOrderLine."Document Type");
+      TempHeaderAllowanceCharge.SETRANGE("Document No.",TempEOrderLine."Document No.");
+      TempHeaderAllowanceCharge.SETRANGE("VAT Category Id",TempEOrderLine."VAT Category Id");
+      TempHeaderAllowanceCharge.SETRANGE("VAT %",TempEOrderLine."VAT %");
+      TempHeaderAllowanceCharge.SETRANGE("Reason Code",'95');
+      TempHeaderAllowanceCharge.SETRANGE("Document Line No.",0);
+      IF NOT TempHeaderAllowanceCharge.FINDFIRST THEN BEGIN
+        TempHeaderAllowanceCharge.RESET;
+        TempHeaderAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eOrder Header");
+        TempHeaderAllowanceCharge.SETRANGE("Header Type",TempEOrderLine."Document Type");
+        TempHeaderAllowanceCharge.SETRANGE("Document No.",TempEOrderLine."Document No.");
+        TempHeaderAllowanceCharge.SETRANGE("Document Line No.",0);
+        IF NOT TempHeaderAllowanceCharge.FINDLAST THEN
+          EntryNo := 1
+        ELSE
+          EntryNo := TempHeaderAllowanceCharge."Entry No." + 1;
+        TempHeaderAllowanceCharge.INIT;
+        TempHeaderAllowanceCharge."Header Table No." := DATABASE::"CTS-CDN eOrder Header";
+        TempHeaderAllowanceCharge."Header Type" := TempEOrderLine."Document Type";
+        TempHeaderAllowanceCharge."Document No." := TempEOrderLine."Document No.";
+        TempHeaderAllowanceCharge."Document Line No." := 0;
+        TempHeaderAllowanceCharge."Entry No." := EntryNo;
+        CLEAR(VATPostingSetup);
+        CDNVariantDataMgt.GetLineVATPostingSetup(DocLines,VATPostingSetup);
+        TempHeaderAllowanceCharge."VAT Category Id" :=  GetCodelistValidTaxCategory(NetworkName,VATPostingSetup,TempEOrderLine,TempEOrderLine.FIELDNO("VAT Category Id"));
+        TempHeaderAllowanceCharge."VAT Category Id Scheme" := TempEOrderLine."VAT Category Id Scheme";
+        TempHeaderAllowanceCharge."VAT Category Id Sch. CodeList" := TempEOrderLine."VAT Category Id Sch. CodeList";
+        TempHeaderAllowanceCharge.INSERT;
+      END;
+
+      TempHeaderAllowanceCharge.ID := FORMAT(EntryNo);
+      TempHeaderAllowanceCharge."Sequence Numeric" := EntryNo;
+      TempHeaderAllowanceCharge.Charge := FALSE;
+      TempHeaderAllowanceCharge."Reason Code" := '95';
+      TempHeaderAllowanceCharge."Reason Text" := 'Discount';
+      TempHeaderAllowanceCharge.Amount += InvoiceDiscountAmount;
+      TempHeaderAllowanceCharge."VAT %" := TempEOrderLine."VAT %";
+      TempHeaderAllowanceCharge."VAT Scheme Id" := TempEOrderLine."VAT Scheme Id";
+      TempHeaderAllowanceCharge.MODIFY;
+    END;
+
+    LOCAL PROCEDURE CreateLineDiscount@10(TempeOrderLine@1000 : TEMPORARY Record 6225513;DocLines@1002 : RecordRef;VAR TempAllowanceCharge@1001 : TEMPORARY Record 6225533);
+    BEGIN
+      IF CDNVariantDataMgt.GetLineLineDiscountAmount(DocLines) = 0 THEN
+        EXIT;
+      TempAllowanceCharge.INIT;
+      TempAllowanceCharge."Header Table No." := DATABASE::"CTS-CDN eOrder Header";
+      TempAllowanceCharge."Header Type" := TempeOrderLine."Document Type";
+      TempAllowanceCharge."Document No." := TempeOrderLine."Document No.";
+      TempAllowanceCharge."Document Line No." := TempeOrderLine."Line No.";
+      TempAllowanceCharge."Entry No." := 1; // it's 1 while there is no need for multiple allowances on line
+      TempAllowanceCharge."Reason Code" := '95';
+      TempAllowanceCharge."Reason Text" := 'Discount';
+      TempAllowanceCharge."Base Amount" := TempeOrderLine."Gross Amount";
+      TempAllowanceCharge.Percentage := CDNVariantDataMgt.GetLineLineDiscountPercent(DocLines);
+      TempAllowanceCharge.Amount := CDNVariantDataMgt.GetLineLineDiscountAmount(DocLines);
+      TempAllowanceCharge."VAT Category Id" := TempeOrderLine."VAT Category Id";
+      TempAllowanceCharge."VAT Category Id Scheme" := TempeOrderLine."VAT Category Id Scheme";
+      TempAllowanceCharge."VAT Category Id Sch. CodeList" := TempeOrderLine."VAT Category Id Sch. CodeList";
+      TempAllowanceCharge."VAT %" := TempeOrderLine."VAT %";
+      TempAllowanceCharge."VAT Scheme Id Scheme" := TempeOrderLine."VAT Scheme Id Scheme";
+      TempAllowanceCharge."VAT Scheme Id Scheme CodeList" := TempeOrderLine."VAT Scheme Id Scheme CodeList";
+      TempAllowanceCharge.INSERT;
+    END;
+
+    LOCAL PROCEDURE CreateLineDelivery@23(VAR TempEOrderLine@1000 : TEMPORARY Record 6225513);
+    VAR
+      DeliveryInfoExists@1001 : Boolean;
+      LineDelivery@1002 : Record 6225546;
+    BEGIN
+      DeliveryInfoExists := (TempEOrderLine."Requested Delivery Start Date" <> 0D) OR
+        (TempEOrderLine."Requested Delivery Start Time" <> 0T) OR
+        (TempEOrderLine."Requested Delivery End Date" <> 0D) OR
+        (TempEOrderLine."Requested Delivery End Time" <> 0T);
+      IF NOT DeliveryInfoExists THEN
+        EXIT;
+      LineDelivery.INIT;
+      LineDelivery."Header Table No." := DATABASE::"CTS-CDN eOrder Header";
+      LineDelivery."Header Type" := TempEOrderLine."Document Type";
+      LineDelivery."Document No." := TempEOrderLine."Document No.";
+      LineDelivery."Document Line No." := TempEOrderLine."Line No.";
+      LineDelivery."Entry No." := 1; // Currently supported only 1 Line Delivery entry per line
+      LineDelivery.INSERT;
+    END;
+
+    LOCAL PROCEDURE GetItemGTIN@15(Item@1000 : Record 27) : Code[14];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(Item);
+      IF RecRef.FIELDEXIST(1217) THEN BEGIN
+        FieldRef := RecRef.FIELD(1217);
+        EXIT(FieldRef.VALUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetTotalLineDiscount@9(DocHeader@1000 : Variant) DiscountAmount : Decimal;
+    VAR
+      DocLines@1001 : RecordRef;
+    BEGIN
+      IF CDNVariantDataMgt.GetDocumentLinesWithDiscount(DocHeader,DocLines) THEN
+        REPEAT
+          DiscountAmount += CDNVariantDataMgt.GetLineInvoiceDiscountAmount(DocLines);
+        UNTIL DocLines.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryAE@52() : Text[10];
+    BEGIN
+      EXIT('AE');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryE@58() : Text[10];
+    BEGIN
+      EXIT('E');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryG@60() : Text[10];
+    BEGIN
+      EXIT('G');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryK@62() : Text[10];
+    BEGIN
+      EXIT('K');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryO@57() : Text[10];
+    BEGIN
+      EXIT('O');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryZ@16() : Text[10];
+    BEGIN
+      EXIT('Z');
+    END;
+
+    LOCAL PROCEDURE GetPaymentMeansCode@6085595(PaymentType@6085575 : 'Bank,KID,FIK') : Code[2];
+    VAR
+      CompanyInfo@6187473 : Record 79;
+    BEGIN
+      CompanyInfo.GET;
+
+      IF CompanyInfo."Country/Region Code" = 'NL' THEN
+        EXIT('30'); // NL-R-008
+
+      CASE PaymentType OF
+        PaymentType::FIK : EXIT('93');
+        PaymentType::KID : EXIT('31');
+        PaymentType::Bank :
+          BEGIN
+            IF CompanyInfo."Bank Account No." <> '' THEN
+              EXIT('42');
+
+            IF CompanyInfo.IBAN <> '' THEN
+              EXIT('31');
+          END;
+      END;
+
+      EXIT('1');
+    END;
+
+    LOCAL PROCEDURE GetCodelistValidTaxCategory@19(NetworkName@1000 : Text;VATPostingSetup@1001 : Record 325;AssignToEDocRec@1003 : Variant;AssignToFieldNo@1002 : Integer) TaxCategory : Text;
+    VAR
+      CodeListMgt@1004 : Codeunit 6225602;
+      NetworkManagement@1005 : Codeunit 6225517;
+    BEGIN
+      IF NetworkName = NetworkManagement.GetNemHandelNetworkName THEN BEGIN
+        CASE TRUE OF
+          VATPostingSetup."VAT %" = 0:
+            TaxCategory := 'ZeroRated';
+          VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT":
+            TaxCategory := 'ReverseCharge';
+          ELSE
+            TaxCategory := 'StandardRated';
+        END;
+      END ELSE
+        TaxCategory := VATPostingSetup."Tax Category";
+      IF NOT CodeListMgt.IsValidCodelistCodeValue(TaxCategory,AssignToEDocRec,AssignToFieldNo) THEN
+        TaxCategory := '';
+    END;
+
+    LOCAL PROCEDURE EOrderCancelled@14(VAR eOrderHeader@1007 : Record 6225512;eOrderReferenceHeader@1000 : Record 6225512) : Boolean;
+    BEGIN
+      eOrderHeader.SETRANGE(Type,eOrderHeader.Type::Cancellation);
+      eOrderHeader.SETRANGE("Order Reference ID",eOrderReferenceHeader."Document ID");
+      eOrderHeader.SETFILTER("Document Status",'<>%1',eOrderHeader."Document Status"::Failed);
+      EXIT(NOT eOrderHeader.IsWaitingForOrderResponse());
+    END;
+
+    LOCAL PROCEDURE EOrderChangeExists@28(VAR eOrderHeader@1007 : Record 6225512;eOrderReferenceHeader@1000 : Record 6225512) : Boolean;
+    BEGIN
+      eOrderHeader.SETRANGE(Type,eOrderHeader.Type::Change);
+      eOrderHeader.SETRANGE("Order Reference ID",eOrderReferenceHeader."Document ID");
+      eOrderHeader.SETFILTER("Document Status",'<>%1',eOrderHeader."Document Status"::Failed);
+      EXIT(eOrderHeader.FINDFIRST);
+    END;
+
+    LOCAL PROCEDURE GetOrderLineStatusCode@21(eOrderHeader@1007 : Record 6225512;LineRemoved@1001 : Boolean;LineChanged@1000 : Boolean;LineAdded@1002 : Boolean) : Text;
+    VAR
+      eDocTableMgt@1006 : Codeunit 6225510;
+      CodeListId@1005 : Text;
+      CodeListTranslMgmt@1004 : Codeunit 6225601;
+      CodeListValue@1003 : Record 6225601;
+      eDocLineAction@1008 : Record 6225519;
+    BEGIN
+      eDocLineAction.GET(eDocLineAction.Type::NoAction);
+      IF LineRemoved THEN
+        eDocLineAction.GET(eDocLineAction.Type::Deleted);
+      IF LineChanged THEN
+        eDocLineAction.GET(eDocLineAction.Type::Changed);
+      IF LineAdded THEN
+        eDocLineAction.GET(eDocLineAction.Type::Added);
+
+      CodeListId := eDocTableMgt.GetLineStatusCodeListId(eDocTableMgt.GetEOrderHeaderTableNo,eDocTableMgt.GetEOrderLineTableNo,eOrderHeader.Type,eOrderHeader."No.");
+      IF CodeListTranslMgmt.GetCodelistValueFromTranslatedRecord(eDocLineAction,CodeListId,CodeListValue) THEN
+        EXIT(CodeListValue.Code)
+      ELSE
+        ERROR(CodelistValueHasNotTranslationErr,eDocLineAction.TABLECAPTION,eDocLineAction."Display Name");
+    END;
+
+    LOCAL PROCEDURE FillReactionToResponse@27(VAR eOrderHeader@1000 : Record 6225512);
+    VAR
+      eCaseMgt@1001 : Codeunit 6225521;
+      TempEOrderResponseHeader@1002 : TEMPORARY Record 6225514;
+      TempEOrderResponseHeaderRef@1003 : RecordRef;
+    BEGIN
+      IF eOrderHeader.Type = eOrderHeader.Type::Order THEN
+        EXIT;
+      TempEOrderResponseHeaderRef.GETTABLE(TempEOrderResponseHeader);
+      eCaseMgt.GetCaseRelatedRecords(eCaseMgt.GetRelationCaseNo(eOrderHeader),TempEOrderResponseHeaderRef);
+      TempEOrderResponseHeader.SETRANGE(Type,TempEOrderResponseHeader.Type::Advanced);
+      TempEOrderResponseHeader.SETRANGE("Document Status",TempEOrderResponseHeader."Document Status"::Registered);
+      IF NOT TempEOrderResponseHeader.FINDLAST THEN
+        EXIT;
+      IF ((eOrderHeader.Type = eOrderHeader.Type::Change) AND TempEOrderResponseHeader.IsWaitingForOrderChange() OR
+          (eOrderHeader.Type = eOrderHeader.Type::Cancellation) AND TempEOrderResponseHeader.IsWaitingForOrderCancellation()) THEN
+      BEGIN
+        eOrderHeader."Reaction to Response Type" := TempEOrderResponseHeader.Type;
+        eOrderHeader."Reaction to Response No." := TempEOrderResponseHeader."No.";
+      END;
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateSupplierParty@6086239(VAR eOrderHeader@1001 : Record 6225512;DocHeader@6086221 : Variant;VAR TempSalespersonPurchaser@6086222 : TEMPORARY Record 13;TempCompanyInformation@1000 : TEMPORARY Record 79);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateCustomerParty@6086241(VAR eOrderHeader@1002 : Record 6225512;DocHeader@6086221 : Variant;VAR TempVendor@6086222 : TEMPORARY Record 23;VAR TempContact@6086223 : TEMPORARY Record 5050;VAR ReceiverIdType@1001 : Record 6086224;VAR ReceiverIdValue@1000 : Text[250]);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateSupplierPartyIdentification@12(VAR eOrderHeader@1001 : Record 6225512;DocHeader@1000 : Variant;VAR TempCompanyInformation@1002 : TEMPORARY Record 79);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateCustomerPartyIdentification@4(VAR eOrderHeader@1005 : Record 6225512;DocHeader@1004 : Variant;VAR TempVendor@1002 : TEMPORARY Record 23;VAR ReceiverIdType@1001 : Record 6086224;VAR ReceiverIdValue@1000 : Text[250]);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateEOrderLine@5(VAR eOrderHeader@1000 : Record 6225512;VAR TempeOrderLine@1001 : TEMPORARY Record 6225513);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateTaxSubTotalHeader@26(VAR eOrderHeader@1002 : Record 6225512;DocHeader@1000 : Variant;VAR TempVATSubTotal@1001 : TEMPORARY Record 6225535);
+    BEGIN
+      // [Obsolete('Replaced by OnBeforeCreateVATSpecificationHeader','25.0')]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateTaxSubTotalLine@13(VAR eOrderHeader@1000 : Record 6225512;DocHeader@1001 : Variant;VAR TempVATSubTotal@1002 : TEMPORARY Record 6225535);
+    BEGIN
+      // [Obsolete('Replaced by OnBeforeCreateVATSpecificationLine','25.0')]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateVATSpecificationHeader@29(VAR eOrderHeader@1002 : Record 6225512;DocHeader@1000 : Variant;VAR TempVATSpecification@1001 : TEMPORARY Record 6225542);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateVATSpecificationLine@24(VAR eOrderHeader@1000 : Record 6225512;DocHeader@1001 : Variant;VAR TempVATSpecification@1002 : TEMPORARY Record 6225542);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreatePaymentMeans@6086224(VAR eOrderHeader@6086227 : Record 6225512;DocHeader@6086226 : Variant;VAR PaymentMeansCode@6086225 : Code[2];VAR PaymentType@6086224 : 'Bank,KID,FIK';VAR PaymentID@6086223 : Text[1024];VAR AccountID@6086222 : Code[50];VAR FinancialInstitutionBranchID@6086221 : Text[1024];VAR DueDate@6086220 : Date);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreatePaymentTerms@20(VAR eOrderHeader@1000 : Record 6225512;DocHeader@1001 : Variant;VAR PaymentTermsCode@1002 : Text[250]);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateAllowanceCharge@11(VAR eOrderHeader@1000 : Record 6225512;DocHeader@1001 : Variant;VAR TempAllowanceCharge@1002 : TEMPORARY Record 6225533);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateEDocument@18(DocHeader@1004 : Variant;SendToVendorNo@1003 : Code[20];VAR eOrderHeader@1002 : Record 6225512);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetParticipation@30(VAR Participation@1000 : Record 6086225;VendorSetup@1004 : Record 6086239;DocHeader@1003 : Variant;VAR Handled@1002 : Boolean);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

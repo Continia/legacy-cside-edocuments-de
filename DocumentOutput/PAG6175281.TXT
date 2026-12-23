@@ -1,0 +1,161 @@
+OBJECT Page 6175281 CDO Azure Application Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=15-12-22;
+    Time=14:00:00;
+    Version List=CDOW113.00.00.7.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Azure opsëtning (Office 365);
+               DEU=Azure Anwendungseinrichtung (Office 365);
+               ENU=Azure Application Setup (Office 365);
+               ESP=Configuraci¢n de aplicaci¢n Azure (Office 365);
+               FRA=Configuration application Azure (Office 365);
+               NLD=Azure Applicatie Instellingen (Office365);
+               NOR=Azure applikasjonsoppsett (Office 365);
+               SVE=Azure Application Setup (Office 365)];
+    ApplicationArea=#All;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    LinksAllowed=No;
+    SourceTable=Table6175308;
+    PageType=Card;
+    UsageCategory=Administration;
+    OnOpenPage=BEGIN
+                 IF NOT GET() THEN BEGIN
+                   INIT();
+                   INSERT();
+                 END;
+               END;
+
+    OnAfterGetRecord=VAR
+                       SaveClientSecret@1000 : Boolean;
+                     BEGIN
+                       IF "Client Secret is encrypted" AND NOT EncryptionMgt.IsEncryptionPossible THEN
+                         ClientSecretTextStyle := 'Attention'
+                       ELSE
+                         ClientSecretTextStyle := '';
+                       ClientSecret := ShowClientSecret;
+                     END;
+
+    OnQueryClosePage=BEGIN
+                       IF SaveClientSecret AND (CloseAction IN[ACTION::OK,ACTION::LookupOK]) THEN
+                         SetClientSecret(ClientSecret);
+                     END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           ClientSecretEditable := CurrPage.EDITABLE();
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 12      ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 13      ;1   ;Action    ;
+                      Name=SendTestMail;
+                      CaptionML=[DAN=Send test E-Mail;
+                                 DEU=Test E-Mail senden;
+                                 ENU=Send test E-Mail;
+                                 ESP=Enviar correo de prueba;
+                                 FRA=Envoyer e-mail test;
+                                 NLD=Verzenden test E-Mail;
+                                 NOR=Send test e-post;
+                                 SVE=Skicka test e-post];
+                      ToolTipML=[DAN=èbner en test email. Brug dette til at teste, om denne opsëtning virker.;
+                                 DEU=ôffnet eine Test-E-Mail. Verwenden Sie dies, um zu testen, ob diese Einrichtung funktioniert.;
+                                 ENU=Opens a test email. Use this to test if the setup works.;
+                                 ESP=Abre un eMail de prueba. Utilice esto para probar si la configuraci¢n SMTP funciona.;
+                                 FRA=Ouvre un e-mail de test. Utilisez ceci pour tester si cette configuration fonctionne.;
+                                 NLD=Opent een test e-mail. Gebruik deze om te testen of de instellingen werken.;
+                                 NOR=èpner en test-e-post. Bruk denne til Ü teste om oppsettet fungerer.;
+                                 SVE=ôppnar ett testmail. AnvÑnd detta fîr att testa om instÑllningen fungerar.];
+                      Promoted=Yes;
+                      Image=MailSetup;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 OpenTestEMail;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="Directory Code";
+                Visible=FALSE }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr=Name }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="From E-Mail Address" }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="From E-Mail Name" }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr="Primary domain" }
+
+    { 11  ;2   ;Group     ;
+                CaptionML=[DAN=Application Setup;
+                           DEU=Anwendung Einrichtung;
+                           ENU=Application Setup;
+                           ESP=Configuraci¢n de la aplicaci¢n;
+                           FRA=Paramätres application;
+                           NLD=Applicatie-instellingen;
+                           NOR=Applikasjonsoppsett;
+                           SVE=PrograminstÑllningar];
+                GroupType=Group }
+
+    { 8   ;3   ;Field     ;
+                SourceExpr="Directory (tenant) ID" }
+
+    { 9   ;3   ;Field     ;
+                SourceExpr="Application (client) ID" }
+
+    { 10  ;3   ;Field     ;
+                CaptionML=[DAN=Client Secret;
+                           DEU=Client Secret;
+                           ENU=Client Secret;
+                           ESP=Secreto de cliente (Client Secret);
+                           FRA=Secret client;
+                           NLD=Geheime Sleutel;
+                           NOR=Klienthemmelighet;
+                           SVE=Klienthemlighet];
+                SourceExpr=ClientSecret;
+                Editable=ClientSecretEditable;
+                StyleExpr=ClientSecretTextStyle;
+                OnValidate=VAR
+                             EncryptionMgt@1000 : Codeunit 1266;
+                           BEGIN
+                             IF (ClientSecret <> '') AND (NOT EncryptionMgt.IsEncryptionEnabled) THEN
+                               IF CONFIRM(EncryptionMgt.GetEncryptionIsNotActivatedQst) THEN
+                                 PAGE.RUNMODAL(PAGE::"Data Encryption Management");
+                             SaveClientSecret := TRUE;
+                           END;
+                            }
+
+  }
+  CODE
+  {
+    VAR
+      EncryptionMgt@1004 : Codeunit 1266;
+      ClientSecret@1000 : Text;
+      ClientSecretTextStyle@1003 : Text;
+      SaveClientSecret@1001 : Boolean;
+      ClientSecretEditable@1002 : Boolean;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,1288 @@
+OBJECT Codeunit 6175296 CDO E-Mail Template Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-05-25;
+    Time=14:55:10;
+    Version List=CDOW114.00.00.25.03;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=Email adresse skal angives.;DEU=E-Mail ist erforderlich.;ENU=E-Mail is mandatory.;ESP=Correo electr¢nico obligatorio.;FRA=E-mail est obligatoire.;NLD=E-mail is verplicht.;NOR=E-post er obligatorisk.;SVE=E-Post beh”ver anges';
+      DOEvents@1000 : Codeunit 6175298;
+      Text002@1001 : TextConst 'DAN=Importer certifikat;DEU=Zertifikat importieren;ENU=Import Certificate;ESP=Importar certificado;FRA=Importer certificat;NLD=Certificaat importeren;NOR=Innles sertifikat;SVE=Importera certifikat';
+      Text003@1002 : TextConst 'DAN=Importer ‘ndringer?;DEU=Žnderungen importieren?;ENU=Import changes?;ESP=¨Desea importar cambios?;FRA=Importer modificationsÿ?;NLD=Wijzigingen importeren?;NOR=Innles endringer?;SVE=Importera „ndringar?';
+      PerformanceMgt@1003 : Codeunit 6175304;
+      Text004@1004 : TextConst 'DAN=Gem PDF fil.;DEU=PDF-Datei speichern.;ENU=Save PDF file.;ESP=Guardar archivo PDF.;FRA=Sauvegarder fichier PDF.;NLD=PDF-bestand opslaan.;NOR=Lagre PDF;SVE=Spara PDF-filen.';
+      Text005@1005 : TextConst 'DAN=PDF Filer (*.pdf)|*.pdf;DEU=PDF-Dateien (*.pdf)|*.pdf;ENU=PDF Files (*.pdf)|*.pdf;ESP=Archivos PDF (*.pdf)|*.pdf;FRA=Fichiers PDF (*.pdf)|*.pdf;NLD=PDF-bestanden (*.pdf)|*.pdf;NOR=PDF filer (*.pdf)|*.pdf;SVE=PDF-filer (*.pdf)|*.pdf';
+      OpenMailModal@1006 : Boolean;
+      ZipFilename@1007 : TextConst 'DAN=Vedh‘ftede dokumenter.zip;DEU=Anlagen.zip;ENU=Attachments.zip;ESP=Adjuntos.zip;FRA=PiŠces jointes.zip;NLD=Bijlagen.zip;NOR=Vedlegg.zip;SVE=Attachments.zip';
+      GlobalReportParameters@1008 : Text;
+
+    [External]
+    PROCEDURE FindTemplateWithCode@1160040000(VAR EMailTemplateLine@1160040003 : Record 6175284;EMailTemplateCode@1160040002 : Code[20];LanguageCode@1160040001 : Code[10];VAR RecRef@1160040000 : RecordRef) : Boolean;
+    VAR
+      TemplateFound@1000 : Boolean;
+    BEGIN
+      DOEvents.OnFindTemplateWithCode(EMailTemplateLine,EMailTemplateCode,LanguageCode,RecRef,TemplateFound);
+      IF TemplateFound THEN
+        EXIT(TRUE);
+
+      EMailTemplateLine.SETRANGE(Enabled,TRUE);
+      EMailTemplateLine.SETRANGE("E-Mail Template Code",EMailTemplateCode);
+      EMailTemplateLine.SETRANGE("Language Code",LanguageCode);
+
+      EXIT(FindEMailTemplate(EMailTemplateLine,RecRef,LanguageCode));
+    END;
+
+    [External]
+    PROCEDURE FindTemplateWithReportSelection@10(VAR EMailTemplateLine@1160040022 : Record 6175284;ReportSelectionUsage@1000000000 : Integer;LanguageCode@1000000001 : Code[10];VAR RecRef@1160040000 : RecordRef) : Boolean;
+    VAR
+      EMailTemplateHeader@1001 : Record 6175283;
+      TemplateFound@1000 : Boolean;
+    BEGIN
+      IF TemplateFound THEN
+        EXIT(TRUE);
+      EMailTemplateHeader.SETRANGE("Report Selection Usage",ReportSelectionUsage + 1);
+      IF EMailTemplateHeader.FINDFIRST THEN
+        EXIT(FindTemplateWithCode(EMailTemplateLine,EMailTemplateHeader.Code,LanguageCode,RecRef));
+    END;
+
+    [External]
+    PROCEDURE FindTemplateWithReportID@1160040021(VAR EMailTemplateLine@1160040022 : Record 6175284;ReportID@1000000000 : Integer;LanguageCode@1000000001 : Code[10];VAR RecRef@1160040000 : RecordRef) : Boolean;
+    VAR
+      TemplateFound@1000 : Boolean;
+    BEGIN
+      DOEvents.OnFindTemplateWithReportID(EMailTemplateLine,ReportID,LanguageCode,RecRef,TemplateFound);
+      IF TemplateFound THEN
+        EXIT(TRUE);
+
+      EMailTemplateLine.SETRANGE(Enabled,TRUE);
+      EMailTemplateLine.SETRANGE("Report-ID",ReportID);
+      IF ReportID = 0 THEN
+        EMailTemplateLine.SETRANGE("First Table in Report",RecRef.NUMBER);
+      EMailTemplateLine.SETRANGE("Language Code",LanguageCode);
+
+      EXIT(FindEMailTemplate(EMailTemplateLine,RecRef,LanguageCode));
+    END;
+
+    LOCAL PROCEDURE FindEMailTemplate@1160040003(VAR EMailTemplateLine@1160040003 : Record 6175284;VAR RecRef@1160040000 : RecordRef;LanguageCode@1002 : Code[10]) ReturnValue : Boolean;
+    VAR
+      Field@1001 : Record 2000000041;
+      DefaultDim@1160040022 : Record 352;
+      DimSetEntry@1160040021 : Record 480;
+      Cust@1160040018 : Record 18;
+      Vend@1160040017 : Record 23;
+      FRef@1000 : FieldRef;
+    BEGIN
+      PerformanceMgt.EventBegin('CU 6175296 - FindEMailTemplate');
+      WITH EMailTemplateLine DO BEGIN
+        CASE RecRef.NUMBER OF
+          DATABASE::Customer:
+            BEGIN
+              RecRef.SETTABLE(Cust);
+              DefaultDim.SETRANGE("No.",Cust."No.");
+            END;
+          DATABASE::Vendor:
+            BEGIN
+              RecRef.SETTABLE(Vend);
+              DefaultDim.SETRANGE("No.",Vend."No.");
+            END;
+          ELSE
+            BEGIN
+              Field.SETRANGE(TableNo,RecRef.NUMBER);
+              Field.SETRANGE(RelationTableNo,DATABASE::"Dimension Set Entry");
+              IF Field.FINDFIRST AND (Field.NEXT = 0) THEN BEGIN
+                FRef := RecRef.FIELD(Field."No.");
+                DimSetEntry.SETFILTER("Dimension Set ID",FORMAT(FRef.VALUE));
+              END;
+            END;
+        END;
+
+        IF DefaultDim.GETFILTER("No.") <> '' THEN BEGIN
+          DefaultDim.SETRANGE("Table ID",RecRef.NUMBER);
+
+          IF DefaultDim.FINDSET THEN BEGIN
+            SETRANGE("Language Code",LanguageCode);
+
+            // Search with Language Code
+            REPEAT
+              SETRANGE("Dimension Code",DefaultDim."Dimension Code");
+              SETRANGE("Template Variant Value Code",DefaultDim."Dimension Value Code");
+            UNTIL (DefaultDim.NEXT = 0) OR (ISEMPTY = FALSE);
+
+            // Try without language Code
+            IF ISEMPTY THEN BEGIN
+              SETRANGE("Language Code",'');
+              DefaultDim.FINDSET;
+              REPEAT
+                SETRANGE("Dimension Code",DefaultDim."Dimension Code");
+                SETRANGE("Template Variant Value Code",DefaultDim."Dimension Value Code");
+              UNTIL (DefaultDim.NEXT = 0) OR (ISEMPTY = FALSE);
+            END;
+          END;
+        END;
+
+        IF DimSetEntry.GETFILTER("Dimension Set ID") <> '' THEN BEGIN
+          IF DimSetEntry.FINDSET THEN BEGIN
+            SETRANGE("Language Code",LanguageCode);
+
+            // Search with Language Code
+            REPEAT
+              SETRANGE("Dimension Code",DimSetEntry."Dimension Code");
+              SETRANGE("Template Variant Value Code",DimSetEntry."Dimension Value Code");
+            UNTIL (DimSetEntry.NEXT = 0) OR (ISEMPTY = FALSE);
+
+            // Try without language Code
+            IF ISEMPTY THEN BEGIN
+              SETRANGE("Language Code",'');
+              DimSetEntry.FINDSET;
+              REPEAT
+                SETRANGE("Dimension Code",DimSetEntry."Dimension Code");
+                SETRANGE("Template Variant Value Code",DimSetEntry."Dimension Value Code");
+              UNTIL (DimSetEntry.NEXT = 0) OR (ISEMPTY = FALSE);
+            END;
+          END;
+        END;
+
+        // if empty or no dimension codes test vith variant Field No.
+        IF ISEMPTY OR (GETFILTER("Template Variant Value Code") = '') THEN BEGIN
+          SETRANGE("Language Code",LanguageCode);
+          SETRANGE("Dimension Code",'');
+          SETRANGE("Template Variant Value Code");
+
+          IF ISEMPTY THEN
+            SETRANGE("Language Code",'');
+
+          IF FINDFIRST AND (NEXT = 1) THEN BEGIN
+
+            // More then 1 template line search for the right one
+            FINDSET;
+            REPEAT
+              IF "Template Variant Field No." <> 0 THEN BEGIN
+                SETRANGE("Language Code",LanguageCode);
+                FRef := RecRef.FIELD("Template Variant Field No.");
+                IF FORMAT(FRef.CLASS) = 'FlowField' THEN
+                  FRef.CALCFIELD;
+                SETRANGE("Template Variant Value Code",COPYSTR(FORMAT(FRef.VALUE),1,MAXSTRLEN("Template Variant Value Code")));
+
+                IF ISEMPTY THEN
+                  SETRANGE("Language Code",'');
+              END;
+            UNTIL (NOT ISEMPTY) OR (NEXT = 0);
+          END ELSE BEGIN
+
+            // Only 1 template line left, make sure Variant Field matches
+            IF "Template Variant Field No." <> 0 THEN BEGIN
+              FRef := RecRef.FIELD("Template Variant Field No.");
+              IF FORMAT(FRef.CLASS) = 'FlowField' THEN
+                FRef.CALCFIELD;
+              SETRANGE("Template Variant Value Code",COPYSTR(FORMAT(FRef.VALUE),1,MAXSTRLEN("Template Variant Value Code")));
+            END;
+            IF ISEMPTY THEN
+              SETRANGE("Language Code",'');
+          END;
+
+          // if empty test vithout variants
+          IF ISEMPTY THEN BEGIN
+            SETRANGE("Language Code",LanguageCode);
+            SETRANGE("Dimension Code");
+            SETRANGE("Template Variant Value Code",'');
+          END;
+        END;
+
+        IF ISEMPTY THEN
+          SETRANGE("Language Code",'');
+
+        ReturnValue := FINDFIRST;
+      END;
+      PerformanceMgt.EventEnd;
+    END;
+
+    [External]
+    PROCEDURE CreateDocuments@16(VAR FilterRecord@1000 : RecordRef;EMailTemplateHeader@1001 : Record 6175283;EMailTemplateLine@1002 : Record 6175284;ReportSelectionUsage@1003 : Integer;IsForEmailPreview@1004 : Boolean;ForceLogElectronicDocuments@1005 : Boolean;SendElectronicDocuments@1006 : Boolean;VAR CreatedDocuments@1007 : Record 6175301;VAR Attachments@1008 : Record 6175301;VAR ElectronicDocuments@1009 : Record 6175301) ReturnValue : Boolean;
+    VAR
+      CDNEDocEmbedSubscriber@1018 : Codeunit 6175360;
+      CombineReportsToOneDocument@1012 : Boolean;
+      DOEDocMgt@1020 : Codeunit 6175307;
+      DOEDocResponse@1019 : Codeunit 6175311;
+      ProtectionIsHandled@1013 : Boolean;
+      RecordToProcess@1016 : RecordRef;
+      RecordToProcessVariant@1015 : Variant;
+      SendCode@1014 : Record 6175300;
+      TempFile@1010 : TEMPORARY Record 6175301;
+      TempProtectedFile@1011 : TEMPORARY Record 6175301;
+      TempDocumentAttachments@1017 : TEMPORARY Record 6175301;
+    BEGIN
+      PerformanceMgt.EventBegin('CU 6175296 - Create PDF Document');
+
+      IF NOT EMailTemplateHeader.HasReport() THEN
+          EXIT;
+
+      CombineReportsToOneDocument := (FilterRecord.COUNT > 1) AND (EMailTemplateHeader."Combine Documents to one PDF" > 0) AND (EMailTemplateLine."Combine Documents" = EMailTemplateLine."Combine Documents"::"Combine to one document");
+
+      // Process each record in the filter
+      IF FilterRecord.FINDSET() THEN
+        REPEAT
+          TempFile.DELETEALL();
+          CLEAR(TempFile);
+
+          TempProtectedFile.DELETEALL();
+          CLEAR(TempProtectedFile);
+
+          CDNEDocEmbedSubscriber.ClearFiles();
+
+          TempDocumentAttachments.DELETEALL();
+          CLEAR(TempDocumentAttachments);
+
+          CLEAR(RecordToProcessVariant);
+          RecordToProcess := FilterRecord.DUPLICATE();
+          RecordToProcess.SETRECFILTER();
+
+          // Get send code to for the record being processed
+          EMailTemplateHeader.GetSendCode(RecordToProcess, SendCode);
+
+          // Check if reports should be created
+          IF ((SendCode.EmailPdf() OR SendCode."Embed PDF in E-Document") AND EMailTemplateHeader."Use reports for email attachm.") THEN BEGIN
+            // If 'CombineReportsToOneDocument' is true then it will skip the password protection and signing of the individual documents
+            // as this is done later on the final document
+            CreateReports(RecordToProcess, EMailTemplateHeader, EMailTemplateLine, EMailTemplateLine."Show Request Page" AND IsForEmailPreview, ReportSelectionUsage, SendCode."Create PDF/A", CombineReportsToOneDocument, TempFile);
+          END;
+
+          // Fetch attachments for record
+          IF (EMailTemplateHeader."Include Document Attachements" OR EMailTemplateHeader."Include Doc. Line Attachments") AND NOT (SendCode.HasEDocCode() AND NOT SendCode.EmailPdf()) THEN BEGIN
+            GetDocumentAttachments(TempDocumentAttachments, RecordToProcess, EMailTemplateLine."Document Attachments Filter",
+                                   EMailTemplateHeader."Include Document Attachements", EMailTemplateHeader."Include Doc. Line Attachments", EMailTemplateHeader."Zip Document Attachments");
+            Attachments.Append(TempDocumentAttachments);
+          END;
+
+          // Check if electronic documents should be handled
+          IF (SendCode.HasEDocCode()) THEN BEGIN
+            // Check if PDF should be embedded in the e-document
+            IF (SendCode."Embed PDF in E-Document" AND NOT TempFile.ISEMPTY()) THEN BEGIN
+              // Check if reports must be combined later
+              // If true, then the files haven't been password protected/signed yet.
+              // This must be done before it is embedded in the electronic document
+              IF (CombineReportsToOneDocument) THEN BEGIN
+                  TempProtectedFile.DELETEALL();
+                  CLEAR(TempProtectedFile);
+
+                  IF TempFile.FINDSET() THEN
+                    REPEAT
+                      TempFile.CALCFIELDS("File Blob");
+                      TempProtectedFile.INIT();
+                      TempProtectedFile := TempFile;
+                      TempProtectedFile."File Blob" := TempFile."File Blob";
+                      TempProtectedFile.INSERT(TRUE);
+
+                      // Add password protection / signing on the merged document if needed
+                      DOEvents.OnBeforeDocumentIsProtected(TempProtectedFile, RecordToProcess, EMailTemplateHeader, EMailTemplateLine, ProtectionIsHandled);
+                      IF (NOT ProtectionIsHandled) THEN BEGIN
+                        PasswordProtectOrSignDocument(EMailTemplateHeader, EMailTemplateLine, TempProtectedFile, RecordToProcess);
+                      END;
+                    UNTIL TempFile.NEXT() = 0;
+
+                  CDNEDocEmbedSubscriber.SetFiles(TempProtectedFile);
+                END ELSE
+                  CDNEDocEmbedSubscriber.SetFiles(TempFile);
+              END;
+
+              // Create electronic document
+              RecordToProcessVariant := RecordToProcess;
+              DOEDocMgt.SendElectronicDocument(RecordToProcessVariant, SendCode."E-Document Send Code", EMailTemplateLine, TempFile.ISEMPTY(), (NOT SendCode.EmailEDoc() AND IsForEmailPreview) OR ForceLogElectronicDocuments, SendElectronicDocuments);
+
+              // Get electronic document if it must be attached to an email
+              IF (SendCode.EmailEDoc()) THEN
+                DOEDocResponse.GetExportResponse(ElectronicDocuments);
+
+              // Embed e-doc in PDF
+              IF SendCode."Append E-Document to PDF" THEN
+                AppendXMLToPDF(TempFile);
+          END;
+
+
+          // Done processing -> save reports in CreatedDocuments  and save to document folder
+          IF TempFile.FINDSET() THEN
+            REPEAT
+              TempFile.CALCFIELDS("File Blob", "File Blob Password Protected");
+
+              CreatedDocuments.INIT();
+              CreatedDocuments := TempFile;
+              CreatedDocuments."File Blob" := TempFile."File Blob";
+              CreatedDocuments."File Blob Password Protected" := TempFile."File Blob Password Protected";
+              CreatedDocuments.INSERT(TRUE);
+
+              CreatedDocuments.SetDocumentFolder(EMailTemplateLine.GetDocumentFolder(RecordToProcess));
+              CreatedDocuments.SaveToDocumentFolder();
+            UNTIL TempFile.NEXT() = 0;
+        UNTIL FilterRecord.NEXT() = 0;
+
+      DOEvents.OnAfterCreateDocument(CreatedDocuments, FilterRecord, EMailTemplateHeader, EMailTemplateLine);
+
+      // Check if all files must be combined to one document (can only be done for PDFs)
+      IF CombineReportsToOneDocument THEN BEGIN
+        IF CreatedDocuments.FINDSET() THEN BEGIN
+          TempFile.DELETEALL();
+          CLEAR(TempFile);
+
+          // Remove all non-pdf files
+          REPEAT
+            IF (NOT CreatedDocuments.IsPdf()) THEN BEGIN
+              CreatedDocuments.CALCFIELDS("File Blob");
+              TempFile.INIT();
+              TempFile := CreatedDocuments;
+              TempFile."File Blob" := CreatedDocuments."File Blob";
+              TempFile.INSERT(TRUE);
+              CreatedDocuments.DELETE(TRUE);
+            END;
+          UNTIL CreatedDocuments.NEXT() = 0;
+
+          // Merge all remaining PDFs to one document
+          CreatedDocuments.MergeAndReplacePDF(CreatedDocuments, EMailTemplateLine."Combined Docs. File Name");
+          CreatedDocuments.INSERT(TRUE);
+
+          // Add password protection / signing on the merged document if needed
+          DOEvents.OnBeforeDocumentIsProtected(CreatedDocuments, FilterRecord, EMailTemplateHeader, EMailTemplateLine, ProtectionIsHandled);
+          IF (NOT ProtectionIsHandled) THEN BEGIN
+            PasswordProtectOrSignDocument(EMailTemplateHeader, EMailTemplateLine, CreatedDocuments, FilterRecord);
+          END;
+
+          // Add non-pdf files back
+          CreatedDocuments.Append(TempFile);
+        END;
+      END;
+
+      ReturnValue := CreatedDocuments.ISEMPTY = FALSE;
+      PerformanceMgt.EventEnd();
+    END;
+
+    [External]
+    PROCEDURE CreateReports@17(VAR FilterRecord@1009 : RecordRef;EMailTemplateHeader@1008 : Record 6175283;EMailTemplateLine@1007 : Record 6175284;ShowRequestPage@1010 : Boolean;ReportSelectionUsage@1006 : Integer;ConvertToPDFA@1005 : Boolean;SkipPasswordProtectionAndSigning@1004 : Boolean;VAR CreatedReports@1002 : Record 6175301) : Boolean;
+    VAR
+      ReportSelection@1000 : Record 77;
+      EMailTemplLineReport@1001 : Record 6175307;
+      DOFileTemp@1003 : TEMPORARY Record 6175301;
+      NoOfReports@1012 : Integer;
+      ProtectionIsHandled@1013 : Boolean;
+      UseEmailTemplateLineReports@1014 : Boolean;
+      UseReportSelectionReports@1015 : Boolean;
+      RecordToProcess@1016 : RecordRef;
+    BEGIN
+      PerformanceMgt.EventBegin('CU 6175296 - Create PDF Document');
+
+      IF NOT EMailTemplateHeader.HasReport() THEN
+        EXIT;
+
+      IF NOT EMailTemplateHeader."Use reports for email attachm." THEN
+        EXIT;
+
+      // Determine if template line reports or report selection should be used
+      // Check if any reports are defined on the template line
+      IF EMailTemplateHeader."Report-ID" = 0 THEN BEGIN
+        EMailTemplLineReport.SetEMailTemplateLineFilter(EMailTemplateLine);
+        EMailTemplLineReport.SETFILTER("Report-ID", '>0');
+        UseEmailTemplateLineReports := EMailTemplLineReport.FINDSET();
+      END;
+
+      // Check if report selection should be used instead of template line reports
+      IF NOT UseEmailTemplateLineReports THEN BEGIN
+        // No template line reports found -> set filters for report selection
+        IF EMailTemplateHeader."Report-ID" = 0 THEN BEGIN
+          ReportSelection.SETRANGE(Usage,EMailTemplateHeader."Report Selection Usage" - 1);
+          ReportSelection.SETFILTER("Report ID",'<>0');
+          ReportSelection.SETRANGE("Use for Email Attachment",TRUE);
+          UseReportSelectionReports := ReportSelection.FINDSET();
+        END ELSE BEGIN
+          ReportSelection.Usage := ReportSelectionUsage;
+          ReportSelection."Report ID" := EMailTemplateHeader."Report-ID";
+          UseReportSelectionReports := TRUE;
+        END;
+      END;
+
+      // Create report(s) for each record in the filter
+      IF FilterRecord.FINDSET() THEN
+        REPEAT
+          DOFileTemp.DELETEALL();
+          CLEAR(DOFileTemp);
+          RecordToProcess := FilterRecord.DUPLICATE();
+          RecordToProcess.SETRECFILTER();
+
+          // Create reports
+          IF (UseEmailTemplateLineReports) THEN BEGIN
+            EMailTemplLineReport.FINDSET(); // Start from the beginning (needed if the FilterRecord points to multiple records)
+            REPEAT
+              IF CreateReportUsingTemplateLineReports(DOFileTemp, RecordToProcess, EMailTemplateHeader, EMailTemplateLine, EMailTemplLineReport, ShowRequestPage, ReportSelectionUsage) THEN BEGIN
+                NoOfReports += 1;
+              END;
+            UNTIL EMailTemplLineReport.NEXT() = 0;
+
+          END ELSE IF (UseReportSelectionReports) THEN BEGIN
+            IF EMailTemplateHeader."Report-ID" <> 0 THEN BEGIN // Specific report id is used
+              IF CreateReportUsingReportSelection(DOFileTemp, RecordToProcess, EMailTemplateHeader, EMailTemplateLine, ShowRequestPage, ReportSelection) THEN
+                NoOfReports += 1;
+            END ELSE BEGIN // Iterate through each report in report selection
+              ReportSelection.FINDSET(); // Start from the beginning (needed if the FilterRecord points to multiple records)
+              REPEAT
+                IF CreateReportUsingReportSelection(DOFileTemp, RecordToProcess, EMailTemplateHeader, EMailTemplateLine, ShowRequestPage, ReportSelection) THEN
+                  NoOfReports += 1;
+              UNTIL ReportSelection.NEXT() = 0;
+            END;
+          END;
+
+          // Merge generated reports if more than one was created and "Merge all reports to one doc." is set on header
+          IF (NoOfReports > 1) AND EMailTemplateHeader."Merge all reports to one doc." THEN BEGIN
+            IF DOFileTemp.FINDSET() THEN BEGIN
+              DOFileTemp.MergeAndReplacePDF(DOFileTemp, DOFileTemp.Filename);
+              DOFileTemp.INSERT(TRUE);
+            END;
+          END;
+
+          // Apply additional modifications
+          IF DOFileTemp.FINDSET() THEN
+            REPEAT
+              DOFileTemp.CALCFIELDS("File Blob");
+              AddTemplateLineMergePdfToDocument(EMailTemplateLine, DOFileTemp);
+
+              IF (NOT SkipPasswordProtectionAndSigning) THEN BEGIN
+                // Password protect or sign the document should only be done if the document is not combined to one document
+                // If individual documents are signed and then afterwards combined to one document it will cause the signature(s) to be invalid and fail when applying the "final" signature.
+
+                DOEvents.OnBeforeDocumentIsProtected(DOFileTemp, RecordToProcess, EMailTemplateHeader, EMailTemplateLine, ProtectionIsHandled);
+                IF (NOT ProtectionIsHandled) THEN BEGIN
+                  IF (ConvertToPDFA) THEN
+                    PDFAConvertDocument(EMailTemplateLine, DOFileTemp, RecordToProcess)
+                  ELSE
+                    PasswordProtectOrSignDocument(EMailTemplateHeader, EMailTemplateLine, DOFileTemp, RecordToProcess);
+                END;
+              END;
+              DOFileTemp.MODIFY();
+            UNTIL DOFileTemp.NEXT() = 0;
+
+          // Done processing -> store in 'CreatedReports' record (which is "returned")
+          IF DOFileTemp.FINDSET() THEN
+            REPEAT
+              DOFileTemp.CALCFIELDS("File Blob", "File Blob Password Protected");
+              CreatedReports.INIT();
+              CreatedReports := DOFileTemp;
+              CreatedReports."File Blob" := DOFileTemp."File Blob";
+              CreatedReports."File Blob Password Protected" := DOFileTemp."File Blob Password Protected";
+              CreatedReports.INSERT(TRUE);
+            UNTIL DOFileTemp.NEXT() = 0;
+
+        UNTIL FilterRecord.NEXT() = 0;
+
+      EXIT(NOT CreatedReports.ISEMPTY());
+    END;
+
+    LOCAL PROCEDURE CreateReportUsingTemplateLineReports@19(VAR DOFile@1005 : Record 6175301;VAR FilterRecord@1004 : RecordRef;EMailTemplateHeader@1007 : Record 6175283;EMailTemplateLine@1002 : Record 6175284;EMailTemplLineReport@1014 : Record 6175307;ShowRequestPage@1001 : Boolean;ReportSelectionUsage@1000 : Integer) : Boolean;
+    VAR
+      DOFileTemp@1010 : TEMPORARY Record 6175301;
+      FPDOFileTemp@1012 : TEMPORARY Record 6175301;
+      LPDOFileTemp@1013 : TEMPORARY Record 6175301;
+      ReportLayout@1003 : Code[20];
+      DocumentType@1006 : Integer;
+      ReportParameters@1008 : Text;
+      Filename@1011 : Text;
+      IsHandled@1009 : Boolean;
+    BEGIN
+      EMailTemplateLine.GetCustomReportLayout(EMailTemplLineReport."Report-ID", ReportLayout, FilterRecord, ReportSelectionUsage);
+      DocumentType := EMailTemplateHeader.GetDocumentType();
+
+      IF GlobalReportParameters = '' THEN BEGIN
+        ReportParameters := GetReportParameters(EMailTemplLineReport."Report-ID", FilterRecord, ShowRequestPage, EMailTemplLineReport.GetRequestPage());
+        IF ReportParameters = 'Cancel' THEN
+          EXIT(FALSE);
+      END ELSE
+        ReportParameters := GlobalReportParameters;
+
+      DOEvents.OnBeforeCreateDocument(EMailTemplLineReport."Report-ID", ReportParameters, DocumentType, DOFile, FilterRecord, IsHandled);
+      IF IsHandled THEN
+        EXIT(TRUE);
+
+      DOEvents.OnBeforeCreateDocumentExt(EMailTemplateLine, EMailTemplLineReport."Report-ID", ReportParameters, DocumentType, DOFile, FilterRecord, IsHandled);
+      IF IsHandled THEN
+        EXIT(TRUE);
+
+      Filename := EMailTemplLineReport.GetFileName(EMailTemplateLine, FilterRecord);
+
+      IF DOFile.CreateDocumentFromReport(DocumentType, EMailTemplLineReport."Report-ID", ReportLayout, ReportParameters, Filename,FilterRecord) THEN BEGIN
+        // Set background from report line (if any)
+        // Note: custom first/last page PDF is only handled if a "default" background has been set on the report line
+        EMailTemplLineReport.CALCFIELDS("Background PDF", "Background First Page PDF", "Background Last Page PDF");
+        IF EMailTemplLineReport."Background PDF".HASVALUE AND EMailTemplLineReport."Background First Page PDF".HASVALUE AND EMailTemplLineReport."Background Last Page PDF".HASVALUE THEN BEGIN // Background, First Page and Last Page Background
+          DOFileTemp."File Blob" := EMailTemplLineReport."Background PDF";
+          FPDOFileTemp."File Blob" := EMailTemplLineReport."Background First Page PDF";
+          LPDOFileTemp."File Blob" := EMailTemplLineReport."Background Last Page PDF";
+          DOFile.SetBackgroundPDFWithFPAndLP(DOFileTemp, FPDOFileTemp, LPDOFileTemp, EMailTemplLineReport."One Page Document Background" = EMailTemplLineReport."One Page Document Background"::"First Page Background", EMailTemplateLine."Preserve Links")
+      ;
+        END ELSE
+          IF EMailTemplLineReport."Background PDF".HASVALUE AND EMailTemplLineReport."Background First Page PDF".HASVALUE THEN BEGIN // Background and First Page Background
+            DOFileTemp."File Blob" := EMailTemplLineReport."Background PDF";
+            FPDOFileTemp."File Blob" := EMailTemplLineReport."Background First Page PDF";
+            DOFile.SetBackgroundPDFWithFP(DOFileTemp, FPDOFileTemp, EMailTemplateLine."Preserve Links");
+          END ELSE
+            IF EMailTemplLineReport."Background PDF".HASVALUE AND EMailTemplLineReport."Background Last Page PDF".HASVALUE THEN BEGIN // Background and Last Page Background
+              DOFileTemp."File Blob" := EMailTemplLineReport."Background PDF";
+              LPDOFileTemp."File Blob" := EMailTemplLineReport."Background Last Page PDF";
+              DOFile.SetBackgroundPDFWithLP(DOFileTemp, LPDOFileTemp, EMailTemplateLine."Preserve Links");
+            END ELSE
+              IF EMailTemplLineReport."Background PDF".HASVALUE THEN BEGIN // Background
+                DOFileTemp."File Blob" := EMailTemplLineReport."Background PDF";
+                DOFile.SetBackgroundPDF(DOFileTemp, EMailTemplateLine."Preserve Links");
+              END;
+
+        // Merge the PDF from the report line (if any)
+        EMailTemplLineReport.CALCFIELDS("Merge PDF");
+        IF EMailTemplLineReport."Merge PDF".HASVALUE THEN BEGIN
+          DOFileTemp.SetFilename('MergePDF.pdf');
+          DOFileTemp."File Blob" := EMailTemplLineReport."Merge PDF";
+          DOFile.MergeWithPDF(DOFileTemp);
+        END;
+
+        DOFile.INSERT(TRUE);
+        EXIT(TRUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateReportUsingReportSelection@20(VAR DOFile@1005 : Record 6175301;VAR FilterRecord@1004 : RecordRef;EMailTemplateHeader@1007 : Record 6175283;EMailTemplateLine@1002 : Record 6175284;ShowRequestPage@1011 : Boolean;ReportSelection@1001 : Record 77) : Boolean;
+    VAR
+      CustomReportLayout@1010 : Code[20];
+      DocumentType@1014 : Integer;
+      ReportParameters@1003 : Text;
+      IsHandled@1009 : Boolean;
+      Filename@1000 : Text;
+    BEGIN
+      EMailTemplateLine.GetCustomReportLayout(ReportSelection."Report ID", CustomReportLayout, FilterRecord, ReportSelection.Usage);
+
+      IF GlobalReportParameters = '' THEN BEGIN
+        ReportParameters := GetReportParameters(ReportSelection."Report ID", FilterRecord, ShowRequestPage, EMailTemplateLine.GetRequestPage());
+        IF ReportParameters = 'Cancel' THEN
+          EXIT(FALSE);
+      END ELSE
+        ReportParameters := GlobalReportParameters;
+
+      DocumentType := EMailTemplateHeader.GetDocumentType();
+
+      DOEvents.OnBeforeCreateDocument(ReportSelection."Report ID", ReportParameters, DocumentType, DOFile, FilterRecord, IsHandled);
+      IF IsHandled THEN
+        EXIT(TRUE);
+
+      DOEvents.OnBeforeCreateDocumentExt(EMailTemplateLine, ReportSelection."Report ID", ReportParameters, DocumentType, DOFile, FilterRecord, IsHandled);
+      IF IsHandled THEN
+        EXIT(TRUE);
+
+      Filename := EMailTemplateLine.GetFileName(FilterRecord);
+      IF NOT DOFile.CreateDocumentFromReport(DocumentType, ReportSelection."Report ID", CustomReportLayout, ReportParameters, Filename, FilterRecord) THEN
+        EXIT(FALSE);
+
+
+      // Add background to the document
+      SetBackground(EMailTemplateLine, DOFile);
+      DOFile.INSERT(TRUE);
+
+      EXIT(NOT DOFile.ISEMPTY);
+    END;
+
+    [External]
+    PROCEDURE CreatePDFDoc@7(VAR DOFile@1000 : Record 6175301;VAR FilterRecord@1004 : RecordRef;EMailTemplateHeader@1007 : Record 6175283;EMailTemplateLine@1005 : Record 6175284;ShowRequestPage@1002 : Boolean;ReportSelectionUsage@1008 : Integer;CreatePDFA@1014 : Boolean) ReturnValue : Boolean;
+    VAR
+      ReportSelection@1015 : Record 77;
+      EMailTemplLineReport@1016 : Record 6175307;
+      DOFileTemp@1006 : TEMPORARY Record 6175301;
+      TemplateLineMergeFile@1003 : TEMPORARY Record 6175301;
+      DOTempBlob@1001 : Record 6175296;
+      DOEvents@1011 : Codeunit 6175298;
+      NoOfReports@1009 : Integer;
+      ProtectionIsHandled@1012 : Boolean;
+      Conformance@6086220 : Text;
+      Filename@6086221 : Text;
+      DocType@6086222 : Text;
+      DocVersion@6086223 : Text;
+    BEGIN
+      EXIT(CreateReports(FilterRecord, EMailTemplateHeader, EMailTemplateLine, ShowRequestPage, ReportSelectionUsage, CreatePDFA, FALSE, DOFile));
+    END;
+
+    LOCAL PROCEDURE SetBackground@14(VAR EMailTemplateLine@1000 : Record 6175284;VAR DOFile@1004 : Record 6175301);
+    VAR
+      DOFileTemp@1003 : TEMPORARY Record 6175301;
+      FPDOFileTemp@1002 : TEMPORARY Record 6175301;
+      LPDOFileTemp@1001 : TEMPORARY Record 6175301;
+    BEGIN
+      EMailTemplateLine.CALCFIELDS("Background PDF","Background First Page PDF","Background Last Page PDF");
+
+      // Note: custom first/last page PDF is only handled if a "default" background has been set on the template line
+      IF EMailTemplateLine."Background PDF".HASVALUE AND EMailTemplateLine."Background First Page PDF".HASVALUE AND EMailTemplateLine."Background Last Page PDF".HASVALUE THEN BEGIN // Background, First Page and Last Page Background
+        DOFileTemp."File Blob" := EMailTemplateLine."Background PDF";
+        FPDOFileTemp."File Blob" := EMailTemplateLine."Background First Page PDF";
+        LPDOFileTemp."File Blob" := EMailTemplateLine."Background Last Page PDF";
+        DOFile.SetBackgroundPDFWithFPAndLP(DOFileTemp,FPDOFileTemp,LPDOFileTemp,EMailTemplateLine."One Page Document Background" = EMailTemplateLine."One Page Document Background"::"First Page Background",EMailTemplateLine."Preserve Links");
+      END ELSE
+        IF EMailTemplateLine."Background PDF".HASVALUE AND EMailTemplateLine."Background First Page PDF".HASVALUE THEN BEGIN // Background and First Page Background
+          DOFileTemp."File Blob" := EMailTemplateLine."Background PDF";
+          FPDOFileTemp."File Blob" := EMailTemplateLine."Background First Page PDF";
+          DOFile.SetBackgroundPDFWithFP(DOFileTemp,FPDOFileTemp,EMailTemplateLine."Preserve Links");
+        END ELSE
+          IF EMailTemplateLine."Background PDF".HASVALUE AND EMailTemplateLine."Background Last Page PDF".HASVALUE THEN BEGIN // Background and Last Page Background
+            DOFileTemp."File Blob" := EMailTemplateLine."Background PDF";
+            LPDOFileTemp."File Blob" := EMailTemplateLine."Background Last Page PDF";
+            DOFile.SetBackgroundPDFWithLP(DOFileTemp,LPDOFileTemp,EMailTemplateLine."Preserve Links");
+          END ELSE
+            IF EMailTemplateLine."Background PDF".HASVALUE THEN BEGIN // Background
+              DOFileTemp."File Blob" := EMailTemplateLine."Background PDF";
+              DOFile.SetBackgroundPDF(DOFileTemp,EMailTemplateLine."Preserve Links");
+            END;
+    END;
+
+    [External]
+    PROCEDURE AppendXMLToPDF@5(VAR DOFileTemp@1000 : Record 6175301);
+    VAR
+      DOFileEDoc@1001 : TEMPORARY Record 6175301;
+      DOEDocResponse@1002 : Codeunit 6175311;
+    BEGIN
+      IF DOFileTemp.FINDFIRST THEN BEGIN
+        DOFileTemp.CALCFIELDS("File Blob");
+        DOEDocResponse.GetExportResponse(DOFileEDoc);
+        IF NOT DOFileEDoc.ISEMPTY THEN
+          DOFileTemp.AppendToPDF(DOFileEDoc);
+      END;
+    END;
+
+    [External]
+    PROCEDURE CreateAndSendMail@1160940005(VAR EMailTemplateLine@1160040010 : Record 6175284;VAR FilterRecord@1160940000 : RecordRef;VAR VariantRecord@1160040005 : Variant;VAR DOFile@1160040012 : Record 6175301;UseSMTP@1160040000 : Boolean;UseHandleDoc@1008 : Boolean;ReportSelectionUsage@1009 : Integer) MailIsSent : Boolean;
+    VAR
+      InfoTemp@1000 : TEMPORARY Record 6192860;
+    BEGIN
+      EXIT(CreateAndSendMailWithInfo(EMailTemplateLine,FilterRecord,VariantRecord,DOFile,UseSMTP,UseHandleDoc,ReportSelectionUsage,InfoTemp));
+    END;
+
+    [External]
+    PROCEDURE CreateAndSendMailWithInfo@25(VAR EMailTemplateLine@1160040010 : Record 6175284;VAR FilterRecord@1160940000 : RecordRef;VAR VariantRecord@1160040005 : Variant;VAR DOFile@1160040012 : Record 6175301;UseSMTP@1160040000 : Boolean;UseHandleDoc@1008 : Boolean;ReportSelectionUsage@1009 : Integer;VAR InfoTemp@1002 : Record 6192860) MailIsSent : Boolean;
+    VAR
+      EMailTemplateHeader@1160040011 : Record 6175283;
+      Cust@1160040003 : Record 18;
+      IssuedReminderHdr@1160040006 : Record 297;
+      IssuedFinChargeMemoHdr@1160040007 : Record 304;
+      OutlookMgt@1060000 : Codeunit 6175279;
+      DOMailMgt@1007 : Codeunit 6175306;
+      AttachOpenDoc@1160040002 : Codeunit 6175285;
+      LogMgt@1018 : Codeunit 6175319;
+      FileMgt@1013 : Codeunit 419;
+      FirstToContactNo@1160040009 : Code[20];
+      Recipients@1160940005 : Text;
+      Cc@1160940006 : Text;
+      Bcc@1160940007 : Text;
+      ReportParameters@1005 : Text;
+      DocumentFolder@1010 : Text;
+      ClientFileName@1003 : Text;
+      DoNotAttachOpenDoc@1160040008 : Boolean;
+      IsHandled@1020 : Boolean;
+      FRef@1000 : FieldRef;
+      SendCode@1023 : Record 6175300;
+      CreatedDocuments@1001 : TEMPORARY Record 6175301;
+      Attachments@1004 : TEMPORARY Record 6175301;
+      ElectronicDocuments@1006 : TEMPORARY Record 6175301;
+      IsEmailPreview@1011 : Boolean;
+      SendElectronicDocumentsUsingCDN@1012 : Boolean;
+      IsFallbackToPrint@1014 : Boolean;
+    BEGIN
+      // This function has more responsibility than what the name suggests
+
+      // FilterRecord might point to multiple records (when combine is used)
+      // - It is always records for the same email template and customer
+
+      // UseSMTP
+      // - FALSE = open email message modal (don't send e-doc in this case)
+      // - TRUE  = send email immediately (without modal)
+
+      // HandleDoc = True -> handle doc according to send code
+      //           = FALSE -> only handle mail and send e-doc (if not mail dialog is opened)
+
+      // Handle doc should always force mail to be sent immediately
+      IF (UseHandleDoc) THEN
+          UseSMTP := TRUE;
+
+      DOEvents.OnBeforeCreateAndSendMail(EMailTemplateLine,FilterRecord,VariantRecord, DOFile,UseSMTP ,UseHandleDoc, ReportSelectionUsage,MailIsSent,IsHandled);
+      IF IsHandled THEN
+        EXIT(TRUE);
+
+      PerformanceMgt.TaskBegin();
+      EMailTemplateHeader.GET(EMailTemplateLine."E-Mail Template Code");
+
+      EMailTemplateHeader.GetSendCode(FilterRecord, SendCode);
+      EMailTemplateHeader.GetRecipients(Recipients, Cc, Bcc, FirstToContactNo, FilterRecord, DoNotAttachOpenDoc);
+
+      IsEmailPreview := NOT UseSMTP;
+      IsFallbackToPrint := FallbackToPrint(SendCode, Recipients, IsEmailPreview);
+
+      IF EMailTemplateHeader."E-Mail is Mandatory" AND (Recipients = '') AND NOT IsFallbackToPrint THEN
+          ERROR(Text001);
+
+      // Check if proccessing must be skipped
+      IF SendCode.SkipEmail() AND (NOT SendCode.Print) AND (NOT SendCode.HasEDocCode()) THEN BEGIN
+        LogMgt.CreateSkipLogEntries(EMailTemplateLine,FilterRecord);
+        EXIT;
+      END;
+
+      SendElectronicDocumentsUsingCDN := UseSMTP; // Whenever the mail should be sent immediately, the e-doc should also be sent (if configured on the output profile)
+
+      IF DOFile.ISEMPTY() THEN BEGIN
+        // If DOFile is empty, reports and electronic documents must be created
+        CreateDocuments(FilterRecord, EMailTemplateHeader, EMailTemplateLine, ReportSelectionUsage, IsEmailPreview, NOT SendCode.EmailEDoc() AND IsEmailPreview, SendElectronicDocumentsUsingCDN, CreatedDocuments, Attachments, ElectronicDocuments);
+        IF SendCode.EmailPdf() THEN
+          DOFile.Append(CreatedDocuments);
+
+        IF (EMailTemplateHeader."Include Document Attachements" OR EMailTemplateHeader."Include Doc. Line Attachments") THEN
+          DOFile.Append(Attachments);
+
+        IF (SendCode.EmailEDoc()) THEN
+          DOFile.Append(ElectronicDocuments);
+      END;
+
+      // Check if the document should be printed
+      IF (UseHandleDoc AND SendCode.Print) OR IsFallbackToPrint THEN BEGIN
+        // PrintDoc creates reports again. Consider refactoring that and use what is in DOFile already.
+        PrintDocumentsWithFallback(EMailTemplateHeader, EMailTemplateLine, EMailTemplateHeader."Report-ID", FilterRecord, VariantRecord, FALSE, '', ReportSelectionUsage, CreatedDocuments, IsFallbackToPrint);
+
+        // Check if email should be sent, otherwise exit
+        IF (SendCode.EmailPdf() = FALSE) AND (SendCode.EmailEDoc() = FALSE) OR IsFallbackToPrint THEN
+          EXIT(TRUE);
+      END;
+
+      // Create zip or pdf with open documents
+      PerformanceMgt.EventBegin('CU 6175296 - Create open doc.');
+      IF (EMailTemplateLine."Attach Open Documents" OR (EMailTemplateLine."Attach/Merge Open Documents" > EMailTemplateLine."Attach/Merge Open Documents"::" ")) AND (DoNotAttachOpenDoc = FALSE) THEN BEGIN
+        IF EMailTemplateLine."Attach/Merge Open Documents" = EMailTemplateLine."Attach/Merge Open Documents"::" " THEN BEGIN// If "Attach Open Documents" is set to true. (Backwords compatible)
+          EMailTemplateLine."Attach/Merge Open Documents" := EMailTemplateLine."Attach/Merge Open Documents"::"Attach as one file (zip or pdf)";
+          EMailTemplateLine."Attach Open Documents" := FALSE;
+          EMailTemplateLine.MODIFY;
+        END;
+
+        IF EMailTemplateLine."Attach/Merge Open Documents" = EMailTemplateLine."Attach/Merge Open Documents"::"Attach as one file (zip or pdf)" THEN
+          EMailTemplateLine.TESTFIELD("Attach Open Doc. File Name");
+
+        CASE FilterRecord.NUMBER OF
+          DATABASE::Customer:
+            BEGIN
+              Cust.COPY(VariantRecord);
+              AttachOpenDoc.CreateOpenDocFiles(
+                DOFile,
+                Cust."No.",
+                Cust.GETRANGEMIN("Date Filter"),
+                Cust.GETRANGEMAX("Date Filter"),
+                EMailTemplateLine.GetAttachOpenDocFileName(FilterRecord),
+                EMailTemplateLine."Attach Open Documents Filter",
+                EMailTemplateLine."Attach/Merge Open Documents");
+            END;
+          DATABASE::"Issued Reminder Header":
+            BEGIN
+              IssuedReminderHdr.COPY(VariantRecord);
+              AttachOpenDoc.IssuedRemiderDocs(DOFile, IssuedReminderHdr."No.", EMailTemplateLine.GetAttachOpenDocFileName(FilterRecord), EMailTemplateLine."Attach/Merge Open Documents");
+            END;
+          DATABASE::"Issued Fin. Charge Memo Header":
+            BEGIN
+              IssuedFinChargeMemoHdr.COPY(VariantRecord);
+              AttachOpenDoc.IssuedFinChargeDocs(DOFile, IssuedFinChargeMemoHdr."No.", EMailTemplateLine.GetAttachOpenDocFileName(FilterRecord), EMailTemplateLine."Attach/Merge Open Documents");
+            END;
+        END;
+      END;
+      PerformanceMgt.EventEnd;
+
+      DOEvents.OnAttachFilesToMail(EMailTemplateLine,DOFile,FilterRecord,VariantRecord,UseSMTP);
+
+      // Send or open e-mail
+      IF IsEmailPreview THEN BEGIN
+        IF FileMgt.CanRunDotNetOnClient AND (EMailTemplateHeader."Open E-Mail with" = EMailTemplateHeader."Open E-Mail with"::Outlook) THEN BEGIN
+          OutlookMgt.NewOutlookMail(Recipients,Cc,Bcc,DOFile,FirstToContactNo,EMailTemplateLine,FilterRecord,TRUE);
+          MailIsSent := TRUE;
+        END ELSE BEGIN
+          DOMailMgt.NewDOMailWithInfo(Recipients,Cc,Bcc,DOFile,FirstToContactNo,EMailTemplateHeader,EMailTemplateLine,FilterRecord,InfoTemp);
+          DOMailMgt.OpenDOMail(OpenMailModal);
+          IF OpenMailModal THEN
+            MailIsSent := DOMailMgt.DOMailIsSent
+          ELSE
+            MailIsSent := TRUE;
+        END;
+      END ELSE BEGIN
+         IF Recipients <> '' THEN BEGIN
+          IF EMailTemplateHeader.HasReport AND DOFile.ISEMPTY THEN // No files to send - do not send a mail without PDF!
+            EXIT;
+          IF EMailTemplateHeader.SendUsingOutlook(FilterRecord) THEN BEGIN
+            IF NOT GUIALLOWED THEN
+              ERROR('You can not send Outlook Mails with NAS.');
+            OutlookMgt.NewOutlookMail(Recipients,Cc,Bcc,DOFile,FirstToContactNo,EMailTemplateLine,FilterRecord,FALSE);
+            MailIsSent := TRUE;
+          END ELSE BEGIN
+            DOMailMgt.NewDOMailWithInfo(Recipients,Cc,Bcc,DOFile,FirstToContactNo,EMailTemplateHeader,EMailTemplateLine,FilterRecord,InfoTemp);
+            DOMailMgt.SendDOMail;
+            MailIsSent := TRUE;
+          END;
+        END;
+      END;
+
+      PerformanceMgt.TaskEnd;
+    END;
+
+    [External]
+    PROCEDURE PrintDocuments@26(EMailTemplateHeader@1018 : Record 6175283;EMailTemplateLine@1000 : Record 6175284;ReportID@1002 : Integer;FilterRecord@1003 : RecordRef;VariantRecord@1001 : Variant;ShowPrintDialog@1010 : Boolean;PrinterName@1021 : Text[250];ReportSelectionUsage@1013 : Integer;VAR DocumentsToPrint@1009 : TEMPORARY Record 6175301);
+    VAR
+      DOSetup@1022 : Record 6175281;
+      DOFile@1004 : TEMPORARY Record 6175301;
+      EMailLog@1016 : Record 6175273;
+      FileMgt@1011 : Codeunit 419;
+      ReportLayoutMangement@1012 : Codeunit 6175284;
+      ReportingTriggers@1008 : Codeunit 2000000005;
+      LogMgt@1017 : Codeunit 6175319;
+      ContiniaPDF@1006 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      ContiniaPDFOnClient@1007 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF" RUNONCLIENT;
+      DotNetMemoryStream@1019 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.MemoryStream";
+      ClientDotNetMemoryStream@1020 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.MemoryStream" RUNONCLIENT;
+      ReadStream@1005 : InStream;
+      PrintHandled@1015 : Boolean;
+    BEGIN
+      PrintDocumentsWithFallback(EMailTemplateHeader, EMailTemplateLine, ReportID, FilterRecord, VariantRecord, ShowPrintDialog, PrinterName, ReportSelectionUsage, DocumentsToPrint, FALSE);
+    END;
+
+    [External]
+    PROCEDURE PrintDocumentsWithFallback@11(EMailTemplateHeader@1018 : Record 6175283;EMailTemplateLine@1000 : Record 6175284;ReportID@1002 : Integer;FilterRecord@1003 : RecordRef;VariantRecord@1001 : Variant;ShowPrintDialog@1010 : Boolean;PrinterName@1021 : Text[250];ReportSelectionUsage@1013 : Integer;VAR DocumentsToPrint@1009 : TEMPORARY Record 6175301;IsFallback@1014 : Boolean);
+    VAR
+      DOSetup@1022 : Record 6175281;
+      DOFile@1004 : TEMPORARY Record 6175301;
+      EMailLog@1016 : Record 6175273;
+      FileMgt@1011 : Codeunit 419;
+      ReportLayoutMangement@1012 : Codeunit 6175284;
+      ReportingTriggers@1008 : Codeunit 2000000005;
+      LogMgt@1017 : Codeunit 6175319;
+      ContiniaPDF@1006 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      ContiniaPDFOnClient@1007 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF" RUNONCLIENT;
+      DotNetMemoryStream@1019 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.MemoryStream";
+      ClientDotNetMemoryStream@1020 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.MemoryStream" RUNONCLIENT;
+      ReadStream@1005 : InStream;
+      PrintHandled@1015 : Boolean;
+    BEGIN
+      IF ReportID = 0 THEN
+        ReportID := EMailTemplateHeader.GetFirstReportId();
+
+      GlobalReportParameters := GetReportParameters(ReportID, FilterRecord, ShowPrintDialog, EMailTemplateLine.GetRequestPage());
+      IF GlobalReportParameters = 'Cancel' THEN
+        EXIT;
+
+      DOEvents.OnBeforePrint(EMailTemplateLine,ReportID,FilterRecord,VariantRecord,GlobalReportParameters,ShowPrintDialog,ReportSelectionUsage,PrintHandled);
+      IF PrintHandled THEN
+        EXIT;
+
+      PerformanceMgt.EventBegin('CU 6175296 - PrintDocuments');
+      IF CURRENTCLIENTTYPE IN [CLIENTTYPE::Web, CLIENTTYPE::Tablet, CLIENTTYPE::Phone] THEN
+          EMailTemplateLine."Print uses" := EMailTemplateLine."Print uses"::"PDF (From Service Tier)";
+
+      IF NOT DocumentsToPrint.FINDSET() AND (EMailTemplateLine."Print uses" <> EMailTemplateLine."Print uses"::Report) THEN BEGIN
+        // Create reports if no documents are provided and not print using Report
+        CreateReports(FilterRecord, EMailTemplateHeader, EMailTemplateLine, EMailTemplateLine."Show Request Page", ReportSelectionUsage, FALSE, TRUE, DocumentsToPrint);
+        IF (NOT DocumentsToPrint.FINDSET()) THEN
+          EXIT;
+      END;
+
+      DOSetup.GET;
+      CASE EMailTemplateLine."Print uses" OF
+        EMailTemplateLine."Print uses"::Report:
+          ReportLayoutMangement.CustomReportPrint('',ReportSelectionUsage,ReportID,EMailTemplateLine."Custom Report Layout Code",GlobalReportParameters,FilterRecord);
+
+        EMailTemplateLine."Print uses"::"PDF (From Client)":
+          IF FileMgt.CanRunDotNetOnClient THEN BEGIN
+            IF PrinterName = '' THEN
+              ReportingTriggers.GetPrinterName(ReportID,PrinterName);
+
+            ContiniaPDFOnClient := ContiniaPDFOnClient.PDF;
+            ContiniaPDFOnClient.Register;
+
+            // Print all files
+            REPEAT
+              DocumentsToPrint.CALCFIELDS("File Blob");
+              DocumentsToPrint."File Blob".CREATEINSTREAM(ReadStream);
+              DotNetMemoryStream := DotNetMemoryStream.MemoryStream;
+              COPYSTREAM(DotNetMemoryStream,ReadStream);
+              ClientDotNetMemoryStream := ClientDotNetMemoryStream.MemoryStream(DotNetMemoryStream.GetBuffer);
+
+              IF DOSetup."Print Timeout (sec.)" > 0 THEN
+                ContiniaPDFOnClient.PrintPDF(ClientDotNetMemoryStream,ShowPrintDialog,PrinterName,DOSetup."Print Timeout (sec.)")
+              ELSE
+                ContiniaPDFOnClient.PrintPDF(ClientDotNetMemoryStream,ShowPrintDialog,PrinterName);
+            UNTIL DocumentsToPrint.NEXT() = 0;
+          END;
+
+        EMailTemplateLine."Print uses"::"PDF (From Service Tier)":
+          BEGIN
+            IF PrinterName = '' THEN
+              ReportingTriggers.GetPrinterName(ReportID,PrinterName);
+
+            ContiniaPDF := ContiniaPDF.PDF;
+            ContiniaPDF.Register;
+
+            // Print all files
+            REPEAT
+              DocumentsToPrint.CALCFIELDS("File Blob");
+              DocumentsToPrint."File Blob".CREATEINSTREAM(ReadStream);
+
+              IF DOSetup."Print Timeout (sec.)" > 0 THEN
+                ContiniaPDF.PrintPDF(ReadStream,FALSE,PrinterName,DOSetup."Print Timeout (sec.)")
+              ELSE
+                ContiniaPDF.PrintPDF(ReadStream,FALSE,PrinterName)
+            UNTIL DocumentsToPrint.NEXT() = 0;
+          END;
+      END;
+
+      PerformanceMgt.EventEnd;
+
+      LogMgt.CreatePrintLogEntries(EMailTemplateLine,FilterRecord, IsFallback);
+      DOEvents.OnAfterPrint(EMailTemplateLine,ReportID,FilterRecord,VariantRecord,GlobalReportParameters,ShowPrintDialog,ReportSelectionUsage);
+    END;
+
+    [External]
+    PROCEDURE PrintDoc@4(EMailTemplateHeader@1018 : Record 6175283;EMailTemplateLine@1000 : Record 6175284;ReportID@1002 : Integer;FilterRecord@1003 : RecordRef;VariantRecord@1001 : Variant;ShowPrintDialog@1010 : Boolean;PrinterName@1021 : Text[250];ReportSelectionUsage@1013 : Integer);
+    VAR
+      DOSetup@1022 : Record 6175281;
+      DOFile@1004 : TEMPORARY Record 6175301;
+      EMailLog@1016 : Record 6175273;
+      FileMgt@1011 : Codeunit 419;
+      ReportLayoutMangement@1012 : Codeunit 6175284;
+      ReportingTriggers@1008 : Codeunit 2000000005;
+      DOEvents@1014 : Codeunit 6175298;
+      LogMgt@1017 : Codeunit 6175319;
+      ContiniaPDF@1006 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      ContiniaPDFOnClient@1007 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF" RUNONCLIENT;
+      DotNetMemoryStream@1019 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.MemoryStream";
+      ClientDotNetMemoryStream@1020 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.MemoryStream" RUNONCLIENT;
+      ReadStream@1005 : InStream;
+      PrintHandled@1015 : Boolean;
+    BEGIN
+      PrintDocuments(EMailTemplateHeader, EMailTemplateLine, ReportID, FilterRecord, VariantRecord, ShowPrintDialog, PrinterName, ReportSelectionUsage, DOFile);
+    END;
+
+    [External]
+    PROCEDURE SaveDoc@3(EMailTemplateHeader@1008 : Record 6175283;EMailTemplateLine@1004 : Record 6175284;ReportID@1003 : Integer;FilterRecord@1002 : RecordRef;VariantRecord@1001 : Variant;ReportSelectionUsage@1000 : Integer);
+    VAR
+      DOFile@1007 : TEMPORARY Record 6175301;
+      ReadStream@1009 : InStream;
+      ClientFilename@1005 : Text;
+      SaveHandled@1006 : Boolean;
+    BEGIN
+      IF ReportID = 0 THEN
+        ReportID := EMailTemplateHeader.GetFirstReportId();
+
+      DOEvents.OnBeforeSaveDoc(EMailTemplateLine,ReportID,FilterRecord,VariantRecord,ReportSelectionUsage,SaveHandled);
+      IF SaveHandled THEN
+        EXIT;
+
+      IF NOT CreateReports(FilterRecord, EMailTemplateHeader, EMailTemplateLine, EMailTemplateLine."Show Request Page", ReportSelectionUsage, FALSE, FALSE, DOFile) THEN
+        EXIT;
+
+      IF DOFile.IsPasswordProtected() THEN
+        DOFile."File Blob Password Protected".CREATEINSTREAM(ReadStream)
+      ELSE
+        DOFile."File Blob".CREATEINSTREAM(ReadStream);
+
+      ClientFilename := EMailTemplateLine.GetFileName(FilterRecord);
+      DOWNLOADFROMSTREAM(ReadStream,Text004,'',Text005,ClientFilename);
+    END;
+
+    [External]
+    PROCEDURE SetOpenMailModal@12(NewOpenMailModal@1000 : Boolean);
+    BEGIN
+      OpenMailModal := NewOpenMailModal;
+    END;
+
+    [External]
+    PROCEDURE GetReportParameters@8(ReportID@1003 : Integer;VAR FilterRecord@1004 : RecordRef;ShowRequestPage@1000 : Boolean;TemplateRequestPage@1002 : Text) ReportParameters : Text;
+    VAR
+      DOSetup@1001 : Record 6175281;
+      IsHandled@1006 : Boolean;
+    BEGIN
+      DOEvents.OnGetReportParameters(ReportID,FilterRecord,ShowRequestPage,TemplateRequestPage,IsHandled);
+      IF IsHandled OR (ReportID <= 0) THEN
+        EXIT(TemplateRequestPage);
+      IF ShowRequestPage AND GUIALLOWED THEN BEGIN
+        ReportParameters := REPORT.RUNREQUESTPAGE(ReportID,TemplateRequestPage);
+        IF ReportParameters = '' THEN // Cancel is pressed.
+          EXIT('Cancel');
+      END ELSE
+        ReportParameters := TemplateRequestPage;
+
+      // Add dates to statement parameters
+      DOSetup.GET;
+      IF (DOSetup.GetCustStatementReportNo(FALSE) > 0) AND (ReportID = DOSetup.GetCustStatementReportNo(FALSE)) THEN
+        ReportParameters := SetCustomerStatementDates(ReportParameters,FilterRecord);
+    END;
+
+    LOCAL PROCEDURE GetDocumentAttachments@13(VAR DOFile@1000 : Record 6175301;RecRef@1001 : RecordRef;FilenameFilter@1009 : Text;IncludeHeader@1012 : Boolean;IncludeLines@1013 : Boolean;ZipFiles@1014 : Boolean);
+    VAR
+      DocumentAttachment@1002 : Record 1173;
+      SalesHeader@1003 : Record 36;
+      ServiceHeader@1017 : Record 5900;
+      PurchaseHeader@1006 : Record 38;
+      DOFileTemp@1010 : TEMPORARY Record 6175301;
+      DOFileZipTemp@1015 : TEMPORARY Record 6175301;
+      ReadStream@1004 : InStream;
+      WriteStream@1005 : OutStream;
+      FRef@1007 : FieldRef;
+      RecNo@1008 : Code[20];
+      UseAttachment@1011 : Boolean;
+      ZipExists@1016 : Boolean;
+    BEGIN
+      IF (IncludeHeader = FALSE) AND (IncludeLines = FALSE) THEN
+        EXIT;
+
+      IF IncludeHeader AND IncludeLines THEN
+        DocumentAttachment.SETRANGE("Table ID",RecRef.NUMBER,RecRef.NUMBER + 1)
+      ELSE
+        IF IncludeHeader THEN
+          DocumentAttachment.SETRANGE("Table ID",RecRef.NUMBER)
+        ELSE
+          DocumentAttachment.SETRANGE("Table ID",RecRef.NUMBER + 1);
+
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Header":
+          BEGIN
+            RecRef.SETTABLE(SalesHeader);
+            DocumentAttachment.SETRANGE("Document Type",SalesHeader."Document Type");
+            DocumentAttachment.SETRANGE("No.",SalesHeader."No.")
+          END;
+        DATABASE::"Purchase Header":
+          BEGIN
+            RecRef.SETTABLE(PurchaseHeader);
+            DocumentAttachment.SETRANGE("Document Type",PurchaseHeader."Document Type");
+            DocumentAttachment.SETRANGE("No.",PurchaseHeader."No.");
+          END;
+        DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Service Invoice Header",
+        DATABASE::"Sales Invoice Header",
+        DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+          BEGIN
+            FRef := RecRef.FIELD(3);
+            RecNo := FRef.VALUE;
+            DocumentAttachment.SETRANGE("No.",RecNo);
+          END;
+        DATABASE::Customer,
+        DATABASE::Vendor,
+        DATABASE::Item,
+        DATABASE::Employee,
+        DATABASE::"Fixed Asset",
+        DATABASE::Resource,
+        DATABASE::Job:
+          BEGIN
+            FRef := RecRef.FIELD(1);
+            RecNo := FRef.VALUE;
+            DocumentAttachment.SETRANGE("No.",RecNo);
+          END;
+        DATABASE::"Service Header":
+          BEGIN
+            RecRef.SETTABLE(ServiceHeader);
+            DocumentAttachment.SETRANGE("Document Type", ServiceHeader."Document Type");
+            DocumentAttachment.SETRANGE("No.", ServiceHeader."No.");
+          END;
+        ELSE
+          EXIT;
+      END;
+
+      IF FilenameFilter = '' THEN
+        UseAttachment := TRUE
+      ELSE
+        DOFileTemp.SETFILTER(Filename,LOWERCASE(FilenameFilter));
+
+      IF DocumentAttachment.FINDSET THEN
+        REPEAT
+          IF FilenameFilter <> '' THEN BEGIN
+            DOFileTemp.INIT;
+            DOFileTemp.SetFilename(LOWERCASE(DocumentAttachment."File Name" + '.' + DocumentAttachment."File Extension"));
+            DOFileTemp.INSERT;
+            UseAttachment := NOT DOFileTemp.ISEMPTY;
+            DOFileTemp.DELETE;
+          END;
+
+          IF UseAttachment THEN BEGIN
+            IF ZipFiles THEN BEGIN
+              CLEAR(DOFileTemp."File Blob");
+              DOFileTemp."File Blob".CREATEOUTSTREAM(WriteStream);
+              DocumentAttachment."Document Reference ID".EXPORTSTREAM(WriteStream);
+              DOFileZipTemp.AddDOFileToZip(DOFileTemp,DocumentAttachment."File Name" + '.' + DocumentAttachment."File Extension");
+              ZipExists := TRUE;
+            END ELSE BEGIN
+              DOFile.INIT;
+              DOFile."File Blob".CREATEOUTSTREAM(WriteStream);
+              DocumentAttachment."Document Reference ID".EXPORTSTREAM(WriteStream);
+              DOFile.SetFilename(DocumentAttachment."File Name" + '.' + DocumentAttachment."File Extension");
+              DOFile.INSERT(TRUE);
+            END;
+          END;
+        UNTIL DocumentAttachment.NEXT = 0;
+
+      IF ZipExists THEN BEGIN
+        DOFile.INIT;
+        DOFile."File Blob" := DOFileZipTemp."File Blob";
+        DOFile.SetFilename(ZipFilename);
+        DOFile.INSERT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE ImportCertificate@1(VAR EMailTemplateHeader@1000 : Record 6175283);
+    VAR
+      DOFile@1002 : TEMPORARY Record 6175301;
+    BEGIN
+      IF DOFile.ImportClientCertificateFileWithDialog THEN BEGIN
+        EMailTemplateHeader."PDF Sign File Name" := DOFile.Filename;
+        EMailTemplateHeader."PDF Sign Certificate" := DOFile."File Blob";
+        EMailTemplateHeader.MODIFY;
+        END;
+    END;
+
+    [External]
+    PROCEDURE SetCustomerStatementDates@6(ReportParameters@1000 : Text;VAR FilterRecord@1001 : RecordRef) : Text;
+    VAR
+      Customer@1002 : Record 18;
+      XmlMgt@1004 : Codeunit 6175326;
+      XmlDoc@1003 : Codeunit 6175323;
+    BEGIN
+      IF FilterRecord.NUMBER = DATABASE::Customer THEN BEGIN
+        FilterRecord.SETTABLE(Customer);
+
+        IF ReportParameters = '' THEN
+          ReportParameters := '<?xml version="1.0" standalone="yes"?><ReportParameters><Options><Field name="StartDate" /><Field name="EndDate" /></Options></ReportParameters>';
+
+        XmlMgt.LoadXml(XmlDoc,ReportParameters);
+        IF SetRequestValue(XmlDoc,'StartDate',FORMAT(Customer.GETRANGEMIN("Date Filter"),0,9)) THEN
+          SetRequestValue(XmlDoc,'EndDate',FORMAT(Customer.GETRANGEMAX("Date Filter"),0,9));
+        ReportParameters := XmlDoc.OuterXml;
+      END;
+      EXIT(ReportParameters);
+    END;
+
+    LOCAL PROCEDURE SetRequestValue@2(VAR XmlDoc@1000 : Codeunit 6175323;FieldName@1001 : Text;FieldValue@1002 : Text) : Boolean;
+    VAR
+      XMLNode@1003 : Codeunit 6175324;
+    BEGIN
+      IF XmlDoc.SelectSingleNode(XMLNode,STRSUBSTNO('ReportParameters/Options/Field[@name="%1"]',FieldName)) THEN BEGIN
+        XMLNode.SetInnerText(FieldValue);
+        EXIT(TRUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE AddTemplateLineMergePdfToDocument@23(VAR EMailTemplateLine@1002 : Record 6175284;VAR DOFileTemp@1001 : TEMPORARY Record 6175301);
+    VAR
+      TemplateLineMergeFile@1000 : TEMPORARY Record 6175301;
+    BEGIN
+      EMailTemplateLine.CALCFIELDS("Merge PDF");
+      IF EMailTemplateLine."Merge PDF".HASVALUE THEN BEGIN
+        TemplateLineMergeFile.SetFilename('MergePDF.pdf');
+        TemplateLineMergeFile."File Blob" := EMailTemplateLine."Merge PDF";
+        DOFileTemp.MergeWithPDF(TemplateLineMergeFile);
+      END;
+    END;
+
+    LOCAL PROCEDURE PDFAConvertDocument@24(VAR EMailTemplateLine@1002 : Record 6175284;VAR DOFileTemp@1001 : TEMPORARY Record 6175301;VAR RecRef@1000 : RecordRef);
+    VAR
+      Conformance@1003 : Text;
+      Filename@1004 : Text;
+      DocType@1005 : Text;
+      DocVersion@1006 : Text;
+    BEGIN
+      // The following can only be applied if no PDF protection has been added
+      IF EMailTemplateLine.GetExportZugferd(RecRef, Conformance, Filename, DocType, DocVersion) THEN
+          DOFileTemp.ConvertToZUGFeRDPDFA(Conformance, Filename, DocType, DocVersion)
+      ELSE
+          DOFileTemp.ConvertToPDFA();
+
+      DOFileTemp.MODIFY();
+    END;
+
+    LOCAL PROCEDURE PasswordProtectOrSignDocument@21(VAR EMailTemplateHeader@1000 : Record 6175283;VAR EMailTemplateLine@1001 : Record 6175284;VAR DOFileTemp@1002 : TEMPORARY Record 6175301;VAR RecRef@1003 : RecordRef);
+    VAR
+      CertificateTempBlob@1004 : Record 6175296;
+    BEGIN
+      // PDF Password
+      DOFileTemp."PDF Password" := EMailTemplateLine.GetPDFPassword(RecRef);
+      DOFileTemp.PasswordProtectPDF();
+
+      // PDF Certificate signing - Signatures cannot be applied to a password protected PDF
+      IF DOFileTemp."PDF Password" = '' THEN BEGIN
+        EMailTemplateHeader.CALCFIELDS("PDF Sign Certificate");
+        IF EMailTemplateHeader."PDF Sign Certificate".HASVALUE THEN BEGIN
+          CertificateTempBlob.Blob := EMailTemplateHeader."PDF Sign Certificate";
+          DOFileTemp.DigitalSignPDF(CertificateTempBlob, EMailTemplateHeader."PDF Sign Password", EMailTemplateHeader."PDF Sign Reason", EMailTemplateHeader."PDF Sign Location", '', '');
+        END;
+      END;
+      DOFileTemp.MODIFY();
+    END;
+
+    [External]
+    PROCEDURE ImportHtmlTemplate@1160040034(VAR EMailTemplateLine@1000 : Record 6175284);
+    VAR
+      TempBlob@1002 : Record 99008535;
+      FileMgt@1001 : Codeunit 419;
+    BEGIN
+      FileMgt.BLOBImport(TempBlob,'');
+      EMailTemplateLine."HTML E-Mail Template" := TempBlob.Blob;
+      EMailTemplateLine.MODIFY;
+    END;
+
+    [External]
+    PROCEDURE ExportHtmlTemplate@1160040035(EMailTemplateLine@1000 : Record 6175284;CommonDialog@1001 : Boolean) ClientFileName : Text;
+    VAR
+      TempBlob@1003 : Record 99008535;
+      FileMgt@1002 : Codeunit 419;
+    BEGIN
+      EMailTemplateLine.CALCFIELDS("HTML E-Mail Template");
+      TempBlob.Blob := EMailTemplateLine."HTML E-Mail Template";
+      ClientFileName := FileMgt.BLOBExport(TempBlob,'.html',CommonDialog);
+    END;
+
+    [External]
+    PROCEDURE ShowHtmlTemplate@1160040036(EMailTemplateLine@1000 : Record 6175284);
+    BEGIN
+      HYPERLINK(ExportHtmlTemplate(EMailTemplateLine,FALSE));
+    END;
+
+    [External]
+    PROCEDURE EditHtmlTemplate@1160040037(EMailTemplateLine@1002 : Record 6175284);
+    VAR
+      DOSetup@1001 : Record 6175281;
+      TempBlob@1007 : Record 99008535;
+      FileMgt@1006 : Codeunit 419;
+      Process@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Diagnostics.Process" RUNONCLIENT;
+      ClientFileHelper@1005 : DotNet "'mscorlib'.System.IO.File" RUNONCLIENT;
+      ClientFileName@1003 : Text;
+      FileCreatedDateTime@1004 : DateTime;
+    BEGIN
+      DOSetup.GET;
+      DOSetup.TESTFIELD("Html edit command");
+      ClientFileName := ExportHtmlTemplate(EMailTemplateLine,FALSE);
+      FileCreatedDateTime := ClientFileHelper.GetLastWriteTime(ClientFileName);
+
+      Process := Process.Start(DOSetup."Html edit command",STRSUBSTNO('"%1"',ClientFileName));
+      Process.WaitForExit;
+
+      IF FileCreatedDateTime <> ClientFileHelper.GetLastWriteTime(ClientFileName) THEN
+        IF CONFIRM(Text003,FALSE) THEN BEGIN
+          FileMgt.BLOBImport(TempBlob,ClientFileName);
+          EMailTemplateLine."HTML E-Mail Template" := TempBlob.Blob;
+          EMailTemplateLine.MODIFY;
+        END;
+    END;
+
+    LOCAL PROCEDURE FallbackToPrint@9(OutputProfile@1000 : Record 6175300;Recipients@1001 : Text;IsEmailPreview@1002 : Boolean) : Boolean;
+    BEGIN
+      EXIT(NOT OutputProfile.Print AND (OutputProfile.Email = OutputProfile.Email::PDF) AND (Recipients = '') AND NOT IsEmailPreview AND OutputProfile."Fallback to Print");
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

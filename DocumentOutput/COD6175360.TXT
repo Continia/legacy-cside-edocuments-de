@@ -1,0 +1,72 @@
+OBJECT Codeunit 6175360 CDO CDN E-Doc Embed Req. Subs.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=02-09-24;
+    Time=12:53:48;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    SingleInstance=Yes;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Files@1000 : TEMPORARY Record 6175301;
+
+    PROCEDURE SetFiles@25(VAR DOFile@1000 : TEMPORARY Record 6175301);
+    BEGIN
+      ClearFiles();
+      CopyFiles(DOFile, Files);
+    END;
+
+    PROCEDURE GetFiles@21(VAR DOFile@1000 : TEMPORARY Record 6175301);
+    BEGIN
+      CopyFiles(Files, DOFile);
+    END;
+
+    PROCEDURE ClearFiles@19();
+    BEGIN
+      Files.DELETEALL();
+    END;
+
+    LOCAL PROCEDURE CopyFiles@18(VAR FromFile@1000 : Record 6175301;VAR ToFile@1001 : Record 6175301);
+    BEGIN
+      IF FromFile.FINDFIRST() THEN
+        REPEAT
+          FromFile.CALCFIELDS("File Blob", "File Blob Password Protected");
+          ToFile := FromFile;
+          ToFile.INSERT(TRUE);
+        UNTIL FromFile.NEXT = 0;
+    END;
+
+    [EventSubscriber(Codeunit,6086234,OnLoadTempFilesForAdditionalDocument)]
+    LOCAL PROCEDURE OnCreateAdditionalDocumentFromTempFile@1(DocHeader@1000 : Variant;VAR TempFile@1001 : TEMPORARY Record 6192839;VAR TempFilesLoaded@1002 : Boolean);
+    BEGIN
+      IF Files.FINDFIRST() THEN BEGIN
+          REPEAT
+            Files.CALCFIELDS("File Blob", "File Blob Password Protected");
+
+            TempFile.Name := Files.Filename;
+
+            IF (Files.IsPasswordProtected) THEN
+                TempFile.Data := Files."File Blob Password Protected"
+            ELSE
+             TempFile.Data := Files."File Blob";
+
+            TempFile.INSERT(TRUE);
+          UNTIL Files.NEXT = 0;
+
+          TempFilesLoaded := TRUE;
+        END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

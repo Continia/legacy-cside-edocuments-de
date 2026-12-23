@@ -1,0 +1,835 @@
+OBJECT Codeunit 6225501 CTS-CDN XML Structure Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=05-02-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      DocumentNodeMissingErr@1000 : TextConst 'DAN=Prim‘r XML-strukturnode blev ikke fundet.;DEU=Der Hauptknoten der XML-Struktur wurde nicht gefunden.;ENU=Main XML structure node was not found.;ESP=No se encontr¢ el nodo de estructura XML principal.;FIN=XML-rakenteen p„„solmukohtaa ei l”ytynyt.;FRA=Le noud de structure XML principal est introuvable.;NLD=Hoofdknooppunt XML Structuur is niet gevonden.;NOR=Hovednoden for XML-struktur ble ikke funnet.;PLK=Nie znaleziono gˆ¢wnego w©zˆa struktury XML.;SVE=Huvudnoden f”r XML-struktur hittades inte.;PTG=O n¢ da estrutura XML principal nÆo foi encontrado.';
+      XmlStructureXsdMgt@1004 : Codeunit 6225504;
+      EmptyGuid@1001 : GUID;
+
+    PROCEDURE ImportXMLStructure@6225500(StructureCode@6225500 : Code[20];StructureURL@6225501 : Text);
+    VAR
+      MainStructureXML@6225504 : Codeunit 6192820;
+      CSCToolbox@6225506 : Codeunit 6192831;
+      NameSpaces@6225507 : Codeunit 6192822;
+      NSNode@6225509 : Codeunit 6192821;
+      DocumentNode@6225510 : Codeunit 6192821;
+      XMLStructure@6225511 : Record 6225501;
+      StructureRefs@6225502 : Record 6225502;
+      IncludeBaseUrl@6225505 : Text;
+      I@6225508 : Integer;
+      XMLStructureSetup@1000 : Record 6225504;
+      SequenceNo@1001 : Integer;
+    BEGIN
+      IF NOT XMLStructureSetup.GET(StructureCode) THEN BEGIN
+        XMLStructureSetup.INIT;
+        XMLStructureSetup.Code := StructureCode;
+        XMLStructureSetup.INSERT;
+      END;
+      XMLStructure.SETRANGE(Code,StructureCode);
+      XMLStructure.DELETEALL;
+      StructureRefs.SETRANGE("XML Structure Code",StructureCode);
+      StructureRefs.DELETEALL;
+
+      DownloadStructureXML(MainStructureXML,StructureURL);
+      IncludeBaseUrl := StructureURL;
+      IF STRPOS(IncludeBaseUrl,'/') > 0 THEN
+        IncludeBaseUrl := COPYSTR(IncludeBaseUrl,1,LastIndexOf(IncludeBaseUrl,'/',TRUE)-1);
+
+      // First we read the Namespaces
+      MainStructureXML.CreateNamespaceManager;
+      MainStructureXML.SelectNodes(NameSpaces,'/ns:Structure/ns:Namespace');
+      FOR I := 0 TO NameSpaces.Count - 1 DO BEGIN
+        NameSpaces.GetItem(NSNode,I);
+        IF NOT NSNode.IsClear THEN
+          XMLStructure.AddNewNSStructure(StructureCode,NSNode.GetNodeAttribAsText('prefix'),NSNode.InnerText,SequenceNo);
+      END;
+
+      // Read Document
+      MainStructureXML.SelectSingleNode(DocumentNode,'/ns:Structure/ns:Document');
+
+      IF DocumentNode.IsClear THEN
+        ERROR(DocumentNodeMissingErr);
+
+      ReadElement(StructureCode,EmptyGuid,DocumentNode,IncludeBaseUrl,'',SequenceNo,-1);
+    END;
+
+    PROCEDURE ImportXMLStructureFromExample@4(StructureCode@1001 : Code[20];ExampleURL@1002 : Text;XsdStructureURL@1000 : Text);
+    VAR
+      ExampleXmlNSManager@1004 : Codeunit 6225400;
+      ExampleStructureXMLDoc@1003 : Codeunit 6192820;
+      XMLStructure@1007 : Record 6225501;
+      StructureRefs@1006 : Record 6225502;
+      XMLStructureSetup@1005 : Record 6225504;
+      RootNode@1009 : Codeunit 6192821;
+      RootNodeAttributeList@1010 : Codeunit 6192824;
+      RootNodeAttribute@1011 : Codeunit 6192823;
+      I@1012 : Integer;
+      SequenceNo@1013 : Integer;
+    BEGIN
+      IF NOT XMLStructureSetup.GET(StructureCode) THEN BEGIN
+        XMLStructureSetup.INIT;
+        XMLStructureSetup.Code := StructureCode;
+        XMLStructureSetup.INSERT;
+      END;
+      XMLStructure.SETRANGE(Code,StructureCode);
+      XMLStructure.DELETEALL;
+      StructureRefs.SETRANGE("XML Structure Code",StructureCode);
+      StructureRefs.DELETEALL;
+      XmlStructureXsdMgt.LoadXsdWithDependencies(XsdStructureURL);
+
+      DownloadStructureXML(ExampleStructureXMLDoc,ExampleURL);
+      ExampleStructureXMLDoc.GetDocumentElement(RootNode);
+
+      // Read Namespaces
+      RootNode.GetAttributes(RootNodeAttributeList);
+      FOR I := 0 TO RootNodeAttributeList.Count - 1 DO BEGIN
+        RootNodeAttributeList.Item(RootNodeAttribute,I);
+        IF STRPOS(RootNodeAttribute.GetName(),'xmlns:') = 1 THEN // Stores only namespaces with prefixes
+          XMLStructure.AddNewNSStructure(StructureCode,COPYSTR(RootNodeAttribute.GetName,7),RootNodeAttribute.GetValue,SequenceNo);
+      END;
+
+      ReadExampleElement(StructureCode,EmptyGuid,RootNode,'',-1,'',SequenceNo,FALSE);
+    END;
+
+    PROCEDURE UpdateXMLStructureWithExample@2(StructureCode@1001 : Code[20];ExampleURL@1002 : Text;XsdStructureURL@1000 : Text);
+    VAR
+      ExampleXmlNSManager@1004 : Codeunit 6225400;
+      ExampleStructureXMLDoc@1003 : Codeunit 6192820;
+      XMLStructure@1007 : Record 6225501;
+      StructureRefs@1006 : Record 6225502;
+      XMLStructureSetup@1005 : Record 6225504;
+      RootNode@1009 : Codeunit 6192821;
+      RootNodeAttributeList@1010 : Codeunit 6192824;
+      RootNodeAttribute@1011 : Codeunit 6192823;
+      I@1012 : Integer;
+      SequenceNo@1013 : Integer;
+    BEGIN
+      XmlStructureXsdMgt.LoadXsdWithDependencies(XsdStructureURL);
+
+      DownloadStructureXML(ExampleStructureXMLDoc,ExampleURL);
+      ExampleStructureXMLDoc.GetDocumentElement(RootNode);
+
+      // Read Namespaces
+      RootNode.GetAttributes(RootNodeAttributeList);
+      FOR I := 0 TO RootNodeAttributeList.Count - 1 DO BEGIN
+        RootNodeAttributeList.Item(RootNodeAttribute,I);
+        IF (STRPOS(RootNodeAttribute.GetName(),'xmlns:') = 1) AND NOT NameSpaceEntryExists(StructureCode,COPYSTR(RootNodeAttribute.GetName,7)) THEN
+          XMLStructure.AddNewNSStructure(StructureCode,COPYSTR(RootNodeAttribute.GetName,7),RootNodeAttribute.GetValue,SequenceNo);
+      END;
+
+      UpdateStructureElementFromExample(StructureCode,EmptyGuid,RootNode,'',-1,'',SequenceNo);
+    END;
+
+    PROCEDURE DownloadStructureXML@6225502(VAR XMLDoc@6225500 : Codeunit 6192820;FileURL@6225501 : Text);
+    VAR
+      TempBlob@6225502 : Record 6225539;
+      Http@6225503 : Codeunit 6192812;
+      WriteStream@6225504 : OutStream;
+      ReadStream@6225505 : InStream;
+    BEGIN
+      TempBlob.Data.CREATEOUTSTREAM(WriteStream);
+      Http.DownloadToStream(FileURL,WriteStream);
+      TempBlob.Data.CREATEINSTREAM(ReadStream);
+      XMLDoc.LoadFromStream(ReadStream);
+    END;
+
+    LOCAL PROCEDURE ReadElement@16(StructureCode@1007 : Code[20];ParentEntryId@1001 : GUID;VAR ElementNode@1002 : Codeunit 6192821;IncludeBaseUrl@1006 : Text;ParentXMLPath@1013 : Text;VAR SequenceNo@1000 : Integer;Depth@1016 : Integer);
+    VAR
+      ChildNodes@1003 : Codeunit 6192822;
+      Node@1005 : Codeunit 6192821;
+      TempNode@1009 : Codeunit 6192821;
+      IncludeElementNode@1015 : Codeunit 6192821;
+      IncludeStructureXML@1014 : Codeunit 6192820;
+      CurrentStructure@6225500 : Record 6225501;
+      StructureRefs@6225501 : Record 6225502;
+      I@1004 : Integer;
+      DocumentNode@1012 : Boolean;
+      Cardinality@1010 : Text;
+      Saved@1011 : Boolean;
+      IsAttribute@1017 : Boolean;
+    BEGIN
+      DocumentNode := ElementNode.Name = 'Document';
+      IsAttribute := ElementNode.Name = 'Attribute';
+
+      SequenceNo += 1;
+      CurrentStructure.INIT;
+
+      CurrentStructure.Code := StructureCode;
+      CurrentStructure."Entry ID" := CREATEGUID();
+      CurrentStructure.Sequence := SequenceNo;
+      CurrentStructure.INSERT;
+
+      IF IsAttribute THEN BEGIN
+        CurrentStructure."Maximum Occurrence" := 1;
+        IF ElementNode.GetNodeAttribAsText('usage') <> 'Optional' THEN
+          CurrentStructure."Minimum Occurrence" := 1;
+      END ELSE
+        CurrentStructure.SetCardinality(ElementNode.GetNodeAttribAsText('cardinality'));
+
+      CurrentStructure.Type := CurrentStructure.Type::Node;
+      IF (CurrentStructure."Maximum Occurrence" > 1) OR (CurrentStructure."Maximum Occurrence" = 0) THEN
+        CurrentStructure.Type := CurrentStructure.Type::NodeList;
+      IF IsAttribute THEN
+        CurrentStructure.Type := CurrentStructure.Type::Attribute;
+
+      CurrentStructure."Parent Entry ID" := ParentEntryId;
+      IF ParentEntryId <> EmptyGuid THEN
+        CurrentStructure."Line Child Node" := CurrentStructure.IsLineChild;
+
+      ParentEntryId := CurrentStructure."Entry ID";
+      Depth += 1;
+      CurrentStructure.Depth := Depth;
+
+      ElementNode.GetChildNodes(ChildNodes);
+      FOR I := 0 TO ChildNodes.Count - 1 DO BEGIN
+        ChildNodes.GetItem(Node,I);
+        CASE Node.Name OF
+          'Term':
+            BEGIN
+              IF IsAttribute THEN
+                CurrentStructure."XML Path" := STRSUBSTNO('%1/@%2',ParentXMLPath,Node.InnerText)
+              ELSE
+                CurrentStructure."XML Path" := STRSUBSTNO('%1/%2',ParentXMLPath,Node.InnerText);
+              ParentXMLPath := CurrentStructure."XML Path";
+
+              CurrentStructure."Format Identifier" := CurrentStructure.IsFormatIdentifier(Node.InnerText);
+              IF CurrentStructure."Format Identifier" THEN
+                CurrentStructure."Identification Points" := 100;
+
+              IF CurrentStructure.Type = CurrentStructure.Type::NodeList THEN
+                CurrentStructure."Line Node" := CurrentStructure.IsLineNode(Node.InnerText);
+            END;
+          'Name':
+            BEGIN
+              CurrentStructure.SetName(Node.InnerText);
+            END;
+          'Description':
+            BEGIN
+              CurrentStructure.SetDescription(Node.InnerText);
+            END;
+          'DataType':
+            BEGIN
+              CurrentStructure.ValidateDataType(Node.InnerText);
+            END;
+          'Reference':
+            BEGIN
+              CASE Node.GetNodeAttribAsText('type') OF
+                'BUSINESS_TERM': CurrentStructure."Business Term" := Node.InnerText;
+                'RULE':
+                  BEGIN
+                    StructureRefs.INIT;
+                    StructureRefs."XML Structure Code" := StructureCode;
+                    StructureRefs.Type := StructureRefs.Type::Rule;
+                    StructureRefs.ID := Node.InnerText;
+                    StructureRefs."Related Entry ID" := CurrentStructure."Entry ID";
+                    StructureRefs.INSERT;
+                  END;
+                'CODE_LIST':
+                  BEGIN
+                    StructureRefs.INIT;
+                    StructureRefs."XML Structure Code" := StructureCode;
+                    StructureRefs."Related Entry ID" := CurrentStructure."Entry ID";
+                    StructureRefs.Type := StructureRefs.Type::CodeList;
+                    StructureRefs.ID := Node.InnerText;
+                    StructureRefs.INSERT;
+                  END;
+              END;
+            END;
+          'Value':
+            BEGIN
+              IF Node.GetNodeAttribAsText('type') = 'DEFAULT' THEN
+                CurrentStructure."Default Value" := Node.InnerText;
+              CurrentStructure.SetExampleValue(Node.InnerText);
+            END;
+          'Attribute':
+            BEGIN
+              CurrentStructure.MODIFY;
+              ReadElement(StructureCode,ParentEntryId,Node,IncludeBaseUrl,ParentXMLPath,SequenceNo,Depth);
+            END;
+          'Element':
+            BEGIN
+              CurrentStructure.MODIFY;
+              ReadElement(StructureCode,ParentEntryId,Node,IncludeBaseUrl,ParentXMLPath,SequenceNo,Depth);
+            END;
+          'Include':
+            BEGIN
+              CurrentStructure.MODIFY;
+              DownloadStructureXML(IncludeStructureXML,STRSUBSTNO('%1/%2',IncludeBaseUrl,Node.InnerText));
+              IncludeStructureXML.GetDocumentElement(IncludeElementNode);
+              ReadElement(StructureCode,ParentEntryId,IncludeElementNode,IncludeBaseUrl,ParentXMLPath,SequenceNo,Depth);
+            END;
+         END;
+      END;
+
+      CurrentStructure.MODIFY;
+    END;
+
+    PROCEDURE GetDocumentNamespace@6225501(StructureCode@6225500 : Code[20];VAR Prefix@6225501 : Text;VAR URI@6225502 : Text);
+    VAR
+      XMLStructure@6225503 : Record 6225501;
+    BEGIN
+      XMLStructure.SETRANGE(Code,StructureCode);
+      XMLStructure.SETRANGE("Document Namespace",TRUE);
+      XMLStructure.SETRANGE(Type,XMLStructure.Type::NS);
+      IF XMLStructure.FINDFIRST THEN BEGIN
+        Prefix := XMLStructure."Node Name";
+        URI := XMLStructure."Default Value";
+      END;
+    END;
+
+    PROCEDURE GetDocumentNamespacePrefix@6225503(StructureCode@6225500 : Code[20]) Prefix : Text;
+    VAR
+      TempCombinedXMLStructure@6225503 : TEMPORARY Record 6225501;
+    BEGIN
+      GetCombinedExtensionStructure(TempCombinedXMLStructure,StructureCode);
+      TempCombinedXMLStructure.SETRANGE("Document Namespace",TRUE);
+      TempCombinedXMLStructure.SETRANGE(Type,TempCombinedXMLStructure.Type::NS);
+      IF TempCombinedXMLStructure.FINDFIRST THEN
+        EXIT(TempCombinedXMLStructure."Node Name");
+    END;
+
+    PROCEDURE GetNamespaceStructureEntries@15(StructureCode@1000 : Code[20];VAR TempNamespaceXMLStructure@1002 : TEMPORARY Record 6225501) : Boolean;
+    VAR
+      TempCombinedXMLStructure@1001 : TEMPORARY Record 6225501;
+    BEGIN
+      TempNamespaceXMLStructure.RESET;
+      TempNamespaceXMLStructure.DELETEALL;
+
+      GetCombinedExtensionStructure(TempCombinedXMLStructure,StructureCode);
+      TempCombinedXMLStructure.SETRANGE(Type,TempCombinedXMLStructure.Type::NS);
+      IF NOT TempCombinedXMLStructure.FINDSET THEN
+        EXIT(FALSE);
+      REPEAT
+        TempNamespaceXMLStructure.INIT;
+        TempNamespaceXMLStructure.TRANSFERFIELDS(TempCombinedXMLStructure);
+        TempNamespaceXMLStructure.INSERT;
+      UNTIL TempCombinedXMLStructure.NEXT = 0;
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE LastIndexOf@6085573(Text@161024012 : Text[1024];CharToFind@161024013 : Text[1];IgnoreCase@161024014 : Boolean) : Integer;
+    VAR
+      StartIndex@161024015 : Integer;
+    BEGIN
+      IF IgnoreCase THEN BEGIN
+        Text := UPPERCASE(Text);
+        CharToFind := UPPERCASE(CharToFind);
+      END;
+
+      StartIndex := STRLEN(Text);
+      WHILE StartIndex > 0 DO BEGIN
+        IF COPYSTR(Text,StartIndex,1) = CharToFind THEN
+          EXIT(StartIndex)
+        ELSE
+          StartIndex -= 1;
+      END;
+    END;
+
+    LOCAL PROCEDURE ReadExampleElement@18(StructureCode@1005 : Code[20];ParentEntryId@1003 : GUID;ElementNode@1002 : Codeunit 6192821;ParentXMLPath@1001 : Text;Depth@1000 : Integer;ParentElementName@1012 : Text;VAR SequenceNo@1004 : Integer;AddBetweenEntries@1017 : Boolean);
+    VAR
+      CurrentStructure@1007 : Record 6225501;
+      ChildElementNodeList@1009 : Codeunit 6192822;
+      ChildElementNode@1008 : Codeunit 6192821;
+      I@1010 : Integer;
+      TempNode@1006 : Codeunit 6192821;
+      PreviousChildElementName@1011 : Text;
+      XsdElementNode@1013 : Codeunit 6192821;
+      ElementAttributeList@1015 : Codeunit 6192824;
+      ElementAttribute@1014 : Codeunit 6192823;
+    BEGIN
+      SequenceNo += 1;
+
+      CurrentStructure.INIT;
+      CurrentStructure.Code := StructureCode;
+      CurrentStructure."Entry ID" := CREATEGUID();
+      IF AddBetweenEntries THEN BEGIN
+        CurrentStructure.Sequence := IdentifySequenceBetweenEntries(StructureCode,ParentEntryId,ParentElementName,ElementNode.Name);
+        IncrementSequenceInAllNextEntries(StructureCode,CurrentStructure.Sequence);
+      END ELSE
+        CurrentStructure.Sequence := SequenceNo;
+      CurrentStructure.INSERT;
+
+      XmlStructureXsdMgt.GetElementFromXsd(XsdElementNode,ParentElementName,ElementNode.Name);
+
+      IF XsdElementNode.IsClear THEN
+        CurrentStructure.SetCardinality('')
+      ELSE BEGIN
+        CurrentStructure."Minimum Occurrence" := XsdElementNode.GetNodeAttribAsInteger('minOccurs');
+        IF XsdElementNode.GetNodeAttribAsText('maxOccurs') <> 'unbounded' THEN
+          CurrentStructure."Maximum Occurrence" := XsdElementNode.GetNodeAttribAsInteger('maxOccurs');
+        // ELSE it's zero. Zero in this case means unlimited
+      END;
+
+      CurrentStructure.Type := CurrentStructure.Type::Node;
+      IF (CurrentStructure."Maximum Occurrence" > 1) OR (CurrentStructure."Maximum Occurrence" = 0) THEN
+       CurrentStructure.Type := CurrentStructure.Type::NodeList;
+      CurrentStructure."Parent Entry ID" := ParentEntryId;
+      IF ParentEntryId <> EmptyGuid THEN
+        CurrentStructure."Line Child Node" := CurrentStructure.IsLineChild;
+
+      ParentEntryId := CurrentStructure."Entry ID";
+      Depth += 1;
+      CurrentStructure.Depth := Depth;
+
+      CurrentStructure."Node Name" := ElementNode.Name;
+
+      IF ParentXMLPath <> '' THEN
+        CurrentStructure."XML Path" := STRSUBSTNO('%1/%2',ParentXMLPath,ElementNode.Name)
+      ELSE
+        CurrentStructure."XML Path" := STRSUBSTNO('%1/ubl:%2',ParentXMLPath,ElementNode.Name); // Workaround to add 'ubl' namespaceprefix for root
+      ParentXMLPath := CurrentStructure."XML Path";
+
+      CurrentStructure."Format Identifier" := CurrentStructure.IsFormatIdentifier(ElementNode.Name);
+      IF CurrentStructure."Format Identifier" THEN
+       CurrentStructure."Identification Points" := 100;
+
+      IF CurrentStructure.Type = CurrentStructure.Type::NodeList THEN
+       CurrentStructure."Line Node" := CurrentStructure.IsLineNode(ElementNode.Name);
+
+      //  CurrentStructure.SetDescription(TempNode.InnerText);
+      ElementNode.SelectSingleNode(TempNode,'text()');
+      IF NOT TempNode.IsClear THEN
+        CurrentStructure."Default Value" := COPYSTR(TempNode.GetInnerText,1,MAXSTRLEN(CurrentStructure."Default Value"));
+
+      CurrentStructure.ValidateDataType(XmlStructureXsdMgt.GetElementDataTypeFromXsd(ElementNode.Name));
+
+      CurrentStructure.MODIFY;
+
+      ElementNode.GetChildNodes(ChildElementNodeList);
+      FOR I := 0 TO ChildElementNodeList.Count - 1 DO BEGIN
+        ChildElementNodeList.GetItem(ChildElementNode,I);
+        IF NodeNameIsValid(ChildElementNode.Name) THEN BEGIN
+          IF ChildElementNode.Name <> PreviousChildElementName THEN BEGIN
+            ReadExampleElement(StructureCode,ParentEntryId,ChildElementNode,ParentXMLPath,Depth,ElementNode.Name,SequenceNo,AddBetweenEntries);
+          END ELSE BEGIN
+            UpdateStructureElementFromExample(StructureCode,ParentEntryId,ChildElementNode,ParentXMLPath,Depth,ElementNode.Name,SequenceNo);
+          END;
+          PreviousChildElementName := ChildElementNode.Name;
+        END;
+      END;
+
+      IF ParentElementName = '' THEN
+        EXIT;
+      IF ElementNode.GetAttributes(ElementAttributeList) THEN
+        FOR I := 0 TO ElementAttributeList.Count - 1 DO BEGIN
+          ElementAttributeList.Item(ElementAttribute,I);
+          ReadExampleAttribute(StructureCode,ParentEntryId,ElementAttribute,ParentXMLPath,Depth,ElementNode.Name,SequenceNo,AddBetweenEntries);
+        END;
+    END;
+
+    LOCAL PROCEDURE ReadExampleAttribute@17(StructureCode@1005 : Code[20];ParentEntryId@1003 : GUID;ElementAttribute@1002 : Codeunit 6192823;ParentXMLPath@1001 : Text;Depth@1000 : Integer;ParentElementName@1012 : Text;VAR SequenceNo@1004 : Integer;AddBetweenEntries@1014 : Boolean);
+    VAR
+      CurrentStructure@1007 : Record 6225501;
+      I@1010 : Integer;
+      XsdElementAttributeNode@1006 : Codeunit 6192821;
+    BEGIN
+      SequenceNo += 1;
+
+      CurrentStructure.INIT;
+      CurrentStructure.Code := StructureCode;
+      CurrentStructure."Entry ID" := CREATEGUID();
+      IF AddBetweenEntries THEN BEGIN
+        CurrentStructure.Sequence := IdentifySequenceBetweenEntries(StructureCode,ParentEntryId,ParentElementName,ElementAttribute.GetName);
+        IncrementSequenceInAllNextEntries(StructureCode,CurrentStructure.Sequence);
+      END ELSE
+        CurrentStructure.Sequence := SequenceNo;
+      CurrentStructure.INSERT;
+
+      CurrentStructure."Minimum Occurrence" := 1;
+      XmlStructureXsdMgt.GetAttributeFromXsd(XsdElementAttributeNode,ParentElementName,ElementAttribute.GetName());
+      IF NOT XsdElementAttributeNode.IsClear() THEN
+        IF XsdElementAttributeNode.GetNodeAttribAsText('use') = 'optional' THEN
+          CurrentStructure."Minimum Occurrence" := 0;
+      CurrentStructure."Maximum Occurrence" := 1;
+
+      CurrentStructure.Type := CurrentStructure.Type::Attribute;
+      CurrentStructure."Parent Entry ID" := ParentEntryId;
+      IF ParentEntryId <> EmptyGuid THEN
+        CurrentStructure."Line Child Node" := CurrentStructure.IsLineChild;
+
+      ParentEntryId := CurrentStructure."Entry ID";
+      Depth += 1;
+      CurrentStructure.Depth := Depth;
+
+      CurrentStructure."Node Name" := ElementAttribute.GetName();
+
+      CurrentStructure."XML Path" := STRSUBSTNO('%1/@%2',ParentXMLPath,ElementAttribute.GetName());
+      ParentXMLPath := CurrentStructure."XML Path";
+
+      CurrentStructure."Default Value" := COPYSTR(ElementAttribute.GetValue(),1,MAXSTRLEN(CurrentStructure."Default Value"));
+
+      CurrentStructure.MODIFY;
+    END;
+
+    LOCAL PROCEDURE UpdateStructureElementFromExample@49(StructureCode@1006 : Code[20];ParentEntryId@1004 : GUID;ElementNode@1003 : Codeunit 6192821;ParentXMLPath@1002 : Text;Depth@1001 : Integer;ParentElementName@1000 : Text;VAR SequenceNo@1005 : Integer);
+    VAR
+      CurrentXpath@1007 : Text;
+      XmlStructureToUpdate@1008 : Record 6225501;
+      ChildElementNodeList@1010 : Codeunit 6192822;
+      ChildElementNode@1009 : Codeunit 6192821;
+      I@1011 : Integer;
+      PreviousChildElementName@1012 : Text;
+    BEGIN
+      IF ParentXMLPath <> '' THEN
+        CurrentXpath := STRSUBSTNO('%1/%2',ParentXMLPath,ElementNode.Name)
+      ELSE
+        CurrentXpath := STRSUBSTNO('%1/ubl:%2',ParentXMLPath,ElementNode.Name); // Workaround to add 'ubl' namespaceprefix for root
+      IF NOT GetStructureFromXpath(StructureCode,XmlStructureToUpdate,CurrentXpath) THEN BEGIN
+        ReadExampleElement(StructureCode,ParentEntryId,ElementNode,ParentXMLPath,Depth,ParentElementName,SequenceNo,TRUE);
+        EXIT;
+      END;
+
+      Depth += 1;
+      ElementNode.GetChildNodes(ChildElementNodeList);
+      FOR I := 0 TO ChildElementNodeList.Count - 1 DO BEGIN
+        ChildElementNodeList.GetItem(ChildElementNode,I);
+        IF NodeNameIsValid(ChildElementNode.Name) THEN
+          UpdateStructureElementFromExample(StructureCode,XmlStructureToUpdate."Entry ID",ChildElementNode,CurrentXpath,Depth,ElementNode.Name,SequenceNo);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetStructureFromXpath@54(StructureCode@1002 : Code[20];VAR XmlStructureToUpdate@1000 : Record 6225501;XmlPath@1001 : Text) : Boolean;
+    BEGIN
+      XmlStructureToUpdate.SETRANGE(Code,StructureCode);
+      XmlStructureToUpdate.SETRANGE("XML Path",XmlPath);
+      EXIT(XmlStructureToUpdate.FINDFIRST);
+    END;
+
+    LOCAL PROCEDURE IdentifySequenceBetweenEntries@92(StructureCode@1002 : Code[20];ParentEntryId@1004 : GUID;ParentNodeName@1001 : Text;CurrentNodeName@1003 : Text) Sequence : Integer;
+    VAR
+      XmlStructure@1000 : Record 6225501;
+      CurrentXsdNodeList@1006 : Codeunit 6192822;
+      CurrentXsdNode@1005 : Codeunit 6192821;
+      CurrentXsdAttributesNodeList@1009 : Codeunit 6192822;
+      CurrentXsdAttributeNode@1010 : Codeunit 6192821;
+      I@1007 : Integer;
+      CurrName@1008 : Text;
+    BEGIN
+      XmlStructure.SETCURRENTKEY(Sequence);
+
+      XmlStructure.GET(ParentEntryId);
+      Sequence := XmlStructure.Sequence + 1;
+
+      XmlStructure.SETRANGE(Code,StructureCode);
+      XmlStructure.SETRANGE("Parent Entry ID",ParentEntryId);
+      XmlStructureXsdMgt.GetElementListFromXsd(CurrentXsdNodeList,ParentNodeName);
+
+      FOR I := 0 TO CurrentXsdNodeList.Count - 1 DO BEGIN
+        CurrentXsdNodeList.GetItem(CurrentXsdNode,I);
+        CurrName := CurrentXsdNode.GetNodeAttribAsText('ref');
+        XmlStructure.SETRANGE("Node Name",CurrName);
+        IF XmlStructure.FINDFIRST THEN
+          Sequence := GetLastNodeSequenceUnderNode(XmlStructure) + 1;
+        IF CurrentNodeName = CurrName THEN
+          EXIT;
+      END;
+
+      XmlStructureXsdMgt.GetAttributeListFromXsd(CurrentXsdAttributesNodeList,ParentNodeName);
+
+      FOR I := 0 TO CurrentXsdAttributesNodeList.Count - 1 DO BEGIN
+        CurrentXsdAttributesNodeList.GetItem(CurrentXsdAttributeNode,I);
+        CurrName := CurrentXsdAttributeNode.GetNodeAttribAsText('name');
+        XmlStructure.SETRANGE("Node Name",CurrName);
+        IF XmlStructure.FINDFIRST THEN
+          Sequence := XmlStructure.Sequence + 1;
+        IF CurrentNodeName = CurrName THEN
+          EXIT;
+      END;
+    END;
+
+    LOCAL PROCEDURE IncrementSequenceInAllNextEntries@84(StructureCode@1002 : Code[20];Sequence@1001 : Integer) : Boolean;
+    VAR
+      XmlStructure@1000 : Record 6225501;
+    BEGIN
+      XmlStructure.SETRANGE(Code,StructureCode);
+      XmlStructure.SETFILTER(Sequence,'%1..',Sequence);
+      IF NOT XmlStructure.FINDSET THEN
+        EXIT;
+      REPEAT
+        XmlStructure.Sequence += 1;
+        XmlStructure.MODIFY;
+      UNTIL XmlStructure.NEXT = 0;
+    END;
+
+    PROCEDURE GetCombinedExtensionStructure@3(VAR TempCombinedExtStructure@1000 : TEMPORARY Record 6225501;StructureCode@1001 : Code[20]);
+    VAR
+      XMLStructureSetup@1002 : Record 6225504;
+      TempCombinedDependencyStructure@1003 : TEMPORARY Record 6225501;
+      XMLStructure@1004 : Record 6225501;
+      XMLStructureExt@1005 : Record 6225506;
+      Sequence@1006 : Integer;
+      TempSingleCurrentStructure@1007 : TEMPORARY Record 6225501;
+      NodeIsHandled@1008 : Boolean;
+    BEGIN
+      TempCombinedExtStructure.RESET;
+      TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+      TempCombinedExtStructure.DELETEALL;
+      IF StructureCode = '' THEN
+        EXIT;
+      GetSingleStructure(TempSingleCurrentStructure,StructureCode);
+      XMLStructureSetup.GET(StructureCode);
+      IF XMLStructureSetup."Extends XML Structure Code" <> '' THEN BEGIN
+        GetCombinedExtensionStructure(TempCombinedDependencyStructure,XMLStructureSetup."Extends XML Structure Code");
+        TempCombinedDependencyStructure.SETCURRENTKEY(Sequence);
+        IF NOT TempCombinedDependencyStructure.FINDSET THEN
+          EXIT;
+        REPEAT
+          // Handle On Before
+          AddExtensionNodeTreeToCombinedStructure(StructureCode,TempSingleCurrentStructure,TempCombinedExtStructure,XMLStructureExt.Where::Before,Sequence,TempCombinedDependencyStructure."Entry ID");
+
+          // Handle Current
+          NodeIsHandled := HandleCurrentNodeExtensionActions(StructureCode,TempSingleCurrentStructure,TempCombinedExtStructure,TempCombinedDependencyStructure,Sequence);
+
+          // Handle On After
+          IF NOT NodeIsHandled THEN // Add After is not posssible if current node tree is removed by extension.
+            AddExtensionNodeTreeToCombinedStructure(StructureCode,TempSingleCurrentStructure,TempCombinedExtStructure,XMLStructureExt.Where::After,Sequence,TempCombinedDependencyStructure."Entry ID");
+        UNTIL TempCombinedDependencyStructure.NEXT = 0;
+      END ELSE BEGIN
+        XMLStructure.SETCURRENTKEY(Sequence);
+        XMLStructure.SETRANGE(Code,StructureCode);
+        IF NOT XMLStructure.FINDSET THEN
+          EXIT;
+        REPEAT
+          Sequence += 1;
+          TempCombinedExtStructure.INIT;
+          TempCombinedExtStructure.TRANSFERFIELDS(XMLStructure);
+          TempCombinedExtStructure.Sequence := Sequence;
+          TempCombinedExtStructure.INSERT;
+        UNTIL XMLStructure.NEXT = 0;
+      END;
+    END;
+
+    PROCEDURE GetLastNodeSequenceUnderNode@22(VAR TempStructure@1000 : Record 6225501) : Integer;
+    VAR
+      TempCombinedExtStructure@1001 : TEMPORARY Record 6225501;
+      XmlStructure@1002 : Record 6225501;
+    BEGIN
+      IF TempStructure.ISTEMPORARY THEN BEGIN
+        TempCombinedExtStructure.COPY(TempStructure,TRUE); // Extracting Combined structure from Temp structure
+        TempCombinedExtStructure.RESET;
+        TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+        TempCombinedExtStructure.SETRANGE("Parent Entry ID",TempStructure."Entry ID");
+        IF TempCombinedExtStructure.FINDLAST THEN
+          EXIT(GetLastNodeSequenceUnderNode(TempCombinedExtStructure))
+        ELSE
+          EXIT(TempStructure.Sequence);
+      END ELSE BEGIN
+        XmlStructure.SETCURRENTKEY(Sequence);
+        XmlStructure.SETRANGE(Code,TempStructure.Code);
+        XmlStructure.SETRANGE("Parent Entry ID",TempStructure."Entry ID");
+        IF XmlStructure.FINDLAST THEN
+          EXIT(GetLastNodeSequenceUnderNode(XmlStructure))
+        ELSE
+          EXIT(TempStructure.Sequence);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetSingleStructure@9(VAR TempStructure@1001 : TEMPORARY Record 6225501;StructureCode@1000 : Code[20]);
+    VAR
+      XMLStructure@1004 : Record 6225501;
+      Sequence@1002 : Integer;
+    BEGIN
+      TempStructure.SETCURRENTKEY(Sequence);
+      XMLStructure.SETCURRENTKEY(Sequence);
+      XMLStructure.SETRANGE(Code,StructureCode);
+      IF NOT XMLStructure.FINDSET THEN
+        EXIT;
+      REPEAT
+        Sequence += 1;
+        TempStructure.INIT;
+        TempStructure.TRANSFERFIELDS(XMLStructure);
+        TempStructure.Sequence := Sequence;
+        TempStructure.INSERT;
+      UNTIL XMLStructure.NEXT = 0;
+    END;
+
+    PROCEDURE IsStructureEntryParentIdCorrect@8(VAR TempCombinedStructure@1000 : TEMPORARY Record 6225501) : Boolean;
+    VAR
+      TempCombinedParentStructure@1001 : TEMPORARY Record 6225501;
+      TempCombinedParentBySequenceStructure@1002 : TEMPORARY Record 6225501;
+    BEGIN
+      TempCombinedParentStructure.COPY(TempCombinedStructure,TRUE);
+      TempCombinedParentStructure.RESET;
+      TempCombinedParentBySequenceStructure.COPY(TempCombinedStructure,TRUE);
+      TempCombinedParentBySequenceStructure.RESET;
+      TempCombinedParentBySequenceStructure.SETCURRENTKEY(Sequence);
+
+      TempCombinedParentBySequenceStructure.SETRANGE(Sequence,0,TempCombinedStructure.Sequence);
+      TempCombinedParentBySequenceStructure.SETRANGE(Depth,TempCombinedStructure.Depth-1);
+      IF NOT TempCombinedParentStructure.GET(TempCombinedStructure."Parent Entry ID") AND NOT TempCombinedParentBySequenceStructure.FINDLAST THEN
+        EXIT(TRUE);
+      EXIT(TempCombinedParentStructure."Entry ID" = TempCombinedParentBySequenceStructure."Entry ID");
+    END;
+
+    LOCAL PROCEDURE AddExtensionNodeTreeToCombinedStructure@6(StructureCode@1003 : Code[20];VAR TempSingleCurrentStructure@1002 : TEMPORARY Record 6225501;VAR TempCombinedExtStructure@1006 : TEMPORARY Record 6225501;AddWhere@1000 : Integer;VAR Sequence@1005 : Integer;CombinedDependencyStructureEntryId@1007 : GUID);
+    VAR
+      XMLStructureExt@1001 : Record 6225506;
+      LastNodeSequenceUnderNode@1004 : Integer;
+    BEGIN
+      XMLStructureExt.SETRANGE("Extension Code",StructureCode);
+      XMLStructureExt.SETRANGE("Reference Entry ID",CombinedDependencyStructureEntryId);
+      XMLStructureExt.SETRANGE(Type,XMLStructureExt.Type::Add);
+      XMLStructureExt.SETRANGE(Where,AddWhere);
+      IF XMLStructureExt.FINDFIRST THEN BEGIN
+        TempSingleCurrentStructure.GET(XMLStructureExt."Extension Entry ID");
+        LastNodeSequenceUnderNode := GetLastNodeSequenceUnderNode(TempSingleCurrentStructure);
+        TempSingleCurrentStructure.SETRANGE(Sequence,TempSingleCurrentStructure.Sequence,LastNodeSequenceUnderNode);
+        TempSingleCurrentStructure.FINDSET;
+        REPEAT
+          Sequence += 1;
+          TempCombinedExtStructure.INIT;
+          TempCombinedExtStructure.TRANSFERFIELDS(TempSingleCurrentStructure);
+          TempCombinedExtStructure.Sequence := Sequence;
+          TempCombinedExtStructure.INSERT;
+        UNTIL TempSingleCurrentStructure.NEXT = 0;
+      END;
+    END;
+
+    LOCAL PROCEDURE HandleCurrentNodeExtensionActions@7(StructureCode@1005 : Code[20];VAR TempSingleCurrentStructure@1004 : TEMPORARY Record 6225501;VAR TempCombinedExtStructure@1003 : TEMPORARY Record 6225501;VAR TempCombinedDependencyStructure@1002 : TEMPORARY Record 6225501;VAR Sequence@1001 : Integer) NodeIsHandled : Boolean;
+    VAR
+      XMLStructureExt@1000 : Record 6225506;
+      RemoveNodesUnderSequence@1006 : Integer;
+      BackupRecordId@1007 : RecordID;
+    BEGIN
+      Sequence += 1;
+      TempCombinedExtStructure.INIT;
+      XMLStructureExt.SETRANGE("Extension Code",StructureCode);
+      XMLStructureExt.SETRANGE("Reference Entry ID",TempCombinedDependencyStructure."Entry ID");
+      XMLStructureExt.SETFILTER(Type,'%1|%2',XMLStructureExt.Type::Remove,XMLStructureExt.Type::Replace);
+      IF XMLStructureExt.FINDFIRST THEN BEGIN
+        IF XMLStructureExt.Type = XMLStructureExt.Type::Replace THEN BEGIN
+          TempSingleCurrentStructure.GET(XMLStructureExt."Extension Entry ID");
+          TempCombinedExtStructure.TRANSFERFIELDS(TempSingleCurrentStructure);
+          TempCombinedExtStructure.Sequence := Sequence;
+          TempCombinedExtStructure.INSERT;
+
+          // Replace all child Parent Entry Ids
+          BackupRecordId := TempCombinedDependencyStructure.RECORDID;
+          TempCombinedDependencyStructure.SETRANGE("Parent Entry ID",TempCombinedDependencyStructure."Entry ID");
+          TempCombinedDependencyStructure.MODIFYALL("Parent Entry ID",TempCombinedExtStructure."Entry ID");
+          TempCombinedDependencyStructure.SETRANGE("Parent Entry ID");
+          TempCombinedDependencyStructure.GET(BackupRecordId);
+        END ELSE IF XMLStructureExt.Type = XMLStructureExt.Type::Remove THEN BEGIN
+          RemoveNodesUnderSequence := GetLastNodeSequenceUnderNode(TempCombinedDependencyStructure);
+          IF TempCombinedDependencyStructure.Sequence < RemoveNodesUnderSequence THEN
+            REPEAT
+              TempCombinedDependencyStructure.NEXT;
+            UNTIL TempCombinedDependencyStructure.Sequence = RemoveNodesUnderSequence;
+          NodeIsHandled := TRUE; // Required to know if node tree is removed to skip adding after removed node
+        END;
+      END ELSE BEGIN
+        TempCombinedExtStructure.TRANSFERFIELDS(TempCombinedDependencyStructure);
+        TempCombinedExtStructure.Sequence := Sequence;
+        TempCombinedExtStructure.INSERT;
+      END;
+    END;
+
+    LOCAL PROCEDURE NodeNameIsValid@14(NodeName@1000 : Text) : Boolean;
+    BEGIN
+      EXIT(
+        (STRPOS(NodeName,'#') <> 1) AND
+        (NodeName <> 'TestInstance')
+      )
+    END;
+
+    LOCAL PROCEDURE NameSpaceEntryExists@24(StructureCode@1000 : Code[20];NameSpacePrefix@1001 : Text) : Boolean;
+    VAR
+      XMLStructure@1002 : Record 6225501;
+    BEGIN
+      XMLStructure.SETRANGE(Code,StructureCode);
+      XMLStructure.SETRANGE(Type,XMLStructure.Type::NS);
+      XMLStructure.SETRANGE("Node Name",NameSpacePrefix);
+      EXIT(XMLStructure.FINDFIRST);
+    END;
+
+    PROCEDURE FindFirstXmlStructureEntryByETableField@1(XmlStructureCode@1000 : Code[20];eTableNo@1001 : Integer;eTableFieldNo@1002 : Integer;VAR TempXmlStructure@1003 : TEMPORARY Record 6225501) Found : Boolean;
+    BEGIN
+      FilterXmlStructureEntryByETableField(XmlStructureCode,eTableNo,eTableFieldNo,TempXmlStructure);
+      EXIT(TempXmlStructure.FINDFIRST);
+    END;
+
+    PROCEDURE FindFirstXmlStructureEntryByETableField2@11(XmlStructureCode@1000 : Code[20];eTableNo@1001 : Integer;eTableFieldNo@1002 : Integer;LineChildNode@1004 : Boolean;VAR TempXmlStructure@1003 : TEMPORARY Record 6225501) Found : Boolean;
+    BEGIN
+      FilterXmlStructureEntryByETableField(XmlStructureCode,eTableNo,eTableFieldNo,TempXmlStructure);
+      TempXmlStructure.SETRANGE("Line Child Node",LineChildNode);
+      EXIT(TempXmlStructure.FINDFIRST);
+    END;
+
+    LOCAL PROCEDURE FilterXmlStructureEntryByETableField@12(XmlStructureCode@1004 : Code[20];eTableNo@1003 : Integer;eTableFieldNo@1002 : Integer;VAR TempXmlStructure@1000 : TEMPORARY Record 6225501);
+    BEGIN
+      GetCombinedExtensionStructure(TempXmlStructure,XmlStructureCode);
+      TempXmlStructure.SETRANGE("Table No.",eTableNo);
+      TempXmlStructure.SETRANGE("Field No.",eTableFieldNo);
+    END;
+
+    PROCEDURE SetDocAdvMappingFilterRecRef@5(VAR RecRef@1000 : RecordRef;TempCombinedExtStructure@1004 : TEMPORARY Record 6225501);
+    VAR
+      AdvancedMapping@1002 : Record 6225503;
+      FilterRef@1003 : FieldRef;
+    BEGIN
+      AdvancedMapping.SETRANGE("Related Entry ID",TempCombinedExtStructure."Entry ID");
+      AdvancedMapping.SETFILTER(Direction,'%1|%2',AdvancedMapping.Direction::Both,AdvancedMapping.Direction::Outgoing);
+      IF AdvancedMapping.FINDSET THEN
+        REPEAT
+          IF AdvancedMapping."Table No." = RecRef.NUMBER THEN BEGIN
+            FilterRef := RecRef.FIELD(AdvancedMapping."Field No.");
+            CASE UPPERCASE(FORMAT(FilterRef.TYPE)) OF
+              'INTEGER','OPTION':
+                FilterRef.SETRANGE(AdvancedMapping."Fixed Value (Integer)");
+              'TEXT','CODE':
+                FilterRef.SETRANGE(AdvancedMapping."Fixed Value");
+              'DECIMAL':
+                FilterRef.SETRANGE(AdvancedMapping."Fixed Value (Decimal)");
+              'BOOLEAN':
+                FilterRef.SETRANGE(AdvancedMapping."Fixed Value (Boolean)");
+              'DATE','DATETIME':
+                FilterRef.SETRANGE(AdvancedMapping."Fixed Value (Date)");
+              //ELSE
+              // TODO: ApplicationInsights.Log;
+            END;
+            //ELSE
+              // TODO: ApplicationInsights.Log;
+          END;
+        UNTIL AdvancedMapping.NEXT = 0;
+    END;
+
+    PROCEDURE IsVariantEmpty@21(VariantToCheck@1000 : Variant) : Boolean;
+    VAR
+      EmptyGuid@1001 : GUID;
+    BEGIN
+      CASE TRUE OF
+        VariantToCheck.ISBOOLEAN: EXIT(FORMAT(VariantToCheck) = FORMAT(FALSE));
+        VariantToCheck.ISDECIMAL,VariantToCheck.ISINTEGER,VariantToCheck.ISOPTION : EXIT(FORMAT(VariantToCheck) = FORMAT(0));
+        VariantToCheck.ISGUID: EXIT(FORMAT(EmptyGuid) = FORMAT(VariantToCheck));
+        ELSE
+          EXIT(STRLEN(FORMAT(VariantToCheck)) = 0);
+      END;
+    END;
+
+    PROCEDURE LinesInStructureSupported@10(StructureCode@1000 : Code[20]) : Boolean;
+    VAR
+      XMLStructure@1001 : Record 6225501;
+    BEGIN
+      XMLStructure.SETRANGE(Code,StructureCode);
+      XMLStructure.SETRANGE("Line Node",TRUE);
+      EXIT(NOT XMLStructure.ISEMPTY);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

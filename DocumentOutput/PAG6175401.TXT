@@ -1,0 +1,179 @@
+OBJECT Page 6175401 CDO Download Country Template
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-06-24;
+    Time=13:11:12;
+    Version List=CDOW114.00.00.8.01.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Download skabeloner;
+               DEU=Vorlagen herunterladen;
+               ENU=Download templates;
+               ESP=Descargar plantillas;
+               FRA=TÇlÇcharger modäle;
+               NLD=Sjablonen downloaden;
+               NOR=Last ned mal;
+               SVE=Ladda ner mallar];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    SourceTable=Table9;
+    PageType=Worksheet;
+    SourceTableTemporary=Yes;
+    ShowFilter=No;
+    OnOpenPage=BEGIN
+                 InitPage();
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       ImportCountry := CountryCodeToImport = Code;
+                       LineStyle := GetStyle;
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                CaptionML=[DAN=Land;
+                           DEU=Land;
+                           ENU=Country;
+                           ESP=Pa°s;
+                           FRA=Pays;
+                           NLD=Land;
+                           NOR=Land;
+                           SVE=Land];
+                GroupType=Repeater }
+
+    { 5   ;2   ;Field     ;
+                Name=Import;
+                CaptionML=[DAN=Import;
+                           DEU=Importieren;
+                           ENU=Import;
+                           ESP=Importar;
+                           FRA=Importer;
+                           NLD=Importeren;
+                           NOR=Innles;
+                           SVE=Importera];
+                SourceExpr=ImportCountry;
+                OnValidate=BEGIN
+                             IF ImportCountry THEN
+                               CountryCodeToImport := Code
+                             ELSE
+                               IF CountryCodeToImport = Code THEN
+                                 CountryCodeToImport := '';
+                             CurrPage.UPDATE(FALSE);
+                           END;
+                            }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                SourceExpr=Code;
+                Editable=FALSE;
+                StyleExpr=LineStyle }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                SourceExpr=Name;
+                Editable=FALSE;
+                StyleExpr=LineStyle }
+
+  }
+  CODE
+  {
+    VAR
+      LineStyle@1003 : Text;
+      ImportCountry@1000 : Boolean;
+      CountryCodeToImport@1001 : Code[10];
+      CurrCountry@1002 : Code[10];
+      NavVer@1004 : Code[10];
+      MustSelect@1006 : TextConst 'DAN=Du skal angive et land.;DEU=Sie mÅssen ein Land auswÑhlen.;ENU=You must select Country.;ESP=Debe seleccionar un pa°s.;FRA=Vous devez sÇlectionner Pays.;NLD=U dient een Land te selecteren.;NOR=Du mÜ angi et land.;SVE=Du mÜste vÑlja Land.';
+      CouldNotDownload@1005 : TextConst 'DAN=Kunne ikke downloade skabelon fra: %1;DEU=Vorlage konnte nicht von %1 heruntergeladen werden;ENU=Could not download template from: %1;ESP=No se pudo descargar la plantilla de %1;FRA=Impossible de tÇlÇcharger modäle depuisˇ: %1;NLD=Kan sjabloon niet downloaden van: %1;NOR=Kunne ikke laste ned mal fra: %1;SVE=Kunde inte ladda ner mallen frÜn: %1';
+
+    LOCAL PROCEDURE InitPage@1();
+    VAR
+      DOFunctions@1000 : Codeunit 6175299;
+    BEGIN
+      NewRec('AU','Australia');
+      NewRec('BE','Belgium');
+      NewRec('DE','Germany');
+      NewRec('DK','Denmark');
+      NewRec('ES','Spain');
+      NewRec('FR','France');
+      NewRec('GB','Great Britan');
+      NewRec('NO','Norway');
+      NewRec('NL','Netherlands');
+      NewRec('NZ','New Zealand');
+      NewRec('SE','Sweden');
+      NewRec('US','USA');
+      NewRec('W1','Worldwide (English)');
+      CurrCountry := DOFunctions.GetCountryCode;
+      CountryCodeToImport := CurrCountry;
+
+      // AT and CH uses german template.
+      IF CountryCodeToImport IN ['AT', 'CH'] THEN
+          CountryCodeToImport := 'DE';
+
+      // If country code does not exist, choose W1
+      Rec.SETRANGE(Code, CountryCodeToImport);
+      IF Rec.ISEMPTY THEN
+          CountryCodeToImport := 'W1';
+      Rec.SETRANGE(Code);
+
+      NavVer := DOFunctions.GetValidNAVVer;
+      FINDFIRST;
+    END;
+
+    LOCAL PROCEDURE NewRec@2(NewCode@1000 : Code[10];NewName@1001 : Text);
+    VAR
+      CountryRegion@1002 : Record 9;
+    BEGIN
+      Code := NewCode;
+      IF CountryRegion.GET(NewCode) AND (CountryRegion.Name <> '') THEN
+        Name := CountryRegion.Name
+      ELSE
+        Name := NewName;
+      INSERT;
+    END;
+
+    LOCAL PROCEDURE GetStyle@3() : Text;
+    BEGIN
+      IF Code = CurrCountry THEN
+        EXIT('Strong');
+    END;
+
+    [External]
+    PROCEDURE DownloadAndImport@4();
+    VAR
+      EMailTemplImpWorkshtL@1000 : TEMPORARY Record 6175289;
+      EMailTemplateImportWorkshPage@1006 : Page 6175321;
+      HttpMgt@1003 : Codeunit 6175322;
+      XmlSettingsDoc@1002 : Codeunit 6175323;
+      XmlDocument@1004 : Codeunit 6175323;
+      XmlNode@1001 : Codeunit 6175324;
+      Address@1005 : Text;
+    BEGIN
+      Address := HttpMgt.GetTemplateAddress(CountryCodeToImport,NavVer);
+      IF Address = '' THEN
+        EXIT;
+      IF HttpMgt.TryDownloadXmlFile(XmlDocument,Address) THEN BEGIN
+        EMailTemplateImportWorkshPage.SetCountryCode(CountryCodeToImport);
+        EMailTemplateImportWorkshPage.PageImportXMLToWorksheet(XmlDocument);
+        COMMIT;
+        EMailTemplateImportWorkshPage.LOOKUPMODE := TRUE;
+        IF EMailTemplateImportWorkshPage.RUNMODAL = ACTION::LookupOK THEN
+          EMailTemplateImportWorkshPage.PageCreateTemplates();
+        CurrPage.CLOSE;
+      END ELSE
+        MESSAGE(CouldNotDownload,Address);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,92 @@
+OBJECT Page 6086233 CTS-CDN DC Templ. Profile Rel.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-12-21;
+    Time=01:00:00;
+    Version List=DNW17.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Netv‘rksprofiler;
+               DEU=Netzwerkprofile;
+               ENU=Network Profiles;
+               ESP=Perfiles de red;
+               FIN=Verkkoprofiilit;
+               FRA=Profils r‚seau;
+               NLD=Netwerkprofielen;
+               NOR=Nettverksprofiler;
+               PLK=Profile sieciowe;
+               SVE=N„tverksprofiler;
+               PTG=Perfis Rede];
+    SourceTable=Table6086235;
+    PageType=List;
+    OnAfterGetRecord=BEGIN
+                       UpdateFields;
+                     END;
+
+    OnInsertRecord=BEGIN
+                     IF "Network Profile ID" = 0 THEN
+                       EXIT(FALSE);
+                   END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="Document Category";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="XML Master Template";
+                Visible=FALSE }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Network Profile ID";
+                OnValidate=BEGIN
+                             UpdateFields
+                           END;
+                            }
+
+    { 6   ;2   ;Field     ;
+                Name=ProfileDescription;
+                CaptionML=[DAN=Beskrivelse;
+                           DEU=Beschreibung;
+                           ENU=Description;
+                           ESP=Descripci¢n;
+                           FIN=Kuvaus;
+                           FRA=Description;
+                           NLD=Omschrijving;
+                           NOR=Beskrivelse;
+                           PLK=Opis;
+                           SVE=Beskrivning;
+                           PTG=Descri‡Æo];
+                SourceExpr=ProfileDescription;
+                Editable=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      ProfileDescription@1000 : Text[250];
+
+    LOCAL PROCEDURE UpdateFields@1();
+    VAR
+      CDNNetworkProfile@1000 : Record 6086222;
+    BEGIN
+      CDNNetworkProfile.GET("Network Profile ID");
+      ProfileDescription := CDNNetworkProfile.Description;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

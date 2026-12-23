@@ -1,0 +1,411 @@
+OBJECT Codeunit 6086230 CTS-CDN Wizard Helper
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-02-24;
+    Time=01:00:00;
+    Version List=DNW13.70.00.24.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      ParticipationInfoMissingErr@6086200 : TextConst 'DAN=%1 skal have en vërdi.;DEU=%1 muss einen Wert haben.;ENU=%1 must have a value.;ESP=%1 debe tener un valor.;FIN=Kohteella %1 on oltava arvo.;FRA=%1 doit avoir une valeur.;NLD=%1 moet een waarde hebben.;NOR=%1 mÜ ha en verdi.;PLK=%1 musi mieÜ wartoòÜ.;SVE=%1 mÜste ha ett vÑrde.;PTG=%1 tem de conter um valor.';
+      MustChooseAProfileErr@6086201 : TextConst 'DAN=Du skal vëlge mindst Çn netvërksprofil.;DEU=Sie mÅssen ein oder mehrere Netzwerkprofile auswÑhlen.;ENU=You must select one or more network profiles.;ESP=Debe seleccionar uno o m†s perfiles de red.;FIN=Sinun on valittava yksi tai useampi verkkoprofiili.;FRA=Vous devez sÇlectionner un ou plusieurs profils rÇseau.;NLD=U moet een of meer netwerkprofielen selecteren.;NOR=Du mÜ velge en eller flere nettverksprofiler.;PLK=Naleæy wybraÜ przynajmniej jeden profil sieciowy.;SVE=Du mÜste vÑlja en eller flera nÑtverksprofiler.;PTG=Vocà deve selecionar um ou mais perfis de rede.';
+      MandatoryProfileErr@6086202 : TextConst 'DAN=%1 netvërksprofilen er obligatorisk for registrering i PEPPOL netvërket.;DEU=FÅr die Registrierung im PEPPOL-Netzwerk ist das %1 Netzwerkprofil notwendig.;ENU=The %1 Network Profile is mandatory for the registration in the PEPPOL Network.;ESP=El Perfil de Red %1 es obligatorio para el registro en la red PEPPOL.;FIN=%1 verkkoprofiili on pakollinen PEPPOL-verkkoon rekisterîitymistÑ varten.;FRA=Le %1 profil rÇseau est obligatoire pour l''inscription au rÇseau PEPPOL.;NLD=Het %1 netwerkprofiel is verplicht voor de registratie in het PEPPOL-netwerk.;NOR=%1 nettverksprofilen er obligatorisk for registrering i PEPPOL-nettverket.;PLK=Profil sieciowy %1 jest obowi•zkowy dla rejestracji w sieci PEPPOL.;SVE=%1 Ñr obligatorisk fîr registrering i PEPPOL-nÑtverket.;PTG=O Perfil de Rede %1 Ç obrigat¢rio para o registro na Rede PEPPOL.';
+      MandatoryProfileNemHErr@1001 : TextConst 'DAN=%1 netvërksprofilen er obligatorisk for registrering i %2 netvërket.;DEU=Das Netzprofil %1 ist fÅr die Registrierung im Netz %2 erforderlich.;ENU=The %1 Network Profile is mandatory for the registration in the %2 Network.;ESP=El Perfil de Red %1 es obligatorio para el registro en la red %2.;FIN=%1 verkkoprofiili on pakollinen %2 verkkoon rekisterîitymistÑ varten.;FRA=Le profil rÇseau %1 est obligatoire pour l''inscription au RÇseau %2.;NLD=Het %1 netwerkprofiel is verplicht voor de registratie in het %2 netwerk.;NOR=%1 nettverksprofilen er obligatorisk for registrering i %2 nettverket.;PLK=Profil sieciowy %1 jest obowi•zkowy dla rejestracji w sieci %2.;SVE=NÑtverksprofilen %1 Ñr obligatorisk fîr registreringen i %2 -nÑtverket.;PTG=O perfil da rede %1 Ç obrigat¢rio para o registo na rede %2.';
+      ProfileMissingDocCatErr@6086203 : TextConst 'DAN=Du skal vëlge en dokumentkategori til %1 %2;DEU=Sie mÅssen eine Belegkategorie fÅr %1 %2 auswÑhlen;ENU=You must select a document category for %1 %2;ESP=Debe seleccionar una categor°a de documento para %1 %2;FIN=Sinun on valittava asiakirjaluokka arvolle %1 %2;FRA=Vous devez sÇlectionner une catÇgorie de document pour %1 %2;NLD=U dient een documentcategorie te selecteren voor %1 %2;NOR=Du mÜ velge en dokumentkategori for %1 %2;PLK=Naleæy wybraÜ kategori© dokumentu dla %1 %2;SVE=Du mÜste vÑlja en dokumentkategori fîr %1 %2;PTG=Deve selecionar uma categoria de documento para %1 %2';
+      NetworkProfileTxt@6086205 : TextConst 'DAN=Netvërksprofil;DEU=Netzwerkprofil;ENU=Network Profile;ESP=Perfil de red;FIN=Verkkoprofiili;FRA=Profil rÇseau;NLD=Netwerkprofiel;NOR=Nettverksprofil;PLK=Profil sieci;SVE=NÑtverksprofil;PTG=Perfil Rede';
+      NetworkProfileGroupTxt@6086204 : TextConst 'DAN=Netvërksprofilgruppe;DEU=Netzwerkprofilgruppe;ENU=Network Profile Group;ESP=Grupo de perfil de red;FIN=VerkkoprofiiliryhmÑ;FRA=Groupe profil rÇseau;NLD=Netwerk Profiel Groep;NOR=Nettverksprofilgruppe;PLK=Grupa profilu sieciowego;SVE=NÑtverksprofilgrupp;PTG=Grupo do Perfil de Rede';
+      ParticipationExistsMsg@6086206 : TextConst 'DAN="Der er allerede en deltagelse i %1 netvërket med %2 = %3, %4 = %5 og de fremhëvede profiler.";DEU="Es gibt bereits eine Teilnahme am Netzwerk %1 mit den %2 = %3, %4 = %5 und den markierten Profilen.";ENU="There is already a participation in the %1 network with the %2 = %3, %4 = %5 and the highlighted profiles.";ESP="Ya existe una participaci¢n en la red %1 con %2 = %3, %4 = %5 y los perfiles resaltados.";FIN="%1 verkossa on jo osallistuminen %2 = %3, %4 = %5 ja korostetuilla profiileilla.";FRA="Il y a dÇjÖ une participation dans le rÇseau %1 avec le %2 = %3, %4 = %5 et les profils en surbrillance.";NLD="Er is al een Participation in het %1 netwerk met de %2 = %3, %4 = %5 en de gehighlighte profielen.";NOR="Det er allerede deltakelse i %1 nettverket med %2 = %3, %4 = %5 og de uthevede profilene.";PLK="Istnieje juæ uczestnictwo w sieci %1 z %2 = %3 i %4 = %5 oraz wyr¢ænione profile.";SVE="Det finns redan ett deltagande i %1 nÑtverket med %2 = %3, %4 = %5 och de markerade profilerna.";PTG="J† existe uma participaá∆o na rede %1 com o %2 = %3, %4 = %5 e os perfis destacados."';
+      ProfileAlreadyRegMsg@6086208 : TextConst 'DAN=Denne profil er allerede registreret. Drilldown for mere information.;DEU=Das Profil ist bereits registriert. Drilldown fÅr weitere Informationen.;ENU=This profile is already registered. Drilldown for more information.;ESP=Este perfil ya est† registrado. Desglose para obtener m†s informaci¢n.;FIN=TÑmÑ profiili on jo rekisterîity. Poraudu saadaksesi lisÑtietoja.;FRA=Ce profil est dÇjÖ enregistrÇ. Explorez pour plus d''informations.;NLD=Dit profiel is al geregistreerd. Drilldown voor meer informatie.;NOR=Denne profilen er allerede registrert. Drilldown for mer informasjon.;PLK=Profil zostaà zarejestrowany. Przejd´ do szczeg¢à¢w, aby uzyskaÜ wi©cej informacji.;SVE=Denna profil Ñr redan registrerad. Drilldown fîr mer information.;PTG=Este perfil j† est† registado. Faáa drilldown para mais informaá∆o.';
+      GroupAlreadyRegMsg@6086207 : TextConst 'DAN=Der er allerede registreret profiler. Drilldown for mere information.;DEU=Profile bereits registriert. Drilldown fÅr weitere Informationen.;ENU=Profiles already registered. Drilldown for more information.;ESP=Perfiles ya registrados. Desglose para obtener m†s informaci¢n.;FIN=Profiilit on jo rekisterîity. Poraudu saadaksesi lisÑtietoja.;FRA=Profil dÇjÖ enregistrÇ. Explorez pour plus d''informations.;NLD=Profielen zijn al geregistreerd. Drilldown voor meer informatie.;NOR=Profiler som allerede er registrert. Drilldown for mer informasjon.;PLK=Profile zostaày zarejestrowane. Przejd´ do szczeg¢à¢w, aby uzyskaÜ wi©cej informacji.;SVE=Denna profil Ñr redan registrerad. Drilldown fîr mer information.;PTG=Perfis registados. Faáa drilldown para mais informaá∆o.';
+      EditRemoveNetworkProfileErr@6086209 : TextConst 'DAN=Fõlgende netvërksprofiler er ved at blive afregistreret: %1\\Vil du fortsëtte?;DEU=Die folgenden Netzwerkprofile werden bald de-registriert: %1.\\Mîchten Sie fortfahren?;ENU=The following network profiles are about to be unregistered: %1.\\Do you want to continue?;ESP=Los siguientes perfiles de red est†n a punto de darse de baja: %1\\ ®Desea continuar?;FIN=Seuraavien verkkoprofiilien rekisterîinti poistetaan: %1.\\Haluatko jatkaa?;FRA=Le profil rÇseau suivant est sur le point d''àtre dÇsinscrits: %1\\ Voulez-vous continuer?;NLD=De volgende netwerkprofielen worden binnenkort uitgeschreven: %1\\Wilt u doorgaan?;NOR=Fõlgende nettverksprofiler er i ferd med Ü bli avregistrert: %1\\ Vil du fortsette?;PLK=Nast©puj•ce profile sieciowe maj• zostaÜ wyrejestrowane: %1.\\Czy chcesz kontynuowaÜ?;SVE=Fîljande nÑtverksprofiler hÜller pÜ att avregistreras: %1\\ Vill du fortsÑtta?;PTG=Os seguintes perfis de rede est∆o prestes a ser cancelados: %1.\\Deseja continuar?';
+      ParticipRegInDiffCompanyErr@6086212 : TextConst 'DAN="Der er allerede en deltagelse i firmaet %1, registreret i %2 netvërket med %3 = %4 og %5 = %6.";DEU="Es besteht bereits eine Teilnahme im Mandant %1, registriert im Netzwerk %2 mit %3 = %4 und %5 = %6.";ENU="There is already a participation in the company %1, registered in the %2 network with %3 = %4 and %5 = %6. ";ESP="Ya existe una participaci¢n en la empresa %1, registrada en la red %2 con %3 = %4 y %5 = %6. ";FIN="Yritykselle %1 on jo osallistuja, joka on rekisterîity %2 verkostoon arvoilla %3 = %4 ja %5 = %6. ";FRA="Il y a dÇjÖ une participation dans l''entreprise %1, enregistrÇe dans le rÇseau %2 avec %3 = %4 et %5 = %6. ";NLD="Er is al een Participation in het bedrijf %1, geregistreerd in het %2 netwerk met %3 = %4 en %5 = %6.";NOR="Det er allerede deltakelse i selskapet %1, registrert i %2 nettverk med %3 = %4 og %5 = %6. ";PLK="Istnieje juæ uczestnictwo w firmie %1, zarejestrowane w sieci %2 z %3 = %4 i %5 = %6. ";SVE="Det finns redan ett deltagande i fîretaget %1, registrerat i %2 nÑtverket med %3 = %4 och %5 = %6. ";PTG="J† existe uma participaá∆o na empresa %1, registada na rede %2 com %3 = %4 e %5 = %6. "';
+      ParticipAlreadyRegInCDNErr@6086211 : TextConst 'DAN="Der er allerede en deltagelse i Continia Delivery Network, registreret i %1 netvërket med %2 = %3 og %4 = %5.";DEU="Es besteht bereits eine Teilnahme am Continia Delivery Network, registriert im %1 Netzwerk mit %2 = %3 und %4 = %5.";ENU="There is already a participation in the Continia Delivery Network, registered in the %1 network with the %2 = %3 and %4 = %5.";ESP="Ya existe una participaci¢n en la Continia Delivery Network, registrada en la red %1 con el %2 = %3 y %4 = %5.";FIN="Continia Delivery Network -verkostossa on jo osallistuja, joka on rekisterîity %1 verkostoon %2 = %3 ja %4 = %5.";FRA="Il y a dÇjÖ une participation dans le Continia Delivery Network, enregistrÇ dans rÇseau %1 avec le %2 = %3 et %4 = %5.";NLD="Er is al een Participation in het Continia Delivery Network, geregistreerd in het %1 netwerk met %2 = %3 en %4 = %5.";NOR="Det er allerede deltakelse i Continia Delivery Network, registrert i %1 nettverket med %2 = %3 og %4 = %5.";PLK="Istnieje juæ uczestnictwo w Continia Delivery Network, zarejestrowane w sieci %1 z %2 = %3 i %4 = %5.";SVE="Det finns redan ett deltagande i Continia Delivery Network, registrerat i %1 nÑtverket med %2 = %3 och %4 = %5.";PTG="J† existe uma participaá∆o na Continia Delivery Network, registada na rede %1 com o %2 = %3 e %4 = %5."';
+      InvalidIdentifierValueErr@1160040000 : TextConst 'DAN=%1 for deltagelsen er ugyldig (regel: ''%2'').;DEU=Die %1 der Teilnahme ist ungÅltig (Regel: ''%2'').;ENU=The %1 of the participation is invalid (Rule: ''%2'').;ESP=El %1 de la participaci¢n no es v†lido (Regla: ''%2'').;FIN=%1 osallistuminen on virheellinen (sÑÑntî: ''%2'').;FRA=Le %1 de participation n''est pas valide (Rägle: ''%2'').;NLD=De %1 van de deelname is ongeldig (Regel: ''%2'').;NOR=%1 for deltakelsen er ugyldig (regel: ''%2'').;PLK=%1 uczestnictwa jest nieprawidàowy (Reguàa: ''%2'').;SVE=%1 fîr deltagandet Ñr ogiltigt (regel: ''%2'').;PTG=O %1 da participaá∆o Ç inv†lido (Regra: ''%2'').';
+      InternationalNemhandelMsg@1000 : TextConst 'DAN=NemHandel bõr kun bruges nationalt. Til internationale deltagelser foreslÜr vi brug af PEPPOL.;DEU=NemHandel sollte nur national verwendet werden. FÅr den internationalen Einsatz empfehlen wir die Verwendung von Peppol.;ENU=NemHandel should only be used nationally. For international participations, we suggest using PEPPOL.;ESP=NemHandel solo deber°a usarse a nivel nacional. Para bonos internacionales, sugerimos usar PEPPOL.;FIN=NemHandel tulee kÑyttÑÑ vain kansallisesti. KansainvÑlisissÑ osallistumisissa suosittelemme PEPPOL: n kÑyttîÑ.;FRA=NemHandel ne doit àtre utilisÇ qu''Ö l''Çchelle nationale. Pour les participations internationales, nous suggÇrons d''utiliser PEPPOL.;NLD=NemHandel mag alleen landelijk worden gebruikt. Voor internationale deelnames raden we aan om PEPPOL te gebruiken.;NOR=NemHandel skal kun brukes nasjonalt. For internasjonale deltakelser foreslÜr vi Ü bruke PEPPOL.;PLK=Sieci NemHandel naleæy uæywaÜ tylko w kraju. W przypadku uczestnictwa mi©dzynarodowego, zaleca si© uæycie PEPPOL.;SVE=NemHandel ska endast anvÑndas nationellt. Fîr internationella deltagande fîreslÜr vi att du anvÑnder PEPPOL.;PTG=NemHandel deve ser usado apenas a nivel nacional. Para participaá‰es internacionais, sugerimos o uso do PEPPOL.';
+
+    PROCEDURE IsNemHandelActive@4() : Boolean;
+    VAR
+      LocalizationMgnt@1000 : Codeunit 6192827;
+      CDNNetwork@1001 : Record 6086221;
+      SkipLocalizationCheck@1002 : Boolean;
+    BEGIN
+      OnBeforeIsNemHandelActive(SkipLocalizationCheck);
+
+      IF ((LocalizationMgnt.Localization = 'DK') OR SkipLocalizationCheck) AND (CDNNetwork.GET('nemhandel')) THEN
+        IF NOT CDNNetwork.Disabled THEN
+          EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    PROCEDURE ValidateParticipInfo@21(VAR TempParticipation@6086200 : TEMPORARY Record 6086225;VAR TempProfileSelection@6086201 : TEMPORARY Record 6086227) Continue : Boolean;
+    VAR
+      SavePlaceholderParticipation@6085573 : Record 6086225;
+      ParticipationMgt@6086202 : Codeunit 6086222;
+      IDType@1160040000 : Record 6086224;
+    BEGIN
+      CASE TRUE OF
+        TempParticipation."Identifier Type ID" <= 0:
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME("Identifier Type ID")));
+        TempParticipation."Identifier Value" = '':
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME("Identifier Value")));
+        TempParticipation."Company Name" = '':
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME("Company Name")));
+        TempParticipation."VAT Registration No." = '':
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME("VAT Registration No.")));
+        TempParticipation."Your Name" = '':
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME("Your Name")));
+        TempParticipation.Address = '':
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME(Address)));
+        TempParticipation."Post Code" = '':
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME("Post Code")));
+        TempParticipation."Country/Region Code" = '':
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME("Country/Region Code")));
+        TempParticipation."Contact Name" = '':
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME("Contact Name")));
+        TempParticipation."Contact Email" = '':
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME("Contact Email")));
+        TempParticipation."Contact Phone No." = '':
+          ERROR(STRSUBSTNO(ParticipationInfoMissingErr,TempParticipation.FIELDNAME("Contact Phone No.")));
+      END;
+
+      IDType.GET(TempParticipation."Identifier Type ID");
+      IF NOT IDType.IsIdValueValid(TempParticipation."Identifier Value") THEN
+        ERROR(STRSUBSTNO(InvalidIdentifierValueErr,TempParticipation.FIELDCAPTION("Identifier Value"),IDType."Validation Rule"));
+
+      ParticipationMgt.CheckValidEmailAddress(TempParticipation."Contact Email");
+
+      SavePlaceholderParticipation.TRANSFERFIELDS(TempParticipation);
+      TempParticipation.SETRANGE("Network Name",TempParticipation."Network Name");
+      TempParticipation.DELETEALL;
+      TempParticipation.TRANSFERFIELDS(SavePlaceholderParticipation);
+      TempParticipation.INSERT;
+    END;
+
+    PROCEDURE ValidateParticipProfiles@6086200(NetworkName@6086205 : Text[30];VAR TempParticipation@6086201 : TEMPORARY Record 6086225;VAR TempProfileSelection@6086200 : TEMPORARY Record 6086227;VAR APNetworkProfiles@6086208 : TEMPORARY Record 6086228;EditMode@6086210 : Boolean;VAR ProfilesLoaded@6086211 : Boolean) Continue : Boolean;
+    VAR
+      NetworkProfile@6086207 : Record 6086222;
+      NetworkProfileGroup@6086206 : Record 6086223;
+      ParticipationMgt@6086209 : Codeunit 6086222;
+      NoOfProfiles@6086204 : Integer;
+      ProfileID@6086203 : Integer;
+      RegisteredProfiles@6086202 : Text[1024];
+      HasInboundProfiles@6086220 : Boolean;
+      CDNNetwork@6086221 : Record 6086221;
+      NetworkManagement@1000 : Codeunit 6225517;
+    BEGIN
+      TempParticipation.FilterProfileSelections(TempProfileSelection);
+      IF TempProfileSelection.COUNT = 0 THEN
+        ERROR(MustChooseAProfileErr);
+
+      CDNNetwork.GET(NetworkName);
+      // Check mandatory profiles are selected
+      NetworkProfile.SETRANGE("Network Name",NetworkName);
+      NetworkProfile.SETRANGE(Mandatory,TRUE);
+      IF NetworkProfile.FINDSET THEN
+        REPEAT
+          IF (NetworkProfile."Mandatory for Country" = '') OR
+            (STRPOS(NetworkProfile."Mandatory for Country",TempParticipation."Country/Region Code") > 0) THEN BEGIN
+            IF NetworkProfile."Network Profile Group Code" <> '' THEN BEGIN
+              TempProfileSelection.SETRANGE(Type,TempProfileSelection.Type::Group);
+              TempProfileSelection.SETRANGE(Code,NetworkProfile."Network Profile Group Code");
+              IF TempProfileSelection.ISEMPTY THEN BEGIN
+                TempProfileSelection.SETRANGE(Type,TempProfileSelection.Type::Profile);
+                TempProfileSelection.SETRANGE(Code,FORMAT(NetworkProfile."System ID"));
+                IF TempProfileSelection.ISEMPTY THEN
+                  IF NetworkName = 'nemhandel' THEN
+                    ERROR(STRSUBSTNO(MandatoryProfileNemHErr,NetworkProfile.Description,CDNNetwork."Display Name"))
+                  ELSE
+                    ERROR(STRSUBSTNO(MandatoryProfileErr,NetworkProfile.Description));
+              END;
+            END ELSE BEGIN
+              TempProfileSelection.SETRANGE(Type,TempProfileSelection.Type::Profile);
+              TempProfileSelection.SETRANGE(Code,FORMAT(NetworkProfile."System ID"));
+              IF TempProfileSelection.ISEMPTY THEN
+                IF NetworkName = 'nemhandel' THEN
+                    ERROR(STRSUBSTNO(MandatoryProfileNemHErr,NetworkProfile.Description,CDNNetwork."Display Name"))
+                  ELSE
+                    ERROR(STRSUBSTNO(MandatoryProfileErr,NetworkProfile.Description));
+            END;
+          END;
+        UNTIL NetworkProfile.NEXT = 0;
+
+      // Check DocCategory for Profiles with Direction Inbound or Both
+      NoOfProfiles := 0;
+      HasInboundProfiles := FALSE;
+      TempProfileSelection.SETFILTER("Profile Direction",'%1|%2',
+        TempProfileSelection."Profile Direction"::Inbound,TempProfileSelection."Profile Direction"::Both);
+      IF TempProfileSelection.FINDSET THEN
+        REPEAT
+          HasInboundProfiles := TRUE;
+          IF (TempProfileSelection."Document Category" = '') THEN
+            IF TempProfileSelection.IsDocCategoryRequired THEN
+              IF TempProfileSelection.Type = TempProfileSelection.Type::Group THEN
+                ERROR(STRSUBSTNO(ProfileMissingDocCatErr,NetworkProfileGroupTxt,TempProfileSelection.GetDisplayName))
+              ELSE
+                ERROR(STRSUBSTNO(ProfileMissingDocCatErr,NetworkProfileTxt,TempProfileSelection.GetDisplayName));
+
+          IF TempProfileSelection.Type = TempProfileSelection.Type::Profile THEN
+            NoOfProfiles += 1
+          ELSE BEGIN
+            NetworkProfileGroup.GET(TempProfileSelection."Network Name",TempProfileSelection.Code);
+            NetworkProfileGroup.CALCFIELDS("No. of Profiles");
+            NoOfProfiles += NetworkProfileGroup."No. of Profiles";
+          END;
+        UNTIL TempProfileSelection.NEXT = 0;
+
+      TempProfileSelection.SETRANGE("Profile Direction");
+
+      APNetworkProfiles.RESET;
+      APNetworkProfiles.DELETEALL;
+
+      TempProfileSelection.SETFILTER("Lookup Info",'<>%1','');
+      TempProfileSelection.MODIFYALL("Lookup Info",'');
+      TempProfileSelection.SETRANGE("Lookup Info");
+
+      IF HasInboundProfiles OR (NetworkName = NetworkManagement.GetNemHandelNetworkName) THEN
+        IF ParticipationMgt.ParticipationLookup(TempParticipation,APNetworkProfiles,EditMode) THEN BEGIN
+          MESSAGE(STRSUBSTNO(ParticipationExistsMsg,TempParticipation."Network Name",TempParticipation.FIELDCAPTION("Identifier Type ID"),
+            TempParticipation.GetSchemeId,TempParticipation.FIELDCAPTION("Identifier Value"),TempParticipation."Identifier Value"));
+
+          TempProfileSelection.CheckRegisteredProfiles(NetworkName,APNetworkProfiles);
+          // CheckRegisteredProfiles set a filter on Profile Directions, therefore we remove that here.
+          TempProfileSelection.SETRANGE("Profile Direction");
+
+          ProfilesLoaded := TRUE;
+
+          EXIT(FALSE);
+        END;
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE InitParticipationInfo@31(NetworkName@6086202 : Text[30];VAR TempParticipation@6086201 : TEMPORARY Record 6086225;VAR TempProfileSelection@6086200 : TEMPORARY Record 6086227;VAR TempIdTypes@6086206 : TEMPORARY Record 6086224;EditMode@6086204 : Boolean;VAR ProfilesLoaded@6086203 : Boolean;VAR IdentifierTypeEnabled@6086205 : Boolean;VAR LastCountryCode@6086207 : Code[20]);
+    VAR
+      DefaultParticipIDType@1000 : Record 6086224;
+      ParticipMgt@1001 : Codeunit 6086222;
+      EmptyGUID@6086220 : GUID;
+    BEGIN
+      TempParticipation.SETRANGE("Network Name",NetworkName);
+      IF NOT EditMode AND NOT TempParticipation.FINDFIRST THEN BEGIN
+        CLEAR(TempParticipation);
+        IdentifierTypeEnabled := TRUE;
+
+        TempParticipation.INIT;
+        TempParticipation."Network Name" := NetworkName;
+        TempParticipation."Publish in Registry" := TRUE;
+
+        TempIdTypes.DELETEALL;
+        TempIdTypes.INIT;
+        TempIdTypes."Network Name" := NetworkName;
+
+        TempProfileSelection.DELETEALL;
+
+        IF TempParticipation."Country/Region Code" IN ['NO','BE'] THEN BEGIN
+          IdentifierTypeEnabled := FALSE;
+          TempIdTypes.GetDefIdTypeForCountry(TempParticipation."Country/Region Code",NetworkName,TRUE);
+          TempParticipation."Identifier Type ID" := TempIdTypes."System ID";
+          TempIdTypes.INSERT;
+        END ELSE BEGIN
+          DefaultParticipIDType.SETRANGE("Network Name",NetworkName);
+          DefaultParticipIDType.SETRANGE(Default,TRUE);
+          DefaultParticipIDType.SETFILTER("CDN GUID",'<>%1',EmptyGUID);
+          IF DefaultParticipIDType.FINDFIRST THEN BEGIN
+            TempParticipation."Identifier Type ID" := DefaultParticipIDType."System ID";
+            TempIdTypes := DefaultParticipIDType;
+            TempIdTypes.INSERT;
+          END;
+        END;
+
+        FillParticipInfoFromCompInfo(TempParticipation);
+        ParticipMgt.ValidateIdentifierValue(TempIdTypes,TempParticipation."Identifier Value");
+        LastCountryCode := TempParticipation."Country/Region Code";
+
+        ProfilesLoaded := FillDefaultProfiles(TempParticipation,TempProfileSelection);
+      END;
+
+      TempIdTypes.SETRANGE("Network Name",NetworkName);
+      IF TempIdTypes.FINDFIRST THEN;
+    END;
+
+    LOCAL PROCEDURE FillParticipInfoFromCompInfo@28(VAR TempParticipation@6086200 : TEMPORARY Record 6086225);
+    VAR
+      CompanyInfo@1000 : Record 79;
+      IdType@1001 : Record 6086224;
+      LocalizationMgt@1160040000 : Codeunit 6086235;
+      CDNISOMgt@6086220 : Codeunit 6086233;
+      NetworkManagement@1002 : Codeunit 6225517;
+    BEGIN
+      CompanyInfo.GET;
+
+      TempParticipation."Company Name" := CompanyInfo.Name;
+      IF TempParticipation."Identifier Type ID" <> 0 THEN BEGIN
+        IdType.GET(TempParticipation."Identifier Type ID");
+        TempParticipation."Identifier Value" := LocalizationMgt.GetCompanyIdentifier(CompanyInfo,IdType,TRUE);
+      END;
+
+      IF CompanyInfo."VAT Registration No." <> '' THEN
+        TempParticipation."VAT Registration No." := CompanyInfo."VAT Registration No."
+      ELSE
+        TempParticipation."VAT Registration No." := LocalizationMgt.GetCompanyIdentifier(CompanyInfo,IdType,FALSE);
+
+      TempParticipation.Address := CompanyInfo.Address;
+      TempParticipation."Post Code" := CompanyInfo."Post Code";
+      TempParticipation."Country/Region Code" := CDNISOMgt.GetCountryCodeISO31661(CompanyInfo."Country/Region Code");
+      IF (TempParticipation."Network Name" = NetworkManagement.GetNemHandelNetworkName) AND (TempParticipation."Country/Region Code" <> 'DK') THEN
+        MESSAGE(InternationalNemhandelMsg);
+    END;
+
+    PROCEDURE FillDefaultProfiles@6085575(VAR TempParticipation@6086201 : TEMPORARY Record 6086225;VAR TempProfileSelection@6086202 : TEMPORARY Record 6086227) ProfilesLoaded : Boolean;
+    VAR
+      ParticipationMgt@6086200 : Codeunit 6086222;
+    BEGIN
+      IF ParticipationMgt.FindMandatoryProfiles(TempParticipation,TempProfileSelection) THEN
+        ProfilesLoaded := TRUE;
+    END;
+
+    PROCEDURE SendParticipationToCDN@12(VAR TempParticipation@6086202 : TEMPORARY Record 6086225;VAR TempProfileSelection@6086201 : TEMPORARY Record 6086227;EditMode@6086203 : Boolean);
+    VAR
+      CDNParticipation@1000 : Record 6086225;
+      CDNParticipationProfiles@1001 : Record 6086226;
+      TempParticipationProfiles@6085573 : TEMPORARY Record 6086226;
+      CDNNetworkProfile@6085574 : Record 6086222;
+      CDNAPIInterface@6086204 : Codeunit 6086221;
+      ProfileId@6085575 : Integer;
+      SuspendParticipation@6086200 : Boolean;
+    BEGIN
+      SuspendParticipation := FALSE;
+
+      TempParticipation.RESET;
+      IF TempParticipation.FINDSET THEN
+        REPEAT
+          IF NOT EditMode THEN
+            // Call API to create participation and create DB record from API answer.
+            CDNAPIInterface.POSTParticipation(TempParticipation);
+        UNTIL TempParticipation.NEXT = 0;
+
+      CDNParticipation.GET(TempParticipation."Network Name",TempParticipation."Identifier Type ID",
+        TempParticipation."Identifier Value");
+
+      IF CDNParticipation."VAT Registration No." <> TempParticipation."VAT Registration No." THEN BEGIN
+        CDNParticipation.VALIDATE("Registration Status",CDNParticipation."Registration Status"::InProcess);
+        IF EditMode THEN
+          SuspendParticipation := TRUE;
+      END;
+
+      // Get Edited fields from Temp Record
+      IF EditMode THEN
+        CDNParticipation.TRANSFERFIELDS(TempParticipation);
+
+      // Create TempParticipationProfiles from ProfileSelection
+      TempProfileSelection.RESET;
+      CDNParticipation.FilterProfileSelections(TempProfileSelection);
+      IF TempProfileSelection.FINDSET THEN
+        REPEAT
+          IF TempProfileSelection.Type = TempProfileSelection.Type::Group THEN BEGIN
+            CDNNetworkProfile.SETRANGE("Network Name",TempProfileSelection."Network Name");
+            CDNNetworkProfile.SETRANGE("Network Profile Group Code",TempProfileSelection.Code);
+            IF CDNNetworkProfile.FINDSET THEN
+              REPEAT
+                TempParticipationProfiles.INIT;
+                TempParticipationProfiles."Network Name" := TempProfileSelection."Network Name";
+                TempParticipationProfiles."Participation Identifier Type" := TempProfileSelection."Participation Identifier Type";
+                TempParticipationProfiles."Participation Identifier Value" := TempProfileSelection."Participation Identifier Value";
+                TempParticipationProfiles."Profile System ID" := CDNNetworkProfile."System ID";
+                TempParticipationProfiles."DC Document Category" := TempProfileSelection."Document Category";
+                TempParticipationProfiles."Profile Direction" := TempProfileSelection."Profile Direction";
+                TempParticipationProfiles.INSERT;
+              UNTIL CDNNetworkProfile.NEXT = 0;
+          END ELSE BEGIN
+            TempParticipationProfiles.INIT;
+            TempParticipationProfiles."Network Name" := TempProfileSelection."Network Name";
+            TempParticipationProfiles."Participation Identifier Type" := TempProfileSelection."Participation Identifier Type";
+            TempParticipationProfiles."Participation Identifier Value" := TempProfileSelection."Participation Identifier Value";
+            EVALUATE(ProfileId,TempProfileSelection.Code);
+            TempParticipationProfiles."Profile System ID" := ProfileId;
+            TempParticipationProfiles."DC Document Category" := TempProfileSelection."Document Category";
+            TempParticipationProfiles."Profile Direction" := TempProfileSelection."Profile Direction";
+            TempParticipationProfiles.INSERT;
+          END;
+        UNTIL TempProfileSelection.NEXT = 0;
+
+      // Check if there are any profiles removed
+      CDNParticipationProfiles.SETRANGE("Network Name",CDNParticipation."Network Name");
+      CDNParticipationProfiles.SETRANGE("Participation Identifier Type",CDNParticipation."Identifier Type ID");
+      CDNParticipationProfiles.SETRANGE("Participation Identifier Value",CDNParticipation."Identifier Value");
+      IF CDNParticipationProfiles.FINDSET THEN
+        REPEAT
+          TempParticipationProfiles.SETRANGE("Network Name",CDNParticipationProfiles."Network Name");
+          TempParticipationProfiles.SETRANGE("Participation Identifier Type",CDNParticipationProfiles."Participation Identifier Type");
+          TempParticipationProfiles.SETRANGE("Participation Identifier Value",
+            CDNParticipationProfiles."Participation Identifier Value");
+          TempParticipationProfiles.SETRANGE("Profile System ID",CDNParticipationProfiles."Profile System ID");
+          IF TempParticipationProfiles.FINDFIRST THEN BEGIN
+            IF CDNParticipationProfiles.Disabled <> 0DT THEN
+              CLEAR(TempParticipationProfiles."CDN GUID")
+            ELSE
+              TempParticipationProfiles."CDN GUID" := CDNParticipationProfiles."CDN GUID";
+            TempParticipationProfiles.MODIFY;
+
+            IF (CDNParticipationProfiles."Profile Direction" = CDNParticipationProfiles."Profile Direction"::Outbound) AND
+              (TempParticipationProfiles."Profile Direction" <> TempParticipationProfiles."Profile Direction"::Outbound)
+              THEN
+                SuspendParticipation := TRUE;
+          END ELSE BEGIN
+            // Call API to DELETE network profile relation
+            // If there are documents you should get an error that you cannot delete the profile until you got all documents.
+            // Tell the user what is going to happen when deleting the network profile
+            IF CDNParticipationProfiles.Disabled = 0DT THEN BEGIN
+              CDNNetworkProfile.GET(CDNParticipationProfiles."Profile System ID");
+              IF CONFIRM(STRSUBSTNO(EditRemoveNetworkProfileErr,CDNNetworkProfile.Description)) THEN
+                CDNAPIInterface.DELETEParticipationNetworks(CDNParticipationProfiles);
+
+              // If the network profile was not sent to CDN then delete locally
+              IF ISNULLGUID(CDNParticipationProfiles."CDN GUID") THEN
+                CDNParticipationProfiles.DELETE;
+            END;
+          END;
+
+        UNTIL CDNParticipationProfiles.NEXT = 0;
+
+      TempParticipationProfiles.RESET;
+      IF TempParticipationProfiles.FINDSET THEN
+        REPEAT
+          // Check on ID if you should send it to CDN it or not.
+          IF ISNULLGUID(TempParticipationProfiles."CDN GUID") THEN
+            CDNParticipation.AddNetworkProfileRelation(TempParticipationProfiles."Profile System ID",
+              TempParticipationProfiles."Profile Direction",TempParticipationProfiles."DC Document Category")
+          ELSE
+            CDNParticipation.ModifyNetworkProfileRel(TempParticipationProfiles."Profile System ID",
+              TempParticipationProfiles."Profile Direction",TempParticipationProfiles."DC Document Category");
+        UNTIL TempParticipationProfiles.NEXT = 0;
+
+      IF NOT EditMode THEN
+        CDNParticipation.VALIDATE("Registration Status",CDNParticipation."Registration Status"::InProcess)
+      ELSE
+        IF CDNParticipation."Registration Status" IN [CDNParticipation."Registration Status"::Disabled,CDNParticipation."Registration Status"::Rejected] THEN
+          SuspendParticipation := TRUE;
+
+      // Call API to PATCH the participation
+      CDNAPIInterface.PATCHParticipation(CDNParticipation,SuspendParticipation);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeIsNemHandelActive@2(VAR SkipLocalizationCheck@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

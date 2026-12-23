@@ -1,0 +1,74 @@
+OBJECT Codeunit 6086228 CTS-CDN License Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-05-25;
+    Time=01:00:00;
+    Version List=DNW13.70.00.25.04;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE HasLicenseAccessToDC@1160040000() : Boolean;
+    VAR
+      AllObj@6086200 : Record 2000000038;
+      ObjType@1000 : 'TableData,Table,Form,Report,Dataport,Codeunit,XMLport,MenuSuite,Page,System,FieldNumber';
+    BEGIN
+      IF NOT AllObj.GET(AllObj."Object Type"::Table,6085573) THEN
+        EXIT(FALSE);
+      EXIT(HasExecutePermission(ObjType::Table,6085573));
+    END;
+
+    PROCEDURE HasLicenseAccessToDO@2() : Boolean;
+    VAR
+      AllObj@6086200 : Record 2000000038;
+      ObjType@1000 : 'TableData,Table,Form,Report,Dataport,Codeunit,XMLport,MenuSuite,Page,System,FieldNumber';
+    BEGIN
+      IF NOT AllObj.GET(AllObj."Object Type"::Table,6175281) THEN
+        EXIT(FALSE);
+      EXIT(HasExecutePermission(ObjType::Table,6175281));
+    END;
+
+    PROCEDURE HasLicenseAccessToEDocuments@5() : Boolean;
+    VAR
+      AllObj@6086200 : Record 2000000038;
+      ObjType@1000 : 'TableData,Table,Form,Report,Dataport,Codeunit,XMLport,MenuSuite,Page,System,FieldNumber';
+    BEGIN
+      IF NOT AllObj.GET(AllObj."Object Type"::Codeunit,6225516) THEN // "CTS-CDN Network Doc. Mgt."
+        EXIT(FALSE);
+      EXIT(HasExecutePermission(ObjType::Codeunit,6225516));
+    END;
+
+    PROCEDURE HasExecutePermission@1160040001(ObjType2@1160040003 : 'TableData,Table,Form,Report,Dataport,Codeunit,XMLport,MenuSuite,Page,System,FieldNumber';ObjectNumber2@1160040002 : Integer) : Boolean;
+    VAR
+      LicensePermission@1160040000 : Record 2000000043;
+    BEGIN
+      IF LicensePermission.GET(ObjType2,ObjectNumber2) THEN
+        IF LicensePermission."Execute Permission" = LicensePermission."Execute Permission"::Yes THEN
+          EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    PROCEDURE HasReadPermission@4(ObjType2@1160040003 : 'TableData,Table,Form,Report,Dataport,Codeunit,XMLport,MenuSuite,Page,System,FieldNumber';ObjectNumber2@1160040002 : Integer) : Boolean;
+    VAR
+      LicensePermission@1160040000 : Record 2000000043;
+    BEGIN
+      IF LicensePermission.GET(ObjType2,ObjectNumber2) THEN
+        IF LicensePermission."Read Permission" = LicensePermission."Read Permission"::Yes THEN
+          EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,267 @@
+OBJECT Codeunit 6175335 CDO Send Mail Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=05-09-24;
+    Time=06:34:30;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      SentMailDOFile@1000 : TEMPORARY Record 6175301;
+      SendUsingDOSMTP@1001 : Boolean;
+      GlobalDOSMTPCode@1002 : Code[20];
+      SendUsingBCEmailAccount@1003 : Boolean;
+      SendUsingAzureApp@1004 : Boolean;
+      ErrorBCEmailAccounts@1005 : TextConst 'DAN=BC emailkonti er ikke tilgëngelig i denne version.;DEU=BC E-Mail-Konten sind in dieser Version nicht verfÅgbar.;ENU=BC Email Accounts are not available in this version.;ESP=Las cuentas de correo electr¢nico de BC no est†n disponibles en esta versi¢n.;FRA=Les comptes de messagerie BC ne sont pas disponibles dans cette version.;NLD=BC e-mailaccounts zijn niet beschikbaar in deze versie.;NOR=BC e-postkontoer er ikke tilgjengelig i denne versjonen.;SVE=BC e-postkonton Ñr inte tillgÑngliga i den hÑr versionen.';
+      ErrorMissingSendingType@1006 : TextConst 'DAN=Der er ikke angivet nogen metode til afsendelse af email.;DEU=Es wurde keine Methode zum Senden von E-Mails angegeben.;ENU=No email sending method is specified.;ESP=No se ha especificado ning£n mÇtodo de env°o de correo electr¢nico.;FRA=Aucune mÇthode d''envoi d''email n''a ÇtÇ spÇcifiÇe.;NLD=Er is geen E-mail verzendmethode opgegeven.;NOR=Metode for sending av e-post er ikke angitt.;SVE=Ingen metod fîr att skicka e-post har angetts.';
+
+    PROCEDURE SetSendUsingDOSMTP@3(DOSMTPCode@1000 : Code[20]);
+    BEGIN
+      SendUsingBCEmailAccount := FALSE;
+      SendUsingAzureApp := FALSE;
+      SendUsingDOSMTP := TRUE;
+      GlobalDOSMTPCode := DOSMTPCode;
+    END;
+
+    PROCEDURE SetSendUsingBCEmailAccount@7();
+    BEGIN
+      ERROR(ErrorBCEmailAccounts);
+    END;
+
+    PROCEDURE SetSendUsingAzureApp@13();
+    BEGIN
+      SendUsingDOSMTP := FALSE;
+      SendUsingBCEmailAccount := FALSE;
+      SendUsingAzureApp := TRUE;
+    END;
+
+    PROCEDURE SendMail@17(VAR EMailTemplateLine@1003 : Record 6175284;VAR DOFile@1002 : Record 6175301;VAR CIDAttachmentTemp@1001 : Record 6175274;VAR FilterRecord@1000 : RecordRef;FromName@1016 : Text;FromAddress@1015 : Text;ToRecipients@1014 : Text;CcRecipients@1013 : Text;BccRecipients@1012 : Text;Subject@1011 : Text;MailBody@1010 : Text;MailBodyIsHtmlFormatted@1009 : Boolean;Importance@1008 : Integer;RequestDeliveryReceipt@1017 : Boolean;RequestReadReceipt@1018 : Boolean;UseEvents@1007 : Boolean;LogInfoExits@1006 : Boolean;LogEMails@1005 : Boolean;SkipEMailInlog@1004 : Boolean;VAR InfoTemp@1021 : Record 6192860);
+    VAR
+      DOSetup@1019 : Record 6175281;
+      DOFunctions@1020 : Codeunit 6175299;
+      EMailTemplateHeader@1022 : Record 6175283;
+    BEGIN
+      IF UseEvents THEN
+        IF StartEvents(EMailTemplateLine,DOFile,CIDAttachmentTemp,FilterRecord,'',FromName,FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,MailBody,MailBodyIsHtmlFormatted,Importance,LogInfoExits,LogEMails,SkipEMailInlog) THEN
+          EXIT;
+
+      IF (NOT SendUsingDOSMTP AND NOT SendUsingBCEmailAccount AND NOT SendUsingAzureApp) THEN
+        ERROR(ErrorMissingSendingType);
+
+      CASE TRUE OF
+        SendUsingDOSMTP:
+          BEGIN
+            IF LogInfoExits THEN BEGIN // Use template
+              EMailTemplateHeader.GET(EMailTemplateLine."E-Mail Template Code");
+              IF EMailTemplateHeader."Open E-Mail with" = EMailTemplateHeader."Open E-Mail with"::Outlook THEN BEGIN
+                SendCDOMail(DOFile,CIDAttachmentTemp,SendUsingDOSMTP,GlobalDOSMTPCode,FromName,FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,MailBody,MailBodyIsHtmlFormatted,Importance,TRUE);
+                IF LogInfoExits THEN // Create eml log if mail opens in Outlook
+                  CreateLogSmtp(EMailTemplateLine,DOFile,CIDAttachmentTemp,FilterRecord,GlobalDOSMTPCode,FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,MailBody,LogEMails,SkipEMailInlog);
+                LogInfoExits := FALSE;
+              END ELSE
+                SendCDOMail(DOFile,CIDAttachmentTemp,SendUsingDOSMTP,GlobalDOSMTPCode,FromName,FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,MailBody,MailBodyIsHtmlFormatted,Importance,FALSE);
+            END ELSE // Test mail
+              SendCDOMail(DOFile,CIDAttachmentTemp,SendUsingDOSMTP,GlobalDOSMTPCode,FromName,FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,MailBody,MailBodyIsHtmlFormatted,Importance,FALSE);
+
+          END;
+        SendUsingBCEmailAccount:
+          BEGIN
+             // Not available in this version
+          END;
+        SendUsingAzureApp:
+          SendMSGraphMail(DOFile,CIDAttachmentTemp,FromName,FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,MailBody,MailBodyIsHtmlFormatted,Importance,RequestDeliveryReceipt,RequestReadReceipt);
+      END;
+
+      IF LogInfoExits THEN
+        CreateLog(EMailTemplateLine,DOFile,CIDAttachmentTemp,FilterRecord,'',FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,MailBody,LogEMails,SkipEMailInlog,InfoTemp);
+
+      IF UseEvents THEN
+        EndEvents(EMailTemplateLine,FilterRecord,ToRecipients,CcRecipients,BccRecipients);
+    END;
+
+    LOCAL PROCEDURE InsertImageAttachmentsAsBase64@31(VAR MailBody@1000 : Text;MailBodyIsHtmlFormatted@1001 : Boolean;VAR CIDAttachment@1002 : Record 6175274);
+    VAR
+      DOString@1003 : Codeunit 6175320;
+    BEGIN
+      IF NOT MailBodyIsHtmlFormatted THEN
+        EXIT;
+
+      IF CIDAttachment.FINDSET THEN
+          REPEAT
+              IF CIDAttachment.IsImage() AND (CIDAttachment.CID <> '') THEN BEGIN
+                  MailBody := DOString.Replace(MailBody, 'cid:' + CIDAttachment.CID, CIDAttachment.GetAsBase64ImageForHTML());
+                  CIDAttachment.DELETE();
+              END;
+          UNTIL CIDAttachment.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE StartEvents@8(VAR EMailTemplateLine@1003 : Record 6175284;VAR DOFile@1002 : Record 6175301;VAR CIDAttachmentTemp@1001 : Record 6175274;VAR FilterRecord@1000 : RecordRef;DOSMTPCode@1017 : Code[20];FromName@1018 : Text;FromAddress@1011 : Text;ToRecipients@1010 : Text;CcRecipients@1009 : Text;BccRecipients@1008 : Text;Subject@1007 : Text;MailBody@1006 : Text;MailBodyIsHtmlFormatted@1019 : Boolean;Importance@1020 : Integer;LogInfoExits@1013 : Boolean;LogEMails@1015 : Boolean;SkipEMailInlog@1016 : Boolean) : Boolean;
+    VAR
+      DOEvents@1005 : Codeunit 6175298;
+      LogMgt@1014 : Codeunit 6175319;
+      SendHandled@1012 : Boolean;
+    BEGIN
+      DOEvents.OnBeforeSendMail(EMailTemplateLine, DOFile, FromAddress, ToRecipients, CcRecipients, BccRecipients, Subject, MailBody, SendHandled);
+      IF SendHandled THEN BEGIN
+        IF LogInfoExits THEN
+          LogMgt.CreateDOMailLogEntries(EMailTemplateLine,FilterRecord,GetMailBodyAndCIDAttachemntsAsXmlDocument(CIDAttachmentTemp,MailBody),DOFile,DOSMTPCode,FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,LogEMails,SkipEMailInlog);
+        EXIT(TRUE);
+      END;
+
+      DOEvents.OnBeforeSendMailExt(DOFile, CIDAttachmentTemp, DOSMTPCode, FromName, FromAddress, ToRecipients, CcRecipients, BccRecipients, Subject, MailBody, MailBodyIsHtmlFormatted, Importance, SendHandled);
+      IF SendHandled THEN BEGIN
+        IF LogInfoExits THEN
+          LogMgt.CreateDOMailLogEntries(EMailTemplateLine,FilterRecord,GetMailBodyAndCIDAttachemntsAsXmlDocument(CIDAttachmentTemp,MailBody),DOFile,DOSMTPCode,FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,LogEMails,SkipEMailInlog);
+        EXIT(TRUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE EndEvents@10(VAR EMailTemplateLine@1004 : Record 6175284;VAR FilterRecord@1001 : RecordRef;ToRecipients@1005 : Text;CcRecipients@1003 : Text;BccRecipients@1002 : Text);
+    VAR
+      DOEvents@1000 : Codeunit 6175298;
+    BEGIN
+      DOEvents.OnSMTPMailSent(EMailTemplateLine,ToRecipients,CcRecipients,BccRecipients,FilterRecord);
+    END;
+
+    LOCAL PROCEDURE CreateLog@14(VAR EMailTemplateLine@1006 : Record 6175284;VAR DOFile@1005 : Record 6175301;VAR CIDAttachmentTemp@1004 : Record 6175274;VAR FilterRecord@1003 : RecordRef;DOSMTPCode@1013 : Code[20];FromAddress@1010 : Text;ToRecipients@1009 : Text;CcRecipients@1008 : Text;BccRecipients@1007 : Text;Subject@1002 : Text;MailBody@1001 : Text;LogEMails@1012 : Boolean;SkipEMailInlog@1011 : Boolean;VAR InfoTemp@1014 : Record 6192860);
+    VAR
+      LogMgt@1000 : Codeunit 6175319;
+    BEGIN
+      LogMgt.CreateDOMailLogEntriesWithInfo(EMailTemplateLine,FilterRecord,GetMailBodyAndCIDAttachemntsAsXmlDocument(CIDAttachmentTemp,MailBody),DOFile,DOSMTPCode,FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,LogEMails,
+        SkipEMailInlog,InfoTemp);
+    END;
+
+    LOCAL PROCEDURE CreateLogSmtp@11(VAR EMailTemplateLine@1006 : Record 6175284;VAR DOFile@1005 : Record 6175301;VAR CIDAttachmentTemp@1004 : Record 6175274;VAR FilterRecord@1003 : RecordRef;DOSMTPCode@1013 : Code[20];FromAddress@1010 : Text;ToRecipients@1009 : Text;CcRecipients@1008 : Text;BccRecipients@1007 : Text;Subject@1002 : Text;MailBody@1001 : Text;LogEMails@1012 : Boolean;SkipEMailInlog@1011 : Boolean);
+    VAR
+      LogMgt@1000 : Codeunit 6175319;
+    BEGIN
+      LogMgt.CreateSMTPLogEntries(EMailTemplateLine,FilterRecord,SentMailDOFile."File Blob",DOSMTPCode,FromAddress,ToRecipients,CcRecipients,BccRecipients,Subject,LogEMails,SkipEMailInlog);
+    END;
+
+    LOCAL PROCEDURE SendMSGraphMail@1(VAR DOFile@1017 : Record 6175301;VAR CIDAttachmentTemp@1016 : Record 6175274;FromName@1012 : Text;FromAddress@1011 : Text;ToRecipients@1010 : Text;CcRecipients@1009 : Text;BccRecipients@1008 : Text;Subject@1007 : Text;MailBody@1006 : Text;MailBodyIsHtmlFormatted@1005 : Boolean;Importance@1004 : Integer;DeliveryReceipt@1000 : Boolean;ReadReceipt@1001 : Boolean);
+    VAR
+      DOMailMessageBuilder@1019 : Codeunit 6175344;
+      MicrosoftGraphRestApi@1020 : Codeunit 6175343;
+      AccessToken@1022 : Text;
+    BEGIN
+      AccessToken := MicrosoftGraphRestApi.GetClientSecretAccessToken(); // Start with Access Token to make sure the setup is OK.
+      DOMailMessageBuilder.CreateMail(ToRecipients,Subject,MailBody);
+      DOMailMessageBuilder.SetMailBodyIsHtmlFormatted(MailBodyIsHtmlFormatted);
+      DOMailMessageBuilder.SetCcRecipients(CcRecipients);
+      DOMailMessageBuilder.SetBccRecipients(BccRecipients);
+      DOMailMessageBuilder.SetCIDAttachments(CIDAttachmentTemp);
+      DOMailMessageBuilder.SetAttachmentsFiles(DOFile);
+      DOMailMessageBuilder.SetImportance(Importance);
+      DOMailMessageBuilder.SetIsDeliveryReceiptRequested(DeliveryReceipt);
+      DOMailMessageBuilder.SetIsReadReceiptRequested(ReadReceipt);
+      MicrosoftGraphRestApi.SendMailWithAccessToken(DOMailMessageBuilder,AccessToken,FromAddress);
+    END;
+
+    LOCAL PROCEDURE SendCDOMail@9(VAR DOFile@1018 : Record 6175301;VAR CIDAttachmentTemp@1017 : Record 6175274;UseDOSMTP@1015 : Boolean;DOSMTPCode@1014 : Code[20];FromName@1013 : Text;FromAddress@1012 : Text;ToRecipients@1011 : Text;CcRecipients@1010 : Text;BccRecipients@1009 : Text;Subject@1008 : Text;MailBody@1007 : Text;MailBodyIsHtmlFormatted@1006 : Boolean;Importance@1005 : Integer;SaveSentMailToEml@1001 : Boolean);
+    VAR
+      DOSMTPSetup@1000 : Record 6175278;
+      SMTPMgt@1020 : Codeunit 6175277;
+    BEGIN
+      DOSMTPSetup.GET(DOSMTPCode);
+      IF FromAddress = '' THEN BEGIN
+        DOSMTPSetup.TESTFIELD("From E-Mail Address");
+        FromName := DOSMTPSetup."From E-Mail Name";
+        FromAddress := DOSMTPSetup."From E-Mail Address";
+      END;
+
+      SMTPMgt.CreateMessage(FromName,FromAddress,ToRecipients,Subject,MailBody,MailBodyIsHtmlFormatted);
+
+      SMTPMgt.SetPriority(Importance);
+
+      SMTPMgt.AddCC(CcRecipients);
+      SMTPMgt.AddBCC(BccRecipients);
+
+      // Attachment
+      IF DOFile.FINDSET THEN
+        REPEAT
+          SMTPMgt.AddAttachment(DOFile);
+        UNTIL DOFile.NEXT = 0;
+
+      // CID
+      IF CIDAttachmentTemp.FINDSET THEN
+        REPEAT
+          SMTPMgt.AddLinkedRessourceFromTemplate(CIDAttachmentTemp);
+        UNTIL CIDAttachmentTemp.NEXT = 0;
+
+      WaitForMailLimit(DOSMTPSetup.Code,'',DOSMTPSetup."Max. no. of mails per minute");
+
+      SMTPMgt.SetSaveSentMailToEml(SaveSentMailToEml);
+      SMTPMgt.Send(DOSMTPSetup);
+      SMTPMgt.GetSentMailAsEml(SentMailDOFile);
+    END;
+
+    PROCEDURE GetMailBodyAndCIDAttachemntsAsXmlDocument@12(VAR CIDAttachmentTemp@1010 : Record 6175274;MailBody@1008 : Text) : Text;
+    VAR
+      FileManagement@1007 : Codeunit 419;
+      DOXmlManagement@1001 : Codeunit 6175326;
+      DOXmlDocument@1000 : Codeunit 6175323;
+      XmlRoot@1006 : Codeunit 6175324;
+      XmlAttachments@1005 : Codeunit 6175324;
+      XmlAttachment@1004 : Codeunit 6175324;
+      XmlNode@1003 : Codeunit 6175324;
+      DOTempBlob@1002 : Record 6175296;
+    BEGIN
+      DOXmlManagement.CreateXmlDocument(DOXmlDocument,XmlRoot,'root');
+
+      // Mail Body
+      DOTempBlob.WriteAsText(MailBody);
+      XmlRoot.AddNodeWithInnerText(XmlNode,'template',DOTempBlob.ToBase64String);
+
+      // CID Attachments
+      XmlRoot.AddNode(XmlAttachments,'attachments');
+      IF CIDAttachmentTemp.FINDSET THEN BEGIN
+        REPEAT
+          CIDAttachmentTemp.CALCFIELDS(Attachment);
+          IF CIDAttachmentTemp.Attachment.HASVALUE THEN BEGIN
+            XmlAttachments.AddNode(XmlAttachment,'attachment');
+            XmlAttachment.AddNodeWithInnerText(XmlNode,'cid',CIDAttachmentTemp.CID);
+            IF CIDAttachmentTemp."Content Type" <> '' THEN
+              XmlAttachment.AddNodeWithInnerText(XmlNode,'type',CIDAttachmentTemp."Content Type")
+            ELSE
+              XmlAttachment.AddNodeWithInnerText(XmlNode,'type','image/' + FileManagement.GetExtension(CIDAttachmentTemp."File Name"));
+            XmlAttachment.AddNodeWithInnerText(XmlNode,'name',CIDAttachmentTemp."File Name");
+            XmlAttachment.AddNodeWithInnerText(XmlNode,'encoding','base64');
+            DOTempBlob.Blob := CIDAttachmentTemp.Attachment;
+            XmlAttachment.AddNodeWithInnerText(XmlNode,'data',DOTempBlob.ToBase64String);
+          END;
+        UNTIL CIDAttachmentTemp.NEXT = 0;
+      END;
+      EXIT(DOXmlDocument.OuterXml);
+    END;
+
+    PROCEDURE WaitForMailLimit@5(SMTPCode@1002 : Code[20];FromEMailAddress@1003 : Text;MaxNoOfMailsPerMinute@1000 : Integer);
+    VAR
+      EMailLog@1001 : Record 6175273;
+    BEGIN
+      IF MaxNoOfMailsPerMinute > 0 THEN BEGIN
+        EMailLog.SETCURRENTKEY("SMTP Server","Sent with","Date Time");
+        EMailLog.SETRANGE("SMTP Server",SMTPCode);
+        IF FromEMailAddress <> '' THEN
+          EMailLog.SETRANGE("From E-Mail Address",FromEMailAddress);
+        EMailLog.SETRANGE("Sent with",EMailLog."Sent with"::SMTP);
+        EMailLog.SETFILTER("Date Time",'>=%1',CURRENTDATETIME - 60000);
+        WHILE EMailLog.COUNT >= MaxNoOfMailsPerMinute DO BEGIN
+          EMailLog.SETFILTER("Date Time",'>=%1',CURRENTDATETIME - 60000);
+          SLEEP(5000);
+        END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

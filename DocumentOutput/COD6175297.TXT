@@ -1,0 +1,336 @@
+OBJECT Codeunit 6175297 CDO Send Cust. Statement Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=16-01-25;
+    Time=11:56:23;
+    Version List=CDOW17.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    OnRun=VAR
+            DOCoreEventHandler@1000 : Codeunit 6175317;
+          BEGIN
+            IF DOCoreEventHandler.IsFeatureEnabled('AUTSTATEMENT') THEN
+              CreateOrSendAutStatements()
+            ELSE
+              SendPeriodStatements();
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=Danner kontoudtog...;DEU=Sende Debitor KontoauszÅge...;ENU=Sending Customer Statements...;ESP=Enviando extractos cliente...;FRA=Envoi relevÇs client...;NLD=Versturen klantafschriften...;NOR=Sender kunde kontoutdrag...;SVE=Skickar kontoutdrag (fîr kund)...';
+
+    PROCEDURE SendPeriodStatements@1160040000();
+    VAR
+      DOCustSetup@1160040000 : Record 6175286;
+      SendCustStatement@1160040002 : Record 6175285;
+      Window@1160040001 : Dialog;
+    BEGIN
+      IF GUIALLOWED THEN
+        Window.OPEN(Text001);
+      DOCustSetup.SETRANGE("Automatic statement",DOCustSetup."Automatic statement"::Automatic);
+      DOCustSetup.SETFILTER("Send Statement Code",'<>%1','');
+      IF DOCustSetup.FINDSET THEN
+        REPEAT
+          IF SendCustStatement.GET(DOCustSetup."Send Statement Code") THEN BEGIN
+            IF ChangeAutomaticToManual(DOCustSetup."Customer No.",DOCustSetup."Last Automatic Date",SendCustStatement."Change to manual on Reminder",SendCustStatement."Change to manual on Fin.Chr.M.") THEN BEGIN
+              DOCustSetup."Automatic statement" := DOCustSetup."Automatic statement"::Manual;
+              DOCustSetup.MODIFY;
+            END ELSE BEGIN
+              DOCustSetup.CreateAutomaticPeriodStatement;
+              DOCustSetup.CreateAutBalanceDueStatement;
+              DOCustSetup.FIND;
+              DOCustSetup."Last Automatic Date" := WORKDATE;
+              DOCustSetup.MODIFY;
+            END;
+          END;
+          COMMIT;
+        UNTIL DOCustSetup.NEXT = 0;
+    END;
+
+    PROCEDURE ChangeAutomaticToManual@1160040001(CustNo@1160040001 : Code[20];LastDate@1160040002 : Date;ChangeManualReminder@1000 : Boolean;ChangeManualFinCharge@1001 : Boolean) : Boolean;
+    VAR
+      CustLedgerEntry@1160040000 : Record 21;
+    BEGIN
+      IF (ChangeManualReminder = FALSE) AND (ChangeManualFinCharge = FALSE) THEN
+        EXIT;
+
+      CustLedgerEntry.SETCURRENTKEY("Customer No.","Posting Date");
+      CustLedgerEntry.SETRANGE("Customer No.",CustNo);
+      CustLedgerEntry.SETFILTER("Posting Date",'>%1',LastDate);
+
+      IF ChangeManualReminder AND ChangeManualFinCharge THEN
+        CustLedgerEntry.SETFILTER("Document Type",'%1|%2',
+          CustLedgerEntry."Document Type"::"Finance Charge Memo",
+          CustLedgerEntry."Document Type"::Reminder)
+      ELSE
+        IF ChangeManualFinCharge THEN
+          CustLedgerEntry.SETRANGE("Document Type",CustLedgerEntry."Document Type"::"Finance Charge Memo")
+        ELSE
+          IF ChangeManualReminder THEN
+            CustLedgerEntry.SETRANGE("Document Type",CustLedgerEntry."Document Type"::Reminder);
+      EXIT(NOT CustLedgerEntry.ISEMPTY);
+    END;
+
+    PROCEDURE CreateOrSendAutStatements@1();
+    VAR
+      DOCustSetup@1002 : Record 6175286;
+      AutomaticDocument@1001 : Record 6175325;
+      AutomaticPeriodStatement@1003 : Record 6175326;
+      AutDueDateStatement@1004 : Record 6175327;
+      Window@1000 : Dialog;
+    BEGIN
+      IF GUIALLOWED THEN
+        Window.OPEN(Text001);
+
+      //DOCustSetup.SETFILTER("Customer No.",'10000|20000');
+
+      DOCustSetup.SETRANGE("Automatic statement",DOCustSetup."Automatic statement"::Automatic);
+      DOCustSetup.SETFILTER(DOCustSetup."Automatic Documents",'<>%1','');
+      IF DOCustSetup.FINDSET THEN
+        REPEAT
+          IF AutomaticDocument.GET(DOCustSetup."Automatic Documents") THEN BEGIN
+            IF AutomaticDocument."Automatic Period Statement" <> '' THEN
+              IF AutomaticPeriodStatement.GET(AutomaticDocument."Automatic Period Statement") THEN BEGIN
+                AutomaticPeriodStatement.TESTFIELD("E-Mail Template Code");
+                CreateAutomaticPeriodStatement(DOCustSetup,AutomaticPeriodStatement);
+                COMMIT;
+              END;
+            IF AutomaticDocument."Automatic Due Date Statement" <> '' THEN
+              IF AutDueDateStatement.GET(AutomaticDocument."Automatic Due Date Statement") THEN BEGIN
+                AutDueDateStatement.TESTFIELD("E-Mail Template Code");
+                CreateAutomaticBalanceDueStatement(DOCustSetup, AutDueDateStatement);
+                COMMIT();
+              END;
+          END;
+        UNTIL DOCustSetup.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CreateAutomaticPeriodStatement@9(VAR DOCustSetup@1000 : Record 6175286;VAR AutomaticPeriodStatement@1001 : Record 6175326) : Boolean;
+    VAR
+      CustLedgerEntry@1006 : Record 21;
+      LastSendingDate@1005 : Date;
+      NextSendingDate@1002 : Date;
+      StartDate@1003 : Date;
+      EndDate@1004 : Date;
+    BEGIN
+      LastSendingDate := GetLastPerStatementSendingDate(DOCustSetup."Customer No.", AutomaticPeriodStatement."E-Mail Template Code");
+
+      IF ChangeAutomaticToManual(DOCustSetup."Customer No.", LastSendingDate, AutomaticPeriodStatement."Change to manual on Reminder", AutomaticPeriodStatement."Change to manual on Fin.Chr.M.") THEN BEGIN
+        DOCustSetup."Automatic statement" := DOCustSetup."Automatic statement"::Manual;
+        DOCustSetup.MODIFY;
+        EXIT(FALSE);
+      END;
+
+      IF LastSendingDate = 0D THEN BEGIN
+        CustLedgerEntry.SETCURRENTKEY("Customer No.");
+        CustLedgerEntry.SETRANGE("Customer No.",DOCustSetup."Customer No.");
+        IF CustLedgerEntry.FINDFIRST THEN
+          LastSendingDate := CustLedgerEntry."Posting Date"
+        ELSE
+          LastSendingDate := WORKDATE;
+      END;
+      NextSendingDate := AutomaticPeriodStatement.NextSendingDate(LastSendingDate + 1);
+      IF NextSendingDate > WORKDATE THEN
+        EXIT;
+      AutomaticPeriodStatement.GetPeriodDates(StartDate,EndDate,NextSendingDate,DOCustSetup."Customer No.");
+
+      IF CheckForStatement(DOCustSetup."Customer No.", StartDate, EndDate, AutomaticPeriodStatement) THEN
+        IF CreateStatement(0,AutomaticPeriodStatement.Output,DOCustSetup."Customer No.",NextSendingDate,StartDate,EndDate,AutomaticPeriodStatement."E-Mail Template Code") THEN
+          EXIT(TRUE);
+
+      // MESSAGE('Customer No.: %1\Next Sending Date: %2\Period: %3 - %4',
+      //  DOCustSetup."Customer No.",
+      //  NextSendingDate,
+      //  StartDate,EndDate);
+    END;
+
+    LOCAL PROCEDURE CreateAutomaticBalanceDueStatement@3(VAR DOCustSetup@1002 : Record 6175286;VAR AutDueDateStatement@1001 : Record 6175327);
+    VAR
+      StartDate@1000 : Date;
+      EndDate@1003 : Date;
+      LastStatementDate@1004 : Date;
+    BEGIN
+      IF FORMAT(AutDueDateStatement."Send statement if Bal.Due D.F.") <> '' THEN BEGIN
+        AutDueDateStatement.TESTFIELD("E-Mail Template Code");
+
+        EndDate := CALCDATE(AutDueDateStatement."Send statement if Bal.Due D.F.", WORKDATE);
+
+        LastStatementDate := GetLastStatementSendingDate(DOCustSetup."Customer No.", AutDueDateStatement."E-Mail Template Code");
+
+        IF LastStatementDate >= EndDate THEN
+            EXIT;
+
+        IF LastStatementDate <> 0D THEN
+            StartDate := LastStatementDate + 1
+        ELSE
+            StartDate := CALCDATE('<-1M>', EndDate);
+
+        IF OpenEntriesInDueDatePeriod(DOCustSetup."Customer No.", StartDate, EndDate) THEN
+            CreateStatement(1, AutDueDateStatement.Output, DOCustSetup."Customer No.", WORKDATE, StartDate, EndDate, AutDueDateStatement."E-Mail Template Code");
+      END;
+    END;
+
+    PROCEDURE CreateStatement@1160040002(Type@1160040005 : 'Period,Balance Due';Handle@1160040000 : 'Journal,E-Mail';CustomerNo@1000 : Code[20];SendingDate@1001 : Date;StartDate@1160040003 : Date;EndDate@1160040004 : Date;EMailTemplateCode@1160040002 : Code[20]) Created : Boolean;
+    VAR
+      StatementJournalLine@1160040001 : Record 6175287;
+      Void@1002 : Boolean;
+    BEGIN
+      Void := StatementJournalLine.FINDLAST;
+
+      StatementJournalLine.INIT;
+      StatementJournalLine."Line No." += 1;
+      StatementJournalLine.Type := Type;
+      StatementJournalLine."Customer No." := CustomerNo;
+      StatementJournalLine."Planned Sending Date" := SendingDate;
+      StatementJournalLine."Start Date" := StartDate;
+      StatementJournalLine."End Date" := EndDate;
+      StatementJournalLine."E-Mail Template Code" := EMailTemplateCode;
+
+      CASE Handle OF
+        Handle::Journal:
+          IF NOT StatementJournalLine.RecExists THEN BEGIN
+            StatementJournalLine.CreatePDF;
+            StatementJournalLine.INSERT;
+            Created := TRUE;
+          END;
+        Handle::"E-Mail":
+          BEGIN
+            StatementJournalLine.CreatePDF;
+            StatementJournalLine.SendMail(TRUE,TRUE,FALSE);
+            Created := TRUE;
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetLastPerStatementSendingDate@6(CustomerNo@1000 : Code[20];EMailTemplateCode@1001 : Code[20]) ReturnValue : Date;
+    VAR
+      EMailLog@1002 : Record 6175273;
+    BEGIN
+      IF EMailTemplateCode = '' THEN
+        EXIT;
+
+      EMailLog.SETCURRENTKEY("Table No.", "Primary Key Field 1 Value", "Primary Key Field 2 Value");
+      EMailLog.SETRANGE("E-Mail Template Code", EMailTemplateCode);
+      EMailLog.SETRANGE("Table No.", DATABASE::Customer);
+      EMailLog.SETRANGE("Primary Key Field 1 Value", CustomerNo);
+      EMailLog.SETRANGE("Document Type", EMailLog."Document Type"::"Period Statement");
+
+      EMailLog.SETFILTER("Planned Sending Date", '<>%1', 0D);
+      IF EMailLog.ISEMPTY THEN
+        EMailLog.SETRANGE("Planned Sending Date");
+
+      IF EMailLog.FINDSET() THEN
+        REPEAT
+          IF EMailLog."Planned Sending Date" <> 0D THEN BEGIN
+            IF EMailLog."Planned Sending Date" > ReturnValue THEN
+                ReturnValue := EMailLog."Planned Sending Date";
+          END ELSE
+            IF DT2DATE(EMailLog."Date Time") > ReturnValue THEN
+              ReturnValue := DT2DATE(EMailLog."Date Time");
+        UNTIL EMailLog.NEXT() = 0;
+    END;
+
+    LOCAL PROCEDURE GetLastStatementSendingDate@7(CustomerNo@1001 : Code[20];EMailTemplateCode@1000 : Code[20]) ReturnValue : Date;
+    VAR
+      EMailLog@1002 : Record 6175273;
+    BEGIN
+      IF EMailTemplateCode = '' THEN
+        EXIT;
+
+      EMailLog.SETCURRENTKEY("Table No.", "Primary Key Field 1 Value", "Primary Key Field 2 Value");
+      EMailLog.SETRANGE("E-Mail Template Code", EMailTemplateCode);
+      EMailLog.SETRANGE("Table No.", DATABASE::Customer);
+      EMailLog.SETRANGE("Primary Key Field 1 Value", CustomerNo);
+      EMailLog.SETRANGE("Document Type", EMailLog."Document Type"::"Period Statement", EMailLog."Document Type"::Statement);
+
+      EMailLog.SETFILTER("Planned Sending Date", '<>%1', 0D);
+      IF EMailLog.ISEMPTY THEN
+        EMailLog.SETRANGE("Planned Sending Date");
+
+      IF EMailLog.FINDSET() THEN
+        REPEAT
+          IF EMailLog."Planned Sending Date" <> 0D THEN BEGIN
+            IF EMailLog."Planned Sending Date" > ReturnValue THEN
+                ReturnValue := EMailLog."Planned Sending Date";
+          END ELSE
+            IF DT2DATE(EMailLog."Date Time") > ReturnValue THEN
+              ReturnValue := DT2DATE(EMailLog."Date Time");
+        UNTIL EMailLog.NEXT() = 0;
+    END;
+
+    LOCAL PROCEDURE OpenEntriesInDueDatePeriod@5(CustNo@1001 : Code[20];StartDate@1002 : Date;EndDate@1003 : Date) : Boolean;
+    VAR
+      CustLedgerEntry@1000 : Record 21;
+    BEGIN
+      CustLedgerEntry.SETCURRENTKEY("Customer No.", Open, Positive, "Due Date", "Currency Code");
+      CustLedgerEntry.SETRANGE("Customer No.", CustNo);
+      CustLedgerEntry.SETRANGE(Open, TRUE);
+      CustLedgerEntry.SETRANGE(Positive, TRUE);
+      CustLedgerEntry.SETRANGE("Due Date", StartDate, EndDate);
+      EXIT(NOT CustLedgerEntry.ISEMPTY);
+    END;
+
+    LOCAL PROCEDURE CheckForStatement@4(CustomerNo@1000 : Code[20];StartDate@1001 : Date;EndDate@1002 : Date;AutomaticPeriodStatement@1003 : Record 6175326) : Boolean;
+    VAR
+      Cust@1004 : Record 18;
+    BEGIN
+      IF NOT Cust.GET(CustomerNo) THEN
+        EXIT(FALSE);
+
+      IF AutomaticPeriodStatement."Do not send if neg. balance" THEN
+        BEGIN
+          Cust.SETFILTER("Date Filter", '..%1', EndDate);
+          Cust.CALCFIELDS("Net Change (LCY)");
+          IF Cust."Net Change (LCY)" < 0 THEN
+            EXIT(FALSE);
+        END;
+
+      CASE AutomaticPeriodStatement."Send statement if" OF
+        AutomaticPeriodStatement."Send statement if"::"Entries in period":
+          EXIT(EntriesInPeriod(CustomerNo, StartDate, EndDate));
+        AutomaticPeriodStatement."Send statement if"::Balance:
+          EXIT(CalcBalance(Cust, EndDate));
+        AutomaticPeriodStatement."Send statement if"::"Balance due":
+          EXIT(BalanceDue(Cust, EndDate));
+        AutomaticPeriodStatement."Send statement if"::"Entries in period or balance":
+          EXIT(EntriesInPeriod(CustomerNo, StartDate, EndDate) OR CalcBalance(Cust, EndDate));
+        AutomaticPeriodStatement."Send statement if"::"Entries in period or balance due":
+          EXIT(EntriesInPeriod(CustomerNo, StartDate, EndDate) OR BalanceDue(Cust, EndDate));
+      END;
+
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE EntriesInPeriod@8(CustNo@1000 : Code[20];StartDate@1001 : Date;EndDate@1002 : Date) : Boolean;
+    VAR
+      CustLedgerEntry@1003 : Record 21;
+    BEGIN
+      CustLedgerEntry.SETCURRENTKEY("Customer No.", "Posting Date");
+      CustLedgerEntry.SETRANGE("Customer No.", CustNo);
+      CustLedgerEntry.SETRANGE("Posting Date", StartDate, EndDate);
+      EXIT(NOT CustLedgerEntry.ISEMPTY);
+    END;
+
+    LOCAL PROCEDURE CalcBalance@10(Cust@1000 : Record 18;EndDate@1001 : Date) : Boolean;
+    BEGIN
+      Cust.SETFILTER("Date Filter", '..%1', EndDate);
+      Cust.CALCFIELDS("Net Change (LCY)");
+      EXIT(Cust."Net Change (LCY)" <> 0);
+    END;
+
+    LOCAL PROCEDURE BalanceDue@11(Cust@1000 : Record 18;EndDate@1001 : Date) : Boolean;
+    BEGIN
+      Cust.SETFILTER("Date Filter", '..%1', EndDate);
+      Cust.CALCFIELDS("Balance Due (LCY)");
+      EXIT(Cust."Balance Due (LCY)" <> 0);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,94 @@
+OBJECT Codeunit 6175346 CDO Json Web Token (JWT) Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-12-22;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.7.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Header@1000 : Text;
+      Payload@1001 : Text;
+      Signature@1002 : Text;
+      TempBlob@1003 : TEMPORARY Record 6175296;
+
+    PROCEDURE Load@6(Token@1000 : Text);
+    VAR
+      TempToken@1002 : Text;
+      Pos@1003 : Integer;
+    BEGIN
+      Pos := STRPOS(Token, '.');
+      IF Pos = 0 THEN
+        ERROR('Invalid JWT token.');
+      Header := COPYSTR(Token, 1, Pos - 1);
+      TempToken := COPYSTR(Token, Pos+1);
+
+      Pos := STRPOS(TempToken, '.');
+      IF Pos = 0 THEN
+        ERROR('Invalid JWT token.');
+
+      Payload := COPYSTR(TempToken, 1, Pos - 1);
+      Signature := COPYSTR(TempToken, Pos + 1);
+    END;
+
+    PROCEDURE GetHeader@4() : Text;
+    BEGIN
+      TempBlob.FromBase64String(Header);
+      EXIT(TempBlob.ReadAsText);
+    END;
+
+    PROCEDURE GetPayload@7() ReturnValue : Text;
+    BEGIN
+      TempBlob.FromBase64String(Payload);
+        EXIT(TempBlob.ReadAsText);
+    END;
+
+    PROCEDURE GetSignature@5() ReturnValue : Text;
+    BEGIN
+      TempBlob.FromBase64String(Signature);
+        EXIT(TempBlob.ReadAsText);
+    END;
+
+    PROCEDURE UnixTimestampToDatetime@2(UnixDuration@1001 : BigInteger) : DateTime;
+    VAR
+      MyDT@1000 : DateTime;
+      NoOfDays@1002 : Integer;
+      RemainingDuration@1003 : Integer;
+    BEGIN
+      NoOfDays := UnixDuration DIV 86400;
+      RemainingDuration := UnixDuration - (NoOfDays * 86400);
+      MyDT := CREATEDATETIME(010170D + NoOfDays,0T);
+      MyDT += RemainingDuration * 1000;
+
+      EXIT(MyDT + GetUTCOffset);
+    END;
+
+    LOCAL PROCEDURE GetUTCOffset@3() : Duration;
+    VAR
+      LocalTime@1000 : Time;
+      UTCTime@1001 : Time;
+      DateTimeTxt@1002 : Text;
+      TimeTxt@1003 : Text;
+    BEGIN
+      EVALUATE(LocalTime,'17:00');
+      DateTimeTxt := FORMAT(CREATEDATETIME(TODAY,LocalTime),0,9);
+      TimeTxt := COPYSTR(DateTimeTxt,STRPOS(DateTimeTxt,'T') + 1);
+      TimeTxt := COPYSTR(TimeTxt,1,STRLEN(TimeTxt) - 1);
+      EVALUATE(UTCTime,TimeTxt);
+
+      EXIT(LocalTime - UTCTime);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

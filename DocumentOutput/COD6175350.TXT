@@ -1,0 +1,148 @@
+OBJECT Codeunit 6175350 CDO Purch.-Post and Handle
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-05-23;
+    Time=14:00:00;
+    Version List=CDOW110.00.00.8.01;
+  }
+  PROPERTIES
+  {
+    TableNo=38;
+    OnRun=BEGIN
+            PurchaseHeader.COPY(Rec);
+            PostAndHandle;
+            Rec := PurchaseHeader;
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      NotSupportedDocumentTypeErr@1009 : TextConst '@@@="%1 = Document Type";DAN=Bilagstype %1 understõttes ikke.;DEU=Belegart %1 wird nicht unterstÅtzt.;ENU=Document type %1 is not supported.;ESP=Tipo documento %1 no est† soportado.;FRA=Le type de documents %1 n''est pas supportÇ.;NLD=Documenttype %1 wordt niet ondersteund.;NOR=Dokument type %1 er ikke stõttet.;SVE=Dokument typ %1 stîds inte.';
+      Text000@1000 : TextConst 'DAN=Modtag,Fakturer,Modtag og fakturer;DEU=&Liefern,&Fakturieren,Liefern &und fakturieren;ENU=&Receive,&Invoice,Receive &and Invoice;ESP=&Recibir,&Facturar,R&ecibir y facturar;FRA=&RÇceptionner,&Facturer,RÇceptionner &et facturer;NLD=&Ontvangen,&Factureren,Ontvangen &en factureren;NOR=Motta,Fakturer,Motta og fakturer;SVE=&Inleverera,&Fakturera,Inleverera &och fakturera';
+      Text001@1001 : TextConst 'DAN=Skal %1 bogfõres og udskrives/sendes?;DEU=Mîchten Sie die %1 buchen und drucken?;ENU=Do you want to post and print the %1?;ESP=®Confirma que desea registrar e imprimir el/la %1?;FRA=Souhaitez-vous valider et imprimer le document %1 ?;NLD=Wilt u de %1 boeken en afdrukken?;NOR=Vil du bokfõre og skrive ut %1?;SVE=Vill du bokfîra och skriva ut / skicka %1?';
+      Text002@1002 : TextConst 'DAN=Lever,Fakturer,Lever og fakturer;DEU=&Liefern,&Fakturieren,Liefern &und fakturieren;ENU=&Ship,&Invoice,Ship &and Invoice;ESP=&Enviar,&Facturar,E&nviar y facturar;FRA=&Livrer,&Facturer,Livrer &et facturer;NLD=&Verzenden,&Factureren,Verzenden &en factureren;NOR=Lever,Fakturer,Lever og fakturer;SVE=&Leverera,&Fakturera,Leverera &och fakturera';
+      PurchaseHeader@1003 : Record 38;
+
+    LOCAL PROCEDURE PostAndHandle@4();
+    VAR
+      ApplicationAreaSetup@1003 : Record 9178;
+      LinesInstructionMgt@1002 : Codeunit 1320;
+      DOEvents@1001 : Codeunit 6175298;
+      IsHandled@1000 : Boolean;
+    BEGIN
+      DOEvents.OnBeforePostAndHandlePurchHeader(PurchaseHeader,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
+      IF ApplicationAreaSetup.IsFoundationEnabled THEN
+        LinesInstructionMgt.PurchaseCheckAllLinesHaveQuantityAssigned(PurchaseHeader);
+
+      IF NOT PurchaseHeader.IsApprovedForPostingBatch THEN
+        EXIT;
+
+      IF NOT (PurchaseHeader."Document Type" IN[PurchaseHeader."Document Type"::Invoice,PurchaseHeader."Document Type"::"Credit Memo",PurchaseHeader."Document Type"::Order,PurchaseHeader."Document Type"::"Return Order"]) THEN
+        ERROR(STRSUBSTNO(NotSupportedDocumentTypeErr,PurchaseHeader."Document Type"));
+
+      IF PurchaseHeader."Document Type" IN[PurchaseHeader."Document Type"::Order,PurchaseHeader."Document Type"::"Return Order"] THEN BEGIN
+        CODEUNIT.RUN(CODEUNIT::"Purch.-Post (Yes/No)",PurchaseHeader);
+        IF (PurchaseHeader."Document Type" = PurchaseHeader."Document Type"::Order) AND NOT (PurchaseHeader.Receive OR PurchaseHeader.Invoice) THEN
+          EXIT;
+        IF (PurchaseHeader."Document Type" = PurchaseHeader."Document Type"::"Return Order") AND NOT (PurchaseHeader.Ship OR PurchaseHeader.Invoice) THEN
+          EXIT;
+      END ELSE
+        CODEUNIT.RUN(CODEUNIT::"Purch.-Post",PurchaseHeader);
+
+      COMMIT;
+
+      HandlePostedDocuments(PurchaseHeader);
+    END;
+
+    LOCAL PROCEDURE HandlePostedDocuments@5(PurchaseHeader@1000 : Record 38);
+    VAR
+      PurchReceiptHeader@1007 : Record 120;
+      PurchInvHeader@1006 : Record 122;
+      PurchCrMemoHeader@1005 : Record 124;
+      PurchShptHeader@1004 : Record 6650;
+      DOEvents@1003 : Codeunit 6175298;
+      DOEMailHandler@1002 : Codeunit 6175303;
+      IsHandled@1001 : Boolean;
+    BEGIN
+      CASE PurchaseHeader."Document Type" OF
+        PurchaseHeader."Document Type"::Order:
+          BEGIN
+            IF PurchaseHeader.Receive THEN BEGIN
+              PurchReceiptHeader."No." := PurchaseHeader."Last Receiving No.";
+              PurchReceiptHeader.SETRECFILTER;
+
+              IsHandled := FALSE;
+              DOEvents.OnBeforeSendPostAndHandlePurchRcptHeader(PurchReceiptHeader,IsHandled);
+              IF NOT IsHandled THEN
+                DOEMailHandler.DocHandle(FALSE,PurchReceiptHeader,PurchReceiptHeader.FIELDNO("Language Code"),PurchReceiptHeader.GETVIEW(TRUE));
+            END;
+            IF PurchaseHeader.Invoice THEN BEGIN
+              PurchInvHeader."No." := PurchaseHeader."Last Posting No.";
+              PurchInvHeader.SETRECFILTER;
+
+              IsHandled := FALSE;
+              DOEvents.OnBeforeSendPostAndHandlePurchInvoiceHeader(PurchInvHeader,IsHandled);
+              IF NOT IsHandled THEN
+                DOEMailHandler.DocHandle(FALSE,PurchInvHeader,PurchInvHeader.FIELDNO("Language Code"),PurchInvHeader.GETVIEW(TRUE));
+            END;
+          END;
+        PurchaseHeader."Document Type"::Invoice:
+          BEGIN
+            IF PurchaseHeader."Last Posting No." = '' THEN
+              PurchInvHeader."No." := PurchaseHeader."No."
+            ELSE
+              PurchInvHeader."No." := PurchaseHeader."Last Posting No.";
+            PurchInvHeader.SETRECFILTER;
+
+            IsHandled := FALSE;
+            DOEvents.OnBeforeSendPostAndHandlePurchInvoiceHeader(PurchInvHeader,IsHandled);
+            IF NOT IsHandled THEN
+              DOEMailHandler.DocHandle(FALSE,PurchInvHeader,PurchInvHeader.FIELDNO("Language Code"),PurchInvHeader.GETVIEW(TRUE));
+          END;
+        PurchaseHeader."Document Type"::"Return Order":
+          BEGIN
+            IF PurchaseHeader.Ship THEN BEGIN
+              PurchShptHeader."No." := PurchaseHeader."Last Return Shipment No.";
+              PurchShptHeader.SETRECFILTER;
+
+              IsHandled := FALSE;
+              DOEvents.OnBeforeSendPostAndHandlePurchShipmentHeader(PurchShptHeader,IsHandled);
+              IF NOT IsHandled THEN
+                DOEMailHandler.DocHandle(FALSE,PurchShptHeader,PurchShptHeader.FIELDNO("Language Code"),PurchShptHeader.GETVIEW(TRUE));
+            END;
+            IF PurchaseHeader.Invoice THEN BEGIN
+              PurchCrMemoHeader."No." := PurchaseHeader."Last Posting No.";
+              PurchCrMemoHeader.SETRECFILTER;
+
+              IsHandled := FALSE;
+              DOEvents.OnBeforeSendPostAndHandlePurchCrMemoHeader(PurchCrMemoHeader,IsHandled);
+              IF NOT IsHandled THEN
+                DOEMailHandler.DocHandle(FALSE,PurchCrMemoHeader,PurchCrMemoHeader.FIELDNO("Language Code"),PurchCrMemoHeader.GETVIEW(TRUE));
+            END;
+          END;
+        PurchaseHeader."Document Type"::"Credit Memo":
+          BEGIN
+            IF PurchaseHeader."Last Posting No." = '' THEN
+              PurchCrMemoHeader."No." := PurchaseHeader."No."
+            ELSE
+              PurchCrMemoHeader."No." := PurchaseHeader."Last Posting No.";
+            PurchCrMemoHeader.SETRECFILTER;
+
+            IsHandled := FALSE;
+            DOEvents.OnBeforeSendPostAndHandlePurchCrMemoHeader(PurchCrMemoHeader,IsHandled);
+            IF NOT IsHandled THEN
+              DOEMailHandler.DocHandle(FALSE,PurchCrMemoHeader,PurchCrMemoHeader.FIELDNO("Language Code"),PurchCrMemoHeader.GETVIEW(TRUE));
+         END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

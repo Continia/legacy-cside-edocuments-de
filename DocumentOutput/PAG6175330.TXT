@@ -1,0 +1,157 @@
+OBJECT Page 6175330 CDO E-Mail Template Edit HTML
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-11-18;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.6.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+    SourceTable=Table6175284;
+    PageType=Card;
+    ActionList=ACTIONS
+    {
+      { 7       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 8       ;1   ;Action    ;
+                      Name=OpenInOutlook;
+                      CaptionML=;
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Email;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 FilterRec@1000 : RecordRef;
+                                 VariantRec@1001 : Variant;
+                               BEGIN
+                                 CALCFIELDS("First Table in Report");
+                                 FilterRec.OPEN("First Table in Report");
+                                 IF FilterRec.FINDLAST THEN;
+                                 FilterRec.SETRECFILTER;
+                                 VariantRec := FilterRec;
+                                 OpenOutlookEMail(FilterRec,VariantRec,0);
+                                 FilterRec.CLOSE;
+                               END;
+                                }
+      { 10      ;1   ;Action    ;
+                      Name=Test SMTP;
+                      CaptionML=[DAN=Test SMTP;
+                                 DEU=SMTP testen;
+                                 ENU=Test SMTP;
+                                 ESP=Comprobar SMTP;
+                                 FRA=Test SMTP;
+                                 NLD=Test SMTP;
+                                 NOR=Test SMTP;
+                                 SVE=Test SMTP];
+                      ToolTipML=[DAN=èbner en test-email. Brug dette til at teste, om denne SMTP opsëtning virker.;
+                                 DEU=ôffnet eine Test-E-Mail. Verwenden Sie dies, um zu testen, ob dieses SMTP-Einrichtung funktioniert.;
+                                 ENU=Opens a test email. Use this to test if this SMTP setup works.;
+                                 ESP=Abre un eMail de prueba. Utilice esto para probar si esta configuraci¢n SMTP funciona.;
+                                 FRA=Ouvre un e-mail de test. Utilisez ceci pour tester si cette configuration SMTP fonctionne.;
+                                 NLD=Opent een test-e-mail. Gebruik dit om te testen of deze SMTP-configuratie werkt.;
+                                 NOR=èpner en test-e-post. Bruk denne til Ü teste om dette SMTP-oppsettet fungerer.;
+                                 SVE=ôppnar ett testmail. AnvÑnd detta fîr att testa om denna SMTP-instÑllning fungerar.];
+                      Promoted=Yes;
+                      Visible=FALSE;
+                      PromotedIsBig=Yes;
+                      Image=ElectronicDoc;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 FilterRec@1001 : RecordRef;
+                                 VariantRec@1000 : Variant;
+                               BEGIN
+                                 CALCFIELDS("First Table in Report");
+                                 FilterRec.OPEN("First Table in Report");
+                                 IF FilterRec.FINDLAST THEN;
+                                 FilterRec.SETRECFILTER;
+                                 VariantRec := FilterRec;
+                                 SendSMTPMail(FilterRec,VariantRec,0);
+                                 FilterRec.CLOSE;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den kode, der identificerer skabelonen.;
+                           DEU=Gibt den Code der E-Mail-Vorlage an.;
+                           ENU=Specifies the code that identifies the template.;
+                           ESP=Especifica el c¢digo que identifica la plantilla.;
+                           FRA=SpÇcifie le code qui identifie le modäle.;
+                           NLD=Specificeert de code die de sjabloon identificeert.;
+                           NOR=Angir koden som identifiserer malen.;
+                           SVE=Anger koden som identifierar mallen.];
+                SourceExpr="E-Mail Template Code";
+                Editable=FALSE }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver det sprog, der skal bruges i emails for denne skabelonlinje.;
+                           DEU=Gibt die Sprache an, die in E-Mails fÅr diese Vorlagenzeile verwendet werden soll.;
+                           ENU=Specifies the language to be used in emails for this template line.;
+                           ESP=Especifica el idioma que se utilizar† en los correos electr¢nicos para esta l°nea de plantilla.;
+                           FRA=SpÇcifie la langue Ö utiliser dans les e-mails pour cette ligne de modäle.;
+                           NLD=Specificeert de taal die moet worden gebruikt in e-mails voor deze sjabloonregel.;
+                           NOR=Angir sprÜket som skal brukes i e-poster for denne mallinjen.;
+                           SVE=Anger sprÜket som ska anvÑndas i e-postmeddelanden fîr den hÑr mallraden.];
+                SourceExpr="Language Code";
+                Editable=FALSE }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den dimensionsvërdi, der er angivet i Dimensionskode, eller koden for tabellen, der er angivet i Skabelon variant felt nr.;
+                           DEU=Gibt den im Dimensionscode angegebenen Dimensionswert oder den Code der Tabelle, der im Vorlagenvariante Wert Feld angegeben ist, an.;
+                           ENU=Specifies the dimension value specified in Dimension Code, or the code of the table specified in Template Variant Field No.;
+                           ESP=Especifica el valor de dimensi¢n especificado en C¢digo de dimensi¢n, o el c¢digo de la tabla especificada en No. de campo de variante de plantilla.;
+                           FRA=SpÇcifie la valeur de l'axe analytique spÇcifiÇe dans Code Axe analytique, ou le code de la table spÇcifiÇ dans le champ N¯ champ dynamique modäle.;
+                           NLD=Specificeert de dimensiewaarde die is opgegeven in Dimensiecode, of de code van de tabel die is opgegeven in Sjabloonvariantveldnr.;
+                           NOR=Angir dimensjonsverdien som er spesifisert i Dimensjonskode, eller koden til tabellen spesifisert i Mal Variant Feltnr.;
+                           SVE=Anger dimensionsvÑrdet som anges i Dimension Code, eller koden fîr tabellen som anges i Template Variant Field No.];
+                SourceExpr="Template Variant Value Code";
+                Editable=FALSE }
+
+    { 11  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, om du vil bruge HTML skabelonen i Outlook.;
+                           DEU=Gibt an, ob Sie die HTML-Vorlage in Outlook verwenden mîchten.;
+                           ENU=Specifies if you want to use the HTML template in Outlook.;
+                           ESP=Especifica si desea utilizar la plantilla HTML en Outlook.;
+                           FRA=SpÇcifie si vous souhaitez utiliser le modäle HTML dans Outlook.;
+                           NLD=Geeft aan of u de HTML-sjabloon in Outlook wilt gebruiken.;
+                           NOR=Angir om du vil bruke HTML-malen i Outlook.;
+                           SVE=Anger om du vill anvÑnda HTML-mallen i Outlook.];
+                SourceExpr="Use Html Template in Outlook" }
+
+    { 6   ;1   ;Part      ;
+                SubPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                            Language Code=FIELD(Language Code),
+                            Template Variant Value Code=FIELD(Template Variant Value Code);
+                PagePartID=Page6175332;
+                PartType=Page }
+
+    { 9   ;1   ;Part      ;
+                SubPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                            Language Code=FIELD(Language Code),
+                            Variant Value Code=FIELD(Template Variant Value Code);
+                PagePartID=Page6175331;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      SubjectText@1001 : Text;
+      HTMLText@1000 : Text;
+
+    BEGIN
+    END.
+  }
+}
+

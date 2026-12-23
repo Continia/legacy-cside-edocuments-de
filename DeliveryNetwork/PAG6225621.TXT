@@ -1,0 +1,66 @@
+OBJECT Page 6225621 CTS-CDN Network Profile Select
+{
+  OBJECT-PROPERTIES
+  {
+    Date=22-07-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=ENU=Network Profile Selection;
+    SourceTable=Table6086222;
+    SourceTableTemporary=Yes;
+  }
+  CONTROLS
+  {
+    { 2   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 1   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=Description;
+                CaptionML=ENU=Network Profile;
+                SourceExpr=Description;
+                Editable=FALSE }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="System ID";
+                Editable=FALSE }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Network Name";
+                Editable=FALSE }
+
+  }
+  CODE
+  {
+
+    PROCEDURE FillRecord@2();
+    VAR
+      NetworkProfile@1000 : Record 6086222;
+    BEGIN
+      NetworkProfile.FilterOutDisabled;
+      IF NetworkProfile.FINDSET THEN
+        REPEAT
+          Rec.INIT;
+          Rec.Description := NetworkProfile.Description;
+          Rec."System ID" := NetworkProfile."System ID";
+          Rec."Network Name" := NetworkProfile."Network Name";
+          Rec.INSERT;
+        UNTIL NetworkProfile.NEXT = 0;
+    END;
+
+    PROCEDURE GetFilter@1(VAR ParNetworkProfile@1000 : Record 6086222);
+    BEGIN
+      CurrPage.SETSELECTIONFILTER(ParNetworkProfile);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

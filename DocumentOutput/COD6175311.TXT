@@ -1,0 +1,107 @@
+OBJECT Codeunit 6175311 CDO E-Document Response
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-06-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.01.02;
+  }
+  PROPERTIES
+  {
+    SingleInstance=Yes;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      DOFileExportedXml@1000 : TEMPORARY Record 6175301;
+      GlobalErrorMessage@1001 : Text;
+      GlobalDeliveryOK@1002 : Boolean;
+      DeliveryResponseSet@1003 : Boolean;
+
+    PROCEDURE SetExportResponse@1(VAR DOFileTemp@1000 : Record 6175301);
+    BEGIN
+      // Return xml document in DOFile.
+      // DOFileTemp should be a temporary record.
+
+      DOFileExportedXml.DELETEALL;
+
+      IF DOFileTemp.ISEMPTY THEN BEGIN
+          DOFileExportedXml.INIT;
+          DOFileExportedXml."Entry No." := 1;
+          DOFileExportedXml.Filename := DOFileTemp.Filename;
+          DOFileExportedXml."File type" := DOFileTemp."File type";
+          DOFileExportedXml."File Blob" := DOFileTemp."File Blob";
+          DOFileExportedXml.INSERT;
+      END ELSE BEGIN
+        DOFileTemp.FINDSET;
+        REPEAT
+          DOFileExportedXml.INIT;
+          DOFileExportedXml."Entry No." := DOFileTemp."Entry No.";
+          DOFileExportedXml.Filename := DOFileTemp.Filename;
+          DOFileExportedXml."File type" := DOFileTemp."File type";
+          DOFileTemp.CALCFIELDS("File Blob");
+          DOFileExportedXml."File Blob" := DOFileTemp."File Blob";
+          DOFileExportedXml.INSERT;
+        UNTIL DOFileTemp.NEXT = 0;
+      END;
+    END;
+
+    PROCEDURE GetExportResponse@3(VAR DOFileTemp@1000 : Record 6175301);
+    BEGIN
+      IF DOFileExportedXml.FINDSET THEN
+        REPEAT
+          DOFileTemp.INIT;
+          DOFileTemp."Entry No." := DOFileTemp.GetNextEntryNo;
+          DOFileTemp.Filename := FormatFilename(DOFileExportedXml.Filename,DOFileExportedXml."File type");
+          DOFileTemp."File type" := DOFileExportedXml."File type";
+          DOFileExportedXml.CALCFIELDS("File Blob");
+          DOFileTemp."File Blob" := DOFileExportedXml."File Blob";
+          DOFileTemp.INSERT;
+        UNTIL DOFileExportedXml.NEXT = 0;
+    END;
+
+    PROCEDURE SetDeliveryResponse@2(DeliveryOK@1000 : Boolean;ErrorMessage@1001 : Text);
+    BEGIN
+      DeliveryResponseSet := TRUE;
+      GlobalDeliveryOK := DeliveryOK;
+      GlobalErrorMessage := ErrorMessage;
+    END;
+
+    PROCEDURE GetDeliveryResponse@4(VAR DeliveryOK@1000 : Boolean;VAR ErrorMessage@1001 : Text) ReturnValue : Boolean;
+    BEGIN
+      DeliveryOK := GlobalDeliveryOK;
+      ErrorMessage := GlobalErrorMessage;
+      ReturnValue := DeliveryResponseSet;
+      DeliveryResponseSet := FALSE;
+    END;
+
+    PROCEDURE RenameFileNames@6(VAR RecRef@1002 : RecordRef;EMailTemplateLine@1001 : Record 6175284);
+    BEGIN
+      IF EMailTemplateLine."E-Document File Name" = '' THEN
+        EXIT;
+      IF DOFileExportedXml.FINDSET THEN
+        REPEAT
+          DOFileExportedXml.SetFilename(EMailTemplateLine.GetEDocFileName(RecRef));
+          DOFileExportedXml.MODIFY;
+        UNTIL DOFileExportedXml.NEXT = 0;
+    END;
+
+    PROCEDURE FormatFilename@5(Filename@1000 : Text;Filetype@1001 : Text) : Text;
+    VAR
+      PathHelper@1002 : DotNet "'mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.Path";
+    BEGIN
+      IF PathHelper.HasExtension(Filename) THEN
+        EXIT(Filename)
+      ELSE
+        IF (Filename <> '') AND (Filetype <> '') THEN
+          EXIT(DELCHR(Filename,'>','.') + '.' + DELCHR(Filetype,'<','.'));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

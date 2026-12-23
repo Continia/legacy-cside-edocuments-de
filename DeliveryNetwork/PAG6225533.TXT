@@ -1,0 +1,125 @@
+OBJECT Page 6225533 CTS-CDN Allowance/Charges
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Rabatter og gebyrer;
+               DEU=Rabatte und GebÅhren;
+               ENU=Discounts and Charges;
+               ESP=Descuentos y cargos;
+               FIN=Alennukset ja Veloitukset;
+               FRA=RÇductions et Frais;
+               NLD=Kortingen en Toeslagen;
+               NOR=Rabatter og gebyrer;
+               PLK=Rabaty i opàaty;
+               SVE=Rabatter och avgifter;
+               PTG=Descontos e Portes];
+    SourceTable=Table6225533;
+    PageType=List;
+    OnAfterGetRecord=BEGIN
+                       IF "Document Line No." = 0 THEN
+                         SourceType := SourceType::Header
+                       ELSE
+                         SourceType := SourceType::Line;
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 13  ;2   ;Field     ;
+                Name=SourceType;
+                CaptionML=[DAN=Kildetype;
+                           DEU=Herkunftsart;
+                           ENU=Source Type;
+                           ESP=Tipo origen;
+                           FIN=LÑhdetyyppi;
+                           FRA=Type de source;
+                           NLD=Bronsoort;
+                           NOR=Kildetype;
+                           PLK=Typ ´r¢dàa;
+                           SVE=KÑlltyp;
+                           PTG=Tipo de Origem];
+                OptionCaptionML=[DAN=Hoved,Linje;
+                                 DEU=Kopf,Zeile;
+                                 ENU=Header,Line;
+                                 ESP=Cabecera,L°nea;
+                                 FIN=Otsikko,Rivi;
+                                 FRA=En-tàte,Ligne;
+                                 NLD=Kop,Regel;
+                                 NOR=Hode,Linje;
+                                 PLK=Nagà¢wek,Wiersz;
+                                 SVE=Huvud,Rad;
+                                 PTG=Cabeáalho, Linha];
+                SourceExpr=SourceType;
+                Enabled=false;
+                Editable=false }
+
+    { 11  ;2   ;Field     ;
+                SourceExpr="Translate to Type";
+                Visible=false }
+
+    { 12  ;2   ;Field     ;
+                SourceExpr="Translate to No.";
+                Visible=false }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="Reason Code";
+                OnLookup=BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValues(Rec,Rec.FIELDNO("Reason Code"),Text));
+                         END;
+                          }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Reason Text" }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr=Amount }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr=Percentage;
+                Visible=FALSE }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr="Base Amount";
+                Visible=FALSE }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr="VAT Category Id";
+                Visible=FALSE;
+                OnLookup=BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValues(Rec,Rec.FIELDNO("VAT Category Id"),Text));
+                         END;
+                          }
+
+    { 9   ;2   ;Field     ;
+                SourceExpr="VAT %";
+                Visible=FALSE }
+
+    { 10  ;2   ;Field     ;
+                SourceExpr=Prepaid;
+                Visible=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      CodeListMgt@1000 : Codeunit 6225602;
+      SourceType@1001 : 'Header,Line';
+
+    BEGIN
+    END.
+  }
+}
+

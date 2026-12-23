@@ -1,0 +1,534 @@
+OBJECT Page 6175288 CDO UnhandledPostedReturnRec.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=07-10-22;
+    Time=14:00:00;
+    Version List=CDOW113.00.00.7.10;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Ubehandlede bogfõrte returvaremodt.;
+               DEU=Unbehand. geb. RÅcksendungen;
+               ENU=Unhandled Posted Return Receipts;
+               ESP=Recibos devoluci¢n registrados sin gestionar;
+               FRA=RÇceptions retour validÇes non-traitÇes;
+               NLD=Onafgehandelde geboekte retourontvangsten;
+               NOR=Ubehandlet Bokfõrte retursedler;
+               SVE=Obehandlade bokfîrda returorder];
+    ApplicationArea=#All;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6660;
+    PageType=List;
+    UsageCategory=Tasks;
+    CardPageID=Posted Return Receipt;
+    OnOpenPage=BEGIN
+                 ShowQueueAction := UnhandledSalesPagesMgt.IsQueueActive;
+                 ShowPrintPDFAction := UnhandledSalesPagesMgt.ShowPrintAction;
+
+                 IF SetDefaultFilters THEN
+                   NoPrintedFilter := GETFILTER("No. Printed")
+                 ELSE BEGIN
+                   IF NoPrintedFilter = '' THEN
+                     NoPrintedFilter := '=0';
+                 END;
+                 Setfilters;
+               END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           IF GETFILTER("No. Printed") <> NoPrintedFilter THEN
+                             NoPrintedFilter := GETFILTER("No. Printed");
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 1000000014;  ;ActionContainer;
+                      ActionContainerType=RelatedInformation }
+      { 1000000012;1 ;ActionGroup;
+                      Name=<Action15>;
+                      CaptionML=[DAN=R&eturvarekvit.;
+                                 DEU=&RÅcksendung;
+                                 ENU=&Return Rcpt.;
+                                 ESP=&Recep. devol.;
+                                 FRA=&RÇception retour;
+                                 NLD=&Retourontvangst;
+                                 NOR=&Retursedler;
+                                 SVE=Returkvitto] }
+      { 1160040000;2 ;Action    ;
+                      Name=<Action26>;
+                      ShortCutKey=Shift+F7;
+                      CaptionML=[DAN=Kort;
+                                 DEU=Karte;
+                                 ENU=Card;
+                                 ESP=Ficha;
+                                 FRA=Fiche;
+                                 NLD=Kaart;
+                                 NOR=Kort;
+                                 SVE=Sida];
+                      RunObject=Page 21;
+                      RunPageLink=No.=FIELD(Bill-to Customer No.);
+                      Promoted=Yes;
+                      Image=EditLines;
+                      PromotedCategory=Process }
+      { 1000000010;2 ;Action    ;
+                      Name=<Action28>;
+                      ShortCutKey=Shift+Ctrl+J;
+                      CaptionML=[DAN=Statistik;
+                                 DEU=Statistik;
+                                 ENU=Statistics;
+                                 ESP=Estad°sticas;
+                                 FRA=Statistiques;
+                                 NLD=Statistieken;
+                                 NOR=Statistikk;
+                                 SVE=Statistik];
+                      RunObject=Page 6665;
+                      RunPageLink=No.=FIELD(No.);
+                      Promoted=Yes;
+                      Image=Statistics;
+                      PromotedCategory=Process }
+      { 1000000008;2 ;Action    ;
+                      Name=<Action33>;
+                      CaptionML=[DAN=Be&mërkning;
+                                 DEU=Be&merkungen;
+                                 ENU=Co&mments;
+                                 ESP=Comentarios;
+                                 FRA=Co&mmentaires;
+                                 NLD=O&pmerkingen;
+                                 NOR=&Merknader;
+                                 SVE=Ko&mmentarer];
+                      RunObject=Page 67;
+                      RunPageLink=Document Type=CONST(Posted Return Receipt),
+                                  No.=FIELD(No.);
+                      Image=ViewComments }
+      { 1160040006;1 ;Action    ;
+                      Name=SaveDefaultFilter;
+                      CaptionML=[DAN=Gem standardfilter;
+                                 DEU=Standardfilter speichern;
+                                 ENU=Save Default Filter;
+                                 ESP=Guardar filtro predeterminado;
+                                 FRA=Enregistrer filtre dÇfaut;
+                                 NLD=Standaardfilter opslaan;
+                                 NOR=Lagre standardfilter;
+                                 SVE=Spara standardfilter];
+                      ToolTipML=[DAN=Gemmer det anvendte filter som standardfilteret for denne side. Standardfilteret gëlder for alle brugere.;
+                                 DEU=Speichert den angewendeten Filter als Standardfilter fÅr diese Seite. Der Standardfilter wird von allen Benutzern verwendet.;
+                                 ENU=Saves the applied filter as the default filter for this page. The default filter is used by all users.;
+                                 ESP=Guarda el filtro aplicado como filtro predeterminado para esta p†gina. Todos los usuarios utilizan el filtro predeterminado.;
+                                 FRA=Enregistre le filtre appliquÇ comme filtre par dÇfaut pour cette page. Le filtre par dÇfaut est utilisÇ par tous les utilisateurs.;
+                                 NLD=Slaat het toegepaste filter op als het standaardfilter voor deze pagina. Het standaardfilter wordt door alle gebruikers gebruikt.;
+                                 NOR=Lagrer det brukte filteret som standardfilter for denne siden. Standardfilteret brukes av alle brukere.;
+                                 SVE=Sparar det tillÑmpade filtret som standardfilter fîr den hÑr sidan. Standardfiltret anvÑnds av alla anvÑndare.];
+                      Image=Save;
+                      OnAction=VAR
+                                 PageDefaultfilter@1160040000 : Record 6175292;
+                               BEGIN
+                                 PageDefaultfilter.SetPageView(PAGE::"CDO UnhandledPostedReturnRec.",Rec,EMailLogFilter,OnlyDocWithEMail);
+                               END;
+                                }
+      { 1000000006;  ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 1000000019;1 ;ActionGroup;
+                      CaptionML=[DAN=U&dskriv;
+                                 DEU=Dr&ucken;
+                                 ENU=&Print;
+                                 ESP=&Imprimir;
+                                 FRA=&Imprimer;
+                                 NLD=&Afdrukken;
+                                 NOR=&Skriv ut;
+                                 SVE=Skriv ut] }
+      { 1160040004;2 ;Action    ;
+                      Name=SendAllToQueue;
+                      CaptionML=[DAN=Send alle til kõ;
+                                 DEU=Alle zur Warteschlange hinzufÅgen;
+                                 ENU=Send all to Queue;
+                                 ESP=Enviar todo a cola;
+                                 FRA=Tout envoyer Ö file d…attente;
+                                 NLD=Verzend alles naar de wachtrij;
+                                 NOR=Send alle til kõ;
+                                 SVE=Skicka all to Kî];
+                      ToolTipML=[DAN=Sender alle dokumenter til Document Output kõen.;
+                                 DEU=Sendet alle Dokumente in die Document Output Warteschlange.;
+                                 ENU=Sends all the documents to the document output queue.;
+                                 ESP=Env°a todos los documentos a la cola de salida de documentos.;
+                                 FRA=Envoie tous les documents Ö la file d'attente de Document Output.;
+                                 NLD=Stuurt alle documenten naar de Document Output wachtrij.;
+                                 NOR=Sender alle dokumenter til Document Output kõen.;
+                                 SVE=Skickar alla dokument till Document Output kîn.];
+                      Promoted=Yes;
+                      Visible=ShowQueueAction;
+                      PromotedIsBig=Yes;
+                      Image=SendEmailPDF;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 UnhandledSalesPagesMgt.ReturnReceiptHeaderSendToQueue(Rec);
+                               END;
+                                }
+      { 1000000023;2 ;Action    ;
+                      Name=PrintEMailAll;
+                      CaptionML=[DAN=Udskriv/email alle;
+                                 DEU=Alle drucken/E-Mail senden;
+                                 ENU=Print/E-Mail all;
+                                 ESP=Imprimir/Enviar todos;
+                                 FRA=Tout imprimer/envoyer par e-mail;
+                                 NLD=Alles afdrukken/e-mailen;
+                                 NOR=E-post send alle;
+                                 SVE=Skriv ut/E-Posta alla];
+                      ToolTipML=[DAN=HÜndterer output for alle dokumenter. Hvert dokument bliver udskrevet, emailet eller sendt som et elektronisk dokument.;
+                                 DEU=Verarbeitet die Ausgabe aller Dokumente. Jedes Dokument kann gedruckt, per E-Mail oder als elektronisches Dokument versendet werden.;
+                                 ENU=Handles the output for all documents. Each document can be printed, emailed, or sent as an electronic document.;
+                                 ESP=Maneja la salida de todos los documentos. Cada documento se puede imprimir, enviar por eMail o enviar como documento electr¢nico.;
+                                 FRA=Gäre la sortie de tous les documents. Chaque document peut àtre imprimÇ, envoyÇ par e-mail ou envoyÇ sous forme de document Çlectronique.;
+                                 NLD=Verwerkt de uitvoer voor alle documenten. Elk document kan worden afgedrukt, ge-emaild, of als elektronisch document worden verzonden.;
+                                 NOR=HÜndterer utdataene for alle dokumenter. Hver dokument kan bli skrevet ut, sendt pÜ e-post eller sendt som et elektronisk dokument.;
+                                 SVE=Hanterar utdata fîr alla dokument. Varje dokument kan skrivas ut, e-postas eller skickas som ett elektroniskt dokument.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=SendEmailPDF;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 UnhandledSalesPagesMgt.ReturnReceiptHeaderPrintEMail(Rec);
+                               END;
+                                }
+      { 1000000016;2 ;Action    ;
+                      Name=Print;
+                      Ellipsis=Yes;
+                      CaptionML=[DAN=U&dskriv;
+                                 DEU=Dr&ucken;
+                                 ENU=&Print;
+                                 ESP=&Imprimir;
+                                 FRA=&Imprimer;
+                                 NLD=&Afdrukken;
+                                 NOR=&Skriv ut;
+                                 SVE=Skriv ut];
+                      ToolTipML=[DAN=Udskriver dokumentet med standardrapporten. Dette inkluderer ikke baggrunds eller flette PDF.;
+                                 DEU=Druckt das Dokument mit dem Standardbericht. Dies gilt nicht fÅr Hintergrund- oder ZusammengefÅgte PDF-Dateien.;
+                                 ENU=Prints the document with the standard report. This does not include background or merge PDF.;
+                                 ESP=Imprime el documento con el informe est†ndar. Esto no incluye PDFs de fondo ni combinados.;
+                                 FRA=Imprime le document avec l'Çtat standard. Cela n'inclut pas le PDf de fond ni le PDF fusionnÇ.;
+                                 NLD=Drukt het document af met het standaardrapport. Dit omvat geen achtergrond- of samenvoeg-PDF.;
+                                 NOR=Skriver ut dokumentet med standardrapporten. Dette inkluderer ikke bakgrunn eller flette PDF.;
+                                 SVE=Skriver ut dokumentet med standardrapporten. Detta inkluderar inte bakgrund eller sammanfogade PDF.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Print;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 ReturnRcptHeader@1000000000 : Record 6660;
+                               BEGIN
+                                 CurrPage.SETSELECTIONFILTER(ReturnRcptHeader);
+                                 ReturnRcptHeader.PrintRecords(TRUE);
+                               END;
+                                }
+      { 1       ;2   ;Action    ;
+                      Name=PrintPDF;
+                      CaptionML=[DAN=Udskriv PDF;
+                                 DEU=PDF drucken;
+                                 ENU=Print PDF;
+                                 ESP=Imprimir PDF;
+                                 FRA=Imprimer PDF;
+                                 NLD=PDF-bestand afdrukken;
+                                 NOR=Skriv ut PDF;
+                                 SVE=Skriv ut PDF];
+                      ToolTipML=[DAN=Udskriver den genererede PDF inklusive baggrunds og flette PDF.;
+                                 DEU=Druckt die generierte PDF inklusive Hintergrund und zusammegefÅhrter PDF Datei.;
+                                 ENU=Prints the generated PDF including the background and merge PDF.;
+                                 ESP=Imprime el PDF generado con los PDFs de fondo y los combinados.;
+                                 FRA=Imprime le PDF gÇnÇrÇ, y compris le PDF de fond et le PDF fusionnÇ.;
+                                 NLD=Drukt de gegenereerde PDF af, inclusief de achtergrond en samenvoeg-PDF.;
+                                 NOR=Skriver ut den genererte PDF-filen inkludert bakgrunns- og flette-PDF.;
+                                 SVE=Skriver ut den genererade PDF-filen inklusive bakgrunds- och sammanfognings-PDF.];
+                      Promoted=Yes;
+                      Visible=ShowPrintPDFAction;
+                      PromotedIsBig=Yes;
+                      Image=PrintAttachment;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 ReturnReceiptHeader@1001 : Record 6660;
+                               BEGIN
+                                 CurrPage.SETSELECTIONFILTER(ReturnReceiptHeader);
+                                 UnhandledSalesPagesMgt.ReturnReceiptHeaderPrintPDF(ReturnReceiptHeader);
+                               END;
+                                }
+      { 2       ;2   ;Action    ;
+                      Name=SavePDF;
+                      CaptionML=[DAN=Gem PDF;
+                                 DEU=PDF speichern;
+                                 ENU=Save PDF;
+                                 ESP=Guardar PDF;
+                                 FRA=Sauvegarder PDF;
+                                 NLD=PDF Opslaan;
+                                 NOR=Lagre PDF;
+                                 SVE=Spara PDF];
+                      ToolTipML=[DAN=Gemmer den genererede PDF inklusive baggrunds og flette PDF.;
+                                 DEU=Speichert die generierte PDF inklusive Hintergrund und zusammegefÅhrter PDF Datei.;
+                                 ENU=Saves the generated PDF including the background and merge PDF.;
+                                 ESP=Guarda el PDF generado con los PDFs de fondo y los combinados.;
+                                 FRA=Enregistre le PDF gÇnÇrÇ, y compris le PDF de fond et le PDF de fusion.;
+                                 NLD=Slaat de gegenereerde PDF op, inclusief de achtergrond en samenvoeg-PDF.;
+                                 NOR=Lagrer den genererte PDF-filen inkludert bakgrunnen og flette-PDFen.;
+                                 SVE=Sparar den genererade PDF-filen inklusive bakgrunden och sammanfognings-PDF.];
+                      Promoted=Yes;
+                      Image=Save;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 ReturnRcptHeader@1001 : Record 6660;
+                               BEGIN
+                                 CurrPage.SETSELECTIONFILTER(ReturnRcptHeader);
+                                 UnhandledSalesPagesMgt.ReturnReceiptHeaderSaveDoc(ReturnRcptHeader);
+                               END;
+                                }
+      { 1000000022;2 ;Action    ;
+                      Name=OpenEMail;
+                      CaptionML=[DAN=èbn email;
+                                 DEU=E-Mail anzeigen;
+                                 ENU=Open E-Mail;
+                                 ESP=Abrir correo electr¢nico;
+                                 FRA=Ouvrir e-mail;
+                                 NLD=Open E-Mail;
+                                 NOR=èpen e-post;
+                                 SVE=ôppna e-post];
+                      ToolTipML=[DAN="èbner emailen med den genererede email fra skabelonen og eventuelle vedhëftede filer. ";
+                                 DEU="ôffnet die E-Mail mit dem generierten E-Mail-Text aus der Vorlage und allen AnhÑngen. ";
+                                 ENU=Opens the email with the generated email body from the template and any attachments.;
+                                 ESP="Abre el eMail con el cuerpo del correo electr¢nico generado a partir de la plantilla y sus archivos adjuntos. ";
+                                 FRA="Ouvre l'e-mail avec le corps de l'e-mail gÇnÇrÇ Ö partir du modäle et de toutes les piäces jointes. ";
+                                 NLD="Opent de e-mail met de gegenereerde e-mailtekst van de sjabloon en eventuele bijlagen. ";
+                                 NOR="èpner e-posten med den genererte e-postteksten fra malen, og eventuelle vedlegg. ";
+                                 SVE="ôppnar e-postmeddelandet med den genererade e-posttexten frÜn mallen och eventuella bilagor. "];
+                      Promoted=Yes;
+                      Image=SendEmailPDF;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 ReturnReceiptHeader@1000000000 : Record 6660;
+                               BEGIN
+                                 CurrPage.SETSELECTIONFILTER(ReturnReceiptHeader);
+                                 UnhandledSalesPagesMgt.ReturnReceiptHeaderOpenEMail(ReturnReceiptHeader);
+                               END;
+                                }
+      { 1000000030;2 ;Action    ;
+                      Name=PrintEMail;
+                      CaptionML=[DAN=Udskriv/emaill (SMTP);
+                                 DEU=Drucken/E-Mail senden (SMTP);
+                                 ENU=Print/E-Mail (SMTP);
+                                 ESP=Imprimir/Enviar por correo electr¢nico (SMTP);
+                                 FRA=Imprimer/e-mail (SMTP);
+                                 NLD=Afdrukken/E-mail (SMTP);
+                                 NOR=E-post (SMTP);
+                                 SVE=Skriv ut/E-Posta (SMTP)];
+                      ToolTipML=[DAN=HÜndterer output for alle dokumenter. Hvert dokument bliver udskrevet, emailet eller sendt som et elektronisk dokument.;
+                                 DEU=Verarbeitet das aktuelle Dokumente. Jedes Dokument kann gedruckt, per E-Mail oder als elektronisches Dokument versendet werden.;
+                                 ENU=Handles the output for this document. It can be printed, emailed, or sent as an electronic document.;
+                                 ESP=Maneja la salida de este documento. Se puede imprimir, enviar por eMail o enviar como documento electr¢nico.;
+                                 FRA=Gäre la sortie de ce document. Il peut àtre imprimÇ, envoyÇ par e-mail ou envoyÇ sous forme de document Çlectronique.;
+                                 NLD=Verwerkt de uitvoer voor dit document. Het kan worden afgedrukt, gemaild of verzonden als een elektronisch document.;
+                                 NOR=HÜndterer utdataene for dette dokumentet. Det kan skrives ut, sendes pÜ e-post eller sendes som et elektronisk dokument.;
+                                 SVE=Hanterar utdata fîr detta dokument. Det kan skrivas ut, e-postas eller skickas som ett elektroniskt dokument.];
+                      Image=SendEmailPDF;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 ReturnReceiptHeader@1000000001 : Record 6660;
+                               BEGIN
+                                 CurrPage.SETSELECTIONFILTER(ReturnReceiptHeader);
+                                 UnhandledSalesPagesMgt.ReturnReceiptHeaderPrintEMail(ReturnReceiptHeader);
+                               END;
+                                }
+      { 1000000004;1 ;Action    ;
+                      Name=<Action22>;
+                      CaptionML=[DAN=&Naviger;
+                                 DEU=&Navigate;
+                                 ENU=&Navigate;
+                                 ESP=&Navegar;
+                                 FRA=Na&viguer;
+                                 NLD=&Navigeren;
+                                 NOR=&Naviger;
+                                 SVE=Utforska];
+                      Promoted=Yes;
+                      Image=Navigate;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 Navigate;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1900000001;0;Container;
+                ContainerType=ContentArea }
+
+    { 1000000020;1;Group  ;
+                CaptionML=[DAN=Filtre;
+                           DEU=Filter;
+                           ENU=Filters;
+                           ESP=Filtros;
+                           FRA=Filtres;
+                           NLD=Filters;
+                           NOR=Filter;
+                           SVE=Filter] }
+
+    { 1000000024;2;Field  ;
+                CaptionML=[DAN=Udskrevet;
+                           DEU=Anzahl gedruckt;
+                           ENU=No. Printed;
+                           ESP=Nß impresi¢n;
+                           FRA=Nombre impressions;
+                           NLD=Aantal afgedrukt;
+                           NOR=Antall skrevet ut;
+                           SVE=Nr. utskriven];
+                SourceExpr=NoPrintedFilter;
+                OnValidate=BEGIN
+                             Setfilters;
+                           END;
+                            }
+
+    { 1000000026;2;Field  ;
+                CaptionML=[DAN=Kun returvaremodt. med email modtagere;
+                           DEU=Nur RÅcksendungen mit E-Mail-EmpfÑngern;
+                           ENU=Only Return Receipts with e-mail recipients;
+                           ESP=Solo recepci¢n devoluciones con destinatarios correo electr¢nico;
+                           FRA=Seulement RÇceptions Retour avec destinataires e-mail.;
+                           NLD=Alleen retourontvangsten met e-mailontvangers;
+                           NOR=Bare Ordreretur med E-post mottaker;
+                           SVE=Bara returorder med E-Postmottagare];
+                OptionCaptionML=[DAN=" ,Med email,Uden email";
+                                 DEU=" ,mit E-Mail, ohne E-Mail";
+                                 ENU=" ,With E-Mail only,Without E-Mail";
+                                 ESP=" ,Solo con correo electr¢nico,Sin correo electr¢nico";
+                                 FRA=" ,Par e-mail uniquement,Sans e-mail";
+                                 NLD=" ,Met e-mail,Zonder e-mail";
+                                 NOR=" ,Med E-post,Uten E-post";
+                                 SVE=" ,Med E-Post,Utan E-Post"];
+                SourceExpr=OnlyDocWithEMail;
+                OnValidate=BEGIN
+                             Setfilters;
+                           END;
+                            }
+
+    { 1160040003;2;Field  ;
+                CaptionML=[DAN=Email log;
+                           DEU=E-Mail-Protokoll;
+                           ENU=E-Mail Log;
+                           ESP=Log correo electr¢nico;
+                           FRA=Journal e-mail;
+                           NLD=E-Maillog;
+                           NOR=E-post logg;
+                           SVE=E-Post Logg];
+                SourceExpr=EMailLogFilter;
+                OnValidate=BEGIN
+                             Setfilters;
+                           END;
+                            }
+
+    { 1000000000;1;Group  ;
+                Editable=FALSE;
+                GroupType=Repeater }
+
+    { 1000000001;2;Field  ;
+                SourceExpr="No." }
+
+    { 1000000003;2;Field  ;
+                SourceExpr="Sell-to Customer No.";
+                Visible=FALSE }
+
+    { 1000000009;2;Field  ;
+                SourceExpr="Sell-to Customer Name";
+                Visible=FALSE }
+
+    { 1000000005;2;Field  ;
+                SourceExpr="Bill-to Customer No." }
+
+    { 1000000007;2;Field  ;
+                SourceExpr="Bill-to Name" }
+
+    { 1000000011;2;Field  ;
+                SourceExpr="Your Reference";
+                Visible=FALSE }
+
+    { 1000000013;2;Field  ;
+                SourceExpr="Posting Date" }
+
+    { 1000000015;2;Field  ;
+                SourceExpr="Order Date";
+                Visible=FALSE }
+
+    { 1000000028;2;Field  ;
+                CaptionML=[DAN=E-Mail modtagere;
+                           DEU=E-Mail-EmpfÑnger;
+                           ENU=E-Mail Recipients;
+                           ESP=Destinatarios de correo electr¢nico;
+                           FRA=Destinataires e-mail;
+                           NLD=E-mailontvangers;
+                           NOR=E-post mottakere;
+                           SVE=E-Post mottagare];
+                SourceExpr=DocOutput.GetRecipientsDescription(Rec,"Language Code");
+                OnAssistEdit=BEGIN
+                               DocOutput.SetRecipients(Rec,"Language Code");
+                             END;
+                              }
+
+    { 1000000017;2;Field  ;
+                SourceExpr="No. Printed" }
+
+    { 1160040002;2;Field  ;
+                CaptionML=[DAN=Er i kõ;
+                           DEU=Ist in Warteschlange;
+                           ENU=Is in Queue;
+                           ESP=Est† en cola;
+                           FRA=En file d…attente;
+                           NLD=Zit in wachtrij;
+                           NOR=Er i kõ;
+                           SVE=StÜr i kî];
+                SourceExpr=UnhandledSalesPagesMgt.ReturnReceiptHeaderIsInQueue(Rec) }
+
+    { 1160040001;2;Field  ;
+                CaptionML=[DAN=Email log;
+                           DEU=E-Mail-Protokoll;
+                           ENU=E-Mail Log;
+                           ESP=Log correo electr¢nico;
+                           FRA=Journal e-mail;
+                           NLD=E-Maillog;
+                           NOR=E-post logg;
+                           SVE=E-Post Logg];
+                SourceExpr=UnhandledSalesPagesMgt.ReturnReceiptHeaderGetLogInfo(Rec) }
+
+  }
+  CODE
+  {
+    VAR
+      UnhandledSalesPagesMgt@1003 : Codeunit 6175312;
+      DocOutput@1002 : Codeunit 6175303;
+      NoPrintedFilter@1000000001 : Text[30];
+      EMailLogFilter@1160040001 : Text[30];
+      OnlyDocWithEMail@1160040000 : ' ,With E-Mail only,Without E-Mail';
+      ShowQueueAction@1001 : Boolean;
+      ShowPrintPDFAction@1000 : Boolean;
+
+    [External]
+    PROCEDURE SetDefaultFilters@1160040002() : Boolean;
+    VAR
+      PageDefaultfilter@1160040000 : Record 6175292;
+      NewPageView@1160040001 : Text[1024];
+    BEGIN
+      NewPageView := PageDefaultfilter.GetPageView(PAGE::"CDO UnhandledPostedReturnRec.",EMailLogFilter,OnlyDocWithEMail);
+      IF NewPageView = '' THEN
+        EXIT(FALSE)
+      ELSE BEGIN
+        SETVIEW(NewPageView);
+        EXIT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE Setfilters@1000000000();
+    BEGIN
+      UnhandledSalesPagesMgt.ReturnReceiptHeaderSetFilters(Rec,NoPrintedFilter,EMailLogFilter,OnlyDocWithEMail);
+      CurrPage.UPDATE(FALSE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

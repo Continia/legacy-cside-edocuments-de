@@ -1,0 +1,113 @@
+OBJECT Codeunit 6225505 CTS-CDN XML Struct. Map. Mgmt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=03-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      DocumentNodeMissingErr@1000 : TextConst 'DAN=Prim‘r XML-strukturnode blev ikke fundet.;DEU=Der Hauptknoten der XML-Struktur wurde nicht gefunden.;ENU=Main XML structure node was not found.;ESP=No se encontr¢ el nodo de estructura XML principal.;FIN=XML-rakenteen p„„solmukohtaa ei l”ytynyt.;FRA=Le noud de structure XML principal est introuvable.;NLD=Hoofdknooppunt XML-structuur is niet gevonden.;NOR=Hovednoden for XML-struktur ble ikke funnet.;PLK=Nie znaleziono gˆ¢wnego w©zˆa struktury XML.;SVE=Huvudnoden f”r XML-struktur hittades inte.;PTG=O n¢ da estrutura XML principal nÆo foi encontrado.';
+
+    PROCEDURE MapETablesAndFieldsToXmlStructure@5(StructureCode@1000 : Code[20]);
+    VAR
+      MappingKeywords@1001 : Record 6225505;
+      XmlStructureMgt@1002 : Codeunit 6225501;
+      TempCombinedExtStructure@1003 : TEMPORARY Record 6225501;
+    BEGIN
+      XmlStructureMgt.GetCombinedExtensionStructure(TempCombinedExtStructure,StructureCode);
+
+      IF MappingKeywords.FINDSET THEN
+        REPEAT
+          MapKeywordToStructure(MappingKeywords,TempCombinedExtStructure);
+        UNTIL MappingKeywords.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE MapKeywordToStructure@1(MappingKeywords@1000 : Record 6225505;VAR TempCombinedExtStructure@1001 : TEMPORARY Record 6225501);
+    VAR
+      RegExManagement@1002 : Codeunit 6192845;
+    BEGIN
+      IF TempCombinedExtStructure.FINDSET THEN
+        REPEAT
+          IF RegExManagement.IsMatch(TempCombinedExtStructure."XML Path",MappingKeywords."Xpath Match RegEx Patten") THEN
+            MapXmlStructureEntry(TempCombinedExtStructure.RECORDID,MappingKeywords);
+        UNTIL TempCombinedExtStructure.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE MapXmlStructureEntry@4(StructureRecordId@1001 : RecordID;MappingKeywords@1002 : Record 6225505);
+    VAR
+      XMLStructure@1000 : Record 6225501;
+    BEGIN
+      XMLStructure.GET(StructureRecordId);
+      XMLStructure."Table No." := MappingKeywords."Table No.";
+      XMLStructure."Field No." := MappingKeywords."Field No.";
+      XMLStructure.Direction := MappingKeywords.Direction;
+      XMLStructure.MODIFY;
+    END;
+
+    PROCEDURE CreateNotExistingMappingKeywordsFromXmlStructure@2(VAR TempCombinedXMLStructure@1000 : TEMPORARY Record 6225501);
+    VAR
+      MappingKeywords@1001 : Record 6225505;
+      EntryNo@1002 : Integer;
+    BEGIN
+      IF MappingKeywords.FINDLAST THEN
+        EntryNo := MappingKeywords."Entry No.";
+      TempCombinedXMLStructure.SETFILTER("Table No.",'<>%1',0);
+      IF TempCombinedXMLStructure.FINDSET THEN
+        REPEAT
+          IF NOT MappingKeywordExists(TempCombinedXMLStructure) THEN BEGIN
+            EntryNo += 1;
+            CreateMappingKeyword(TempCombinedXMLStructure,EntryNo);
+          END;
+        UNTIL TempCombinedXMLStructure.NEXT = 0;
+
+      TempCombinedXMLStructure.RESET;
+      TempCombinedXMLStructure.SETFILTER(Direction,'<>%1',TempCombinedXMLStructure.Direction::Both);
+      IF TempCombinedXMLStructure.FINDSET THEN
+        REPEAT
+          IF NOT MappingKeywordExists(TempCombinedXMLStructure) THEN BEGIN
+            EntryNo += 1;
+            CreateMappingKeyword(TempCombinedXMLStructure,EntryNo);
+          END;
+        UNTIL TempCombinedXMLStructure.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CreateMappingKeyword@6(XMLStructure@1001 : Record 6225501;EntryNo@1002 : Integer);
+    VAR
+      MappingKeywords@1000 : Record 6225505;
+    BEGIN
+      MappingKeywords.INIT;
+      MappingKeywords."Entry No." := EntryNo;
+      MappingKeywords."Xpath Match RegEx Patten" := STRSUBSTNO('^%1$',XMLStructure."XML Path");
+      MappingKeywords."Table No." := XMLStructure."Table No.";
+      MappingKeywords."Field No." := XMLStructure."Field No.";
+      MappingKeywords.Direction := XMLStructure.Direction;
+      MappingKeywords.INSERT;
+    END;
+
+    LOCAL PROCEDURE MappingKeywordExists@11(XMLStructure@1001 : Record 6225501) : Boolean;
+    VAR
+      MappingKeywords@1000 : Record 6225505;
+      RegExManagement@1002 : Codeunit 6192845;
+    BEGIN
+      IF MappingKeywords.FINDSET THEN
+        REPEAT
+          IF RegExManagement.IsMatch(XMLStructure."XML Path",MappingKeywords."Xpath Match RegEx Patten") THEN
+            EXIT(TRUE);
+        UNTIL MappingKeywords.NEXT = 0;
+      EXIT(FALSE)
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

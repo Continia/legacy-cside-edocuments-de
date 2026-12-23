@@ -1,0 +1,915 @@
+OBJECT Codeunit 6086234 CTS-CDN Export Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=20:34:06;
+    Version List=DNW17.00.00.25.04x;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6086229=im,
+                TableData 6225510=m,
+                TableData 6225512=m,
+                TableData 6225514=m,
+                TableData 6225516=m;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      NoParticipProfileErr@1005 : TextConst 'DAN=Du forsõger at sende et netvërksdokument til kunde %1, men du har ikke registreret dig for denne type dokumenter.\\Din deltagelse: %2\\Profil: %3;DEU=Sie versuchen, ein Dokument an Debitor %1 zu senden, haben sich jedoch nicht fÅr diese Art von Dokumenten registriert.\\Ihre Teilnahme: %2\\Profil: %3;ENU=You are trying to send a network document to %4 %1, but you have not registered for this type of documents.\\Your participation: %2\\Profile: %3;ESP=Est† intentando enviar un documento de red al cliente %1, pero usted no se ha registrado para este tipo de documentos.\\Su participaci¢n: %2\\Perfil: %3;FIN=YritÑt lÑhettÑÑ verkkoasiakirjaa asiakkaalle %1, mutta et ole rekisterîitynyt tÑmÑn tyyppisille asiakirjoille.\\Osallistuksesi: %2\\Profiili: %3;FRA=Vous essayez d''envoyer un document rÇseau au client %1, mais vous n''àtes pas enregistrÇ pour ce type de documents.\\Votre participation: %2\\Profil: %3;NLD=U probeert een netwerkdocument naar klant %1 te sturen, maar u heeft zich niet voor dit type documenten geregistreerd.\\Uw Participation: %2\\Profiel: %3;NOR=Du prõver Ü sende et nettverksdokument til kunde %1, men du har ikke registrert deg for denne typen dokumenter.\\Din deltakelse: %2\\Profil: %3;PLK=Pr¢bujesz wysàaÜ dokument sieciowy do nabywcy %1, jednak nie jesteò zarejestrowany dla tego typu dokument¢w.\\Twoje uczestnictwo: %2\\Profil: %3;SVE=Du fîrsîker skicka ett nÑtverksdokument till kund %1, men du har inte registrerat dig fîr den hÑr typen av dokument.\\Ditt deltagande: %2\\Profil: %3;PTG=Est† a tentar enviar um documento de rede para o cliente %1, mas n∆o se registrou para este tipo de documento.\\Sua participaá∆o: %2\\Perfil: %3';
+      ReceiverProfileNotRegDOErr@1008 : TextConst '@@@="%1 - Customer No., %2 - Network Profile Description, %3 - Customer or Vendor. ";DAN=Du forsõger at sende et netvërksdokument (%2) til %3 %1, som ikke understõtter modtagelse af denne type dokumenter.;DEU=Sie versuchen, ein Netzwerkdokument (%2) an %3 %1 zu senden, der den Empfang dieser Belegart nicht unterstÅtzt.;ENU=You are trying to send a network document (%2) to %3 %1, who does not support receiving this type of document.;ESP=Est†s intentando enviar un documento de red (%2) a %3 %1, que no admite la recepci¢n de este tipo de documento.;FIN=YritÑt lÑhettÑÑ verkkoasiakirjan (%2) osoitteeseen %3 %1, joka ei tue tÑmÑn tyyppisen asiakirjan vastaanottamista.;FRA=Vous essayez d''envoyer un document rÇseau (%2) Ö %3 %1, qui ne prend pas en charge la rÇception de ce type de document.;NLD=U probeert een netwerkdocument (%2) te verzenden naar %3 %1, die het ontvangen van dit type document niet ondersteunt.;NOR=Du prõver Ü sende et nettverksdokument (%2) til %3 %1, som ikke stõtter mottak av denne typen dokumenter.;PLK=Pr¢bujesz wysàaÜ dokument sieciowy (%2) do %3 %1, kt¢ry nie jest zarejestrowany w sieci.;SVE=Du fîrsîker skicka ett nÑtverksdokument (%2) till %3 %1, som inte stîder att ta emot den hÑr typen av dokument.;PTG=Est† a tentar enviar um documento de rede (%2) para %3 %1, que n∆o suporta a receá∆o deste tipo de documento.';
+      ReceiverNotRegisteredDOErr@1007 : TextConst '@@@="%1 - Customer No., %2 - Network Profile Description, %3 - Customer or Vendor. ";DAN=Du forsõger at sende et netvërksdokument (%2) til %3 %1, som ikke er registreret i netvërket.;DEU=Sie versuchen, ein Netzwerkdokument (%2) an %3 %1 zu senden, der nicht im Netzwerk registriert ist.;ENU=You are trying to send a network document (%2) to %3 %1, who is not registered in the network.;ESP=Est†s intentando enviar un documento de red (%2) a %3 %1, que no est† registrado en la red.;FIN=YritÑt lÑhettÑÑ verkkoasiakirjan (%2) osoitteeseen %3 %1, joka ei ole rekisterîitynyt verkkoon.;FRA=Vous essayez d''envoyer un document rÇseau (%2) Ö %3 %1, qui n''est pas enregistrÇ sur le rÇseau.;NLD=U probeert een netwerkdocument (%2) te verzenden naar %3 %1, die niet is geregistreerd in het netwerk.;NOR=Du prõver Ü sende et nettverksdokument (%2) til %3 %1, som ikke er registrert i nettverket.;PLK=Pr¢bujesz wysàaÜ dokument sieciowy (%2) do %3 %1, kt¢ry nie jest zarejestrowany w sieci.;SVE=Du fîrsîker skicka ett nÑtverksdokument (%2) till %3 %1, som inte Ñr registrerad i nÑtverket.;PTG=Est† a tentar enviar um documento de rede (%2) para %3 %1, que n∆o est† registado na rede.';
+      GetKIDSetupQst@1000 : TextConst 'DAN=Anvend KID-opsëtning fra %1?;DEU=Verwenden Sie die KID-Einrichtung von %1?;ENU=Use KID setup from %1?;ESP=®Usar la configuraci¢n KID de %1?;FIN=KÑytÑ KID-asetuksia alkaen %1?;FRA=Utiliser la configuration KID de %1?;NLD=Wilt u KID-instellingen van %1 gebruiken?;NOR=Bruk KID-oppsettet fra salgs- og kjõpsoppsett?;PLK=UæyÜ ustawie‰ KID z %1?;SVE=AnvÑnd KID-instÑllning frÜn %1?;PTG=Usa a configuraá∆o KID de %1?';
+      ReceiverValueMissingForCustErr@6086220 : TextConst 'DAN=%1 skal have en vërdi i %2 for kunde %3. Det kan ikke vëre nul eller tomt.;DEU=%1 muss einen Wert in %2 fÅr Debitor %3 haben. Es darf nicht null oder leer sein.;ENU=%1 must have a value in %2 for customer %3. It cannot be zero or empty.;ESP="%1 debe tener un valor en %2 en el cliente %3: =. No puede ser cero o vac°o.";FIN=%1 on oltava arvossa %2 asiakkaalle %3. Se ei voi olla nolla tai tyhjÑ.;FRA=%1 doit avoir une valeur en %2 pour le client %3. Il ne peut pas àtre zÇro ou vide.;NLD=%1 moet een waarde hebben in %2 in klant %3. Het kan niet nul of leeg zijn.;NOR=%1 mÜ ha en verdi i %2 for kunde %3. Den kan ikke vëre null eller tom.;PLK=%1 musi posiadaÜ wartoòÜ w polu %2 dla nabywcy %3. Pole nie moæe zawieraÜ zero oraz byÜ puste.;SVE=%1 mÜste ha ett vÑrde i %2 fîr kund %3. Det kan inte vara noll eller tomt.;PTG=%1 deve ter valor em %2 para o Cliente %3. N∆o pode ser zero ou vazio.';
+      ReceiverValueMissingErr@1004 : TextConst 'DAN=%1 skal have en vërdi i %2 for kunde %3. Det kan ikke vëre nul eller tomt.;DEU=%1 muss einen Wert in %2 fÅr Debitor %3 haben. Es darf nicht null oder leer sein.;ENU=%1 must have a value in %2 for %4 %3. It cannot be zero or empty.;ESP="%1 debe tener un valor en %2 en el cliente %3: =. No puede ser cero o vac°o.";FIN=%1 on oltava arvossa %2 asiakkaalle %3. Se ei voi olla nolla tai tyhjÑ.;FRA=%1 doit avoir une valeur en %2 pour le client %3. Il ne peut pas àtre zÇro ou vide.;NLD=%1 moet een waarde hebben in %2 in klant %3. Het kan niet nul of leeg zijn.;NOR=%1 mÜ ha en verdi i %2 for kunde %3. Den kan ikke vëre null eller tom.;PLK=%1 musi posiadaÜ wartoòÜ w polu %2 dla nabywcy %3. Pole nie moæe zawieraÜ zero oraz byÜ puste.;SVE=%1 mÜste ha ett vÑrde i %2 fîr kund %3. Det kan inte vara noll eller tomt.;PTG=%1 deve ter valor em %2 para o Cliente %3. N∆o pode ser zero ou vazio.';
+
+      ProfileVersionErr@1001 : TextConst
+        '@@@=%1 will be replaced by the name of the profile. For example "XRechnung v2.2"',
+        'DAN="Kunden understõtter ikke modtagelse af denne version af den aktuelle profil (%1). For de bedste resultater skal du tilfõje alle versioner af profilen til din deltagelse, systemet vil automatisk bruge den seneste version. "',
+        'DEU="Der Kunde unterstÅtzt den Empfang der Version des aktuellen Profils (%1) nicht. Um optimale Ergebnisse zu erzielen, fÅgen Sie Ihrer Teilnahme alle Versionen des Profils hinzu. Das System verwendet automatisch die neueste Version. "',
+        'ENU="The customer does not support receiving the version of the current profile (%1). For best results add all versions of the profile to your participation, the system will automatically use the latest version. "',
+        'ESP="El cliente no permite recibir la versi¢n del perfil actual (%1). Para obtener mejores resultados, agregue todas las versiones del perfil a su participaci¢n, el sistema utilizar† autom†ticamente la £ltima versi¢n. "',
+        'FIN="Asiakas ei tue nykyisen profiilin version vastaanottamista (%1). Parhaan tuloksen saamiseksi lisÑÑ kaikki profiilin versiot osaltasi, jÑrjestelmÑ kÑyttÑÑ automaattisesti uusinta versiota. "',
+        'FRA="Le client ne prend pas en charge la rÇception de la version du profil actuel (%1). Pour de meilleurs rÇsultats, ajoutez toutes les versions du profil Ö votre participation, le systäme utilisera automatiquement la derniäre version. "',
+        'NLD="De klant ondersteunt het ontvangen van de versie van het huidige profiel (%1) niet. Voor het beste resultaat voegt u alle versies van het profiel toe aan uw deelname, het systeem gebruikt automatisch de nieuwste versie. "',
+        'NOR="Kunden stõtter ikke mottak av versjonen av gjeldende profil (%1). For best resultat legg til alle versjoner av profilen til din deltakelse, systemet vil automatisk bruke den nyeste versjonen. "',
+        'PLK="Nabywca nie obsàuguje otrzymywania wersji aktualnego profilu (%1). Aby uzyskaÜ najlepsze wyniki, dodaj do swojego uczestnictwa wszystkie wersje profilu, system automatycznie uæyje najnowszej wersji. "',
+        'SVE="Kunden stîder inte mottagning av versionen av den aktuella profilen (%1). Fîr bÑsta resultat lÑgg till alla versioner av profilen till ditt deltagande, systemet kommer automatiskt att anvÑnda den senaste versionen. "',
+        'PTG="O cliente n∆o suporta o recebimento da vers∆o do perfil atual (%1). Para melhores resultados adicione todas as vers‰es do perfil Ö sua participaá∆o, o sistema usar† automaticamente a vers∆o mais recente. "';
+
+    PROCEDURE InitializeNetworkDocFromETable@11(FromRecord@6085575 : Variant;VAR FromETableRecord@1015 : Variant;VAR CDNDocument@6085584 : Record 6086229) DocCreated : Boolean;
+    VAR
+      VariantMgt@1000 : Codeunit 6225515;
+      VendorNo@1001 : Code[20];
+      eOrderHeader@1011 : Record 6225512;
+      eOrderRespHeader@1017 : Record 6225514;
+      eBillingHeader@1018 : Record 6225510;
+      eBillingRespHeader@1019 : Record 6225516;
+      CompanyInfo@1007 : Record 79;
+      DOMgt@1002 : Codeunit 6086225;
+      SenderIDValue@1004 : Text[250];
+      BusRecordRef@6085580 : RecordRef;
+      eDocumentRef@1016 : RecordRef;
+      RecId@6085579 : RecordID;
+      FieldRef@6085578 : FieldRef;
+      ShouldInsert@6085585 : Boolean;
+      CreateCDNDocument@1008 : Boolean;
+      CDOTemplate@1003 : Code[20];
+      ParticipationGUID@1009 : GUID;
+      EmptyGUID@1010 : GUID;
+      eDocTableMgt@1020 : Codeunit 6225510;
+      Participation@1006 : Record 6086225;
+      ForNetworkProfile@1014 : Record 6086222;
+      ReceiverIdType@1012 : Record 6086224;
+      ReceiverIdValue@1005 : Text;
+      DocumentCDNGUID@1013 : GUID;
+    BEGIN
+      BusRecordRef.GETTABLE(FromRecord);
+      RecId := BusRecordRef.RECORDID;
+      eDocumentRef.GETTABLE(FromETableRecord);
+      CASE eDocumentRef.NUMBER OF
+        DATABASE::"CTS-CDN eOrder Header":
+          BEGIN
+            eOrderHeader := FromETableRecord;
+            ParticipationGUID := eOrderHeader."Participation GUID";
+            ReceiverIdType.GET(eOrderHeader."Vendor Network Profile ID");
+            ReceiverIdValue := eOrderHeader."Vendor Endpoint Id";
+            ForNetworkProfile.GET(eOrderHeader."Network Profile");
+          END;
+        DATABASE::"CTS-CDN eOrder Response Header":
+          BEGIN
+            eOrderRespHeader := FromETableRecord;
+            ParticipationGUID := eOrderRespHeader."Participation GUID";
+            ReceiverIdType.GET(eOrderRespHeader."Cust. Network Profile ID");
+            ReceiverIdValue := eOrderRespHeader."Customer Endpoint Id";
+            ForNetworkProfile.GET(eOrderRespHeader."Network Profile");
+          END;
+        DATABASE::"CTS-CDN eBilling Header":
+          BEGIN
+            eBillingHeader := FromETableRecord;
+            ParticipationGUID := eBillingHeader."Participation GUID";
+            ReceiverIdType.GET(eBillingHeader."Cust. Network Profile ID");
+            ReceiverIdValue := eBillingHeader."Customer Endpoint Id";
+            ForNetworkProfile.GET(eBillingHeader."Network Profile");
+          END;
+        DATABASE::"CTS-CDN eDocument Resp. Header":
+          BEGIN
+            eBillingRespHeader := FromETableRecord;
+            ParticipationGUID := eBillingRespHeader."Participation GUID";
+            ReceiverIdType.GET(eBillingRespHeader."Vendor Network Profile ID");
+            ReceiverIdValue := eBillingRespHeader."Vendor Endpoint Id";
+            ForNetworkProfile.GET(eBillingRespHeader."Network Profile");
+          END;
+      END;
+
+      Participation.SETCURRENTKEY("CDN GUID");
+      Participation.SETRANGE("CDN GUID",ParticipationGUID);
+      Participation.FINDFIRST;
+
+      DocumentCDNGUID := eDocTableMgt.GetCDNGuid(eDocumentRef);
+
+      ShouldInsert := FALSE;
+      CDNDocument.SETRANGE("Source Record ID",RecId);
+      CDNDocument.SETRANGE("Network Profile ID",ForNetworkProfile."System ID");
+      CDNDocument.SETRANGE(Direction,CDNDocument.Direction::Outgoing);
+      CDNDocument.SETRANGE("CDN GUID",DocumentCDNGUID);
+      IF NOT CDNDocument.FINDFIRST THEN BEGIN
+        CDNDocument.INIT;
+        CDNDocument."System ID" := 0;
+        CDNDocument.Direction := CDNDocument.Direction::Outgoing;
+        CDNDocument."CDN GUID" := CREATEGUID;
+        CDNDocument."CDN Document" := TRUE;
+        ShouldInsert := TRUE;
+      END;
+
+      IF CDNDocument.Status = CDNDocument.Status::Failed THEN BEGIN
+        CDNDocument.SETFILTER(Status,'=%1',CDNDocument.Status::Draft);
+        IF NOT CDNDocument.FINDFIRST THEN BEGIN
+          CDNDocument.INIT;
+          CDNDocument."System ID" := 0;
+          CDNDocument.Direction := CDNDocument.Direction::Outgoing;
+          CDNDocument."CDN GUID" := CREATEGUID;
+          CDNDocument."CDN Document" := TRUE;
+          ShouldInsert := TRUE;
+        END;
+      END;
+
+      CLEAR(CDNDocument."XML File");
+
+      CDNDocument.VALIDATE("Network Name",Participation."Network Name");
+      CDNDocument.VALIDATE("Sender ID Type ID",Participation."Identifier Type ID");
+      CDNDocument.VALIDATE("Sender ID Value",Participation."Identifier Value");
+
+      CDNDocument.VALIDATE("Receiver ID Type ID",ReceiverIdType."System ID");
+      CDNDocument.VALIDATE("Receiver ID Value",ReceiverIdValue);
+
+      CDNDocument.VALIDATE("Network Profile ID",ForNetworkProfile."System ID");
+      CDNDocument.VALIDATE("Source Record ID",RecId);
+      CDNDocument.VALIDATE(Status,CDNDocument.Status::Draft);
+      CDNDocument.VALIDATE(Updated,CREATEDATETIME(TODAY,TIME));
+
+      IF ShouldInsert THEN BEGIN
+        CDNDocument.VALIDATE(Created,CREATEDATETIME(TODAY,TIME));
+        CDNDocument.INSERT(TRUE);
+        eDocTableMgt.SetCDNGuid(eDocumentRef,CDNDocument."CDN GUID");
+        eDocumentRef.MODIFY;
+        eDocumentRef.SETTABLE(FromETableRecord);
+      END ELSE
+        CDNDocument.MODIFY(TRUE);
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE InitializeRecords@6085577(FromRecord@6085575 : Variant;VAR ForNetworkProfile@6085581 : Record 6086222;VAR TempParticipation@6085577 : TEMPORARY Record 6086225;VAR ParticipIdType@6085576 : Record 6086224;VAR ReceiverIdType@1000 : Record 6086224;VAR ReceiverIdValue@1001 : Text[250];VAR CDNDocument@6085584 : Record 6086229) DocCreated : Boolean;
+    VAR
+      CompanyInfo@1007 : Record 79;
+      Participation@1006 : Record 6086225;
+      CDNParticipMgt@6085583 : Codeunit 6086222;
+      DOMgt@1002 : Codeunit 6086225;
+      ParticipProfileRel@6085582 : Record 6086226;
+      SenderIDValue@1004 : Text[250];
+      RecRef@6085580 : RecordRef;
+      RecId@6085579 : RecordID;
+      FieldRef@6085578 : FieldRef;
+      ShouldInsert@6085585 : Boolean;
+      CustomerNo@1005 : Code[20];
+      CreateCDNDocument@1008 : Boolean;
+      CDOTemplate@1003 : Code[20];
+      ParticipationGUID@1009 : GUID;
+      EmptyGUID@1010 : GUID;
+      CustomerSetup@6086220 : Record 6086236;
+      Customer@1011 : Record 18;
+      TempAPNetworkProfile@1012 : TEMPORARY Record 6086228;
+    BEGIN
+      RecRef.GETTABLE(FromRecord);
+      RecId := RecRef.RECORDID;
+      CASE RecId.TABLENO OF
+        DATABASE::"Sales Invoice Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(4);
+            CustomerNo := FieldRef.VALUE;
+          END;
+        DATABASE::"Sales Cr.Memo Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(4);
+            CustomerNo := FieldRef.VALUE;
+          END;
+        DATABASE::"Service Invoice Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(4);
+            CustomerNo := FieldRef.VALUE;
+          END;
+        DATABASE::"Service Cr.Memo Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(4);
+            CustomerNo := FieldRef.VALUE;
+          END;
+        DATABASE::"Issued Reminder Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(2);
+            CustomerNo := FieldRef.VALUE;
+          END;
+        // Other documents here
+      END;
+
+      DOMgt.SetDocumentVariant(FromRecord);
+      CDOTemplate := DOMgt.GetTemplateCode(RecRef);
+
+      DOMgt.GetSenderInfoForCustomer(CustomerNo,ParticipIdType,SenderIDValue,CDOTemplate);
+      DOMgt.GetReceiverInfoForCustomer(CustomerNo,ReceiverIdType,ReceiverIdValue);
+      OnAfterGetReceiverInfo(FromRecord,CustomerNo,ForNetworkProfile,ReceiverIdType,ReceiverIdValue);
+
+      ParticipationGUID := DOMgt.GetParticipGuidForCustomer(CustomerNo,CDOTemplate);
+
+      CreateCDNDocument := TRUE;
+      Participation.SETCURRENTKEY("CDN GUID");
+      Participation.SETRANGE("CDN GUID",ParticipationGUID);
+      IF Participation.FINDFIRST AND (ParticipationGUID <> EmptyGUID) THEN
+        TempParticipation := Participation
+      ELSE BEGIN
+        CompanyInfo.GET;
+        TempParticipation.INIT;
+        TempParticipation."Network Name" := ParticipIdType."Network Name";
+        TempParticipation."Identifier Type ID" := ParticipIdType."System ID";
+        TempParticipation."Identifier Value" := SenderIDValue;
+        TempParticipation."Company Name" := CompanyInfo.Name;
+        TempParticipation."VAT Registration No." := CompanyInfo."VAT Registration No.";
+        TempParticipation.Address := CompanyInfo.Address;
+        TempParticipation."Post Code" := CompanyInfo."Post Code";
+        TempParticipation."Country/Region Code" := CompanyInfo."Country/Region Code";
+        TempParticipation."Registration Status" := TempParticipation."Registration Status"::Connected;
+        CreateCDNDocument := FALSE;
+      END;
+
+      // We have to call this before we exit to select the latest XRechnung version.
+      Participation.FilterProfileRelations(ParticipProfileRel);
+
+      SelectLatestVersionOfProfile(ParticipProfileRel,ForNetworkProfile);
+
+      IF NOT CreateCDNDocument THEN
+        EXIT(FALSE);
+
+      ParticipProfileRel.SETRANGE("Profile System ID",ForNetworkProfile."System ID");
+      IF ParticipProfileRel.ISEMPTY THEN
+        ERROR(STRSUBSTNO(NoParticipProfileErr,CustomerNo,Participation.GetDisplayName,ForNetworkProfile.Description));
+
+      IF ReceiverIdValue = '' THEN
+        ERROR(STRSUBSTNO(ReceiverValueMissingErr,CustomerSetup.FIELDCAPTION("CDN Receiver ID Value"),CustomerSetup.TABLECAPTION,CustomerNo));
+
+      IF ReceiverIdType."System ID" = 0 THEN
+        ERROR(STRSUBSTNO(ReceiverValueMissingErr,CustomerSetup.FIELDCAPTION("CDN Receiver ID Type"),CustomerSetup.TABLECAPTION,CustomerNo));
+
+      CDNParticipMgt.ParticipationLookup2(ReceiverIdType."Network Name", ReceiverIdType."Identifier Type ID", ReceiverIdValue, TempAPNetworkProfile);
+      IF TempAPNetworkProfile.FINDFIRST() AND (TempAPNetworkProfile."Canonical Id Value" <> '') THEN
+        ReceiverIdValue := COPYSTR(TempAPNetworkProfile."Canonical Id Value",1,MAXSTRLEN(ReceiverIdValue));
+      TempAPNetworkProfile.FilterOutDisabled();
+      IF TempAPNetworkProfile.ISEMPTY THEN
+        ERROR(ReceiverNotRegisteredDOErr,CustomerNo,ForNetworkProfile.Description,Customer.TABLECAPTION());
+
+      CustomerSetup.GET(CustomerNo);
+      IF (ReceiverIdType."Network Name" = 'nemhandel') AND (CustomerSetup."OIOUBL Process ID" = '') THEN
+        ChangeProfileForOIOUBL2(TempAPNetworkProfile,ForNetworkProfile);
+
+      IF (ReceiverIdType."Network Name" = 'peppol') THEN
+        SelectMatchingProfileVersion2(ParticipProfileRel,ForNetworkProfile,TempAPNetworkProfile);
+
+      TempAPNetworkProfile.SETRANGE("Network Profile ID",ForNetworkProfile."System ID");
+      IF TempAPNetworkProfile.ISEMPTY THEN
+        ERROR(STRSUBSTNO(ReceiverProfileNotRegDOErr,CustomerSetup."Customer No.",ForNetworkProfile.Description,Customer.TABLECAPTION()));
+
+      ShouldInsert := FALSE;
+      CDNDocument.SETRANGE("Source Record ID",RecId);
+      CDNDocument.SETRANGE("Network Profile ID",ForNetworkProfile."System ID");
+      CDNDocument.SETRANGE(Direction,CDNDocument.Direction::Outgoing);
+      IF NOT CDNDocument.FINDFIRST THEN BEGIN
+        CDNDocument.INIT;
+        CDNDocument."System ID" := 0;
+        CDNDocument.Direction := CDNDocument.Direction::Outgoing;
+        CDNDocument."CDN GUID" := CREATEGUID;
+        CDNDocument."CDN Document" := TRUE;
+        ShouldInsert := TRUE;
+      END;
+
+      IF CDNDocument.Status = CDNDocument.Status::Failed THEN BEGIN
+        CDNDocument.SETFILTER(Status,'=%1',CDNDocument.Status::Draft);
+        IF NOT CDNDocument.FINDFIRST THEN BEGIN
+          CDNDocument.INIT;
+          CDNDocument."System ID" := 0;
+          CDNDocument.Direction := CDNDocument.Direction::Outgoing;
+          CDNDocument."CDN GUID" := CREATEGUID;
+          CDNDocument."CDN Document" := TRUE;
+          ShouldInsert := TRUE;
+        END;
+      END;
+
+      CLEAR(CDNDocument."XML File");
+
+      CDNDocument.VALIDATE("Network Name",Participation."Network Name");
+      CDNDocument.VALIDATE("Sender ID Type ID",Participation."Identifier Type ID");
+      CDNDocument.VALIDATE("Sender ID Value",Participation."Identifier Value");
+
+      CDNDocument.VALIDATE("Receiver ID Type ID",ReceiverIdType."System ID");
+      CDNDocument.VALIDATE("Receiver ID Value",ReceiverIdValue);
+
+      CDNDocument.VALIDATE("Network Profile ID",ForNetworkProfile."System ID");
+      CDNDocument.VALIDATE("Source Record ID",RecId);
+      CDNDocument.VALIDATE(Status,CDNDocument.Status::Draft);
+      CDNDocument.VALIDATE(Updated,CREATEDATETIME(TODAY,TIME));
+
+      IF ShouldInsert THEN BEGIN
+        CDNDocument.VALIDATE(Created,CREATEDATETIME(TODAY,TIME));
+        CDNDocument.INSERT(TRUE);
+      END ELSE
+        CDNDocument.MODIFY(TRUE);
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE ChangeProfileForOIOUBL2@13(VAR TempAPNetworkProfile@1000 : TEMPORARY Record 6086228;VAR ForNetworkProfile@1002 : Record 6086222);
+    VAR
+      NetworkProfile@1003 : Record 6086222;
+    BEGIN
+      TempAPNetworkProfile.SETRANGE("Network Profile ID",ForNetworkProfile."System ID");
+      IF NOT TempAPNetworkProfile.ISEMPTY THEN
+        EXIT;
+
+      TempAPNetworkProfile.SETRANGE("Network Profile ID");
+
+      // BILSIM
+      NetworkProfile.SETRANGE("Network Name",'nemhandel');
+      NetworkProfile.SETRANGE("Process Identifier",GetBilSimProcessIdentifier);
+      IF NetworkProfile.FINDFIRST THEN BEGIN
+        TempAPNetworkProfile.SETRANGE("Network Profile ID",NetworkProfile."System ID");
+        IF NOT TempAPNetworkProfile.ISEMPTY THEN BEGIN
+          ForNetworkProfile.GET(NetworkProfile."System ID");
+          EXIT;
+        END;
+      END;
+
+      // NES5
+      NetworkProfile.SETRANGE("Network Name",'nemhandel');
+      NetworkProfile.SETRANGE("Process Identifier",GetNes5ProcessIdentifier);
+      IF NetworkProfile.FINDFIRST THEN BEGIN
+        TempAPNetworkProfile.SETRANGE("Network Profile ID",NetworkProfile."System ID");
+        IF NOT TempAPNetworkProfile.ISEMPTY THEN BEGIN
+          ForNetworkProfile.GET(NetworkProfile."System ID");
+          EXIT;
+        END;
+      END;
+    END;
+
+    PROCEDURE TransferHeaderToSalesHeader@42(FromRecord@1000 : Variant;VAR ToSalesHeader@1001 : Record 36);
+    VAR
+      ToRecord@1003 : Variant;
+    BEGIN
+      ToRecord := ToSalesHeader;
+      RecRefTransferFields(FromRecord,ToRecord);
+      ToSalesHeader := ToRecord;
+    END;
+
+    PROCEDURE TransferLineToSalesLine@44(FromRecord@1000 : Variant;VAR ToSalesLine@1001 : Record 37);
+    VAR
+      ToRecord@1003 : Variant;
+    BEGIN
+      ToRecord := ToSalesLine;
+      RecRefTransferFields(FromRecord,ToRecord);
+      ToSalesLine := ToRecord;
+    END;
+
+    PROCEDURE MapServiceLineTypeToSalesLineType@20(ServiceLineType@1000 : Option) : Integer;
+    VAR
+      SalesLine@1001 : Record 37;
+      ServiceInvoiceLine@1002 : Record 5993;
+    BEGIN
+      CASE ServiceLineType OF
+        ServiceInvoiceLine.Type::" ":
+          EXIT(SalesLine.Type::" ");
+        ServiceInvoiceLine.Type::Item:
+          EXIT(SalesLine.Type::Item);
+        ServiceInvoiceLine.Type::Resource:
+          EXIT(SalesLine.Type::Resource);
+        ELSE
+          EXIT(SalesLine.Type::"G/L Account");
+      END;
+    END;
+
+    PROCEDURE RecRefTransferFields@10(FromRecord@1004 : Variant;VAR ToRecord@1005 : Variant);
+    VAR
+      FromRecRef@1000 : RecordRef;
+      ToRecRef@1001 : RecordRef;
+      FromFieldRef@1002 : FieldRef;
+      ToFieldRef@1003 : FieldRef;
+      i@1006 : Integer;
+    BEGIN
+      FromRecRef.GETTABLE(FromRecord);
+      ToRecRef.GETTABLE(ToRecord);
+      FOR i := 1 TO FromRecRef.FIELDCOUNT DO BEGIN
+        FromFieldRef := FromRecRef.FIELDINDEX(i);
+        IF ToRecRef.FIELDEXIST(FromFieldRef.NUMBER) THEN BEGIN
+          ToFieldRef := ToRecRef.FIELD(FromFieldRef.NUMBER);
+          CopyField(FromFieldRef,ToFieldRef);
+        END;
+      END;
+      ToRecRef.SETTABLE(ToRecord);
+    END;
+
+    LOCAL PROCEDURE CopyField@38(FromFieldRef@1000 : FieldRef;VAR ToFieldRef@1001 : FieldRef);
+    BEGIN
+      IF FromFieldRef.CLASS <> ToFieldRef.CLASS THEN
+        EXIT;
+
+      IF FromFieldRef.TYPE <> ToFieldRef.TYPE THEN
+        EXIT;
+
+      IF FromFieldRef.LENGTH > ToFieldRef.LENGTH THEN
+        EXIT;
+
+      ToFieldRef.VALUE := FromFieldRef.VALUE;
+    END;
+
+    PROCEDURE GetSalesCommentsAsStream@6085573(VAR SalesCommentLineFilter@6085574 : Record 44;VAR TempBlob@1000 : TEMPORARY Record 6192868) : Boolean;
+    VAR
+      WriteStream@6085577 : OutStream;
+      CommentNode@6085576 : Codeunit 6192821;
+    BEGIN
+      IF SalesCommentLineFilter.ISEMPTY THEN
+        EXIT(FALSE);
+
+      TempBlob.INIT;
+      TempBlob.Blob.CREATEOUTSTREAM(WriteStream);
+      IF SalesCommentLineFilter.FINDSET THEN
+        REPEAT
+          WriteStream.WRITETEXT(SalesCommentLineFilter.Comment + ' ');
+        UNTIL SalesCommentLineFilter.NEXT = 0;
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE GetServiceCommentsAsStream@2(VAR ServiceCommentLineFilter@1001 : Record 5906;VAR TempBlob@1000 : TEMPORARY Record 6192868) : Boolean;
+    VAR
+      WriteStream@6085577 : OutStream;
+      CommentNode@6085576 : Codeunit 6192821;
+    BEGIN
+      IF ServiceCommentLineFilter.ISEMPTY THEN
+        EXIT(FALSE);
+
+      TempBlob.INIT;
+      TempBlob.Blob.CREATEOUTSTREAM(WriteStream);
+      IF ServiceCommentLineFilter.FINDSET THEN
+        REPEAT
+          WriteStream.WRITETEXT(ServiceCommentLineFilter.Comment + ' ');
+        UNTIL ServiceCommentLineFilter.NEXT = 0;
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE GetReminderCommentsAsStream@6086226(VAR ReminderCommentLine@6085574 : Record 299;VAR TempBlob@1000 : TEMPORARY Record 6192868) : Boolean;
+    VAR
+      WriteStream@6085577 : OutStream;
+      CommentNode@6085576 : Codeunit 6192821;
+    BEGIN
+      IF ReminderCommentLine.ISEMPTY THEN
+        EXIT(FALSE);
+
+      TempBlob.INIT;
+      TempBlob.Blob.CREATEOUTSTREAM(WriteStream);
+      IF ReminderCommentLine.FINDSET THEN
+        REPEAT
+          WriteStream.WRITETEXT(ReminderCommentLine.Comment + ' ');
+        UNTIL ReminderCommentLine.NEXT = 0;
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE GetNewGUIDFilename@6086220() : Text[1024];
+    BEGIN
+      EXIT(STRSUBSTNO('%1.xml',DELCHR(CREATEGUID,'<>','{}')));
+    END;
+
+    LOCAL PROCEDURE GetBilSimProcessIdentifier@5() : Text;
+    BEGIN
+      EXIT('Procurement-BilSim-1.0');
+    END;
+
+    LOCAL PROCEDURE GetNes5ProcessIdentifier@6() : Text;
+    BEGIN
+      EXIT('urn:www.nesubl.eu:profiles:profile5:ver2.0');
+    END;
+
+    PROCEDURE SelectLatestVersionOfProfile@7(ParticipProfileRel@1000 : Record 6086226;VAR ForNetworkProfile@1001 : Record 6086222) Changed : Boolean;
+    VAR
+      LatestVersionProfileID@1010 : Integer;
+      CurrentProfile@1002 : Record 6086222;
+      ProfileIdentifier@1005 : Text;
+      LatestVersion@1004 : Decimal;
+      CurrentVersion@1008 : Decimal;
+      DocumentIDFilter@1006 : Text;
+      CurrentDocumentID@1007 : Text;
+      Handled@1003 : Boolean;
+      ExtendedProfile@1009 : Boolean;
+    BEGIN
+      OnBeforeSelectLatestVersionOfProfile(ParticipProfileRel,ForNetworkProfile,Handled);
+      IF Handled THEN
+        EXIT;
+
+      CurrentDocumentID := ForNetworkProfile."Document Identifier";
+
+      ProfileIdentifier := GetProfileIdentifier(ForNetworkProfile); // If no profile identifier is return there is no need to continue
+      IF ProfileIdentifier = '' THEN
+        EXIT;
+
+      IF STRPOS(CurrentDocumentID,ProfileIdentifier) = 0 THEN
+        EXIT;
+
+      DocumentIDFilter := GetProfileDocIDFilter(CurrentDocumentID,ProfileIdentifier);
+
+      ParticipProfileRel.SETAUTOCALCFIELDS("Profile Document Identifier");
+      ParticipProfileRel.SETFILTER("Profile Direction",'<>%1',ParticipProfileRel."Profile Direction"::Inbound);
+      ParticipProfileRel.SETFILTER("Profile Document Identifier",DocumentIDFilter);
+      IF ParticipProfileRel.FINDSET THEN
+        REPEAT
+          CurrentVersion := GetProfileVersion(ParticipProfileRel."Profile Document Identifier",ProfileIdentifier);
+          IF CurrentVersion > LatestVersion THEN BEGIN
+            LatestVersionProfileID := ParticipProfileRel."Profile System ID";
+            LatestVersion := CurrentVersion;
+          END;
+        UNTIL ParticipProfileRel.NEXT = 0;
+
+      IF (LatestVersionProfileID <> 0) AND (LatestVersionProfileID <> ForNetworkProfile."System ID") THEN
+        ForNetworkProfile.GET(LatestVersionProfileID);
+
+      OnAfterSelectLatestVersionOfProfile(ParticipProfileRel,ForNetworkProfile);
+    END;
+
+    PROCEDURE SelectMatchingProfileVersion@8(VAR ParticipProfileRel@1001 : Record 6086226;VAR ForNetworkProfile@1000 : Record 6086222;VAR TempParticipationProfRelCache@1002 : TEMPORARY Record 6225620);
+    VAR
+      LatestVersionProfileID@1009 : Integer;
+      CurrentProfile@1008 : Record 6086222;
+      ProfileIdentifier@1007 : Text;
+      LatestVersion@1006 : Decimal;
+      CurrentVersion@1005 : Decimal;
+      DocumentIDFilter@1004 : Text;
+      TempEventParticipationProfRelCache@1013 : TEMPORARY Record 6225620;
+      CurrentDocumentID@1003 : Text;
+      Handled@1011 : Boolean;
+      ExtendedProfile@1010 : Boolean;
+    BEGIN
+      // We copy the Access Point Network profiles to another temporary table to prevent any changes to this records.
+      CopyParticipationProfRelCache(TempParticipationProfRelCache,TempEventParticipationProfRelCache);
+      OnBeforeSelectMatchingProfileVersion2(ParticipProfileRel,ForNetworkProfile,TempEventParticipationProfRelCache,Handled);
+      IF Handled THEN
+        EXIT;
+
+      CurrentDocumentID := ForNetworkProfile."Document Identifier";
+
+      ProfileIdentifier := GetProfileIdentifier(ForNetworkProfile);  // If no profile identifier is return there is no need to continue
+      IF ProfileIdentifier = '' THEN
+        EXIT;
+
+      IF STRPOS(CurrentDocumentID,ProfileIdentifier) = 0 THEN
+        EXIT;
+
+      TempParticipationProfRelCache.SETRANGE("Network Profile ID",ForNetworkProfile."System ID");
+      IF NOT TempParticipationProfRelCache.ISEMPTY THEN
+        EXIT;
+
+      DocumentIDFilter := GetProfileDocIDFilter(CurrentDocumentID,ProfileIdentifier);
+
+      ParticipProfileRel.SETAUTOCALCFIELDS("Profile Document Identifier");
+      ParticipProfileRel.SETFILTER("Profile Direction",'<>%1',ParticipProfileRel."Profile Direction"::Inbound);
+      ParticipProfileRel.SETFILTER("Profile System ID",'<>%1',ForNetworkProfile."System ID");
+      ParticipProfileRel.SETFILTER("Profile Document Identifier",DocumentIDFilter);
+      IF ParticipProfileRel.FINDSET THEN
+        REPEAT
+            TempParticipationProfRelCache.SETRANGE("Network Profile ID",ParticipProfileRel."Profile System ID");
+            IF NOT TempParticipationProfRelCache.ISEMPTY THEN BEGIN
+              CurrentVersion := GetProfileVersion(ParticipProfileRel."Profile Document Identifier",ProfileIdentifier);
+              IF CurrentVersion > LatestVersion THEN BEGIN
+                LatestVersionProfileID := ParticipProfileRel."Profile System ID";
+                LatestVersion := CurrentVersion;
+            END;
+          END;
+        UNTIL ParticipProfileRel.NEXT = 0;
+
+      OnAfterSelectMatchingProfileVersion2(ParticipProfileRel,ForNetworkProfile,TempParticipationProfRelCache,LatestVersionProfileID);
+
+      IF (LatestVersionProfileID <> 0) AND (LatestVersionProfileID <> ForNetworkProfile."System ID") THEN
+        ForNetworkProfile.GET(LatestVersionProfileID)
+      ELSE
+        ERROR(STRSUBSTNO(ProfileVersionErr,ForNetworkProfile.Description));
+    END;
+
+    PROCEDURE SelectMatchingProfileVersion2@17(VAR ParticipProfileRel@1001 : Record 6086226;VAR ForNetworkProfile@1000 : Record 6086222;VAR TempAPNetworkProfile@1002 : TEMPORARY Record 6086228);
+    VAR
+      LatestVersionProfileID@1009 : Integer;
+      CurrentProfile@1008 : Record 6086222;
+      ProfileIdentifier@1007 : Text;
+      LatestVersion@1006 : Decimal;
+      CurrentVersion@1005 : Decimal;
+      DocumentIDFilter@1004 : Text;
+      TempEventAPNetworkProfile@1013 : TEMPORARY Record 6086228;
+      CurrentDocumentID@1003 : Text;
+      Handled@1011 : Boolean;
+      ExtendedProfile@1010 : Boolean;
+    BEGIN
+      // We copy the Access Point Network profiles to another temporary table to prevent any changes to this records.
+      CopyAPNetworkProfiles(TempAPNetworkProfile,TempEventAPNetworkProfile);
+      OnBeforeSelectMatchingProfileVersion(ParticipProfileRel,ForNetworkProfile,TempEventAPNetworkProfile,Handled);
+      IF Handled THEN
+        EXIT;
+
+      CurrentDocumentID := ForNetworkProfile."Document Identifier";
+
+      ProfileIdentifier := GetProfileIdentifier(ForNetworkProfile);  // If no profile identifier is return there is no need to continue
+      IF ProfileIdentifier = '' THEN
+        EXIT;
+
+      IF STRPOS(CurrentDocumentID,ProfileIdentifier) = 0 THEN
+        EXIT;
+
+      TempAPNetworkProfile.SETRANGE("Network Profile ID",ForNetworkProfile."System ID");
+      IF NOT TempAPNetworkProfile.ISEMPTY THEN
+        EXIT;
+
+      DocumentIDFilter := GetProfileDocIDFilter(CurrentDocumentID,ProfileIdentifier);
+
+      ParticipProfileRel.SETAUTOCALCFIELDS("Profile Document Identifier");
+      ParticipProfileRel.SETFILTER("Profile Direction",'<>%1',ParticipProfileRel."Profile Direction"::Inbound);
+      ParticipProfileRel.SETFILTER("Profile System ID",'<>%1',ForNetworkProfile."System ID");
+      ParticipProfileRel.SETFILTER("Profile Document Identifier",DocumentIDFilter);
+      IF ParticipProfileRel.FINDSET THEN
+        REPEAT
+            TempAPNetworkProfile.SETRANGE("Network Profile ID",ParticipProfileRel."Profile System ID");
+            IF NOT TempAPNetworkProfile.ISEMPTY THEN BEGIN
+              CurrentVersion := GetProfileVersion(ParticipProfileRel."Profile Document Identifier",ProfileIdentifier);
+              IF CurrentVersion > LatestVersion THEN BEGIN
+                LatestVersionProfileID := ParticipProfileRel."Profile System ID";
+                LatestVersion := CurrentVersion;
+            END;
+          END;
+        UNTIL ParticipProfileRel.NEXT = 0;
+
+      OnAfterSelectMatchingProfileVersion(ParticipProfileRel,ForNetworkProfile,TempAPNetworkProfile,LatestVersionProfileID);
+
+      IF (LatestVersionProfileID <> 0) AND (LatestVersionProfileID <> ForNetworkProfile."System ID") THEN
+        ForNetworkProfile.GET(LatestVersionProfileID)
+      ELSE
+        ERROR(STRSUBSTNO(ProfileVersionErr,ForNetworkProfile.Description));
+    END;
+
+    PROCEDURE GetProfileVersion@12(DocumentIdentifier@1000 : Text;ProfileIdentifier@1004 : Text) Version : Decimal;
+    VAR
+      VersionString@1005 : Text;
+    BEGIN
+      CASE ProfileIdentifier OF
+        ':xrechnung_':
+          BEGIN
+            WHILE STRPOS(DocumentIdentifier,ProfileIdentifier) > 0 DO BEGIN
+              DocumentIdentifier := COPYSTR(DocumentIdentifier,STRPOS(DocumentIdentifier,ProfileIdentifier)+STRLEN(ProfileIdentifier));
+            END;
+
+            VersionString := COPYSTR(DocumentIdentifier,1,STRPOS(DocumentIdentifier,'::')-1);
+            EVALUATE(Version,VersionString,9);
+            EXIT;
+          END;
+      END;
+    END;
+
+    PROCEDURE IsExtendedProfile@18(DocumentIdentifier@1001 : Text;ProfileIdentifier@1000 : Text) : Boolean;
+    BEGIN
+      CASE ProfileIdentifier OF
+        ':xrechnung_': EXIT(STRPOS(DocumentIdentifier,'extension:'+ProfileIdentifier) > 0)
+      END;
+    END;
+
+    PROCEDURE GetProfileDocIDFilter@35(DocumentID@1000 : Text;ProfileIdentifier@1001 : Text) DocumentIDFilter : Text;
+    VAR
+      ExtendedProfile@1002 : Boolean;
+    BEGIN
+      ExtendedProfile := IsExtendedProfile(DocumentID,ProfileIdentifier);
+
+      CASE ProfileIdentifier OF
+        ':xrechnung_' :
+          BEGIN
+            IF ExtendedProfile THEN BEGIN
+              WHILE STRPOS(DocumentID,ProfileIdentifier) > 0 DO BEGIN
+                DocumentIDFilter += COPYSTR(DocumentID,1,STRPOS(DocumentID,ProfileIdentifier)+STRLEN(ProfileIdentifier) - 1) + '?.?';
+                DocumentID := COPYSTR(DocumentID,STRLEN(DocumentIDFilter) + 3);
+              END;
+            END ELSE
+              DocumentIDFilter := COPYSTR(DocumentID,1,STRPOS(DocumentID,ProfileIdentifier)+STRLEN(ProfileIdentifier) - 1) + '?.?';
+
+              DocumentIDFilter += '::*';
+          END;
+      END;
+    END;
+
+    PROCEDURE GetProfileIdentifier@9(ForNetworkProfile@1000 : Record 6086222) ProfileIdentifier : Text;
+    VAR
+      Handled@1001 : Boolean;
+    BEGIN
+      OnBeforeGetProfileIdentifier(ForNetworkProfile,ProfileIdentifier,Handled);
+      IF Handled THEN
+        EXIT;
+
+      IF STRPOS(ForNetworkProfile."Document Identifier",'urn:xoev-de:kosit:standard:xrechnung_') > 0 THEN
+        ProfileIdentifier := ':xrechnung_';
+    END;
+
+    PROCEDURE CalcAmountExclVAT@6086221(Amount@6086220 : Decimal;VATPercent@6086221 : Decimal) AmountExclVAT : Decimal;
+    BEGIN
+      EXIT(Amount / (1 + VATPercent / 100))
+    END;
+
+    PROCEDURE IsCDNNemHandelActive@6086224() : Boolean;
+    VAR
+      Network@6086220 : Record 6086221;
+      NetworkProfile@6086221 : Record 6086222;
+      EmptyGuid@6086222 : GUID;
+    BEGIN
+      Network.GET('nemhandel');
+      EXIT(NOT Network.Disabled);
+    END;
+
+    PROCEDURE SkipDocumentLine@6086223(FromCodeunit@6086227 : Integer;DocLineVariant@6086220 : Variant;DocHeaderVariant@1006 : Variant) Skip : Boolean;
+    VAR
+      CDNCustomerSetup@6086228 : Record 6086236;
+      RecRef@6086221 : RecordRef;
+      FieldRef@6086225 : FieldRef;
+      LineType@6086222 : Integer;
+      LineNo@6086223 : Code[30];
+      LineDesc@6086224 : Text[100];
+      LineQty@1000 : Decimal;
+      Handled@6086226 : Boolean;
+    BEGIN
+      OnBeforeSkipDocumentLine(FromCodeunit,DocLineVariant,Skip,Handled);
+      IF Handled THEN
+        EXIT(Skip);
+
+      RecRef.GETTABLE(DocLineVariant);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(5);
+            LineType := FieldRef.VALUE;
+            FieldRef := RecRef.FIELD(6);
+            LineNo := FieldRef.VALUE;
+            FieldRef := RecRef.FIELD(11);
+            LineDesc := FieldRef.VALUE;
+            FieldRef := RecRef.FIELD(15);
+            LineQty := FieldRef.VALUE;
+          END;
+      END;
+
+      Skip := FALSE;
+      IF (LineNo = '') AND (DELCHR(LineDesc,'=',' ') = '') THEN // Blank Line // Line Description can be a space character and the validation deletes space chars.
+        Skip := TRUE;
+
+      IF (LineType <> 0) AND (LineQty = 0) THEN // Sub Invoice
+        Skip := TRUE;
+
+      IF (LineType = 0) AND (DELCHR(LineDesc,'=',' ') = '') THEN // Blank Line
+        Skip := TRUE;
+
+      IF (LineType = 0) AND (LineQty = 0) AND (DELCHR(LineDesc,'=',' ') <> '') THEN BEGIN // Text Lines
+        IF CDNCustomerSetup.GET(GetCDNCustomerSetup(DocHeaderVariant)) THEN
+          Skip := NOT CDNCustomerSetup."Export Text Lines";
+      END;
+
+      OnAfterSkipDocumentLine(FromCodeunit,DocLineVariant,Skip);
+    END;
+
+    LOCAL PROCEDURE GetCDNCustomerSetup@3(DocHeaderVariant@1000 : Variant) : Code[20];
+    VAR
+      CDNCustomerSetup@1004 : Record 6086236;
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      CustomerNo@1001 : Code[20];
+      LineType@1007 : Integer;
+      LineDesc@1006 : Text[100];
+      LineQty@1005 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(DocHeaderVariant);
+      IF RecRef.NUMBER IN [DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header",DATABASE::"Service Cr.Memo Header"] THEN BEGIN
+        FieldRef := RecRef.FIELD(4);
+        EXIT(FieldRef.VALUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE CopyAPNetworkProfiles@39(VAR FromTempAPNetworkProfile@1002 : TEMPORARY Record 6086228;VAR ToTempAPNetworkProfile@1003 : TEMPORARY Record 6086228);
+    BEGIN
+      IF FromTempAPNetworkProfile.FINDSET THEN
+        REPEAT
+          ToTempAPNetworkProfile.INIT;
+          ToTempAPNetworkProfile.TRANSFERFIELDS(FromTempAPNetworkProfile);
+          ToTempAPNetworkProfile.INSERT(FALSE);
+        UNTIL FromTempAPNetworkProfile.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CopyParticipationProfRelCache@21(VAR FromTempParticipationProfRelCache@1002 : TEMPORARY Record 6225620;VAR ToTempParticipationProfRelCache@1003 : TEMPORARY Record 6225620);
+    BEGIN
+      IF FromTempParticipationProfRelCache.FINDSET THEN
+        REPEAT
+          ToTempParticipationProfRelCache.INIT;
+          ToTempParticipationProfRelCache.TRANSFERFIELDS(FromTempParticipationProfRelCache);
+          ToTempParticipationProfRelCache.INSERT(FALSE);
+        UNTIL FromTempParticipationProfRelCache.NEXT = 0;
+    END;
+
+    PROCEDURE LoadTempFilesForAdditionalDocument@19(DocHeader@1000 : Variant;VAR TempFile@1001 : TEMPORARY Record 6192839;VAR TempFilesLoaded@1002 : Boolean);
+    BEGIN
+      OnLoadTempFilesForAdditionalDocument(DocHeader,TempFile,TempFilesLoaded);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterGetReceiverInfo@6086222(FromRecord@6086223 : Variant;CustomerNo@6086222 : Code[20];ForNetworkProfile@6086225 : Record 6086222;VAR ReceiverIDType@6086221 : Record 6086224;VAR ReceiverIDValue@6086220 : Text[250]);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSkipDocumentLine@6086225(FromCodeunit@6086223 : Integer;DocLineVariant@6086220 : Variant;VAR SkipLine@6086221 : Boolean;VAR Handled@6086222 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterSkipDocumentLine@1(FromCodeunit@6086223 : Integer;DocLineVariant@6086220 : Variant;VAR SkipLine@6086221 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetLatestNetworkProfile@15(VAR ForNetworkProfile@1000 : Record 6086222;Participation@1001 : Record 6086225;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSelectLatestVersionOfProfile@23(ParticipProfileRel@1001 : Record 6086226;VAR ForNetworkProfile@1000 : Record 6086222;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterSelectLatestVersionOfProfile@24(ParticipProfileRel@1002 : Record 6086226;VAR ForNetworkProfile@1001 : Record 6086222);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSelectMatchingProfileVersion@25(ParticipProfileRel@1002 : Record 6086226;VAR ForNetworkProfile@1001 : Record 6086222;VAR APNetworkProfiles@1000 : TEMPORARY Record 6086228;VAR Handled@1003 : Boolean);
+    BEGIN
+      // [Integration]
+      // [Obsolete('Replaced by OnBeforeSelectMatchingProfileVersion2','25.00')]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSelectMatchingProfileVersion2@37(ParticipProfileRel@1002 : Record 6086226;VAR ForNetworkProfile@1001 : Record 6086222;VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620;VAR Handled@1003 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterSelectMatchingProfileVersion@27(ParticipProfileRel@1002 : Record 6086226;VAR ForNetworkProfile@1001 : Record 6086222;VAR APNetworkProfiles@1000 : TEMPORARY Record 6086228;VAR SelectedProfileID@1003 : Integer);
+    BEGIN
+      // [Integration]
+      // [Obsolete('Replaced by OnAfterSelectMatchingProfileVersion2','25.00')]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterSelectMatchingProfileVersion2@41(ParticipProfileRel@1002 : Record 6086226;VAR ForNetworkProfile@1001 : Record 6086222;VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620;VAR SelectedProfileID@1003 : Integer);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetProfileIdentifier@52(ForNetworkProfile@1000 : Record 6086222;VAR ProfileIdentifier@1001 : Text;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeParticipationLookup@16(ParticipationGUID@1002 : GUID;ReceiverSetup@1001 : Variant;ForNetworkProfile@1000 : Record 6086222;VAR APNetworkProfiles@1004 : TEMPORARY Record 6086228;VAR Handled@1003 : Boolean);
+    BEGIN
+      // [Integration]
+      // [Obsolete('Not used','25.00')]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnLoadTempFilesForAdditionalDocument@26(DocHeader@1002 : Variant;VAR TempFile@1001 : TEMPORARY Record 6192839;VAR TempFilesLoaded@1000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

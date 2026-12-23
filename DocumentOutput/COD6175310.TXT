@@ -1,0 +1,48 @@
+OBJECT Codeunit 6175310 CDO Subscribers
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-09-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.02.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    [EventSubscriber(Table,18,OnAfterDeleteEvent)]
+    LOCAL PROCEDURE CustomerOnAfterDeleteEvent@3(VAR Rec@1000 : Record 18;RunTrigger@1001 : Boolean);
+    VAR
+      DOCustomerSetup@1002 : Record 6175286;
+    BEGIN
+      IF Rec.ISTEMPORARY THEN
+        EXIT;
+      IF NOT RunTrigger THEN
+        EXIT;
+      IF DOCustomerSetup.GET(Rec."No.") THEN
+        DOCustomerSetup.DELETE(TRUE);
+    END;
+
+    [EventSubscriber(Table,23,OnAfterDeleteEvent)]
+    LOCAL PROCEDURE VendorOnAfterDeleteEvent@1(VAR Rec@1000 : Record 23;RunTrigger@1001 : Boolean);
+    VAR
+      DOVendorSetup@1002 : Record 6175294;
+    BEGIN
+      IF Rec.ISTEMPORARY THEN
+        EXIT;
+      IF NOT RunTrigger THEN
+        EXIT;
+      IF DOVendorSetup.GET(Rec."No.") THEN
+        DOVendorSetup.DELETE(TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

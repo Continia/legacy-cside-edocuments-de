@@ -1,0 +1,37 @@
+OBJECT Codeunit 6175283 CDO NAV App.ServerE-MailJobMgt
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=13:27:09;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    TableNo=472;
+    OnRun=BEGIN
+            RunEMailJobs;
+          END;
+
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE RunEMailJobs@1060000();
+    VAR
+      EMailJob@1060000 : Record 6175280;
+    BEGIN
+      EMailJob.SETCURRENTKEY(Type);
+      EMailJob.SETRANGE(Enabled,TRUE);
+      IF EMailJob.FINDSET THEN
+        REPEAT
+          EMailJob.Run;
+        UNTIL EMailJob.NEXT = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

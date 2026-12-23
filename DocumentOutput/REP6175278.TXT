@@ -1,0 +1,123 @@
+OBJECT Report 6175278 CDO CopyE-MailFromDoc.layout
+{
+  OBJECT-PROPERTIES
+  {
+    Date=28-06-24;
+    Time=08:27:33;
+    Version List=CDOW19.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Kopiere email fra dokument layouts;
+               DEU=E-Mail aus Dokumentenlayout kopieren;
+               ENU=Copy e-mail from document layouts;
+               ESP=Copiar correo electr¢nico de dise¤os documento;
+               FRA=Copier e-mail de mises en page document;
+               NLD=Kopieer e-mail van document layouts;
+               NOR=Kopier e-post fra dokument layout;
+               SVE=Kopiera e-post fr†n dokumentlayout];
+    ProcessingOnly=Yes;
+  }
+  DATASET
+  {
+    { 1   ;    ;DataItem;Custom Report Selection;
+               DataItemTable=Table9657;
+               DataItemTableView=SORTING(Source Type,Source No.,Usage,Sequence)
+                                 WHERE(Send To Email=FILTER(<>''));
+               OnAfterGetRecord=BEGIN
+                                  CopyEMail("Custom Report Selection");
+                                END;
+                                 }
+
+  }
+  REQUESTPAGE
+  {
+    PROPERTIES
+    {
+    }
+    CONTROLS
+    {
+    }
+  }
+  LABELS
+  {
+  }
+  CODE
+  {
+
+    LOCAL PROCEDURE CopyEMail@1(CustomReportSelection@1000 : Record 9657);
+    VAR
+      EMailRecipient@1001 : Record 6175272;
+    BEGIN
+      EMailRecipient."No." := CustomReportSelection."Source No.";
+      EMailRecipient."E-Mail Type" := EMailRecipient."E-Mail Type"::"E-Mail address";
+      EMailRecipient."E-Mail" := CustomReportSelection."Send To Email";
+      EMailRecipient."Document Type" := EMailRecipient."Document Type"::"E-Mail Template";
+
+      CASE CustomReportSelection."Source Type" OF
+        DATABASE::Customer:
+          EMailRecipient.Table := EMailRecipient.Table::Customer;
+        DATABASE::Vendor:
+          EMailRecipient.Table := EMailRecipient.Table::Vendor;
+      END;
+      EMailRecipient."Document Code" := GetTemplateCode(CustomReportSelection);
+
+      //IF "Custom Report Selection".Usage IN["Custom Report Selection".Usage::"S.Invoice","Custom Report Selection".Usage::"S.Cr.Memo"] THEN BEGIN
+      //  EMailRecipient."Document Type" := EMailRecipient."Document Type"::"E-Mail Template Group";
+      //  EMailRecipient."Document Code" := GetDocumentGroup(CustomReportSelection);
+      //END;
+
+      IF EMailRecipient."Document Code" <> '' THEN
+        CreateRecipient(EMailRecipient);
+    END;
+
+    LOCAL PROCEDURE GetTemplateCode@4(CustomReportSelection@1000 : Record 9657) : Code[20];
+    VAR
+      ReportSelection@1002 : Record 77;
+      EMailTemplateHeader@1001 : Record 6175283;
+    BEGIN
+      ReportSelection.SETRANGE(Usage,CustomReportSelection.Usage);
+      IF ReportSelection.FINDSET THEN
+        REPEAT
+          EMailTemplateHeader.SETRANGE("Report-ID",ReportSelection."Report ID");
+          IF EMailTemplateHeader.FINDFIRST THEN
+            EXIT(EMailTemplateHeader.Code);
+        UNTIL ReportSelection.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetDocumentGroup@9(CustomReportSelection@1000 : Record 9657) : Code[20];
+    VAR
+      ReportSelection@1002 : Record 77;
+      EMailTemplateHeader@1001 : Record 6175283;
+    BEGIN
+      ReportSelection.SETRANGE(Usage,CustomReportSelection.Usage);
+      IF ReportSelection.FINDSET THEN
+        REPEAT
+          EMailTemplateHeader.SETRANGE("Report-ID",ReportSelection."Report ID");
+          IF EMailTemplateHeader.FINDFIRST THEN
+            EXIT(EMailTemplateHeader."Document Group");
+        UNTIL ReportSelection.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CreateRecipient@2(NewEMailRecipient@1000 : Record 6175272);
+    VAR
+      EMailRecipient@1001 : Record 6175272;
+    BEGIN
+      EMailRecipient.SETRANGE(Table,NewEMailRecipient.Table);
+      EMailRecipient.SETRANGE("No.",NewEMailRecipient."No.");
+      EMailRecipient.SETRANGE("E-Mail Type",NewEMailRecipient."E-Mail Type");
+      EMailRecipient.SETRANGE("E-Mail",NewEMailRecipient."E-Mail");
+      EMailRecipient.SETRANGE("Document Type",NewEMailRecipient."Document Type");
+      EMailRecipient.SETRANGE("Document Code",NewEMailRecipient."Document Code");
+      IF EMailRecipient.ISEMPTY THEN
+        NewEMailRecipient.INSERT;
+    END;
+
+    BEGIN
+    END.
+  }
+  RDLDATA
+  {
+  }
+}
+

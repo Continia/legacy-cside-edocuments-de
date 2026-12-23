@@ -1,0 +1,261 @@
+OBJECT Table 6225610 CTS-CDN eDocument Log
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    OnInsert=BEGIN
+               DateTime := CURRENTDATETIME;
+             END;
+
+    CaptionML=[DAN=eDokument log;
+               DEU=eDokument Protokoll;
+               ENU=eDocuments Log;
+               ESP=Registro eDocumentos;
+               FIN=eDokumentin Loki;
+               FRA=Journal e-Documents;
+               NLD=eDocuments Logboek;
+               NOR=eDokument logg;
+               PLK=Dziennik e-dokument¢w;
+               SVE=eDokumentlogg;
+               PTG=Log dos eDocumentos];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Entry No.           ;Integer       ;AutoIncrement=Yes;
+                                                   CaptionML=[DAN=Lõbenr.;
+                                                              DEU=Lfd. Nr.;
+                                                              ENU=Entry No.;
+                                                              ESP=Nß mov.;
+                                                              FIN=Tapahtumanro;
+                                                              FRA=N¯ Çcriture;
+                                                              ITA=Nr. movimento;
+                                                              NLD=Ingave Nr.;
+                                                              NOR=Lõpenummer;
+                                                              PLK=Nr zapisu;
+                                                              SVE=Lîpnr.;
+                                                              PTG=Nß Mov.] }
+    { 2   ;   ;Parenty Entry No.   ;Integer       ;CaptionML=[DAN=Overordnet lõbenr.;
+                                                              DEU=öbergeordnete Eintragsnr.;
+                                                              ENU=Parent Entry No.;
+                                                              ESP=Nß mov. padre;
+                                                              FIN=Vanhemman Tapahtuma Nro.;
+                                                              FRA=NumÇro d'Çcriture parent.;
+                                                              NLD=Nr. van bovenliggende ingave;
+                                                              NOR=Overordnet lõpenr.;
+                                                              PLK=Nr zapisu nadrz©dnego;
+                                                              SVE=ôverordnat transaktionsnr.;
+                                                              PTG=Nß Movimento Ascendente] }
+    { 3   ;   ;Business Type       ;Text30        ;CaptionML=[DAN=Forretningstype;
+                                                              DEU=GeschÑftsart;
+                                                              ENU=Business Type;
+                                                              ESP=Tipo negocio;
+                                                              FIN=Yritystyyppi;
+                                                              FRA=Business Type;
+                                                              NLD=Business Type;
+                                                              NOR=Business Type;
+                                                              PLK=Rodzaj dziaàalnoòci;
+                                                              SVE=AffÑrs Typ;
+                                                              PTG=Tipo Neg¢cio] }
+    { 4   ;   ;Bus. Document Type  ;Text30        ;CaptionML=[DAN=Forretningsdokument type;
+                                                              DEU=GeschÑftsdokumentart;
+                                                              ENU=Business Document Type;
+                                                              ESP=Tipo documento negocio;
+                                                              FIN=Yritysasiakirjan Typpi;
+                                                              FRA=Type document;
+                                                              NLD=Bedrijfs Document Type;
+                                                              NOR=Selskapsdokumenttype;
+                                                              PLK=Typ dokumentu biznesowego;
+                                                              SVE=Typ av affÑrsdokument;
+                                                              PTG=Tipo de Documento Comercial] }
+    { 5   ;   ;Direction           ;Option        ;CaptionML=[DAN=Retning;
+                                                              DEU=Richtung;
+                                                              ENU=Direction;
+                                                              ESP=Direcci¢n;
+                                                              FIN=Suunta;
+                                                              FRA=Direction;
+                                                              NLD=Richting;
+                                                              NOR=Retning;
+                                                              PLK=Kierunek;
+                                                              SVE=Riktning;
+                                                              PTG=Direá∆o];
+                                                   OptionCaptionML=[DAN=" ,Modtaget,Sendt";
+                                                                    DEU=" ,Empfangen,Gesendet";
+                                                                    ENU=" ,Received,Sent";
+                                                                    ESP=" ,Recibido,Enviado";
+                                                                    FIN=" ,Vastaanotettu,LÑhetetty";
+                                                                    FRA=" ,Reáu,EnvoyÇ";
+                                                                    NLD=" ,Ontvangen,Verzonden";
+                                                                    NOR=" ,Mottatt,Sendt";
+                                                                    PLK=" ,Otrzymano,Wysàano";
+                                                                    SVE=" ,Mottaget,Skickat";
+                                                                    PTG=" , Recebido, Enviado"];
+                                                   OptionString=[ ,Incoming,Outgoing] }
+    { 6   ;   ;Action              ;Option        ;CaptionML=[DAN=Handling;
+                                                              DEU=Aktion;
+                                                              ENU=Action;
+                                                              ESP=Acci¢n;
+                                                              FIN=Toiminto;
+                                                              FRA=Action;
+                                                              NLD=Actie;
+                                                              NOR=Handling;
+                                                              PLK=Akcja;
+                                                              SVE=Handling;
+                                                              PTG=Aáao];
+                                                   OptionCaptionML=[DAN=Opret,Valider,Send,Modtag,HÜndter,Registrer;
+                                                                    DEU=Erstellen,Validieren,Senden,Empfangen,Verarbeiten,Registrieren;
+                                                                    ENU=Create,Validate,Send,Receive,Handle,Register;
+                                                                    ESP=Crear,Validar,Enviar,Recibir,Gestionar,Registrar;
+                                                                    FIN=Luo,Vahvista,LÑhetÑ,Vastaanota,KÑsittele,Rekisterîi;
+                                                                    FRA=CrÇer, Valider, Envoyer, Recevoir, GÇrer, Enregistrer;
+                                                                    NLD=Maken,Valideren,Verzenden,Ontvangen,Afhandelen,Registreren;
+                                                                    NOR=Opprett,Valider,Send,Motta,HÜndter,Registrer;
+                                                                    PLK=Utw¢rz,Waliduj,Wyòlij,Odbierz,Obsàuguj,Rejestruj;
+                                                                    SVE=Skapa, Validera, Skicka, Ta emot, Hantera, Registrera;
+                                                                    PTG=Criar, Validar, Enviar, Receber, Processar, Registar];
+                                                   OptionString=Create,Validate,Send,Receive,Handle,Register }
+    { 7   ;   ;Error Message       ;Text500       ;CaptionML=[DAN=Fejlmeddelelse;
+                                                              DEU=Fehlermeldung;
+                                                              ENU=Error Message;
+                                                              ESP=Mensaje de error;
+                                                              FIN=Virhesanoma;
+                                                              FRA=Message erreur;
+                                                              NLD=Foutbericht;
+                                                              NOR=Feilmelding;
+                                                              PLK=Komunikat o bà©dzie;
+                                                              SVE=Felmeddelande;
+                                                              PTG=Mensagem de erro] }
+    { 8   ;   ;Status              ;Option        ;CaptionML=[DAN=Status;
+                                                              DEU=Status;
+                                                              ENU=Status;
+                                                              ESP=Estado;
+                                                              FIN=Tila;
+                                                              FRA=Statut;
+                                                              ITA=Stato;
+                                                              NLD=Status;
+                                                              NOR=Status;
+                                                              PLK=Stan;
+                                                              SVE=Status;
+                                                              PTG=Estado];
+                                                   OptionCaptionML=[DAN=" ,èben,HÜndteret,Matchet,Kladde,Valideringsfejl,Valideret OK,I gang,Afsendt OK,Afsendelsesfejl,Klar";
+                                                                    DEU=" ,Offen,Verarbeitet,Abgeglichen,Entwurf,Validierung fehlgeschlagen,GÅltig,In Bearbeitung,Erfolgreich gesendet,Senden fehlgeschlagen,Abgeschlossen";
+                                                                    ENU=" ,Open,Handled,Matched,Draft,Failed Validation,Valid,In Progress,Sent succesfully,Sending failed,Finished";
+                                                                    ESP=" ,Abierto,Gestionado,Casado,Borrador,Validaci¢n fallida,V†lido,En curso,Correctamente enviado,Env°o fallido,Completado";
+                                                                    FIN=" ,Avaa,KÑsitelty,Kohdistettu,Luonnos,EpÑonnistunut Vahvistus,KyllÑ,KÑytîssÑ,LÑhetys Onnistui,LÑhetys EpÑonnistui,Valmis";
+                                                                    FRA=" ,Ouvert,TraitÇ,Concorder,Brouillon,êchec de la validation,Valide,En cours,EnvoyÇ avec succäs,êchec de l'envoi,TerminÇ";
+                                                                    NLD=" ,Open,Afgehandeld,Overeenkomend,Concept,Mislukte Validatie,Geldig,In uitvoering,Succesvol Verzonden,Verzenden mislukt,Voltooid";
+                                                                    NOR=" ,èpen,HÜndtert,Matchet,Utkast,Valideringsfeil,Gyldig,PÜgÜr,Sendt vellykket,Sendingsfeil,Fullfõrt";
+                                                                    PLK=" ,Otwarte,Obsàuæone,Dopasowane,Wersja robocza,Walidacja nieudana,Poprawne,W toku,Wysàane pomyòlnie,Wysyàanie nieudane,Zako‰czone";
+                                                                    SVE=" ,ôppen,Hanterad,Matchad,Utkast, Misslyckad validering,Giltig,PÜgÜende,Skickad framgÜngsrikt,SÑndningen misslyckades,Slutfîrd";
+                                                                    PTG=" ,Aberto,Processado,Mapeado,Rascunho,Falha na validaá∆o,V†lido,Em curso,Enviado com sucesso,Falha no envio,Conclu°do"];
+                                                   OptionString=[ ,Open,Registered,Matched,Draft,NotValid,Valid,InProgress,Sent,Failed,Finished] }
+    { 9   ;   ;Response            ;Text50        ;CaptionML=[DAN=Svar;
+                                                              DEU=Antwort;
+                                                              ENU=Response;
+                                                              ESP=Respuesta;
+                                                              FIN=Vastaus;
+                                                              FRA=RÇponse;
+                                                              NLD=Respons;
+                                                              NOR=Svar;
+                                                              PLK=Reakcja;
+                                                              SVE=Svar;
+                                                              PTG=Resposta] }
+    { 10  ;   ;eDoc. Table No.     ;Integer       ;CaptionML=[DAN=eDokument tabelnr.;
+                                                              DEU=eDocument Tabellennr.;
+                                                              ENU=eDocument Table No.;
+                                                              ESP=Nß tabla eDocumento;
+                                                              FIN=e-Dokumentin Taulukko nro.;
+                                                              FRA=N¯ de Table e-Document.;
+                                                              NLD=eDocument Tabelnr.;
+                                                              NOR=eDocument tabellnr.;
+                                                              PLK=Nr tabeli e-Dokument¢w;
+                                                              SVE=eDocument Tabell nr.;
+                                                              PTG=Nß Tabela eDocumento];
+                                                   BlankZero=Yes }
+    { 11  ;   ;eDocument Type      ;Integer       ;CaptionML=[DAN=eDokument type;
+                                                              DEU=eDokumentart;
+                                                              ENU=eDocument Type;
+                                                              ESP=Tipo eDocumento;
+                                                              FIN=eDokumentin Tyyppi;
+                                                              FRA=Type e-Document;
+                                                              NLD=eDocument Type;
+                                                              NOR=eDokument type;
+                                                              PLK=Typ e-dokumentu;
+                                                              SVE=eDokumenttyp;
+                                                              PTG=Tipo eDocumento];
+                                                   BlankZero=Yes }
+    { 12  ;   ;eDocument No.       ;Code20        ;CaptionML=[DAN=eDokument nummer;
+                                                              DEU=eDocumentnr.;
+                                                              ENU=eDocument No.;
+                                                              ESP=Nß eDocumento;
+                                                              FIN=eDokumentin Nro.;
+                                                              FRA=N¯ e-Document;
+                                                              NLD=eDocument Nr.;
+                                                              NOR=eDokument nummer;
+                                                              PLK=Nr e-dokumentu;
+                                                              SVE=eDokument nr.;
+                                                              PTG=Nß eDocumento] }
+    { 13  ;   ;eDocument ID        ;Text50        ;CaptionML=[DAN=eDokument ID;
+                                                              DEU=eDokument-ID;
+                                                              ENU=eDocument ID;
+                                                              ESP=ID eDocumento;
+                                                              FIN=eDokumentin ID;
+                                                              FRA=ID e-Document;
+                                                              NLD=eDocument ID;
+                                                              NOR=eDocument ID;
+                                                              PLK=Identyfikator e-dokumentu;
+                                                              SVE=eDokument ID;
+                                                              PTG=ID eDocumento] }
+    { 14  ;   ;Business Doc. Record ID;RecordID   ;CaptionML=[DAN=Forretningsdokument post-ID;
+                                                              DEU=GeschÑftsdokument--Datensatz-ID;
+                                                              ENU=Business Document Record ID;
+                                                              ESP=ID registro documento negocio;
+                                                              FIN=Yritysasiakirjan Tietuetunnus;
+                                                              FRA=ID enregistrement document;
+                                                              NLD=Bedrijfs Document Record ID;
+                                                              NOR=Selskapsdokument post-ID;
+                                                              PLK=Identyfikator rekordu dokumentu biznesowego;
+                                                              SVE=AffÑrsdokument Record ID;
+                                                              PTG=ID do Registo de Documento Comercial] }
+    { 20  ;   ;Depth               ;Integer       ;CaptionML=[DAN=Dybde;
+                                                              DEU=Tiefe;
+                                                              ENU=Depth;
+                                                              ESP=Profundidad;
+                                                              FIN=Syvyys;
+                                                              FRA=Profondeur;
+                                                              NLD=Diepte;
+                                                              NOR=Dybde;
+                                                              PLK=Gà©bokoòÜ;
+                                                              SVE=Djup;
+                                                              PTG=Profundidade] }
+    { 30  ;   ;DateTime            ;DateTime      ;CaptionML=[DAN=Dato og tid;
+                                                              DEU=Datum/Uhrzeit;
+                                                              ENU=DateTime;
+                                                              ESP=FechaHora;
+                                                              FIN=PÑivÑAika;
+                                                              FRA=DateHeure;
+                                                              NLD=Datum Tijd;
+                                                              NOR=Dato tid;
+                                                              PLK=Data/Godzina;
+                                                              SVE=Datum Tid;
+                                                              PTG=DataHora] }
+  }
+  KEYS
+  {
+    {    ;Entry No.                               ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,169 @@
+OBJECT Page 6175425 CDO Template Recipient Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=10:30:44;
+    Version List=CDOW114.00.00.9.01.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email skabelon modtager ops‘tning;
+               DEU=E-Mail-Vorlagen-Empf„ngereinrichtung;
+               ENU=Email template recipient setup;
+               ESP=Email template recipient setup;
+               FRA=Configuration destinataire modŠle e-mail;
+               NLD=E-mail sjabloon ontvanger Instellingen;
+               NOR=E-post mal mottaker oppsett;
+               SVE=Inst„llning av mottagare f”r e-postmall];
+    SourceTable=Table6175315;
+    PageType=List;
+    OnNewRecord=VAR
+                  TemplateRecipientSetup@1001 : Record 6175315;
+                BEGIN
+                  IF ISEMPTY THEN
+                    Priority := '1'
+                  ELSE
+                    IF BelowxRec THEN
+                      Priority := INCSTR(xRec.Priority)
+                    ELSE
+                      IF "E-Mail Template Code" <> '' THEN BEGIN
+                        TemplateRecipientSetup.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+                        IF TemplateRecipientSetup.FINDLAST THEN
+                          Priority := INCSTR(TemplateRecipientSetup.Priority);
+                      END;
+                END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           CALCFIELDS("First Table in Report");
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 7       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 8       ;1   ;Action    ;
+                      Name=MoveUpAction;
+                      CaptionML=[DAN=Flyt op;
+                                 DEU=Nach oben;
+                                 ENU=Move Up;
+                                 ESP=Mover hacia arriba;
+                                 FRA=D‚placer vers le haut;
+                                 NLD=Naar boven;
+                                 NOR=Flytt opp;
+                                 SVE=Flytta upp];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=MoveUp;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 MoveUp();
+                               END;
+                                }
+      { 9       ;1   ;Action    ;
+                      Name=MoveDownAction;
+                      CaptionML=[DAN=Flyt ned;
+                                 DEU=Nach unten;
+                                 ENU=Move Down;
+                                 ESP=Mover hacia abajo;
+                                 FRA=D‚placer vers le bas;
+                                 NLD=Naar beneden;
+                                 NOR=Flytt ned;
+                                 SVE=Flytta ner];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=MoveDown;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 MoveDown();
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=Priority;
+                SourceExpr=Priority }
+
+    { 10  ;2   ;Field     ;
+                Name=Description;
+                CaptionML=[DAN=Beskrivelse;
+                           DEU=Beschreibung;
+                           ENU=Description;
+                           ESP=Descripci¢n;
+                           FRA=Description;
+                           NLD=Omschrijving;
+                           NOR=Beskrivelse;
+                           SVE=Beskrivning];
+                SourceExpr=GetDescription();
+                OnAssistEdit=BEGIN
+                               LineAssistEdit();
+                             END;
+                              }
+
+  }
+  CODE
+  {
+    VAR
+      DOTableFieldArray@1000 : Codeunit 6175294;
+
+    LOCAL PROCEDURE MoveUp@2();
+    VAR
+      TemplateRecipientSetupToMove@1000 : Record 6175315;
+      SavedSequence@1001 : Code[20];
+    BEGIN
+      TemplateRecipientSetupToMove := Rec;
+      IF TemplateRecipientSetupToMove.NEXT(-1) = -1 THEN BEGIN
+        SavedSequence := TemplateRecipientSetupToMove.Priority;
+        TemplateRecipientSetupToMove.DELETE();
+        DELETE();
+        TemplateRecipientSetupToMove.Priority := Priority;
+        TemplateRecipientSetupToMove.INSERT();
+        Priority := SavedSequence;
+        INSERT();
+        CurrPage.UPDATE(FALSE);
+      END;
+    END;
+
+    LOCAL PROCEDURE MoveDown@3();
+    VAR
+      TemplateRecipientSetupToMove@1001 : Record 6175315;
+      SavedSequence@1000 : Code[20];
+    BEGIN
+      TemplateRecipientSetupToMove := Rec;
+      IF TemplateRecipientSetupToMove.NEXT() = 1 THEN BEGIN
+        SavedSequence := TemplateRecipientSetupToMove.Priority;
+        TemplateRecipientSetupToMove.DELETE();
+        DELETE();
+        TemplateRecipientSetupToMove.Priority := Priority;
+        TemplateRecipientSetupToMove.INSERT();
+        Priority := SavedSequence;
+        INSERT();
+        CurrPage.UPDATE(FALSE);
+      END;
+    END;
+
+    LOCAL PROCEDURE LineAssistEdit@1();
+    VAR
+      RecipientSetupWizard@1000 : Page 6175283;
+    BEGIN
+      RecipientSetupWizard.SetRecipientRecord(Rec);
+      RecipientSetupWizard.RUNMODAL();
+      CurrPage.UPDATE(FALSE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

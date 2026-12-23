@@ -1,0 +1,116 @@
+OBJECT Table 6225507 CTS-CDN eDoc. Field Config
+{
+  OBJECT-PROPERTIES
+  {
+    Date=04-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=eTabel feltkonfiguration;
+               DEU=eTabelle Feldkonfiguration;
+               ENU=eTable Field Config;
+               ESP=Configuraci¢n campo eTabla;
+               FIN=eTaulun Kentt„ M„„ritys;
+               FRA=Configuration champ e-Table;
+               NLD=eTabel Veldconfiguratie;
+               NOR=eTabell feltkonfiguration;
+               PLK=Konfiguracja pola e-tabeli;
+               SVE=eTabell f„ltkonfig;
+               PTG=Configura‡Æo de campo da tabela];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Table No.           ;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                                                   CaptionML=[DAN=Tabelnr.;
+                                                              DEU=Tabellennr.;
+                                                              ENU=Table No.;
+                                                              ESP=N§ tabla;
+                                                              FIN=Taulukon Nro.;
+                                                              FRA=Nø table;
+                                                              NLD=Tabelnr.;
+                                                              NOR=Tabellnr.;
+                                                              PLK=Nr tabeli;
+                                                              SVE=Tabellnr;
+                                                              PTG=N§ Tabela] }
+    { 2   ;   ;Field No.           ;Integer       ;TableRelation=Field.No. WHERE (TableNo=FIELD(Table No.));
+                                                   CaptionML=[DAN=Feltnr.;
+                                                              DEU=Feldnr.;
+                                                              ENU=Field No.;
+                                                              ESP=N§ campo;
+                                                              FIN=Kent„n Nro.;
+                                                              FRA=Nø champ;
+                                                              NLD=Veldnr.;
+                                                              NOR=Feltnr.;
+                                                              PLK=Nr pola;
+                                                              SVE=F„ltnr;
+                                                              PTG=N§ Campo] }
+    { 10  ;   ;Identification Field;Boolean       ;CaptionML=[DAN=Identifikationsfelt;
+                                                              DEU=Identifikationsfeld;
+                                                              ENU=Identification Field;
+                                                              ESP=Campo identificaci¢n;
+                                                              FIN=Tunnistuskentt„;
+                                                              FRA=Champ d'identification;
+                                                              NLD=Identificatieveld;
+                                                              NOR=Identifikasjonsfelt;
+                                                              PLK=Pole identyfikuj¥ce;
+                                                              SVE=Identifikationsf„lt;
+                                                              PTG=Campo Identifica‡ao] }
+    { 11  ;   ;Filtering Field     ;Boolean       ;CaptionML=[DAN=Filtrerer felt;
+                                                              DEU=Filterfeld;
+                                                              ENU=Filtering Field;
+                                                              ESP=Campo filtro;
+                                                              FIN=Suodatuskentt„;
+                                                              FRA=Champ filtr‚;
+                                                              NLD=Filterveld;
+                                                              NOR=Filtrerer felt;
+                                                              PLK=Pole filtruj¥ce;
+                                                              SVE=Filtreringsf„lt;
+                                                              PTG=Campo Filtro] }
+    { 20  ;   ;Table Name          ;Text250       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Table),
+                                                                                                                Object ID=FIELD(Table No.)));
+                                                   CaptionML=[DAN=Tabelnavn;
+                                                              DEU=Tabellenname;
+                                                              ENU=Table Name;
+                                                              ESP=Nombre de tabla;
+                                                              FIN=Taulukon nimi;
+                                                              FRA=Nom table;
+                                                              NLD=Tabelnaam;
+                                                              NOR=Tabellnavn;
+                                                              PLK=Nazwa tabeli;
+                                                              SVE=Tabellnamn;
+                                                              PTG=Nome da Tabela];
+                                                   Editable=No }
+    { 21  ;   ;Field Name          ;Text250       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field."Field Caption" WHERE (TableNo=FIELD(Table No.),
+                                                                                                   No.=FIELD(Field No.)));
+                                                   CaptionML=[DAN=Feltnavn;
+                                                              DEU=Feldname;
+                                                              ENU=Field Name;
+                                                              ESP=Nombre de campo;
+                                                              FIN=Kent„n nimi;
+                                                              FRA=Nom champ;
+                                                              NLD=Veldnaam;
+                                                              NOR=Feltnavn;
+                                                              PLK=Nazwa pola;
+                                                              SVE=F„ltnamn;
+                                                              PTG=Nome do Campo];
+                                                   Editable=No }
+  }
+  KEYS
+  {
+    {    ;Table No.,Field No.                     ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

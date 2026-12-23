@@ -1,0 +1,82 @@
+OBJECT Codeunit 6175326 CDO Xml Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-08-21;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.5.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE LoadXml@5(VAR XmlDocument@1001 : Codeunit 6175323;XmlString@1000 : Text);
+    VAR
+      MSXmlDoc@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+    BEGIN
+      MSXmlDoc := MSXmlDoc.XmlDocument;
+      MSXmlDoc.LoadXml(XmlString);
+      XmlDocument.SetXmlDoc(MSXmlDoc);
+    END;
+
+    PROCEDURE LoadServerFile@1(VAR XmlDocument@1001 : Codeunit 6175323;ServerFileName@1000 : Text);
+    VAR
+      MSXmlDoc@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+    BEGIN
+      MSXmlDoc := MSXmlDoc.XmlDocument;
+      MSXmlDoc.Load(ServerFileName);
+      XmlDocument.SetXmlDoc(MSXmlDoc);
+    END;
+
+    PROCEDURE LoadClientFile@2(VAR XmlDocument@1001 : Codeunit 6175323;ClientFileName@1000 : Text);
+    VAR
+      FileMgt@1003 : Codeunit 419;
+      MSXmlDoc@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+      ServerFileName@1004 : Text;
+    BEGIN
+      ServerFileName := FileMgt.UploadFileSilent(ClientFileName);
+      LoadServerFile(XmlDocument, ServerFileName);
+    END;
+
+    PROCEDURE LoadFromInStream@10(VAR XmlDocument@1001 : Codeunit 6175323;VAR ReadStream@1000 : InStream);
+    VAR
+      MSXmlDoc@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+    BEGIN
+      MSXmlDoc := MSXmlDoc.XmlDocument;
+      MSXmlDoc.Load(ReadStream);
+      XmlDocument.SetXmlDoc(MSXmlDoc);
+    END;
+
+    PROCEDURE CreateXmlDocument@3(VAR XmlDocument@1005 : Codeunit 6175323;VAR XmlRootNode@1003 : Codeunit 6175324;RootName@1000 : Text);
+    VAR
+      MSXmlDoc@1006 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+      MSXmlRoot@1004 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+    BEGIN
+      MSXmlDoc := MSXmlDoc.XmlDocument;
+      AddXmlDeclarationToDocument(MSXmlDoc, '1.0','UTF-8','yes');
+      XmlDocument.SetXmlDoc(MSXmlDoc);
+
+      // Create root node
+      MSXmlRoot := MSXmlDoc.AppendChild(MSXmlDoc.CreateElement(RootName));
+      XmlRootNode.SetXmlNode(MSXmlRoot);
+      XmlRootNode.SetXmlDocument(XmlDocument);
+    END;
+
+    LOCAL PROCEDURE AddXmlDeclarationToDocument@4(VAR MSXmlDoc@1005 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";Version@1002 : Text[1024];Encoding@1001 : Text[1024];StandAlone@1000 : Text[1024]);
+    BEGIN
+      IF ISNULL(MSXmlDoc) THEN
+        ERROR('Document isn''t initialized.');
+
+      MSXmlDoc.AppendChild(MSXmlDoc.CreateXmlDeclaration(Version,Encoding,StandAlone));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,227 @@
+OBJECT Codeunit 6086233 CTS-CDN ISO Code Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=06-12-24;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CDNSetup@6085574 : Record 6086220;
+      SetupInitialized@6085573 : Boolean;
+
+    [External]
+    PROCEDURE GetCountryCodeISO31661@1(CountryCode@1000 : Code[10]) IsoCountryCode : Code[10];
+    VAR
+      Field@1003 : Record 2000000041;
+      RecRef@1001 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      FilterFieldRef@1004 : FieldRef;
+      Handled@1005 : Boolean;
+      CompanyInfo@1006 : Record 79;
+    BEGIN
+      // [External]
+      OnBeforeGetCountryCodeISO31661(CountryCode,Handled,IsoCountryCode);
+      IF Handled THEN
+        EXIT;
+
+      IF CountryCode = '' THEN BEGIN
+        CompanyInfo.GET;
+        CountryCode := CompanyInfo."Country/Region Code";
+        IF CountryCode = '' THEN
+          EXIT;
+      END;
+
+      Field.SETRANGE(TableNo,DATABASE::"Country/Region");
+      Field.SETRANGE("No.",4); // ISO Code;
+      IF NOT Field.ISEMPTY THEN
+        RecRef.OPEN(DATABASE::"Country/Region")
+      ELSE
+        RecRef.OPEN(DATABASE::"CTS-CDN Country (ISO)");
+
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(CountryCode);
+      RecRef.FINDFIRST;
+      FieldRef := RecRef.FIELD(4);
+      EXIT(FieldRef.VALUE);
+    END;
+
+    [External]
+    PROCEDURE GetCurrencyCodeISO4217@94(CurrencyCode@1000 : Code[10]) IsoCurrencyCode : Code[3];
+    VAR
+      GLSetup@1001 : Record 98;
+      Handled@1002 : Boolean;
+      RecRef@1006 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      FilterFieldRef@1004 : FieldRef;
+      Field@1003 : Record 2000000041;
+    BEGIN
+      // [External]
+      OnBeforeGetCurrencyCodeISO4217(CurrencyCode,Handled,IsoCurrencyCode);
+      IF Handled THEN
+        EXIT;
+
+      IF CurrencyCode = '' THEN BEGIN
+        GLSetup.GET;
+        IsoCurrencyCode := GLSetup."LCY Code";
+        IF IsoCurrencyCode <> '' THEN
+          EXIT;
+      END;
+
+      Field.SETRANGE(TableNo,DATABASE::Currency);
+      Field.SETRANGE("No.",4); // ISO Code;
+      IF NOT Field.ISEMPTY THEN
+        RecRef.OPEN(DATABASE::Currency)
+      ELSE
+        RecRef.OPEN(DATABASE::"CTS-CDN Currency (ISO)");
+
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(CurrencyCode);
+      RecRef.FINDFIRST;
+      FieldRef := RecRef.FIELD(4);
+      EXIT(FieldRef.VALUE);
+    END;
+
+    [External]
+    PROCEDURE GetUOMCodeUNECERec20@52(UOMCode@1000 : Code[10]) ReturnValue : Code[10];
+    VAR
+      Handled@1001 : Boolean;
+      RecRef@1006 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      FilterFieldRef@1004 : FieldRef;
+      Field@1003 : Record 2000000041;
+      UOMCodeFound@1002 : Code[10];
+    BEGIN
+      // [External]
+      OnBeforeGetUOMCodeUNECERec20(UOMCode,Handled,ReturnValue);
+      IF Handled THEN
+        EXIT;
+
+      IF UOMCode = '' THEN
+        EXIT('EA');
+
+      Field.SETRANGE(TableNo,DATABASE::"Unit of Measure");
+      Field.SETRANGE("No.",3); // International Standard Code;
+      IF NOT Field.ISEMPTY THEN
+        RecRef.OPEN(DATABASE::"Unit of Measure")
+      ELSE
+        RecRef.OPEN(DATABASE::"CTS-CDN Unit of Measure (ISO)");
+
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(UOMCode);
+      IF NOT RecRef.FINDFIRST THEN
+        EXIT('EA');
+
+      FieldRef := RecRef.FIELD(3);
+      UOMCodeFound := FieldRef.VALUE;
+      IF UOMCodeFound = '' THEN
+        EXIT('EA')
+      ELSE
+        EXIT(FieldRef.VALUE);
+    END;
+
+    [External]
+    PROCEDURE GetTaxCategoryISOCode@2(VATBusPostingGroup@1007 : Code[20];VATProdPostingGroup@1002 : Code[20]) ReturnValue : Code[10];
+    VAR
+      Handled@1001 : Boolean;
+      RecRef@1006 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      FilterFieldRef@1004 : FieldRef;
+      FilterFieldRef2@1000 : FieldRef;
+      Field@1003 : Record 2000000041;
+    BEGIN
+      // [External]
+      Field.SETRANGE(TableNo,DATABASE::"VAT Posting Setup");
+      Field.SETRANGE("No.",17); // Tax category
+      IF NOT Field.ISEMPTY THEN
+        RecRef.OPEN(DATABASE::"VAT Posting Setup")
+      ELSE
+        RecRef.OPEN(DATABASE::"CTS-CDN Tax Category (ISO)");
+
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(VATBusPostingGroup);
+      FilterFieldRef2 := RecRef.FIELD(2);
+      FilterFieldRef2.SETRANGE(VATProdPostingGroup);
+      IF NOT RecRef.FINDFIRST THEN
+        EXIT('');
+
+      FieldRef := RecRef.FIELD(17);
+      FieldRef.TESTFIELD();
+      EXIT(FieldRef.VALUE);
+    END;
+
+    LOCAL PROCEDURE GetCDNSetup@6085574();
+    BEGIN
+      IF SetupInitialized THEN
+        EXIT;
+
+      CDNSetup.GET;
+      SetupInitialized := TRUE
+    END;
+
+    PROCEDURE TrimVATNo@13(ToTrim@1000 : Text[250]) : Text[1024];
+    VAR
+      TempNo@1001 : Text[1024];
+    BEGIN
+      TempNo := ToTrim;
+      TempNo := DELCHR(TempNo,'=',DELCHR(TempNo,'=','0123456789'));
+      EXIT(DELCHR(TempNo,'=',' '));
+    END;
+
+    PROCEDURE GetMVATxt@6187474() : Text[10];
+    BEGIN
+      // NO-R-001
+      EXIT('MVA');
+    END;
+
+    PROCEDURE GetTaxRegistrationIDTxt@6085576(CountryCode@6085573 : Code[10]) : Text[1024];
+    BEGIN
+      CASE CountryCode OF
+        'NO': EXIT('Foretaksregisteret'); // NO-R-002
+        'SE': EXIT('Godk„nd f”r F-skatt'); // SE-R-005
+      END;
+
+      EXIT('');
+    END;
+
+    LOCAL PROCEDURE "--- Events ---"@6085573();
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCountryCodeISO31661@3(CountryCode@1000 : Code[10];VAR Handled@1001 : Boolean;VAR ReturnValue@1002 : Code[3]);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCurrencyCodeISO4217@101(CurrencyCode@1000 : Code[10];VAR Handled@1001 : Boolean;VAR ReturnValue@1002 : Code[3]);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetUOMCodeUNECERec20@54(UOMCode@1002 : Code[10];VAR Handled@1001 : Boolean;VAR ReturnValue@1000 : Code[10]);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeAddPeppolCountrySpecifics@6085575(VATRegNo@6085574 : Text[20];CountryCode@6085573 : Code[10];Handled@6085575 : Boolean;VAR ReturnValue@6085576 : Text[1024]);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

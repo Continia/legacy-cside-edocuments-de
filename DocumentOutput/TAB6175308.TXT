@@ -1,0 +1,244 @@
+OBJECT Table 6175308 CDO Azure Application Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-12-22;
+    Time=14:00:00;
+    Version List=CDOW111.00.00.7.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Azure opsëtning (Office 365);
+               DEU=Azure Anwendungseinrichtung;
+               ENU=Azure Application Setup;
+               ESP=Configuraci¢n de aplicaci¢n Azure;
+               FRA=Paramätres application Azure;
+               NLD=Azure Applicatie Instellingen;
+               NOR=Azure applikasjonsoppsett;
+               SVE=Azure Application Setup];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Directory Code      ;Code20        ;CaptionML=[DAN=Kode;
+                                                              DEU=Verzeichniscode;
+                                                              ENU=Directory Code;
+                                                              ESP=C¢digo de directorio;
+                                                              FRA=Code rÇpertoire;
+                                                              NLD=Directorycode;
+                                                              NOR=Katalog kode;
+                                                              SVE=Katalogkod] }
+    { 10  ;   ;Name                ;Text50        ;CaptionML=[DAN=Navn;
+                                                              DEU=Name;
+                                                              ENU=Name;
+                                                              ESP=Nombre;
+                                                              FRA=Nom;
+                                                              NLD=Naam;
+                                                              NOR=Navn;
+                                                              SVE=Namn] }
+    { 60  ;   ;Primary domain      ;Text100       ;CaptionML=[DAN=Primëre domëne;
+                                                              DEU=PrimÑre Domain;
+                                                              ENU=Primary domain;
+                                                              ESP=Dominio principal;
+                                                              FRA=Domaine principal;
+                                                              NLD=Primaire domein;
+                                                              NOR=Primërt domene;
+                                                              SVE=PrimÑr domÑn] }
+    { 80  ;   ;From E-Mail Address ;Text80        ;OnValidate=VAR
+                                                                EMailManagement@1000 : Codeunit 6175276;
+                                                                Pos@1001 : Integer;
+                                                              BEGIN
+                                                                "From E-Mail Address" := DELCHR("From E-Mail Address",'<>');
+                                                                EMailManagement.CheckValidEmailAddress("From E-Mail Address");
+                                                                Pos := STRPOS("From E-Mail Address",'@');
+                                                                IF Pos > 0 THEN
+                                                                  IF "Primary domain" = '' THEN
+                                                                    "Primary domain" := COPYSTR("From E-Mail Address",Pos + 1);
+                                                              END;
+
+                                                   CaptionML=[DAN=Fra email adresse;
+                                                              DEU=Von E-Mail Adresse;
+                                                              ENU=From E-Mail Address;
+                                                              ESP=Correo electr¢nico remitente;
+                                                              FRA=Adresse expÇditeur;
+                                                              NLD=Van emailadres;
+                                                              NOR=Fra E-post adresse;
+                                                              SVE=AvsÑndare E-post adress] }
+    { 81  ;   ;From E-Mail Name    ;Text50        ;CaptionML=[DAN=Fra email navn;
+                                                              DEU=Absender Name;
+                                                              ENU=From E-Mail Name;
+                                                              ESP=Nombre remitente;
+                                                              FRA=Nom expÇditeur;
+                                                              NLD=Van e-mailnaam;
+                                                              NOR=Fra e-post navn;
+                                                              SVE=FrÜn E-post namn] }
+    { 100 ;   ;Directory (tenant) ID;Text36       ;CaptionML=[DAN=Directory (tenant) ID;
+                                                              DEU=Verzeichnis (Tenant) ID;
+                                                              ENU=Directory (tenant) ID;
+                                                              ESP=ID de directorio (Tenant);
+                                                              FRA=ID rÇpertoire (locataire);
+                                                              NLD=Directory-ID (tenant);
+                                                              NOR=Katalog (tenant) ID;
+                                                              SVE=Katalog (tenant) ID] }
+    { 102 ;   ;Application (client) ID;Text36     ;CaptionML=[DAN=Application (client) ID;
+                                                              DEU=Client-ID der Anwendung;
+                                                              ENU=Application (client) ID;
+                                                              ESP=ID Aplicaci¢n (Cliente);
+                                                              FRA=ID application (client);
+                                                              NLD=Applicatie ID (Klant);
+                                                              NOR=Applikasjon (klient) ID;
+                                                              SVE=Applikationens klient-ID] }
+    { 104 ;   ;Client Secret       ;BLOB          ;CaptionML=[DAN=Client Secret;
+                                                              DEU=Client Secret;
+                                                              ENU=Client Secret;
+                                                              ESP=Secreto de cliente (Client Secret);
+                                                              FRA=Secret client;
+                                                              NLD=Geheime Sleutel;
+                                                              NOR=Klienthemmelighet;
+                                                              SVE=Klienthemlighet] }
+    { 105 ;   ;Client Secret is encrypted;Boolean ;CaptionML=[DAN=Client Secret is encrypted;
+                                                              DEU=Client Secret ist verschlÅsselt;
+                                                              ENU=Client Secret is encrypted;
+                                                              ESP=El Secreto de cliente (Client Secret) est† encriptado;
+                                                              FRA=Le secret client est cryptÇ;
+                                                              NLD=Geheime sleutel is versleuteld;
+                                                              NOR=Klient-hemmelighet er kryptert;
+                                                              SVE=Client Secret Ñr krypterad] }
+    { 106 ;   ;Access Token        ;BLOB          ;CaptionML=[DAN=Adgangstoken;
+                                                              DEU=Zugriffstoken;
+                                                              ENU=Access Token;
+                                                              ESP=Token de acceso;
+                                                              FRA=Jeton d'accäs;
+                                                              NLD=Toegangstoken;
+                                                              NOR=Access Token;
+                                                              SVE=Access Token] }
+    { 107 ;   ;Access Token Expires At;DateTime   ;CaptionML=[DAN=Adgangstoken udlõber den;
+                                                              DEU=Zugriffstoken lÑuft ab;
+                                                              ENU=Access Token Expires At;
+                                                              ESP=Token de acceso caduca;
+                                                              FRA=Jeton d'accäs expire Ö;
+                                                              NLD=Toegangstoken loopt af op;
+                                                              NOR=Access Token utlõper;
+                                                              SVE=ètkomsttoken lîper ut kl] }
+  }
+  KEYS
+  {
+    {    ;Directory Code                          ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      TestEMailSubject@1002 : TextConst 'DAN=Document Output test email.;DEU=Doc. Output E-Mail Test.;ENU=Doc. Ouput test e-mail.;ESP=Doc. Output E-mail de prueba.;FRA=E-mail test Doc. Output.;NLD=Doc. Output test E-mail.;NOR=Document Output test e-post.;SVE=Document Output test e-mail.';
+      TestEMailBody@1001 : TextConst 'DAN=Dette er en Document Output test email. Oprettet den %1.;DEU=Dies ist eine Document Output Test E-Mail erstellt %1.;ENU=This is a Doc. Ouput test e-mail created %1.;ESP=Este es un correo electr¢nico de prueba de Document Output, creado %1.;FRA=Ceci est un e-mail test Doc. Output crÇÇ %1.;NLD=Er is een Doc. Output test-e-mail aangemaakt %1.;NOR=Dette er en Document Output test e-post. Opprettet den %1.;SVE=Det hÑr Ñr ett Doc. Ouput test e-post skapat %1.';
+
+    PROCEDURE SetClientSecret@2(ClientSecret@1001 : Text);
+    VAR
+      EncryptionMgt@1002 : Codeunit 1266;
+      WriteStream@1000 : OutStream;
+    BEGIN
+      IF EncryptionMgt.IsEncryptionPossible THEN BEGIN
+        ClientSecret := EncryptionMgt.Encrypt(ClientSecret);
+        "Client Secret is encrypted" := TRUE;
+      END ELSE
+        "Client Secret is encrypted" := FALSE;
+
+      CLEAR("Client Secret");
+      "Client Secret".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(ClientSecret);
+      MODIFY;
+    END;
+
+    PROCEDURE GetClientSecret@3() ReturnValue : Text;
+    VAR
+      EncryptionMgt@1001 : Codeunit 1266;
+      ReadStream@1000 : InStream;
+    BEGIN
+      CALCFIELDS("Client Secret");
+      "Client Secret".CREATEINSTREAM(ReadStream);
+      ReadStream.READTEXT(ReturnValue);
+      IF "Client Secret is encrypted" AND EncryptionMgt.IsEncryptionPossible THEN
+        ReturnValue := EncryptionMgt.Decrypt(ReturnValue)
+    END;
+
+    PROCEDURE ShowClientSecret@4() ReturnValue : Text;
+    BEGIN
+      ReturnValue := GetClientSecret();
+      IF ReturnValue <> '' THEN
+        ReturnValue := COPYSTR(ReturnValue,1,3) + PADSTR('',18,'*');
+    END;
+
+    PROCEDURE RequestToken@11(Fresh@1000 : Boolean) : Text;
+    VAR
+      OAuthMgt@1004 : Codeunit 6175345;
+      AccessTokenString@1003 : Text;
+      ErrorMessage@1002 : Text;
+    BEGIN
+      TESTFIELD("Directory (tenant) ID");
+      TESTFIELD("Application (client) ID");
+      TESTFIELD("Client Secret");
+
+      IF Fresh OR IsExpiredMinusMinutes(1) THEN BEGIN
+        OAuthMgt.MSIDAuthenticateUsingClientSecret("Directory (tenant) ID", "Application (client) ID", GetClientSecret, AccessTokenString, "Access Token Expires At", ErrorMessage);
+        SetAccessToken(AccessTokenString);
+        MODIFY;
+      END;
+
+      IF ErrorMessage <> '' THEN
+        ERROR(ErrorMessage);
+
+      EXIT(GetAccessToken());
+    END;
+
+    LOCAL PROCEDURE GetAccessToken@10() : Text;
+    VAR
+      DOTempBlob@1000 : TEMPORARY Record 6175296;
+    BEGIN
+      CALCFIELDS("Access Token");
+      IF NOT "Access Token".HASVALUE THEN
+        EXIT('');
+
+      DOTempBlob.Blob := "Access Token";
+      EXIT(DOTempBlob.ReadAsText);
+    END;
+
+    LOCAL PROCEDURE SetAccessToken@6(Token@1000 : Text);
+    VAR
+      DOTempBlob@1001 : TEMPORARY Record 6175296;
+    BEGIN
+      DOTempBlob.WriteAsText(Token);
+      "Access Token" := DOTempBlob.Blob;
+    END;
+
+    PROCEDURE IsExpired@9() : Boolean;
+    BEGIN
+      EXIT(IsExpiredMinusMinutes(0));
+    END;
+
+    LOCAL PROCEDURE IsExpiredMinusMinutes@7(MinutesToSubtract@1000 : Integer) : Boolean;
+    BEGIN
+      IF "Access Token Expires At" = 0DT THEN
+        EXIT(TRUE);
+      EXIT(CURRENTDATETIME > ("Access Token Expires At" - (MinutesToSubtract * 60 * 1000)));
+    END;
+
+    PROCEDURE OpenTestEMail@1();
+    VAR
+      DOEMail@1000 : Codeunit 6175280;
+      DOEMailPage@1001 : Page 6175343;
+    BEGIN
+      DOEMail.Init;
+      DOEMail.SetSubject(TestEMailSubject);
+      DOEMail.SetMailBody(STRSUBSTNO(TestEMailBody,TODAY));
+      DOEMail.SetAzureApp("From E-Mail Name","From E-Mail Address");
+      DOEMail.SetShowFromAddress(TRUE);
+      DOEMailPage.SetEMailCU(DOEMail);
+      DOEMailPage.RUN;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

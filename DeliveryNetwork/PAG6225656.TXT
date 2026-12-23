@@ -1,0 +1,103 @@
+OBJECT Page 6225656 CTS-CDN eBilling Resp. Reason
+{
+  OBJECT-PROPERTIES
+  {
+    Date=26-02-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=aFakturering svar;
+               DEU=eAbrechnungsantwort;
+               ENU=eBilling Response;
+               ESP=Respuesta de eFacturaci¢n;
+               FIN=eLaskutus Vastaus;
+               FRA=R‚ponse e-Facture;
+               NLD=eFacturatie Respons;
+               NOR=eFaktureringssvar;
+               PLK=Odpowied« na e-fakturowanie;
+               SVE=eFaktureringssvar;
+               PTG=Resposta de eFatura‡Æo];
+    SourceTable=Table6225552;
+    PageType=ListPart;
+    ActionList=ACTIONS
+    {
+      { 6       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 7       ;1   ;Action    ;
+                      Name=Conditions;
+                      CaptionML=[DAN=Dokumentstatus betingelse;
+                                 DEU=Belegstatusbedingung;
+                                 ENU=Document Status Condition;
+                                 ESP=Condici¢n estado documento;
+                                 FIN=Asiakirjan Tilan Ehto;
+                                 FRA=Condition du statut du document;
+                                 NLD=Documentstatus Conditie;
+                                 NOR=Dokumentstatus betingelse;
+                                 PLK=Warunek stanu dokumentu;
+                                 SVE=Dokumentstatus tillst†nd;
+                                 PTG=Condi‡Æo Estado Documento];
+                      RunObject=Page 6225659;
+                      RunPageLink=Header Type=FIELD(Header Type),
+                                  Document No.=FIELD(Document No.),
+                                  Header Table No.=FIELD(Header Table No.),
+                                  Reason Code=FIELD(Reason Code);
+                      Image=ViewComments }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Reason Code List ID";
+                OnValidate=BEGIN
+                             IF (xRec."Reason Code List ID" <> '') AND (xRec."Reason Code List ID" <> Rec."Reason Code List ID") THEN
+                               "Reason Code" := '';
+                           END;
+
+                OnLookup=VAR
+                           CodeListMgt@1000 : Codeunit 6225602;
+                         BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValues(Rec,FIELDNO("Reason Code List ID"),Text));
+                         END;
+                          }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="Reason Code";
+                OnValidate=VAR
+                             CodeListMgt@1000 : Codeunit 6225602;
+                           BEGIN
+                             Description := CodeListMgt.GetCodelistValueName3("Reason Code List ID","Reason Code");
+                           END;
+
+                OnLookup=VAR
+                           CodeListMgt@1000 : Codeunit 6225602;
+                         BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValuesForCodeList("Reason Code List ID",Text));
+                         END;
+                          }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr=Description;
+                ShowMandatory=TRUE }
+
+  }
+  CODE
+  {
+
+    PROCEDURE SetXMLStructure@4(StructureCode@1000 : Code[20]);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

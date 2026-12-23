@@ -1,0 +1,165 @@
+OBJECT Page 6175447 CDO Automatic Period Statement
+{
+  OBJECT-PROPERTIES
+  {
+    Date=16-01-25;
+    Time=10:20:13;
+    Version List=CDOW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Automatisk Periodeopg›relse;
+               DEU=Automatischer periodischer Kontoauszug;
+               ENU=Automatic Period Statement;
+               ESP=Extracto autom tico periodo;
+               FRA=Relev‚ automatique de p‚riode;
+               NLD=Automatisch Periodiek Afschrift];
+    ApplicationArea=#All;
+    SourceTable=Table6175326;
+    PageType=List;
+    UsageCategory=Lists;
+    OnOpenPage=VAR
+                 DOCoreEventHandler@1000 : Codeunit 6175317;
+               BEGIN
+                 DOCoreEventHandler.CheckFeatureIsEnabled('AUTSTATEMENT',TRUE);
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       NextSendingDateText := FormatDate(NextSendingDate(WORKDATE));
+                     END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           NextSendingDateText := FormatDate(NextSendingDate(WORKDATE));
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 19      ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 20      ;1   ;Action    ;
+                      Name=Setup;
+                      CaptionML=ENU=Setup;
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Setup;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 RunSetupForLine();
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Code }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Send statement if";
+                Visible=false }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Period Start Date Type";
+                Visible=false }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="Period End Date Type";
+                Visible=false }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr="Period Date Formula";
+                Visible=false }
+
+    { 18  ;2   ;Field     ;
+                SourceExpr="Period start day of month";
+                Visible=false }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr="Sending interval";
+                Visible=false }
+
+    { 15  ;2   ;Field     ;
+                SourceExpr="Sending interval start day";
+                Visible=false }
+
+    { 14  ;2   ;Field     ;
+                SourceExpr="Sending interval Weekday";
+                Visible=false }
+
+    { 9   ;2   ;Field     ;
+                SourceExpr="Do not send if neg. balance";
+                Visible=false }
+
+    { 10  ;2   ;Field     ;
+                SourceExpr="Change to manual on Fin.Chr.M.";
+                Visible=false }
+
+    { 11  ;2   ;Field     ;
+                SourceExpr="Change to manual on Reminder";
+                Visible=false }
+
+    { 12  ;2   ;Field     ;
+                SourceExpr="E-Mail Template Code";
+                Visible=false }
+
+    { 13  ;2   ;Field     ;
+                SourceExpr=Output }
+
+    { 16  ;2   ;Field     ;
+                Name=Description;
+                CaptionML=[DAN=Beskrivelse;
+                           DEU=Beschreibung;
+                           ENU=Description;
+                           ESP=Descripci¢n;
+                           FRA=Description;
+                           NLD=Omschrijving;
+                           NOR=Beskrivelse];
+                SourceExpr=GetDescription();
+                OnAssistEdit=BEGIN
+                               RunSetupForLine();
+                             END;
+                              }
+
+    { 17  ;2   ;Field     ;
+                CaptionML=[DAN=N‘ste afsendelsesdato;
+                           DEU=N„chstes Versanddatum;
+                           ENU=Next Sending Date;
+                           ESP=Pr¢xima fecha env¡o;
+                           FRA=Prochaine date d'envoi;
+                           NLD=Volgende verzenddatum];
+                SourceExpr=NextSendingDateText }
+
+  }
+  CODE
+  {
+    VAR
+      NextSendingDateText@1000 : Text;
+
+    LOCAL PROCEDURE FormatDate@1(CurrDate@1000 : Date) : Text;
+    BEGIN
+      EXIT(STRSUBSTNO('%1 (%2)',FORMAT(CurrDate),FORMAT(CurrDate,0,'<Weekday Text>')));
+    END;
+
+    LOCAL PROCEDURE RunSetupForLine@2();
+    VAR
+      WizardPage@1000 : Page 6175460;
+    BEGIN
+      IF NOT Rec.ISEMPTY() THEN
+          WizardPage.SetSource(Rec);
+      WizardPage.RUNMODAL();
+      CurrPage.UPDATE();
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

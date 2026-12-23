@@ -1,0 +1,798 @@
+OBJECT Table 6175317 CDO Email Template Merge Table
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=10:59:39;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnDelete=VAR
+               MergeTableLink@1001 : Record 6175318;
+               MergeTableField@1002 : Record 6175320;
+               MergeTableTopBottom@1003 : Record 6175321;
+               MergeMLText@1000 : Record 6175319;
+             BEGIN
+               MergeTableLink.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+               MergeTableLink.SETRANGE("Merge Table Number",Number);
+               MergeTableLink.DELETEALL();
+
+               MergeTableField.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+               MergeTableField.SETRANGE("Merge Table Number",Number);
+               MergeTableField.DELETEALL();
+
+               MergeTableTopBottom.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+               MergeTableTopBottom.SETRANGE("Merge Table Number",Number);
+               MergeTableTopBottom.DELETEALL();
+
+               MergeMLText.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+               MergeMLText.SETRANGE("Merge Table Number",Number);
+               MergeMLText.DELETEALL();
+             END;
+
+    CaptionML=[DAN=Email skabelon flette tabel;
+               DEU=E-Mail-Vorlage Seriendrucktabellen;
+               ENU=E-Mail Template Merge Table;
+               ESP=E-Mail Template Merge Table;
+               FRA=Table fusion modŠle e-mail;
+               NLD=E-mailsjabloon Samenvoeg Tabel;
+               NOR=E-post mal flettefelt;
+               SVE=E-Post mall sl† samman tabell];
+  }
+  FIELDS
+  {
+    { 1   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 5   ;   ;Number              ;Integer       ;CaptionML=[DAN=Nummer;
+                                                              DEU=Nummer;
+                                                              ENU=Number;
+                                                              ESP=N£mero;
+                                                              FRA=Nombre;
+                                                              NLD=Nummer;
+                                                              NOR=Nr.;
+                                                              SVE=Nummer];
+                                                   MinValue=1;
+                                                   MaxValue=9999;
+                                                   NotBlank=Yes }
+    { 6   ;   ;Description         ;Text50        ;CaptionML=[DAN=Beskrivelse;
+                                                              DEU=Beschreibung;
+                                                              ENU=Description;
+                                                              ESP=Descripci¢n;
+                                                              FRA=Description;
+                                                              NLD=Omschrijving;
+                                                              NOR=Beskrivelse;
+                                                              SVE=Beskrivning] }
+    { 10  ;   ;Table No.           ;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Table Name","Table Caption");
+                                                                MODIFY();
+                                                                UpdateFields();
+                                                              END;
+
+                                                   CaptionML=[DAN=Tabelnr.;
+                                                              DEU=Tabellennr.;
+                                                              ENU=Table No.;
+                                                              ESP=N§ tabla;
+                                                              FRA=Nø table;
+                                                              NLD=Tabelnr.;
+                                                              NOR=Tabell nr.;
+                                                              SVE=Tabell Nr.];
+                                                   BlankZero=Yes }
+    { 11  ;   ;Table Name          ;Text30        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Table No.)));
+                                                   CaptionML=[DAN=Tabelnavn;
+                                                              DEU=Tabellenname;
+                                                              ENU=Table Name;
+                                                              ESP=Nombre tabla;
+                                                              FRA=Nom table;
+                                                              NLD=Tabelnaam;
+                                                              NOR=Tabellnavn;
+                                                              SVE=Tabellnamn];
+                                                   Editable=No }
+    { 12  ;   ;Table Caption       ;Text250       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Table No.)));
+                                                   CaptionML=[DAN=Tabelnavn;
+                                                              DEU=Tabellencaption;
+                                                              ENU=Table Caption;
+                                                              ESP=T¡tulo tabla;
+                                                              FRA=L‚gende table;
+                                                              NLD=Tabelbijschrift;
+                                                              NOR=Tabell navn;
+                                                              SVE=Tabellrubrik];
+                                                   Editable=No }
+    { 14  ;   ;Line/Sub Table No.  ;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Line/Sub Table Name","Line/Sub Table Caption");
+                                                                MODIFY();
+                                                                UpdateFields();
+                                                              END;
+
+                                                   CaptionML=[DAN=Linje/undertabel nr.;
+                                                              DEU=Zeile/Untertabelle Nr.;
+                                                              ENU=Line/Sub Table No.;
+                                                              ESP=Line/Sub Table No.;
+                                                              FRA=Nø ligne/sous-table;
+                                                              NLD=Regel/Sub Tabel Nr.;
+                                                              NOR=Tabell/undertabell nr.;
+                                                              SVE=Rad/undertabell nr.];
+                                                   BlankZero=Yes }
+    { 15  ;   ;Line/Sub Table Name ;Text30        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Line/Sub Table No.)));
+                                                   CaptionML=[DAN=Linje/undertabel navn;
+                                                              DEU=Zeile/Untertabelle Name;
+                                                              ENU=Line/Sub Table Name;
+                                                              ESP=Line/Sub Table Name;
+                                                              FRA=Nom ligne/sous-table;
+                                                              NLD=Regel/Sub Tabel Naam;
+                                                              NOR=Linje/undertabell navn;
+                                                              SVE=Rad/Undertabellens namn];
+                                                   Editable=No }
+    { 16  ;   ;Line/Sub Table Caption;Text250     ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Line/Sub Table No.)));
+                                                   CaptionML=[DAN=Linje/undertabel tekst;
+                                                              DEU=Zeile/Untertabelle Beschriftung;
+                                                              ENU=Line/Sub Table Caption;
+                                                              ESP=Line/Sub Table Caption;
+                                                              FRA=L‚gende ligne/sous-table;
+                                                              NLD=Regel/Sub Tabel omschrijving;
+                                                              NOR=Linje/undertabell tekst;
+                                                              SVE=Rad/undertabell bildtext];
+                                                   Editable=No }
+    { 20  ;   ;Table Type          ;Option        ;OnValidate=VAR
+                                                                MergeTableField@1000 : Record 6175320;
+                                                              BEGIN
+                                                                MergeTableField.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+                                                                MergeTableField.SETRANGE("Merge Table Number",Number);
+                                                                MergeTableField.MODIFYALL(Type,"Table Type");
+                                                              END;
+
+                                                   CaptionML=[DAN=Tabel type;
+                                                              DEU=Tabellentyp;
+                                                              ENU=Table Type;
+                                                              ESP=Table Type;
+                                                              FRA=Type de table;
+                                                              NLD=Tabeltype;
+                                                              NOR=Tabell Type;
+                                                              SVE=Tabelltyp];
+                                                   OptionCaptionML=[DAN=Felter i kolonner, Felter i r‘kker;
+                                                                    DEU=Felder in Spalten,Felder in Zeilen;
+                                                                    ENU=Fields in columns,Fields in rows;
+                                                                    ESP=Fields in columns,Fields in rows;
+                                                                    FRA=Champs en colonnes,Champs en lignes;
+                                                                    NLD=Velden in kolommen,Velden in rijen;
+                                                                    NOR=Felt i kolonner,Felt i rader;
+                                                                    SVE=F„lt i kolumner,F„lt i rader];
+                                                   OptionString=Fields in columns,Fields in rows }
+    { 30  ;   ;Fields              ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CDO Merge Table Field" WHERE (E-Mail Template Code=FIELD(E-Mail Template Code),
+                                                                                                    Merge Table Number=FIELD(Number)));
+                                                   CaptionML=[DAN=Felter;
+                                                              DEU=Felder;
+                                                              ENU=Fields;
+                                                              ESP=Fields;
+                                                              FRA=Champs;
+                                                              NLD=Velden;
+                                                              NOR=Felt;
+                                                              SVE=F„lt];
+                                                   Editable=No }
+    { 32  ;   ;Top Rows            ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CDO Merge Table Top/Bottom" WHERE (E-Mail Template Code=FIELD(E-Mail Template Code),
+                                                                                                         Merge Table Number=FIELD(Number),
+                                                                                                         Line Type=CONST(Top rows),
+                                                                                                         Column No.=CONST(1)));
+                                                   CaptionML=[DAN=verste r‘kker;
+                                                              DEU=Oberste Zeilen;
+                                                              ENU=Top Rows;
+                                                              ESP=Top Rows;
+                                                              FRA=Lignes sup‚rieures;
+                                                              NLD=Bovenste rijen;
+                                                              NOR=Topp rader;
+                                                              SVE=™versta raderna];
+                                                   BlankZero=Yes;
+                                                   Editable=No }
+    { 40  ;   ;Html Table Width    ;Text20        ;CaptionML=[DAN=Tabel bredde;
+                                                              DEU=Tabellenbreite;
+                                                              ENU=Table Width;
+                                                              ESP=Table Width;
+                                                              FRA=Largeur de table;
+                                                              NLD=Tabelbreedte;
+                                                              NOR=Tabell bredde;
+                                                              SVE=Tabellbredd] }
+  }
+  KEYS
+  {
+    {    ;E-Mail Template Code,Number             ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      ColumnSum@1000 : ARRAY [30] OF Decimal;
+      TableLinkError@1001 : TextConst 'DAN=Du skal indtaste et tabellink p† tabel %1 i skabelon %2.;DEU=Sie mssen eine Tabellenverknpfung zur Tabelle %1 in der Vorlage %2 eingeben.;ENU=You need to enter a table link on table %1 in template %2.;ESP=You need to enter a table link on table %1 in template %2.;FRA=Vous devez saisir un lien de table sur la table %1 dans le modŠle %2.;NLD=U dient een tabellink in te voeren in tabel %1 in sjabloon %2.;NOR=Du m† skrive inn en tabelllenke til tabellen %1 i mal %2.;SVE=Du m†ste ange en tabelll„nk i tabellen %1 i mallen %2.';
+
+    [External]
+    PROCEDURE GetHtmlTable@1(VAR FilterRecord@1000 : RecordRef;VAR CIDAttachment@1001 : Record 6175274;LanguageCode@1002 : Code[10]) : Text;
+    BEGIN
+      CASE "Table Type" OF
+        "Table Type"::"Fields in columns":
+          EXIT(GetHtmlTableAsColumns(FilterRecord,CIDAttachment,LanguageCode,FALSE));
+        "Table Type"::"Fields in rows":
+          EXIT(GetHtmlTableAsRows(FilterRecord,CIDAttachment,LanguageCode,FALSE));
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetHtmlTableSample@7() : Text;
+    VAR
+      CIDAttachment@1001 : Record 6175274;
+      FilterRecord@1000 : RecordRef;
+    BEGIN
+      FilterRecord.OPEN(DATABASE::Integer);
+      FilterRecord.SETVIEW('WHERE(Number=FILTER(1..5))');
+
+      CASE "Table Type" OF
+        "Table Type"::"Fields in columns":
+          EXIT(GetHtmlTableAsColumns(FilterRecord,CIDAttachment,'',TRUE));
+        "Table Type"::"Fields in rows":
+          EXIT(GetHtmlTableAsRows(FilterRecord,CIDAttachment,'',TRUE));
+      END;
+      FilterRecord.CLOSE;
+    END;
+
+    LOCAL PROCEDURE GetHtmlTableAsColumns@13(VAR FilterRecord@1000 : RecordRef;VAR CIDAttachment@1004 : Record 6175274;LanguageCode@1012 : Code[10];SampleData@1006 : Boolean) Html : Text;
+    VAR
+      MergeTableField@1003 : Record 6175320;
+      Field@1008 : Record 2000000041;
+      MergeTableRec@1001 : RecordRef;
+      MergeLineTableRec@1002 : RecordRef;
+      FieldValue@1007 : Variant;
+      FieldDecimal@1009 : Decimal;
+      NoOfRows@1017 : Integer;
+      NoOfColumns@1018 : Integer;
+      RowNo@1019 : Integer;
+      LineRowNo@1011 : Integer;
+      ColumnNo@1010 : Integer;
+      CrLf@1005 : Text[2];
+      FirstRow@1016 : Boolean;
+      LastRow@1015 : Boolean;
+      FirstCell@1014 : Boolean;
+      LastCell@1013 : Boolean;
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+
+      IF SampleData THEN BEGIN
+        MergeTableRec.OPEN(DATABASE::Integer);
+        MergeTableRec.SETVIEW('WHERE(Number=FILTER(1..4))');
+
+        MergeLineTableRec.OPEN(DATABASE::Integer);
+        IF "Line/Sub Table No." > 0 THEN
+          MergeLineTableRec.SETVIEW('WHERE(Number=FILTER(1..2))')
+        ELSE
+          MergeLineTableRec.SETVIEW('WHERE(Number=FILTER(1))');
+      END ELSE BEGIN
+        TESTFIELD("Table No.");
+        MergeTableRec.OPEN("Table No.");
+        SetLinkFilter(MergeTableRec,FilterRecord);
+
+        IF "Line/Sub Table No." > 0 THEN
+          MergeLineTableRec.OPEN("Line/Sub Table No.")
+        ELSE BEGIN
+          MergeLineTableRec.OPEN(DATABASE::Integer);
+          MergeLineTableRec.SETVIEW('WHERE(Number=FILTER(1))');
+        END;
+      END;
+
+      IF MergeTableRec.FINDSET() THEN BEGIN
+        Html += GetHtmlTableStartTag();
+        Html += GetHtmlTopRows(FilterRecord,LanguageCode);
+        RowNo := 0;
+        REPEAT // Merge Table
+          RowNo += 1;
+          IF NOT SampleData THEN
+            SetLinkFilter(MergeLineTableRec,MergeTableRec);
+          IF MergeLineTableRec.FINDSET() THEN BEGIN
+            FirstRow := TRUE;
+            NoOfRows := MergeLineTableRec.COUNT();
+            LineRowNo := 0;
+            REPEAT // Line/Sub Table
+              LineRowNo += 1;
+              IF LineRowNo = NoOfRows THEN
+                LastRow := TRUE;
+              MergeTableField.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+              MergeTableField.SETRANGE("Merge Table Number",Number);
+              IF MergeTableField.FINDSET() THEN BEGIN
+                Html += '  <tr>' + CrLf;
+                NoOfColumns := MergeTableField.COUNT();
+                FirstCell := TRUE;
+                ColumnNo := 0;
+                REPEAT // Fields
+                  MergeTableField.SetTableStyleCode(1,"E-Mail Template Code",Number);
+                  ColumnNo += 1;
+                  IF ColumnNo = NoOfColumns THEN
+                    LastCell := TRUE;
+                  CASE MergeTableField.Table OF
+                    MergeTableField.Table::"Main Table":
+                      BEGIN
+                        IF SampleData THEN BEGIN
+                          IF Field.GET(MergeTableField."Merge Table No.",MergeTableField."Field Type") THEN BEGIN
+                            CASE Field.Type OF
+                               Field.Type::Integer,Field.Type::Decimal:
+                                 FieldValue := 0;
+                              ELSE
+                                FieldValue := 'Sample data';
+                            END;
+                          END ELSE
+                            FieldValue := 'Sample data'
+                        END ELSE BEGIN
+                          FieldValue := MergeTableField.GetValue(MergeTableRec,CIDAttachment,LanguageCode);
+                          IF EVALUATE(FieldDecimal,FORMAT(FieldValue)) THEN
+                            ColumnSum[ColumnNo] += FieldDecimal;
+                        END;
+                      END;
+                    MergeTableField.Table::"Line/Sub Table":
+                      BEGIN
+                        IF SampleData THEN BEGIN
+                          IF Field.GET(MergeTableField."Merge Table No.",MergeTableField."Field Type") THEN BEGIN
+                            CASE Field.Type OF
+                               Field.Type::Integer,Field.Type::Decimal:
+                                 FieldValue := 0;
+                              ELSE
+                                FieldValue := 'Sample data';
+                            END;
+                          END ELSE
+                            FieldValue := 'Sample data'
+                        END ELSE BEGIN
+                          FieldValue := MergeTableField.GetValue(MergeLineTableRec,CIDAttachment,LanguageCode);
+                          IF EVALUATE(FieldDecimal,FORMAT(FieldValue)) THEN
+                            ColumnSum[ColumnNo] += FieldDecimal;
+                        END;
+                      END;
+                  END;
+                  IF MergeTableField."Row Span" THEN BEGIN
+                    IF LineRowNo = 1 THEN
+                      Html += STRSUBSTNO('    <td style="%1" rowspan="%2">%3</td>',MergeTableField.GetCssStyle(FirstRow,LastRow,FirstCell,LastCell,RowNo),MergeLineTableRec.COUNT(),FieldValue) + CrLf
+                  END ELSE
+                    Html += STRSUBSTNO('    <td style="%1">%2</td>',MergeTableField.GetCssStyle(FirstRow,LastRow,FirstCell,LastCell,RowNo),FieldValue) + CrLf;
+                  FirstCell := FALSE;
+                  LastCell := FALSE;
+                UNTIL MergeTableField.NEXT() = 0;
+                Html += '  </tr>' + CrLf;
+                FirstRow := FALSE;
+              END;
+            UNTIL MergeLineTableRec.NEXT() = 0;
+          END;
+        UNTIL MergeTableRec.NEXT() = 0;
+
+        Html += GetHtmlButtomRows(FilterRecord,LanguageCode);
+        Html += GetHtmlTableEndTag();
+      END;
+    END;
+
+    LOCAL PROCEDURE GetHtmlTableAsRows@8(VAR FilterRecord@1000 : RecordRef;VAR CIDAttachment@1004 : Record 6175274;LanguageCode@1010 : Code[10];SampleData@1007 : Boolean) Html : Text;
+    VAR
+      MergeTableRow@1002 : Record 6175319;
+      MergeTableField@1003 : Record 6175320;
+      Field@1009 : Record 2000000041;
+      MergeTableRec@1001 : RecordRef;
+      RowNo@1006 : Integer;
+      FieldValue@1008 : Variant;
+      CrLf@1005 : Text[2];
+      FirstRow@1014 : Boolean;
+      LastRow@1013 : Boolean;
+      FirstCell@1012 : Boolean;
+      LastCell@1011 : Boolean;
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+
+      IF SampleData THEN BEGIN
+        MergeTableRec.OPEN(DATABASE::Integer);
+        MergeTableRec.SETVIEW('WHERE(Number=FILTER(1..1))');
+      END ELSE BEGIN
+        TESTFIELD("Table No.");
+        MergeTableRec.OPEN("Table No.");
+        SetLinkFilter(MergeTableRec,FilterRecord);
+      END;
+
+      MergeTableField.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      MergeTableField.SETRANGE("Merge Table Number",Number);
+      IF MergeTableField.FINDSET() THEN BEGIN
+        Html += GetHtmlTableStartTag();
+        Html += GetHtmlTopRows(FilterRecord,LanguageCode);
+        REPEAT
+          MergeTableField.SetTableStyleCode(1,"E-Mail Template Code",Number);
+
+          IF MergeTableRec.FINDSET() THEN BEGIN
+            RowNo += 1;
+            Html += '  <tr>' + CrLf;
+            Html += GetHtmlLeftColumn(FilterRecord,LanguageCode,RowNo,FirstRow,LastRow,FirstCell,LastCell);
+
+            REPEAT
+              IF SampleData THEN BEGIN
+                IF Field.GET(MergeTableField."Merge Table No.",MergeTableField."Field Type") THEN BEGIN
+                  CASE Field.Type OF
+                     Field.Type::Integer,Field.Type::Decimal:
+                       FieldValue := 0;
+                    ELSE
+                      FieldValue := 'Sample data';
+                  END;
+                END ELSE
+                  FieldValue := 'Sample data'
+              END ELSE BEGIN
+                FieldValue := MergeTableField.GetValue(MergeTableRec,CIDAttachment,LanguageCode);
+              END;
+              Html += STRSUBSTNO('    <td style="%1">%2</td>',MergeTableField.GetCssStyle(FirstRow,LastRow,FirstCell,LastCell,RowNo),FieldValue) + CrLf;
+            UNTIL MergeTableRec.NEXT() = 0;
+            Html += '  </tr>' + CrLf;
+          END;
+        UNTIL MergeTableField.NEXT() = 0;
+
+        Html += GetHtmlButtomRows(FilterRecord,LanguageCode);
+        Html += GetHtmlTableEndTag();
+      END;
+    END;
+
+    LOCAL PROCEDURE SetLinkFilter@5(VAR MergeTableRec@1000 : RecordRef;VAR FilterRec@1004 : RecordRef);
+    VAR
+      MergeTableLink@1001 : Record 6175318;
+      SalesHeader@1006 : Record 36;
+      SalesLine@1005 : Record 37;
+      SalesShipmentHeader@1007 : Record 110;
+      SalesShipmentLine@1008 : Record 111;
+      SalesInvoiceHeader@1009 : Record 112;
+      SalesInvoiceLine@1010 : Record 113;
+      SalesCrMemoHeader@1011 : Record 114;
+      SalesCrMemoLine@1012 : Record 115;
+      PurchaseHeader@1013 : Record 38;
+      PurchaseLine@1014 : Record 39;
+      PurchRcptHeader@1015 : Record 120;
+      PurchRcptLine@1016 : Record 121;
+      PurchInvHeader@1017 : Record 122;
+      PurchInvLine@1018 : Record 123;
+      PurchCrMemoHdr@1019 : Record 124;
+      PurchCrMemoLine@1020 : Record 125;
+      ReminderHeader@1021 : Record 295;
+      ReminderLine@1022 : Record 296;
+      IssuedReminderHeader@1023 : Record 297;
+      IssuedReminderLine@1024 : Record 298;
+      FinanceChargeMemoHeader@1025 : Record 302;
+      FinanceChargeMemoLine@1026 : Record 303;
+      IssuedFinChargeMemoHeader@1027 : Record 304;
+      IssuedFinChargeMemoLine@1028 : Record 305;
+      TemplateFieldRef@1003 : FieldRef;
+      MergeTableFieldRef@1002 : FieldRef;
+    BEGIN
+      MergeTableLink.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      MergeTableLink.SETRANGE("Merge Table Number",Number);
+
+      IF MergeTableRec.NUMBER = "Table No." THEN
+        MergeTableLink.SETRANGE("Table Type",MergeTableLink."Table Type"::"Main Table")
+      ELSE
+        MergeTableLink.SETRANGE("Table Type",MergeTableLink."Table Type"::"Line/Sub Table");
+
+      IF MergeTableLink.FINDSET() THEN BEGIN
+        REPEAT
+          MergeTableLink.TESTFIELD("Merge Table Field No.");
+          MergeTableFieldRef := MergeTableRec.FIELD(MergeTableLink."Merge Table Field No.");
+          CASE MergeTableLink."Link Type" OF
+            MergeTableLink."Link Type"::Const:
+              BEGIN
+                MergeTableLink.TESTFIELD("Link Filter");
+                MergeTableFieldRef.SETRANGE(MergeTableLink."Link Filter");
+              END;
+            MergeTableLink."Link Type"::Filter:
+              BEGIN
+                MergeTableLink.TESTFIELD("Link Filter");
+                MergeTableFieldRef.SETFILTER(MergeTableLink."Link Filter");
+              END;
+            MergeTableLink."Link Type"::Field:
+              BEGIN
+                MergeTableLink.TESTFIELD("Main Table Field No.");
+                SetFieldLink(MergeTableRec,MergeTableLink."Merge Table Field No.",FilterRec,MergeTableLink."Main Table Field No.");
+              END;
+          END;
+        UNTIL MergeTableLink.NEXT() = 0
+      END ELSE BEGIN
+
+        // Known Links
+        IF FilterRec.NUMBER = MergeTableRec.NUMBER THEN BEGIN
+          MergeTableRec.SETPOSITION(FilterRec.GETPOSITION);
+          MergeTableRec.SETRECFILTER();
+        END ELSE
+          CASE FilterRec.NUMBER OF
+            DATABASE::"Sales Header":
+              BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Sales Line":
+                    BEGIN
+                      SetFieldLink(MergeTableRec,SalesLine.FIELDNO("Document Type"),FilterRec,SalesHeader.FIELDNO("Document Type"));
+                      SetFieldLink(MergeTableRec,SalesLine.FIELDNO("Document No."),FilterRec,SalesHeader.FIELDNO("No."));
+                    END;
+                  DATABASE::"Sales Shipment Header":
+                    SetFieldLink(MergeTableRec,SalesShipmentHeader.FIELDNO("Order No."),FilterRec,SalesHeader.FIELDNO("No."));
+                END;
+              END;
+            DATABASE::"Sales Shipment Header":
+              BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Sales Shipment Line":
+                    BEGIN
+                      SetFieldLink(MergeTableRec,SalesShipmentLine.FIELDNO("Document No."),FilterRec,SalesShipmentHeader.FIELDNO("No."));
+                      SetFilterLink(MergeTableRec,SalesShipmentLine.FIELDNO(Quantity),'<>0');
+                    END;
+                END;
+              END;
+            DATABASE::"Sales Invoice Header":
+              BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Sales Invoice Line":
+                    SetFieldLink(MergeTableRec,SalesInvoiceLine.FIELDNO("Document No."),FilterRec,SalesInvoiceHeader.FIELDNO("No."));
+                  DATABASE::"Sales Shipment Header":
+                    SetFieldLink(MergeTableRec,SalesShipmentHeader.FIELDNO("Order No."),FilterRec,SalesInvoiceHeader.FIELDNO("Order No."));
+                END;
+              END;
+            DATABASE::"Sales Cr.Memo Header":
+              BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Sales Cr.Memo Line":
+                    SetFieldLink(MergeTableRec,SalesCrMemoLine.FIELDNO("Document No."),FilterRec,SalesCrMemoHeader.FIELDNO("No."));
+                END;
+              END;
+            DATABASE::"Purchase Header":
+              BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Purchase Line":
+                    BEGIN
+                      SetFieldLink(MergeTableRec,PurchaseLine.FIELDNO("Document Type"),FilterRec,PurchaseHeader.FIELDNO("Document Type"));
+                      SetFieldLink(MergeTableRec,PurchaseLine.FIELDNO("Document No."),FilterRec,PurchaseHeader.FIELDNO("No."));
+                    END;
+                END;
+              END;
+            DATABASE::"Purch. Rcpt. Header":
+              BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Purch. Rcpt. Line":
+                    SetFieldLink(MergeTableRec,PurchRcptLine.FIELDNO("Document No."),FilterRec,PurchRcptHeader.FIELDNO("No."));
+                END;
+              END;
+            DATABASE::"Purch. Inv. Header":
+              BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Purch. Inv. Line":
+                    SetFieldLink(MergeTableRec,PurchInvLine.FIELDNO("Document No."),FilterRec,PurchInvHeader.FIELDNO("No."));
+                END;
+              END;
+            DATABASE::"Purch. Cr. Memo Hdr.":
+              BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Purch. Cr. Memo Line":
+                    SetFieldLink(MergeTableRec,PurchCrMemoLine.FIELDNO("Document No."),FilterRec,PurchCrMemoHdr.FIELDNO("No."));
+                END;
+              END;
+
+            DATABASE::"Reminder Header":
+              BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Reminder Line":
+                    SetFieldLink(MergeTableRec,ReminderLine.FIELDNO("Reminder No."),FilterRec,ReminderHeader.FIELDNO("No."));
+                END;
+              END;
+            DATABASE::"Issued Reminder Header":
+            BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Issued Reminder Line":
+                    SetFieldLink(MergeTableRec,IssuedReminderLine.FIELDNO("Reminder No."),FilterRec,IssuedReminderHeader.FIELDNO("No."));
+                END;
+            END;
+            DATABASE::"Finance Charge Memo Header":
+              BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Finance Charge Memo Line":
+                    SetFieldLink(MergeTableRec,FinanceChargeMemoLine.FIELDNO("Finance Charge Memo No."),FilterRec,FinanceChargeMemoHeader.FIELDNO("No."));
+                END;
+              END;
+            DATABASE::"Issued Fin. Charge Memo Header":
+            BEGIN
+                CASE MergeTableRec.NUMBER OF
+                  DATABASE::"Issued Fin. Charge Memo Line":
+                    SetFieldLink(MergeTableRec,IssuedFinChargeMemoLine.FIELDNO("Finance Charge Memo No."),FilterRec,IssuedFinChargeMemoHeader.FIELDNO("No."));
+                END;
+            END;
+          END;
+          IF MergeTableRec.GETFILTERS = '' THEN
+            ERROR(TableLinkError,MergeTableRec.CAPTION,"E-Mail Template Code");
+      END;
+    END;
+
+    LOCAL PROCEDURE SetFieldLink@18(VAR MergeTableRec@1001 : RecordRef;RecRefFieldNo@1002 : Integer;VAR FilterRec@1000 : RecordRef;FilterRecFieldNo@1003 : Integer);
+    VAR
+      MergeTableFieldRef@1004 : FieldRef;
+      TemplateFieldRef@1005 : FieldRef;
+    BEGIN
+      MergeTableFieldRef := MergeTableRec.FIELD(RecRefFieldNo);
+      TemplateFieldRef := FilterRec.FIELD(FilterRecFieldNo);
+      MergeTableFieldRef.SETRANGE(TemplateFieldRef.VALUE);
+    END;
+
+    LOCAL PROCEDURE SetFilterLink@30(VAR MergeTableRec@1001 : RecordRef;RecRefFieldNo@1002 : Integer;FilterValue@1000 : Text);
+    VAR
+      MergeTableFieldRef@1004 : FieldRef;
+      TemplateFieldRef@1005 : FieldRef;
+    BEGIN
+      MergeTableFieldRef := MergeTableRec.FIELD(RecRefFieldNo);
+      MergeTableFieldRef.SETFILTER(FilterValue);
+    END;
+
+    LOCAL PROCEDURE GetHtmlTopRows@3(VAR FilterRecord@1000 : RecordRef;LanguageCode@1001 : Code[10]) Html : Text;
+    BEGIN
+      EXIT(GetHtmlTopButtomRows(FilterRecord,LanguageCode,0));
+    END;
+
+    LOCAL PROCEDURE GetHtmlButtomRows@4(VAR FilterRecord@1000 : RecordRef;LanguageCode@1001 : Code[10]) Html : Text;
+    BEGIN
+      EXIT(GetHtmlTopButtomRows(FilterRecord,LanguageCode,4));
+    END;
+
+    LOCAL PROCEDURE GetHtmlTopButtomRows@2(VAR FilterRecord@1001 : RecordRef;LanguageCode@1004 : Code[10];RowType@1003 : Integer) Html : Text;
+    VAR
+      MergeTableTopBottom@1000 : Record 6175321;
+      CrLf@1002 : Text[2];
+      NoOfRows@1009 : Integer;
+      NoOfColumns@1010 : Integer;
+      RowNo@1011 : Integer;
+      ColumnNo@1012 : Integer;
+      FirstRow@1008 : Boolean;
+      LastRow@1007 : Boolean;
+      FirstCell@1006 : Boolean;
+      LastCell@1005 : Boolean;
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+
+      MergeTableTopBottom.SetColumnSum(ColumnSum);
+      MergeTableTopBottom.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      MergeTableTopBottom.SETRANGE("Merge Table Number",Number);
+      MergeTableTopBottom.SETRANGE("Line Type",RowType);
+
+      IF MergeTableTopBottom.FINDSET() THEN BEGIN
+        FirstRow := TRUE;
+        MergeTableTopBottom.SETRANGE("Column No.",MergeTableTopBottom."Column No.");
+        NoOfRows := MergeTableTopBottom.COUNT();
+        MergeTableTopBottom.SETRANGE("Column No.");
+        REPEAT
+          RowNo += 1;
+          IF RowNo = NoOfRows THEN
+            LastRow := TRUE;
+          MergeTableTopBottom.SETRANGE("Row No.",MergeTableTopBottom."Row No.");
+          NoOfColumns := MergeTableTopBottom.COUNT;
+          FirstCell := TRUE;
+          Html += '  <tr>' + CrLf;
+          REPEAT
+            MergeTableTopBottom.SetTableStyleCode(1,"E-Mail Template Code",Number);
+            ColumnNo += 1;
+            IF ColumnNo = NoOfColumns THEN
+              LastCell := TRUE;
+            Html += STRSUBSTNO('    <th %1 style="%2">%3</th>',MergeTableTopBottom.GetColSpan(),MergeTableTopBottom.GetCssStyle(RowType = 0,FirstRow,LastRow,FirstCell,LastCell),MergeTableTopBottom.GetValue(FilterRecord,LanguageCode)) + CrLf;
+            FirstCell := FALSE;
+          UNTIL MergeTableTopBottom.NEXT() = 0;
+          Html += '  </tr>' + CrLf;
+          MergeTableTopBottom.SETRANGE("Row No.");
+          LastCell := FALSE;
+          FirstRow := FALSE;
+        UNTIL MergeTableTopBottom.NEXT() = 0;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetHtmlLeftColumn@6(VAR FilterRecord@1003 : RecordRef;LanguageCode@1004 : Code[10];RowNo@1000 : Integer;FirstRow@1008 : Boolean;LastRow@1007 : Boolean;FirstCell@1006 : Boolean;LastCell@1005 : Boolean) Html : Text;
+    VAR
+      MergeTableTopBottom@1002 : Record 6175321;
+      CrLf@1001 : Text[2];
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+
+      MergeTableTopBottom.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      MergeTableTopBottom.SETRANGE("Merge Table Number",Number);
+      MergeTableTopBottom.SETRANGE("Line Type",MergeTableTopBottom."Line Type"::"Left Column");
+      MergeTableTopBottom.SETRANGE("Row No.",RowNo);
+      IF MergeTableTopBottom.FINDSET() THEN BEGIN
+        REPEAT
+          MergeTableTopBottom.SetTableStyleCode(1,"E-Mail Template Code",Number);
+          Html += STRSUBSTNO('    <th %1 style="%2">%3</th>',MergeTableTopBottom.GetColSpan(),MergeTableTopBottom.GetCssStyle(TRUE,FirstRow,LastRow,FirstCell,LastCell),MergeTableTopBottom.GetValue(FilterRecord,LanguageCode)) + CrLf;
+        UNTIL MergeTableTopBottom.NEXT() = 0;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetHtmlTableStartTag@11() Html : Text;
+    VAR
+      CrLf@1000 : Text[2];
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+      Html += STRSUBSTNO('<table class="table%1" style="%2" editable="false">',Number,GetCssStyle()) + CrLf;
+      Html += '<tbody>' + CrLf;
+    END;
+
+    LOCAL PROCEDURE GetHtmlTableEndTag@15() Html : Text;
+    VAR
+      CrLf@1000 : Text[2];
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+      Html := '</tbody>' + CrLf;
+      Html += '</table>' + CrLf;
+    END;
+
+    LOCAL PROCEDURE GetCssStyle@9() CssStyle : Text;
+    VAR
+      HtmlTableStyle@1001 : Record 6175322;
+      CrLf@1000 : Text[2];
+    BEGIN
+      IF "Html Table Width" <> '' THEN
+        CssStyle += STRSUBSTNO('width:%1;',"Html Table Width");
+
+      IF HtmlTableStyle.GET(HtmlTableStyle.Type::"E-Mail Template","E-Mail Template Code",Number) THEN
+        CssStyle += HtmlTableStyle.GetTableStyleAsCss();
+    END;
+
+    [External]
+    PROCEDURE GetSampleHtml@10() Html : Text;
+    BEGIN
+      Html += '<html>';
+      Html += '<head>';
+      Html += '<style>';
+      Html += '  table {';
+      Html += '    border-collapse: collapse;';
+      Html += '    border-spacing: 0;';
+      Html += '    table-layout: fixed;';
+      Html += '  }';
+      Html += '  table th,';
+      Html += '  table td {';
+      Html += '    padding: 10px;';
+      Html += '    text-align: left;';
+      Html += '    box-sizing: border-box;';
+      Html += '    border: 1px solid #000;';
+      Html += '    word-wrap: break-word;';
+      Html += '    min-width: 30px;';
+      Html += '  }';
+      Html += '</style>';
+      Html += '</head>';
+      Html += '<body>';
+      Html += GetHtmlTableSample();
+      Html += '</body>';
+      Html += '</html>';
+    END;
+
+    LOCAL PROCEDURE UpdateFields@12();
+    VAR
+      MergeTableField@1000 : Record 6175320;
+    BEGIN
+      MergeTableField.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      MergeTableField.SETRANGE("Merge Table Number",Number);
+      IF MergeTableField.FINDSET() THEN
+        REPEAT
+          MergeTableField.VALIDATE(Table);
+          MergeTableField.MODIFY();
+        UNTIL MergeTableField.NEXT() = 0
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

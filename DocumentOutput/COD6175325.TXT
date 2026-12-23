@@ -1,0 +1,50 @@
+OBJECT Codeunit 6175325 CDO Xml Node List
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-05-20;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.3.10;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      GlobalMSXmlNodeList@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeList";
+
+    PROCEDURE Count@1() : Integer;
+    BEGIN
+      EXIT(GlobalMSXmlNodeList.Count);
+    END;
+
+    PROCEDURE ItemOf@3(VAR XmlNode@1000 : Codeunit 6175324;Position@1001 : Integer) : Boolean;
+    VAR
+      MSXmlNode@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNode";
+    BEGIN
+      MSXmlNode := GlobalMSXmlNodeList.ItemOf(Position - 1);
+      IF ISNULL(MSXmlNode) THEN
+        EXIT(FALSE);
+      XmlNode.SetXmlNode(MSXmlNode);
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE SetXmlNodeList@11(VAR MSNewXmlNodeList@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeList");
+    BEGIN
+      GlobalMSXmlNodeList := MSNewXmlNodeList;
+    END;
+
+    PROCEDURE GetXmlNodeList@12(VAR MSXmlNodeList@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeList");
+    BEGIN
+      MSXmlNodeList := GlobalMSXmlNodeList;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

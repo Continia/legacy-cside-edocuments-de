@@ -1,0 +1,55 @@
+OBJECT Codeunit 6175334 CDO CDN Proxy Implementation
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-03-21;
+    Time=14:00:00;
+    Version List=CDOW19.00.00.3.27;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    [EventSubscriber(Codeunit,6086229,OnSetExportResponse)]
+    LOCAL PROCEDURE OnSetExportResponse@2(VAR FromRecordRef@1000 : RecordRef;VAR XmlDoc@1001 : Codeunit 6192820;Filename@1002 : Text);
+    VAR
+      CDOFile@1003 : TEMPORARY Record 6175301;
+      CDOEDocResp@1004 : Codeunit 6175311;
+      WriteStream@1005 : OutStream;
+    BEGIN
+      CDOFile.INIT;
+      CDOFile.SetFilename(Filename);
+      CDOFile."File Blob".CREATEOUTSTREAM(WriteStream);
+      XmlDoc.SaveToStream(WriteStream);
+      CDOFile.INSERT;
+      CDOFile.CALCFIELDS("File Blob");
+
+      CDOEDocResp.SetExportResponse(CDOFile)
+    END;
+
+    [EventSubscriber(Codeunit,6086229,OnSetDeliveryResponse)]
+    LOCAL PROCEDURE OnSetDeliveryResponse@1(DeliveryOK@1000 : Boolean;ErrorMessage@1001 : Text);
+    VAR
+      CDOEDocResp@1002 : Codeunit 6175311;
+    BEGIN
+      CDOEDocResp.SetDeliveryResponse(DeliveryOK,ErrorMessage);
+    END;
+
+    [EventSubscriber(Codeunit,6086229,OnGetEDocCode)]
+    LOCAL PROCEDURE OnGetEDocCode@3(RecordVariant@1000 : Variant;VAR EDocCode@1001 : Code[20]);
+    VAR
+      EDocMgt@1002 : Codeunit 6175307;
+    BEGIN
+      EDocCode := EDocMgt.GetEdocCode(RecordVariant);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

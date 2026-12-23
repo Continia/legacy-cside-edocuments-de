@@ -1,0 +1,316 @@
+OBJECT Page 6175279 CDO E-Mail Template Line FactB
+{
+  OBJECT-PROPERTIES
+  {
+    Date=02-07-24;
+    Time=13:17:35;
+    Version List=CDOW114.00.00.9.01.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Skabelonlinje;
+               DEU=Vorlagenzeile;
+               ENU=Template Line;
+               ESP=Template Line;
+               FRA=Ligne de modäle;
+               NLD=Sjabloonregel;
+               NOR=Mal linje;
+               SVE=Mallrad];
+    SourceTable=Table6175284;
+    PageType=CardPart;
+    ActionList=ACTIONS
+    {
+      { 26      ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 27      ;1   ;Action    ;
+                      Name=EditHTMLTemplateAction;
+                      CaptionML=[DAN=Rediger HTML skabelon;
+                                 DEU=HTML-Vorlage bearbeiten;
+                                 ENU=Edit HTML Template;
+                                 ESP=Editar plantilla HTML;
+                                 FRA=Modifier modäle HTML;
+                                 NLD=Bewerken van HTML-sjabloon;
+                                 NOR=Rediger HTML mal;
+                                 SVE=Redigera HTML-mall];
+                      ToolTipML=[DAN=èbner email-skabelonen i html editoren.;
+                                 DEU=ôffnet die E-Mail-Vorlage im HTML-Editor.;
+                                 ENU=Opens the email template in html editor.;
+                                 ESP=Abre la plantilla de eMail en el editor HTML.;
+                                 FRA=Ouvre le modäle e-mail dans l'Çditeur HTML.;
+                                 NLD=Opent de e-mailsjabloon in html-editor.;
+                                 NOR=èpner e-postmalen i html editor.;
+                                 SVE=ôppnar e-postmallen i HTML-redigeraren.];
+                      RunObject=Page 6175373;
+                      RunPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                                  Language Code=FIELD(Language Code),
+                                  Template Variant Value Code=FIELD(Template Variant Value Code);
+                      Image=DocumentEdit }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Field     ;
+                Name=2;
+                SourceExpr=Enabled }
+
+    { 5   ;1   ;Field     ;
+                Name=5;
+                SourceExpr="Language Code" }
+
+    { 14  ;1   ;Field     ;
+                Name=14;
+                ToolTipML=[DAN=Angiver den dimensionsvërdi, der er angivet i Dimensionskode, eller koden for tabellen, der er angivet i Skabelon variant felt nr.;
+                           DEU=Gibt den im Dimensionscode angegebenen Dimensionswert oder den Code der Tabelle, der im Vorlagenvariante Wert Feld angegeben ist, an.;
+                           ENU=Specifies the dimension value specified in Dimension Code, or the code of the table specified in Template Variant Field No.;
+                           ESP=Especifica el valor de dimensi¢n especificado en C¢digo de dimensi¢n, o el c¢digo de la tabla especificada en No. de campo de variante de plantilla.;
+                           FRA=SpÇcifie la valeur de l'axe analytique spÇcifiÇe dans Code Axe analytique, ou le code de la table spÇcifiÇ dans le champ N¯ champ dynamique modäle.;
+                           NLD=Specificeert de dimensiewaarde die is opgegeven in Dimensiecode, of de code van de tabel die is opgegeven in Sjabloonvariantveldnr.;
+                           NOR=Angir dimensjonsverdien som er spesifisert i Dimensjonskode, eller koden til tabellen spesifisert i Mal Variant Feltnr.;
+                           SVE=Anger dimensionsvÑrdet som anges i Dimension Code, eller koden fîr tabellen som anges i Template Variant Field No.];
+                SourceExpr="Template Variant Value Code";
+                CaptionClass='3,' + VariantCaption;
+                OnLookup=VAR
+                           DimensionValue@1006 : Record 349;
+                           Field@1002 : Record 2000000041;
+                           VariantRec@1001 : Variant;
+                           RecRef@1000 : RecordRef;
+                           FRef@1004 : FieldRef;
+                           KRef@1005 : KeyRef;
+                         BEGIN
+                           IF "Dimension Code" <> '' THEN BEGIN
+                             DimensionValue."Dimension Code" := "Dimension Code";
+                             DimensionValue.Code := "Template Variant Value Code";
+                             DimensionValue.SETRANGE("Dimension Code","Dimension Code");
+                             IF PAGE.RUNMODAL(0,DimensionValue) = ACTION::LookupOK THEN
+                               VALIDATE("Template Variant Value Code",DimensionValue.Code)
+                           END ELSE
+                             IF "Template Variant Field No." > 0 THEN BEGIN
+                               CALCFIELDS("First Table in Report");
+                               IF Field.GET("First Table in Report","Template Variant Field No.") THEN
+                                 IF Field.RelationTableNo > 0 THEN BEGIN
+                                   RecRef.OPEN(Field.RelationTableNo);
+                                   VariantRec := RecRef;
+                                   IF PAGE.RUNMODAL(0,VariantRec) = ACTION::LookupOK THEN BEGIN
+                                     RecRef := VariantRec;
+                                     IF Field.RelationFieldNo > 0 THEN
+                                       FRef := RecRef.FIELD(Field.RelationFieldNo)
+                                     ELSE BEGIN
+                                       KRef := RecRef.KEYINDEX(1);
+                                       FRef := KRef.FIELDINDEX(1);
+                                     END;
+                                     VALIDATE("Template Variant Value Code",FORMAT(FRef.VALUE));
+                                   END;
+                                 END;
+                             END;
+                         END;
+                          }
+
+    { 6   ;1   ;Field     ;
+                Name=6;
+                SourceExpr=Reports }
+
+    { 3   ;1   ;Field     ;
+                Name=3;
+                SourceExpr="File Name" }
+
+    { 17  ;1   ;Field     ;
+                Name=17;
+                SourceExpr="E-Document File Name" }
+
+    { 38  ;1   ;Group     ;
+                CaptionML=[DAN=Email;
+                           DEU=E-Mail;
+                           ENU=Email;
+                           ESP=Correo electr¢nico;
+                           FRA=E-mail;
+                           NLD=E-mail;
+                           NOR=E-post;
+                           SVE=E-post];
+                GroupType=Group }
+
+    { 7   ;2   ;Field     ;
+                Name=7;
+                SourceExpr="Mail Format" }
+
+    { 8   ;2   ;Field     ;
+                Name=8;
+                SourceExpr="Mail Importance" }
+
+    { 31  ;1   ;Group     ;
+                Name=Fromemail;
+                CaptionML=[DAN=Fra email;
+                           DEU=Von E-Mail;
+                           ENU=From email;
+                           ESP=From email;
+                           FRA=De l'e-mail;
+                           NLD=Van e-mail;
+                           NOR=Fra e-post;
+                           SVE=FrÜn e-post];
+                GroupType=Group }
+
+    { 9   ;2   ;Field     ;
+                Name=9;
+                SourceExpr="From E-Mail Address" }
+
+    { 10  ;2   ;Field     ;
+                Name=10;
+                SourceExpr="From E-Mail Name" }
+
+    { 30  ;1   ;Group     ;
+                Name=Fixedrecipients;
+                CaptionML=[DAN=Faste modtagere;
+                           DEU=Fester EmpfÑnger;
+                           ENU=Fixed recipients;
+                           ESP=Destinatarios fijos;
+                           FRA=Destinataires fixes;
+                           NLD=Vaste ontvangers;
+                           NOR=Faste mottakere;
+                           SVE=Fasta mottagare];
+                GroupType=Group }
+
+    { 11  ;2   ;Field     ;
+                Name=11;
+                SourceExpr="Fixed Cc Recipient(s)" }
+
+    { 12  ;2   ;Field     ;
+                Name=12;
+                SourceExpr="Fixed Bcc Recipient(s)" }
+
+    { 32  ;1   ;Group     ;
+                Name=Combine;
+                CaptionML=[DAN=Saml;
+                           DEU=ZusammenfÅgen;
+                           ENU=Combine;
+                           ESP=Combine;
+                           FRA=Combiner;
+                           NLD=Samenvoegen;
+                           NOR=Kombiner;
+                           SVE=Kombinera];
+                GroupType=Group }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                SourceExpr="Combined Docs. File Name" }
+
+    { 18  ;2   ;Field     ;
+                Name=18;
+                SourceExpr="Disable Combine Documents" }
+
+    { 19  ;2   ;Field     ;
+                Name=19;
+                SourceExpr="Combine Documents" }
+
+    { 34  ;1   ;Group     ;
+                Name=Documentfolder;
+                CaptionML=[DAN=Dokument mappe;
+                           DEU=Dokumentenordner;
+                           ENU=Document folder;
+                           ESP=Document folder;
+                           FRA=Dossier de documents;
+                           NLD=Documentenmap;
+                           NOR=Dokument mappe;
+                           SVE=Dokumentmapp];
+                GroupType=Group }
+
+    { 20  ;2   ;Field     ;
+                Name=20;
+                SourceExpr="Document Folder" }
+
+    { 21  ;2   ;Field     ;
+                Name=21;
+                SourceExpr="Do Not Save to Document Folder" }
+
+    { 33  ;1   ;Group     ;
+                Name=Log;
+                CaptionML=[DAN=Email log;
+                           DEU=Protokoll;
+                           ENU=Log;
+                           ESP=Log;
+                           FRA=Journal;
+                           NLD=Log;
+                           NOR=Logg;
+                           SVE=Logg];
+                GroupType=Group }
+
+    { 23  ;2   ;Field     ;
+                Name=23;
+                SourceExpr="Log E-Mails" }
+
+    { 24  ;2   ;Field     ;
+                Name=24;
+                SourceExpr="Skip E-Mail in log" }
+
+    { 35  ;1   ;Group     ;
+                Name=Documentattachments;
+                CaptionML=[DAN=Vedhëftede filer;
+                           DEU=BeleganhÑnge;
+                           ENU=Document attachments;
+                           ESP=Document attachments;
+                           FRA=Piäces jointes document;
+                           NLD=Documentbijlagen;
+                           NOR=Dokument vedlegg;
+                           SVE=Dokumentbilagor];
+                GroupType=Group }
+
+    { 22  ;2   ;Field     ;
+                Name=22;
+                SourceExpr="Document Attachments Filter" }
+
+    { 29  ;2   ;Field     ;
+                Name=29;
+                SourceExpr="PDF Password" }
+
+    { 37  ;1   ;Group     ;
+                Name=Opendocuments;
+                CaptionML=[DAN=èbne dokumenter;
+                           DEU=Dokumente îffnen;
+                           ENU=Open documents;
+                           ESP=Open documents;
+                           FRA=Documents ouverts;
+                           NLD=Open documenten;
+                           NOR=èpne dokumenter;
+                           SVE=ôppna dokument];
+                GroupType=Group }
+
+    { 13  ;2   ;Field     ;
+                Name=13;
+                SourceExpr="Attach/Merge Open Documents" }
+
+    { 15  ;2   ;Field     ;
+                Name=15;
+                SourceExpr="Attach Open Doc. File Name" }
+
+    { 16  ;2   ;Field     ;
+                Name=16;
+                SourceExpr="Attach Open Documents Filter" }
+
+    { 36  ;1   ;Group     ;
+                Name=Report;
+                CaptionML=[DAN=Rapport;
+                           DEU=Bericht;
+                           ENU=Report;
+                           ESP=Informe;
+                           FRA=êtat;
+                           NLD=Rapport;
+                           NOR=Rapport;
+                           SVE=Rapport];
+                GroupType=Group }
+
+    { 25  ;2   ;Field     ;
+                Name=25;
+                SourceExpr="Show Request Page" }
+
+  }
+  CODE
+  {
+    VAR
+      VariantCaption@1000 : Text;
+
+    BEGIN
+    END.
+  }
+}
+

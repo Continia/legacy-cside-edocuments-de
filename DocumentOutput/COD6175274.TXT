@@ -1,0 +1,123 @@
+OBJECT Codeunit 6175274 CDO Continia Online PDF Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-03-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE ConvertToPdfA@5(PDFReadStream@1000 : InStream;NewPDFWriteStream@1001 : OutStream);
+    VAR
+      XmlMgt@1004 : Codeunit 6175326;
+      XmlDocument@1002 : Codeunit 6175323;
+      RootXmlNode@1003 : Codeunit 6175324;
+      FileXmlNode@1005 : Codeunit 6175324;
+      Base64XmlNode@1006 : Codeunit 6175324;
+      Base64@1010 : Text;
+      CDOHttp@1007 : Codeunit 6175322;
+      RequestWasSuccessful@1009 : Boolean;
+      Response@1008 : Text;
+      FileToken@1014 : Text;
+    BEGIN
+      XmlMgt.CreateXmlDocument(XmlDocument, RootXmlNode, 'convert_to_pdfa3_request');
+      RootXmlNode.AddNode(FileXmlNode, 'file');
+      Base64 := ConvertToBase64String(PDFReadStream);
+      FileXmlNode.AddNodeWithInnerText(Base64XmlNode, 'base64_data', Base64);
+
+      CDOHttp.UseTls12();
+      Response := CDOHttp.PostXml(CDOHttp.GetPdfApiUrl() + '/convert_pdf_a3.xml', XmlDocument.OuterXml(), TRUE, RequestWasSuccessful);
+      IF NOT RequestWasSuccessful THEN
+        ERROR('Could not convert PDF to PDFA');
+
+      FileToken := GetInnerTextFromXmlNode(Response, 'token/file_token');
+      DownloadFile(NewPDFWriteStream, FileToken);
+    END;
+
+    PROCEDURE ConvertToZUGFeRDPdfA@1(PDFReadStream@1000 : InStream;NewPDFWriteStream@1001 : OutStream;Conformance@1011 : Text;Filename@1013 : Text;DocType@1015 : Text;DocVersion@1016 : Text);
+    VAR
+      XmlMgt@1004 : Codeunit 6175326;
+      XmlDocument@1002 : Codeunit 6175323;
+      RootXmlNode@1003 : Codeunit 6175324;
+      FileXmlNode@1005 : Codeunit 6175324;
+      TempNode@1012 : Codeunit 6175324;
+      Base64XmlNode@1006 : Codeunit 6175324;
+      CDOHttp@1007 : Codeunit 6175322;
+      Base64@1010 : Text;
+      RequestWasSuccessful@1009 : Boolean;
+      Response@1008 : Text;
+      FileToken@1014 : Text;
+    BEGIN
+      XmlMgt.CreateXmlDocument(XmlDocument, RootXmlNode, 'convert_to_pdfa3_zugferd_request');
+
+      RootXmlNode.AddNodeWithInnerText(TempNode, 'document_conformance_level',Conformance);
+      RootXmlNode.AddNodeWithInnerText(TempNode, 'document_filename',Filename);
+      RootXmlNode.AddNodeWithInnerText(TempNode, 'document_type',DocType);
+      RootXmlNode.AddNodeWithInnerText(TempNode, 'document_version',DocVersion);
+      RootXmlNode.AddNode(FileXmlNode, 'file');
+      Base64 := ConvertToBase64String(PDFReadStream);
+      FileXmlNode.AddNodeWithInnerText(Base64XmlNode, 'base64_data', Base64);
+
+      CDOHttp.UseTls12();
+      Response := CDOHttp.PostXml(CDOHttp.GetPdfApiUrl() + '/convert_pdf_a3_zugferd.xml', XmlDocument.OuterXml(), TRUE, RequestWasSuccessful);
+      IF NOT RequestWasSuccessful THEN
+        ERROR('Could not convert PDF to PDFA');
+
+      FileToken := GetInnerTextFromXmlNode(Response, 'token/file_token');
+      DownloadFile(NewPDFWriteStream, FileToken);
+    END;
+
+    LOCAL PROCEDURE DownloadFile@7(VAR WriteStream@1000 : OutStream;Token@1001 : Text);
+    VAR
+      TempBlob@1003 : Record 6175296;
+      HttpMgt@1002 : Codeunit 6175322;
+      CDOHttp@1006 : Codeunit 6175322;
+      RequestWasSuccessful@1009 : Boolean;
+      FileUrl@1010 : Text;
+      Response@1005 : Text;
+      ReadStream@1004 : InStream;
+    BEGIN
+      Response := HttpMgt.Get(CDOHttp.GetPdfApiUrl() + '/files/' + Token +'.xml', TRUE, RequestWasSuccessful);
+      FileUrl := GetInnerTextFromXmlNode(Response, 'sas_file_link/url');
+      HttpMgt.DownloadFile(TempBlob, FileUrl);
+      TempBlob.Blob.CREATEINSTREAM(ReadStream);
+      COPYSTREAM(WriteStream,ReadStream);
+    END;
+
+    LOCAL PROCEDURE GetInnerTextFromXmlNode@2(XmlString@1000 : Text;XPath@1001 : Text) : Text;
+    VAR
+      XmlMgt@1004 : Codeunit 6175326;
+      XmlDocument@1003 : Codeunit 6175323;
+      XmlNode@1002 : Codeunit 6175324;
+    BEGIN
+      XmlMgt.LoadXml(XmlDocument, XmlString);
+      IF NOT XmlDocument.SelectSingleNode(XmlNode, XPath) THEN
+        ERROR('Could not select text from %1 in XML document', XPath);
+
+      EXIT(XmlNode.GetInnerText());
+    END;
+
+    LOCAL PROCEDURE ConvertToBase64String@11(ReadStream@1000 : InStream) Base64String : Text;
+    VAR
+      Convert@1003 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Convert";
+      MemoryStream@1002 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.MemoryStream";
+    BEGIN
+      MemoryStream := MemoryStream.MemoryStream;
+      COPYSTREAM(MemoryStream,ReadStream);
+      Base64String := Convert.ToBase64String(MemoryStream.ToArray);
+      MemoryStream.Close;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

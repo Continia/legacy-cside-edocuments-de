@@ -1,0 +1,407 @@
+OBJECT Codeunit 6175319 CDO Log Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-05-25;
+    Time=14:35:32;
+    Version List=CDOW114.00.00.25.03;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6175273=rim,
+                TableData 6175302=rimd;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      UsageMgt@1000 : Codeunit 6175321;
+
+    [External]
+    PROCEDURE CreateOutlookLogEntries@3(EMailTemplateLine@1004 : Record 6175284;FilterRecord@1003 : RecordRef;Blob@1006 : Variant;FromMailAddress@1012 : Text;Recipients@1002 : Text;CC@1001 : Text;BCC@1000 : Text;Subject@1010 : Text;LogEMail@1007 : Boolean;SkipEMailInLog@1008 : Boolean;PDFPassword@1013 : Text) FirstLogEntryNo : Integer;
+    VAR
+      EMailLog@1005 : Record 6175273;
+      DOFile@1011 : TEMPORARY Record 6175301;
+      RecRef@1009 : RecordRef;
+    BEGIN
+      FirstLogEntryNo := CreateLogEntries(
+        EMailTemplateLine,
+        FilterRecord,
+        Blob,
+        EMailLog.Type::"E-Mail",
+        EMailLog."Sent with"::Outlook,
+        '',
+        FromMailAddress,
+        Recipients,
+        CC,
+        BCC,
+        'E-mail.msg',
+        Subject,
+        LogEMail,
+        SkipEMailInLog,
+        DOFile,
+        PDFPassword,
+        FALSE);
+
+      RecRef.GETTABLE(EMailTemplateLine);
+      UsageMgt.LogUsage('MAIL', 1, EMailTemplateLine."E-Mail Template Code", RecRef.RECORDID);
+      RecRef.CLOSE;
+    END;
+
+    [External]
+    PROCEDURE CreateSMTPLogEntries@4(EMailTemplateLine@1004 : Record 6175284;FilterRecord@1003 : RecordRef;Blob@1008 : Variant;SMTPServer@1013 : Code[10];FromMailAddress@1012 : Text;Recipients@1002 : Text;CC@1001 : Text;BCC@1000 : Text;Subject@1010 : Text;LogEMail@1007 : Boolean;SkipEMailInLog@1005 : Boolean) FirstLogEntryNo : Integer;
+    VAR
+      EMailLog@1006 : Record 6175273;
+      DOFile@1011 : TEMPORARY Record 6175301;
+      RecRef@1009 : RecordRef;
+    BEGIN
+      FirstLogEntryNo  := CreateLogEntries(
+        EMailTemplateLine,
+        FilterRecord,
+        Blob,
+        EMailLog.Type::"E-Mail",
+        EMailLog."Sent with"::SMTP,
+        SMTPServer,
+        FromMailAddress,
+        Recipients,
+        CC,
+        BCC,
+        'e-mail.eml',
+        Subject,
+        LogEMail,
+        SkipEMailInLog,
+        DOFile,
+        '',
+        FALSE);
+
+      RecRef.GETTABLE(EMailTemplateLine);
+      UsageMgt.LogUsage('MAIL', 1, EMailTemplateLine."E-Mail Template Code", RecRef.RECORDID);
+      RecRef.CLOSE;
+    END;
+
+    [External]
+    PROCEDURE CreateDOMailLogEntries@7(EMailTemplateLine@1004 : Record 6175284;FilterRecord@1003 : RecordRef;Blob@1008 : Variant;VAR DOFile@1011 : Record 6175301;SMTPServer@1013 : Code[10];FromMailAddress@1012 : Text;Recipients@1002 : Text;CC@1001 : Text;BCC@1000 : Text;Subject@1010 : Text;LogEMail@1007 : Boolean;SkipEMailInLog@1005 : Boolean) FirstLogEntryNo : Integer;
+    VAR
+      EMailLog@1006 : Record 6175273;
+      RecRef@1009 : RecordRef;
+    BEGIN
+      FirstLogEntryNo := CreateLogEntries(
+        EMailTemplateLine,
+        FilterRecord,
+        Blob,
+        EMailLog.Type::"E-Mail",
+        EMailLog."Sent with"::SMTP,
+        SMTPServer,
+        FromMailAddress,
+        Recipients,
+        CC,
+        BCC,
+        'e-mail.xml',
+        Subject,
+        LogEMail,
+        SkipEMailInLog,
+        DOFile,
+        '',
+        FALSE);
+
+      RecRef.GETTABLE(EMailTemplateLine);
+      UsageMgt.LogUsage('MAIL', 1, EMailTemplateLine."E-Mail Template Code", RecRef.RECORDID);
+      RecRef.CLOSE;
+    END;
+
+    [External]
+    PROCEDURE CreateDOMailLogEntriesWithInfo@8(EMailTemplateLine@1004 : Record 6175284;FilterRecord@1003 : RecordRef;Blob@1008 : Variant;VAR DOFile@1011 : Record 6175301;SMTPServer@1013 : Code[10];FromMailAddress@1012 : Text;Recipients@1002 : Text;CC@1001 : Text;BCC@1000 : Text;Subject@1010 : Text;LogEMail@1007 : Boolean;SkipEMailInLog@1005 : Boolean;VAR InfoTemp@1014 : Record 6192860) FirstLogEntryNo : Integer;
+    VAR
+      EMailLog@1006 : Record 6175273;
+      RecRef@1009 : RecordRef;
+    BEGIN
+      FirstLogEntryNo := CreateLogEntriesWithInfo(
+        EMailTemplateLine,
+        FilterRecord,
+        Blob,
+        EMailLog.Type::"E-Mail",
+        EMailLog."Sent with"::SMTP,
+        SMTPServer,
+        FromMailAddress,
+        Recipients,
+        CC,
+        BCC,
+        'e-mail.xml',
+        Subject,
+        LogEMail,
+        SkipEMailInLog,
+        DOFile,
+        '',
+        InfoTemp,
+        FALSE);
+
+      RecRef.GETTABLE(EMailTemplateLine);
+      UsageMgt.LogUsage('MAIL', 1, EMailTemplateLine."E-Mail Template Code", RecRef.RECORDID);
+      RecRef.CLOSE;
+    END;
+
+    [External]
+    PROCEDURE CreatePrintLogEntries@5(EMailTemplateLine@1002 : Record 6175284;FilterRecord@1001 : RecordRef;IsFallback@1006 : Boolean) FirstLogEntryNo : Integer;
+    VAR
+      EMailLog@1000 : Record 6175273;
+      DOFile@1005 : TEMPORARY Record 6175301;
+      Void@1003 : Integer;
+      RecRef@1004 : RecordRef;
+    BEGIN
+      EMailTemplateLine.CALCFIELDS("Log E-Mails");
+      FirstLogEntryNo := CreateLogEntries(
+        EMailTemplateLine,
+        FilterRecord,
+        Void,
+        EMailLog.Type::Print,
+        EMailLog."Sent with"::" ",
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        EMailTemplateLine."Log E-Mails",
+        TRUE,
+        DOFile,
+        '',
+        IsFallback);
+
+      RecRef.GETTABLE(EMailTemplateLine);
+      UsageMgt.LogUsage('PRINT', 1, EMailTemplateLine."E-Mail Template Code", RecRef.RECORDID);
+      RecRef.CLOSE;
+    END;
+
+    [External]
+    PROCEDURE CreateEDocLogEntries@2(EMailTemplateLine@1000 : Record 6175284;VariantRec@1001 : Variant;Blob@1006 : Variant;Filename@1007 : Text) FirstLogEntryNo : Integer;
+    VAR
+      EMailLog@1003 : Record 6175273;
+      DOEvents@1008 : Codeunit 6175298;
+      FilterRecord@1002 : RecordRef;
+      RecRef@1004 : RecordRef;
+      Subject@1005 : Text;
+    BEGIN
+      FilterRecord.GETTABLE(VariantRec);
+      FilterRecord.SETRECFILTER;
+      EMailLog.InitNewEntry(
+        EMailLog.Type::"E-Doc",
+        EMailLog."Sent with"::" ",
+        EMailTemplateLine."E-Mail Template Code",
+        EMailTemplateLine."Language Code",
+        EMailTemplateLine."Template Variant Value Code",
+        0,
+        FilterRecord,
+        EMailTemplateLine.GetLinkedTableType,
+        EMailTemplateLine.GetLinkedTableCode(FilterRecord),
+        '',
+        '',
+        '',
+        Filename,
+        Subject);
+      EMailLog."Table No." := FilterRecord.NUMBER;
+      EMailLog.SetFilterText(FilterRecord.GETFILTERS);
+      IF NOT Blob.ISINTEGER THEN
+        EMailLog."E-Mail" := Blob;
+      EMailLog.INSERT;
+      FilterRecord.CLOSE;
+
+      DOEvents.OnLogCreated(EMailLog);
+
+      RecRef.GETTABLE(EMailTemplateLine);
+      UsageMgt.LogUsage('EDOC', 1, EMailTemplateLine."E-Mail Template Code", RecRef.RECORDID);
+      RecRef.CLOSE;
+      FirstLogEntryNo  := EMailLog."Entry No.";
+    END;
+
+    [External]
+    PROCEDURE CreateSkipLogEntries@9(EMailTemplateLine@1005 : Record 6175284;FilterRecord@1004 : RecordRef) FirstLogEntryNo : Integer;
+    VAR
+      EMailLog@1003 : Record 6175273;
+      DOFile@1002 : TEMPORARY Record 6175301;
+      Void@1001 : Integer;
+      RecRef@1000 : RecordRef;
+    BEGIN
+      EMailTemplateLine.CALCFIELDS("Log E-Mails");
+      FirstLogEntryNo := CreateLogEntries(
+        EMailTemplateLine,
+        FilterRecord,
+        Void,
+        EMailLog.Type::Skip,
+        EMailLog."Sent with"::" ",
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        EMailTemplateLine."Log E-Mails",
+        TRUE,
+        DOFile,
+        '',
+        FALSE);
+
+      RecRef.GETTABLE(EMailTemplateLine);
+      RecRef.CLOSE;
+    END;
+
+    LOCAL PROCEDURE CreateLogEntries@1(EMailTemplateLine@1000 : Record 6175284;FilterRecord@1001 : RecordRef;Blob@1012 : Variant;Type@1008 : Integer;SentWith@1009 : Integer;SMTPServer@1018 : Code[10];FromMailAddress@1016 : Text;Recipients@1004 : Text;CC@1005 : Text;BCC@1006 : Text;Filename@1007 : Text;Subject@1013 : Text;LogEMail@1010 : Boolean;SkipEMailInLog@1011 : Boolean;VAR DOFile@1014 : Record 6175301;PDFPassword@1017 : Text;IsPrintFallback@1003 : Boolean) : Integer;
+    VAR
+      InfoTemp@1002 : TEMPORARY Record 6192860;
+    BEGIN
+      EXIT(CreateLogEntriesWithInfo(EMailTemplateLine ,FilterRecord ,Blob ,Type,SentWith ,SMTPServer ,FromMailAddress,Recipients,CC,BCC,Filename,Subject,LogEMail,SkipEMailInLog, DOFile,PDFPassword,InfoTemp,IsPrintFallback));
+    END;
+
+    LOCAL PROCEDURE CreateLogEntriesWithInfo@11(EMailTemplateLine@1000 : Record 6175284;FilterRecord@1001 : RecordRef;Blob@1012 : Variant;Type@1008 : Integer;SentWith@1009 : Integer;SMTPServer@1018 : Code[10];FromMailAddress@1016 : Text;Recipients@1004 : Text;CC@1005 : Text;BCC@1006 : Text;Filename@1007 : Text;Subject@1013 : Text;LogEMail@1010 : Boolean;SkipEMailInLog@1011 : Boolean;VAR DOFile@1014 : Record 6175301;PDFPassword@1017 : Text;VAR InfoTemp@1020 : Record 6192860;IsPrintFallback@1022 : Boolean) : Integer;
+    VAR
+      EMailLog@1003 : Record 6175273;
+      LogAttachment@1015 : Record 6175302;
+      DOEvents@1019 : Codeunit 6175298;
+      DOConversion@1021 : Codeunit 6175328;
+      FirstLogEntryNo@1002 : Integer;
+    BEGIN
+      IF NOT LogEMail THEN
+        SkipEMailInLog := TRUE;
+      IF Blob.ISINTEGER THEN
+        SkipEMailInLog := TRUE;
+
+      IF FilterRecord.FINDSET THEN BEGIN
+        REPEAT
+          EMailTemplateLine.CALCFIELDS("Report-ID");
+          EMailLog.InitNewEntry(
+            Type,
+            SentWith,
+            EMailTemplateLine."E-Mail Template Code",
+            EMailTemplateLine."Language Code",
+            EMailTemplateLine."Template Variant Value Code",
+            EMailTemplateLine."Report-ID",
+            FilterRecord,
+            EMailTemplateLine.GetLinkedTableType,
+            EMailTemplateLine.GetLinkedTableCode(FilterRecord),
+            Recipients,
+            CC,
+            BCC,
+            Filename,
+            Subject);
+
+          EMailLog."SMTP Server" := SMTPServer;
+          EMailLog."From E-Mail Address" := FromMailAddress;
+          EMailLog."Table No." := FilterRecord.NUMBER;
+          EMailLog.SetFilterText(FilterRecord.GETFILTERS);
+          EMailLog."Combined in Entry No." := FirstLogEntryNo;
+          EMailLog."PDF Password" := PDFPassword;
+          EMailLog.Hidden := NOT LogEMail;
+          EMailLog."Print Fallback" := IsPrintFallback;
+
+          IF InfoTemp.GET('DOCTYPE') THEN
+            CASE InfoTemp.Value OF
+              'ManualStatement':
+                EMailLog."Document Type" := EMailLog."Document Type"::Statement;
+              'PeriodStatement':
+                EMailLog."Document Type" := EMailLog."Document Type"::"Period Statement";
+              'BalanceDueStatement':
+                EMailLog."Document Type" := EMailLog."Document Type"::"Balance Due Statement";
+            END;
+          IF InfoTemp.GET('SENDDATE') THEN
+            EMailLog."Planned Sending Date" := DOConversion.TextToDate(InfoTemp.Value);
+
+          // Insert attachments
+          LogAttachment.SETRANGE("Log Entry No.", EMailLog."Entry No.");
+          LogAttachment.DELETEALL();
+
+          IF (FirstLogEntryNo = 0) THEN BEGIN
+            IF NOT SkipEMailInLog THEN BEGIN
+              IF Blob.ISTEXT THEN
+                EMailLog.SetEMail(Blob)
+              ELSE
+                 EMailLog."E-Mail" := Blob;
+
+
+              IF DOFile.FINDSET THEN
+                REPEAT
+                  DOFile.CALCFIELDS("File Blob");
+                  IF DOFile."File Blob".HASVALUE THEN BEGIN
+                    LogAttachment."Log Entry No." := EMailLog."Entry No.";
+                    LogAttachment."Entry No." += 1;
+                    LogAttachment."File Name" := DOFile.Filename;
+                    LogAttachment.Attachment := DOFile."File Blob";
+                    LogAttachment.INSERT(TRUE);
+                  END;
+                UNTIL DOFile.NEXT = 0;
+            END;
+          END;
+
+          EMailLog.INSERT(TRUE);
+          DOEvents.OnLogCreated(EMailLog);
+
+          IF FirstLogEntryNo = 0 THEN
+            FirstLogEntryNo := EMailLog."Entry No.";
+        UNTIL FilterRecord.NEXT = 0;
+
+        EXIT(FirstLogEntryNo);
+      END;
+    END;
+
+    [External]
+    PROCEDURE CreateLogEntry@6(EMailLog@1000 : Record 6175273;EMailTemplateCode@1002 : Code[20]);
+    VAR
+      DOEvents@1003 : Codeunit 6175298;
+      RecRef@1001 : RecordRef;
+    BEGIN
+      EMailLog.INSERT;
+      DOEvents.OnLogCreated(EMailLog);
+
+      RecRef.GETTABLE(EMailLog);
+      UsageMgt.LogUsage('MAIL', 1, EMailTemplateCode, RecRef.RECORDID);
+      RecRef.CLOSE;
+    END;
+
+    [External]
+    PROCEDURE MoveLogs@10(IsBackgroundJob@1000 : Boolean);
+    VAR
+      DOSetup@1005 : Record 6175281;
+      DOLog@1004 : Record 6175273;
+      Window@1003 : Dialog;
+      NoOfRec@1002 : Integer;
+      i@1001 : Integer;
+    BEGIN
+      DOSetup.GET();
+
+      IF NOT IsBackgroundJob THEN
+        Window.OPEN('Moving logged e-mail and attachments.\Progress: @1@@@@@@@@@@@@@@@@@@');
+
+      CASE DOSetup."Log Storage Type" OF
+        DOSetup."Log Storage Type"::Database:
+          DOLog.SETFILTER("Stored At", '<>%1&<>%2', DOLog."Stored At"::Database, DOLog."Stored At"::"No Data");
+        DOSetup."Log Storage Type"::"File System":
+          DOLog.SETFILTER("Stored At", '<>%1&<>%2', DOLog."Stored At"::"File System", DOLog."Stored At"::"No Data");
+        DOSetup."Log Storage Type"::"Azure Blob Storage":
+          DOLog.SETFILTER("Stored At", '<>%1&<>%2', DOLog."Stored At"::"Azure Blob Storage", DOLog."Stored At"::"No Data");
+      END;
+
+      NoOfRec := DOLog.COUNT;
+      IF DOLog.FINDSET THEN
+        REPEAT
+          i += 1;
+          IF NOT IsBackgroundJob THEN
+            Window.UPDATE(1, ROUND((i / NoOfRec) * 10000, 1, '<'));
+
+          CASE DOSetup."Log Storage Type" OF
+            DOSetup."Log Storage Type"::Database:
+              DOLog.MoveEMailToBlob();
+            DOSetup."Log Storage Type"::"File System":
+              DOLog.MoveEMailToFile(DOSetup."Log Archive Path", FALSE);
+            DOSetup."Log Storage Type"::"Azure Blob Storage":
+              DOLog.MoveEmalToAzureBlob(FALSE);
+          END;
+        UNTIL DOLog.NEXT = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

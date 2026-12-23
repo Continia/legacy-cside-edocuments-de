@@ -1,0 +1,105 @@
+OBJECT Codeunit 6175295 CDO Recipient Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=04-09-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.02.02;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6175283=rm,
+                TableData 6175315=ri;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE AddRecipient@1160940003(VAR Recipients@1160940000 : Text[1024];NewRecipient@1160940001 : Text[1024]) : Boolean;
+    BEGIN
+      IF NewRecipient = '' THEN
+        EXIT(FALSE);
+      IF Recipients = '' THEN
+        Recipients := NewRecipient
+      ELSE
+        Recipients := Recipients + ';' + NewRecipient;
+      EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE AddRecipientsFromTable@1000000004(VAR EMailRecipients@1000000000 : Record 6175272;VAR Recipients@1000000001 : Text[1024];VAR Cc@1000000002 : Text[1024];VAR Bcc@1000000003 : Text[1024];VAR FirstToContactNo@1000000004 : Code[20];VAR DoNotAttachOpenDoc@1160040000 : Boolean) ReturnValue : Boolean;
+    VAR
+      NewRecipient@1160040001 : Text[1024];
+    BEGIN
+      IF EMailRecipients.FINDSET THEN BEGIN
+        REPEAT
+          NewRecipient := EMailRecipients.GetEMailAddress;
+          CASE EMailRecipients."Recipient Type" OF
+            EMailRecipients."Recipient Type"::"To":
+              BEGIN
+                IF FirstToContactNo = '' THEN
+                  FirstToContactNo := EMailRecipients."Contact No.";
+                IF AddRecipient(Recipients,NewRecipient) THEN
+                  ReturnValue := TRUE;
+              END;
+            EMailRecipients."Recipient Type"::Cc:
+              AddRecipient(Cc,NewRecipient);
+            EMailRecipients."Recipient Type"::Bcc:
+              AddRecipient(Bcc,NewRecipient);
+          END;
+          IF EMailRecipients."Do not Attach Open Documents" THEN
+            DoNotAttachOpenDoc := TRUE;
+        UNTIL EMailRecipients.NEXT = 0;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ShowRecipientsSetup@2(VAR EMailTemplateHeader@1001 : Record 6175283);
+    VAR
+      TemplateRecipientSetup@1000 : Record 6175315;
+    BEGIN
+      MoveRecipientFromHeaderToTable(EMailTemplateHeader,TemplateRecipientSetup);
+      TemplateRecipientSetup.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+      PAGE.RUN(0,TemplateRecipientSetup);
+    END;
+
+    [External]
+    PROCEDURE MoveRecipientFromHeaderToTable@1(VAR EMailTemplateHeader@1000 : Record 6175283;VAR TemplateRecipientSetup@1003 : Record 6175315);
+    BEGIN
+      IF (EMailTemplateHeader."E-Mail Recipients Field" = 0) AND (EMailTemplateHeader."E-Mail Address Field" = '') THEN
+        EXIT;
+
+      TemplateRecipientSetup.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+      IF NOT TemplateRecipientSetup.ISEMPTY THEN
+        EXIT;
+
+      TemplateRecipientSetup."E-Mail Template Code" := EMailTemplateHeader.Code;
+      TemplateRecipientSetup.Priority := '1';
+
+      IF EMailTemplateHeader."E-Mail Recipients Field" > 0 THEN BEGIN
+        TemplateRecipientSetup.INIT();
+        TemplateRecipientSetup."E-Mail Recipients Field" := EMailTemplateHeader."E-Mail Recipients Field";
+        TemplateRecipientSetup.INSERT();
+        TemplateRecipientSetup.Priority := INCSTR(TemplateRecipientSetup.Priority);
+        EMailTemplateHeader."E-Mail Recipients Field" := 0;
+      END;
+
+      IF EMailTemplateHeader."E-Mail Address Field" <> '' THEN BEGIN
+        TemplateRecipientSetup.INIT();
+        TemplateRecipientSetup."E-Mail Address Field" := EMailTemplateHeader."E-Mail Address Field";
+        TemplateRecipientSetup.INSERT();
+        EMailTemplateHeader."E-Mail Address Field" := '';
+      END;
+
+      IF NOT EMailTemplateHeader.ISTEMPORARY THEN
+        EMailTemplateHeader.MODIFY;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

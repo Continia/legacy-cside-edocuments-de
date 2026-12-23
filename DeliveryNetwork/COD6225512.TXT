@@ -1,0 +1,166 @@
+OBJECT Codeunit 6225512 CTS-CDN Export eBilling Config
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      SaveFileDialogTxt@1000 : TextConst 'DAN=Gem eFakturering konfiguration til;DEU=Speichern Sie die XML-Strukturkonfiguration unter;ENU=Save the XML structure configuration to;ESP=Guardar la configuraci¢n de la estructura XML en;FIN=Tallenna XML-rakenteen asetukset kohteeseen;FRA=Enregistrer la configuration de la structure XML dans;NLD=Sla de XML Structuur Configuratie op in;NOR=Lagre XML strukturkonfigurasjon til;PLK=Zapisz konfiguracj© struktury XML w;SVE=Spara XML-strukturkonfigurationen till;PTG=Grave a configura‡Æo da estrutura XML em';
+      ConfigurationExportSuccessfullMsg@1003 : TextConst 'DAN=eBilling konfigurationen blev succesfuldt eksporteret.;DEU=Die XML-Strukturkonfiguration wurde erfolgreich exportiert.;ENU=The XML structure configuration was exported successfully.;ESP=Configuraci¢n de estructura XML exportada correctamente.;FIN=XML-rakenteen kokoonpanon vienti onnistui.;FRA=La configuration de la structure XML a ‚t‚ export‚e avec succŠs.;NLD=De XML Structuur Configuratie is succesvol ge‰xporteerd.;NOR=XML strukturkonfigurasjonen ble eksportert.;PLK=Konfiguracja struktury XML zostaˆa pomy˜lnie wyeksportowana.;SVE=XML-strukturkonfigurationen exporterades framg†ngsrikt.;PTG=A configura‡Æo da estrutura XML foi exportada com sucesso.';
+
+    PROCEDURE ExportEBillingConfiguration@2();
+    VAR
+      ClientFilePath@1001 : Text;
+      XmlDoc@1000 : Codeunit 6192820;
+      WriteStream@1003 : OutStream;
+      ReadStream@1006 : InStream;
+      TempFile@1002 : TEMPORARY Record 6192839;
+    BEGIN
+      StoreEBillingTablesToXml(XmlDoc);
+
+      TempFile.Data.CREATEOUTSTREAM(WriteStream);
+      XmlDoc.SaveToStream(WriteStream);
+      TempFile.Data.CREATEINSTREAM(ReadStream);
+      ClientFilePath := 'config.xml';
+      DOWNLOADFROMSTREAM(ReadStream,SaveFileDialogTxt,'','xml files (*.xml)|*.xml|All files (*.*)|*.*',ClientFilePath);
+
+      MESSAGE(ConfigurationExportSuccessfullMsg);
+    END;
+
+    LOCAL PROCEDURE StoreEBillingTablesToXml@4(XmlDoc@1001 : Codeunit 6192820);
+    VAR
+      TablesXmlNode@1000 : Codeunit 6192821;
+    BEGIN
+      XmlDoc.CreateNode(TablesXmlNode,'element','Data','');
+      XmlDoc.AppendChild(TablesXmlNode);
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN eDocuments Setup");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN Mapping Keywords");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN eDoc. Field Config");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN Code List");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN Code List Value");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN eDoc. Response Type");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN eDoc. Line Action");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN Electronic Format");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN XML Structure Setup");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN XML Structure");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN XML Structure Metadata");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN Advanced Mapping");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN XML Structure Refs.");
+      ExportTableDataToXml(XmlDoc,TablesXmlNode,DATABASE::"CTS-CDN XML Structure Ext.");
+    END;
+
+    LOCAL PROCEDURE ExportTableDataToXml@5(XmlDoc@1001 : Codeunit 6192820;TablesXmlNode@1002 : Codeunit 6192821;TableNo@1000 : Integer);
+    VAR
+      TableRecRef@1004 : RecordRef;
+      TableFieldRef@1006 : FieldRef;
+      i@1007 : Integer;
+      TableXmlNode@1003 : Codeunit 6192821;
+      RecordXmlNode@1005 : Codeunit 6192821;
+    BEGIN
+      TableRecRef.OPEN(TableNo);
+      SetRecordParameters(TableRecRef);
+      XmlDoc.CreateNode(TableXmlNode,'element','Table','');
+      TablesXmlNode.AppendChild(TableXmlNode);
+      TableXmlNode.SetXmlNodeAttr('TableNo',FORMAT(TableRecRef.NUMBER));
+      IF TableRecRef.FINDSET THEN
+        REPEAT
+          XmlDoc.CreateNode(RecordXmlNode,'element','Record','');
+          RecordXmlNode.SetInnerText('');
+          TableXmlNode.AppendChild(RecordXmlNode);
+          FOR i := 1 TO TableRecRef.FIELDCOUNT DO BEGIN
+              TableFieldRef := TableRecRef.FIELDINDEX(i);
+            IF NOT SkipField(TableNo,TableFieldRef.NUMBER) THEN
+              AssignValueToXml(RecordXmlNode,TableFieldRef);
+          END;
+        UNTIL TableRecRef.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE AssignValueToXml@6(RecordXmlNode@1001 : Codeunit 6192821;TableFieldRef@1000 : FieldRef);
+    VAR
+      Field@1002 : Record 2000000041;
+      TempBool@1003 : Boolean;
+      TempDate@1006 : Date;
+      TempDec@1007 : Decimal;
+      AttributeName@1004 : Text;
+      XMLLibrary@1005 : Codeunit 6192819;
+      TempFile@1008 : Record 6192839;
+      ConvertBase64@1010 : Codeunit 6225399;
+    BEGIN
+      IF FORMAT(TableFieldRef.CLASS) <> 'Normal' THEN
+        EXIT;
+
+      Field.GET(TableFieldRef.RECORD.RECORDID.TABLENO,TableFieldRef.NUMBER);
+      AttributeName := STRSUBSTNO('Field%1',TableFieldRef.NUMBER); // Adding 'Field' to the front of the name because of XML attribute naming requirements
+
+      CASE Field.Type OF
+        Field.Type::Boolean:
+          BEGIN
+            IF UPPERCASE(FORMAT(TableFieldRef.VALUE,0,9)) = 'TRUE' THEN
+              TempBool := TRUE
+            ELSE
+              IF UPPERCASE(FORMAT(TableFieldRef.VALUE,0,9)) = 'FALSE' THEN
+                TempBool := FALSE
+              ELSE
+                EVALUATE(TempBool,FORMAT(TableFieldRef.VALUE,0,9));
+            RecordXmlNode.SetXmlNodeAttr(AttributeName,XMLLibrary.Bool2Text(TempBool));
+          END;
+        Field.Type::Date:
+          BEGIN
+            IF FORMAT(TableFieldRef.VALUE) <> '' THEN BEGIN
+              EVALUATE(TempDate,FORMAT(TableFieldRef.VALUE,0,9),9);
+              RecordXmlNode.SetXmlNodeAttr(AttributeName,XMLLibrary.Date2Text(TempDate));
+            END;
+          END;
+        Field.Type::Decimal:
+          BEGIN
+            EVALUATE(TempDec,FORMAT(TableFieldRef.VALUE,0,9),9);
+            RecordXmlNode.SetXmlNodeAttr(AttributeName,XMLLibrary.Dec2Text(TempDec));
+          END;
+        Field.Type::BLOB:
+          BEGIN
+            TableFieldRef.CALCFIELD();
+            TempFile.Data := TableFieldRef.VALUE;
+            IF TempFile.Data.HASVALUE THEN BEGIN
+              RecordXmlNode.SetXmlNodeAttr(AttributeName,ConvertBase64.ToBase64String(TempFile));
+            END;
+          END;
+        ELSE
+          RecordXmlNode.SetXmlNodeAttr(AttributeName,FORMAT(TableFieldRef.VALUE,0,9));
+      END;
+    END;
+
+    LOCAL PROCEDURE SkipField@1(TableNo@1000 : Integer;FieldNo@1001 : Integer) : Boolean;
+    BEGIN
+      CASE TableNo OF
+        DATABASE::"CTS-CDN Code List Value":
+          EXIT(FieldNo IN [20,25]);
+        DATABASE::"CTS-CDN XML Structure Setup":
+          EXIT(FieldNo IN [10]);
+      END;
+    END;
+
+    LOCAL PROCEDURE SetRecordParameters@3(VAR TableRecRef@1000 : RecordRef);
+    BEGIN
+      CASE TableRecRef.NUMBER OF
+        DATABASE::"CTS-CDN XML Structure":
+          TableRecRef.CURRENTKEYINDEX(2);
+        DATABASE::"CTS-CDN XML Structure Metadata":
+          TableRecRef.CURRENTKEYINDEX(2);
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

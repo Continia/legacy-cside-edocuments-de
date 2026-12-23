@@ -1,0 +1,62 @@
+OBJECT Codeunit 6086227 CTS-CDN DC Proxy
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-08-23;
+    Time=01:00:00;
+    Version List=DNW19.00.00.6.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE DocumentCategoryLookup@6085574(VAR Text@6085574 : Text[1024];VAR DocCatCode@6085573 : Code[20]);
+    BEGIN
+      OnDocCategoryLookup(Text,DocCatCode);
+    END;
+
+    PROCEDURE InvalidCharsInNoSeriesByCode@6086220(NoSeriesCode@6086220 : Code[20]);
+    BEGIN
+      OnInvalidCharsInNoSeriesByCode(NoSeriesCode);
+    END;
+
+    PROCEDURE GetCultureNameById@1(LanguageId@1000 : Integer) LanguageCode : Text[30];
+    BEGIN
+      OnGetCultureNameById(LanguageId,LanguageCode);
+    END;
+
+    PROCEDURE GetSetupBaseUrl@2() SetupBaseUrl : Text;
+    BEGIN
+      OnGetSetupBaseUrl(SetupBaseUrl);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnDocCategoryLookup@5(VAR Text@1000 : Text[1024];VAR DocCatCode@1001 : Code[20]);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnInvalidCharsInNoSeriesByCode@6086221(NoSeriesCode@6086220 : Code[20]);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnGetCultureNameById@3(LanguageId@1000 : Integer;VAR ReturnLangCode@1001 : Text[30]);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnGetSetupBaseUrl@4(VAR SetupBaseUrl@1000 : Text);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

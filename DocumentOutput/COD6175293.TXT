@@ -1,0 +1,91 @@
+OBJECT Codeunit 6175293 CDO Download and Create AddIns
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-02-22;
+    Time=14:00:00;
+    Version List=CDOW110.00.00.5.03;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+
+            CreateAddIn('Continia.DocumentOutput.Outlook','98e41474e7af1717','Continia Document Output Outlook','',1);
+            CreateAddIn('Microsoft.Office.Interop.Outlook','71e9bce111e9429c','Microsoft Office Outlook','',1);
+            CreateAddIn('Microsoft.Office.Interop.OutlookViewCtl','71e9bce111e9429c','Microsoft Office Outlook','',1);
+
+            DeleteAddIn('Continia.DocumentOutput.HtmlEditor','a200f6a15861727e','1.0.0.0');
+            DeleteAddIn('Continia.DocumentOutput.HtmlEditor','a200f6a15861727e','1.0.1.0');
+            DeleteAddIn('Continia.DocumentOutput.HtmlEditor','a200f6a15861727e','1.2.0.0');
+            DeleteAddIn('Continia.DocumentOutput.HtmlEditor','a200f6a15861727e','2.0.1.0');
+            DeleteAddIn('Continia.DocumentOutput.HtmlEditor','a200f6a15861727e','2.0.2.0');
+            CreateAddIn('ControlAddIn/Continia.DocumentOutput.HtmlEditor','a200f6a15861727e','Continia Document Output HtmlEditor','2.0.4.0',0);
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1001 : TextConst 'DAN=Kan ikke oprette %1;DEU=%1 kann nicht erstellt werden;ENU=Cannot create %1;ESP=No se puede crear %1;FRA=Impossible de cr‚er %1;NLD=Kan %1 niet creeeren;NOR=Kan ikke opprette %1;SVE=Kan inte skapa %1';
+      Text002@1000 : TextConst 'DAN=Henter og installere klient add-ins...;DEU=Download und Installation von Client Add-ins...;ENU=Downloading and installing Client Add-ins...;ESP=Descargando e instalando Add-ins cliente...;FRA=T‚l‚chargement et installation des Client Add-ins...;NLD=Downloaden en installeren client add-ins...;NOR=Nedlaster og installere klient apps...;SVE=H„mtar och installerar klienttill„gg...';
+      Text003@1002 : TextConst 'DAN=Kunne ikke downloade %1\%2;DEU=%1\%2 konnte nicht heruntergeladen werden;ENU=Could not download %1\%2;ESP=No se pudo descargar %1\%2;FRA=Impossible de t‚l‚charger %1\%2;NLD=Kan %1\%2 niet downloaden;NOR=Kunne ikke laste ned %1\%2;SVE=Det gick inte att ladda ner %1\%2';
+
+    LOCAL PROCEDURE CreateAddIn@1(AddInName@1001 : Text;PublicKeyToken@1002 : Text;Description@1003 : Text;Version@1009 : Text;Category@1008 : Integer);
+    VAR
+      AddIn@1000 : Record 2000000069;
+      WebClient@1004 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.WebClient";
+      FileMgt@1006 : Codeunit 419;
+      Window@1007 : Dialog;
+      ServerFileName@1005 : Text;
+    BEGIN
+      Window.OPEN(Text002);
+      AddIn.INIT;
+      IF STRPOS(AddInName,'/') > 0 THEN
+        AddIn."Add-in Name" := COPYSTR(AddInName,STRPOS(AddInName,'/') + 1)
+      ELSE
+        AddIn."Add-in Name" := AddInName;
+      AddIn.Category := Category;
+      AddIn."Public Key Token" := PublicKeyToken;
+      AddIn.Description := Description;
+      AddIn.Version := Version;
+
+      IF AddIn.INSERT THEN;
+
+      AddIn.CALCFIELDS(Resource);
+      IF NOT AddIn.Resource.HASVALUE THEN BEGIN
+        ServerFileName := FileMgt.ServerTempFileName('zip');
+        IF TryDownloadFile(AddInName,Version,ServerFileName) THEN BEGIN
+          AddIn.Resource.IMPORT(ServerFileName);
+          AddIn.MODIFY;
+        END ELSE
+          ERROR(Text003,AddInName,GETLASTERRORTEXT);
+      END;
+    END;
+
+    LOCAL PROCEDURE DeleteAddIn@2(AddInName@1004 : Text;PublicKeyToken@1003 : Text;Version@1001 : Text);
+    VAR
+      AddIn@1000 : Record 2000000069;
+    BEGIN
+      IF AddIn.GET(AddInName,PublicKeyToken,Version) THEN
+        AddIn.DELETE;
+    END;
+
+    [TryFunction]
+    LOCAL PROCEDURE TryDownloadFile@5(AddInName@1000 : Text;Version@1003 : Text;ServerFileName@1001 : Text);
+    VAR
+      WebClient@1002 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.WebClient";
+    BEGIN
+      WebClient := WebClient.WebClient;
+      IF ISNULL(WebClient) THEN
+        ERROR(Text001,'WebClient');
+      IF Version = '' THEN
+        WebClient.DownloadFile(STRSUBSTNO('https://productsetup.continiaonline.com/api/getfile?filename=%1.zip',AddInName),ServerFileName)
+      ELSE
+        WebClient.DownloadFile(STRSUBSTNO('https://productsetup.continiaonline.com/api/getfile?filename=%1-%2.zip',AddInName,Version),ServerFileName);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,1814 @@
+OBJECT Table 6175284 CDO E-Mail Template Line
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-12-24;
+    Time=15:26:25;
+    Version List=CDOW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    OnInsert=VAR
+               EMailTemplateHeader@1160040000 : Record 6175283;
+             BEGIN
+               IF EMailTemplateHeader.GET("E-Mail Template Code") THEN BEGIN
+                 "Template Variant Field No." := EMailTemplateHeader."Template Variant Field No.";
+                 "Dimension Code" := EMailTemplateHeader."Dimension Code";
+               END;
+             END;
+
+    OnDelete=VAR
+               EMailTemplateAttachment@1160040000 : Record 6175274;
+               EMailTemplLineReport@1000 : Record 6175307;
+             BEGIN
+               EMailTemplateAttachment.SetTemplateFilter(Rec);
+               EMailTemplateAttachment.DELETEALL();
+               EMailTemplLineReport.SetEMailTemplateLineFilter(Rec);
+               EMailTemplLineReport.DELETEALL();
+             END;
+
+    OnRename=VAR
+               EMailTemplateAttachment@1000 : Record 6175274;
+               EMailTemplLineReport@1001 : Record 6175307;
+             BEGIN
+               IF ("Language Code" <> xRec."Language Code") OR ("Template Variant Value Code" <> xRec."Template Variant Value Code") THEN BEGIN
+                 EMailTemplateAttachment.SetTemplateFilter(xRec);
+                 WHILE EMailTemplateAttachment.FINDFIRST DO
+                   EMailTemplateAttachment.RENAME("E-Mail Template Code",EMailTemplateAttachment."Template Type","Language Code","Template Variant Value Code",EMailTemplateAttachment."Entry No.");
+                 EMailTemplLineReport.SetEMailTemplateLineFilter(xRec);
+                 WHILE EMailTemplLineReport.FINDFIRST DO
+                   EMailTemplLineReport.RENAME("E-Mail Template Code","Language Code","Template Variant Value Code",EMailTemplLineReport.Sequence);
+               END;
+             END;
+
+    CaptionML=[DAN=Email skabelonlinje;
+               DEU=E-Mail-Vorlagenzeile;
+               ENU=E-Mail Template Line;
+               ESP=L°nea plantilla correo electr¢nico;
+               FRA=Ligne modäle e-mail;
+               NLD=E-mailsjabloonregel;
+               NOR=E-Mail Template Line;
+               SVE=E-Mail Template Line];
+  }
+  FIELDS
+  {
+    { 1   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=Email Template Code;
+                                                              ESP=Email Template Code;
+                                                              FRA=Code modäle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-postmallkod] }
+    { 2   ;   ;Language Code       ;Code10        ;TableRelation=Language;
+                                                   CaptionML=[DAN=Sprogkode;
+                                                              DEU=Sprachcode;
+                                                              ENU=Language Code;
+                                                              ESP=C¢digo idioma;
+                                                              FRA=Code langue;
+                                                              NLD=Taalcode;
+                                                              NOR=SprÜkkode;
+                                                              SVE=SprÜkkod] }
+    { 3   ;   ;Template Variant Value Code;Code20 ;TableRelation=IF (Dimension Code=FILTER(<>'')) "Dimension Value".Code WHERE (Dimension Code=FIELD(Dimension Code));
+                                                   CaptionML=[DAN=Vërdi for variantkode;
+                                                              DEU=Variantenwert Code;
+                                                              ENU=Variant Value Code;
+                                                              ESP=C¢digo valor variable;
+                                                              FRA=Code valeur variant;
+                                                              NLD=Variant waardecode;
+                                                              NOR=Variant verdi kode;
+                                                              SVE=VariantvÑrdeskod] }
+    { 5   ;   ;Enabled             ;Boolean       ;CaptionML=[DAN=Aktiveret;
+                                                              DEU=Aktiviert;
+                                                              ENU=Enabled;
+                                                              ESP=Habilitado;
+                                                              FRA=ActivÇ;
+                                                              NLD=Ingeschakeld;
+                                                              NOR=Aktivert;
+                                                              SVE=Aktiverad] }
+    { 6   ;   ;Report-ID           ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup("CDO E-Mail Template Header".Report-ID WHERE (Code=FIELD(E-Mail Template Code)));
+                                                   CaptionML=[DAN=Rapport-ID;
+                                                              DEU=Berichts-ID;
+                                                              ENU=Report-ID;
+                                                              ESP=ID de informe;
+                                                              FRA=ID Çtat;
+                                                              NLD=Rapport ID;
+                                                              NOR=Rapport ID;
+                                                              SVE=Rapport-ID];
+                                                   Editable=No }
+    { 7   ;   ;File Name           ;Text250       ;CaptionML=[DAN=Filnavn;
+                                                              DEU=Dateiname;
+                                                              ENU=File Name;
+                                                              ESP=Nombre archivo;
+                                                              FRA=Nom fichier;
+                                                              NLD=Bestandsnaam;
+                                                              NOR=Fil navn;
+                                                              SVE=Filnamn] }
+    { 8   ;   ;First Table in Report;Integer      ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup("CDO E-Mail Template Header"."First Table in Report" WHERE (Code=FIELD(E-Mail Template Code)));
+                                                   CaptionML=[DAN=Fõrste tabel i rapport;
+                                                              DEU=Erste Tabelle im Bericht;
+                                                              ENU=First Table in Report;
+                                                              ESP=Primera tabla en informe;
+                                                              FRA=Premiäre table Çtat;
+                                                              NLD=Eerste tabel in rapport;
+                                                              NOR=Fõrste tabell i rapport;
+                                                              SVE=Fîrsta tabell i rapport];
+                                                   BlankZero=Yes;
+                                                   Editable=No }
+    { 9   ;   ;Combined Docs. File Name;Text250   ;CaptionML=[DAN=Samlede PDF'er filnavn;
+                                                              DEU=Dateiname zusammengefÅgte Belege;
+                                                              ENU=Combined Docs. File Name;
+                                                              ESP=Nombre archivo docs. combinados;
+                                                              FRA=Nom fichier doc. combinÇs;
+                                                              NLD=Gecombineerde Docs. Bestandsnaam;
+                                                              NOR=Kombinert Docs. filnavn;
+                                                              SVE=Kombinerade Docs. Filnamn] }
+    { 10  ;   ;Template Variant Field No.;Integer ;CaptionML=[DAN=Variant feltnr.;
+                                                              DEU=Variantenfeld Nr.;
+                                                              ENU=Variant Field No.;
+                                                              ESP=Variant Field No.;
+                                                              FRA=N¯ du champ dynamique.;
+                                                              NLD=Variant Veldnummer.;
+                                                              NOR=Variant felt nr.;
+                                                              SVE=VariantfÑltnr.];
+                                                   BlankZero=Yes }
+    { 12  ;   ;Dimension Code      ;Code20        ;TableRelation=Dimension;
+                                                   CaptionML=[DAN=Dimensionskode;
+                                                              DEU=Dimensionscode;
+                                                              ENU=Dimension Code;
+                                                              ESP=C¢digo dimensi¢n;
+                                                              FRA=Code axe analytique;
+                                                              NLD=Dimensiecode;
+                                                              NOR=Dimensjonskode;
+                                                              SVE=Dimensionskod] }
+    { 14  ;   ;Reports             ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CDO E-Mail Templ. Line Report" WHERE (E-Mail Template Code=FIELD(E-Mail Template Code),
+                                                                                                            Language Code=FIELD(Language Code),
+                                                                                                            Template Variant Value Code=FIELD(Template Variant Value Code)));
+                                                   CaptionML=[DAN=Rapporter;
+                                                              DEU=Berichte;
+                                                              ENU=Reports;
+                                                              ESP=Informes;
+                                                              FRA=êtats;
+                                                              NLD=Rapporten;
+                                                              NOR=Rapporter;
+                                                              SVE=Rapporter];
+                                                   BlankZero=Yes;
+                                                   Editable=Yes }
+    { 16  ;   ;Standard report     ;Option        ;CaptionML=[DAN=Standardrapport;
+                                                              DEU=Standardbericht;
+                                                              ENU=Standard report;
+                                                              ESP=Informe est†ndar;
+                                                              FRA=Rapport standard;
+                                                              NLD=Standaardrapport;
+                                                              NOR=Standardrapport;
+                                                              SVE=Standardrapport];
+                                                   OptionCaptionML=;
+                                                   OptionString=,Sales Quote,Sales Order Confirmation,Return Order Confirmation,Posted Sales Shipment,Posted Sales Invoice,Posted Sales Credit Memo,Sales Return Receipt,,,,,,Issued Finance Charge Memo,Issued Reminder,Customer Statement,,,,,,Service Contract,Service Item Worksheet,Service Shipment,Posted Service Invoice,Posted Service Credit Memo,,,,,,Purchase Quote,Purchase Order }
+    { 17  ;   ;Custom Report Layout ID;Integer    ;TableRelation="Custom Report Layout" WHERE (Report ID=FIELD(Report-ID));
+                                                   CaptionML=[DAN=Rapportlayout ID;
+                                                              DEU=Benutzerdefinierter Bericht Layout-ID;
+                                                              ENU=Custom Report Layout ID;
+                                                              ESP=Id. dise§o de informe personalizado;
+                                                              FRA=ID Çtat mise en page personnalisÇ;
+                                                              NLD=Aangepaste Rapport Layout ID;
+                                                              NOR=Egendefinert rapportoppsett ID;
+                                                              SVE=Anpassad rapport Layout-ID] }
+    { 18  ;   ;Custom Report Layout Code;Code20   ;CaptionML=[DAN=Rapportlayout kode;
+                                                              DEU=Benutzerdefinierter Bericht Layout Code;
+                                                              ENU=Custom Report Layout Code;
+                                                              ESP=C¢digo de dise§o de informe personalizado;
+                                                              FRA=Code Çtat mise en page personnalisÇ;
+                                                              NLD=Aangepaste Rapport Layout Code;
+                                                              NOR=Egendefinert rapportoppsett kode;
+                                                              SVE=Anpassad rapport Layout-kod] }
+    { 19  ;   ;Report Layout Description;Text250  ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup("Custom Report Layout".Description WHERE (Code=FIELD(Custom Report Layout Code)));
+                                                   OnLookup=BEGIN
+                                                              LookupReportLayout;
+                                                            END;
+
+                                                   CaptionML=[DAN=Rapportlayout beskrivelse;
+                                                              DEU=Berichtslayout Beschreibung;
+                                                              ENU=Report Layout Description;
+                                                              ESP=Descripci¢n dise§o informe;
+                                                              FRA=Description mise en page Çtat;
+                                                              NLD=Rapport Layout Beschrijving;
+                                                              NOR=Report Layout beskrivelse;
+                                                              SVE=Beskrivning av Layout];
+                                                   Editable=No }
+    { 20  ;   ;Subject Template    ;BLOB          ;CaptionML=[DAN=Emne skabelon;
+                                                              DEU=Betreff-Vorlage;
+                                                              ENU=Subject Template;
+                                                              ESP=Plantilla asunto;
+                                                              FRA=Modäle sujet;
+                                                              NLD=Onderwerpsjabloon;
+                                                              NOR=Emne mal;
+                                                              SVE=émnesmall] }
+    { 21  ;   ;Outlook E-Mail Template;BLOB       ;CaptionML=[DAN=Outlook email skabelon;
+                                                              DEU=Outlook E-Mail-Vorlage;
+                                                              ENU=Outlook Email Template;
+                                                              ESP=Outlook Email Template;
+                                                              FRA=Modäle e-mail Outlook;
+                                                              NLD=E-mailsjabloon van Outlook;
+                                                              NOR=Outlook e-post mal;
+                                                              SVE=Outlook e-postmall] }
+    { 22  ;   ;SMTP E-Mail Template;BLOB          ;CaptionML=[DAN=SMTP email skabelon;
+                                                              DEU=SMTP E-Mail-Vorlage;
+                                                              ENU=SMTP Email Template;
+                                                              ESP=SMTP Email Template;
+                                                              FRA=Modäle e-mail SMTP;
+                                                              NLD=SMTP-e-mailsjabloon;
+                                                              NOR=SMTP e-post mal;
+                                                              SVE=SMTP e-postmall] }
+    { 23  ;   ;HTML E-Mail Template;BLOB          ;CaptionML=[DAN=HTML email skabelon;
+                                                              DEU=HTML E-Mail Vorlage;
+                                                              ENU=HTML Email Template;
+                                                              ESP=HTML Email Template;
+                                                              FRA=Modäle e-mail HTML;
+                                                              NLD=HTML-e-mailsjabloon;
+                                                              NOR=HTML e-post mal;
+                                                              SVE=HTML e-post mall] }
+    { 24  ;   ;Use Html Template in Outlook;Boolean;
+                                                   CaptionML=[DAN=Brug HTML-skabelon i Outlook;
+                                                              DEU=HTML-Vorlage in Outlook verwenden;
+                                                              ENU=Use Html Template in Outlook;
+                                                              ESP=Utilizar plantilla Html en Outlook;
+                                                              FRA=Utiliser modäle HTML dans Outlook;
+                                                              NLD=HTML-sjabloon gebruiken in Outlook;
+                                                              NOR=Bruk Html mal i Outlook;
+                                                              SVE=AnvÑnd Html-mall i Outlook] }
+    { 25  ;   ;Plain Text E-Mail Template;BLOB    ;CaptionML=[DAN=Almindelig tekst email skabelon;
+                                                              DEU=Nur-Text-E-Mail-Vorlage;
+                                                              ENU=Plain Text Email Template;
+                                                              ESP=Plain Text Email Template;
+                                                              FRA=Modäle e-mail en texte brut;
+                                                              NLD=Platte tekst e-mail sjabloon;
+                                                              NOR=Vanlig tekst e-postmal;
+                                                              SVE=E-postmall fîr vanlig text] }
+    { 30  ;   ;Mail Format         ;Option        ;CaptionML=[DAN=Mailformat;
+                                                              DEU=E-Mail-Format;
+                                                              ENU=Mail format;
+                                                              ESP=Formato correo;
+                                                              FRA=Format e-mail;
+                                                              NLD=Mailformaat;
+                                                              NOR=E-post format;
+                                                              SVE=E-Post format];
+                                                   OptionCaptionML=[DAN=HTML,Almindelig tekst,RTF;
+                                                                    DEU=HTML,Nur-Text,RTF;
+                                                                    ENU=HTML,Plain Text,RTF;
+                                                                    ESP=HTML,Texto sencillo,RTF;
+                                                                    FRA=HTML,Texte Plain,RTF;
+                                                                    NLD=HTML,Tekst zonder opmaak,RTF;
+                                                                    NOR=HTML,Plain Text,RTF;
+                                                                    SVE=HTML,Plain Text,RTF];
+                                                   OptionString=HTML,Plain Text,RTF }
+    { 32  ;   ;Use Outlook Signature;Boolean      ;CaptionML=[DAN=Brug Outlook signatur;
+                                                              DEU=Benutze Outlook-Signatur;
+                                                              ENU=Use Outlook Signature;
+                                                              ESP=Utilizar firma de Outlook;
+                                                              FRA=Utilisation signature Outlook;
+                                                              NLD=Gebruik Outlookhandtekening;
+                                                              NOR=Bruk Outlook signatur;
+                                                              SVE=AnvÑnd Outlook signatur] }
+    { 33  ;   ;Mail Importance     ;Option        ;InitValue=Normal;
+                                                   CaptionML=[DAN=Mail prioritet;
+                                                              DEU=E-Mail-Wichtigkeit;
+                                                              ENU=Mail Importance;
+                                                              ESP=Importancia correo;
+                                                              FRA=Importance e-mail;
+                                                              NLD=Mailbelang;
+                                                              NOR=E-post viktighet;
+                                                              SVE=E-Post betydelse];
+                                                   OptionCaptionML=[DAN=Lav,Normal,Hõj;
+                                                                    DEU=Niedrig,Normal,Hoch;
+                                                                    ENU=Low,Normal,High;
+                                                                    ESP=Bajo,Normal,Alto;
+                                                                    FRA=Bas,Normal,Haut;
+                                                                    NLD=Laag,Normaal,Hoog;
+                                                                    NOR=Lav,Normal,Hõy;
+                                                                    SVE=LÜg,Normal,Hîg];
+                                                   OptionString=Low,Normal,High }
+    { 34  ;   ;From E-Mail Address ;Text250       ;CaptionML=[DAN=Fra email adresse;
+                                                              DEU=Von E-Mail-Adresse;
+                                                              ENU=From Email Address;
+                                                              ESP=From Email Address;
+                                                              FRA=De l'adresse e-mail;
+                                                              NLD=Van e-mailadres;
+                                                              NOR=Fra E-post adresse;
+                                                              SVE=FrÜn e-postadress] }
+    { 35  ;   ;From E-Mail Name    ;Text50        ;CaptionML=[DAN=Fra email navn;
+                                                              DEU=Absender Name;
+                                                              ENU=From Email Name;
+                                                              ESP=From Email Name;
+                                                              FRA=Depuis nom e-mail;
+                                                              NLD=Van e-mail naam;
+                                                              NOR=Fra e-post navn;
+                                                              SVE=FrÜn E-postnamn] }
+    { 36  ;   ;Fixed Cc Recipient(s);Text250      ;CaptionML=[DAN=Fast cc modtager;
+                                                              DEU=Feste(r) Cc-EmpfÑnger;
+                                                              ENU=Fixed Cc Recipient(s);
+                                                              ESP=Destinatario(s) Cc fijos;
+                                                              FRA=Destinataire(s) en CC par dÇfaut;
+                                                              NLD=Vaste Cc-geadresseerde(n);
+                                                              NOR=Fast Cc modtager;
+                                                              SVE=Fasta Cc mottagare] }
+    { 37  ;   ;Fixed Bcc Recipient(s);Text250     ;CaptionML=[DAN=Fast bcc modtager;
+                                                              DEU=Feste(r) Bcc-EmpfÑnger;
+                                                              ENU=Fixed Bcc Recipient(s);
+                                                              ESP=Destinatario(s) Bcc fijos;
+                                                              FRA=Destinataire(s) en BCC par dÇfaut;
+                                                              NLD=Vaste Bcc-geadresseerde(n);
+                                                              NOR=Fast Bcc modtager;
+                                                              SVE=Fasta Bcc mottagare] }
+    { 43  ;   ;Attach/Merge Open Documents;Option ;OnValidate=BEGIN
+                                                                "Attach Open Documents" := FALSE; // Is not used anymore.
+                                                              END;
+
+                                                   CaptionML=[DAN=Vedhëft/flet Übne dokumenter;
+                                                              DEU=Offene Dokumente anhÑngen/zusammenfÅhren;
+                                                              ENU=Attach/merge open documents;
+                                                              ESP=Adjuntar/Fusionar documentos abiertos;
+                                                              FRA=Joindre/fusionner documents ouverts;
+                                                              NLD=Open documenten bijvoegen/samenvoegen;
+                                                              NOR=Legg ved/slÜ sammen Üpne dokumenter;
+                                                              SVE=Bifoga/slÜ samman îppna dokument];
+                                                   OptionCaptionML=[DAN=" ,Vedhëft som individuelle filer,Vedhëft som en fil (zip eller pdf),Flet sammen med originaldokument";
+                                                                    DEU=" ,Als einzelne Dateien anhÑngen,Als eine Datei anhÑngen (zip oder pdf),Mit Originaldokument zusammenfÅhren";
+                                                                    ENU=" ,Attach as individual files,Attach as one file (zip or pdf),Merge with original document";
+                                                                    ESP=" ,Adjuntar como archivos individuales,Adjuntar como un archivo (zip o pdf),Fusionar con el documento original";
+                                                                    FRA=" ,Joindre comme fichiers individuels,Joindre en un seul fichier (zip ou pdf),Fusionner avec document original";
+                                                                    NLD=" ,Bijvoegen als afzonderlijke bestanden,Bijvoegen als ÇÇn bestand (zip of pdf),Samenvoegen met origineel document";
+                                                                    NOR=" , Legg ved som individuelle filer, Legg ved som Çn fil (zip eller pdf), SlÜ sammen med originaldokument";
+                                                                    SVE=" ,Bifoga som enskilda filer,Bifoga som en fil (zip eller pdf),Sammanfoga med originaldokument"];
+                                                   OptionString=[ ,Attach as individual files,Attach as one file (zip or pdf),Merge with original document] }
+    { 44  ;   ;Attach Open Documents;Boolean      ;CaptionML=[DAN=Vedhëft Übne dokumenter;
+                                                              DEU=Offene Posten anhÑngen;
+                                                              ENU=Attach Open Documents;
+                                                              ESP=Adjuntar documentos abiertos;
+                                                              FRA=Joindre Documents Ouverts;
+                                                              NLD=Open documenten opslaan als bijlage;
+                                                              NOR=Legg ved èpen dokumenter;
+                                                              SVE=Bifoga Open Documents] }
+    { 45  ;   ;Attach Open Doc. File Name;Text250 ;CaptionML=[DAN=Filnavn til vedhëftede Übne dok.;
+                                                              DEU=Offene Dok. Dateinamen anfÅgen;
+                                                              ENU=Attach Open Doc. File Name;
+                                                              ESP=Nombre archivo adjuntar doc. abierto;
+                                                              FRA=Joindre Nom Fichier Ouv.;
+                                                              NLD=Open document bijlagenaam;
+                                                              NOR=Legg ved èpen dok. fil navn;
+                                                              SVE=Bifoga Open Doc. Fil Namn] }
+    { 47  ;   ;Attach Open Documents Filter;Option;CaptionML=[DAN=Vedhëft Übne dokumenter Filter;
+                                                              DEU=Filter angeh. offene Dokumente;
+                                                              ENU=Attach Open Documents Filter;
+                                                              ESP=Filtro adjuntar documentos abiertos;
+                                                              FRA=Filtre documents ouverts comme piäce jointe;
+                                                              NLD=Koppelen van geopende documenten Filter;
+                                                              NOR=Legg ved èpen Dokument filter;
+                                                              SVE=Bifoga Open Documents filter];
+                                                   OptionCaptionML=[DAN=èbne dokumenter i perioden,Alle Übne dokumenter,Forfaldne dokumenter;
+                                                                    DEU=Offene Belege in Periode,Alle offenen Belege,öberfÑllige Belege;
+                                                                    ENU=Open documents in period,All open documents,Overdue documents;
+                                                                    ESP=Docs. abiertos en el per°odo,Todos los docs. abiertos,Docs. vencidos;
+                                                                    FRA=Documents ouverts dans pÇriode,Tous documents ouverts,Documents Çchus;
+                                                                    NLD=Openstaande Documenten in periode, alle geopende documenten, vervallen documenten;
+                                                                    NOR=èpen dokumenter i perioden,Alle Üpen dokumenter,Forfalte dokumenter;
+                                                                    SVE=ôppna dokument i perioden, Alla îppna dokument, Fîrfallna dokument];
+                                                   OptionString=Open documents in period,All open documents,Overdue documents }
+    { 50  ;   ;E-Document File Name;Text250       ;CaptionML=[DAN=E-Document filnavn;
+                                                              DEU=E-Document Dateiname;
+                                                              ENU=E-Document File Name;
+                                                              ESP=Nombre del archivo documento electr¢nico;
+                                                              FRA=Nom fichier document Çlectronique;
+                                                              NLD=E-document bestandsnaam;
+                                                              NOR=e-Document filnavn;
+                                                              SVE=E-dokumentets filnamn] }
+    { 56  ;   ;Disable Combine Documents;Boolean  ;CaptionML=[DAN=Deaktiver saml dokumenter;
+                                                              DEU=Kombinierte Dokumente deaktivieren;
+                                                              ENU=Disable Combine Documents;
+                                                              ESP=Deshabilitar combinar documentos;
+                                                              FRA=DÇsactiver combinaison documents;
+                                                              NLD=Schakel Documenten combineren uit;
+                                                              NOR=Deaktiver kombinasjon av dokumenter;
+                                                              SVE=Inaktivera Kombinera dokument] }
+    { 57  ;   ;Combine Documents   ;Option        ;CaptionML=[DAN=Saml dokumenter;
+                                                              DEU=Dokumente zusammenfÅgen;
+                                                              ENU=Combine Documents;
+                                                              ESP=Combine Documents;
+                                                              FRA=Combiner documents;
+                                                              NLD=Voeg documenten samen;
+                                                              NOR=Kombiner dokumenter;
+                                                              SVE=Kombinera dokument];
+                                                   OptionCaptionML=[DAN=Saml til et dokument, En email med flere dokumenter, Deaktiver;
+                                                                    DEU=Zu einem Dokument zusammenfÅgen,Eine E-Mail mit mehreren Dokumenten,ZusammenfÅgen deaktivieren;
+                                                                    ENU=Combine to one document,One email with multiple documents,Disable combine;
+                                                                    ESP=Combine to one document,One email with multiple documents,Disable combine;
+                                                                    FRA=Combiner en un seul document,Un e-mail avec plusieurs documents,DÇsactiver la combinaison;
+                                                                    NLD=Samenvoegen tot ÇÇn document,EÇn e-mail met meerdere documenten,Samenvoegen uitschakelen;
+                                                                    NOR=Kombiner til et dokument,En e-post med flere dokumenter,Deaktiver kombinasjon;
+                                                                    SVE=Kombinera till ett dokument, Ett e-postmeddelande med flera dokument, Inaktivera kombinera];
+                                                   OptionString=Combine to one document,One email with multiple documents,Disable combine }
+    { 60  ;   ;Document Folder     ;Text250       ;OnValidate=BEGIN
+                                                                IF "Document Folder" <> '' THEN
+                                                                  IF COPYSTR("Document Folder",STRLEN("Document Folder")) <> '\' THEN
+                                                                    "Document Folder" := "Document Folder" + '\';
+                                                              END;
+
+                                                   CaptionML=[DAN=Dokument mappe;
+                                                              DEU=Dokumentenordner;
+                                                              ENU=Document Folder;
+                                                              ESP=Ruta documento;
+                                                              FRA=RÇpertoire document;
+                                                              NLD=Documentfolder;
+                                                              NOR=Dokument mappe;
+                                                              SVE=Dokument mapp] }
+    { 61  ;   ;Do Not Save to Document Folder;Boolean;
+                                                   CaptionML=[DAN=Deaktiver gem i dokumentmappe;
+                                                              DEU=Speichern im Dokumentordner deaktivieren;
+                                                              ENU=Disable Save to Document Folder;
+                                                              ESP=Disable Save to Document Folder;
+                                                              FRA=DÇsactiver l'enregistrement dans le dossier de documents;
+                                                              NLD=Opslaan in Documentmap uitschakelen;
+                                                              NOR=Deaktiver lagring til dokumentmappe;
+                                                              SVE=Inaktivera Spara till dokumentmapp] }
+    { 65  ;   ;Document Attachments Filter;Text80 ;CaptionML=[DAN=Dokumentvedhëftningsfilter;
+                                                              DEU=Filter fÅr DokumentanhÑnge;
+                                                              ENU=Document Attachments Filter;
+                                                              ESP=Filtro de documentos adjuntos;
+                                                              FRA=Filtre piäces jointes document;
+                                                              NLD=Filter voor documentbijlagen;
+                                                              NOR=Dokumentvedlegg filter;
+                                                              SVE=Dokumentbilagefilter] }
+    { 70  ;   ;Log E-Mails         ;Boolean       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup("CDO E-Mail Template Header"."Log E-Mails" WHERE (Code=FIELD(E-Mail Template Code)));
+                                                   CaptionML=[DAN=Log emails;
+                                                              DEU=Protokolliere E-Mails;
+                                                              ENU=Log Emails;
+                                                              ESP=Log Emails;
+                                                              FRA=Journal e-mails;
+                                                              NLD=Log Emails;
+                                                              NOR=Logg E-poster;
+                                                              SVE=Maillogg];
+                                                   Editable=No }
+    { 71  ;   ;Skip E-Mail in log  ;Boolean       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup("CDO E-Mail Template Header"."Skip E-Mail in log" WHERE (Code=FIELD(E-Mail Template Code)));
+                                                   CaptionML=[DAN=Gem ikke email i loggen;
+                                                              DEU=E-Mail im Protokoll Åberspringen;
+                                                              ENU=Skip Email in log;
+                                                              ESP=Skip Email in log;
+                                                              FRA=Ignorer e-mail dans le journal;
+                                                              NLD=E-mail in logboek overslaan;
+                                                              NOR=Hopp over e-postlogg;
+                                                              SVE=Hoppa îver e-post i loggen];
+                                                   Editable=No }
+    { 80  ;   ;Show Request Page   ;Boolean       ;CaptionML=[DAN=Vis anfordring;
+                                                              DEU=Zeige Request Page;
+                                                              ENU=Show Request Page;
+                                                              ESP=Mostrar solicitud de p†gina;
+                                                              FRA=Afficher page de demande;
+                                                              NLD=Toon opstartscherm;
+                                                              NOR=Vis forespõrsel side;
+                                                              SVE=Visa sidfîrfrÜga] }
+    { 81  ;   ;Request Page (xml)  ;BLOB          ;CaptionML=[DAN=Anmodnings side (xml);
+                                                              DEU=Request Page (xml);
+                                                              ENU=Request Page (xml);
+                                                              ESP=Solicitud de p†gina (xml);
+                                                              FRA=Page demande (xml);
+                                                              NLD=Opstartscherm (xml);
+                                                              NOR=Forespõrsel side (xml);
+                                                              SVE=SidfîrfrÜga (xml)] }
+    { 100 ;   ;Background PDF File Name;Text250   ;OnValidate=BEGIN
+                                                                IF "Background PDF File Name" = '' THEN
+                                                                  CLEAR("Background PDF")
+                                                                ELSE
+                                                                  SetBackgroundPDF;
+                                                              END;
+
+                                                   OnLookup=BEGIN
+                                                              SetBackgroundPDF;
+                                                            END;
+
+                                                   CaptionML=[DAN=Baggrund PDF filnavn;
+                                                              DEU=Hintergrund-PDF Dateiname;
+                                                              ENU=Background PDF File Name;
+                                                              ESP=Nombre archivo PDF fondo;
+                                                              FRA=Nom fichier PDF Fond;
+                                                              NLD=Achtergrond PDF-bestandsnaam;
+                                                              NOR=PDF bakgrunnsmal filnavn;
+                                                              SVE=PDF schablonfilnamn] }
+    { 101 ;   ;Background PDF      ;BLOB          ;CaptionML=[DAN=Baggrund PDF;
+                                                              DEU=Hintergrund-PDF;
+                                                              ENU=Background PDF;
+                                                              ESP=PDF fondo;
+                                                              FRA=PDF Fond;
+                                                              NLD=Achtergrond PDF;
+                                                              NOR=Background PDF;
+                                                              SVE=PDF schablon] }
+    { 102 ;   ;Preserve Links      ;Boolean       ;CaptionML=[DAN=Bevar links;
+                                                              DEU=VerknÅpfungen beibehalten;
+                                                              ENU=Preserve Links;
+                                                              ESP=Conservar enlaces;
+                                                              FRA=PrÇserver liens;
+                                                              NLD=Links behouden;
+                                                              NOR=Bevar linker;
+                                                              SVE=Bevara lÑnkar] }
+    { 103 ;   ;Merge PDF File Name ;Text250       ;OnValidate=BEGIN
+                                                                IF "Merge PDF File Name" = '' THEN
+                                                                  CLEAR("Merge PDF")
+                                                                ELSE
+                                                                  SetMergePDF;
+                                                              END;
+
+                                                   OnLookup=BEGIN
+                                                              SetMergePDF;
+                                                            END;
+
+                                                   CaptionML=[DAN=Flette PDF filnavn;
+                                                              DEU=ZusammengefÅgte PDF Dateiname;
+                                                              ENU=Merge PDF File Name;
+                                                              ESP=Nombre archivo combinar PDF;
+                                                              FRA=Fusionner nom fichier PDF;
+                                                              NLD=Samenvoeg-PDF-bestandsnaam;
+                                                              NOR=Flett PDF fil navn;
+                                                              SVE=SlÜ samman PDF filnamn] }
+    { 104 ;   ;Merge PDF           ;BLOB          ;CaptionML=[DAN=Flette PDF fil;
+                                                              DEU=ZusammengefÅgte PDF Datei;
+                                                              ENU=Merge PDF file;
+                                                              ESP=Combinar PDF;
+                                                              FRA=Fusionner fichier PDF;
+                                                              NLD=Merge PDF-bestand;
+                                                              NOR=Flett PDF fil;
+                                                              SVE=SlÜ samman PDF fil] }
+    { 105 ;   ;Print uses          ;Option        ;CaptionML=[DAN=Udskriv anvender;
+                                                              DEU=Drucken Åber;
+                                                              ENU=Print uses;
+                                                              ESP=Usos impresi¢n;
+                                                              FRA=Utilisation impressions;
+                                                              NLD=Afdrukgebruik;
+                                                              NOR=Utskrift bruker;
+                                                              SVE=UtskriftsanvÑndning];
+                                                   OptionCaptionML=[DAN=Rapport,PDF (fra klient),PDF (fra Service Tier);
+                                                                    DEU=Bericht, PDF (auf Client), PDF (auf Service-Tier);
+                                                                    ENU=Report,PDF (From Client),PDF (From Service Tier);
+                                                                    ESP=Informe,PDF (cliente),PDF (servidor);
+                                                                    FRA=Etat,PDF (de Client),PDF (de niveau de service);
+                                                                    NLD=Rapport,PDF (vanaf Client),PDF (van Service Tier);
+                                                                    NOR=Rapport,PDF(fra klient),PDF(fra ServiceTier);
+                                                                    SVE=Rapporten, PDF (frÜn klienten), PDF (frÜn tjÑnstnivÜ)];
+                                                   OptionString=Report,PDF (From Client),PDF (From Service Tier) }
+    { 110 ;   ;PDF Password        ;Text100       ;CaptionML=[DAN=Pdf adgangskode;
+                                                              DEU=PDF-Passwort;
+                                                              ENU=PDF Password;
+                                                              ESP=Contrase§a PDF;
+                                                              FRA=Mot de passe PDF;
+                                                              NLD=PDF-wachtwoord;
+                                                              NOR=PDF passord;
+                                                              SVE=PDF-lîsenord] }
+    { 120 ;   ;Background FP PDF File Name;Text250;OnValidate=BEGIN
+                                                                IF "Background PDF File Name" = '' THEN
+                                                                  CLEAR("Background PDF")
+                                                                ELSE
+                                                                  SetBackgroundPDF;
+                                                              END;
+
+                                                   OnLookup=BEGIN
+                                                              SetBackgroundPDF;
+                                                            END;
+
+                                                   CaptionML=[DAN=Baggrunds pdf til fõrste side filnavn;
+                                                              DEU=Hintergrund-PDF erste Seite Dateiname;
+                                                              ENU=Background First Page PDF File Name;
+                                                              ESP=Nombre fichero PDF Fondo primera p†gina;
+                                                              FRA=Nom fichier PDF premiäre page de fond;
+                                                              NLD=Achtergrond eerste pagina PDF-bestandsnaam;
+                                                              NOR=Bakgrunn fõrste side PDF-filnavn;
+                                                              SVE=Bakgrund Fîrsta sidan PDF-filnamn] }
+    { 121 ;   ;Background First Page PDF;BLOB     ;CaptionML=[DAN=Baggrunds pdf til fõrste side;
+                                                              DEU=Hintergrund-PDF erste Seite;
+                                                              ENU=Background First Page PDF;
+                                                              ESP=PDF Fondo primera p†gina;
+                                                              FRA=PDF premiäre page de fond;
+                                                              NLD=Achtergrond eerste pagina PDF;
+                                                              NOR=Bakgrunn fõrste side PDF;
+                                                              SVE=Bakgrund Fîrsta sidan PDF] }
+    { 122 ;   ;Background LP PDF File Name;Text250;OnValidate=BEGIN
+                                                                IF "Background PDF File Name" = '' THEN
+                                                                  CLEAR("Background PDF")
+                                                                ELSE
+                                                                  SetBackgroundPDF;
+                                                              END;
+
+                                                   OnLookup=BEGIN
+                                                              SetBackgroundPDF;
+                                                            END;
+
+                                                   CaptionML=[DAN=Baggrunds pdf til sidste side filnavn;
+                                                              DEU=Hintergrund-PDF letzte Seite Dateiname;
+                                                              ENU=Background Last Page PDF File Name;
+                                                              ESP=Nombre fichero PDF Fondo £ltima p†gina;
+                                                              FRA=Nom fichier PDF derniäre page de fond;
+                                                              NLD=Achtergrond laatste pagina PDF-bestandsnaam;
+                                                              NOR=Bakgrunn siste side PDF-filnavn;
+                                                              SVE=Bakgrund Sista sidan PDF-filnamn] }
+    { 123 ;   ;Background Last Page PDF;BLOB      ;CaptionML=[DAN=Baggrunds pdf til sidste side;
+                                                              DEU=Hintergrund-PDF letzte Seite;
+                                                              ENU=Background Last Page PDF;
+                                                              ESP=PDF Fondo £ltima p†gina;
+                                                              FRA=PDF derniäre page de fond;
+                                                              NLD=Achtergrond laatste pagina PDF;
+                                                              NOR=Bakgrunn siste side PDF;
+                                                              SVE=Bakgrund Sista sidan PDF] }
+    { 130 ;   ;One Page Document Background;Option;OnValidate=BEGIN
+                                                                CASE "One Page Document Background" OF
+                                                                  "One Page Document Background"::" ":
+                                                                    BEGIN
+                                                                      IF "Background First Page PDF".HASVALUE THEN
+                                                                        "One Page Document Background" := "One Page Document Background"::"First Page Background"
+                                                                      ELSE
+                                                                        IF "Background Last Page PDF".HASVALUE THEN
+                                                                          "One Page Document Background" := "One Page Document Background"::"Last Page Background"
+                                                                        ELSE
+                                                                          "One Page Document Background" := "One Page Document Background"::" ";
+                                                                    END;
+                                                                  "One Page Document Background"::"First Page Background":
+                                                                    BEGIN
+                                                                      IF NOT "Background First Page PDF".HASVALUE THEN
+                                                                        IF "Background Last Page PDF".HASVALUE THEN
+                                                                          "One Page Document Background" := "One Page Document Background"::"Last Page Background"
+                                                                        ELSE
+                                                                          "One Page Document Background" := "One Page Document Background"::" ";
+                                                                    END;
+                                                                  "One Page Document Background"::"Last Page Background":
+                                                                    BEGIN
+                                                                      IF NOT "Background Last Page PDF".HASVALUE THEN
+                                                                        IF "Background First Page PDF".HASVALUE THEN
+                                                                          "One Page Document Background" := "One Page Document Background"::"First Page Background"
+                                                                        ELSE
+                                                                          "One Page Document Background" := "One Page Document Background"::" ";
+                                                                    END;
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Baggrund til dokument pÜ en side;
+                                                              DEU=Einseitiger Beleghintergrund;
+                                                              ENU=One Page Document Background;
+                                                              ESP=Fondo de documento de una p†gina;
+                                                              FRA=Fond de document d'une page;
+                                                              NLD=êÇn pagina document achtergrond;
+                                                              NOR=Bakgrunn for en-sidet dokument;
+                                                              SVE=En sidas dokumentbakgrund];
+                                                   OptionCaptionML=[DAN=" ,Baggrund for fõrste side, Baggrund for sidste side";
+                                                                    DEU=" ,Hintergrund erste Seite,Hintergrund letzte Seite";
+                                                                    ENU=" ,First Page Background,Last Page Background";
+                                                                    ESP=" ,Fondo de la primera p†gina,Fondo de la £ltima p†gina";
+                                                                    FRA=" ,Premiäre page de fond,Derniäre page de fond";
+                                                                    NLD=" ,Eerste pagina-achtergrond,Laatste pagina-achtergrond";
+                                                                    NOR=" ,Fõrste side bakgrunn,Siste side bakgrunn";
+                                                                    SVE=" ,Fîrsta sidans bakgrund, Sista sidans bakgrund"];
+                                                   OptionString=[ ,First Page Background,Last Page Background] }
+    { 150 ;   ;Request Read Receipt;Boolean       ;CaptionML=[DAN=Anmod om kvittering for lësning;
+                                                              DEU=LesebestÑtigung anfordern;
+                                                              ENU=Request read receipt;
+                                                              ESP=Solicitar confirmaci¢n de lectura;
+                                                              FRA=Demander un accusÇ de lecture;
+                                                              NLD=Leesbevestiging vragen;
+                                                              NOR=Be om lesebekreftelse;
+                                                              SVE=BegÑr lÑskvitto] }
+    { 151 ;   ;Request Delivery Receipt;Boolean   ;CaptionML=[DAN=Anmod om kvittering for levering;
+                                                              DEU=LesebestÑtigung anfordern;
+                                                              ENU=Request delivery receipt;
+                                                              ESP=Solicitar confirmaci¢n de entrega;
+                                                              FRA=Demander un accusÇ de rÇception;
+                                                              NLD=Vraag ontvangstbevestiging;
+                                                              NOR=Be om leveringskvittering;
+                                                              SVE=BegÑr leveranskvitto] }
+  }
+  KEYS
+  {
+    {    ;E-Mail Template Code,Language Code,Template Variant Value Code;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=Vil du slette Outlook skabelonen?;DEU=Wollen Sie die Outlookvorlage lîschen?;ENU=Do you want to delete the Outlook template?;ESP=®Desea eliminar la plantilla de Outlook?;FRA=Voulez-vous supprimer le modäle Outlookˇ?;NLD=Wilt u het Outlooksjabloon verwijderen?;NOR=Vil du slette Outlook malen?;SVE=Vill du ta bort Outlook mallen?';
+      Text003@1160040001 : TextConst 'DAN=Baggrund PDF fil;DEU=Hintergrund-PDF Datei;ENU=Background PDF File;ESP=Archivo PDF fondo;FRA=Fichier PDF Fond;NLD=Achtergrond PDF-bestand;NOR=PDF bakgrunnsmal;SVE=PDF schablonfil';
+      GlobalEMailTemplateHeader@1160040003 : Record 6175283;
+      Text004@1160040002 : TextConst 'DAN=Flette PDF fil;DEU=ZusammengefÅgte PDF Datei;ENU=Merge PDF File;ESP=Combinar PDF;FRA=Fusionner fichier PDF;NLD=Merge PDF-bestand;NOR=Flett PDF fil;SVE=SlÜ samman PDF fil';
+      ToText@1160040007 : TextConst 'DAN=Til;DEU=An;ENU=To;ESP=Para;FRA=∑;NLD=Aan;NOR=Til;SVE=Till';
+      CcText@1160040006 : TextConst 'DAN=Cc;DEU=Cc;ENU=Cc;ESP=Cc;FRA=CC;NLD=Cc;NOR=Cc;SVE=Cc';
+      BccText@1160040005 : TextConst 'DAN=Bcc;DEU=Bcc;ENU=Bcc;ESP=Bcc;FRA=BCC;NLD=Bcc;NOR=Bcc;SVE=Bcc';
+      PrintText@1160040004 : TextConst 'DAN=Udskriv;DEU=Drucken;ENU=Print;ESP=Imprimir;FRA=Imprimer;NLD=Afdrukken;NOR=Skriv ut;SVE=Skriv ut';
+      SkipText@1000 : TextConst 'DAN=Spring over;DEU=öberspringen;ENU=Skip;ESP=Omitir;FRA=Sauter;NLD=Overslaan;NOR=Hopp over;SVE=Hoppa îver';
+      "E-DocText"@1002 : TextConst 'DAN=E-dok.(%1);DEU=E-Doc. (%1);ENU=E-Doc.(%1);ESP=Documento electr¢nico (%1);FRA=Doc-e (%1);NLD=E-Doc.(%1);NOR=E-Dok. (%1);SVE=E-Doc. (%1)';
+      DeleteHTMLTemplateText@1001 : TextConst 'DAN=Vil du slette HTML skabelon?;DEU=Wollen Sie die HTML Vorlage lîschen?;ENU=Do you want to delete the HTML template?;ESP=®Desea eliminar la plantilla HTML?;FRA=Voulez-vous vraiment supprimer le modäle HTML ?;NLD=Wilt u de HTML-sjabloon verwijderen?;NOR=Vil du slette HTML malen?;SVE=Vill du ta bort HTML-mallen?';
+      GlobalPrinterName@1003 : Text[250];
+      GlobalUserId@1004 : Code[50];
+      DeletePlainTextTemplate@1005 : TextConst 'DAN=Vil du slette skabelonen for almindelig tekst?;DEU=Mîchten Sie die Vorlage fÅr reinen Text lîschen?;ENU=Do you want to delete the Plain Text template?;ESP=®Desea eliminar la plantilla de Texto Simple?;FRA=Voulez-vous supprimer le modäle de texte brutˇ?;NLD=Wilt u de sjabloon voor platte tekst verwijderen?;NOR=Vil du slette malen for vanlig tekst?;SVE=Vill du ta bort mallen fîr oformaterad text?';
+
+    [External]
+    PROCEDURE FindTemplate@1160040021(ReportID@1000000000 : Integer;LanguageCode@1000000001 : Code[10];VAR RecRef@1160040000 : RecordRef) : Boolean;
+    VAR
+      EMailTemplateMgt@1160040001 : Codeunit 6175296;
+    BEGIN
+      EXIT(EMailTemplateMgt.FindTemplateWithReportID(Rec,ReportID,LanguageCode,RecRef));
+    END;
+
+    [External]
+    PROCEDURE FindTemplateWithReportIDOrReportSelection@18(ReportSelectionUsage@1003 : Integer;ReportID@1002 : Integer;LanguageCode@1001 : Code[10];VAR RecRef@1000 : RecordRef) TemplateFound : Boolean;
+    VAR
+      EMailTemplateMgt@1004 : Codeunit 6175296;
+    BEGIN
+      IF ReportSelectionUsage = -1 THEN
+        EXIT(EMailTemplateMgt.FindTemplateWithReportID(Rec,ReportID,LanguageCode,RecRef))
+      ELSE BEGIN
+        TemplateFound := EMailTemplateMgt.FindTemplateWithReportSelection(Rec,ReportSelectionUsage,LanguageCode,RecRef);
+        IF (NOT TemplateFound) AND (ReportID <> 0) THEN
+          EXIT(EMailTemplateMgt.FindTemplateWithReportID(Rec,ReportID,LanguageCode,RecRef));
+      END;
+    END;
+
+    [External]
+    PROCEDURE OpenOutlookEMail@1160940004(VAR FilterRecord@1160940001 : RecordRef;VAR VariantRecord@1000000000 : Variant;ReportSelectionUsage@1000 : Integer);
+    BEGIN
+      SendMail(FilterRecord,VariantRecord,FALSE,FALSE,ReportSelectionUsage);
+    END;
+
+    [External]
+    PROCEDURE OpenOutlookEMailWithInfo@36(VAR FilterRecord@1160940001 : RecordRef;VAR VariantRecord@1000000000 : Variant;ReportSelectionUsage@1000 : Integer;VAR InfoTemp@1001 : Record 6192860);
+    BEGIN
+      SendMailWithInfo(FilterRecord,VariantRecord,FALSE,FALSE,ReportSelectionUsage,InfoTemp);
+    END;
+
+    [External]
+    PROCEDURE SendSMTPMail@1160040015(VAR FilterRecord@1160040000 : RecordRef;VAR VariantRecord@1000000000 : Variant;ReportSelectionUsage@1000 : Integer);
+    BEGIN
+      SendMail(FilterRecord,VariantRecord,TRUE,FALSE,ReportSelectionUsage);
+    END;
+
+    [External]
+    PROCEDURE SendSMTPMailWithInfo@37(VAR FilterRecord@1160040000 : RecordRef;VAR VariantRecord@1000000000 : Variant;ReportSelectionUsage@1000 : Integer;VAR InfoTemp@1001 : Record 6192860);
+    BEGIN
+      SendMailWithInfo(FilterRecord,VariantRecord,TRUE,FALSE,ReportSelectionUsage,InfoTemp);
+    END;
+
+    [External]
+    PROCEDURE HandleDoc@2(VAR FilterRecord@1001 : RecordRef;VAR VariantRecord@1000 : Variant;ReportSelectionUsage@1002 : Integer);
+    BEGIN
+      SendMail(FilterRecord,VariantRecord,TRUE,TRUE,ReportSelectionUsage);
+    END;
+
+    [External]
+    PROCEDURE QueueMail@1160040014(VAR FilterRecord@1160040002 : RecordRef;VAR VariantRecord@1160040001 : Variant;ReportSelectionUsage@1000 : Integer;BatchNo@1003 : Integer);
+    VAR
+      EMailTemplateHeader@1001 : Record 6175283;
+      DocOutputQueueEntry@1160040000 : Record 6175282;
+      FRef@1002 : FieldRef;
+    BEGIN
+      IF DocOutputQueueEntry.IsInQueue(FilterRecord,"E-Mail Template Code") THEN
+        EXIT;
+      EMailTemplateHeader.GET("E-Mail Template Code");
+
+      // Combine Documents
+      IF (EMailTemplateHeader."Combine Documents to one PDF" > 0) AND ("Combine Documents" <> "Combine Documents"::"Disable combine") THEN BEGIN
+        FRef := FilterRecord.FIELD(EMailTemplateHeader."Combine Documents to one PDF");
+        QueueMailCombined(FilterRecord,VariantRecord,ReportSelectionUsage,BatchNo,FORMAT(FRef.VALUE));
+      END ELSE
+        QueueMailCombined(FilterRecord,VariantRecord,ReportSelectionUsage,BatchNo,'');
+    END;
+
+    [External]
+    PROCEDURE QueueMailCombined@28(VAR FilterRecord@1160040002 : RecordRef;VAR VariantRecord@1160040001 : Variant;ReportSelectionUsage@1000 : Integer;BatchNo@1003 : Integer;CombineDocumentsToOnePDF@1004 : Code[20]);
+    VAR
+      DocOutputQueueEntry@1160040000 : Record 6175282;
+    BEGIN
+      IF DocOutputQueueEntry.IsInQueue(FilterRecord,"E-Mail Template Code") THEN
+        EXIT;
+      DocOutputQueueEntry."E-Mail Template Code" := "E-Mail Template Code";
+      DocOutputQueueEntry."Language Code" := "Language Code";
+      DocOutputQueueEntry."Template Variant Value Code" := "Template Variant Value Code";
+      DocOutputQueueEntry."User ID" := USERID;
+      DocOutputQueueEntry."Date Time" := CURRENTDATETIME;
+      DocOutputQueueEntry."Record ID" := FilterRecord.RECORDID;
+      CALCFIELDS("First Table in Report");
+      DocOutputQueueEntry."Table No." := "First Table in Report";
+      DocOutputQueueEntry.SetFilterText(FilterRecord.GETVIEW(FALSE));
+      DocOutputQueueEntry."Report Selection Usage" := ReportSelectionUsage;
+
+      // Combine Documents
+      IF CombineDocumentsToOnePDF <> '' THEN
+        DocOutputQueueEntry."Combine Documents to one PDF" := CombineDocumentsToOnePDF;
+
+      DocOutputQueueEntry."Batch No." := BatchNo;
+      DocOutputQueueEntry.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE SendMail@1160940005(VAR FilterRecord@1160940000 : RecordRef;VAR VariantRecord@1160040005 : Variant;UseSMTP@1160040000 : Boolean;HandleDoc@1000 : Boolean;ReportSelectionUsage@1001 : Integer);
+    VAR
+      DOFile@1002 : TEMPORARY Record 6175301;
+      EMailTemplateMgt@1160040001 : Codeunit 6175296;
+    BEGIN
+      EMailTemplateMgt.CreateAndSendMail(Rec,FilterRecord,VariantRecord,DOFile,UseSMTP,HandleDoc,ReportSelectionUsage);
+    END;
+
+    LOCAL PROCEDURE SendMailWithInfo@33(VAR FilterRecord@1160940000 : RecordRef;VAR VariantRecord@1160040005 : Variant;UseSMTP@1160040000 : Boolean;HandleDoc@1000 : Boolean;ReportSelectionUsage@1001 : Integer;VAR InfoTemp@1003 : Record 6192860);
+    VAR
+      DOFile@1002 : TEMPORARY Record 6175301;
+      EMailTemplateMgt@1160040001 : Codeunit 6175296;
+    BEGIN
+      EMailTemplateMgt.CreateAndSendMailWithInfo(Rec,FilterRecord,VariantRecord,DOFile,UseSMTP,HandleDoc,ReportSelectionUsage,InfoTemp);
+    END;
+
+    [External]
+    PROCEDURE Print@1160040038(VAR FilterRecord@1160040002 : RecordRef;VAR VariantRecord@1160040001 : Variant;ShowPrintDialog@1160040003 : Boolean;ReportSelectionUsage@1000 : Integer);
+    VAR
+      EMailTemplateMgt@1160040000 : Codeunit 6175296;
+    BEGIN
+      CALCFIELDS("Report-ID");
+      GetEMailTemplateHeader;
+      EMailTemplateMgt.PrintDoc(GlobalEMailTemplateHeader,Rec,"Report-ID",FilterRecord,VariantRecord,ShowPrintDialog,GlobalPrinterName,ReportSelectionUsage);
+    END;
+
+    [External]
+    PROCEDURE SetPrinter@14(PrinterName@1000 : Text[250]);
+    BEGIN
+      GlobalPrinterName := PrinterName;
+    END;
+
+    [External]
+    PROCEDURE SaveDoc@1(VAR FilterRecord@1003 : RecordRef;VAR VariantRecord@1002 : Variant;ReportSelectionUsage@1000 : Integer);
+    VAR
+      EMailTemplateMgt@1001 : Codeunit 6175296;
+    BEGIN
+      CALCFIELDS("Report-ID");
+      GetEMailTemplateHeader;
+      EMailTemplateMgt.SaveDoc(GlobalEMailTemplateHeader,Rec,"Report-ID",FilterRecord,VariantRecord,ReportSelectionUsage);
+    END;
+
+    [External]
+    PROCEDURE SendElectronicDocument@35(VAR FilterRecord@1000 : RecordRef;ReportSelectionUsage@1001 : Integer) : Boolean;
+    VAR
+      EMailTemplateMgt@1002 : Codeunit 6175296;
+      ElectronicDocuments@1003 : TEMPORARY Record 6175301;
+      TempFile@1004 : TEMPORARY Record 6175301;
+    BEGIN
+      GetEMailTemplateHeader();
+      EXIT(EMailTemplateMgt.CreateDocuments(FilterRecord, GlobalEMailTemplateHeader, Rec, ReportSelectionUsage, FALSE, TRUE, TRUE, TempFile, TempFile, ElectronicDocuments));
+    END;
+
+    [External]
+    PROCEDURE CreatePDF@13(VAR DOFile@1004 : Record 6175301;VAR FilterRecord@1002 : RecordRef;ReportSelectionUsage@1000 : Integer) : Boolean;
+    VAR
+      EMailTemplateMgt@1003 : Codeunit 6175296;
+    BEGIN
+      GetEMailTemplateHeader;
+      EXIT(EMailTemplateMgt.CreatePDFDoc(DOFile,FilterRecord,GlobalEMailTemplateHeader,Rec,"Show Request Page",ReportSelectionUsage,FALSE));
+    END;
+
+    [External]
+    PROCEDURE GetReportsToRun@32(VAR TempEMailTemplLineReport@1000 : Record 6175307);
+    VAR
+      EMailTemplLineReport@1001 : Record 6175307;
+      ReportSelection@1002 : Record 77;
+    BEGIN
+      IF NOT EMailTemplLineReport.ISTEMPORARY THEN
+        ERROR('%1 must be temporary.',EMailTemplLineReport.TABLECAPTION());
+
+      // Use Template Line Reports
+      EMailTemplLineReport.SetEMailTemplateLineFilter(Rec);
+      EMailTemplLineReport.SETFILTER("Report-ID",'>0');
+      IF EMailTemplLineReport.FINDSET THEN BEGIN
+        REPEAT
+          EMailTemplLineReport.CALCFIELDS("Background PDF","Merge PDF","Background First Page PDF","Background Last Page PDF","One Page Document Background");
+          TempEMailTemplLineReport := EMailTemplLineReport;
+          TempEMailTemplLineReport.INSERT();
+        UNTIL EMailTemplLineReport.NEXT = 0;
+      END ELSE BEGIN
+
+        // Use Report ID from template header
+        GetEMailTemplateHeader();
+        IF GlobalEMailTemplateHeader."Report-ID" > 0 THEN BEGIN
+          TempEMailTemplLineReport.Sequence := '1';
+          TempEMailTemplLineReport."Report-ID" := GlobalEMailTemplateHeader."Report-ID";
+          TempEMailTemplLineReport.INSERT();
+        END ELSE BEGIN
+
+          // Use Report Selection
+          ReportSelection.SETRANGE(Usage,GlobalEMailTemplateHeader."Report Selection Usage" - 1);
+          ReportSelection.SETFILTER("Report ID",'<>0');
+          ReportSelection.SETRANGE("Use for Email Attachment",TRUE);
+          IF ReportSelection.FINDSET THEN
+            REPEAT
+              TempEMailTemplLineReport.Sequence := ReportSelection.Sequence;
+              TempEMailTemplLineReport."Report-ID" := ReportSelection."Report ID";
+              TempEMailTemplLineReport.INSERT();
+            UNTIL ReportSelection.NEXT = 0;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetFromAddress@1160040022(VAR FilterRecord@1003 : RecordRef;WithName@1160040000 : Boolean) : Text;
+    VAR
+      FromName@1000 : Text;
+      FromAddress@1001 : Text;
+    BEGIN
+      GetFromNameAddress(FromName,FromAddress,FilterRecord);
+      IF WithName AND (FromName <> '') THEN
+          EXIT(STRSUBSTNO('"%1" <%2>',FromName,FromAddress))
+        ELSE
+          EXIT(FromAddress);
+    END;
+
+    [External]
+    PROCEDURE GetFromNameAddress@12(VAR FromName@1000 : Text;VAR FromAddress@1001 : Text;VAR FilterRecord@1003 : RecordRef);
+    VAR
+      DOEvents@1002 : Codeunit 6175298;
+    BEGIN
+      IF "From E-Mail Address" <> '' THEN BEGIN
+        FromName := "From E-Mail Name";
+        FromAddress := "From E-Mail Address";
+      END ELSE BEGIN
+        GetEMailTemplateHeader;
+        GlobalEMailTemplateHeader.GetFromAddressWithUserId(FromName,FromAddress,FilterRecord,GlobalUserId);
+      END;
+
+      DOEvents.OnGetFromEMailAddress(Rec,FromName,FromAddress,FilterRecord);
+    END;
+
+    [External]
+    PROCEDURE SetUserId@27(NewUserId@1000 : Code[50]);
+    BEGIN
+      GlobalUserId := NewUserId;
+    END;
+
+    [External]
+    PROCEDURE RecipientsIsEmpty@1160040016(VAR FilterRecord@1160040003 : RecordRef) : Boolean;
+    BEGIN
+      GetEMailTemplateHeader;
+      EXIT(GlobalEMailTemplateHeader.RecipientsIsEmpty(FilterRecord));
+    END;
+
+    [External]
+    PROCEDURE GetRecipients@1000000008(VAR Recipients@1000000000 : Text;VAR Cc@1000000001 : Text;VAR Bcc@1000000002 : Text;VAR FilterRecord@1000000003 : RecordRef;VAR DoNotAttachOpenDoc@1160040000 : Boolean);
+    VAR
+      DOEvents@1000 : Codeunit 6175298;
+      FirstToContactNo@1160040001 : Code[20];
+    BEGIN
+      GetEMailTemplateHeader;
+      GlobalEMailTemplateHeader.GetRecipients(Recipients,Cc,Bcc,FirstToContactNo,FilterRecord,DoNotAttachOpenDoc);
+      DOEvents.OnGetRecipientsFromTemplateLine(Rec, Recipients, Cc, Bcc, FilterRecord);
+    END;
+
+    [External]
+    PROCEDURE GetRecipientsWithContactNo@1160040023(VAR Recipients@1000000000 : Text;VAR Cc@1000000001 : Text;VAR Bcc@1000000002 : Text;VAR FirstToContactNo@1160040001 : Code[20];VAR FilterRecord@1000000003 : RecordRef;VAR DoNotAttachOpenDoc@1160040000 : Boolean);
+    BEGIN
+      GetEMailTemplateHeader;
+      GlobalEMailTemplateHeader.GetRecipients(Recipients,Cc,Bcc,FirstToContactNo,FilterRecord,DoNotAttachOpenDoc);
+    END;
+
+    [External]
+    PROCEDURE GetFixedCcRecipients@1160040017(VAR FilterRecord@1000 : RecordRef) : Text;
+    VAR
+      DOSetup@1160040000 : Record 6175281;
+      EMailTemplateAttachmentTemp@1001 : TEMPORARY Record 6175274;
+    BEGIN
+      IF "Fixed Cc Recipient(s)" <> '' THEN
+        EXIT(InsertMergeFields("Fixed Cc Recipient(s)",'',FilterRecord,FALSE,FALSE,EMailTemplateAttachmentTemp));
+
+      GetEMailTemplateHeader;
+      IF GlobalEMailTemplateHeader."Fixed Cc Recipient(s)" <> '' THEN
+        EXIT(InsertMergeFields(GlobalEMailTemplateHeader."Fixed Cc Recipient(s)",'',FilterRecord,FALSE,FALSE,EMailTemplateAttachmentTemp));
+
+      DOSetup.GET;
+      IF DOSetup."Fixed Cc Recipient(s)" <> '' THEN
+        EXIT(InsertMergeFields(DOSetup."Fixed Cc Recipient(s)",'',FilterRecord,FALSE,FALSE,EMailTemplateAttachmentTemp));
+    END;
+
+    [External]
+    PROCEDURE GetFixedBccRecipients@1160040018(VAR FilterRecord@1000 : RecordRef) : Text;
+    VAR
+      DOSetup@1160040000 : Record 6175281;
+      EMailTemplateAttachmentTemp@1001 : TEMPORARY Record 6175274;
+    BEGIN
+      IF "Fixed Bcc Recipient(s)" <> '' THEN
+        EXIT(InsertMergeFields("Fixed Bcc Recipient(s)",'',FilterRecord,FALSE,FALSE,EMailTemplateAttachmentTemp));
+
+      GetEMailTemplateHeader;
+      IF GlobalEMailTemplateHeader."Fixed Bcc Recipient(s)" <> '' THEN
+        EXIT(InsertMergeFields(GlobalEMailTemplateHeader."Fixed Bcc Recipient(s)",'',FilterRecord,FALSE,FALSE,EMailTemplateAttachmentTemp));
+
+      DOSetup.GET;
+      IF DOSetup."Fixed Bcc Recipient(s)" <> '' THEN
+        EXIT(InsertMergeFields(DOSetup."Fixed Bcc Recipient(s)",'',FilterRecord,FALSE,FALSE,EMailTemplateAttachmentTemp));
+    END;
+
+    [External]
+    PROCEDURE GetRecipientsDescription@1160040039(VAR FilterRecord@1160040004 : RecordRef) ReturnValue : Text;
+    VAR
+      EDocSendCode@1008 : Record 6175299;
+      CDOString@1004 : Codeunit 6175320;
+      DOEvents@1000 : Codeunit 6175298;
+      EDocCode@1002 : Code[20];
+      Recipients@1160040000 : Text;
+      Cc@1160040001 : Text;
+      Bcc@1160040002 : Text;
+      DoNotAttachOpenDoc@1160040003 : Boolean;
+      EmailPdf@1001 : Boolean;
+      EmailXml@1005 : Boolean;
+      DOPrint@1006 : Boolean;
+      AppendToPDF@1007 : Boolean;
+      SendEDoc@1003 : Boolean;
+    BEGIN
+      GetRecipients(Recipients,Cc,Bcc,FilterRecord,DoNotAttachOpenDoc);
+
+      GetEMailTemplateHeader;
+      GlobalEMailTemplateHeader.EMailPrintExt(EDocCode,EmailPdf,EmailXml,DOPrint,AppendToPDF,SendEDoc,FilterRecord);
+
+      IF EDocCode <> '' THEN BEGIN // E-Doc
+        IF EDocSendCode.GET(EDocCode) THEN
+          IF EDocSendCode.IsSendElectronically OR EmailXml OR AppendToPDF THEN
+            ReturnValue := STRSUBSTNO("E-DocText",EDocCode)
+      END ELSE
+        IF (EmailPdf = FALSE) AND (EmailXml = FALSE) AND (DOPrint = FALSE)  THEN // Skip
+          EXIT(SkipText);
+
+      IF DOPrint THEN // Print
+        ReturnValue := CDOString.AddString(ReturnValue,PrintText,', ');
+
+      // E-Mail
+      IF EmailPdf OR EmailXml THEN BEGIN // "E-Mail" or "E-Mail and Print"
+        IF Recipients <> '' THEN
+          ReturnValue := CDOString.AddString(ReturnValue,ToText + ': ' + Recipients,', ');
+
+        IF Cc <> '' THEN
+          ReturnValue := CDOString.AddString(ReturnValue,CcText + ': ' + Cc,', ');
+
+        IF Bcc <> '' THEN
+          ReturnValue := CDOString.AddString(ReturnValue,BccText + ': ' + Bcc,', ');
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetCustomerVendorNo@4(VAR FilterRecord@1002 : RecordRef) : Code[21];
+    VAR
+      EMailTemplateHeader@1001 : Record 6175283;
+      FRef@1000 : FieldRef;
+    BEGIN
+      EMailTemplateHeader.GET("E-Mail Template Code");
+      IF EMailTemplateHeader."Linked to Field No." > 0 THEN BEGIN
+        CASE EMailTemplateHeader."Linked to" OF
+          EMailTemplateHeader."Linked to"::Customer:
+            BEGIN
+              FRef := FilterRecord.FIELD(EMailTemplateHeader."Linked to Field No.");
+              EXIT('C' + FORMAT(FRef.VALUE));
+            END;
+          EMailTemplateHeader."Linked to"::Vendor:
+            BEGIN
+              FRef := FilterRecord.FIELD(EMailTemplateHeader."Linked to Field No.");
+              EXIT('V' + FORMAT(FRef.VALUE));
+            END;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetCustomReportLayout@9(VAR ReportID@1000 : Integer;VAR CustomReportLayout@1001 : Code[20];VAR FilterRecord@1002 : RecordRef;ReportSelectionUsage@1004 : Integer);
+    VAR
+      ReportLayoutMangement@1003 : Codeunit 6175284;
+    BEGIN
+      CustomReportLayout := ReportLayoutMangement.GetCustomReportLayout(ReportID,GetCustomerVendorNo(FilterRecord),ReportSelectionUsage);
+      IF CustomReportLayout = '' THEN
+          CustomReportLayout := "Custom Report Layout Code";
+    END;
+
+    [External]
+    PROCEDURE EditEMailTemplate@1160040003();
+    VAR
+      OutlookMgt@1160040000 : Codeunit 6175279;
+    BEGIN
+      OutlookMgt.EditEMailTemplate(Rec);
+    END;
+
+    [External]
+    PROCEDURE DeleteEMailTemplate@1160040006();
+    VAR
+      EMailTemplateAttachment@1160040000 : Record 6175274;
+    BEGIN
+      IF NOT CONFIRM(Text001) THEN
+        EXIT;
+      CLEAR("Subject Template");
+      CLEAR("Outlook E-Mail Template");
+      CLEAR("SMTP E-Mail Template");
+      MODIFY;
+      EMailTemplateAttachment.SetTemplateFilter(Rec);
+      EMailTemplateAttachment.DELETEALL;
+    END;
+
+    [External]
+    PROCEDURE HasEMailTemplate@1160040000() : Boolean;
+    BEGIN
+      CALCFIELDS("Outlook E-Mail Template");
+      EXIT("Outlook E-Mail Template".HASVALUE);
+    END;
+
+    [External]
+    PROCEDURE LookupReportLayout@6();
+    VAR
+      ReportLayoutMangement@1000 : Codeunit 6175284;
+    BEGIN
+      ReportLayoutMangement.LookupReportLayout(Rec);
+    END;
+
+    [External]
+    PROCEDURE SetRequestPage@1160040027(ReportParameters@1160040000 : Text);
+    VAR
+      WriteStream@1160040001 : OutStream;
+    BEGIN
+      CLEAR("Request Page (xml)");
+      "Request Page (xml)".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(ReportParameters);
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE GetRequestPage@1160040029() ReturnValue : Text;
+    VAR
+      ReadStream@1160040000 : InStream;
+    BEGIN
+      CALCFIELDS("Request Page (xml)");
+      IF "Request Page (xml)".HASVALUE THEN BEGIN
+        "Request Page (xml)".CREATEINSTREAM(ReadStream);
+        ReadStream.READTEXT(ReturnValue);
+      END;
+    END;
+
+    [External]
+    PROCEDURE DeleteRequestPage@1160040028();
+    BEGIN
+      CLEAR("Request Page (xml)");
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE SetBackgroundPDF@1160040004();
+    VAR
+      DOFile@1160040000 : TEMPORARY Record 6175301;
+    BEGIN
+      IF DOFile.ImportClientPdfFileWithDialog THEN BEGIN
+        "Background PDF File Name" := DOFile.Filename;
+        "Background PDF" := DOFile."File Blob";
+        MODIFY;
+      END;
+    END;
+
+    [External]
+    PROCEDURE DeleteBackgroundPDF@1160040011();
+    BEGIN
+      CLEAR("Background PDF");
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE ShowBackgroundPDF@1160040012();
+    VAR
+      DOFile@1160040000 : Record 6175301;
+    BEGIN
+      CALCFIELDS("Background PDF");
+      IF "Background PDF".HASVALUE THEN BEGIN
+        DOFile.SetFilename("Background PDF File Name");
+        DOFile."File Blob" := "Background PDF";
+        DOFile.ShowSaveFile(FALSE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE HasBackgroundPDF@1160040001() : Boolean;
+    BEGIN
+      CALCFIELDS("Background PDF");
+      EXIT("Background PDF".HASVALUE);
+    END;
+
+    [External]
+    PROCEDURE SetFPBackgroundPDF@26();
+    VAR
+      DOFile@1160040000 : TEMPORARY Record 6175301;
+    BEGIN
+      IF DOFile.ImportClientPdfFileWithDialog THEN BEGIN
+        "Background FP PDF File Name" := DOFile.Filename;
+        "Background First Page PDF" := DOFile."File Blob";
+        IF "One Page Document Background" = "One Page Document Background"::" " THEN
+          "One Page Document Background" := "One Page Document Background"::"First Page Background";
+        MODIFY;
+      END;
+    END;
+
+    [External]
+    PROCEDURE DeleteFPBackgroundPDF@25();
+    BEGIN
+      "Background FP PDF File Name" := '';
+      CLEAR("Background First Page PDF");
+      VALIDATE("One Page Document Background");
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE ShowFPBackgroundPDF@24();
+    VAR
+      DOFile@1160040000 : Record 6175301;
+    BEGIN
+      CALCFIELDS("Background First Page PDF");
+      IF "Background First Page PDF".HASVALUE THEN BEGIN
+        DOFile.SetFilename("Background FP PDF File Name");
+        DOFile."File Blob" := "Background First Page PDF";
+        DOFile.ShowSaveFile(FALSE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE HasFPBackgroundPDF@23() : Boolean;
+    BEGIN
+      CALCFIELDS("Background First Page PDF");
+      EXIT("Background First Page PDF".HASVALUE);
+    END;
+
+    [External]
+    PROCEDURE SetLPBackgroundPDF@22();
+    VAR
+      DOFile@1160040000 : TEMPORARY Record 6175301;
+    BEGIN
+      IF DOFile.ImportClientPdfFileWithDialog THEN BEGIN
+        "Background LP PDF File Name" := DOFile.Filename;
+        "Background Last Page PDF" := DOFile."File Blob";
+        IF "One Page Document Background" = "One Page Document Background"::" " THEN
+          "One Page Document Background" := "One Page Document Background"::"Last Page Background";
+        MODIFY;
+      END;
+    END;
+
+    [External]
+    PROCEDURE DeleteLPBackgroundPDF@21();
+    BEGIN
+      "Background LP PDF File Name" := '';
+      CLEAR("Background Last Page PDF");
+      VALIDATE("One Page Document Background");
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE ShowLPBackgroundPDF@20();
+    VAR
+      DOFile@1160040000 : Record 6175301;
+    BEGIN
+      CALCFIELDS("Background Last Page PDF");
+      IF "Background Last Page PDF".HASVALUE THEN BEGIN
+        DOFile.SetFilename("Background LP PDF File Name");
+        DOFile."File Blob" := "Background Last Page PDF";
+        DOFile.ShowSaveFile(FALSE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE HasLPBackgroundPDF@19() : Boolean;
+    BEGIN
+      CALCFIELDS("Background Last Page PDF");
+      EXIT("Background Last Page PDF".HASVALUE);
+    END;
+
+    [External]
+    PROCEDURE SetMergePDF@1160040005();
+    VAR
+      DOFile@1160040001 : Record 6175301;
+    BEGIN
+      IF DOFile.ImportClientPdfFileWithDialog THEN BEGIN
+        "Merge PDF File Name" := DOFile.Filename;
+        "Merge PDF" := DOFile."File Blob";
+        MODIFY;
+      END;
+    END;
+
+    [External]
+    PROCEDURE DeleteMergePDF@1160040009();
+    BEGIN
+      CLEAR("Merge PDF");
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE ShowMergePDF@1160040010();
+    VAR
+      DOFile@1000 : Record 6175301;
+    BEGIN
+      CALCFIELDS("Merge PDF");
+      IF "Merge PDF".HASVALUE THEN BEGIN
+        DOFile.SetFilename("Merge PDF File Name");
+        DOFile."File Blob" := "Merge PDF";
+        DOFile.ShowSaveFile(FALSE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE HasMergePDF@1160040002() : Boolean;
+    BEGIN
+      CALCFIELDS("Merge PDF");
+      EXIT("Merge PDF".HASVALUE);
+    END;
+
+    [External]
+    PROCEDURE InsertMergeFields@1160040008(NewText@1160040000 : Text;FirstToContactNo@1160040002 : Code[20];VAR FilterRecord@1160040004 : RecordRef;FormatAsHtml@1160040003 : Boolean;UseInFilePath@1000 : Boolean;VAR CIDAttachment@1001 : Record 6175274) : Text;
+    VAR
+      EMailTemplateMergeField@1160040001 : Record 6175275;
+      EmailTemplateMergeTable@1004 : Record 6175317;
+      MergeFieldValue@1002 : Text;
+      MergeID@1003 : Text;
+      StylePos@1005 : Integer;
+    BEGIN
+      IF FilterRecord.NUMBER = 0 THEN
+        EXIT(NewText);
+      IF STRPOS(NewText,'%') = 0 THEN
+        EXIT(NewText);
+
+      EMailTemplateMergeField.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      IF EMailTemplateMergeField.FINDLAST THEN
+        REPEAT
+          MergeID := '%' + FORMAT(EMailTemplateMergeField.Number);
+          IF STRPOS(NewText,MergeID) > 0 THEN BEGIN
+            MergeFieldValue := EMailTemplateMergeField.GetValue(FilterRecord,CIDAttachment,FirstToContactNo,"Language Code",FormatAsHtml);
+            IF UseInFilePath THEN
+              MergeFieldValue := CONVERTSTR(MergeFieldValue,'/\:*?"<>|','---------');
+            NewText := InsertMergeField(NewText, MergeID, MergeFieldValue);
+          END;
+        UNTIL EMailTemplateMergeField.NEXT(-1) = 0;
+
+      IF FormatAsHtml THEN BEGIN
+        EmailTemplateMergeTable.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+        IF EmailTemplateMergeTable.FINDLAST THEN
+          REPEAT
+            MergeID := '%table-' + FORMAT(EmailTemplateMergeTable.Number);
+            IF STRPOS(NewText,MergeID) > 0 THEN BEGIN
+              MergeFieldValue := EmailTemplateMergeTable.GetHtmlTable(FilterRecord,CIDAttachment,"Language Code");
+              NewText := InsertMergeField(NewText, MergeID, MergeFieldValue);
+              // Insert table style
+              // StylePos := STRPOS(NewText,'</style>');
+              // IF StylePos > 0 THEN BEGIN
+              //   NewText := INSSTR(NewText,EmailTemplateMergeTable.GetTableStyleAsText(),StylePos - 1);
+              // END;
+            END;
+          UNTIL EmailTemplateMergeTable.NEXT(-1) = 0;
+      END;
+
+      EXIT(NewText);
+    END;
+
+    LOCAL PROCEDURE InsertMergeField@1160040007(OldString@1160040002 : Text;Id@1160040000 : Text;SubString@1160040001 : Text) : Text;
+    VAR
+      Pos@1000000000 : Integer;
+    BEGIN
+      Pos := STRPOS(OldString,Id);
+      WHILE Pos > 0 DO BEGIN
+        OldString := DELSTR(OldString,Pos,STRLEN(Id));
+        OldString := INSSTR(OldString,SubString,Pos);
+        Pos := STRPOS(OldString,Id);
+      END;
+      EXIT(OldString);
+    END;
+
+    [External]
+    PROCEDURE InsertSignatures@11(Template@1160040000 : Text) : Text;
+    VAR
+      EmailSignatureTemp@1001 : TEMPORARY Record 6175297;
+    BEGIN
+      Template := FindAndInsertSignaturesInTemplate(EmailSignatureTemp, Template);
+      EXIT(Template);
+    END;
+
+    [External]
+    PROCEDURE InsertAndGetSignatures@8(Template@1000 : Text;VAR Signatures@1001 : Record 6175297) : Text;
+    BEGIN
+      Template := FindAndInsertSignaturesInTemplate(Signatures, Template);
+      EXIT(Template);
+    END;
+
+    LOCAL PROCEDURE FindAndInsertSignaturesInTemplate@7(VAR Signature@1003 : Record 6175297;HtmlTemplate@1001 : Text) : Text;
+    BEGIN
+      IF NOT Signature.ISTEMPORARY THEN
+        ERROR('Signature must be temporary.');
+      // If HtmlTemplate is empty then get the HTML Temlpate from this Rec
+      IF HtmlTemplate = '' THEN
+        HtmlTemplate := GetHTMLTemplate();
+
+      // Set filter to remove any signatures created for the future
+      Signature.SETFILTER("Start Date",'<=%1',WORKDATE);
+
+      // Find all unique/distinct signatures and iterate throug them in reverse order.
+      // Iteration in reverse order is necessary to ensure that 'SIG-1' isn't inserted before e.g. 'SIG-10' in the template.
+      IF Signature.FindActiveUniqueSignatures(WORKDATE) THEN BEGIN
+        Signature.FINDLAST;
+        REPEAT
+          IF STRPOS(HtmlTemplate, '%' + Signature.Code) = 0 THEN
+            Signature.DELETE
+          ELSE
+            IF "Mail Format" = "Mail Format"::"Plain Text" THEN
+              HtmlTemplate := InsertMergeField(HtmlTemplate, '%' + Signature.Code, Signature.GetPlainText())
+            ELSE
+              HtmlTemplate := InsertMergeField(HtmlTemplate, '%' + Signature.Code, Signature.GetHTML());
+        UNTIL Signature.NEXT(-1) = 0;
+      END;
+
+      // Please note that this function is also "returning" all found signatures.
+      // That's why Signature.DELETE is called when a signature wasn't found.
+      EXIT(HtmlTemplate);
+    END;
+
+    [External]
+    PROCEDURE GetDocumentFolder@1060005(VAR FilterRecord@1160040000 : RecordRef) ReturnValue : Text;
+    VAR
+      DocFolderMgt@1000 : Codeunit 6175281;
+    BEGIN
+      EXIT(DocFolderMgt.GetDocumentFolder(Rec,FilterRecord));
+    END;
+
+    [External]
+    PROCEDURE GetFileName@1160040019(VAR FilterRecord@1160040000 : RecordRef) : Text;
+    VAR
+      MergeFieldCIDAttachment@1000 : TEMPORARY Record 6175274;
+      Filename@1001 : Text;
+    BEGIN
+      GetEMailTemplateHeader;
+      IF (GlobalEMailTemplateHeader."Combine Documents to one PDF" > 0) AND (FilterRecord.COUNT > 1) THEN BEGIN
+        TESTFIELD("Combined Docs. File Name");
+        Filename := "Combined Docs. File Name";
+      END ELSE BEGIN
+        TESTFIELD("File Name");
+        Filename := "File Name";
+      END;
+
+      EXIT(InsertMergeFields(Filename, '', FilterRecord, FALSE, TRUE, MergeFieldCIDAttachment));
+    END;
+
+    [External]
+    PROCEDURE GetEDocFileName@16(VAR FilterRecord@1000 : RecordRef) : Text;
+    VAR
+      MergeFieldCIDAttachment@1001 : TEMPORARY Record 6175274;
+    BEGIN
+      TESTFIELD("E-Document File Name");
+      EXIT(InsertMergeFields("E-Document File Name",'',FilterRecord,FALSE,TRUE,MergeFieldCIDAttachment));
+    END;
+
+    [External]
+    PROCEDURE MailFormatIsHtml@10() : Boolean;
+    BEGIN
+      EXIT("Mail Format" = "Mail Format"::HTML);
+    END;
+
+    [External]
+    PROCEDURE GetLinkedTableType@1160040025() : Integer;
+    BEGIN
+      GetEMailTemplateHeader;
+      EXIT(GlobalEMailTemplateHeader."Linked to");
+    END;
+
+    [External]
+    PROCEDURE GetLinkedTableCode@1160040026(VAR RecRef@1160040000 : RecordRef) : Code[20];
+    VAR
+      FRef@1160040001 : FieldRef;
+    BEGIN
+      GetEMailTemplateHeader;
+      IF GlobalEMailTemplateHeader."Linked to Field No." > 0 THEN BEGIN
+        FRef := RecRef.FIELD(GlobalEMailTemplateHeader."Linked to Field No.");
+        EXIT(FRef.VALUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetSubject@1160040030(NewSubject@1160040000 : Text);
+    VAR
+      WriteStream@1160040001 : OutStream;
+    BEGIN
+      CLEAR("Subject Template");
+      "Subject Template".CREATEOUTSTREAM(WriteStream, TEXTENCODING::UTF8);
+      WriteStream.WRITETEXT(NewSubject);
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE GetSubject@1160040031() ReturnValue : Text;
+    VAR
+      ReadStream@1160040000 : InStream;
+      TextLine@1160040001 : Text;
+    BEGIN
+      IF (NOT TryGetSubject(FORMAT(TEXTENCODING::UTF8), ReturnValue)) THEN
+        TryGetSubject('', ReturnValue); // Fallback without any encoding specified
+    END;
+
+    [TryFunction]
+    LOCAL PROCEDURE TryGetSubject@39(Encoding@1000 : Text;VAR ReturnValue@1001 : Text);
+    VAR
+      ReadStream@1003 : InStream;
+      TextLine@1002 : Text;
+    BEGIN
+      CALCFIELDS("Subject Template");
+      IF "Subject Template".HASVALUE THEN BEGIN
+        CASE Encoding OF
+          FORMAT(TEXTENCODING::UTF8):
+            "Subject Template".CREATEINSTREAM(ReadStream, TEXTENCODING::UTF8);
+          FORMAT(TEXTENCODING::UTF16):
+            "Subject Template".CREATEINSTREAM(ReadStream, TEXTENCODING::UTF16);
+          ELSE
+            "Subject Template".CREATEINSTREAM(ReadStream);
+        END;
+        ReadStream.READTEXT(ReturnValue);
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetHTMLTemplate@1160040032(NewHTMLTemplate@1160040000 : Text);
+    VAR
+      WriteStream@1160040001 : OutStream;
+    BEGIN
+      CLEAR("HTML E-Mail Template");
+      "HTML E-Mail Template".CREATEOUTSTREAM(WriteStream, TEXTENCODING::UTF8);
+      WriteStream.WRITETEXT(NewHTMLTemplate);
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE GetHTMLTemplate@1160040033() ReturnValue : Text;
+    VAR
+      DOStringFunctions@1000 : Codeunit 6175320;
+      ReadStream@1160040002 : InStream;
+    BEGIN
+      CALCFIELDS("HTML E-Mail Template");
+      IF "HTML E-Mail Template".HASVALUE THEN BEGIN
+        "HTML E-Mail Template".CREATEINSTREAM(ReadStream, TEXTENCODING::UTF8);
+
+        IF NOT DOStringFunctions.ReadStreamToString(ReadStream, ReturnValue) THEN BEGIN
+
+          // Could not read template using UTF-8. Try without encoding instead.
+          "HTML E-Mail Template".CREATEINSTREAM(ReadStream);
+
+          IF NOT DOStringFunctions.ReadStreamToString(ReadStream, ReturnValue) THEN
+              EXIT; // Could not load template without encoding either
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE DeleteHTMLTemplate@3();
+    BEGIN
+      IF NOT CONFIRM(DeleteHTMLTemplateText) THEN
+        EXIT;
+      CLEAR("HTML E-Mail Template");
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE SetPlainTextEmailBody@31(NewPlainTextEmailBody@1160040000 : Text);
+    VAR
+      WriteStream@1160040001 : OutStream;
+    BEGIN
+      CLEAR("Plain Text E-Mail Template");
+      "Plain Text E-Mail Template".CREATEOUTSTREAM(WriteStream,TEXTENCODING::UTF8);
+      WriteStream.WRITETEXT(NewPlainTextEmailBody);
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE GetPlainTextEmailBody@30() ReturnValue : Text;
+    VAR
+      DOStringFunctions@1000 : Codeunit 6175320;
+      ReadStream@1160040002 : InStream;
+    BEGIN
+      CALCFIELDS("Plain Text E-Mail Template");
+      IF "Plain Text E-Mail Template".HASVALUE THEN BEGIN
+        "Plain Text E-Mail Template".CREATEINSTREAM(ReadStream,TEXTENCODING::UTF8);
+
+        IF NOT DOStringFunctions.ReadStreamToString(ReadStream, ReturnValue) THEN BEGIN
+
+          // Could not read template using UTF-8. Try without encoding instead.
+          "Plain Text E-Mail Template".CREATEINSTREAM(ReadStream);
+
+          IF NOT DOStringFunctions.ReadStreamToString(ReadStream, ReturnValue) THEN
+              EXIT; // Could not load template without encoding either
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE DeletePlainTextEmailBody@29();
+    BEGIN
+      IF NOT CONFIRM(DeletePlainTextTemplate) THEN
+        EXIT;
+      CLEAR("Plain Text E-Mail Template");
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE GetXMLTemplate@5(HTMLBody@1005 : Text;AppendSignatureAttachments@1011 : Boolean) : Text;
+    VAR
+      EMailTemplateAttachment@1006 : Record 6175274;
+      FileMgt@1007 : Codeunit 419;
+      XmlMgt@1009 : Codeunit 6175326;
+      XmlDoc@1003 : Codeunit 6175323;
+      XmlRoot@1000 : Codeunit 6175324;
+      XmlAttachments@1001 : Codeunit 6175324;
+      XmlAttachment@1008 : Codeunit 6175324;
+      XmlNode@1002 : Codeunit 6175324;
+      DOTempBlob@1004 : Record 6175296;
+      EmailSignatureTemp@1010 : TEMPORARY Record 6175297;
+    BEGIN
+      XmlMgt.CreateXmlDocument(XmlDoc,XmlRoot,'root');
+      IF HTMLBody = '' THEN
+        DOTempBlob.WriteAsText(GetHTMLTemplate)
+      ELSE
+        DOTempBlob.WriteAsText(HTMLBody);
+      XmlRoot.AddNodeWithInnerText(XmlNode,'template',DOTempBlob.ToBase64String);
+
+      XmlRoot.AddNode(XmlAttachments,'attachments');
+      EMailTemplateAttachment.SetTemplateFilter(Rec);
+      EMailTemplateAttachment.SETRANGE("Template Type",EMailTemplateAttachment."Template Type"::HTML);
+      EMailTemplateAttachment.SETFILTER(CID,'<>%1','''');
+      IF EMailTemplateAttachment.FINDSET THEN BEGIN
+        REPEAT
+          EMailTemplateAttachment.CALCFIELDS(Attachment);
+          IF EMailTemplateAttachment.Attachment.HASVALUE THEN BEGIN
+            XmlAttachments.AddNode(XmlAttachment,'attachment');
+            XmlAttachment.AddNodeWithInnerText(XmlNode,'cid',EMailTemplateAttachment.CID);
+            XmlAttachment.AddNodeWithInnerText(XmlNode,'type','image/' + FileMgt.GetExtension(EMailTemplateAttachment."File Name"));
+            XmlAttachment.AddNodeWithInnerText(XmlNode,'name',EMailTemplateAttachment."File Name");
+            XmlAttachment.AddNodeWithInnerText(XmlNode,'encoding','base64');
+            DOTempBlob.Blob := EMailTemplateAttachment.Attachment;
+            XmlAttachment.AddNodeWithInnerText(XmlNode,'data',DOTempBlob.ToBase64String);
+          END;
+        UNTIL EMailTemplateAttachment.NEXT = 0;
+      END;
+      // AppendSignatureAttachments should only be true when the final email confirmation is shown to the user.
+      IF ("E-Mail Template Code" <> '') AND AppendSignatureAttachments THEN BEGIN
+        // Firstly: find all signatures in the email template.
+        FindAndInsertSignaturesInTemplate(EmailSignatureTemp, ''); // When an empty string is passed to "FindAndInsertSignaturesInTemplate" the html body is fetched from the current Record.
+        // Secondly: iterate through all found signatures and append them to the attachments XML element
+        IF EmailSignatureTemp.FINDSET THEN
+          REPEAT
+            EmailSignatureTemp.AppendAttachmentsToXML(XmlAttachments);
+          UNTIL EmailSignatureTemp.NEXT = 0;
+      END;
+      EXIT(XmlDoc.OuterXml);
+    END;
+
+    [External]
+    PROCEDURE ImportHTML@1160040034();
+    VAR
+      EMailTemplateMgt@1160040000 : Codeunit 6175296;
+    BEGIN
+      EMailTemplateMgt.ImportHtmlTemplate(Rec);
+    END;
+
+    [External]
+    PROCEDURE ExportHTML@1160040035();
+    VAR
+      EMailTemplateMgt@1160040000 : Codeunit 6175296;
+    BEGIN
+      EMailTemplateMgt.ExportHtmlTemplate(Rec,TRUE);
+    END;
+
+    [External]
+    PROCEDURE ShowHTML@1160040036();
+    VAR
+      EMailTemplateMgt@1160040000 : Codeunit 6175296;
+    BEGIN
+      EMailTemplateMgt.ShowHtmlTemplate(Rec);
+    END;
+
+    [External]
+    PROCEDURE EditHTML@1160040037();
+    VAR
+      EMailTemplateMgt@1160040000 : Codeunit 6175296;
+    BEGIN
+      EMailTemplateMgt.EditHtmlTemplate(Rec);
+    END;
+
+    [External]
+    PROCEDURE InitRec@1160040013();
+    VAR
+      EMailTemplateHeader@1160040000 : Record 6175283;
+    BEGIN
+      IF EMailTemplateHeader.GET("E-Mail Template Code") THEN BEGIN
+        "Template Variant Field No." := EMailTemplateHeader."Template Variant Field No.";
+        "Dimension Code" := EMailTemplateHeader."Dimension Code";
+      END ELSE BEGIN
+        "Template Variant Field No." := 0;
+        "Dimension Code" := '';
+      END;
+    END;
+
+    LOCAL PROCEDURE GetEMailTemplateHeader@1160040020();
+    BEGIN
+      IF GlobalEMailTemplateHeader.Code = '' THEN
+        GlobalEMailTemplateHeader.GET("E-Mail Template Code");
+    END;
+
+    [External]
+    PROCEDURE GetAttachOpenDocFileName@15(VAR FilterRecord@1000 : RecordRef) : Text;
+    VAR
+      EMailTemplateAttachmentTemp@1001 : TEMPORARY Record 6175274;
+    BEGIN
+      IF "Attach Open Doc. File Name" <> '' THEN
+        EXIT(InsertMergeFields("Attach Open Doc. File Name",'',FilterRecord,FALSE,TRUE,EMailTemplateAttachmentTemp));
+      EXIT("Attach Open Doc. File Name");
+    END;
+
+    [External]
+    PROCEDURE GetPDFPassword@17(FilterRecord@1000 : RecordRef) : Text;
+    VAR
+      FRef@1002 : FieldRef;
+      DOCustomerSetup@1001 : Record 6175286;
+    BEGIN
+      GetEMailTemplateHeader();
+      // 1) Look for password on customer setup (if any)
+      CASE GlobalEMailTemplateHeader."Linked to" OF
+        GlobalEMailTemplateHeader."Linked to"::Customer:
+          IF GlobalEMailTemplateHeader."Linked to Field No." <> 0 THEN BEGIN
+            FRef := FilterRecord.FIELD(GlobalEMailTemplateHeader."Linked to Field No.");
+            IF DOCustomerSetup.GET(FORMAT(FRef.VALUE)) AND (DOCustomerSetup."PDF Password" <> '') THEN
+              EXIT(DOCustomerSetup."PDF Password");
+          END;
+      END;
+      // 2) Look for password on template line
+      IF "PDF Password" <> '' THEN
+        EXIT("PDF Password");
+      // 3) Look for password en template header
+      IF GlobalEMailTemplateHeader."PDF Password" <> '' THEN
+        EXIT(GlobalEMailTemplateHeader."PDF Password");
+    END;
+
+    [External]
+    PROCEDURE GetExportZugferd@6086220(FilterRecord@1002 : RecordRef;VAR Conformance@1009 : Text;VAR Filename@1008 : Text;VAR DocType@1007 : Text;VAR DocVersion@1006 : Text) : Boolean;
+    VAR
+      FRef@1001 : FieldRef;
+      DOCustomerSetup@1000 : Record 6175286;
+      OutputProfile@1003 : Record 6175300;
+      CDNDOPageHelpers@1004 : Codeunit 6086239;
+      CustomerNo@1005 : Code[20];
+    BEGIN
+      GetEMailTemplateHeader();
+
+      IF GlobalEMailTemplateHeader."Linked to" <> GlobalEMailTemplateHeader."Linked to"::Customer THEN
+        EXIT(FALSE);
+
+      IF GlobalEMailTemplateHeader."Linked to Field No." = 0 THEN
+        EXIT(FALSE);
+
+      FRef := FilterRecord.FIELD(GlobalEMailTemplateHeader."Linked to Field No.");
+      CustomerNo := FORMAT(FRef.VALUE);
+      IF NOT DOCustomerSetup.GET(CustomerNo) THEN
+        EXIT(FALSE);
+
+      IF NOT OutputProfile.GET(DOCustomerSetup."Send Code",GlobalEMailTemplateHeader.Code) THEN
+        EXIT(FALSE);
+
+      IF OutputProfile."Append E-Document to PDF" AND CDNDOPageHelpers.IsSendCodeZugferd(CustomerNo,OutputProfile."E-Document Send Code") THEN BEGIN
+        CDNDOPageHelpers.GetZugferdParameters(CustomerNo,FilterRecord,Conformance,Filename,DocType,DocVersion);
+        EXIT(TRUE);
+      END;
+    END;
+
+    PROCEDURE CopyTemplateLine@34(VariantCaption@1000 : Text[1024]);
+    VAR
+      Copy@1001 : Record 6175284;
+      ConfirmMgt@1002 : Codeunit 27;
+      CopyConfirmMsg@1003 : TextConst 'DAN=Vil du kopiere denne email skabelonlinje?;DEU=Mîchten Sie diese E-Mail-Vorlagenzeile kopieren?;ENU=Do you want to copy this e-mail template line?;ESP=®Quiere copiar esta l°nea de plantilla de correo electr¢nico?;FRA=Voulez-vous copier cette ligne de modäle e-mail ?;NLD=Wilt u deze e-mail sjabloonregel kopiâren?';
+      CopyDialog@1005 : Page 6175454;
+    BEGIN
+      IF NOT ConfirmMgt.ConfirmProcess(CopyConfirmMsg, TRUE) THEN
+        EXIT;
+
+      Rec.CALCFIELDS("HTML E-Mail Template", "Subject Template", "Outlook E-Mail Template",
+        "SMTP E-Mail Template", "Plain Text E-Mail Template", "Request Page (xml)",
+        "Background PDF", "Merge PDF", "Background First Page PDF",
+        "Background Last Page PDF");
+
+      Copy := Rec;
+      Copy."Language Code" := '';
+      Copy."Template Variant Value Code" := '';
+      Copy.Enabled := FALSE;
+
+      CopyDialog.SetVariantCaption(VariantCaption);
+      CopyDialog.SetDataRecord(Copy);
+      IF NOT (CopyDialog.RUNMODAL() = ACTION::OK) THEN
+        EXIT;
+
+      CopyDialog.GetDataRecord(Copy);
+      Copy.INSERT();
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

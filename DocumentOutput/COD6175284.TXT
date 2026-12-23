@@ -1,0 +1,138 @@
+OBJECT Codeunit 6175284 CDO Report Layout Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=09-02-23;
+    Time=14:00:00;
+    Version List=CDOW110.00.00.7.02.08;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      DoYouWantToDeleteText@1000 : TextConst 'DAN=Vil du slette %1?;DEU=M”chten Sie %1 l”schen?;ENU=Do you want to delete %1?;ESP=¨Desea eliminar %1?;FRA=Voulez-vous supprimer %1?;NLD=Wilt u %1 verwijderen?;NOR=Vil du slette %1?;SVE=Vill du ta bort %1?';
+
+    PROCEDURE LookupReportLayout@1(VAR EMailTemplateLine@1001 : Record 6175284);
+    VAR
+      EMailTemplateHeader@1002 : Record 6175283;
+      CustomReportLayout@1000 : Record 9650;
+      ReportID@1003 : Integer;
+    BEGIN
+      EMailTemplateHeader.GET(EMailTemplateLine."E-Mail Template Code");
+      ReportID := EMailTemplateHeader.GetFirstReportId();
+      IF ReportID = 0 THEN
+        EXIT;
+      CustomReportLayout.SETRANGE("Report ID",ReportID);
+      CustomReportLayout.SETFILTER("Company Name",'%1|%2','',COMPANYNAME);
+      IF PAGE.RUNMODAL(PAGE::"Custom Report Layouts",CustomReportLayout) = ACTION::LookupOK THEN BEGIN
+        EMailTemplateLine."Custom Report Layout Code" := CustomReportLayout.Code;
+        EMailTemplateLine.CALCFIELDS("Report Layout Description");
+      END ELSE
+        IF CONFIRM(DoYouWantToDeleteText,FALSE,EMailTemplateLine.FIELDCAPTION("Report Layout Description")) THEN BEGIN
+          EMailTemplateLine."Custom Report Layout Code" := '';
+          EMailTemplateLine.CALCFIELDS("Report Layout Description");
+        END;
+    END;
+
+    PROCEDURE TemplLineReportLookupReportLayout@3(VAR EMailTemplLineReport@1001 : Record 6175307);
+    VAR
+      CustomReportLayout@1000 : Record 9650;
+    BEGIN
+      CustomReportLayout.SETRANGE("Report ID",EMailTemplLineReport."Report-ID");
+      CustomReportLayout.SETFILTER("Company Name",'%1|%2','',COMPANYNAME);
+      IF PAGE.RUNMODAL(PAGE::"Custom Report Layouts",CustomReportLayout) = ACTION::LookupOK THEN BEGIN
+        EMailTemplLineReport."Custom Report Layout Code" := CustomReportLayout.Code;
+        EMailTemplLineReport.CALCFIELDS("Report Layout Description");
+      END ELSE
+        IF CONFIRM(DoYouWantToDeleteText,FALSE,EMailTemplLineReport.FIELDCAPTION("Report Layout Description")) THEN BEGIN
+          EMailTemplLineReport."Custom Report Layout Code" := '';
+          EMailTemplLineReport.CALCFIELDS("Report Layout Description");
+        END;
+    END;
+
+    PROCEDURE GetCustomReportLayout@2(VAR ReportID@1000 : Integer;CustomerVendorNo@1001 : Code[21];ReportSelectionUsage@1002 : Integer) ReturnValue : Code[20];
+    VAR
+      CustomReportSelection@1005 : Record 9657;
+      CustomReportLayout@1004 : Record 9650;
+      ReportLayoutSelection@1003 : Record 9651;
+    BEGIN
+      CustomReportSelection.SETRANGE(Usage,ReportSelectionUsage);
+      CustomReportSelection.SETRANGE("Report ID",ReportID);
+
+      CASE COPYSTR(CustomerVendorNo,1,1) OF
+        'C': CustomReportSelection.SETRANGE("Source Type",DATABASE::Customer);
+        'V': CustomReportSelection.SETRANGE("Source Type",DATABASE::Vendor);
+      END;
+      CustomReportSelection.SETRANGE("Source No.",COPYSTR(CustomerVendorNo,2));
+
+      IF CustomReportSelection.ISEMPTY THEN
+        CustomReportSelection.SETRANGE("Report ID");
+
+      IF CustomReportSelection.FINDFIRST THEN BEGIN
+        IF CustomReportLayout.GET(CustomReportSelection."Custom Report Layout Code") THEN
+          ReturnValue := CustomReportLayout.Code;
+        IF CustomReportSelection."Report ID" > 0 THEN
+          ReportID := CustomReportSelection."Report ID";
+      END;
+    END;
+
+    PROCEDURE CustomReportSaveAs@8(CustomerVendorNo@1006 : Code[20];ReportSelectionUsage@1005 : Integer;ReportID@1004 : Integer;CustomReportLayoutCode@1007 : Code[20];ReportParameters@1003 : Text;ReportFormat@1002 : ReportFormat;VAR FilterRecord@1001 : RecordRef;VAR WriteStream@1000 : OutStream) ReportCreated : Boolean;
+    BEGIN
+      ReportCreated := CustomReportRun(CustomerVendorNo,ReportSelectionUsage,ReportID,CustomReportLayoutCode,ReportParameters,ReportFormat,FilterRecord,WriteStream,FALSE);
+    END;
+
+    PROCEDURE CustomReportPrint@4(CustomerVendorNo@1006 : Code[21];ReportSelectionUsage@1005 : Integer;ReportID@1004 : Integer;CustomReportLayoutCode@1002 : Code[20];ReportParameters@1003 : Text;VAR FilterRecord@1001 : RecordRef);
+    VAR
+      WriteStream@1000 : OutStream;
+    BEGIN
+      CustomReportRun(CustomerVendorNo,ReportSelectionUsage,ReportID,CustomReportLayoutCode,ReportParameters,REPORTFORMAT::Pdf,FilterRecord,WriteStream,TRUE);
+    END;
+
+    LOCAL PROCEDURE CustomReportRun@5(CustomerVendorNo@1000 : Code[21];ReportSelectionUsage@1001 : Integer;ReportID@1006 : Integer;CustomReportLayoutCode@1012 : Code[20];ReportParameters@1007 : Text;MyReportFormat@1008 : ReportFormat;VAR FilterRecord@1010 : RecordRef;VAR WriteStream@1009 : OutStream;PrintReport@1011 : Boolean) ReportCreated : Boolean;
+    VAR
+      CustomReportSelection@1002 : Record 9657;
+      CustomReportLayout@1003 : Record 9650;
+      ReportLayoutSelection@1005 : Record 9651;
+      ResetLayout@1004 : Boolean;
+    BEGIN
+      CustomReportSelection.SETRANGE(Usage,ReportSelectionUsage);
+
+      CASE COPYSTR(CustomerVendorNo,1,1) OF
+        'C': CustomReportSelection.SETRANGE("Source Type",DATABASE::Customer);
+        'V': CustomReportSelection.SETRANGE("Source Type",DATABASE::Vendor);
+      END;
+      CustomReportSelection.SETRANGE("Source No.",COPYSTR(CustomerVendorNo,2));
+
+      IF CustomReportSelection.FINDFIRST THEN BEGIN
+        IF CustomReportLayout.GET(CustomReportSelection."Custom Report Layout Code") THEN BEGIN
+          ResetLayout := TRUE;
+          ReportLayoutSelection.SetTempLayoutSelected(CustomReportLayout.Code);
+        END;
+        IF CustomReportSelection."Report ID" > 0 THEN
+          ReportID := CustomReportSelection."Report ID";
+      END ELSE
+        IF CustomReportLayoutCode <> '' THEN
+          IF CustomReportLayout.GET(CustomReportLayoutCode) THEN BEGIN
+            ResetLayout := TRUE;
+            ReportLayoutSelection.SetTempLayoutSelected(CustomReportLayoutCode);
+          END;
+
+      IF PrintReport THEN
+        REPORT.PRINT(ReportID,ReportParameters,'',FilterRecord)
+      ELSE
+        ReportCreated := REPORT.SAVEAS(ReportID,ReportParameters,MyReportFormat,WriteStream,FilterRecord);
+
+      IF ResetLayout THEN
+        ReportLayoutSelection.SetTempLayoutSelected('');
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

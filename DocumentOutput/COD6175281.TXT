@@ -1,0 +1,98 @@
+OBJECT Codeunit 6175281 CDO Document Folder Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=04-08-21;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.5.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      ServerDirectoryHelper@1000 : DotNet "'mscorlib'.System.IO.Directory";
+
+    PROCEDURE GetDocumentFolder@1060005(VAR EMailTemplateLine@1000 : Record 6175284;VAR FilterRecord@1160040000 : RecordRef) ReturnValue : Text;
+    VAR
+      EMailTemplateHeader@1001 : Record 6175283;
+      DocOutputSetup@1060000 : Record 6175281;
+      MergeFieldCIDAttachment@1002 : TEMPORARY Record 6175274;
+    BEGIN
+      WITH EMailTemplateLine DO BEGIN
+        IF "Do Not Save to Document Folder" THEN
+          EXIT('');
+        IF "Document Folder" = '' THEN BEGIN
+          EMailTemplateHeader.GET("E-Mail Template Code");
+          IF EMailTemplateHeader."Do Not Save to Document Folder" THEN
+            EXIT('');
+          IF EMailTemplateHeader."Document Folder" <> '' THEN
+            ReturnValue := EMailTemplateHeader."Document Folder"
+          ELSE BEGIN
+            DocOutputSetup.GET;
+            IF DocOutputSetup."Document Folder" <> '' THEN
+              ReturnValue := DocOutputSetup."Document Folder" + "E-Mail Template Code" + '\';
+          END;
+        END ELSE
+          ReturnValue := "Document Folder";
+
+        IF ReturnValue <> '' THEN BEGIN
+          ReturnValue := InsertMergeFields(ReturnValue,'',FilterRecord,FALSE,TRUE,MergeFieldCIDAttachment);
+
+          IF NOT ServerDirectoryExists(ReturnValue) THEN
+            CreateServerDirectory(ReturnValue);
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE ServerDirectoryExists@1160040000(DirectoryPath@1160040000 : Text) : Boolean;
+    BEGIN
+      EXIT(ServerDirectoryHelper.Exists(DirectoryPath));
+    END;
+
+    LOCAL PROCEDURE CreateServerDirectory@1160040001(DirectoryPath@1160040000 : Text);
+    BEGIN
+      IF NOT ServerDirectoryExists(DirectoryPath) THEN
+        ServerDirectoryHelper.CreateDirectory(DirectoryPath)
+    END;
+
+    LOCAL PROCEDURE GetServerTempPath@5(DocFolder@1005 : Text;UseSMTP@1002 : Boolean) : Text;
+    VAR
+      FileMgt@1001 : Codeunit 419;
+      DOFunctions@1004 : Codeunit 6175299;
+    BEGIN
+      IF UseSMTP OR (NOT FileMgt.CanRunDotNetOnClient)  THEN BEGIN
+        IF DocFolder = '' THEN
+          EXIT(GetServerTempFolder)
+        ELSE
+          EXIT(DocFolder)
+      END ELSE
+        EXIT('');
+    END;
+
+    PROCEDURE GetServerTempFolder@3() : Text;
+    VAR
+      Directory@1000 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.Directory";
+    BEGIN
+      IF NOT Directory.Exists (TEMPORARYPATH + FORMAT(SESSIONID)) THEN
+        Directory.CreateDirectory(TEMPORARYPATH + FORMAT(SESSIONID));
+      EXIT(TEMPORARYPATH + FORMAT(SESSIONID) + '\');
+    END;
+
+    PROCEDURE DeleteServerTempFolder@4();
+    VAR
+      Directory@1000 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.Directory";
+    BEGIN
+      IF Directory.Exists (TEMPORARYPATH + FORMAT(SESSIONID)) THEN
+        Directory.Delete(TEMPORARYPATH + FORMAT(SESSIONID),TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

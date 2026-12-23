@@ -1,0 +1,171 @@
+OBJECT Codeunit 6175287 CDO ContiniaPDF Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=23-11-17;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      FileMgt@1001 : Codeunit 419;
+      GlobalFileName@1160040003 : Text;
+      GlobalPathAndFileName@1000000000 : Text;
+      ContiniaPDFSettingsFileName@1160040002 : Text;
+      Text001@1160040004 : TextConst 'DAN=Venter p† PDF fil bliver dannet...;DEU=Auf PDF-Datei warten...;ENU=Waiting for PDF file...;ESP=Esperando archivo PDF...;FRA=En attente de fichier PDF...;NLD=Wachten op PDF-bestand...;NOR=Venter p† PDF fil´;SVE=V„ntar p† PDF-fil...';
+      Text002@1160040005 : TextConst 'DAN=Continia PDF driver er ikke fundet.;DEU=Continia PDF-Treiber nicht gefunden.;ENU=Continia PDF driver not found.;ESP=Controlador de Continia PDF no encontrado.;FRA=Pilote Continia PDF introuvable.;NLD=Continia PDF-driver niet gevonden.;NOR=Continia PDF driver ikke funnet.;SVE=Continia PDF drivrutin saknas.';
+
+    PROCEDURE StartPDF@1160040000(FileName@1000000001 : Text;DocPath@1060000 : Text;BackgroundFileName@1000000000 : Text;MergeFileName@1000 : Text;PrinterName@1060001 : Text;CreatePDFOnClient@1001 : Boolean);
+    BEGIN
+      IF CreatePDFOnClient THEN
+         ClientStartPDF(FileName,DocPath,BackgroundFileName,MergeFileName,PrinterName)
+       ELSE
+         ServerStartPDF(FileName,DocPath,BackgroundFileName,MergeFileName,PrinterName);
+    END;
+
+    PROCEDURE ClientStartPDF@2(FileName@1000000001 : Text;DocPath@1060000 : Text;BackgroundFileName@1000000000 : Text;MergeFileName@1000 : Text;PrinterName@1060001 : Text);
+    VAR
+      ContiniaPDFPrintersettings@1001 : DotNet "'ContiniaPdfWriter.PdfWriter, Version=4.0.0.0, Culture=neutral, PublicKeyToken=041d71cacb6e853c'.ContiniaPdfWriter.PdfWriter.PdfSettings" RUNONCLIENT;
+    BEGIN
+      IF NOT CANLOADTYPE(ContiniaPDFPrintersettings) THEN
+        ERROR(Text002);
+
+      ContiniaPDFPrintersettings := ContiniaPDFPrintersettings.PdfSettings;
+
+      GlobalFileName := FileName;
+      IF DocPath = '' THEN
+        GlobalPathAndFileName := FileMgt.GetDirectoryName(FileMgt.ClientTempFileName('pdf')) + '\' + FileName
+      ELSE
+        GlobalPathAndFileName := DocPath + FileName;
+
+      FileMgt.DeleteClientFile(GlobalPathAndFileName);
+
+      CreateAndSetValues(ContiniaPDFPrintersettings,BackgroundFileName,MergeFileName,PrinterName);
+    END;
+
+    PROCEDURE ServerStartPDF@3(FileName@1000000001 : Text;DocPath@1060000 : Text;BackgroundFileName@1000000000 : Text;MergeFileName@1000 : Text;PrinterName@1060001 : Text);
+    VAR
+      ServerContiniaPDFPrintersettings@1001 : DotNet "'ContiniaPdfWriter.PdfWriter, Version=4.0.0.0, Culture=neutral, PublicKeyToken=041d71cacb6e853c'.ContiniaPdfWriter.PdfWriter.PdfSettings";
+    BEGIN
+      IF NOT CANLOADTYPE(ServerContiniaPDFPrintersettings) THEN
+        ERROR(Text002);
+
+      ServerContiniaPDFPrintersettings := ServerContiniaPDFPrintersettings.PdfSettings;
+
+      GlobalFileName := FileName;
+      IF DocPath = '' THEN
+        GlobalPathAndFileName := TEMPORARYPATH + FileName
+      ELSE
+        GlobalPathAndFileName := DocPath + FileName;
+
+      IF EXISTS(GlobalPathAndFileName) THEN
+        ERASE(GlobalPathAndFileName);
+
+      CreateAndSetValues(ServerContiniaPDFPrintersettings,BackgroundFileName,MergeFileName,PrinterName);
+    END;
+
+    PROCEDURE CreateAndSetValues@4(VAR ContiniaPDFPrintersettings@1000 : DotNet "'ContiniaPdfWriter.PdfWriter, Version=4.0.0.0, Culture=neutral, PublicKeyToken=041d71cacb6e853c'.ContiniaPdfWriter.PdfWriter.PdfSettings";BackgroundFileName@1003 : Text;MergeFileName@1002 : Text;PrinterName@1001 : Text);
+    VAR
+      PrinterMgt@1004 : Codeunit 6175271;
+    BEGIN
+      IF PrinterName = '' THEN BEGIN
+        PrinterName := ContiniaPDFPrintersettings.PrinterName;
+        IF PrinterName = '' THEN
+          ERROR('Missing Printer Name when preparing for Continia PDF Writer.');
+      END ELSE
+        ContiniaPDFPrintersettings.PrinterName := PrinterName;
+
+      PrinterMgt.SetPrinterName(PrinterName);
+
+      ContiniaPDFPrintersettings.PrinterName := PrinterName;
+      ContiniaPDFPrintersettings.Init;
+      ContiniaPDFSettingsFileName := ContiniaPDFPrintersettings.GetSettingsFilePath(TRUE);
+      ContiniaPDFPrintersettings.SetValue('licensefile', '<commonapplicationdata>\PDF Writer\Continia PDF Writer\Redist\license.xml');
+      ContiniaPDFPrintersettings.SetValue('ConfirmOverwrite', 'no');
+      ContiniaPDFPrintersettings.SetValue('Output',GlobalPathAndFileName);
+      ContiniaPDFPrintersettings.SetValue('Showsettings', 'never');
+      ContiniaPDFPrintersettings.SetValue('ShowPDF', 'no');
+      ContiniaPDFPrintersettings.SetValue('ShowProgress', 'no');
+      ContiniaPDFPrintersettings.SetValue('ShowProgressFinished', 'no');
+      ContiniaPDFPrintersettings.SetValue('SuppressErrors', 'yes');
+      IF BackgroundFileName <> '' THEN BEGIN
+        ContiniaPDFPrintersettings.SetValue('superimpose',BackgroundFileName);
+        ContiniaPDFPrintersettings.SetValue('SuperimposeLayer', 'bottom');
+      END;
+      IF MergeFileName <> '' THEN BEGIN
+        ContiniaPDFPrintersettings.SetValue('MergeFile',MergeFileName);
+        ContiniaPDFPrintersettings.SetValue('MergePosition','top');
+      END;
+      ContiniaPDFPrintersettings.SetValue('ConfirmOverwrite', 'no');
+
+      //ContiniaPDFPrintersettings.SetValue('Format', 'pdfa1b'); // Save as PDF/A-1b
+
+      // Sign with a digital certificate.
+      //ContiniaPDFPDFPrinterSettings.SetValue('SignCertificate', certificateFileName);
+      //ContiniaPDFPDFPrinterSettings.SetValue('SignPassword', certificatePassword);
+      //ContiniaPDFPDFPrinterSettings.SetValue('ShowSignature', 'yes');
+
+      ContiniaPDFPrintersettings.WriteSettings(TRUE);
+    END;
+
+    PROCEDURE StopPDF@1161059017(CreatePDFOnClient@1000 : Boolean) : Text;
+    VAR
+      Window@1161059022 : Dialog;
+      TimeOut@1161059023 : Integer;
+    BEGIN
+      TimeOut := 0;
+
+      IF GUIALLOWED THEN
+        Window.OPEN(Text001);
+      WHILE FileExists(ContiniaPDFSettingsFileName,CreatePDFOnClient) AND (TimeOut < 120) DO BEGIN
+        SLEEP(1000);
+        TimeOut := TimeOut + 1;
+        IF GUIALLOWED THEN
+          Window.UPDATE;
+      END;
+
+      WHILE (NOT FileExists(GlobalPathAndFileName,CreatePDFOnClient)) AND (TimeOut < 120) DO BEGIN
+        SLEEP(1000);
+        TimeOut := TimeOut + 1;
+        IF GUIALLOWED THEN
+          Window.UPDATE;
+      END;
+
+      IF GUIALLOWED THEN
+        Window.CLOSE;
+
+      IF FileExists(GlobalPathAndFileName,CreatePDFOnClient) THEN
+        EXIT(GlobalPathAndFileName);
+    END;
+
+    LOCAL PROCEDURE FileExists@6(FileName@1001 : Text;CreatePDFOnClient@1000 : Boolean) : Boolean;
+    BEGIN
+      IF CreatePDFOnClient THEN
+        EXIT(FileMgt.ClientFileExists(FileName))
+      ELSE
+        EXIT(EXISTS(FileName));
+    END;
+
+    PROCEDURE GetVersion@1() : Text;
+    VAR
+      ContiniaPDFPrintersettings@1000 : DotNet "'ContiniaPdfWriter.PdfWriter, Version=4.0.0.0, Culture=neutral, PublicKeyToken=041d71cacb6e853c'.ContiniaPdfWriter.PdfWriter.PdfSettings" RUNONCLIENT;
+    BEGIN
+      IF CANLOADTYPE(ContiniaPDFPrintersettings) THEN BEGIN
+       IF ISNULL(ContiniaPDFPrintersettings) THEN
+         ContiniaPDFPrintersettings := ContiniaPDFPrintersettings.PdfSettings;
+       EXIT(ContiniaPDFPrintersettings.PrinterVersion);
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,739 @@
+OBJECT Codeunit 6225522 CTS-CDN Particip. Cache Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-08-26;
+    Time=10:32:27;
+    Version List=DNW114.00.00.25.05x;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6225520=imd,
+                TableData 6225521=i;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      ReceiverIdentifiedByOpt@1000 : 'VAT,GLN,Other';
+      TextEDocumentSuggestionsFound@1001 : TextConst 'DAN=Fandt %1 forslag til din skabelonopsëtning, der kunne forbedre linjegenkendelsen.;DEU=Es wurden %1 VorschlÑge fÅr die Einrichtung Ihrer Vorlage gefunden, die die Zeilenerkennung verbessern kînnten.;ENU=%1 is eligible to receive eDocuments. %2 possible profiles found.;ESP=Encontrada %1 sugerencia(s) para la configuraci¢n de su plantilla que podr°an mejorar el reconocimiento de l°neas.;FIN=Lîytyi %1 ehdotuksia malliasetuksistasi, jotka voisivat parantaa rivin tunnistusta.;FRA=%1 suggestion(s) trouvÇe(s) pour la configuration de votre modäle qui pourraient amÇliorer la reconnaissance des lignes.;NLD=%1 suggestie(s) gevonden voor uw sjabloonconfiguratie die de Regelherkenning kunnen verbeteren.;NOR=Fant %1 forslag til maloppsettet ditt som kan forbedre linjegjenkjenningen.;PLK=Znaleziono %1 sugestii dotycz•cych ustawie‰ szablonu, kt¢re mogàyby poprawiÜ rozpoznawanie wierszy.;SVE=Hittade %1 fîrslag fîr din mallkonfiguration som kan fîrbÑttra radigenkÑnning.;PTG=%1 Ç eleg°vel para receber eDocumentos. %2 perfis poss°veis encontrados.';
+      TextEDocumentSuggestionsSingleFound@1003 : TextConst 'DAN=Fandt %1 forslag til din skabelonopsëtning, der kunne forbedre linjegenkendelsen.;DEU=Es wurden %1 VorschlÑge fÅr die Einrichtung Ihrer Vorlage gefunden, die die Zeilenerkennung verbessern kînnten.;ENU=%1 is eligible to receive eDocuments. 1 possible profile found. Would you like to set this up automatically ?;ESP=Encontrada %1 sugerencia(s) para la configuraci¢n de su plantilla que podr°an mejorar el reconocimiento de l°neas.;FIN=Lîytyi %1 ehdotuksia malliasetuksistasi, jotka voisivat parantaa rivin tunnistusta.;FRA=%1 suggestion(s) trouvÇe(s) pour la configuration de votre modäle qui pourraient amÇliorer la reconnaissance des lignes.;NLD=%1 suggestie(s) gevonden voor uw sjabloonconfiguratie die de Regelherkenning kunnen verbeteren.;NOR=Fant %1 forslag til maloppsettet ditt som kan forbedre linjegjenkjenningen.;PLK=Znaleziono %1 sugestii dotycz•cych ustawie‰ szablonu, kt¢re mogàyby poprawiÜ rozpoznawanie wierszy.;SVE=Hittade %1 fîrslag fîr din mallkonfiguration som kan fîrbÑttra radigenkÑnning.;PTG=%1 Ç eleg°vel para receber eDocumentos. 1 perfil poss°vel encontrado. Deseja configurar isso automaticamente?';
+      TextShowEDocumentSuggestions@1002 : TextConst 'DAN=Vis forslag;DEU=Vorschlag anzeigen;ENU=Show suggestion;ESP=Mostrar sugerencia;FIN=NÑytÑ ehdotus;FRA=Afficher suggestion;NLD=Toon suggestie;NOR=Vis forslag;PLK=Pokaæ sugesti©;SVE=Visa fîrslag;PTG=Exibir sugest∆o';
+      TextDoNotShowAgain@1008 : TextConst 'DAN=Vis ikke igen for %1;DEU=Nicht mehr anzeigen fÅr %1;ENU=Do not show again for %1;ESP=No volver a mostrar para %1;FIN=élÑ nÑytÑ uudelleen %1;FRA=Ne plus afficher pour %1;NLD=Niet meer tonen voor %1;NOR=Ikke vis igjen for %1;PLK=Nie pokazuj ponownie dla %1;SVE=Visa inte igen fîr %1;PTG=N∆o exibir novamente por %1';
+      TextCreateEDocumentSuggestions@1004 : TextConst 'DAN=Skab eDokument opsëtning;DEU=Erstelle eDocument Einrichtung;ENU=Create eDocument Setup;ESP=Crear Configuraci¢n eDocumentos;FIN=Luo eDokumentti Asetukset;FRA=CrÇer une configuration eDocument;NLD=eDocument Instellingen aanmaken;NOR=Opprett eDokument oppsett;PLK=Utw¢rz  konfiguracj© e-dokument¢w;SVE=Skapa eDokument instÑllning;PTG=Criar Configuraá∆o de eDocumentos';
+      OpenReceiverCardTxt@1007 : TextConst 'DAN=Vil du Übne siden opsëtning af modtager for eDocument?;DEU=Mîchten Sie die Seite zur Einrichtung der eDocument EmpfÑnger îffnen?;ENU=Do you want to open the Receiver eDocument Setup page?;ESP=®Desea abrir la p†gina de configuraci¢n eDocumentos del receptor?;FIN=Haluatko avata Vastaanoton eAsiakirjan asetussivun?;FRA=Voulez-vous ouvrir la page de configuration eDocument du rÇcepteurˇ?;NLD=Wilt u de pagina Ontvanger eDocument Instellingen openen?;NOR=Vil du Üpne oppsett av mottaker for eDokument?;PLK=Czy chcesz otworzyÜ stron© Konfiguracja e-Dokumenty Odbiorcy?;SVE=Vill du îppna instÑllningssidan fîr eDokuments-mottagare?;PTG=Deseja abrir a p†gina de Configuraá∆o de eDocumento do Recetor?';
+      InvalidTxt@1005 : TextConst 'DAN=Ugyldig %1;DEU=UngÅltig %1;ENU=Invalid %1;ESP=No v†lido %1;FIN=%1 Ei Kelpaa;FRA=%1 non valide;NLD=Ongeldige %1;NOR=Ugyldig %1;PLK=Nieprawidàowy %1;SVE=Ogiltig %1;PTG=%1 inv†lido';
+      ReceiverType@1006 : 'Customer,Vendor';
+      SuppressError@1009 : Boolean;
+
+    PROCEDURE LookupParticipationProfileRelationsFromCache@1(IdTypeSystemId@1002 : Integer;IdValue@1001 : Text[50];VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      ParticipationProfRelCache@1004 : Record 6225620;
+      CacheDoesNotExist@1006 : Boolean;
+    BEGIN
+      ParticipationProfRelCache.SETRANGE("Participation ID Type Sys. ID",IdTypeSystemId);
+      ParticipationProfRelCache.SETRANGE("Participation ID Value",IdValue);
+
+      CacheDoesNotExist := ParticipationProfileRelationsCacheExpired(ParticipationProfRelCache);
+
+      IF CacheDoesNotExist OR ParticipationProfRelCache.ISEMPTY THEN
+        UpdateSingleParticipationCache(IdTypeSystemId,IdValue); // Downloads the cache for current recipient only
+      ParticipationProfRelCache.SETRANGE("Participation Does Not Exist",FALSE);
+      IF ParticipationProfRelCache.FINDSET THEN
+        REPEAT
+          TempParticipationProfRelCache.INIT;
+          TempParticipationProfRelCache.TRANSFERFIELDS(ParticipationProfRelCache);
+          TempParticipationProfRelCache.INSERT;
+        UNTIL ParticipationProfRelCache.NEXT = 0;
+    END;
+
+    PROCEDURE UpdateSingleParticipationCache@7(IdTypeSystemId@1002 : Integer;IdValue@1001 : Text[50]);
+    VAR
+      ParticipationIDType@1003 : Record 6086224;
+      TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620;
+    BEGIN
+      IF NOT ParticipationIDType.GET(IdTypeSystemId) THEN
+        EXIT;
+      InsertParticipationProfileRelationsToCache(IdValue,ParticipationIDType,TempParticipationProfRelCache);
+      ReplaceSingleParticipationCache(IdTypeSystemId,IdValue,TempParticipationProfRelCache);
+    END;
+
+    PROCEDURE TryGetCanonicalIdValue@29(IdTypeSystemId@1000 : Integer;IdValue@1001 : Text;VAR CanonicalIdValue@1002 : Text) : Boolean;
+    VAR
+      PartProfRelCache@1003 : Record 6225620;
+      NetworkProfile@1004 : Record 6086222;
+      NetworkManagement@1005 : Codeunit 6225517;
+    BEGIN
+      PartProfRelCache.SETRANGE("Participation ID Type Sys. ID",IdTypeSystemId);
+      PartProfRelCache.SETRANGE("Participation ID Value",COPYSTR(IdValue,1,MAXSTRLEN(PartProfRelCache."Participation ID Value")));
+      PartProfRelCache.SETFILTER("Canonical Id Value",'<>%1','');
+      PartProfRelCache.SETFILTER("Last Checked",'>%1',CREATEDATETIME(CALCDATE(GetCacheExpirationDateFormula(),TODAY),TIME));
+      IF NOT PartProfRelCache.FINDFIRST() THEN
+        EXIT(FALSE);
+
+      IF NOT NetworkProfile.GET(PartProfRelCache."Network Profile ID") THEN
+        EXIT(FALSE);
+
+      IF NetworkProfile."Network Name" <> NetworkManagement.GetPeppolNetworkName() THEN
+        EXIT(FALSE);
+
+      CanonicalIdValue := PartProfRelCache."Canonical Id Value";
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE UpdateCache@2();
+    VAR
+      TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620;
+    BEGIN
+      UpdateCustomersCache(TempParticipationProfRelCache);
+      UpdateVendorsCache(TempParticipationProfRelCache);
+      ReplaceFullCache(TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE UpdateCustomersCache@9(VAR TempParticipationProfRelCache@1001 : TEMPORARY Record 6225620);
+    VAR
+      Customer@1000 : Record 18;
+    BEGIN
+      IF NOT Customer.FINDSET THEN
+        EXIT;
+      REPEAT
+        UpdateCustomerCache(Customer,TempParticipationProfRelCache);
+      UNTIL Customer.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE UpdateCustomerCache@12(Customer@1000 : Record 18;VAR TempParticipationProfRelCache@1001 : TEMPORARY Record 6225620);
+    VAR
+      Network@1002 : Record 6086221;
+    BEGIN
+      Network.SETRANGE(Disabled,FALSE);
+      IF NOT Network.FINDSET THEN
+        EXIT;
+      REPEAT
+        UpdateCustomerCacheByVAT(Customer,Network.Name,TempParticipationProfRelCache);
+        UpdateCustomerCacheByGLN(Customer,Network.Name,TempParticipationProfRelCache);
+      UNTIL Network.NEXT = 0;
+      UpdateCustomerCacheByCustomerSetup(Customer,TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE UpdateCustomerCacheByVAT@3(Customer@1009 : Record 18;NetworkName@1002 : Text;VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      IdValue@1007 : Text[1024];
+      ParticipationIDType@1006 : Record 6086224;
+      CDNLocalizationMgt@1005 : Codeunit 6086235;
+      DOMgt@1004 : Codeunit 6086225;
+      ParticipationMgt@1003 : Codeunit 6086222;
+    BEGIN
+      IF NOT ParticipationIDType.GetVATIdTypeForCountry2(Customer."Country/Region Code",NetworkName,FALSE) THEN
+        EXIT;
+      IdValue := CDNLocalizationMgt.GetCustomerIdentifier(Customer,ParticipationIDType,TRUE);
+      IF IdValue = '' THEN
+        EXIT;
+      DOMgt.ValidateEndPointID(ParticipationIDType,IdValue,Customer."Country/Region Code");
+      ParticipationMgt.ValidateIdentifierValue2(ParticipationIDType,IdValue,ParticipationIDType."Network Name");
+
+      InsertParticipationProfileRelationsToCache(IdValue,ParticipationIDType,TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE UpdateCustomerCacheByGLN@4(Customer@1009 : Record 18;NetworkName@1002 : Text;VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      IdValue@1007 : Text[1024];
+      ParticipationIDType@1006 : Record 6086224;
+      DOMgt@1004 : Codeunit 6086225;
+    BEGIN
+      IF NOT ParticipationIDType.GetGLNType2(NetworkName,FALSE) THEN
+        EXIT;
+      IF NOT DOMgt.CustomerGLNFieldExists THEN
+        EXIT;
+      IdValue := DOMgt.GetCustomerGLN(Customer);
+
+      InsertParticipationProfileRelationsToCache(IdValue,ParticipationIDType,TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE UpdateCustomerCacheByCustomerSetup@6(Customer@1009 : Record 18;VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      ParticipationIDType@1006 : Record 6086224;
+      CustomerSetup@1001 : Record 6086236;
+    BEGIN
+      IF NOT CustomerSetup.GET(Customer."No.") THEN
+        EXIT;
+      IF CustomerSetup."CDN Receiver Type" <> CustomerSetup."CDN Receiver Type"::Other THEN
+        EXIT;
+      IF NOT ParticipationIDType.GET(CustomerSetup."CDN Receiver ID Type") THEN
+        EXIT;
+      IF CustomerSetup."CDN Receiver ID Value" = '' THEN
+        EXIT;
+
+      InsertParticipationProfileRelationsToCache(CustomerSetup."CDN Receiver ID Value",ParticipationIDType,TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE UpdateVendorsCache@10(VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      Vendor@1001 : Record 23;
+    BEGIN
+      IF NOT Vendor.FINDSET THEN
+        EXIT;
+      REPEAT
+        UpdateVendorCache(Vendor,TempParticipationProfRelCache);
+      UNTIL Vendor.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE UpdateVendorCache@18(Vendor@1003 : Record 23;VAR TempParticipationProfRelCache@1001 : TEMPORARY Record 6225620);
+    VAR
+      Network@1002 : Record 6086221;
+    BEGIN
+      Network.SETRANGE(Disabled,FALSE);
+      IF NOT Network.FINDSET THEN
+        EXIT;
+      REPEAT
+        UpdateVendorCacheByVAT(Vendor,Network.Name,TempParticipationProfRelCache);
+        UpdateVendorCacheByGLN(Vendor,Network.Name,TempParticipationProfRelCache);
+      UNTIL Network.NEXT = 0;
+      UpdateVendorCacheByVendorSetup(Vendor,TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE UpdateVendorCacheByVAT@20(Vendor@1001 : Record 23;NetworkName@1002 : Text;VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      IdValue@1007 : Text[1024];
+      ParticipationIDType@1006 : Record 6086224;
+      CDNLocalizationMgt@1005 : Codeunit 6086235;
+      eDocDataLibrary@1004 : Codeunit 6225518;
+      ParticipationMgt@1003 : Codeunit 6086222;
+    BEGIN
+      IF NOT ParticipationIDType.GetVATIdTypeForCountry2(Vendor."Country/Region Code",NetworkName,FALSE) THEN
+        EXIT;
+      IdValue := CDNLocalizationMgt.GetVendorIdentifier(Vendor);
+      IF IdValue = '' THEN
+        EXIT;
+      eDocDataLibrary.ValidateEndPointID(ParticipationIDType,IdValue,Vendor."Country/Region Code");
+      ParticipationMgt.ValidateIdentifierValue2(ParticipationIDType,IdValue,ParticipationIDType."Network Name");
+
+      InsertParticipationProfileRelationsToCache(IdValue,ParticipationIDType,TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE UpdateVendorCacheByGLN@19(Vendor@1001 : Record 23;NetworkName@1002 : Text;VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      IdValue@1007 : Text[1024];
+      ParticipationIDType@1006 : Record 6086224;
+    BEGIN
+      IF NOT ParticipationIDType.GetGLNType2(NetworkName,FALSE) THEN
+        EXIT;
+      IdValue := Vendor.GLN;
+
+      InsertParticipationProfileRelationsToCache(IdValue,ParticipationIDType,TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE UpdateVendorCacheByVendorSetup@16(Vendor@1009 : Record 23;VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      ParticipationIDType@1006 : Record 6086224;
+      VendorSetup@1001 : Record 6086239;
+    BEGIN
+      IF NOT VendorSetup.GET(Vendor."No.") THEN
+        EXIT;
+      IF VendorSetup."Vendor ID Type" <> VendorSetup."Vendor ID Type"::Other THEN
+        EXIT;
+      IF NOT ParticipationIDType.GET(VendorSetup."Vendor ID Type ID") THEN
+        EXIT;
+      IF VendorSetup."Vendor ID Value" = '' THEN
+        EXIT;
+
+      InsertParticipationProfileRelationsToCache(VendorSetup."Vendor ID Value",ParticipationIDType,TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE InsertParticipationProfileRelationsToCache@11(IdValue@1001 : Text[1024];ParticipationIDType@1000 : Record 6086224;VAR TempParticipationProfRelCache@1003 : TEMPORARY Record 6225620);
+    VAR
+      TempAPNetworkProfiles@1004 : TEMPORARY Record 6086228;
+      ParticipationMgt@1002 : Codeunit 6086222;
+      Handled@1005 : Boolean;
+    BEGIN
+      IF IdValue = '' THEN
+        EXIT;
+      IF NOT ParticipationIDType.IsIdValueValid(IdValue) THEN
+        EXIT;
+      IF ParticipationProfileRelationsExistsInCache(ParticipationIDType."System ID",IdValue,TempParticipationProfRelCache) THEN
+        EXIT;
+      OnBeforeParticipationLookup(ParticipationIDType."Network Name",ParticipationIDType."Identifier Type ID",IdValue,TempAPNetworkProfiles,Handled);
+      IF NOT Handled THEN BEGIN
+        ParticipationMgt.SetSuppressError(SuppressError);
+        ParticipationMgt.ParticipationLookup2(ParticipationIDType."Network Name",ParticipationIDType."Identifier Type ID",IdValue,TempAPNetworkProfiles);
+      END;
+      IF NOT TempAPNetworkProfiles.FINDSET THEN BEGIN
+        TempParticipationProfRelCache.INIT;
+        TempParticipationProfRelCache."Participation ID Type Sys. ID" := ParticipationIDType."System ID";
+        TempParticipationProfRelCache."Participation ID Value" := IdValue;
+        TempParticipationProfRelCache."Last Checked" := CURRENTDATETIME;
+        TempParticipationProfRelCache."Participation Does Not Exist" := TRUE;
+        IF TempParticipationProfRelCache.INSERT THEN;
+        EXIT;
+      END;
+      REPEAT
+        TempParticipationProfRelCache.INIT;
+        TempParticipationProfRelCache."Participation ID Type Sys. ID" := ParticipationIDType."System ID";
+        TempParticipationProfRelCache."Participation ID Value" := IdValue;
+        TempParticipationProfRelCache."Network Profile ID" := TempAPNetworkProfiles."Network Profile ID";
+        TempParticipationProfRelCache."Access Point Name" := TempAPNetworkProfiles."Access Point Name";
+        TempParticipationProfRelCache."Access Point Email" := TempAPNetworkProfiles."Access Point Email";
+        TempParticipationProfRelCache."Access Point URL" := TempAPNetworkProfiles."Access Point URL";
+        TempParticipationProfRelCache."Canonical Id Value" := TempAPNetworkProfiles."Canonical Id Value";
+        TempParticipationProfRelCache."Last Checked" := CURRENTDATETIME;
+        IF TempAPNetworkProfiles."Disabled Date" <> 0DT THEN
+          TempParticipationProfRelCache.Disabled := TRUE;
+        IF TempParticipationProfRelCache.INSERT THEN;
+      UNTIL TempAPNetworkProfiles.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE ParticipationProfileRelationsExistsInCache@14(IdTypeSystemId@1003 : Integer;IdValue@1002 : Text[1024];VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620) ExistsInCache : Boolean;
+    BEGIN
+      TempParticipationProfRelCache.SETRANGE("Participation ID Type Sys. ID",IdTypeSystemId);
+      TempParticipationProfRelCache.SETRANGE("Participation ID Value",IdValue);
+      ExistsInCache := NOT TempParticipationProfRelCache.ISEMPTY;
+
+      TempParticipationProfRelCache.SETRANGE("Participation ID Type Sys. ID");
+      TempParticipationProfRelCache.SETRANGE("Participation ID Value");
+    END;
+
+    LOCAL PROCEDURE ParticipationProfileRelationsCacheExpired@8(VAR ParticipationProfRelCache@1000 : Record 6225620) Expired : Boolean;
+    BEGIN
+      ParticipationProfRelCache.SETFILTER("Last Checked",'..%1',CREATEDATETIME(CALCDATE(GetCacheExpirationDateFormula(),TODAY),TIME));
+      Expired := NOT ParticipationProfRelCache.ISEMPTY;
+      IF Expired THEN
+        ParticipationProfRelCache.DELETEALL;
+
+      ParticipationProfRelCache.SETRANGE("Last Checked");
+    END;
+
+    LOCAL PROCEDURE ReplaceFullCache@13(VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      ParticipationProfRelCache@1001 : Record 6225620;
+    BEGIN
+      ParticipationProfRelCache.DELETEALL;
+
+      TransferCacheToReal(TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE ReplaceSingleParticipationCache@24(IdTypeSystemId@1002 : Integer;IdValue@1001 : Text[50];VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      ParticipationProfRelCache@1003 : Record 6225620;
+    BEGIN
+      ParticipationProfRelCache.SETRANGE("Participation ID Type Sys. ID",IdTypeSystemId);
+      ParticipationProfRelCache.SETRANGE("Participation ID Value",IdValue);
+      ParticipationProfRelCache.DELETEALL;
+      TransferCacheToReal(TempParticipationProfRelCache);
+    END;
+
+    LOCAL PROCEDURE TransferCacheToReal@25(VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620);
+    VAR
+      ParticipationProfRelCache@1001 : Record 6225620;
+    BEGIN
+      IF NOT TempParticipationProfRelCache.FINDSET THEN
+        EXIT;
+      REPEAT
+        ParticipationProfRelCache.INIT;
+        ParticipationProfRelCache.TRANSFERFIELDS(TempParticipationProfRelCache);
+        ParticipationProfRelCache.INSERT;
+      UNTIL TempParticipationProfRelCache.NEXT = 0;
+    END;
+
+    PROCEDURE CheckCustomerParticipationProfileMatch@17(Customer@1000 : Record 18);
+    VAR
+      Network@1003 : Record 6086221;
+      Participation@1001 : Record 6086225;
+      TempParticipationProfRelCache@1002 : TEMPORARY Record 6225620;
+      TempParticipation@1005 : TEMPORARY Record 6086225;
+      CDNCustomerSetup@1006 : Record 6086236;
+      MatchCount@1004 : Integer;
+    BEGIN
+      IF NOT CDNCustomerSetup.GET(Customer."No.") THEN
+        EXIT;
+
+      IF CDNCustomerSetup."Electronic Format" <> '' THEN
+        EXIT;
+
+      IF HasDisregardNotification(Customer.RECORDID) THEN
+        EXIT;
+
+      Participation.SETRANGE("Registration Status",Participation."Registration Status"::Connected);
+      IF Participation.ISEMPTY THEN
+        EXIT;
+
+      Participation.FINDSET;
+      REPEAT
+        IF Customer."VAT Registration No." <> '' THEN BEGIN
+          TempParticipationProfRelCache.SETRANGE("Participation ID Value", GetCustomerIdValue(Customer, Participation."Network Name"));
+          ProcessParticipationProfile(Participation,TempParticipationProfRelCache,TempParticipation);
+        END;
+
+        IF Customer.GLN <> '' THEN BEGIN
+          TempParticipationProfRelCache.SETRANGE("Participation ID Value", Customer.GLN);
+          ProcessParticipationProfile(Participation,TempParticipationProfRelCache,TempParticipation);
+        END;
+      UNTIL Participation.NEXT = 0;
+
+      TempParticipationProfRelCache.RESET;
+      IF TempParticipationProfRelCache.ISEMPTY THEN
+        EXIT;
+
+      MatchCount := TempParticipationProfRelCache.COUNT;
+
+      ReceiverType := ReceiverType::Customer;
+
+      IF MatchCount = 1 THEN BEGIN
+        ShowEDocumentSingleMatchSuggestionNotification(TempParticipationProfRelCache,Customer."No.",TempParticipation,ReceiverType);
+        EXIT;
+      END;
+
+      IF MatchCount > 1 THEN BEGIN
+        ShowEDocumentMatchSuggestionNotification(TempParticipationProfRelCache,MatchCount,Customer."No.");
+        EXIT;
+      END;
+    END;
+
+    PROCEDURE CheckVendorParticipationProfileMatch@22(Vendor@1000 : Record 23);
+    VAR
+      Network@1003 : Record 6086221;
+      Participation@1001 : Record 6086225;
+      TempParticipationProfRelCache@1002 : TEMPORARY Record 6225620;
+      TempParticipation@1005 : TEMPORARY Record 6086225;
+      CDNVendorSetup@1006 : Record 6086239;
+      MatchCount@1004 : Integer;
+    BEGIN
+      IF NOT CDNVendorSetup.GET(Vendor."No.") THEN
+        EXIT;
+
+      IF CDNVendorSetup."Electronic Format" <> '' THEN
+        EXIT;
+
+      IF HasDisregardNotification(Vendor.RECORDID) THEN
+        EXIT;
+
+      Participation.SETRANGE("Registration Status",Participation."Registration Status"::Connected);
+      IF Participation.ISEMPTY THEN
+        EXIT;
+
+      Participation.FINDSET;
+      REPEAT
+        IF Vendor."VAT Registration No." <> '' THEN BEGIN
+          TempParticipationProfRelCache.SETRANGE("Participation ID Value", GetVendorIdValue(Vendor, Participation."Network Name"));
+          ProcessParticipationProfile(Participation,TempParticipationProfRelCache,TempParticipation);
+        END;
+
+        IF Vendor.GLN <> '' THEN BEGIN
+          TempParticipationProfRelCache.SETRANGE("Participation ID Value", Vendor.GLN);
+          ProcessParticipationProfile(Participation,TempParticipationProfRelCache,TempParticipation);
+        END;
+      UNTIL Participation.NEXT = 0;
+
+      TempParticipationProfRelCache.RESET;
+      IF TempParticipationProfRelCache.ISEMPTY THEN
+        EXIT;
+
+      MatchCount := TempParticipationProfRelCache.COUNT;
+
+      ReceiverType := ReceiverType::Vendor;
+
+      IF MatchCount = 1 THEN BEGIN
+        ShowEDocumentSingleMatchSuggestionNotification(TempParticipationProfRelCache,Vendor."No.",TempParticipation,ReceiverType);
+        EXIT;
+      END;
+
+      IF MatchCount > 1 THEN BEGIN
+        ShowEDocumentMatchSuggestionNotification(TempParticipationProfRelCache,MatchCount,Vendor."No.");
+        EXIT;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetCustomerIdValue@37(Customer@1006 : Record 18;NetworkName@1007 : Text[30]) IdValue : Text;
+    VAR
+      ParticipationIDType@1005 : Record 6086224;
+      CDNLocalizationMgt@1002 : Codeunit 6086235;
+      DOMgt@1001 : Codeunit 6086225;
+      ParticipationMgt@1000 : Codeunit 6086222;
+    BEGIN
+      IF NOT ParticipationIDType.GetVATIdTypeForCountry2(Customer."Country/Region Code",NetworkName,FALSE) THEN
+        EXIT;
+      IdValue := CDNLocalizationMgt.GetCustomerIdentifier(Customer,ParticipationIDType,TRUE);
+      IF IdValue = '' THEN
+        EXIT;
+      DOMgt.ValidateEndPointID(ParticipationIDType,IdValue,Customer."Country/Region Code");
+      ParticipationMgt.ValidateIdentifierValue2(ParticipationIDType,IdValue,ParticipationIDType."Network Name");
+    END;
+
+    LOCAL PROCEDURE GetVendorIdValue@27(Vendor@1001 : Record 23;NetworkName@1000 : Text[30]) IdValue : Text;
+    VAR
+      ParticipationIDType@1005 : Record 6086224;
+      CDNLocalizationMgt@1004 : Codeunit 6086235;
+      DOMgt@1003 : Codeunit 6086225;
+      ParticipationMgt@1002 : Codeunit 6086222;
+      eDocDataLibrary@1006 : Codeunit 6225518;
+    BEGIN
+      IF NOT ParticipationIDType.GetVATIdTypeForCountry2(Vendor."Country/Region Code",NetworkName,FALSE) THEN
+        EXIT;
+      IdValue := CDNLocalizationMgt.GetVendorIdentifier(Vendor);
+      IF IdValue = '' THEN
+        EXIT;
+      eDocDataLibrary.ValidateEndPointID(ParticipationIDType,IdValue,Vendor."Country/Region Code");
+      ParticipationMgt.ValidateIdentifierValue2(ParticipationIDType,IdValue,ParticipationIDType."Network Name");
+    END;
+
+    LOCAL PROCEDURE ProcessParticipationProfile@26(Participation@1001 : Record 6086225;VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620;VAR TempParticipation@1005 : TEMPORARY Record 6086225);
+    VAR
+      PartProfRelCache@1004 : Record 6225620;
+      ParticipProfileRel@1003 : Record 6086226;
+    BEGIN
+      IF PartProfRelCache.ISEMPTY THEN
+        EXIT;
+      PartProfRelCache.FINDSET;
+      REPEAT
+        ParticipProfileRel.SETRANGE("Network Name",Participation."Network Name");
+        ParticipProfileRel.SETRANGE("Participation Identifier Type",PartProfRelCache."Participation ID Type Sys. ID");
+        ParticipProfileRel.SETRANGE("Profile System ID",PartProfRelCache."Network Profile ID");
+        IF ParticipProfileRel.FINDFIRST THEN BEGIN
+          TempParticipationProfRelCache.INIT;
+          TempParticipationProfRelCache."Participation ID Type Sys. ID" := Participation."Identifier Type ID";
+          TempParticipationProfRelCache."Participation ID Value" := Participation."Identifier Value";
+          TempParticipationProfRelCache."Network Profile ID" := ParticipProfileRel."Profile System ID";
+          TempParticipationProfRelCache."Last Checked" := CURRENTDATETIME;
+          TempParticipationProfRelCache."Participation Does Not Exist" := TRUE;
+          IF TempParticipationProfRelCache.INSERT THEN BEGIN
+            TempParticipation.INIT;
+            TempParticipation.TRANSFERFIELDS(Participation);
+            IF TempParticipation.INSERT THEN;
+          END;
+        END;
+      UNTIL PartProfRelCache.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE ShowEDocumentMatchSuggestionNotification@23(VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620;MatchCount@1002 : Integer;ReceiverCode@1003 : Code[20]);
+    VAR
+      CustomerEDocumentSuggestionNotification@1001 : Notification;
+    BEGIN
+      CustomerEDocumentSuggestionNotification.ID := CREATEGUID;
+      CustomerEDocumentSuggestionNotification.SCOPE(NOTIFICATIONSCOPE::LocalScope);
+      CustomerEDocumentSuggestionNotification.MESSAGE(STRSUBSTNO(TextEDocumentSuggestionsFound,ReceiverCode,MatchCount));
+      CustomerEDocumentSuggestionNotification.SETDATA('ReceiverCode',ReceiverCode);
+      CustomerEDocumentSuggestionNotification.ADDACTION(TextShowEDocumentSuggestions,CODEUNIT::"CTS-CDN Particip. Cache Mgt.",'ShowReceiverEDocumentSetup');
+      CustomerEDocumentSuggestionNotification.ADDACTION(STRSUBSTNO(TextDoNotShowAgain,ReceiverType),CODEUNIT::"CTS-CDN Particip. Cache Mgt.",'DisregardNotification');
+      CustomerEDocumentSuggestionNotification.SEND;
+    END;
+
+    LOCAL PROCEDURE ShowEDocumentSingleMatchSuggestionNotification@57(VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620;ReceiverCode@1003 : Code[20];TempParticipation@1002 : TEMPORARY Record 6086225;ReceiverType@1004 : 'Customer,Vendor');
+    VAR
+      CustomerEDocumentSuggestionNotification@1001 : Notification;
+    BEGIN
+      CustomerEDocumentSuggestionNotification.ID := CREATEGUID;
+      CustomerEDocumentSuggestionNotification.SCOPE(NOTIFICATIONSCOPE::LocalScope);
+      CustomerEDocumentSuggestionNotification.MESSAGE(STRSUBSTNO(TextEDocumentSuggestionsSingleFound,ReceiverCode));
+      CustomerEDocumentSuggestionNotification.SETDATA('ReceiverCode',ReceiverCode);
+      CustomerEDocumentSuggestionNotification.SETDATA('ParticipationGUID',TempParticipation."CDN GUID");
+      CustomerEDocumentSuggestionNotification.SETDATA('ParticipationIDTypeSysID',FORMAT(TempParticipationProfRelCache."Participation ID Type Sys. ID"));
+      CustomerEDocumentSuggestionNotification.SETDATA('ParticipationIDValue',TempParticipationProfRelCache."Participation ID Value");
+      CustomerEDocumentSuggestionNotification.SETDATA('NetworkProfileID',FORMAT(TempParticipationProfRelCache."Network Profile ID"));
+      CustomerEDocumentSuggestionNotification.ADDACTION(TextCreateEDocumentSuggestions,CODEUNIT::"CTS-CDN Particip. Cache Mgt.",'ShowReceiverEDocumentSetupAndCreateSingleMatch');
+      CustomerEDocumentSuggestionNotification.ADDACTION(STRSUBSTNO(TextDoNotShowAgain,ReceiverType),CODEUNIT::"CTS-CDN Particip. Cache Mgt.",'DisregardNotification');
+      CustomerEDocumentSuggestionNotification.SEND;
+    END;
+
+    PROCEDURE DisregardNotification@21(DisregardNotification@1000 : Notification);
+    VAR
+      Customer@1001 : Record 18;
+      Vendor@1002 : Record 23;
+      CDNNotification@1003 : Record 6225611;
+    BEGIN
+      CASE ReceiverType OF
+        ReceiverType::Customer:
+          IF Customer.GET(DisregardNotification.GETDATA('ReceiverCode')) THEN
+            IF NOT CDNNotification.GET(DisregardNotification.ID,Customer.RECORDID) THEN BEGIN
+              CDNNotification.INIT;
+              CDNNotification."Notification ID" := DisregardNotification.ID;
+              CDNNotification."Record ID" := Customer.RECORDID;
+              IF CDNNotification.INSERT THEN;
+            END;
+        ReceiverType::Vendor:
+          IF Vendor.GET(DisregardNotification.GETDATA('ReceiverCode')) THEN
+            IF NOT CDNNotification.GET(DisregardNotification.ID,Vendor.RECORDID) THEN BEGIN
+              CDNNotification.INIT;
+              CDNNotification."Notification ID" := DisregardNotification.ID;
+              CDNNotification."Record ID" := Vendor.RECORDID;
+              IF CDNNotification.INSERT THEN;
+            END;
+      END;
+
+      CDNNotification."Do Not Show Again" := TRUE;
+      IF CDNNotification.MODIFY THEN;
+    END;
+
+    LOCAL PROCEDURE HasDisregardNotification@46(RecID@1000 : RecordID) : Boolean;
+    VAR
+      CDNNotification@1001 : Record 6225611;
+    BEGIN
+      CDNNotification.SETRANGE("Record ID",RecID);
+      IF CDNNotification.FINDFIRST THEN
+        IF CDNNotification."Do Not Show Again" THEN
+          EXIT(TRUE);
+    END;
+
+    PROCEDURE ShowReceiverEDocumentSetup@43(SuggestionNotification@1000 : Notification);
+    VAR
+      eDocCustomerSetupPage@1001 : Page 6086241;
+      eDocCustomerSetup@1002 : Record 6086236;
+      eDocVendorSetupPage@1004 : Page 6086239;
+      eDocVendorSetup@1003 : Record 6086239;
+    BEGIN
+      CASE ReceiverType OF
+        ReceiverType::Customer:
+          BEGIN
+            eDocCustomerSetup.SETRANGE("Customer No.",SuggestionNotification.GETDATA('ReceiverCode'));
+            eDocCustomerSetupPage.SETTABLEVIEW(eDocCustomerSetup);
+            eDocCustomerSetupPage.RUN;
+          END;
+        ReceiverType::Vendor:
+          BEGIN
+            eDocVendorSetup.SETRANGE("Vendor No.",SuggestionNotification.GETDATA('ReceiverCode'));
+            eDocVendorSetupPage.SETTABLEVIEW(eDocVendorSetup);
+            eDocVendorSetupPage.RUN;
+          END;
+      END;
+    END;
+
+    PROCEDURE ShowReceiverEDocumentSetupAndCreateSingleMatch@53(SuggestionNotification@1000 : Notification);
+    VAR
+      eDocCustomerSetupPage@1001 : Page 6086241;
+      eDocCustomerSetup@1002 : Record 6086236;
+      Customer@1003 : Record 18;
+      eDocVendorSetupPage@1012 : Page 6086239;
+      eDocVendorSetup@1011 : Record 6086239;
+      Vendor@1010 : Record 23;
+      PartProfRelCache@1004 : Record 6225620;
+      ParticipationIDType@1007 : Record 6086224;
+      XMLStructureSetup@1008 : Record 6225504;
+      XmlStructNetProf@1014 : Record 6225509;
+      Participation@1009 : Record 6086225;
+      DocumentSendingProfile@1013 : Record 60;
+      ParticipationIDTypeSysID@1005 : Integer;
+      NetworkProfileID@1006 : Integer;
+    BEGIN
+      IF NOT EVALUATE(ParticipationIDTypeSysID, SuggestionNotification.GETDATA('ParticipationIDTypeSysID')) THEN
+        ERROR(STRSUBSTNO(InvalidTxt,PartProfRelCache.FIELDCAPTION(PartProfRelCache."Participation ID Type Sys. ID")));
+
+      IF NOT EVALUATE(NetworkProfileID, SuggestionNotification.GETDATA('NetworkProfileID')) THEN
+        ERROR(STRSUBSTNO(InvalidTxt,PartProfRelCache.FIELDCAPTION(PartProfRelCache."Network Profile ID")));
+
+      IF NOT PartProfRelCache.GET(ParticipationIDTypeSysID,SuggestionNotification.GETDATA('ParticipationIDValue'),NetworkProfileID) THEN
+        EXIT;
+
+      IF NOT ParticipationIDType.GET(ParticipationIDTypeSysID) THEN
+        EXIT;
+
+      Participation.SETRANGE("CDN GUID",SuggestionNotification.GETDATA('ParticipationGUID'));
+      IF NOT Participation.FINDFIRST THEN
+        EXIT;
+
+      IF NOT Customer.GET(SuggestionNotification.GETDATA('ReceiverCode')) THEN
+        EXIT;
+
+      XmlStructNetProf.SETRANGE("Network Profile System Id",NetworkProfileID);
+      IF NOT XmlStructNetProf.FINDFIRST() THEN
+        EXIT;
+      XMLStructureSetup.GET(XmlStructNetProf."XML Structure Code");
+
+      IF ReceiverType = ReceiverType::Customer THEN BEGIN
+        IF NOT eDocCustomerSetup.GET(Customer."No.") THEN BEGIN
+          eDocCustomerSetup.INIT;
+          eDocCustomerSetup."Customer No." := Customer."No.";
+          eDocCustomerSetup."Customer Name" := Customer.Name;
+          eDocCustomerSetup.INSERT;
+        END;
+
+        eDocCustomerSetup."Electronic Format" := XMLStructureSetup."Electronic Format";
+        eDocCustomerSetup."Participation GUID" := Participation."CDN GUID";
+
+        IF ParticipationIDType.IsGLNType THEN
+          eDocCustomerSetup."CDN Receiver Type" := eDocCustomerSetup."CDN Receiver Type"::GLN
+        ELSE
+          eDocCustomerSetup."CDN Receiver Type" := eDocCustomerSetup."CDN Receiver Type"::VAT;
+        eDocCustomerSetup."CDN Receiver ID Type" := PartProfRelCache."Participation ID Type Sys. ID";
+        eDocCustomerSetup."CDN Receiver ID Value" := PartProfRelCache."Participation ID Value";
+
+        IF eDocCustomerSetup.MODIFY THEN;
+
+        IF DocumentSendingProfile.GET(GetEDocSendingProfileCode) THEN BEGIN
+          Customer.VALIDATE("Document Sending Profile",DocumentSendingProfile.Code);
+          IF Customer.MODIFY THEN;
+        END;
+
+        IF CONFIRM(OpenReceiverCardTxt, TRUE) THEN BEGIN
+          eDocCustomerSetup.SETRANGE("Customer No.",Customer."No.");
+          eDocCustomerSetupPage.RUN;
+        END;
+      END;
+
+      IF ReceiverType = ReceiverType::Vendor THEN BEGIN
+        IF NOT eDocVendorSetup.GET(Vendor."No.") THEN BEGIN
+          eDocVendorSetup.INIT;
+          eDocVendorSetup."Vendor No." := Vendor."No.";
+          eDocVendorSetup."Vendor Name" := Vendor.Name;
+          eDocVendorSetup.INSERT;
+        END;
+
+        eDocVendorSetup."Electronic Format" := XMLStructureSetup."Electronic Format";
+        eDocVendorSetup."Participation GUID" := Participation."CDN GUID";
+
+        IF ParticipationIDType.IsGLNType THEN
+          eDocVendorSetup."Vendor ID Type" := eDocVendorSetup."Vendor ID Type"::GLN
+        ELSE
+          eDocVendorSetup."Vendor ID Type" := eDocVendorSetup."Vendor ID Type"::VAT;
+        eDocVendorSetup."Vendor ID Type ID" := PartProfRelCache."Participation ID Type Sys. ID";
+        eDocVendorSetup."Vendor ID Value" := PartProfRelCache."Participation ID Value";
+
+        IF eDocVendorSetup.MODIFY THEN;
+
+        IF DocumentSendingProfile.GET(GetEDocSendingProfileCode) THEN BEGIN
+          Vendor.VALIDATE("Document Sending Profile",DocumentSendingProfile.Code);
+          IF Vendor.MODIFY THEN;
+        END;
+
+        IF GUIALLOWED THEN
+          IF CONFIRM(OpenReceiverCardTxt, TRUE) THEN BEGIN
+            eDocVendorSetup.SETRANGE("Vendor No.",Vendor."No.");
+            eDocVendorSetupPage.RUN;
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetEDocSendingProfileCode@6086220() eDocumentProfileCode : Code[20];
+    VAR
+      RecRef@6086221 : RecordRef;
+      FilterFieldRef@6086222 : FieldRef;
+    BEGIN
+      RecRef.OPEN(DATABASE::"Document Sending Profile");
+      FilterFieldRef := RecRef.FIELD(6086221); //CDC Use Continia eDocuments
+      FilterFieldRef.SETRANGE(TRUE);
+
+      IF RecRef.FINDFIRST THEN BEGIN
+        FilterFieldRef := RecRef.FIELD(1);
+        eDocumentProfileCode := FilterFieldRef.VALUE;
+        RecRef.CLOSE;
+      END;
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeParticipationLookup@5(NetworkName@1003 : Text[30];IdType@1002 : Text[4];IdValue@1001 : Text[50];VAR APNetworkProfiles@1000 : TEMPORARY Record 6086228;VAR Handled@1004 : Boolean);
+    BEGIN
+    END;
+
+    LOCAL PROCEDURE GetCacheExpirationDateFormula@15() : Text;
+    BEGIN
+      EXIT('<-7D>');
+    END;
+
+    PROCEDURE SetSuppressError@28(ParamSuppressError@1000 : Boolean);
+    BEGIN
+      SuppressError := ParamSuppressError;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

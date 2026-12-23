@@ -1,0 +1,326 @@
+OBJECT Page 6175410 CDO Unhandled Purchase
+{
+  OBJECT-PROPERTIES
+  {
+    Date=24-03-23;
+    Time=14:00:00;
+    Version List=CDOW18.00.00.8.00;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 25=rm,
+                TableData 38=rm,
+                TableData 6175282=rm,
+                TableData 6175305=rm;
+    CaptionML=[DAN=Document Output;
+               DEU=Document Output;
+               ENU=Document Output;
+               ESP=Document Output;
+               FRA=Document Output;
+               NLD=Document Output;
+               NOR=Document Output;
+               SVE=Document Output];
+    SourceTable=Table2000000026;
+    SourceTableView=WHERE(Number=CONST(0));
+    PageType=CardPart;
+    RefreshOnActivate=Yes;
+    OnOpenPage=BEGIN
+                 DemoCompany := STRPOS(UPPERCASE(COMPANYNAME),'CRONUS') > 0;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       UpdateCounts;
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1000000005;0;Container;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                CaptionML=[DAN=Ubehandlet k›b;
+                           DEU=Nicht verarbeitete Bestellung;
+                           ENU=Unhandled Purchase;
+                           ESP=Compra sin gestionar;
+                           FRA=Achat non-trait‚;
+                           NLD=Onafgehandelde Inkoop;
+                           NOR=Ubehandlet kj›p;
+                           SVE=Ohanterat k”p];
+                GroupType=CueGroup }
+
+    { 6   ;2   ;Field     ;
+                Name=SalesQuotes;
+                AccessByPermission=TableData 38=R;
+                CaptionML=[DAN=K›bsrekvisitioner;
+                           DEU=Einkaufsanfrage;
+                           ENU=Purchase Quotes;
+                           ESP=Ofertas compra;
+                           FRA=Demandes de prix;
+                           NLD=Inkoopoffertes;
+                           NOR=Foresp›rsler;
+                           SVE=Ink”psofferter];
+                SourceExpr=PurchaseQuote;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO Unhandled Purchase Quote");
+                            END;
+                             }
+
+    { 3   ;2   ;Field     ;
+                Name=SalesOrders;
+                AccessByPermission=TableData 38=R;
+                CaptionML=[DAN=K›bsordrer;
+                           DEU=Einkaufsbestellungen;
+                           ENU=Purchase Orders;
+                           ESP=Pedidos compra;
+                           FRA=Commandes achat;
+                           NLD=Inkooporders;
+                           NOR=Bestillinger;
+                           SVE=Ink”psorder];
+                SourceExpr=PurchaseOrder;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO Unhandled Purchase Order");
+                            END;
+                             }
+
+    { 4   ;2   ;Field     ;
+                Name=SalesInvoices;
+                AccessByPermission=TableData 38=R;
+                CaptionML=[DAN=K›bsfakturaer;
+                           DEU=Einkaufsrechnungen;
+                           ENU=Purchase Invoices;
+                           ESP=Facturas compra;
+                           FRA=Factures achat;
+                           NLD=Inkoopfacturen;
+                           NOR=Kj›psfakturaer;
+                           SVE=Ink”psfakturor];
+                SourceExpr=PurchaseInvoice;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO Unhandled Purchase Invoice");
+                            END;
+                             }
+
+    { 5   ;1   ;Group     ;
+                CaptionML=[DAN=Kreditor;
+                           DEU=Kreditor;
+                           ENU=Vendor;
+                           ESP=Proveedor;
+                           FRA=Fournisseur;
+                           NLD=Leverancier;
+                           NOR=Leverand›r;
+                           SVE=Leverant”r];
+                GroupType=CueGroup }
+
+    { 7   ;2   ;Field     ;
+                Name=VendorRemittance;
+                CaptionML=[DAN=Betalings advisering;
+                           DEU=Kreditor Zahlungsavis;
+                           ENU=Vendor Remittance;
+                           ESP=Remesa proveedor;
+                           FRA=Paiement fournisseur;
+                           NLD=Overboeking van de leverancier;
+                           NOR=Leverand›r Remittering;
+                           SVE=Leverant”rsremittering];
+                SourceExpr=VendorRemittance;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO Unhandled RemittanceAdvice");
+                            END;
+                             }
+
+    { 1160040009;1;Group  ;
+                Name=EMailQueueGroup;
+                CaptionML=[DAN=K›er;
+                           DEU=Warteschlangen;
+                           ENU=Queues;
+                           ESP=Colas;
+                           FRA=Files dÉattente;
+                           NLD=Wachtrijen;
+                           NOR=K›;
+                           SVE=K”er];
+                GroupType=CueGroup }
+
+    { 1160040010;2;Field  ;
+                AccessByPermission=TableData 6175282=R;
+                CaptionML=[DAN=Dokumentk›;
+                           DEU=Dokument Warteschlange;
+                           ENU=Document Queue;
+                           ESP=Cola de documentos;
+                           FRA=File d'attente document;
+                           NLD=Documentwachtrij;
+                           NOR=Dokument k›;
+                           SVE=Dokumentk”];
+                SourceExpr=EMailQueue;
+                OnDrillDown=BEGIN
+                              PAGE.RUN(PAGE::"CDO Queue Entry");
+                            END;
+                             }
+
+    { 1   ;2   ;Field     ;
+                AccessByPermission=TableData 6175305=R;
+                CaptionML=[DAN=Udskriftsk›;
+                           DEU=Druckwarteschlange;
+                           ENU=Print Queue;
+                           ESP=Cola de impresi¢n;
+                           FRA=File d'attente impression;
+                           NLD=Afdrukwachtrij;
+                           NOR=Utskriftsk›;
+                           SVE=Utskriftsk”];
+                SourceExpr=PrintQueue;
+                OnDrillDown=BEGIN
+                              PAGE.RUN(PAGE::"CDO Print queue");
+                            END;
+                             }
+
+  }
+  CODE
+  {
+    VAR
+      PageDefaultfilter@1001 : Record 6175292;
+      UnhandledPurchasePagesMgt@1000 : Codeunit 6175313;
+      PerformanceMgt@1004 : Codeunit 6175304;
+      PurchaseQuote@1005 : Integer;
+      PurchaseOrder@1006 : Integer;
+      PurchaseInvoice@1007 : Integer;
+      VendorRemittance@1008 : Integer;
+      EMailQueue@1160040004 : Integer;
+      PrintQueue@1003 : Integer;
+      DemoCompany@1160040000 : Boolean;
+
+    PROCEDURE UpdateCounts@2();
+    BEGIN
+      UnhandledPurchasePagesMgt.StopFilterCountAt(1000);
+      PerformanceMgt.TaskBegin;
+
+      // Purchase
+      PurchaseQuote := GetPurchaseQuotes;
+      PurchaseOrder := GetPurchaseOrders;
+      PurchaseInvoice := GetPurchaseInvoice;
+
+      // Vendor
+      VendorRemittance := GetVendorRemittance;
+
+      // Queues
+      EMailQueue := GetEMailQueue;
+      PrintQueue := GetPrintQueue;
+
+      PerformanceMgt.TaskEnd;
+    END;
+
+    PROCEDURE GetPurchaseQuotes@3() : Integer;
+    BEGIN
+      EXIT(GetPurchaseHeaders(PAGE::"CDO Unhandled Purchase Quote"));
+    END;
+
+    PROCEDURE GetPurchaseOrders@4() ReturnValue : Integer;
+    BEGIN
+      EXIT(GetPurchaseHeaders(PAGE::"CDO Unhandled Purchase Order"));
+    END;
+
+    PROCEDURE GetPurchaseInvoice@6() ReturnValue : Integer;
+    BEGIN
+      EXIT(GetPurchaseHeaders(PAGE::"CDO Unhandled Purchase Invoice"));
+    END;
+
+    LOCAL PROCEDURE GetPurchaseHeaders@11(PageNo@1005 : Integer) ReturnValue : Integer;
+    VAR
+      PurchaseHeader@1000 : Record 38;
+      NewView@1003 : Text;
+      EMailLogFilter@1002 : Text;
+      StatusFilter@1004 : ' ,Open,Released,Pending Approval,Pending Prepayment';
+      OnlyDocWithEMail@1001 : Option;
+    BEGIN
+      IF NOT PurchaseHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Purchase Header Filter');
+
+      NewView := PageDefaultfilter.GetPageView(PageNo,EMailLogFilter,OnlyDocWithEMail);
+      IF NewView = '' THEN BEGIN
+        PurchaseHeader.SETRANGE(Status,PurchaseHeader.Status::Released);
+        PurchaseHeader.SETRANGE("No. Printed",0);
+      END ELSE BEGIN
+        PurchaseHeader.SETVIEW(NewView);
+        IF PurchaseHeader.GETFILTER(Status) <> '' THEN
+          StatusFilter := PurchaseHeader.GETRANGEMIN(Status) + 1;
+        UnhandledPurchasePagesMgt.PurchaseHeaderSetFilters(PurchaseHeader,PurchaseHeader.GETFILTER("No. Printed"),EMailLogFilter,StatusFilter,OnlyDocWithEMail);
+      END;
+
+      CASE PageNo OF
+        PAGE::"CDO Unhandled Purchase Quote": PurchaseHeader.SETRANGE("Document Type",PurchaseHeader."Document Type"::Quote);
+        PAGE::"CDO Unhandled Purchase Order": PurchaseHeader.SETRANGE("Document Type",PurchaseHeader."Document Type"::Order);
+        PAGE::"CDO Unhandled Purchase Invoice": PurchaseHeader.SETRANGE("Document Type",PurchaseHeader."Document Type"::Invoice);
+      END;
+
+      PerformanceMgt.EventBegin('Purchase Header Count');
+      ReturnValue := PurchaseHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetVendorRemittance@5() ReturnValue : Integer;
+    VAR
+      VendorLedgerEntry@1000 : Record 25;
+      NewView@1002 : Text;
+      EMailLogFilter@1001 : Text;
+      OnlyDocWithEMail@1003 : Option;
+      DueDateFilter@1004 : Text;
+    BEGIN
+      IF NOT VendorLedgerEntry.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Vendor Ledger Filter');
+
+      NewView := PageDefaultfilter.GetPageView(PAGE::"CDO Unhandled RemittanceAdvice",EMailLogFilter,OnlyDocWithEMail);
+      IF NewView = '' THEN BEGIN
+        VendorLedgerEntry.SETFILTER("Due Date",'%1..',CALCDATE('<-1M>',WORKDATE));
+        DueDateFilter := VendorLedgerEntry.GETFILTER("Due Date");
+        IF EMailLogFilter = '' THEN
+          EMailLogFilter := '=0';
+      END ELSE BEGIN
+        VendorLedgerEntry.SETVIEW(NewView);
+        DueDateFilter := VendorLedgerEntry.GETFILTER("Due Date");
+      END;
+
+      VendorLedgerEntry.SETRANGE("Document Type",VendorLedgerEntry."Document Type"::Payment);
+
+      UnhandledPurchasePagesMgt.VendorLedgerSetFilters(VendorLedgerEntry,DueDateFilter,EMailLogFilter,OnlyDocWithEMail);
+
+      PerformanceMgt.EventBegin('Vendor Ledger Count');
+      ReturnValue := VendorLedgerEntry.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetEMailQueue@1160040007() ReturnValue : Integer;
+    VAR
+      DOQueueEntry@1160040000 : Record 6175282;
+    BEGIN
+      IF NOT DOQueueEntry.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('E-Mail Queue Count');
+      ReturnValue := DOQueueEntry.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetPrintQueue@1() ReturnValue : Integer;
+    VAR
+      DOPrintDocument@1000 : Record 6175305;
+    BEGIN
+      IF NOT DOPrintDocument.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Print Queue Count');
+      ReturnValue := DOPrintDocument.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    LOCAL PROCEDURE GetShowSalesGroup@7() : Boolean;
+    VAR
+      PurchaseHeader@1000 : Record 38;
+    BEGIN
+      IF NOT PurchaseHeader.READPERMISSION THEN
+        EXIT(FALSE);
+
+      EXIT(NOT PurchaseHeader.ISEMPTY);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

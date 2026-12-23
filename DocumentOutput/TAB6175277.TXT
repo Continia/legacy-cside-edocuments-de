@@ -1,0 +1,56 @@
+OBJECT Table 6175277 CDO E-Mail Codeunit Parameter
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-01-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Table No.           ;Integer       ;CaptionML= }
+    { 2   ;   ;Position            ;Text250       ;CaptionML= }
+    { 3   ;   ;Template Code       ;Code20        ;CaptionML= }
+    { 4   ;   ;Language Code       ;Code10        ;CaptionML= }
+    { 5   ;   ;ReturnValue         ;Text250       ;CaptionML= }
+    { 6   ;   ;Parameter           ;Text50        ;CaptionML= }
+    { 7   ;   ;View                ;Text250       ;CaptionML= }
+    { 8   ;   ;Contact No.         ;Code20        ;CaptionML= }
+    { 10  ;   ;Format String       ;Text100       ;CaptionML= }
+  }
+  KEYS
+  {
+    {    ;Table No.                               ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      GlobalReturnValue@1000 : Text;
+
+    PROCEDURE SetReturnValue@1(Value@1001 : Variant);
+    VAR
+      TableFieldArrayMgt@1000 : Codeunit 6175294;
+    BEGIN
+      GlobalReturnValue := TableFieldArrayMgt.UseFormatSting(Value,"Format String");
+    END;
+
+    PROCEDURE GetReturnValue@2() : Text;
+    BEGIN
+      IF GlobalReturnValue = '' THEN
+        EXIT(Rec.ReturnValue)
+      ELSE
+        EXIT(GlobalReturnValue);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

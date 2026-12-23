@@ -1,0 +1,142 @@
+OBJECT Page 6175332 CDO E-Mail Template Mail Part
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=09:30:46;
+    Version List=CDOW17.00.00.6.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email;
+               DEU=E-Mail;
+               ENU=E-Mail;
+               ESP=Correo electr¢nico;
+               FRA=&E-mail;
+               NLD=E-mail;
+               NOR=E-post;
+               SVE=E-Post];
+    SourceTable=Table6175284;
+    PageType=CardPart;
+    ShowFilter=No;
+    OnAfterGetCurrRecord=BEGIN
+                           SubjectText := GetSubject;
+                           HTMLText := GetHTMLTemplate;
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 4       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 7       ;1   ;Action    ;
+                      Name=ImportHTML;
+                      CaptionML=[DAN=Importer Html;
+                                 DEU=Html importieren;
+                                 ENU=Import Html;
+                                 ESP=Importar Html;
+                                 FRA=Importer HTML;
+                                 NLD=Html-bestand importeren;
+                                 NOR=Innles Html;
+                                 SVE=Importera Html];
+                      Image=Import;
+                      OnAction=BEGIN
+                                 ImportHTML;
+                               END;
+                                }
+      { 6       ;1   ;Action    ;
+                      Name=ExportHTML;
+                      CaptionML=[DAN=Eksport Html;
+                                 DEU=Html exportieren;
+                                 ENU=Export Html;
+                                 ESP=Exportar Html;
+                                 FRA=HTML export;
+                                 NLD=Html exporteren;
+                                 NOR=Eksport Html;
+                                 SVE=Exportera Html];
+                      Image=Export;
+                      OnAction=BEGIN
+                                 ExportHTML;
+                               END;
+                                }
+      { 8       ;1   ;Action    ;
+                      Name=ShowHTML;
+                      CaptionML=[DAN=Vis Html;
+                                 DEU=Html anzeigen;
+                                 ENU=Show Html;
+                                 ESP=Mostrar Html;
+                                 FRA=Afficher HTML;
+                                 NLD=Toon Html;
+                                 NOR=Vis Html;
+                                 SVE=Visa Html];
+                      Image=View;
+                      OnAction=BEGIN
+                                 ShowHTML;
+                               END;
+                                }
+      { 5       ;1   ;Action    ;
+                      Name=EditHTML;
+                      CaptionML=[DAN=Rediger Html;
+                                 DEU=Html bearbeiten;
+                                 ENU=Edit Html;
+                                 ESP=Editar Html;
+                                 FRA=Modifier HTML;
+                                 NLD=Html bewerken;
+                                 NOR=Rediger Html;
+                                 SVE=Redigera Html];
+                      Image=Edit;
+                      OnAction=BEGIN
+                                 EditHTML;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 3   ;1   ;Field     ;
+                Name=Subject;
+                CaptionML=[DAN=Emne;
+                           DEU=Betreff;
+                           ENU=Subject;
+                           ESP=Asunto;
+                           FRA=Sujet;
+                           NLD=Onderwerp;
+                           NOR=Emne;
+                           SVE=Subject];
+                SourceExpr=SubjectText;
+                OnValidate=BEGIN
+                             SetSubject(SubjectText);
+                           END;
+                            }
+
+    { 2   ;1   ;Field     ;
+                Name=HTML;
+                CaptionML=[DAN=HTML;
+                           DEU=HTML;
+                           ENU=HTML;
+                           ESP=HTML;
+                           FRA=HTML;
+                           NLD=HTML;
+                           NOR=HTML;
+                           SVE=HTML];
+                SourceExpr=HTMLText;
+                MultiLine=Yes;
+                OnValidate=BEGIN
+                             SetHTMLTemplate(HTMLText);
+                           END;
+                            }
+
+  }
+  CODE
+  {
+    VAR
+      SubjectText@1001 : Text;
+      HTMLText@1000 : Text;
+
+    BEGIN
+    END.
+  }
+}
+

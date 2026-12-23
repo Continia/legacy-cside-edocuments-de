@@ -1,0 +1,624 @@
+OBJECT Page 6175409 CDO E-Mail Templ. Line Reports
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=09:52:58;
+    Version List=CDOW114.00.00.9.01.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Skabelonlinje rapporter;
+               DEU=Vorlagenzeilenberichte;
+               ENU=Template line reports;
+               ESP=Template line reports;
+               FRA=Rapports de ligne de modäle;
+               NLD=Sjabloonregelrapporten;
+               NOR=Mal linje rapporter;
+               SVE=Mallradsrapporter];
+    SourceTable=Table6175307;
+    PageType=List;
+    PromotedActionCategoriesML=[DAN=Ny,2,3,Pdf baggrund,Pdf baggrund fõrste side,Pdf baggrund sidste side,Flet pdf,Rapport anfordring;
+                                DEU=Neu,2,3,Hintergrund-PDF,Hintergrund-PDF erste Seite,Hintergrund-PDF letzte Seite,ZusammengefÅgte PDF-Datei,Request Page;
+                                ENU=New,2,3,Background PDF,First Page Background PDF,Last Page Background PDF,Merge PDF,Request Page;
+                                ESP=Nuevo,2,3,PDF de fondo,PDF de fondo primera p†gina,PDF de fondo £ltima p†gina,PDF fusi¢n,P†gina solicitud;
+                                FRA=Nouveau,2,3,PDf fond premiäre page,PDF fond derniäre page,Fusionner PDF,Page de demande;
+                                NLD=Nieuw,2,3,Achtergrond PDF,Eerste pagina Achtergrond PDF,Laatste pagina Achtergrond PDF,Voeg PDF samen,Opstartscherm;
+                                NOR=Ny,2,3,Bakgrunn PDF,Fõrste side bakgrunn,Siste side bakgrunn,Flett PDF,Forespõrselsside;
+                                SVE=Ny,2,3,Bakgrunds-PDF,FîrstasidansbakgrundsPDF,SistasidansbakgrundsPDF,SlÜ samman PDF,BegÑran];
+    OnOpenPage=VAR
+                 EMailTemplateHeader@1000 : Record 6175283;
+               BEGIN
+                 IF EMailTemplateHeader.GET("E-Mail Template Code") THEN
+                   ReportSelectionText := EMailTemplateHeader.GetReportSelection
+                 ELSE
+                   IF EMailTemplateHeader.GET(GETFILTER("E-Mail Template Code")) THEN
+                     ReportSelectionText := EMailTemplateHeader.GetReportSelection
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       BackgroundPDFHasValue := HasBackgroundPDF;
+                       FPBackgroundPDFHasValue := HasFPBackgroundPDF;
+                       LPBackgroundPDFHasValue := HasLPBackgroundPDF;
+                       MergePDFHasValue := HasMergePDF;
+                     END;
+
+    OnNewRecord=BEGIN
+                  NewRecord();
+                END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           BackgroundPDFHasValue := HasBackgroundPDF;
+                           FPBackgroundPDFHasValue := HasFPBackgroundPDF;
+                           LPBackgroundPDFHasValue := HasLPBackgroundPDF;
+                           MergePDFHasValue := HasMergePDF;
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 11      ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 24      ;1   ;ActionGroup;
+                      Name=BackgroundPDFAction;
+                      CaptionML=[DAN=Baggrund PDF;
+                                 DEU=Hintergrund-PDF;
+                                 ENU=Background PDF;
+                                 ESP=PDF fondo;
+                                 FRA=PDF Fond;
+                                 NLD=Achtergrond PDF;
+                                 NOR=Background PDF;
+                                 SVE=PDF schablon];
+                      Image=SendEmailPDFNoAttach }
+      { 23      ;2   ;Action    ;
+                      Name=SetBackgroundPDFAction;
+                      CaptionML=[DAN=Indsët baggrund PDF;
+                                 DEU=Hintergrund PDF importieren;
+                                 ENU=Set Background PDF;
+                                 ESP=Configurar PDF fondo;
+                                 FRA=SÇlectionner PDF fond;
+                                 NLD=Stel achtergrond-PDF in;
+                                 NOR=Angi bakgrunn PDF;
+                                 SVE=SÑtt bakgrunds-PDF];
+                      ToolTipML=[DAN=Indstiller baggrunds PDF. Dette kan f.eks. bruges til brevpapir.;
+                                 DEU=Legt das Hintergrund-PDF fest. Dies wird normalerweise fÅr einen Briefkopf verwendet.;
+                                 ENU=Sets the background PDF. This is typically used for a letterhead.;
+                                 ESP=Establece el PDF de fondo. Esto se usa normalmente para un membrete.;
+                                 FRA=DÇfinit le PDF de fond. Ceci est gÇnÇralement utilisÇ pour un papier Ö en-tàte.;
+                                 NLD=Stelt de achtergrond-PDF in. Dit wordt meestal gebruikt voor een briefhoofd.;
+                                 NOR=Angir bakgrunn PDF. Dette brukes vanligvis til brevpapir.;
+                                 SVE=StÑller in bakgrunds-PDF. Detta anvÑnds vanligtvis fîr brevpapper.];
+                      Promoted=Yes;
+                      Image=Attachments;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 SetBackgroundPDF;
+                               END;
+                                }
+      { 22      ;2   ;Action    ;
+                      Name=ShowBackgroundPDFAction;
+                      CaptionML=[DAN=Vis baggrund PDF;
+                                 DEU=Hintergrund PDF anzeigen;
+                                 ENU=Show Background PDF;
+                                 ESP=Mostrar PDF fondo;
+                                 FRA=Afficher PDF fond;
+                                 NLD=Toon achergrond-PDF;
+                                 NOR=Vis bakgrunn PDF;
+                                 SVE=Visa bakgrunds-PDF];
+                      ToolTipML=[DAN=Viser baggrunds PDF.;
+                                 DEU=Zeigt das Hintergrund-PDF an.;
+                                 ENU=Shows the background PDF.;
+                                 ESP=Ver el PDF de fondo.;
+                                 FRA=Affiche le PDF de fond.;
+                                 NLD=Toont de achtergrond PDF.;
+                                 NOR=Viser bakgrunn PDF.;
+                                 SVE=Visa bakgrunds-PDF.];
+                      Promoted=Yes;
+                      Image=ExportAttachment;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 ShowBackgroundPDF;
+                               END;
+                                }
+      { 21      ;2   ;Action    ;
+                      Name=DeleteBackgroundPDFAction;
+                      CaptionML=[DAN=Slet baggrund PDF;
+                                 DEU=Hintergrund PDF lîschen;
+                                 ENU=Delete Background PDF;
+                                 ESP=Eliminar PDF fondo;
+                                 FRA=Supprimer le PDF de Fond;
+                                 NLD=Verwijder achtergrond-PDF;
+                                 NOR=Slett bakgrunn PDF;
+                                 SVE=Ta bort bakgrunds-PDF];
+                      ToolTipML=[DAN=Sletter baggrunds PDF pÜ denne skabelonlinje.;
+                                 DEU=Lîscht das Hintergrund-PDF auf dieser Vorlagenzeile.;
+                                 ENU=Deletes the background PDF on this template line.;
+                                 ESP=Borra el PDF de fondo en esta l°nea de plantilla.;
+                                 FRA=Supprime le PDF de fond sur cette ligne de modäle.;
+                                 NLD=Verwijdert de achtergrond-PDF op deze sjabloonregel.;
+                                 NOR=Sletter bakgrunns PDF pÜ denne mallinjen.;
+                                 SVE=Tar bort bakgrunds-PDF-filen pÜ den hÑr mallraden.];
+                      Promoted=Yes;
+                      Image=CancelAttachment;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 DeleteBackgroundPDF;
+                               END;
+                                }
+      { 38      ;1   ;ActionGroup;
+                      Name=FirstPageBackgroundPDFAction;
+                      CaptionML=[DAN=Fõrste sides baggrund pdf;
+                                 DEU=Hintergrund-PDF der ersten Seite;
+                                 ENU=First Page Background PDF;
+                                 ESP=PDF de fondo de la primera p†gina;
+                                 FRA=Premiäre page de fond PDF;
+                                 NLD=Eerste pagina achtergrond PDF;
+                                 NOR=Fõrste side bakgrunn PDF;
+                                 SVE=Fîrsta sidans bakgrund i PDF];
+                      Image=SendEmailPDFNoAttach }
+      { 37      ;2   ;Action    ;
+                      Name=SetFPBackgroundPDFAction;
+                      CaptionML=[DAN=Indsët baggrund PDF;
+                                 DEU=Hintergrund PDF importieren;
+                                 ENU=Set Background PDF;
+                                 ESP=Configurar PDF fondo;
+                                 FRA=SÇlectionner PDF fond;
+                                 NLD=Stel achtergrond-PDF in;
+                                 NOR=Angi bakgrunn PDF;
+                                 SVE=SÑtt bakgrunds-PDF];
+                      ToolTipML=[DAN=Indstiller baggrunds PDF. Dette kan f.eks. bruges til brevpapir.;
+                                 DEU=Legt das Hintergrund-PDF fest. Dies wird normalerweise fÅr einen Briefkopf verwendet.;
+                                 ENU=Sets the background PDF. This is typically used for a letterhead.;
+                                 ESP=Establece el PDF de fondo. Esto se usa normalmente para un membrete.;
+                                 FRA=DÇfinit le PDF de fond. Ceci est gÇnÇralement utilisÇ pour un papier Ö en-tàte.;
+                                 NLD=Stelt de achtergrond-PDF in. Dit wordt meestal gebruikt voor een briefhoofd.;
+                                 NOR=Angir bakgrunn PDF. Dette brukes vanligvis til brevpapir.;
+                                 SVE=StÑller in bakgrunds-PDF. Detta anvÑnds vanligtvis fîr brevpapper.];
+                      Promoted=Yes;
+                      Image=Attachments;
+                      PromotedCategory=Category5;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 SetFPBackgroundPDF;
+                               END;
+                                }
+      { 36      ;2   ;Action    ;
+                      Name=ShowFPBackgroundPDFAction;
+                      CaptionML=[DAN=Vis baggrund PDF;
+                                 DEU=Hintergrund PDF anzeigen;
+                                 ENU=Show Background PDF;
+                                 ESP=Mostrar PDF fondo;
+                                 FRA=Afficher PDF fond;
+                                 NLD=Toon achergrond-PDF;
+                                 NOR=Vis bakgrunn PDF;
+                                 SVE=Visa bakgrunds-PDF];
+                      ToolTipML=[DAN=Viser baggrunds PDF.;
+                                 DEU=Zeigt das Hintergrund-PDF an.;
+                                 ENU=Shows the background PDF.;
+                                 ESP=Ver el PDF de fondo.;
+                                 FRA=Affiche le PDF de fond.;
+                                 NLD=Toont de achtergrond PDF.;
+                                 NOR=Viser bakgrunn PDF.;
+                                 SVE=Visa bakgrunds-PDF.];
+                      Promoted=Yes;
+                      Image=ExportAttachment;
+                      PromotedCategory=Category5;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 ShowFPBackgroundPDF;
+                               END;
+                                }
+      { 35      ;2   ;Action    ;
+                      Name=DeleteFPBackgroundPDFAction;
+                      CaptionML=[DAN=Slet baggrund PDF;
+                                 DEU=Hintergrund PDF lîschen;
+                                 ENU=Delete Background PDF;
+                                 ESP=Eliminar PDF fondo;
+                                 FRA=Supprimer le PDF de Fond;
+                                 NLD=Verwijder achtergrond-PDF;
+                                 NOR=Slett bakgrunn PDF;
+                                 SVE=Ta bort bakgrunds-PDF];
+                      ToolTipML=[DAN=Sletter baggrunds PDF pÜ denne skabelonlinje.;
+                                 DEU=Lîscht das Hintergrund-PDF auf dieser Vorlagenzeile.;
+                                 ENU=Deletes the background PDF on this template line.;
+                                 ESP=Borra el PDF de fondo en esta l°nea de plantilla.;
+                                 FRA=Supprime le PDF de fond sur cette ligne de modäle.;
+                                 NLD=Verwijdert de achtergrond-PDF op deze sjabloonregel.;
+                                 NOR=Sletter bakgrunns PDF pÜ denne mallinjen.;
+                                 SVE=Tar bort bakgrunds-PDF-filen pÜ den hÑr mallraden.];
+                      Promoted=Yes;
+                      Image=CancelAttachment;
+                      PromotedCategory=Category5;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 DeleteFPBackgroundPDF;
+                               END;
+                                }
+      { 34      ;1   ;ActionGroup;
+                      Name=LastPageBackgroundPDFAction;
+                      CaptionML=[DAN=Sidste sides baggrunds pdf;
+                                 DEU=Hintergrund-PDF der letzten Seite;
+                                 ENU=Last Page Background PDF;
+                                 ESP=PDF de fondo de la £ltima p†gina;
+                                 FRA=Derniäre page de fond PDF;
+                                 NLD=Laatste pagina Achtergrond PDF;
+                                 NOR=Siste side bakgrunn PDF;
+                                 SVE=PDF fîr sista sidan];
+                      Image=SendEmailPDFNoAttach }
+      { 33      ;2   ;Action    ;
+                      Name=SetLPBackgroundPDFAction;
+                      CaptionML=[DAN=Indsët baggrund PDF;
+                                 DEU=Hintergrund PDF importieren;
+                                 ENU=Set Background PDF;
+                                 ESP=Configurar PDF fondo;
+                                 FRA=SÇlectionner PDF fond;
+                                 NLD=Stel achtergrond-PDF in;
+                                 NOR=Angi bakgrunn PDF;
+                                 SVE=SÑtt bakgrunds-PDF];
+                      ToolTipML=[DAN=Indstiller baggrunds PDF. Dette kan f.eks. bruges til brevpapir.;
+                                 DEU=Legt das Hintergrund-PDF fest. Dies wird normalerweise fÅr einen Briefkopf verwendet.;
+                                 ENU=Sets the background PDF. This is typically used for a letterhead.;
+                                 ESP=Establece el PDF de fondo. Esto se usa normalmente para un membrete.;
+                                 FRA=DÇfinit le PDF de fond. Ceci est gÇnÇralement utilisÇ pour un papier Ö en-tàte.;
+                                 NLD=Stelt de achtergrond-PDF in. Dit wordt meestal gebruikt voor een briefhoofd.;
+                                 NOR=Angir bakgrunn PDF. Dette brukes vanligvis til brevpapir.;
+                                 SVE=StÑller in bakgrunds-PDF. Detta anvÑnds vanligtvis fîr brevpapper.];
+                      Promoted=Yes;
+                      Image=Attachments;
+                      PromotedCategory=Category6;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 SetLPBackgroundPDF;
+                               END;
+                                }
+      { 32      ;2   ;Action    ;
+                      Name=ShowLPBackgroundPDFAction;
+                      CaptionML=[DAN=Vis baggrund PDF;
+                                 DEU=Hintergrund PDF anzeigen;
+                                 ENU=Show Background PDF;
+                                 ESP=Mostrar PDF fondo;
+                                 FRA=Afficher PDF fond;
+                                 NLD=Toon achergrond-PDF;
+                                 NOR=Vis bakgrunn PDF;
+                                 SVE=Visa bakgrunds-PDF];
+                      ToolTipML=[DAN=Viser baggrunds PDF.;
+                                 DEU=Zeigt das Hintergrund-PDF an.;
+                                 ENU=Shows the background PDF.;
+                                 ESP=Ver el PDF de fondo.;
+                                 FRA=Affiche le PDF de fond.;
+                                 NLD=Toont de achtergrond PDF.;
+                                 NOR=Viser bakgrunn PDF.;
+                                 SVE=Visa bakgrunds-PDF.];
+                      Promoted=Yes;
+                      Image=ExportAttachment;
+                      PromotedCategory=Category6;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 ShowLPBackgroundPDF;
+                               END;
+                                }
+      { 31      ;2   ;Action    ;
+                      Name=DeleteLPBackgroundPDFAction;
+                      CaptionML=[DAN=Slet baggrund PDF;
+                                 DEU=Hintergrund PDF lîschen;
+                                 ENU=Delete Background PDF;
+                                 ESP=Eliminar PDF fondo;
+                                 FRA=Supprimer le PDF de Fond;
+                                 NLD=Verwijder achtergrond-PDF;
+                                 NOR=Slett bakgrunn PDF;
+                                 SVE=Ta bort bakgrunds-PDF];
+                      ToolTipML=[DAN=Sletter baggrunds PDF pÜ denne skabelonlinje.;
+                                 DEU=Lîscht das Hintergrund-PDF auf dieser Vorlagenzeile.;
+                                 ENU=Deletes the background PDF on this template line.;
+                                 ESP=Borra el PDF de fondo en esta l°nea de plantilla.;
+                                 FRA=Supprime le PDF de fond sur cette ligne de modäle.;
+                                 NLD=Verwijdert de achtergrond-PDF op deze sjabloonregel.;
+                                 NOR=Sletter bakgrunns PDF pÜ denne mallinjen.;
+                                 SVE=Tar bort bakgrunds-PDF-filen pÜ den hÑr mallraden.];
+                      Promoted=Yes;
+                      Image=CancelAttachment;
+                      PromotedCategory=Category6;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 DeleteLPBackgroundPDF;
+                               END;
+                                }
+      { 20      ;1   ;ActionGroup;
+                      Name=MergePDFAction;
+                      CaptionML=[DAN=Flette PDF;
+                                 DEU=ZusammengefÅgte PDF-Datei;
+                                 ENU=Merge PDF;
+                                 ESP=Combinar PDF;
+                                 FRA=Fusionner PDF;
+                                 NLD=PDF samenvoegen;
+                                 NOR=Flett PDF;
+                                 SVE=SlÜ samman PDF];
+                      Image=SendEmailPDFNoAttach }
+      { 19      ;2   ;Action    ;
+                      Name=SetMergePDFFileAction;
+                      CaptionML=[DAN=Indsët flette PDF;
+                                 DEU=PDF importieren;
+                                 ENU=Set Merge PDF File;
+                                 ESP=Importar archivo PDF a combinar;
+                                 FRA=SÇlectionner fichier PDF Ö fusionner;
+                                 NLD=Stel Merge PDF bestand in;
+                                 NOR=Angi PDF fil til fletting;
+                                 SVE=Sammanfoga PDF-fil];
+                      ToolTipML=[DAN=Indstiller flette PDF. Siderne i flette PDF tilfõjes efter den sidste side i den genererede PDF.;
+                                 DEU=Legt die ZusammenfÅhrungs-PDF fest. Die Seiten im Seriendruck-PDF werden nach der letzten Seite im generierten PDF hinzugefÅgt.;
+                                 ENU=Sets the merge PDF. The pages in merge PDF is added after the last page in the generated PDF.;
+                                 ESP=Establece el PDF combinado. Las p†ginas de PDFs combinados se agregan despuÇs de la £ltima p†gina en el PDF generado.;
+                                 FRA=DÇfinit le PDF Ö fusionner. Les pages du PDF fusionnÇ sont ajoutÇes apräs la derniäre page du PDF gÇnÇrÇ.;
+                                 NLD=Stelt de samenvoeg-pdf in. De pagina's in de samengevoegde PDF worden toegevoegd na de laatste pagina in de gegenereerde PDF.;
+                                 NOR=Angir flette PDF. Sidene i flette PDF tilfõyes etter siste side i generert PDF.;
+                                 SVE=StÑller samman PDF-filen. Sidorna i merge PDF lÑggs till efter den sista sidan i den genererade PDF:en.];
+                      Promoted=Yes;
+                      Image=Attachments;
+                      PromotedCategory=Category7;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 SetMergePDF;
+                               END;
+                                }
+      { 18      ;2   ;Action    ;
+                      Name=ShowMergePDFFileAction;
+                      CaptionML=[DAN=Vis flette PDF;
+                                 DEU=PDF anzeigen;
+                                 ENU=Show Merge PDF File;
+                                 ESP=Mostrar archivo PDF a combinar;
+                                 FRA=Afficher fichier PDF Ö fusionner;
+                                 NLD=Toon samenvoeg-PDF-bestand;
+                                 NOR=Vis PDF fil til fletting;
+                                 SVE=Visa SlÜ samman PDF-fil];
+                      ToolTipML=[DAN=Viser flette PDF.;
+                                 DEU=Zeigt die zusammengefÅgte PDF-Datei an.;
+                                 ENU=Shows the merge PDF.;
+                                 ESP=Muestra el PDF para combinar.;
+                                 FRA=Affiche le PDF fusionnÇ.;
+                                 NLD=Toont de samengevoegde PDF.;
+                                 NOR=Viser flette PDF.;
+                                 SVE=Visar sammanslagnings-PDF.];
+                      Promoted=Yes;
+                      Image=ExportAttachment;
+                      PromotedCategory=Category7;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 ShowMergePDF;
+                               END;
+                                }
+      { 17      ;2   ;Action    ;
+                      Name=DeleteMergePDFFileAction;
+                      CaptionML=[DAN=Slet flette PDF;
+                                 DEU=PDF Datei lîschen;
+                                 ENU=Delete Merge PDF File;
+                                 ESP=Eliminar archivo PDF a combinar;
+                                 FRA=Supprimer fichier PDF fusionnÇ.;
+                                 NLD=Verwijder Merge PDF bestand;
+                                 NOR=Slett PDF fil til fletting;
+                                 SVE=Ta bort sammanslagen PDF fil];
+                      ToolTipML=[DAN=Sletter flette PDF pÜ denne skabelonlinje.;
+                                 DEU=Lîscht die zusammengefÅgte PDF-Datei fÅr diese Vorlagenzeile.;
+                                 ENU=Deletes the merge PDF for this template line.;
+                                 ESP=Borra el PDF combinado para esta l°nea de plantilla.;
+                                 FRA=Supprime le PDF de fusion pour cette ligne de modäle.;
+                                 NLD=Verwijdert de samenvoeg-PDF voor deze sjabloonregel.;
+                                 NOR=Sletter flette PDF pÜ denne mallinjen.;
+                                 SVE=Tar bort sammanslagnings-PDF-filen fîr den hÑr mallraden.];
+                      Promoted=Yes;
+                      Image=CancelAttachment;
+                      PromotedCategory=Category7;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 DeleteMergePDF;
+                               END;
+                                }
+      { 26      ;1   ;ActionGroup;
+                      Name=RequestPageAction;
+                      CaptionML=[DAN=Anfordring;
+                                 DEU=Request Page;
+                                 ENU=Request Page;
+                                 ESP=Solicitud de p†gina;
+                                 FRA=Page demande;
+                                 NLD=Opstartscherm;
+                                 NOR=Forespõrsel side;
+                                 SVE=SidfîrfrÜga] }
+      { 25      ;2   ;Action    ;
+                      Name=SetRequestPageAction;
+                      CaptionML=[DAN=Indstil anfordring;
+                                 DEU=Request Page einrichten;
+                                 ENU=Set Request Page;
+                                 ESP=Activar solicitud de p†gina;
+                                 FRA=Installer page demande;
+                                 NLD=Stel opstartscherm in;
+                                 NOR=Angi forespõrselsside;
+                                 SVE=StÑll in sidfîrfrÜga];
+                      Promoted=Yes;
+                      Image=Setup;
+                      PromotedCategory=Category8;
+                      PromotedOnly=Yes;
+                      OnAction=VAR
+                                 ReportParameters@1001 : Text;
+                               BEGIN
+                                 TESTFIELD("Report-ID");
+                                 ReportParameters := REPORT.RUNREQUESTPAGE("Report-ID",GetRequestPage());
+                                 IF ReportParameters <> '' THEN
+                                   SetRequestPage(ReportParameters);
+                               END;
+                                }
+      { 16      ;2   ;Action    ;
+                      Name=DeleteRequestPageAction;
+                      CaptionML=[DAN=Slet anfordrings side;
+                                 DEU=Request Page lîschen;
+                                 ENU=Delete Request Page;
+                                 ESP=Eliminar solicitud de p†gina;
+                                 FRA=Supprimer page demande;
+                                 NLD=Verwijder opstartpagina;
+                                 NOR=Slett forespõrselssiden;
+                                 SVE=Ta bort sidfîrfrÜgan];
+                      Promoted=Yes;
+                      Image=Delete;
+                      PromotedCategory=Category8;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 DeleteRequestPage;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                SourceExpr="E-Mail Template Code";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                SourceExpr="Language Code";
+                Visible=FALSE }
+
+    { 5   ;2   ;Field     ;
+                Name=5;
+                SourceExpr="Template Variant Value Code";
+                Visible=FALSE }
+
+    { 14  ;2   ;Field     ;
+                Name=14;
+                SourceExpr=Sequence }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                SourceExpr="Report-ID" }
+
+    { 27  ;2   ;Field     ;
+                Name=27;
+                SourceExpr="Report Name" }
+
+    { 28  ;2   ;Field     ;
+                Name=28;
+                SourceExpr="File Name" }
+
+    { 40  ;2   ;Field     ;
+                Name=40;
+                SourceExpr="Combined Docs. File Name" }
+
+    { 7   ;2   ;Field     ;
+                Name=7;
+                SourceExpr="Custom Report Layout ID";
+                Visible=FALSE }
+
+    { 8   ;2   ;Field     ;
+                Name=8;
+                SourceExpr="Custom Report Layout Code";
+                Visible=FALSE }
+
+    { 9   ;2   ;Field     ;
+                Name=9;
+                SourceExpr="Report Layout Description" }
+
+    { 13  ;2   ;Field     ;
+                Name=13;
+                CaptionML=[DAN=Anfordring gemt;
+                           DEU=Gespeicherte Request Page;
+                           ENU=Saved Request Page;
+                           ESP=P†gina de solicitud guardada;
+                           FRA=Page demande enregistrÇe;
+                           NLD=Opgeslagen opstartscherm;
+                           NOR=Lagret forespõrselsside;
+                           SVE=Sparad sidfîrfrÜga];
+                SourceExpr=Rec."Request Page (xml)".HASVALUE }
+
+    { 15  ;2   ;Field     ;
+                Name=15;
+                SourceExpr="One Page Document Background" }
+
+    { 12  ;2   ;Field     ;
+                Name=BackgroundPDF;
+                CaptionML=[DAN=Baggrund PDF;
+                           DEU=Hintergrund-PDF;
+                           ENU=Background PDF;
+                           ESP=PDF fondo;
+                           FRA=PDF Fond;
+                           NLD=Achtergrond PDF;
+                           NOR=Background PDF;
+                           SVE=PDF schablon];
+                SourceExpr=BackgroundPDFHasValue;
+                CaptionClass='3,' + FIELDCAPTION("Background PDF");
+                Editable=FALSE }
+
+    { 29  ;2   ;Field     ;
+                Name=FirstPageBackgroundPDF;
+                CaptionML=[DAN=Fõrste sides baggrund pdf;
+                           DEU=Hintergrund-PDF der ersten Seite;
+                           ENU=First Page Background PDF;
+                           ESP=PDF de fondo de la primera p†gina;
+                           FRA=Premiäre page de fond PDF;
+                           NLD=Eerste pagina achtergrond PDF;
+                           NOR=Fõrste side bakgrunn PDF;
+                           SVE=Fîrsta sidans bakgrund i PDF];
+                SourceExpr=FPBackgroundPDFHasValue;
+                Editable=FALSE }
+
+    { 30  ;2   ;Field     ;
+                Name=LastPageBackgroundPDF;
+                CaptionML=[DAN=Sidste sides baggrunds pdf;
+                           DEU=Hintergrund-PDF der letzten Seite;
+                           ENU=Last Page Background PDF;
+                           ESP=PDF de fondo de la £ltima p†gina;
+                           FRA=Derniäre page de fond PDF;
+                           NLD=Laatste pagina Achtergrond PDF;
+                           NOR=Siste side bakgrunn PDF;
+                           SVE=PDF fîr sista sidan];
+                SourceExpr=LPBackgroundPDFHasValue;
+                Editable=FALSE }
+
+    { 10  ;2   ;Field     ;
+                Name=MergePDF;
+                CaptionML=[DAN=Flette PDF;
+                           DEU=ZusammengefÅgte PDF-Datei;
+                           ENU=Merge PDF;
+                           ESP=Combinar PDF;
+                           FRA=Fusionner PDF;
+                           NLD=PDF samenvoegen;
+                           NOR=Flett PDF;
+                           SVE=SlÜ samman PDF];
+                SourceExpr=MergePDFHasValue;
+                CaptionClass='3,' + FIELDCAPTION("Merge PDF");
+                Editable=FALSE }
+
+    { 39  ;1   ;Field     ;
+                Name=ReportSelection;
+                CaptionML=[DAN=Rapportvalg;
+                           DEU=Berichtsauswahl;
+                           ENU=Report Selection;
+                           ESP=Selecci¢n informe;
+                           FRA=SÇlection Çtat;
+                           NLD=Rapportselectie;
+                           NOR=Rapportvalg;
+                           SVE=Rapportval];
+                SourceExpr=ReportSelectionText }
+
+  }
+  CODE
+  {
+    VAR
+      ReportSelectionText@1002 : Text;
+      BackgroundPDFHasValue@1000 : Boolean;
+      FPBackgroundPDFHasValue@1003 : Boolean;
+      LPBackgroundPDFHasValue@1004 : Boolean;
+      MergePDFHasValue@1001 : Boolean;
+
+    BEGIN
+    END.
+  }
+}
+

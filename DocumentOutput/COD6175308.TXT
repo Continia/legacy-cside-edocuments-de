@@ -1,0 +1,113 @@
+OBJECT Codeunit 6175308 CDO Web Service E-Mail Log
+{
+  OBJECT-PROPERTIES
+  {
+    Date=04-07-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.01.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE CreateEMailLogEntry@1(XMLText@1001 : Text);
+    VAR
+      EMailLog@1000 : Record 6175273;
+      DOTempBlob@1015 : Record 6175296;
+      FilterRecord@1002 : RecordRef;
+      RecID@1017 : RecordID;
+      EMailTemplateImportExport@1016 : Codeunit 6175278;
+      LogMgt@1025 : Codeunit 6175319;
+      XmlMgt@1004 : Codeunit 6175326;
+      XmlDocument@1026 : Codeunit 6175323;
+      XmlInfo@1027 : Codeunit 6175324;
+      XmlNode@1028 : Codeunit 6175324;
+      XmlRecords@1029 : Codeunit 6175325;
+      XmlRecord@1030 : Codeunit 6175324;
+      ReportID@1013 : Integer;
+      LinkedTo@1007 : Integer;
+      LinkedNo@1005 : Code[20];
+      TemplateCode@1011 : Code[20];
+      LanguageCode@1012 : Code[20];
+      TemplateVariantValueCode@1018 : Code[20];
+      ToAddr@1008 : Text;
+      CCAddr@1009 : Text;
+      BCCAddr@1010 : Text;
+      FirstLogEntryNo@1022 : Integer;
+      i@1020 : Integer;
+      LogEMails@1023 : Boolean;
+      SkipEMailInLog@1024 : Boolean;
+      PDFPassword@1006 : Text;
+    BEGIN
+      XmlMgt.LoadXml(XmlDocument,XMLText);
+
+      XmlDocument.SelectSingleNode(XmlInfo,'LogInfo/Info');
+      TemplateCode := XmlInfo.GetAttribute('TemplateCode');
+      LanguageCode := XmlInfo.GetAttribute('LanguageCode');
+      TemplateVariantValueCode := XmlInfo.GetAttribute('VarianValueCode');
+      ReportID := XmlInfo.GetAttributeAsInteger('ReportID');
+      LogEMails := XmlInfo.GetAttributeAsBoolean('LogEMails');
+      SkipEMailInLog := XmlInfo.GetAttributeAsBoolean('SkipEMailInLog');
+
+      LinkedTo := XmlInfo.GetAttributeAsInteger('LinkedTo');
+      LinkedNo := XmlInfo.GetAttribute('LinkedNo');
+
+      ToAddr := XmlInfo.GetAttribute('To');
+      CCAddr := XmlInfo.GetAttribute('CC');
+      BCCAddr := XmlInfo.GetAttribute('BCC');
+
+      XmlInfo.SelectSingleNode(XmlNode,'MailFile');
+      DOTempBlob.FromBase64String(XmlNode.GetInnerText);
+
+      PDFPassword := XmlInfo.GetAttribute('PDFPassword');
+
+      IF XmlDocument.SelectNodes(XmlRecords,'LogInfo/Records/Record') THEN BEGIN
+        FOR i := 1 TO XmlRecords.Count DO BEGIN
+          IF XmlRecords.ItemOf(XmlRecord,i) THEN BEGIN
+            XmlRecord.GetAttributeAsRecordID(RecID,'FilterRec');
+            FilterRecord.GET(RecID);
+            FilterRecord.SETRECFILTER;
+
+            IF FirstLogEntryNo = 0 THEN
+              FirstLogEntryNo := EMailLog."Entry No.";
+
+            EMailLog.InitNewEntry(
+              EMailLog.Type::"E-Mail",
+              EMailLog."Sent with"::Outlook,
+              TemplateCode,
+              LanguageCode,
+              TemplateVariantValueCode,
+              ReportID,
+              FilterRecord,
+              LinkedTo,
+              LinkedNo,
+              ToAddr,
+              CCAddr,
+              BCCAddr,
+              'E-mail.msg',
+              '');
+            EMailLog."Table No." := FilterRecord.NUMBER;
+            EMailLog.Filter := FilterRecord.GETFILTERS;
+            EMailLog."Combined in Entry No." := FirstLogEntryNo;
+            EMailLog."PDF Password" := PDFPassword;
+            IF (i = 1) AND (NOT SkipEMailInLog) THEN
+              EMailLog."E-Mail" := DOTempBlob.Blob;
+            EMailLog.Hidden := NOT LogEMails;
+            LogMgt.CreateLogEntry(EMailLog,TemplateCode);
+            FilterRecord.CLOSE;
+          END;
+        END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,259 @@
+OBJECT Report 6175271 CDO Copy E-Mail Template
+{
+  OBJECT-PROPERTIES
+  {
+    Date=21-08-24;
+    Time=07:53:54;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Kopier skabelon;
+               DEU=Vorlage kopieren;
+               ENU=Copy Template;
+               ESP=Copiar plantilla;
+               FRA=Copier modäle;
+               NLD=Kopieer sjabloon;
+               NOR=Kopier Mal;
+               SVE=Kopiera mall];
+    ProcessingOnly=Yes;
+  }
+  DATASET
+  {
+    { 6483;    ;DataItem;CDO E-Mail Template Header;
+               DataItemTable=Table6175283;
+               DataItemTableView=SORTING(Code);
+               OnPreDataItem=BEGIN
+                               IF (FromCode = '') OR (ToCode = '') THEN
+                                 ERROR(Text002);
+                               //IF ToLanguage <> '' THEN
+                               //  IF FromLanguage = '' THEN
+                               //    ERROR(Text003);
+                               IF FromCompany <> '' THEN
+                                 CHANGECOMPANY(FromCompany);
+                               SETRANGE(Code,FromCode);
+                             END;
+
+               OnAfterGetRecord=BEGIN
+                                  CALCFIELDS("PDF Sign Certificate");
+                                  IF NewEMailTemplateHeader.GET(ToCode) THEN BEGIN
+                                    IF CONFIRM(Text001,FALSE,TABLECAPTION,FIELDCAPTION(Code),ToCode) THEN BEGIN
+                                      NewEMailTemplateHeader.TRANSFERFIELDS("CDO E-Mail Template Header",FALSE);
+                                      NewEMailTemplateHeader.MODIFY;
+                                      CopyLines("CDO E-Mail Template Header");
+                                      CopyMergeFields(TRUE);
+                                    END;
+                                  END ELSE BEGIN
+                                    NewEMailTemplateHeader.Code := ToCode;
+                                    NewEMailTemplateHeader.TRANSFERFIELDS("CDO E-Mail Template Header",FALSE);
+                                    NewEMailTemplateHeader.INSERT;
+                                    CopyLines("CDO E-Mail Template Header");
+                                    CopyMergeFields(FALSE);
+                                  END;
+                                END;
+                                 }
+
+  }
+  REQUESTPAGE
+  {
+    PROPERTIES
+    {
+    }
+    CONTROLS
+    {
+      { 1000000000;0;Container;
+                  ContainerType=ContentArea }
+
+      { 1000000001;1;Group  ;
+                  CaptionML=[DAN=Indstillinger;
+                             DEU=Optionen;
+                             ENU=Options;
+                             ESP=Opciones;
+                             FRA=Options;
+                             NLD=Opties;
+                             NOR=Valg;
+                             SVE=Val];
+                  GroupType=Group }
+
+      { 1000000002;2;Field  ;
+                  CaptionML=[DAN=Fra regnskab;
+                             DEU=Von Mandant;
+                             ENU=From Company;
+                             ESP=Empresa remitente;
+                             FRA=De sociÇtÇ;
+                             NLD=Van bedrijf;
+                             NOR=Fra Selskap;
+                             SVE=AvsÑndare fîretag];
+                  SourceExpr=FromCompany;
+                  TableRelation=Company }
+
+      { 1000000003;2;Field  ;
+                  CaptionML=[DAN=Fra skabelonkode;
+                             DEU=Von Vorlagencode;
+                             ENU=From Template Code;
+                             ESP=De c¢digo plantilla;
+                             FRA=De code modäle;
+                             NLD=Van sjablooncode;
+                             NOR=Fra mal kode;
+                             SVE=AvsÑndare mallkod];
+                  SourceExpr=FromCode;
+                  OnLookup=VAR
+                             EMailTemplateHeader@1000000000 : Record 6175283;
+                           BEGIN
+                             IF FromCompany <> '' THEN
+                               EMailTemplateHeader.CHANGECOMPANY(FromCompany);
+                             IF PAGE.RUNMODAL(0,EMailTemplateHeader) = ACTION::LookupOK THEN
+                               FromCode := EMailTemplateHeader.Code;
+                           END;
+                            }
+
+      { 1000000004;2;Field  ;
+                  CaptionML=[DAN=Fra sprogkode;
+                             DEU=Von Sprache;
+                             ENU=From Language;
+                             ESP=Idioma remitente;
+                             FRA=De langue;
+                             NLD=Van taal;
+                             NOR=Fra sprÜk;
+                             SVE=AvsÑndare sprÜk];
+                  SourceExpr=FromLanguage;
+                  OnLookup=VAR
+                             Language@1000000000 : Record 8;
+                           BEGIN
+                             IF FromCompany <> '' THEN
+                               Language.CHANGECOMPANY(FromCompany);
+                             IF PAGE.RUNMODAL(0,Language) = ACTION::LookupOK THEN
+                               FromLanguage := Language.Code;
+                           END;
+                            }
+
+      { 1000000005;2;Field  ;
+                  CaptionML=[DAN=Til skabelonkode;
+                             DEU=Nach Vorlagencode;
+                             ENU=To Template Code;
+                             ESP=A c¢digo plantilla;
+                             FRA=Code modäle destinataire ∑;
+                             NLD=Naar sjablooncode;
+                             NOR=Til mal kode;
+                             SVE=Till mall kod];
+                  SourceExpr=ToCode }
+
+      { 1000000006;2;Field  ;
+                  CaptionML=[DAN=Til sprogkode;
+                             DEU=Nach Sprache;
+                             ENU=To Language;
+                             ESP=A idioma;
+                             FRA=Langue destinataire ∑;
+                             NLD=Naar taal;
+                             NOR=Til sprÜk;
+                             SVE=Till SprÜk];
+                  SourceExpr=ToLanguage;
+                  TableRelation=Language }
+
+    }
+  }
+  LABELS
+  {
+  }
+  CODE
+  {
+    VAR
+      NewEMailTemplateHeader@1060005 : Record 6175283;
+      FromCompany@1060000 : Text[30];
+      FromCode@1060001 : Code[20];
+      FromLanguage@1060002 : Code[10];
+      ToCode@1060003 : Code[20];
+      ToLanguage@1060004 : Code[10];
+      Text001@1060006 : TextConst 'DAN="Der findes allerede en %1 med %2 = %3. ùnsker du at overskrive denne?";DEU="%1 mit %2 = %3 existiert bereits. Mîchten Sie Åberschreiben?";ENU="%1 with %2 = %3 already exists. Do you want to overwrite?";ESP="""%1 con %2 = %3 ya existe. ®Desea sobrescribirlo?""";FRA="""%1 avec %2 = %3 existe dÇjÖ. Vous voulez Çcraserˇ?""";NLD="""%1 met %2 = %3 bestaat reeds. Wilt u deze overschrijven?""";NOR="""%1 med %2 = %3 eksisterer allerede. Vil du skrive over?""";SVE="%1 med %2 = %3 och = finns redan. Vill du skriva îver"';
+      Text002@1060007 : TextConst 'DAN=Fra og til kode skal angives.;DEU=Sie mÅssen Von und Nach Code eingeben.;ENU=You must enter From and To Code.;ESP=Debe introducir un valor en ""de c¢digo plantilla"" y ""a c¢digo plantilla"".;FRA=Vous devez entrer le code expÇditeur et destinataire.;NLD=U moet een Van en Tot code ingeven;NOR=Du mÜ angi fra og til kode.;SVE=Du behîver ange FrÜn och Till-kod.';
+      Text003@1000 : TextConst 'DAN=Hvis du angiver Til sprog skal du ogsÜ angive Fra sprog.;DEU=Wenn Sie einen Wert fÅr "Nach Sprache" definieren, mÅssen Sie auch einen Wert fÅr "Von Sprache" definieren.;ENU=If you enter To Language you must also enter From Language.;ESP=Si introduce "a" idioma tambiÇn debe introducir "desde" idioma.;FRA=Si vous entrez la langue du destinataire, vous devez Çgalement entrer la langue de l''expÇditeur.;NLD=Als u een Naar taal ingeeft dient u ook een Vanaf taal in te geven.;NOR=Hvis du angir Til sprÜk skal du ogsÜ angi Fra sprÜk.;SVE=Om du anger ett Till sprÜk mÜste du ocksÜ ange ett FrÜn sprÜk.';
+
+    [External]
+    PROCEDURE CopyLines@1(EMailTemplateHeader@1000 : Record 6175283);
+    VAR
+      EMailTemplateLine@1001 : Record 6175284;
+      NewEMailTemplateLine@1002 : Record 6175284;
+    BEGIN
+      IF FromCompany <> '' THEN
+        EMailTemplateLine.CHANGECOMPANY(FromCompany);
+      EMailTemplateLine.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+      IF (FromLanguage <> '') OR (ToLanguage <> '') THEN
+        EMailTemplateLine.SETRANGE("Language Code",FromLanguage);
+      IF EMailTemplateLine.FINDSET THEN
+        REPEAT
+          EMailTemplateLine.CALCFIELDS("Subject Template","Outlook E-Mail Template","SMTP E-Mail Template","HTML E-Mail Template","Request Page (xml)","Background PDF","Merge PDF");
+          NewEMailTemplateLine := EMailTemplateLine;
+          NewEMailTemplateLine."E-Mail Template Code" := ToCode;
+          IF ToLanguage <> '' THEN
+            NewEMailTemplateLine."Language Code" := ToLanguage;
+
+          IF NOT NewEMailTemplateLine.INSERT THEN BEGIN
+            NewEMailTemplateLine.FIND;
+            NewEMailTemplateLine.TRANSFERFIELDS(EMailTemplateLine,FALSE);
+            NewEMailTemplateLine.MODIFY;
+          END;
+
+          CopyAttachments(EMailTemplateLine,NewEMailTemplateLine);
+        UNTIL EMailTemplateLine.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE CopyAttachments@1060001(EMailTemplateLine@1000 : Record 6175284;NewEMailTemplateLine@1001 : Record 6175284);
+    VAR
+      EMailTemplateAttachment@1060000 : Record 6175274;
+      NewEMailTemplateAttachment@1060001 : Record 6175274;
+    BEGIN
+      NewEMailTemplateAttachment.SetTemplateFilter(NewEMailTemplateLine);
+      NewEMailTemplateAttachment.DELETEALL;
+
+      EMailTemplateAttachment.SetTemplateFilter(EMailTemplateLine);
+
+      IF FromCompany <> '' THEN
+        EMailTemplateAttachment.CHANGECOMPANY(FromCompany);
+
+      IF EMailTemplateAttachment.FINDSET THEN
+        REPEAT
+          EMailTemplateAttachment.CALCFIELDS(Attachment);
+          NewEMailTemplateAttachment := EMailTemplateAttachment;
+          NewEMailTemplateAttachment."E-Mail Template Code" := NewEMailTemplateLine."E-Mail Template Code";
+          NewEMailTemplateAttachment."Language Code" := NewEMailTemplateLine."Language Code";
+          NewEMailTemplateAttachment.INSERT;
+        UNTIL EMailTemplateAttachment.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE CopyMergeFields@1160040000(OverWrite@1160040000 : Boolean);
+    VAR
+      EMailTemplateMergeField@1160040002 : Record 6175275;
+      NewEMailTemplateMergeField@1160040001 : Record 6175275;
+    BEGIN
+      IF (FromCode = ToCode) AND ((FromCompany = '') OR (FromCompany = COMPANYNAME)) THEN
+        EXIT; // Do not copy merge fields when you copy to same template in same company.
+
+      NewEMailTemplateMergeField.SETRANGE("E-Mail Template Code",ToCode);
+      IF OverWrite THEN
+        NewEMailTemplateMergeField.DELETEALL
+      ELSE
+        IF NOT NewEMailTemplateMergeField.ISEMPTY THEN
+          EXIT;
+
+      IF FromCompany <> '' THEN
+        EMailTemplateMergeField.CHANGECOMPANY(FromCompany);
+
+      EMailTemplateMergeField.SETRANGE("E-Mail Template Code","CDO E-Mail Template Header".Code);
+      IF EMailTemplateMergeField.FINDSET THEN
+        REPEAT
+          NewEMailTemplateMergeField := EMailTemplateMergeField;
+          NewEMailTemplateMergeField."E-Mail Template Code" := ToCode;
+          NewEMailTemplateMergeField.INSERT;
+        UNTIL EMailTemplateMergeField.NEXT = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+  RDLDATA
+  {
+  }
+}
+

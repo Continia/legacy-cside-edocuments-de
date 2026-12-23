@@ -1,0 +1,418 @@
+OBJECT Page 6175441 CDO Merge Table Border Part
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=10:07:51;
+    Version List=CDOW114.00.00.9.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Flette tabel õverst/nederste rëkke;
+               DEU=Oberste/unterste Zeile der Tabelle zusammenfÅhren;
+               ENU=Merge Table Top/Bottom Row;
+               ESP=Merge Table Top/Bottom Row;
+               FRA=Fusionner la table en haut/bas de la ligne;
+               NLD="Samenvoeg Tabel Bovenkant/Onderste rij ";
+               NOR=Flett Tabell õverst/nederst rad;
+               SVE=Sammanfoga Tabell ôversta/Nedersta rad];
+    SourceTable=Table6175321;
+    PageType=ListPart;
+    OnNewRecord=BEGIN
+                  CASE "Line Type" OF
+                    "Line Type"::"Top rows","Line Type"::"Bottom rows":
+                      BEGIN
+                        IF BelowxRec THEN BEGIN
+                          IF xRec."Row No." = 0 THEN
+                            "Row No." := 1
+                          ELSE
+                            "Row No." := xRec."Row No.";
+                          "Column No." := xRec."Column No." + 1;
+                        END ELSE BEGIN
+                          "Row No." := 1;
+                          "Column No." := 1;
+                        END;
+                      END;
+                    "Line Type"::"Left Column":
+                      BEGIN
+                      END;
+                  END;
+                END;
+
+    OnDeleteRecord=BEGIN
+                     CurrPage.UPDATE();
+                   END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           FILTERGROUP(4);
+                           IF GETFILTER("Line Type") <> '' THEN BEGIN
+                             CreateRowVisible := GETRANGEMIN("Line Type") <> "Line Type"::"Left Column";
+                             CreateColumnVisible := GETRANGEMIN("Line Type") = "Line Type"::"Left Column";
+                           END;
+                           FILTERGROUP(0);
+                           SetFieldsEditable();
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 14      ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 15      ;1   ;Action    ;
+                      Name=CreateNewRowAction;
+                      CaptionML=[DAN=Opret ny rëkke;
+                                 DEU=Neue Zeile erstellen;
+                                 ENU=Create New Row;
+                                 ESP=Create New Row;
+                                 FRA=CrÇer une nouvelle ligne;
+                                 NLD=Nieuwe rij maken;
+                                 NOR=Opprett ny rad;
+                                 SVE=Skapa ny rad];
+                      Visible=CreateRowVisible;
+                      Image=New;
+                      OnAction=BEGIN
+                                 CreateNewRowOrColumn();
+                                 CurrPage.UPDATE;
+                               END;
+                                }
+      { 18      ;1   ;Action    ;
+                      Name=CreateNewColumnAction;
+                      CaptionML=[DAN=Opret ny kolonne;
+                                 DEU=Neue Spalte erstellen;
+                                 ENU=Create New Column;
+                                 ESP=Create New Column;
+                                 FRA=CrÇer une nouvelle colonne;
+                                 NLD=Nieuwe kolom maken;
+                                 NOR=Opprett ny kolonne;
+                                 SVE=Skapa ny kolumn];
+                      Visible=CreateColumnVisible;
+                      Image=New;
+                      OnAction=BEGIN
+                                 CreateNewRowOrColumn();
+                                 CurrPage.UPDATE;
+                               END;
+                                }
+      { 16      ;1   ;Action    ;
+                      Name=MoveRowUpAction;
+                      CaptionML=[DAN=Flyt rëkke op;
+                                 DEU=Zeile nach oben verschieben;
+                                 ENU=Move Row Up;
+                                 ESP=Move Row Up;
+                                 FRA=DÇplacer la ligne vers le haut;
+                                 NLD=Rij omhoog verplaatsen;
+                                 NOR=Flytt rad opp;
+                                 SVE=Flytta rad uppÜt];
+                      Image=MoveUp;
+                      OnAction=BEGIN
+                                 MoveRowUp();
+                                 CurrPage.UPDATE;
+                               END;
+                                }
+      { 17      ;1   ;Action    ;
+                      Name=MoveRowDownAction;
+                      CaptionML=[DAN=Flyt rëkke ned;
+                                 DEU=Zeile nach unten verschieben;
+                                 ENU=Move Row Down;
+                                 ESP=Move Row Down;
+                                 FRA=DÇplacer la ligne vers le bas;
+                                 NLD=Rij omlaag verplaatsen;
+                                 NOR=Flytt rad ned;
+                                 SVE=Flytta rad nedÜt];
+                      Image=MoveDown;
+                      OnAction=BEGIN
+                                 MoveRowDown();
+                                 CurrPage.UPDATE;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                SourceExpr="E-Mail Template Code";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                SourceExpr="Merge Table Number";
+                Visible=FALSE }
+
+    { 5   ;2   ;Field     ;
+                Name=5;
+                SourceExpr="Line Type" }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                SourceExpr="Row No." }
+
+    { 7   ;2   ;Field     ;
+                Name=7;
+                SourceExpr="Column No." }
+
+    { 11  ;2   ;Field     ;
+                Name=11;
+                SourceExpr="Colum span";
+                OnValidate=BEGIN
+                             CurrPage.UPDATE(TRUE);
+                           END;
+                            }
+
+    { 8   ;2   ;Field     ;
+                Name=8;
+                SourceExpr="Cell Type";
+                OnValidate=BEGIN
+                             SetFieldsEditable();
+                             CurrPage.UPDATE(TRUE);
+                           END;
+                            }
+
+    { 9   ;2   ;Field     ;
+                Name=9;
+                SourceExpr="Cell Text";
+                Editable=CellTextEditable;
+                OnValidate=BEGIN
+                             CurrPage.UPDATE(TRUE);
+                           END;
+
+                OnAssistEdit=BEGIN
+                               ShowMLText();
+                             END;
+                              }
+
+    { 13  ;2   ;Field     ;
+                Name=13;
+                SourceExpr="Merge Field No.";
+                Editable=MergeFieldNoEditable }
+
+    { 12  ;2   ;Field     ;
+                Name=12;
+                SourceExpr="Text allignment";
+                OnValidate=BEGIN
+                             CurrPage.UPDATE(TRUE);
+                           END;
+                            }
+
+    { 10  ;2   ;Field     ;
+                Name=10;
+                SourceExpr=Bold;
+                OnValidate=BEGIN
+                             CurrPage.UPDATE(TRUE);
+                           END;
+                            }
+
+    { 20  ;2   ;Field     ;
+                Name=20;
+                SourceExpr="Format String" }
+
+  }
+  CODE
+  {
+    VAR
+      WebPageViewerIsReady@1000 : Boolean;
+      CreateRowVisible@1002 : Boolean;
+      CreateColumnVisible@1001 : Boolean;
+      CellTextEditable@1003 : Boolean;
+      MergeFieldNoEditable@1004 : Boolean;
+
+    LOCAL PROCEDURE CreateNewRowOrColumn@2();
+    VAR
+      MergeTableTopBottom@1000 : Record 6175321;
+      NewMergeTableTopBottom@1004 : Record 6175321;
+      MergeTableField@1001 : Record 6175320;
+      NewRowNo@1002 : Integer;
+      NewColumnNo@1005 : Integer;
+      i@1003 : Integer;
+    BEGIN
+      MergeTableTopBottom.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      MergeTableTopBottom.SETRANGE("Merge Table Number","Merge Table Number");
+      MergeTableTopBottom.SETRANGE("Line Type","Line Type");
+      CASE "Line Type" OF
+        "Line Type"::"Top rows","Line Type"::"Bottom rows":
+          BEGIN
+            MergeTableTopBottom.SETCURRENTKEY("Row No.");
+            IF MergeTableTopBottom.FINDLAST() THEN
+              NewRowNo := MergeTableTopBottom."Row No." + 1
+            ELSE
+              NewRowNo := 1;
+
+            MergeTableField.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+            MergeTableField.SETRANGE("Merge Table Number","Merge Table Number");
+
+            IF MergeTableField.ISEMPTY THEN
+              EXIT;
+
+            FOR i := 1 TO GetNoOfColumns() DO BEGIN
+              NewColumnNo += 1;
+              NewMergeTableTopBottom.INIT;
+              NewMergeTableTopBottom."E-Mail Template Code" := "E-Mail Template Code";
+              NewMergeTableTopBottom."Merge Table Number" := "Merge Table Number";
+              NewMergeTableTopBottom."Line Type" := "Line Type";
+              NewMergeTableTopBottom."Row No." := NewRowNo;
+              NewMergeTableTopBottom."Column No." := NewColumnNo;
+              NewMergeTableTopBottom."Cell Type" := MergeTableTopBottom."Cell Type"::Text;
+              NewMergeTableTopBottom.INSERT();
+            END;
+          END;
+        "Line Type"::"Left Column":
+          BEGIN
+            MergeTableTopBottom.SETCURRENTKEY("Column No.");
+            IF MergeTableTopBottom.FINDLAST() THEN
+              NewColumnNo := MergeTableTopBottom."Column No." + 1
+            ELSE
+              NewColumnNo := 1;
+
+            MergeTableField.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+            MergeTableField.SETRANGE("Merge Table Number","Merge Table Number");
+
+            IF MergeTableField.ISEMPTY THEN
+              EXIT;
+            FOR i := 1 TO MergeTableField.COUNT() DO BEGIN
+              NewRowNo += 1;
+              NewMergeTableTopBottom.INIT;
+              NewMergeTableTopBottom."E-Mail Template Code" := "E-Mail Template Code";
+              NewMergeTableTopBottom."Merge Table Number" := "Merge Table Number";
+              NewMergeTableTopBottom."Line Type" := "Line Type";
+              NewMergeTableTopBottom."Row No." := NewRowNo;
+              NewMergeTableTopBottom."Column No." := NewColumnNo;
+              NewMergeTableTopBottom."Cell Type" := MergeTableTopBottom."Cell Type"::Text;
+              NewMergeTableTopBottom.INSERT();
+            END;
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE MoveRowUp@1();
+    VAR
+      MergeTableTopBottom@1001 : Record 6175321;
+      NewMergeTableTopBottom@1000 : Record 6175321;
+      MergeTableTopBottomTemp@1003 : TEMPORARY Record 6175321;
+    BEGIN
+      IF "Row No." <= 1 THEN
+        EXIT;
+      MergeTableTopBottom.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      MergeTableTopBottom.SETRANGE("Merge Table Number","Merge Table Number");
+      MergeTableTopBottom.SETRANGE("Line Type","Line Type");
+      CASE "Line Type" OF
+        "Line Type"::"Top rows","Line Type"::"Bottom rows":
+          BEGIN
+
+            // Move the upper row to temp
+            MergeTableTopBottom.SETRANGE("Row No.","Row No." - 1) ;
+            IF MergeTableTopBottom.ISEMPTY THEN
+              EXIT;
+            IF MergeTableTopBottom.FINDSET() THEN
+              REPEAT
+                MergeTableTopBottomTemp := MergeTableTopBottom;
+                MergeTableTopBottomTemp.INSERT();
+                MergeTableTopBottom.DELETE();
+              UNTIL MergeTableTopBottom.NEXT() = 0;
+
+            // Move current row up
+            MergeTableTopBottom.SETRANGE("Row No.","Row No.");
+            IF MergeTableTopBottom.FINDSET() THEN
+              REPEAT
+                NewMergeTableTopBottom := MergeTableTopBottom;
+                NewMergeTableTopBottom."Row No." := "Row No." - 1;
+                NewMergeTableTopBottom.INSERT();
+                MergeTableTopBottom.DELETE();
+              UNTIL MergeTableTopBottom.NEXT() = 0;
+
+            // Move the upper row down from temp
+            IF MergeTableTopBottomTemp.FINDSET() THEN
+              REPEAT
+                NewMergeTableTopBottom := MergeTableTopBottomTemp;
+                NewMergeTableTopBottom."Row No." := "Row No.";
+                NewMergeTableTopBottom.INSERT();
+                MergeTableTopBottomTemp.DELETE();
+              UNTIL MergeTableTopBottomTemp.NEXT() = 0;
+          END;
+        "Line Type"::"Left Column":
+          BEGIN
+
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE MoveRowDown@3();
+    VAR
+      MergeTableTopBottom@1001 : Record 6175321;
+      NewMergeTableTopBottom@1000 : Record 6175321;
+      MergeTableTopBottomTemp@1003 : TEMPORARY Record 6175321;
+    BEGIN
+      MergeTableTopBottom.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      MergeTableTopBottom.SETRANGE("Merge Table Number","Merge Table Number");
+      MergeTableTopBottom.SETRANGE("Line Type","Line Type");
+      CASE "Line Type" OF
+        "Line Type"::"Top rows","Line Type"::"Bottom rows":
+          BEGIN
+
+            // Move the lower row to temp
+            MergeTableTopBottom.SETRANGE("Row No.","Row No." + 1);
+            IF MergeTableTopBottom.ISEMPTY THEN
+              EXIT;
+            IF MergeTableTopBottom.FINDSET() THEN
+              REPEAT
+                MergeTableTopBottomTemp := MergeTableTopBottom;
+                MergeTableTopBottomTemp.INSERT();
+                MergeTableTopBottom.DELETE();
+              UNTIL MergeTableTopBottom.NEXT() = 0;
+
+            // Move current row down
+            MergeTableTopBottom.SETRANGE("Row No.","Row No.");
+            IF MergeTableTopBottom.FINDSET() THEN
+              REPEAT
+                NewMergeTableTopBottom := MergeTableTopBottom;
+                NewMergeTableTopBottom."Row No." := "Row No." + 1;
+                NewMergeTableTopBottom.INSERT();
+                MergeTableTopBottom.DELETE();
+              UNTIL MergeTableTopBottom.NEXT() = 0;
+
+            // Move the lower row up from temp
+            IF MergeTableTopBottomTemp.FINDSET() THEN
+              REPEAT
+                NewMergeTableTopBottom := MergeTableTopBottomTemp;
+                NewMergeTableTopBottom."Row No." := "Row No.";
+                NewMergeTableTopBottom.INSERT();
+                MergeTableTopBottomTemp.DELETE();
+              UNTIL MergeTableTopBottomTemp.NEXT() = 0;
+          END;
+        "Line Type"::"Left Column":
+          BEGIN
+
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE SetFieldsEditable@6();
+    BEGIN
+      CASE "Cell Type" OF
+        "Cell Type"::Text:
+          BEGIN
+            CellTextEditable := TRUE;
+            MergeFieldNoEditable := FALSE;
+          END;
+        "Cell Type"::"Merge Field":
+          BEGIN
+            CellTextEditable := FALSE;
+            MergeFieldNoEditable := TRUE;
+          END;
+        ELSE
+          BEGIN
+            CellTextEditable := FALSE;
+            MergeFieldNoEditable := FALSE;
+          END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

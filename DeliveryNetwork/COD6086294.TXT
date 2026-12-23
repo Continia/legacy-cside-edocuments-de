@@ -1,0 +1,75 @@
+OBJECT Codeunit 6086294 CTS-CDN Document Update Job
+{
+  OBJECT-PROPERTIES
+  {
+    Date=07-08-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    TableNo=472;
+    OnRun=VAR
+            TelemetryLogging@6085575 : Codeunit 6192808;
+            TelemetryDimensions@6085574 : Codeunit 6192809;
+          BEGIN
+            TelemetryLogging.StartLogProcedure();
+
+            UpdateDocuments(Rec);
+            ForceUpdateInProcessDocuments(Rec);
+
+            TelemetryDimensions.Add('ObjectTypeToRun',FORMAT(Rec."Object Type to Run"));
+            TelemetryDimensions.Add('ObjectIdToRun',FORMAT(Rec."Object ID to Run"));
+            TelemetryLogging.EndLogProcedure('1017',JobCompletedTxt,'eDocuments',TelemetryDimensions);
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      JobCompletedTxt@6085573 : TextConst '@@@={Locked};ENU=eDocuments document update completed.';
+
+    LOCAL PROCEDURE UpdateDocuments@6085573(VAR JobQueueEntry@6085573 : Record 472);
+    VAR
+      CDNDocumentMgt@6085574 : Codeunit 6086223;
+    BEGIN
+      CDNDocumentMgt.GetCDNDocuments(FALSE);
+    END;
+
+    LOCAL PROCEDURE ForceUpdateInProcessDocuments@6085575(VAR JobQueueEntry@6085573 : Record 472);
+    VAR
+      CDNNetworkManagement@6085574 : Codeunit 6225517;
+    BEGIN
+      UpdateNetworkInProcessDocuments(CDNNetworkManagement.GetNemHandelNetworkName);
+      UpdateNetworkInProcessDocuments(CDNNetworkManagement.GetPeppolNetworkName);
+    END;
+
+    LOCAL PROCEDURE UpdateNetworkInProcessDocuments@6085574(NetworkName@6085573 : Text[100]);
+    VAR
+      CDNDocument@6085574 : Record 6086229;
+      TypeHelper@6085576 : Codeunit 10;
+      CDNAPIInterface@6085577 : Codeunit 6086221;
+      UpdatedDateTimeFilter@6085575 : DateTime;
+    BEGIN
+      UpdatedDateTimeFilter := TypeHelper.GetCurrUTCDateTime - (GetNetworkDocumentUpdateMinutes() * 60 * 1000);
+
+      CDNDocument.SETRANGE(Status,CDNDocument.Status::InProcess);
+      CDNDocument.SETRANGE("Network Name",NetworkName);
+      CDNDocument.SETFILTER(Updated,'<%1',UpdatedDateTimeFilter);
+      CDNDocument.SETRANGE(Direction,CDNDocument.Direction::Outgoing);
+      IF CDNDocument.FINDSET(TRUE) THEN
+        REPEAT
+          CDNAPIInterface.GETDocument(CDNDocument);
+        UNTIL CDNDocument.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetNetworkDocumentUpdateMinutes@6085576() : Integer;
+    BEGIN
+      EXIT(1 * 24 * 60); // 1 day
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

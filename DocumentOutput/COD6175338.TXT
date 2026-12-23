@@ -1,0 +1,303 @@
+OBJECT Codeunit 6175338 CDO Setup Data
+{
+  OBJECT-PROPERTIES
+  {
+    Date=24-10-24;
+    Time=20:37:43;
+    Version List=CDOW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      NoPermissionText@1000 : TextConst 'DAN=%1 kunne ikke konfigureres, fordi du ikke har adgang.;DEU=%1 konnte nicht eingerichtet werden, da Sie keine Berechtigung haben.;ENU=%1 could not be setup because you do not have permission.;ESP=%1 no se pudo configurar porque no tiene permisos.;FRA=%1 n''a pas pu ˆtre configur‚ car vous n''avez pas l''autorisation.;NLD=%1 kon niet worden ingesteld omdat u geen permissie heeft.;NOR=%1 kunne ikke konfigureres fordi du ikke har tillatelse.;SVE=%1 kunde inte st„llas in eftersom du inte har beh”righet.';
+
+    [External]
+    PROCEDURE CreateSendStatementCodes@1160040003();
+    BEGIN
+      // Old Automatic Statements
+      InsertSendStatement('ENTRY-1M',0,'<1M>');
+      InsertSendStatement('ENTRY-14D',0,'<14D>');
+      InsertSendStatement('BAL-1M',1,'<1M>');
+      InsertSendStatement('BAL-14D',1,'<14D>');
+      InsertSendStatement('BALDUE-1M',2,'<1M>');
+      InsertSendStatement('BALDUE-14D',2,'<14D>');
+      InsertSendStatement('ENTBAL-1M',3,'<1M>');
+      InsertSendStatement('ENTBAL-14D',3,'<14D>');
+      InsertSendStatement('ENTDUE-1M',4,'<1M>');
+      InsertSendStatement('ENTDUE-14D',4,'<14D>');
+
+      // New Automatic Documents
+      InsertPeriodStatementCodes('BAL-1M',1,'<1M>',0,0,'<1M>');
+      InsertPeriodStatementCodes('BAL-ALL',1,'',3,3,'<1M>');
+
+      InsertPeriodStatementCodes('ENTBAL-1M',3,'<1M>',0,0,'<1M>');
+      InsertPeriodStatementCodes('ENTBAL-ALL',3,'',3,3,'<1M>');
+
+      CreateDueDateStatementCodes();
+      CreateAutomaticDocCodes();
+    END;
+
+    LOCAL PROCEDURE InsertSendStatement@1160040001(Code@1160040002 : Code[10];SendStatementIf@1160040001 : Integer;SendStatementDateFormula@1160040003 : Code[20]) : Boolean;
+    VAR
+      SendCustStatement@1160040000 : Record 6175285;
+    BEGIN
+      SendCustStatement.INIT;
+      SendCustStatement.Code := Code;
+      SendCustStatement."Send statement if" :=SendStatementIf;
+      EVALUATE(SendCustStatement."Period Date Formula",SendStatementDateFormula);
+      EVALUATE(SendCustStatement."Send statement if Bal.Due D.F.",'<-5D>');
+      SendCustStatement."Do not send if neg. balance" := FALSE;
+      SendCustStatement."Change to manual on Fin.Chr.M." := TRUE;
+      SendCustStatement."Change to manual on Reminder" := TRUE;
+      SendCustStatement."E-Mail Template Code" := GetStatementTemplate();
+      SendCustStatement.Output := SendCustStatement.Output::Journal;
+      EXIT(SendCustStatement.INSERT);
+    END;
+
+    [External]
+    PROCEDURE CreateOutputProfiles@9();
+    VAR
+      DOSendCode@1000 : Record 6175300;
+      Void@1001 : Boolean;
+    BEGIN
+      DOSendCode.INIT;
+      DOSendCode."Send Code" := 'EMAIL';
+      DOSendCode.Description := 'E-mail';
+      DOSendCode.Print := FALSE;
+      DOSendCode.Email := DOSendCode.Email::PDF;
+      Void := DOSendCode.INSERT;
+
+      CreateCustomerSetup(DOSendCode."Send Code");
+      CreateVendorSetup(DOSendCode."Send Code");
+
+      DOSendCode.INIT;
+      DOSendCode."Send Code" := 'PRINT';
+      DOSendCode.Description := 'Print';
+      DOSendCode.Print := TRUE;
+      DOSendCode.Email := DOSendCode.Email::Skip;
+      Void := DOSendCode.INSERT;
+      DOSendCode.INIT;
+      DOSendCode."Send Code" := 'EMAIL-PRINT';
+      DOSendCode.Description := 'E-mail and print';
+      DOSendCode.Print := TRUE;
+      DOSendCode.Email := DOSendCode.Email::PDF;
+      Void := DOSendCode.INSERT;
+    END;
+
+    LOCAL PROCEDURE CreateCustomerSetup@1(DefaultSendCode@1002 : Code[20]);
+    VAR
+      Customer@1001 : Record 18;
+      CustomerSetup@1000 : Record 6175286;
+    BEGIN
+      IF NOT CustomerSetup.ISEMPTY THEN
+        EXIT;
+      IF Customer.FINDSET() THEN
+        REPEAT
+          CustomerSetup.INIT();
+          CustomerSetup."Customer No." := Customer."No.";
+          CustomerSetup."Send Code" := DefaultSendCode;
+          CustomerSetup.INSERT();
+        UNTIL Customer.NEXT() = 0;
+    END;
+
+    LOCAL PROCEDURE CreateVendorSetup@8(DefaultSendCode@1002 : Code[20]);
+    VAR
+      Vendor@1001 : Record 23;
+      VendorSetup@1000 : Record 6175294;
+    BEGIN
+      IF NOT VendorSetup.ISEMPTY THEN
+        EXIT;
+      IF Vendor.FINDSET() THEN
+        REPEAT
+          VendorSetup.INIT();
+          VendorSetup."Vendor No." := Vendor."No.";
+          VendorSetup."Send Code" := DefaultSendCode;
+          VendorSetup.INSERT();
+        UNTIL Vendor.NEXT() = 0;
+    END;
+
+    [External]
+    PROCEDURE CreateCDNSetup@4();
+    VAR
+      CDNNetwork@1000 : Record 6086221;
+    BEGIN
+      IF CDNNetwork.WRITEPERMISSION THEN BEGIN
+          COMMIT;
+          IF NOT CODEUNIT.RUN(CODEUNIT::"CTS-CDN Config Mgt.") THEN
+            MESSAGE(GETLASTERRORTEXT);
+        END;
+    END;
+
+    [External]
+    PROCEDURE CreateJobQueueEntries@1160040005();
+    VAR
+      JobQueueEntry@1160040001 : Record 472;
+      CSCEnvironmentInformation@1002 : Codeunit 6192815;
+      OnPremise@1001 : Boolean;
+      Void@1000 : Boolean;
+    BEGIN
+      IF NOT JobQueueEntry.WRITEPERMISSION THEN BEGIN
+        MESSAGE(NoPermissionText,JobQueueEntry.TABLECAPTION());
+        EXIT;
+      END;
+
+      OnPremise := NOT CSCEnvironmentInformation.IsSaaSInfrastructure;
+
+      JobQueueEntry.SETRANGE("Object Type to Run",JobQueueEntry."Object Type to Run"::Codeunit);
+      JobQueueEntry.SETRANGE("Object ID to Run",CODEUNIT::"CDO NAV App.ServerE-MailJobMgt");
+      IF JobQueueEntry.ISEMPTY THEN BEGIN
+        JobQueueEntry.INIT;
+        JobQueueEntry."Object Type to Run" := JobQueueEntry."Object Type to Run"::Codeunit;
+        JobQueueEntry.VALIDATE("Object ID to Run",CODEUNIT::"CDO NAV App.ServerE-MailJobMgt");
+        JobQueueEntry."Recurring Job" := TRUE;
+        JobQueueEntry."Run on Mondays" := TRUE;
+        JobQueueEntry."Run on Tuesdays" := TRUE;
+        JobQueueEntry."Run on Wednesdays" := TRUE;
+        JobQueueEntry."Run on Thursdays" := TRUE;
+        JobQueueEntry."Run on Fridays" := TRUE;
+        JobQueueEntry."Run on Saturdays" := TRUE;
+        JobQueueEntry."Run on Sundays" := TRUE;
+        IF STRPOS(UPPERCASE(COMPANYNAME),'CRONUS') > 0 THEN
+          JobQueueEntry."No. of Minutes between Runs" := 1 // Demo company
+        ELSE
+          JobQueueEntry."No. of Minutes between Runs" := 60;
+
+        IF OnPremise THEN BEGIN
+          IF JobQueueEntry.INSERT(TRUE) THEN
+            JobQueueEntry.Restart
+        END ELSE BEGIN
+          JobQueueEntry.Status := JobQueueEntry.Status::"On Hold";
+          Void := JobQueueEntry.INSERT(TRUE);
+        END;
+      END;
+
+      JobQueueEntry.SETRANGE("Object Type to Run",JobQueueEntry."Object Type to Run"::Codeunit);
+      JobQueueEntry.SETRANGE("Object ID to Run",CODEUNIT::"CDO Send Cust. Statement Mgt.");
+      IF JobQueueEntry.ISEMPTY THEN BEGIN
+        CLEAR(JobQueueEntry.ID);
+        JobQueueEntry.INIT;
+        JobQueueEntry."Object Type to Run" := JobQueueEntry."Object Type to Run"::Codeunit;
+        JobQueueEntry.VALIDATE("Object ID to Run",CODEUNIT::"CDO Send Cust. Statement Mgt.");
+        JobQueueEntry."Recurring Job" := TRUE;
+        JobQueueEntry."Run on Mondays" := TRUE;
+        JobQueueEntry."Run on Tuesdays" := TRUE;
+        JobQueueEntry."Run on Wednesdays" := TRUE;
+        JobQueueEntry."Run on Thursdays" := TRUE;
+        JobQueueEntry."Run on Fridays" := TRUE;
+        JobQueueEntry."Run on Saturdays" := TRUE;
+        JobQueueEntry."Run on Sundays" := TRUE;
+
+        JobQueueEntry."No. of Minutes between Runs" := 60;
+        JobQueueEntry."Starting Time" := 230000T;
+        JobQueueEntry."Ending Time" := 233000T;
+
+        JobQueueEntry.Status := JobQueueEntry.Status::"On Hold";
+
+        Void := JobQueueEntry.INSERT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE CreateEMailJobs@2();
+    VAR
+      EMailJob@1000 : Record 6175280;
+      Void@1001 : Boolean;
+    BEGIN
+      IF NOT EMailJob.WRITEPERMISSION THEN
+        EXIT;
+
+      EMailJob."Job No." := 'QUEUE';
+      EMailJob.Type := EMailJob.Type::"E-Mail Queue";
+      EMailJob."Run on Mondays" := TRUE;
+      EMailJob."Run on Tuesdays" := TRUE;
+      EMailJob."Run on Wednesdays" := TRUE;
+      EMailJob."Run on Thursdays" := TRUE;
+      EMailJob."Run on Fridays" := TRUE;
+      EMailJob."Run on Saturdays" := TRUE;
+      EMailJob."Run on Sundays" := TRUE;
+      EMailJob.Enabled := FALSE;
+      Void := EMailJob.INSERT;
+
+      EMailJob."Job No." := 'DELETE-LOG';
+      EMailJob.Type := EMailJob.Type::"Delete old log entries";
+      EMailJob."Run on Sundays" := TRUE;
+      EMailJob.Enabled := FALSE;
+      Void := EMailJob.INSERT;
+
+      //EMailJob."Job No." := 'INVOICE';
+      //EMailJob.Type := EMailJob.Type::"E-Mail Template";
+      //EMailJob."E-Mail Template Code" := '';
+      //EMailJob."Table No." := DATABASE::"112";
+      //EMailJob.Enabled := FALSE;
+      //Void := EMailJob.INSERT;
+    END;
+
+    LOCAL PROCEDURE InsertPeriodStatementCodes@3(Code@1003 : Code[10];SendStatementIf@1002 : Integer;PeriodDateFormula@1004 : Code[20];PeriodStartType@1005 : Integer;PeriodEndType@1006 : Integer;SendingIntervalDateFormula@1001 : Code[20]) : Boolean;
+    VAR
+      AutomaticPeriodStatement@1000 : Record 6175326;
+    BEGIN
+      AutomaticPeriodStatement.INIT;
+      AutomaticPeriodStatement.Code := Code;
+      AutomaticPeriodStatement."Send statement if" := SendStatementIf;
+      AutomaticPeriodStatement."Period Start Date Type" := PeriodStartType;
+      AutomaticPeriodStatement."Period End Date Type" := PeriodEndType;
+      IF PeriodDateFormula <> '' THEN
+        EVALUATE(AutomaticPeriodStatement."Period Date Formula",PeriodDateFormula);
+      AutomaticPeriodStatement."Period start day of month" := 0;
+      EVALUATE(AutomaticPeriodStatement."Sending interval",SendingIntervalDateFormula);
+      AutomaticPeriodStatement."Sending interval start day" := 0;
+      AutomaticPeriodStatement."Sending interval Weekday" := 0;
+      AutomaticPeriodStatement."Do not send if neg. balance" := FALSE;
+      AutomaticPeriodStatement."Change to manual on Fin.Chr.M." := FALSE;
+      AutomaticPeriodStatement."Change to manual on Reminder" := FALSE;
+      AutomaticPeriodStatement."E-Mail Template Code" := GetStatementTemplate();
+      AutomaticPeriodStatement.Output := AutomaticPeriodStatement.Output::Journal;
+      //AutomaticPeriodStatement."Request Page (Xml)"
+      EXIT(AutomaticPeriodStatement.INSERT());
+    END;
+
+    LOCAL PROCEDURE CreateDueDateStatementCodes@5();
+    VAR
+      AutDueDateStatement@1000 : Record 6175327;
+      Void@1001 : Boolean;
+    BEGIN
+      AutDueDateStatement.Code := '10D';
+      EVALUATE(AutDueDateStatement."Send statement if Bal.Due D.F.",'<-10D>');
+      AutDueDateStatement."Do not send if neg. balance" := FALSE;
+      AutDueDateStatement."E-Mail Template Code" := GetStatementTemplate();
+      AutDueDateStatement.Output := AutDueDateStatement.Output::Journal;
+      Void := AutDueDateStatement.INSERT();
+    END;
+
+    LOCAL PROCEDURE CreateAutomaticDocCodes@6();
+    VAR
+      AutomaticDocument@1000 : Record 6175325;
+      vOID@1001 : Boolean;
+    BEGIN
+      AutomaticDocument.Code := 'DEFAULT';
+      AutomaticDocument."Automatic Period Statement" := 'BAL-ALL';
+      vOID := AutomaticDocument.INSERT();
+    END;
+
+    LOCAL PROCEDURE GetStatementTemplate@7() : Code[20];
+    VAR
+      EMailTemplateHeader@1000 : Record 6175283;
+    BEGIN
+      EMailTemplateHeader.SETRANGE("Report Selection Usage",86); // Statement
+      IF EMailTemplateHeader.ISEMPTY THEN
+        EMailTemplateHeader.SETFILTER("Report-ID",'%1|%2',REPORT::Statement,REPORT::"Standard Statement");
+      IF EMailTemplateHeader.FINDFIRST THEN
+        EXIT(EMailTemplateHeader.Code);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

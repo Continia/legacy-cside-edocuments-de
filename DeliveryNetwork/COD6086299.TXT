@@ -1,0 +1,126 @@
+OBJECT Codeunit 6086299 CTS-CDN App Notification Subs.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-09-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    LOCAL PROCEDURE ValidateGeneralNotification@6086200(NotificationCode@1001 : Code[20];VAR NotificationParameters@1000 : TEMPORARY Record 6192860) : Boolean;
+    VAR
+      ParticipationMgt@1002 : Codeunit 6086222;
+    BEGIN
+      IF NOT IsValidAudiences THEN
+        EXIT(FALSE);
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE ValidatePEPPOLNotification@6086222(NotificationCode@1001 : Code[20];VAR NotificationParameters@1000 : TEMPORARY Record 6192860) : Boolean;
+    VAR
+      ParticipationMgt@1002 : Codeunit 6086222;
+    BEGIN
+      IF NOT IsValidAudiences THEN
+        EXIT(FALSE);
+
+      IF ParticipationMgt.HasPEPPOLParticipation THEN
+        EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE ValidateNemHandelNotification@6086223(NotificationCode@1001 : Code[20];VAR NotificationParameters@1000 : TEMPORARY Record 6192860) : Boolean;
+    VAR
+      ParticipationMgt@1002 : Codeunit 6086222;
+    BEGIN
+      IF NOT IsValidAudiences THEN
+        EXIT(FALSE);
+
+      IF ParticipationMgt.HasNemHandelParticipation THEN
+        EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE GeneralNotificationCode@6086201() : Code[20];
+    BEGIN
+      EXIT('GENERAL');
+    END;
+
+    LOCAL PROCEDURE PEPPOLNotificationCode@6086220() : Code[20];
+    BEGIN
+      EXIT('PEPPOL');
+    END;
+
+    LOCAL PROCEDURE NemHandelNotificationCode@6086221() : Code[20];
+    BEGIN
+      EXIT('NEMHANDEL');
+    END;
+
+    LOCAL PROCEDURE HandleNotificationRequest@6086202(NotificationCode@1001 : Code[20];VAR NotificationParameters@1000 : TEMPORARY Record 6192860) : Boolean;
+    BEGIN
+      CASE NotificationCode OF
+        GeneralNotificationCode: EXIT(ValidateGeneralNotification(NotificationCode,NotificationParameters));
+        PEPPOLNotificationCode: EXIT(ValidatePEPPOLNotification(NotificationCode,NotificationParameters));
+        NemHandelNotificationCode: EXIT(ValidateNemHandelNotification(NotificationCode,NotificationParameters));
+      END;
+    END;
+
+    [EventSubscriber(Codeunit,6192783,OnShowInAppNotification,"",Skip,Error)]
+    LOCAL PROCEDURE OnShowAppNotification@6086203(AppCode@1000 : Code[10];NotificationCode@1001 : Code[20];VAR NotificationParameters@1002 : TEMPORARY Record 6192860;VAR ShowNotification@1003 : Boolean);
+    BEGIN
+      IF NOT CanHandle(AppCode) THEN
+        EXIT;
+
+      ShowNotification := HandleNotificationRequest(NotificationCode,NotificationParameters);
+    END;
+
+    LOCAL PROCEDURE CanHandle@6086204(AppCode@6085573 : Code[10]) : Boolean;
+    BEGIN
+      IF AppCode <> ProductCode THEN
+        EXIT(FALSE);
+
+      IF HasLicenseAccessToDCXml THEN
+        EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE IsValidAudiences@6086205() : Boolean;
+    VAR
+      Participation@1000 : Record 6086225;
+    BEGIN
+      EXIT(Participation.WRITEPERMISSION);
+    END;
+
+    PROCEDURE HasLicenseAccessToDCXml@6086206() : Boolean;
+    VAR
+      ObjType@6086220 : 'TableData,Table,Form,Report,Dataport,Codeunit,XMLport,MenuSuite,Page,System,FieldNumber';
+    BEGIN
+      EXIT(HasExecutePermission(ObjType::Codeunit,6086200));
+    END;
+
+    PROCEDURE HasExecutePermission@6086207(ObjType2@1160040003 : 'TableData,Table,Form,Report,Dataport,Codeunit,XMLport,MenuSuite,Page,System,FieldNumber';ObjectNumber2@1160040002 : Integer) : Boolean;
+    VAR
+      LicensePermission@1160040000 : Record 2000000043;
+    BEGIN
+      IF LicensePermission.GET(ObjType2,ObjectNumber2) THEN
+        IF LicensePermission."Execute Permission" = LicensePermission."Execute Permission"::Yes THEN
+          EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE ProductCode@6086208() : Code[10];
+    BEGIN
+      EXIT('CDN');
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

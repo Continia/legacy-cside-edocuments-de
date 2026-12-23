@@ -1,0 +1,138 @@
+OBJECT Table 6225600 CTS-CDN Code List
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-02-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    OnDelete=VAR
+               CodeListTranslation@1000 : Record 6225601;
+             BEGIN
+               CodeListTranslation.SETRANGE("Code List ID",ID);
+               IF NOT CodeListTranslation.ISEMPTY THEN
+                 CodeListTranslation.DELETEALL;
+             END;
+
+    CaptionML=[@@@=A Code List is a list of codes, for example ISO 4217 is for Currency Codes.;
+               DAN=Kodeliste;
+               DEU=Codeliste;
+               ENU=Code List;
+               ESP=Lista c¢digos;
+               FIN=Koodiluettelo;
+               FRA=Liste Code;
+               NLD=Codelijst;
+               NOR=Kodeliste;
+               PLK=Lista kod¢w;
+               SVE=Kodlista;
+               PTG=Lista de C¢digos];
+  }
+  FIELDS
+  {
+    { 1   ;   ;ID                  ;Text50        ;CaptionML=[DAN=ID;
+                                                              DEU=ID;
+                                                              ENU=ID;
+                                                              ESP=ID;
+                                                              FIN=ID;
+                                                              FRA=ID;
+                                                              NLD=ID;
+                                                              NOR=MVA skjema-ID;
+                                                              PLK=Identyfikator;
+                                                              SVE=ID;
+                                                              PTG=ID] }
+    { 10  ;   ;Name                ;Text100       ;CaptionML=[DAN=Navn;
+                                                              DEU=Name;
+                                                              ENU=Name;
+                                                              ESP=Nombre;
+                                                              FIN=Nimi;
+                                                              FRA=Nom;
+                                                              ITA=Nome;
+                                                              NLD=Naam;
+                                                              NOR=Navn;
+                                                              PLK=Nazwa;
+                                                              SVE=Namn;
+                                                              PTG=Nome] }
+    { 15  ;   ;Version             ;Text30        ;CaptionML=[DAN=Version;
+                                                              DEU=Version;
+                                                              ENU=Version;
+                                                              ESP=Versi¢n;
+                                                              FIN=Versio;
+                                                              FRA=Version;
+                                                              NLD=Versie;
+                                                              NOR=Versjon;
+                                                              PLK=Wersja;
+                                                              SVE=Version;
+                                                              PTG=Versao] }
+    { 20  ;   ;Agency              ;Text100       ;CaptionML=[DAN=Agentur;
+                                                              DEU=Agentur;
+                                                              ENU=Agency;
+                                                              ESP=Agencia;
+                                                              FIN=Agentti;
+                                                              FRA=Agence;
+                                                              NLD=Instantie;
+                                                              NOR=Agentur;
+                                                              PLK=Agencja;
+                                                              SVE=ByrÜ;
+                                                              PTG=Agància] }
+    { 31  ;   ;Translate to Table No.;Integer     ;OnValidate=BEGIN
+                                                                IF xRec."Translate to Table No." <> 0 THEN
+                                                                  ClearTranslationMapping;
+                                                              END;
+
+                                                   CaptionML=[DAN=Oversët til tabelnr.;
+                                                              DEU=öbersetze nach Tabelle-Nr.;
+                                                              ENU=Translate to Table No.;
+                                                              ESP=Traducir a Nß tabla;
+                                                              FIN=KÑÑnnÑ Tauluun Nro.;
+                                                              FRA=Traduire vers n¯ table;
+                                                              NLD=Vertalen naar Tabel nr.;
+                                                              NOR=Oversett til tabell nr.;
+                                                              PLK=Tàumacz do nr tabeli;
+                                                              SVE=ôversÑtt till Tabell nr.;
+                                                              PTG=Traduzir para Nß de Tabela] }
+    { 32  ;   ;Translate to Field No.;Integer     ;OnValidate=BEGIN
+                                                                IF xRec."Translate to Field No." <> 0 THEN
+                                                                  ClearTranslationMapping;
+                                                              END;
+
+                                                   CaptionML=[DAN=Oversët til feltnr.;
+                                                              DEU=öbersetze nach Feld-Nr.;
+                                                              ENU=Translate to Field No.;
+                                                              ESP=Traducir a No. campo;
+                                                              FIN=KÑÑnnÑ kenttÑÑn Nro.;
+                                                              FRA=Traduire vers n¯ champ;
+                                                              NLD=Vertalen naar veldnr.;
+                                                              NOR=Oversett til feltnr.;
+                                                              PLK=Tàumacz do nr pola;
+                                                              SVE=ôversÑtt till FÑlt nr.;
+                                                              PTG=Traduzir para Nß de Campo] }
+  }
+  KEYS
+  {
+    {    ;ID                                      ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      TranslateChangePreventionQst@1000 : TextConst 'DAN=Dette vil fjerne oversëttelsen af kodelistevërdier. Vil du fortsëtte?;DEU=Dies wird die öbersetzungszuordnung fÅr Codelistenwerte lîschen. Mîchten Sie fortfahren?;ENU=This will clear the translation mapping for code list values, do you want to continue?;ESP=Esto borrar† la asignaci¢n de traducci¢n para los valores de la lista de c¢digos. ®Desea continuar?;FIN=TÑmÑ tyhjentÑÑ koodiluetteloarvojen kÑÑnnîskohdistuksen. Haluatko jatkaa?;FRA=Cela effacera le mappage de traduction pour les valeurs de la liste de codes. Voulez-vous continuerˇ?;NLD=Hiermee wordt de vertalingsmapping voor Code Lijstwaarden gewist. Wilt u doorgaan?;NOR=Dette vil slette oversettelsen for kodelisteverdier, vil du fortsette?;PLK=Spowoduje to wyczyszczenie mapowania tàumaczenia dla wartoòci listy kod¢w. Czy chcesz kontynuowaÜ?;SVE=Detta kommer att rensa îversÑttningsmappingen fîr kodlistvÑrden, vill du fortsÑtta?;PTG=Isto limpar† o mapeamento da traduá∆o para os valores da lista de c¢digos. Deseja continuar?';
+      TranslationChangesCancelledErr@1001 : TextConst 'DAN=índringer i oversëttelsen blev annulleret.;DEU=énderungen an der öbersetzung wurden verworfen.;ENU=Changes to translation were cancelled.;ESP=Se cancelaron los cambios en la traducci¢n.;FIN=KÑÑnnîksen muutokset peruttiin.;FRA=Les modifications apportÇes Ö la traduction ont ÇtÇ annulÇes.;NLD=Wijzigingen in de vertaling zijn geannuleerd.;NOR=Endringer i oversettelsen ble kansellert.;PLK=Zmiany w tàumaczeniu zostaày anulowane.;SVE=éndringar av îversÑttningen avbrîts.;PTG=As alteraá‰es na traduá∆o foram canceladas.';
+
+    LOCAL PROCEDURE ClearTranslationMapping@2();
+    VAR
+      CodeListTranslMgmt@1000 : Codeunit 6225601;
+    BEGIN
+      IF NOT CONFIRM(TranslateChangePreventionQst) THEN
+        ERROR(TranslationChangesCancelledErr);
+      CodeListTranslMgmt.ClearCodelistTranslations(ID);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

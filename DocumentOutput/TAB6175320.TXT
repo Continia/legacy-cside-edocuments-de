@@ -1,0 +1,741 @@
+OBJECT Table 6175320 CDO Merge Table Field
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=11:02:23;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnInsert=BEGIN
+               InsertHeaderCaption();
+               VALIDATE(Table);
+             END;
+
+    OnDelete=VAR
+               MergeMLText@1000 : Record 6175319;
+             BEGIN
+               DeleteHeaderCaption();
+               MergeMLText.SetMergeTableFieldFilter(Rec);
+               MergeMLText.DELETEALL();
+             END;
+
+    CaptionML=[DAN=Flette tabel felt;
+               DEU=Tabellenfeld zusammenfÅhren;
+               ENU=Merge Table Field;
+               ESP=Merge Table Field;
+               FRA=Fusionner le champ de table;
+               NLD=Samenvoeg Tabel Veld;
+               NOR=Flett Tabell felt;
+               SVE=SlÜ samman tabellfÑlt];
+  }
+  FIELDS
+  {
+    { 1   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modäle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 3   ;   ;Merge Table Number  ;Integer       ;CaptionML=[DAN=Flette tabel nr.;
+                                                              DEU=Seriendrucktabelle Nummer;
+                                                              ENU=Merge Table Number;
+                                                              ESP=Merge Table Number;
+                                                              FRA=Fusionner le numÇro de table;
+                                                              NLD=Samenvoeg Tabel Nummer;
+                                                              NOR=Flett Tabell nummer;
+                                                              SVE=SlÜ samman tabellnummer];
+                                                   MinValue=1;
+                                                   MaxValue=9999;
+                                                   NotBlank=Yes }
+    { 4   ;   ;Type                ;Option        ;InitValue=Column;
+                                                   CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FRA=Type;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              SVE=Typ];
+                                                   OptionCaptionML=[DAN=Kolonne, Rëkke;
+                                                                    DEU=Spalte,Zeile;
+                                                                    ENU=Column,Row;
+                                                                    ESP=Column,Row;
+                                                                    FRA=Colonne, Ligne;
+                                                                    NLD=Kolom,Rij;
+                                                                    NOR=Kolonne,Rad;
+                                                                    SVE=Kolumn,Rad];
+                                                   OptionString=Column,Row }
+    { 5   ;   ;Number              ;Integer       ;CaptionML=[DAN=Nummer;
+                                                              DEU=Nummer;
+                                                              ENU=Number;
+                                                              ESP=N£mero;
+                                                              FRA=Nombre;
+                                                              NLD=Nummer;
+                                                              NOR=Nr.;
+                                                              SVE=Nummer];
+                                                   MinValue=1;
+                                                   MaxValue=9999;
+                                                   NotBlank=Yes }
+    { 8   ;   ;Table               ;Option        ;OnValidate=VAR
+                                                                EmailTemplateMergeTable@1000 : Record 6175317;
+                                                              BEGIN
+                                                                IF NOT EmailTemplateMergeTable.GET("E-Mail Template Code","Merge Table Number") THEN
+                                                                  EXIT;
+                                                                CASE Table OF
+                                                                  Table::"Main Table":
+                                                                    BEGIN
+                                                                      IF "Get Field From" = "Get Field From"::Table THEN
+                                                                        VALIDATE("Merge Table No.",EmailTemplateMergeTable."Table No.");
+
+                                                                      IF EmailTemplateMergeTable."Line/Sub Table No." <> 0 THEN
+                                                                        "Row Span" := TRUE;
+                                                                    END;
+                                                                  Table::"Line/Sub Table":
+                                                                    BEGIN
+                                                                      EmailTemplateMergeTable.TESTFIELD("Line/Sub Table No.");
+                                                                      TESTFIELD("Get Field From","Get Field From"::Table);
+                                                                      VALIDATE("Merge Table No.",EmailTemplateMergeTable."Line/Sub Table No.");
+                                                                      "Row Span" := FALSE;
+                                                                    END;
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Tabel;
+                                                              DEU=Tabelle;
+                                                              ENU=Table;
+                                                              ESP=Tabla;
+                                                              FRA=Table;
+                                                              NLD=Tabel;
+                                                              NOR=Tabell;
+                                                              SVE=Tabell];
+                                                   OptionCaptionML=[DAN=Tabel,Linje/undertabel;
+                                                                    DEU=Haupttabelle,Zeile/Untertabelle;
+                                                                    ENU=Main Table,Line/Sub Table;
+                                                                    ESP=Main Table,Line/Sub Table;
+                                                                    FRA=Table principale,Ligne/sous-table;
+                                                                    NLD=Hoofdtabel,Lijn/Sub Tabel;
+                                                                    NOR=Hovedtabell,Linje/undertabell;
+                                                                    SVE=Huvudtabell, Rad/Undertabell];
+                                                   OptionString=Main Table,Line/Sub Table }
+    { 10  ;   ;Merge Table No.     ;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Merge Table Name","Merge Table Caption");
+                                                              END;
+
+                                                   CaptionML=[DAN=Flette tabel nr.;
+                                                              DEU=Seriendrucktabelle Nr.;
+                                                              ENU=Merge Table No.;
+                                                              ESP=Merge Table No.;
+                                                              FRA=Fusionner le numÇro de la table;
+                                                              NLD=Samenvoeg Tabel Nr.;
+                                                              NOR=Flett Tabell Nr.;
+                                                              SVE=SlÜ samman tabellnr.] }
+    { 11  ;   ;Merge Table Name    ;Text30        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Merge Table No.)));
+                                                   CaptionML=[DAN=Flette tabel navn;
+                                                              DEU=Seriendrucktabelle Name;
+                                                              ENU=Merge Table Name;
+                                                              ESP=Merge Table Name;
+                                                              FRA=Fusionner le nom de la table;
+                                                              NLD=Samenvoeg Tabel Naam;
+                                                              NOR=Flett Tabell navn;
+                                                              SVE=SlÜ samman tabellnamn];
+                                                   Editable=No }
+    { 12  ;   ;Merge Table Caption ;Text250       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Merge Table No.)));
+                                                   CaptionML=[DAN=Flette tabelnavn;
+                                                              DEU=Seriendrucktabelle Beschriftung;
+                                                              ENU=Merge Table Caption;
+                                                              ESP=Merge Table Caption;
+                                                              FRA=Fusionner la lÇgende de la table;
+                                                              NLD=Samenvoeg Tabel Omschrijving;
+                                                              NOR=Flett Tabell navn;
+                                                              SVE=SlÜ samman tabellrubrik];
+                                                   Editable=No }
+    { 14  ;   ;Get Field From      ;Option        ;OnValidate=VAR
+                                                                EmailTemplateMergeTable@1000 : Record 6175317;
+                                                              BEGIN
+                                                                IF "Get Field From" <> xRec."Get Field From" THEN BEGIN
+                                                                  CASE "Get Field From" OF
+                                                                    "Get Field From"::Table:
+                                                                      BEGIN
+                                                                        VALIDATE(Table);
+                                                                        "Codeunit ID" := 0;
+                                                                        "Codeunit Parameter" := '';
+                                                                      END;
+                                                                    "Get Field From"::Codeunit:
+                                                                      BEGIN
+                                                                        "Value From Table Field Array" := '';
+                                                                        VALIDATE("Merge Table No.",0);
+                                                                      END;
+                                                                  END;
+                                                                  "Value From Table Field Array" := '';
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Hent felt fra;
+                                                              DEU=Feld verknÅpfen mit;
+                                                              ENU=Get Field From;
+                                                              ESP=Obtener campo desde;
+                                                              FRA=Obtenir champ de;
+                                                              NLD=Haal veld van;
+                                                              NOR=Hent felt fra;
+                                                              SVE=HÑmta fÑlt frÜn];
+                                                   OptionCaptionML=[DAN=Tabel,,,,,Kodeenhed;
+                                                                    DEU=Tabelle,,,,,Codeunit;
+                                                                    ENU=Table,,,,,Codeunit;
+                                                                    ESP=Table,,,,,Codeunit;
+                                                                    FRA=Table,,,,,Codeunit;
+                                                                    NLD=Tabel,,,,,Codeunit;
+                                                                    NOR=Tabell,,,,,Kodeenhet;
+                                                                    SVE=Tabell,,,,,Kodenhet];
+                                                   OptionString=Table,,,,,Codeunit }
+    { 16  ;   ;Value From Table Field Array;Text140;
+                                                   CaptionML=[DAN=Vërdi fra tabel felt array;
+                                                              DEU=Wert aus Tabellenfeld Array;
+                                                              ENU=Value From Table Field Array;
+                                                              ESP=Valor de la matriz de campo de tabla;
+                                                              FRA=Valeur de Table Field Array;
+                                                              NLD=Waarde uit Tabel veldmatrix;
+                                                              NOR=Verdi fra tabel felt array;
+                                                              SVE=VÑrde frÜn tabell fÑltmastris];
+                                                   Editable=No }
+    { 20  ;   ;Field Type          ;Option        ;CaptionML=[DAN=Felttype;
+                                                              DEU=Feldtyp;
+                                                              ENU=Field Type;
+                                                              ESP=Field Type;
+                                                              FRA=Type de champ;
+                                                              NLD=Veldtype;
+                                                              NOR=Felttype;
+                                                              SVE=FÑlttyp];
+                                                   OptionCaptionML=[DAN=Text,Hyperlink,Link til email adresse,,,Billede;
+                                                                    DEU=Text,Hyperlink,Link zur E-Mail-Adresse,,,Bild;
+                                                                    ENU=Text,Hyperlink,Link to E-Mail address,,,Picture;
+                                                                    ESP=Texto,Hiperv°nculo,V°nculo a direcci¢n de correo electr¢nico,,,imagen;
+                                                                    FRA=Texte,Lien Hypertexte,Lien vers adresse e-mail,,,image;
+                                                                    NLD=Tekst,Hyperlink,Link naar E-mail adres,,,Foto;
+                                                                    NOR=Tekst,Hyperlink,Link til E-post adresse,,,Bilde;
+                                                                    SVE=Text,HyperlÑnk,LÑnk till e-postadress,,,Bild];
+                                                   OptionString=Text,Hyperlink,Link to E-Mail address,,,Picture }
+    { 24  ;   ;Web Address         ;Text250       ;CaptionML=[DAN=Web adresse;
+                                                              DEU=Webadresse;
+                                                              ENU=Web Address;
+                                                              ESP=Direcci¢n web;
+                                                              FRA=Adresse web;
+                                                              NLD=Webadres;
+                                                              NOR=Web adresse;
+                                                              SVE=Webbadress] }
+    { 25  ;   ;Show Text           ;Text80        ;CaptionML=[DAN=Tekst;
+                                                              DEU=Anzuzeigender Text;
+                                                              ENU=Show text;
+                                                              ESP=Mostrar texto;
+                                                              FRA=Afficher texte;
+                                                              NLD=Toon tekst;
+                                                              NOR=Vis tekst;
+                                                              SVE=Visa text] }
+    { 28  ;   ;Format String       ;Text100       ;CaptionML= }
+    { 30  ;   ;Text allignment     ;Option        ;CaptionML=[DAN=Tekst justering;
+                                                              DEU=Textausrichtung;
+                                                              ENU=Text allignment;
+                                                              ESP=Text allignment;
+                                                              FRA=Alignement du texte;
+                                                              NLD=Tekstuitlijning;
+                                                              NOR=Tekst justering;
+                                                              SVE=Textjustering];
+                                                   OptionCaptionML=[DAN=Venstre,Hõjre,Justeret,Center;
+                                                                    DEU=Links,Rechts,Blocksatz,Zentriert;
+                                                                    ENU=Left,Right,Justified,Center;
+                                                                    ESP=Left,Right,Justified,Center;
+                                                                    FRA=Gauche, Droite,EtayÇ,CentrÇ;
+                                                                    NLD=Links,Rechts,Uitgevuld,Midden;
+                                                                    NOR=Venstre,Hõyre,Justert,Senter;
+                                                                    SVE=VÑnster, Hîger, Justerad, Center];
+                                                   OptionString=Left,Right,Justified,Center }
+    { 36  ;   ;Column Width        ;Text20        ;CaptionML=[DAN=Kolonnebredde;
+                                                              DEU=Spaltenbreite;
+                                                              ENU=Column Width;
+                                                              ESP=Column Width;
+                                                              FRA=Largeur de colonne;
+                                                              NLD=Kolom breedte;
+                                                              NOR=Kolonnebredde;
+                                                              SVE=Kolumnbredd] }
+    { 40  ;   ;Bold                ;Boolean       ;CaptionML=[DAN=Fed;
+                                                              DEU=Fett;
+                                                              ENU=Bold;
+                                                              ESP=Bold;
+                                                              FRA=Gras;
+                                                              NLD=Vet;
+                                                              NOR=Fet;
+                                                              SVE=Fet] }
+    { 50  ;   ;Row Span            ;Boolean       ;CaptionML=[DAN=Row Span;
+                                                              DEU=Zeilenhîhe;
+                                                              ENU=Row Span;
+                                                              ESP=Row Span;
+                                                              FRA=Etendue de ligne;
+                                                              NLD=Rijbereik;
+                                                              NOR=Rad Spenn;
+                                                              SVE=Radspann] }
+    { 60  ;   ;Picture Width       ;Integer       ;CaptionML=[DAN=Billede bredde;
+                                                              DEU=Bildbreite;
+                                                              ENU=Picture Width;
+                                                              ESP=Picture Width;
+                                                              FRA=Largeur de l'image;
+                                                              NLD=Breedte van afbeelding;
+                                                              NOR=Bilde Bredde;
+                                                              SVE=Bildbredd];
+                                                   MinValue=0;
+                                                   BlankZero=Yes }
+    { 61  ;   ;Picture Height      ;Integer       ;CaptionML=[DAN=Billede hõjde;
+                                                              DEU=Bildhîhe;
+                                                              ENU=Picture Height;
+                                                              ESP=Picture Height;
+                                                              FRA=Hauteur de l'image;
+                                                              NLD=Hoogte afbeelding;
+                                                              NOR=Bilde hõyde;
+                                                              SVE=Bildhîjd];
+                                                   MinValue=0;
+                                                   BlankZero=Yes }
+    { 80  ;   ;Codeunit ID         ;Integer       ;TableRelation=IF (Get Field From=CONST(Codeunit)) AllObj."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=BEGIN
+                                                                TESTFIELD("Get Field From","Get Field From"::Codeunit);
+                                                              END;
+
+                                                   CaptionML=[DAN=Codeunit ID;
+                                                              DEU=Codeunit ID;
+                                                              ENU=Codeunit ID;
+                                                              ESP=Id. Codeunit;
+                                                              FRA=ID codeunit;
+                                                              NLD=Codeunit-id;
+                                                              NOR=Codeunit ID;
+                                                              SVE=Codeunit ID];
+                                                   MinValue=0;
+                                                   BlankZero=Yes }
+    { 81  ;   ;Codeunit Parameter  ;Text50        ;OnValidate=BEGIN
+                                                                TESTFIELD("Get Field From","Get Field From"::Codeunit);
+                                                              END;
+
+                                                   CaptionML=[DAN=Codeunit parameter;
+                                                              DEU=Codeunit Parameter;
+                                                              ENU=Codeunit Parameter;
+                                                              ESP=Par†metro codeunit;
+                                                              FRA=Paramätre codeunit;
+                                                              NLD=Codeunit parameter;
+                                                              NOR=Codeunit Parameter;
+                                                              SVE=Codeunit Parameter] }
+  }
+  KEYS
+  {
+    {    ;E-Mail Template Code,Merge Table Number,Number;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      TableStyleType@1001 : Integer;
+      TableStyleCode@1000 : Code[20];
+      TableStyleMergeTableNo@1002 : Integer;
+
+    [External]
+    PROCEDURE ValueFromTableFieldArrayAssistEdit@10() : Boolean;
+    VAR
+      Field@1000 : Record 2000000041;
+      DOTableFieldArray@1002 : Codeunit 6175294;
+      FieldsWithRelationPage@1001 : Page 6175316;
+    BEGIN
+      IF "Get Field From" <> "Get Field From"::Table THEN
+        EXIT;
+      TESTFIELD("Merge Table No.");
+
+      IF NOT FIND() THEN BEGIN
+        INSERT(TRUE);
+        COMMIT();
+      END;
+
+      Field.SETRANGE(TableNo,"Merge Table No.");
+      FieldsWithRelationPage.SETTABLEVIEW(Field);
+      FieldsWithRelationPage.RUNMODAL;
+      IF FieldsWithRelationPage.OK THEN BEGIN
+        "Value From Table Field Array" := FieldsWithRelationPage.GetTableFieldArray;
+        IF DOTableFieldArray.GetFieldRec(Field,"Value From Table Field Array") THEN
+          IF Field.Type IN[Field.Type::BigInteger,Field.Type::Decimal,Field.Type::Integer] THEN BEGIN
+            "Text allignment" := "Text allignment"::Right;
+            "Column Width" := '150px';
+          END ELSE
+            IF Field.Type IN[Field.Type::Text] THEN
+              "Column Width" := '250px'
+            ELSE
+              "Column Width" := '150px';
+        EXIT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE ShowValueFromTableFieldArray@9() : Text;
+    VAR
+      DOTableFieldArray@1000 : Codeunit 6175294;
+    BEGIN
+      IF "Value From Table Field Array" <> '' THEN
+        EXIT(DOTableFieldArray.GetTableFieldCaption("Value From Table Field Array"));
+    END;
+
+    [External]
+    PROCEDURE GetCaption@12() : Text;
+    VAR
+      DOTableFieldArray@1000 : Codeunit 6175294;
+    BEGIN
+      IF "Get Field From" = "Get Field From"::Table THEN
+         EXIT(DOTableFieldArray.GetTableFieldArrayFieldCaption("Value From Table Field Array"));
+    END;
+
+    LOCAL PROCEDURE GetRecRefCaption@13(VAR RecRef@1000 : RecordRef;VAR CIDAttachment@1003 : Record 6175274;FormatAsHtml@1005 : Boolean) ReturnValue : Text;
+    VAR
+      DOTempBlob@1004 : TEMPORARY Record 6175296;
+      DOTableFieldArray@1002 : Codeunit 6175294;
+      FRef@1001 : FieldRef;
+    BEGIN
+      ReturnValue := DOTableFieldArray.FindFieldReleationValue(RecRef,DOTempBlob,"Value From Table Field Array","Format String");
+      IF (NOT FormatAsHtml) AND (ReturnValue = 'CDO::Picture') THEN
+        ReturnValue := '';
+      IF DOTempBlob.Blob.HASVALUE AND FormatAsHtml THEN BEGIN
+        CIDAttachment.INIT;
+        CIDAttachment.CID := STRSUBSTNO('MergeField%1',CIDAttachment."Entry No." + 1);
+        CIDAttachment."File Name" := STRSUBSTNO('MergeFieldCID%1.jpg',CIDAttachment."Entry No." + 1);
+        CIDAttachment.Attachment := DOTempBlob.Blob;
+        CIDAttachment.INSERT(TRUE);
+        EXIT('CDO::Picture');
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetValue@1000000000(VAR FilterRecord@1000000000 : RecordRef;VAR CIDAttachment@1001 : Record 6175274;LanguageCode@1003 : Code[10]) ReturnValue : Text;
+    VAR
+      Salesperson@1000000006 : Record 13;
+      Cont@1000000003 : Record 5050;
+      Employee@1000000007 : Record 5200;
+      UserSetup@1000000005 : Record 91;
+      User@1002 : Record 2000000120;
+      EMailCodeunitParameter@1000000008 : Record 6175277;
+      DOEvents@1000 : Codeunit 6175298;
+      RecRef@1000000001 : RecordRef;
+    BEGIN
+      CASE "Get Field From" OF
+        "Get Field From"::Table:
+          BEGIN
+            ReturnValue := GetRecRefValue(FilterRecord,CIDAttachment);
+          END;
+        "Get Field From"::Codeunit:
+          BEGIN
+            EMailCodeunitParameter."Table No." := FilterRecord.NUMBER;
+            EMailCodeunitParameter.Position := COPYSTR(FilterRecord.GETPOSITION,1,MAXSTRLEN(EMailCodeunitParameter.Position));
+            EMailCodeunitParameter."Template Code" := "E-Mail Template Code";
+            EMailCodeunitParameter.Parameter := "Codeunit Parameter";
+            EMailCodeunitParameter."Contact No." := '';
+            EMailCodeunitParameter."Format String" := "Format String";
+            IF STRLEN(FilterRecord.GETVIEW) <= MAXSTRLEN(EMailCodeunitParameter.View) THEN
+              EMailCodeunitParameter.View := FilterRecord.GETVIEW;
+            CODEUNIT.RUN("Codeunit ID",EMailCodeunitParameter);
+            ReturnValue := EMailCodeunitParameter.GetReturnValue;
+          END;
+      END;
+
+      //DOEvents.OnMergeFieldFind(Rec,FilterRecord,FirstMailToContactNo,ReturnValue);
+
+      CASE "Field Type" OF
+        "Field Type"::Text:
+          IF ("Show Text" <> '') AND (ReturnValue <> '') THEN
+            EXIT(STRSUBSTNO(GetShowText(LanguageCode),ReturnValue));
+        "Field Type"::Hyperlink:
+          BEGIN
+            IF ("Show Text" <> '') AND (ReturnValue <> '') THEN
+              EXIT(STRSUBSTNO('<a href="%1">%2</a>',ReturnValue,STRSUBSTNO(GetShowText(LanguageCode),ReturnValue)))
+            ELSE
+              EXIT(STRSUBSTNO('<a href="%1">%1</a>',ReturnValue));
+          END;
+        "Field Type"::"Link to E-Mail address":
+          BEGIN
+            IF ("Show Text" <> '') AND (ReturnValue <> '') THEN
+              EXIT(STRSUBSTNO('<a href="mailto:%1">%2</a>',ReturnValue,STRSUBSTNO(GetShowText(LanguageCode),ReturnValue)))
+            ELSE
+              EXIT(STRSUBSTNO('<a href="mailto:%1">%1</a>',ReturnValue));
+          END;
+          "Field Type"::Picture:
+            BEGIN
+              CASE ReturnValue OF
+                '':
+                  BEGIN
+                    IF ("Picture Width" > 0) AND ("Picture Height" > 0) THEN
+                      EXIT(STRSUBSTNO('<img width="%1" height="%2" style="width: %1px; height: %2px;" src="%3">',"Picture Width","Picture Height","Web Address"))
+                    ELSE
+                      EXIT(STRSUBSTNO('<img src="%1">',"Web Address"));
+                  END;
+                'CDO::Picture':
+                  BEGIN
+                    IF ("Picture Width" > 0) AND ("Picture Height" > 0) THEN
+                      EXIT(STRSUBSTNO('<img width="%1" height="%2" style="width: %1px; height: %2px;" src="%3">',"Picture Width","Picture Height",'cid:' + CIDAttachment.CID))
+                    ELSE
+                      EXIT(STRSUBSTNO('<img src="%1">','cid:' + CIDAttachment.CID));
+                  END;
+              END;
+            END;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetRecRefValue@11(VAR RecRef@1000 : RecordRef;VAR CIDAttachment@1003 : Record 6175274) ReturnValue : Text;
+    VAR
+      DOTempBlob@1004 : TEMPORARY Record 6175296;
+      DOTableFieldArray@1002 : Codeunit 6175294;
+      FRef@1001 : FieldRef;
+    BEGIN
+      ReturnValue := DOTableFieldArray.FindFieldReleationValue(RecRef,DOTempBlob,"Value From Table Field Array","Format String");
+      IF DOTempBlob.Blob.HASVALUE THEN BEGIN
+        CIDAttachment.INIT;
+        CIDAttachment.CID := STRSUBSTNO('MergeField%1',CIDAttachment."Entry No." + 1);
+        CIDAttachment."File Name" := STRSUBSTNO('MergeFieldCID%1.jpg',CIDAttachment."Entry No." + 1);
+        CIDAttachment.Attachment := DOTempBlob.Blob;
+        CIDAttachment.INSERT(TRUE);
+        EXIT('CDO::Picture');
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetCssStyle@4(FirstRow@1000 : Boolean;LastRow@1001 : Boolean;FirstCell@1002 : Boolean;LastCell@1003 : Boolean;RowNo@1004 : Integer) CssStyle : Text;
+    BEGIN
+      CssStyle := AddCssStyle(GetColumnWidth(),CssStyle);
+      CssStyle := AddCssStyle(GetTextAllign(),CssStyle);
+      CssStyle := AddCssStyle(GetBold(),CssStyle);
+      CssStyle := AddCssStyle(GetTableStyleAsCss(FirstRow,LastRow,FirstCell,LastCell,RowNo),CssStyle);
+    END;
+
+    LOCAL PROCEDURE AddCssStyle@3(NewCssStyle@1000 : Text;CurrCssStyle@1001 : Text) : Text;
+    BEGIN
+      IF NewCssStyle = '' THEN
+        EXIT(CurrCssStyle);
+      IF CurrCssStyle = '' THEN
+        EXIT(NewCssStyle);
+      EXIT(STRSUBSTNO('%1;%2',CurrCssStyle,NewCssStyle))
+    END;
+
+    LOCAL PROCEDURE GetColumnWidth@6() : Text;
+    BEGIN
+      IF "Column Width" <> '' THEN
+        EXIT(STRSUBSTNO('width:%1',"Column Width"));
+    END;
+
+    [External]
+    PROCEDURE GetTextAllign@1() : Text;
+    BEGIN
+      CASE "Text allignment" OF
+        "Text allignment"::Left: EXIT('text-align: left');
+        "Text allignment"::Right: EXIT('text-align: right');
+        "Text allignment"::Justified: EXIT('text-align: justified');
+        "Text allignment"::Center: EXIT('text-align: center');
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetBold@2() : Text;
+    BEGIN
+      IF Bold THEN
+        EXIT('font-weight: bold');
+    END;
+
+    LOCAL PROCEDURE GetTableStyleAsCss@16(FirstRow@1003 : Boolean;LastRow@1002 : Boolean;FirstCell@1001 : Boolean;LastCell@1000 : Boolean;RowNo@1004 : Integer) CssStyle : Text;
+    VAR
+      HtmlTableStyleLine@1006 : Record 6175324;
+      RecFound@1007 : Boolean;
+    BEGIN
+      IF FirstRow THEN
+        RecFound := HtmlTableStyleLine.GET(TableStyleType,TableStyleCode,TableStyleMergeTableNo,HtmlTableStyleLine."Row Type"::"First row");
+      IF (NOT RecFound) AND LastRow THEN
+        RecFound := HtmlTableStyleLine.GET(TableStyleType,TableStyleCode,TableStyleMergeTableNo,HtmlTableStyleLine."Row Type"::"Last row");
+
+      IF NOT RecFound THEN
+        IF (RowNo MOD 2 = 0) THEN
+          RecFound := HtmlTableStyleLine.GET(TableStyleType,TableStyleCode,TableStyleMergeTableNo,HtmlTableStyleLine."Row Type"::"Rows (even)")
+        ELSE
+          RecFound := HtmlTableStyleLine.GET(TableStyleType,TableStyleCode,TableStyleMergeTableNo,HtmlTableStyleLine."Row Type"::"Rows (odd)");
+
+      IF NOT RecFound THEN
+        RecFound := HtmlTableStyleLine.GET(TableStyleType,TableStyleCode,TableStyleMergeTableNo,HtmlTableStyleLine."Row Type"::Rows);
+
+      IF  RecFound THEN
+        CssStyle += HtmlTableStyleLine.GetStyleAsCss();
+    END;
+
+    [External]
+    PROCEDURE SetTableStyleCode@17(NewTableStyleType@1001 : Integer;NewTableStyleCode@1000 : Code[20];NewTableStyleMergeTableNo@1002 : Integer);
+    BEGIN
+      TableStyleType := NewTableStyleType;
+      TableStyleCode := NewTableStyleCode;
+      TableStyleMergeTableNo := NewTableStyleMergeTableNo;
+    END;
+
+    [External]
+    PROCEDURE ShowMLText@14();
+    VAR
+      MergeMLText@1000 : Record 6175319;
+      MergeMLTextsPage@1001 : Page 6175438;
+    BEGIN
+      MergeMLText.SetMergeTableFieldFilter(Rec);
+      MergeMLTextsPage.SetDefaultText("Show Text");
+      MergeMLTextsPage.SETTABLEVIEW(MergeMLText);
+      MergeMLTextsPage.RUN();
+    END;
+
+    LOCAL PROCEDURE GetShowText@21(LanguageCode@1000 : Code[10]) : Text;
+    VAR
+      MergeMLText@1001 : Record 6175319;
+    BEGIN
+      IF LanguageCode = '' THEN
+        EXIT("Show Text")
+      ELSE BEGIN
+        MergeMLText.SetMergeTableFieldFilter(Rec);
+        MergeMLText.SETRANGE("Language Code",LanguageCode);
+        MergeMLText.SETFILTER(Text,'<>%1','');
+        IF MergeMLText.FINDFIRST THEN
+          EXIT(MergeMLText.Text)
+        ELSE
+          EXIT("Show Text");
+      END;
+    END;
+
+    [External]
+    PROCEDURE NewRecord@5();
+    VAR
+      EmailTemplateMergeTable@1000 : Record 6175317;
+    BEGIN
+      IF NOT EmailTemplateMergeTable.GET("E-Mail Template Code","Merge Table Number") THEN
+        EXIT;
+      Type := EmailTemplateMergeTable."Table Type";
+      VALIDATE(Table);
+    END;
+
+    LOCAL PROCEDURE InsertHeaderCaption@7();
+    VAR
+      EmailTemplateMergeTable@1003 : Record 6175317;
+      MergeTableTopBottom@1000 : Record 6175321;
+      NewMergeTableTopBottom@1001 : Record 6175321;
+      Void@1002 : Boolean;
+    BEGIN
+      MergeTableTopBottom.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      MergeTableTopBottom.SETRANGE("Merge Table Number","Merge Table Number");
+      EmailTemplateMergeTable.GET("E-Mail Template Code","Merge Table Number");
+      CASE EmailTemplateMergeTable."Table Type" OF
+        EmailTemplateMergeTable."Table Type"::"Fields in columns":
+          BEGIN
+            NewMergeTableTopBottom.INIT();
+            MergeTableTopBottom.SETRANGE("Line Type",MergeTableTopBottom."Line Type"::"Top rows");
+            MergeTableTopBottom.SETCURRENTKEY("Row No.");
+            IF MergeTableTopBottom.FINDLAST() THEN BEGIN
+              NewMergeTableTopBottom."Row No." := MergeTableTopBottom."Row No.";
+              NewMergeTableTopBottom."Column No." := Number;
+            END ELSE BEGIN
+              NewMergeTableTopBottom."Row No." := 1;
+              NewMergeTableTopBottom."Column No." := Number;
+            END;
+            NewMergeTableTopBottom."E-Mail Template Code" := "E-Mail Template Code";
+            NewMergeTableTopBottom."Merge Table Number" := "Merge Table Number";
+            NewMergeTableTopBottom."Line Type" := MergeTableTopBottom."Line Type"::"Top rows";
+            NewMergeTableTopBottom."Text allignment" := "Text allignment";
+            Void := NewMergeTableTopBottom.INSERT();
+          END;
+        EmailTemplateMergeTable."Table Type"::"Fields in rows":
+          BEGIN
+            NewMergeTableTopBottom.INIT();
+            MergeTableTopBottom.SETRANGE("Line Type",MergeTableTopBottom."Line Type"::"Left Column");
+            MergeTableTopBottom.SETCURRENTKEY("Column No.");
+            IF MergeTableTopBottom.FINDLAST() THEN BEGIN
+              NewMergeTableTopBottom."Row No." := Number;
+              IF NewMergeTableTopBottom."Column No." > 0 THEN
+                NewMergeTableTopBottom."Column No." := NewMergeTableTopBottom."Column No."
+              ELSE
+                NewMergeTableTopBottom."Column No." := 1;
+            END ELSE BEGIN
+              NewMergeTableTopBottom."Row No." := Number;
+              NewMergeTableTopBottom."Column No." := 1;
+            END;
+            NewMergeTableTopBottom."E-Mail Template Code" := "E-Mail Template Code";
+            NewMergeTableTopBottom."Merge Table Number" := "Merge Table Number";
+            NewMergeTableTopBottom."Line Type" := MergeTableTopBottom."Line Type"::"Left Column";
+            NewMergeTableTopBottom."Text allignment" := "Text allignment";
+            Void := NewMergeTableTopBottom.INSERT();
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE DeleteHeaderCaption@8();
+    VAR
+      MergeTableTopBottom@1000 : Record 6175321;
+    BEGIN
+      MergeTableTopBottom.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      MergeTableTopBottom.SETRANGE("Merge Table Number","Merge Table Number");
+      MergeTableTopBottom.SETRANGE("Cell Type",MergeTableTopBottom."Cell Type"::Caption);
+      MergeTableTopBottom.SETRANGE("Column No.",Number);
+      MergeTableTopBottom.DELETEALL();
+    END;
+
+    [External]
+    PROCEDURE ExportAsXmlNode@15(VAR XmlMergeTableFieldNode@1001 : Codeunit 6175324;VAR EMailTemplateHeader@1004 : Record 6175283);
+    VAR
+      DOEvents@1003 : Codeunit 6175298;
+    BEGIN
+      XmlMergeTableFieldNode.SetAttribute('Number',Number);
+      XmlMergeTableFieldNode.SetAttribute('Type',Type);
+      XmlMergeTableFieldNode.SetAttribute('Table',Table);
+      XmlMergeTableFieldNode.SetAttribute('MergeTableNo',"Merge Table No.");
+      XmlMergeTableFieldNode.SetAttribute('GetFieldFrom',"Get Field From");
+      XmlMergeTableFieldNode.SetAttribute('ValueFromTableFieldArray',"Value From Table Field Array");
+      XmlMergeTableFieldNode.SetAttribute('FieldType',"Field Type");
+      XmlMergeTableFieldNode.SetAttribute('WebAddress',"Web Address");
+      XmlMergeTableFieldNode.SetAttribute('ShowText',"Show Text");
+      XmlMergeTableFieldNode.SetAttribute('FormatString',"Format String");
+      XmlMergeTableFieldNode.SetAttribute('Textallignment',"Text allignment");
+      XmlMergeTableFieldNode.SetAttribute('ColumnWidth',"Column Width");
+      XmlMergeTableFieldNode.SetAttribute('Bold',Bold);
+      XmlMergeTableFieldNode.SetAttribute('RowSpan',"Row Span");
+      XmlMergeTableFieldNode.SetAttribute('CodeunitID',"Codeunit ID");
+      XmlMergeTableFieldNode.SetAttribute('CodeunitParameter',"Codeunit Parameter");
+
+      DOEvents.OnExportMergeTableField(XmlMergeTableFieldNode,Rec,EMailTemplateHeader);
+    END;
+
+    [External]
+    PROCEDURE ImportFromXmlNode@18(VAR XmlMergeTableFieldNode@1001 : Codeunit 6175324;VAR EMailTemplateHeader@1000 : Record 6175283);
+    VAR
+      DOEvents@1002 : Codeunit 6175298;
+    BEGIN
+      Number := XmlMergeTableFieldNode.GetAttributeAsInteger('Number');
+      Type := XmlMergeTableFieldNode.GetAttributeAsInteger('Type');
+      Table := XmlMergeTableFieldNode.GetAttributeAsInteger('Table');
+      "Merge Table No." := XmlMergeTableFieldNode.GetAttributeAsInteger('MergeTableNo');
+      "Get Field From" := XmlMergeTableFieldNode.GetAttributeAsInteger('GetFieldFrom');
+      "Value From Table Field Array" := XmlMergeTableFieldNode.GetAttribute('ValueFromTableFieldArray');
+      "Field Type" := XmlMergeTableFieldNode.GetAttributeAsInteger('FieldType');
+      "Web Address" := XmlMergeTableFieldNode.GetAttribute('WebAddress');
+      "Show Text" := XmlMergeTableFieldNode.GetAttribute('ShowText');
+      "Format String" := XmlMergeTableFieldNode.GetAttribute('FormatString');
+      "Text allignment" := XmlMergeTableFieldNode.GetAttributeAsInteger('Textallignment');
+      "Column Width" := XmlMergeTableFieldNode.GetAttribute('ColumnWidth');
+      Bold := XmlMergeTableFieldNode.GetAttributeAsBoolean('Bold');
+      "Row Span" := XmlMergeTableFieldNode.GetAttributeAsBoolean('RowSpan');
+      "Codeunit ID" := XmlMergeTableFieldNode.GetAttributeAsInteger('CodeunitID');
+      "Codeunit Parameter" := XmlMergeTableFieldNode.GetAttribute('CodeunitParameter');
+
+      DOEvents.OnImportMergeTableField(XmlMergeTableFieldNode,Rec,EMailTemplateHeader);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

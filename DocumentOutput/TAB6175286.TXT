@@ -1,0 +1,500 @@
+OBJECT Table 6175286 CDO Customer Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=10-09-24;
+    Time=10:07:44;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    DataCaptionFields=Customer No.,Customer Name;
+    OnInsert=BEGIN
+               "Last Automatic Date" := WORKDATE;
+             END;
+
+    OnDelete=VAR
+               DocOutputCustTemplateSetup@1000 : Record 6175291;
+             BEGIN
+               DocOutputCustTemplateSetup.SETRANGE("Customer No.","Customer No.");
+               DocOutputCustTemplateSetup.DELETEALL;
+             END;
+
+    CaptionML=[DAN=Doc. Output debitor ops‘tning;
+               DEU=Doc. Output Debitoren Einrichtung;
+               ENU=Doc. Output Customer Setup;
+               ESP=Configuraci¢n cliente Doc. Output;
+               FRA=Configuration Client Document Output;
+               NLD=Doc. Output klantinstellingen;
+               NOR=Doc. Output Kunde oppsett;
+               SVE=Document Output kund inst„llningar];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Customer No.        ;Code20        ;TableRelation=Customer;
+                                                   CaptionML=[DAN=Debitornr.;
+                                                              DEU=Debitor Nr.;
+                                                              ENU=Customer No.;
+                                                              ESP=N§ cliente;
+                                                              FRA=Nø client;
+                                                              NLD=Klantnr.;
+                                                              NOR=Kunde nr.;
+                                                              SVE=Kundnr.];
+                                                   NotBlank=Yes }
+    { 3   ;   ;Customer Name       ;Text100       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Customer.Name WHERE (No.=FIELD(Customer No.)));
+                                                   CaptionML=[DAN=Debitornavn;
+                                                              DEU=Debitorname;
+                                                              ENU=Customer Name;
+                                                              ESP=Nombre cliente;
+                                                              FRA=Nom client;
+                                                              NLD=Klantnaam;
+                                                              NOR=Kunde navn;
+                                                              SVE=Kundnamn];
+                                                   Editable=No }
+    { 8   ;   ;Automatic Documents ;Code10        ;TableRelation="CDO Automatic Document";
+                                                   CaptionML=[DAN=Automatiske dokumenter;
+                                                              DEU=Automatische Dokumente;
+                                                              ENU=Automatic Documents;
+                                                              ESP=Documentos autom ticos;
+                                                              FRA=Documents automatique;
+                                                              NLD=Automatische documenten] }
+    { 10  ;   ;Automatic statement ;Option        ;OnValidate=BEGIN
+                                                                IF (xRec."Automatic statement" = "Automatic statement"::Manual) AND ("Automatic statement" = "Automatic statement"::Automatic)
+                                                                THEN
+                                                                  "Last Automatic Date" := WORKDATE;
+                                                              END;
+
+                                                   CaptionML=[DAN=Automatisk kontoudtog;
+                                                              DEU=Automatischer Kontoauszug;
+                                                              ENU=Automatic statement;
+                                                              ESP=Extracto autom tico;
+                                                              FRA=Relev‚ automatique;
+                                                              NLD=Automatisch afschrift;
+                                                              NOR=Automatisk kontoutdrag;
+                                                              SVE=Automatiskt kontoutdrag];
+                                                   OptionCaptionML=[DAN=Manuel,Automatisk;
+                                                                    DEU=Manuell,Automatisch;
+                                                                    ENU=Manual,Automatic;
+                                                                    ESP=Manual, autom tico;
+                                                                    FRA=Manuel,Automatique;
+                                                                    NLD=Handmatig,Automatisch;
+                                                                    NOR=Manuell,Automatikk;
+                                                                    SVE=Manuell,Automatisk];
+                                                   OptionString=Manual,Automatic }
+    { 12  ;   ;Last Automatic Date ;Date          ;CaptionML=[DAN=Sidste automatiske dato;
+                                                              DEU=Datum letzter automatischer Verarbeitung;
+                                                              ENU=Last Automatic Date;
+                                                              ESP=éltima fecha autom tica;
+                                                              FRA=DerniŠre date automatique;
+                                                              NLD=Laatste automatische datum;
+                                                              NOR=Siste Automatikk dato;
+                                                              SVE=Senaste automatiskt datum] }
+    { 14  ;   ;Send Statement Code ;Code10        ;TableRelation="CDO Send Customer Statement";
+                                                   CaptionML=[DAN=Send kontoudtog kode;
+                                                              DEU=Kontoauszugversand Code;
+                                                              ENU=Send Statement Code;
+                                                              ESP=Enviar c¢digo extracto;
+                                                              FRA=Code relev‚ envoi;
+                                                              NLD=Verstuur afschriftcode;
+                                                              NOR=Send kontoutdrag kode;
+                                                              SVE=Skicka kontoutdragskod] }
+    { 20  ;   ;First statement start date;Date    ;CaptionML=[DAN=F›rste kontoudtog startdato;
+                                                              DEU=Startdatum erster Kontoauszugversand;
+                                                              ENU=First statement start date;
+                                                              ESP=Fecha inicio primer extracto;
+                                                              FRA=Date d‚but premier relev‚.;
+                                                              NLD=Begindatum eerste afschrift;
+                                                              NOR=F›rste kontoutdrag start dato;
+                                                              SVE=F”rsta kontoutdrag startdatum] }
+    { 26  ;   ;Last per.statement start date;Date ;CaptionML=[DAN=Sidste periode kontoudtog (startdato);
+                                                              DEU=Letzter period. Kontoauszug (Startdatum);
+                                                              ENU=Last period statement (Start Date);
+                                                              ESP=éltimo extracto periodo (Fecha inicio);
+                                                              FRA=Dernier relev‚ p‚riode (Date de d‚but);
+                                                              NLD=Laatste periode afschrift (begindatum);
+                                                              NOR=Siste periode kontoutdrag (Start dato);
+                                                              SVE=Sista period kontoutdrag (Startdatum)] }
+    { 27  ;   ;Last per.statement end date;Date   ;CaptionML=[DAN=Sidste periode kontoudtog (slutdato);
+                                                              DEU=Letzter period. Kontoauszug (Enddatum);
+                                                              ENU=Last period statement (End Date);
+                                                              ESP=éltimo extracto periodo (Fecha fin);
+                                                              FRA=Dernier relev‚ p‚riode (Date de fin);
+                                                              NLD=Laatste periode afschrift (einddatum);
+                                                              NOR=Siste periode kontoutdrag (Sluttdato);
+                                                              SVE=Sista period kontoutdrag (Slutdatum)] }
+    { 28  ;   ;Last bal.due statem.start date;Date;CaptionML=[DAN=Sidste forfaldsdato kontoudtog (Startdato);
+                                                              DEU=Letzer Kontoauszug (Startdatum);
+                                                              ENU=Last balance due statem. (Start Date);
+                                                              ESP=éltimo extracto saldo vencido (Fecha inicio);
+                                                              FRA=Dernier relev‚ solde d– (Date de d‚but);
+                                                              NLD=Laatste vervallen saldo-afschrift (begindatum);
+                                                              NOR=Siste forfallsdato kontoutdrag (Startdato);
+                                                              SVE=Sista f”rfallet saldo kontoutdrag. (Startdatum)] }
+    { 29  ;   ;Last bal.due statem. end date;Date ;CaptionML=[DAN=Sidste forfaldsdato kontoudtog (Slutdato);
+                                                              DEU=Letzer Kontoauszug (Enddatum);
+                                                              ENU=Last balance due statem. (End Date);
+                                                              ESP=éltimo extracto saldo vencido (Fecha fin);
+                                                              FRA=Dernier relev‚ solde d– (Date de fin);
+                                                              NLD=Laatste vervallen saldo-afschrift (einddatum);
+                                                              NOR=Siste kontoutdrag (Sluttdato);
+                                                              SVE=Sista f”rfallet saldo kontoutdrag. (Slutdatum)] }
+    { 30  ;   ;Last user statement date;Date      ;CaptionML=[DAN=Sidste bruger kontoudtog dato;
+                                                              DEU=Letzter Benutzerkontoauszug Datum;
+                                                              ENU=Last user statement date;
+                                                              ESP=Fecha extracto £ltimo usuario;
+                                                              FRA=Date relev‚ derniŠre utilisateur;
+                                                              NLD=Laatste gebruikersafschriftdatum;
+                                                              NOR=Siste kontoutdragsdato bruker;
+                                                              SVE=Senast kontoutdragsdatum f”r anv„ndare] }
+    { 31  ;   ;Last user statement user ID;Code50 ;CaptionML=[DAN=Sidste bruger kontoudtog bruger-id;
+                                                              DEU=Letzter Benutzerkontoauszug Benutzer-ID;
+                                                              ENU=Last user statement user ID;
+                                                              ESP=Id. usuario extracto £ltimo usuario;
+                                                              FRA=Dernier relev‚ ID utilisateur;
+                                                              NLD=Laatste gebruikersafschrift gebruikers-id;
+                                                              NOR=Siste kontoutdrag bruker ID;
+                                                              SVE=Senast kontoutdragsdatum f”r anv„ndar-ID] }
+    { 40  ;   ;Template Setup      ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CDO Cust.Template Setup" WHERE (Customer No.=FIELD(Customer No.)));
+                                                   CaptionML=[DAN=Skabelon ops‘tninger;
+                                                              DEU=Vorlage Einrichtung;
+                                                              ENU=Template Setup;
+                                                              ESP=Configuraci¢n plantilla;
+                                                              FRA=Configuration modŠle;
+                                                              NLD=Sjablooninstellingen;
+                                                              NOR=Mal oppsett;
+                                                              SVE=Mallinst„llning];
+                                                   Editable=No }
+    { 50  ;   ;On E-Mail (SMTP)    ;Option        ;CaptionML=[DAN=Handling ved email (SMTP);
+                                                              DEU=Bei E-Mail (SMTP);
+                                                              ENU=On E-Mail (SMTP);
+                                                              ESP=Al enviar correo electr¢nico (SMTP);
+                                                              FRA=M‚thode d'envoi;
+                                                              NLD=Op e-mail (SMTP);
+                                                              NOR=Ved e-post(SMTP);
+                                                              SVE=Vid E-Post (SMTP)];
+                                                   OptionCaptionML=[DAN=Email,Email og udskriv,Udskriv,,,spring over;
+                                                                    DEU=E-Mail, E-Mail und Druck, Druck,,,šberspringen;
+                                                                    ENU=E-Mail,E-Mail and Print,Print,,,Skip;
+                                                                    ESP=Enviar correo,Enviar correo e imprimir,Imprimir,,,Omitir;
+                                                                    FRA=Envoyer email,Envoyer email et imprimer,Imprimer,,,Ignorer;
+                                                                    NLD=E-Mail, E-Mail en afdrukken, Print,,, overslaan;
+                                                                    NOR=E-post, E-post og Skriv ut, Skriv ut, hopp over;
+                                                                    SVE=E-post, E-post och utskrift, Skriv ut,,, hoppa];
+                                                   OptionString=E-Mail,E-Mail and Print,Print,,,Skip }
+    { 52  ;   ;Send Code           ;Code20        ;TableRelation="CDO Send Code" WHERE (Default=CONST(Yes));
+                                                   CaptionML=[DAN=Outputprofil;
+                                                              DEU=Belegversandprofil;
+                                                              ENU=Output Profile;
+                                                              ESP=Perfil de salida;
+                                                              FRA=Profil Output;
+                                                              NLD=Outputprofiel;
+                                                              NOR=Output profil;
+                                                              SVE=Outputprofil] }
+    { 54  ;   ;Always send using Outlook;Boolean  ;CaptionML=[DAN=Send altid med Outlook;
+                                                              DEU=Immer mit Outlook senden;
+                                                              ENU=Always send using Outlook;
+                                                              ESP=Enviar siempre con Outlook;
+                                                              FRA=Toujours envoyer via Outlook;
+                                                              NLD=Altijd verzenden via Outlook;
+                                                              NOR=Send alltid via Outlook;
+                                                              SVE=Skicka alltid med Outlook] }
+    { 60  ;   ;PDF Password        ;Text100       ;CaptionML=[DAN=Pdf adgangskode;
+                                                              DEU=PDF-Passwort;
+                                                              ENU=PDF Password;
+                                                              ESP=Contrase¤a PDF;
+                                                              FRA=Mot de passe PDF;
+                                                              NLD=PDF-wachtwoord;
+                                                              NOR=PDF passord;
+                                                              SVE=PDF-l”senord] }
+  }
+  KEYS
+  {
+    {    ;Customer No.                            ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE GetOutputSelections@1(TemplateCode@1007 : Code[20];VAR EDocSendCode@1008 : Code[20];VAR EmailPdf@1006 : Boolean;VAR CreatePDFA@1010 : Boolean;VAR EmailXml@1005 : Boolean;VAR DOPrint@1004 : Boolean;VAR AppendToPDF@1003 : Boolean;VAR SendEDoc@1002 : Boolean;VAR Skip@1001 : Boolean);
+    VAR
+      DOSetup@1009 : Record 6175281;
+      DOSendCode@1000 : Record 6175300;
+    BEGIN
+      IF NOT DOSetup.GET() THEN
+        EXIT;
+      IF (DOSetup."Only Use Output Profiles" = FALSE) AND ("Send Code" = '') THEN BEGIN
+        EDocSendCode := '';
+        CASE "On E-Mail (SMTP)" OF
+          "On E-Mail (SMTP)"::"E-Mail":
+            EmailPdf := TRUE;
+          "On E-Mail (SMTP)"::"E-Mail and Print":
+            BEGIN
+              EmailPdf := TRUE;
+              DOPrint := TRUE;
+            END;
+          "On E-Mail (SMTP)"::Print:
+            DOPrint := TRUE;
+          "On E-Mail (SMTP)"::Skip:
+            Skip := TRUE;
+        END;
+      END ELSE
+        IF DOSendCode.GetSendCode("Send Code",TemplateCode) THEN BEGIN
+          EDocSendCode := DOSendCode."E-Document Send Code";
+          DOSendCode.GetOutputSelections(EmailPdf,CreatePDFA,EmailXml,DOPrint,AppendToPDF,SendEDoc,Skip);
+        END;
+    END;
+
+    PROCEDURE GetAsSendCode@2(TemplateCode@1007 : Code[20];VAR SendCode@1008 : Record 6175300);
+    VAR
+      DOSetup@1009 : Record 6175281;
+      DOSendCode@1000 : Record 6175300;
+    BEGIN
+      IF NOT DOSetup.GET() THEN
+        EXIT;
+
+      IF (DOSetup."Only Use Output Profiles" = FALSE) AND ("Send Code" = '') THEN BEGIN
+        SendCode.INIT;
+        SendCode.Email := SendCode.Email::Skip;
+
+        CASE "On E-Mail (SMTP)" OF
+          "On E-Mail (SMTP)"::"E-Mail":
+            SendCode.Email := SendCode.Email::PDF;
+          "On E-Mail (SMTP)"::"E-Mail and Print":
+            BEGIN
+              SendCode.Email := SendCode.Email::PDF;
+              SendCode.Print := TRUE;
+            END;
+          "On E-Mail (SMTP)"::Print:
+            SendCode.Print := TRUE;
+          "On E-Mail (SMTP)"::Skip:
+            SendCode.Email := SendCode.Email::Skip;
+        END;
+      END ELSE
+        SendCode.GetSendCode("Send Code",TemplateCode);
+    END;
+
+    [External]
+    PROCEDURE CreateRecForAllCust@1160040004();
+    VAR
+      Cust@1160040000 : Record 18;
+      DOCustSetup@1160040001 : Record 6175286;
+    BEGIN
+      IF Cust.FINDSET THEN
+        REPEAT
+          IF NOT DOCustSetup.GET(Cust."No.") THEN BEGIN
+            DOCustSetup.INIT;
+            DOCustSetup."Customer No." := Cust."No.";
+            DOCustSetup.INSERT;
+          END;
+        UNTIL Cust.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE Balance@1160040005(Cust@1160040001 : Record 18;EndDate@1160040000 : Date) : Boolean;
+    BEGIN
+      Cust.SETFILTER("Date Filter",'..%1',EndDate);
+      Cust.CALCFIELDS("Net Change (LCY)");
+      EXIT(Cust."Net Change (LCY)" <> 0);
+    END;
+
+    [External]
+    PROCEDURE BalanceDue@1160040001(Cust@1160040000 : Record 18;EndDate@1160040001 : Date) : Boolean;
+    BEGIN
+      Cust.SETFILTER("Date Filter",'..%1',EndDate);
+      Cust.CALCFIELDS("Balance Due (LCY)");
+      EXIT(Cust."Balance Due (LCY)" <> 0);
+    END;
+
+    [External]
+    PROCEDURE EntriesInPeriod@1160040003(CustNo@1160040001 : Code[20];StartDate@1160040002 : Date;EndDate@1160040000 : Date) : Boolean;
+    VAR
+      CustLedgerEntry@1160040003 : Record 21;
+    BEGIN
+      CustLedgerEntry.SETCURRENTKEY("Customer No.","Posting Date");
+      CustLedgerEntry.SETRANGE("Customer No.",CustNo);
+      CustLedgerEntry.SETRANGE("Posting Date",StartDate,EndDate);
+      EXIT(NOT CustLedgerEntry.ISEMPTY);
+    END;
+
+    [External]
+    PROCEDURE OpenEntriesInDueDatePeriod@1160040017(CustNo@1160040001 : Code[20];StartDate@1160040002 : Date;EndDate@1160040000 : Date) : Boolean;
+    VAR
+      CustLedgerEntry@1160040003 : Record 21;
+    BEGIN
+      CustLedgerEntry.SETCURRENTKEY("Customer No.",Open,Positive,"Due Date","Currency Code");
+      CustLedgerEntry.SETRANGE("Customer No.",CustNo);
+      CustLedgerEntry.SETRANGE(Open,TRUE);
+      CustLedgerEntry.SETRANGE(Positive,TRUE);
+      CustLedgerEntry.SETRANGE("Due Date",StartDate,EndDate);
+      EXIT(NOT CustLedgerEntry.ISEMPTY);
+    END;
+
+    [External]
+    PROCEDURE CreateAutomaticPeriodStatement@1160040000();
+    VAR
+      SendCustomerStatement@1160040000 : Record 6175285;
+      StartDate@1160040001 : Date;
+      EndDate@1160040002 : Date;
+      OldDate@1000 : Date;
+      NextStartDate@1001 : Date;
+    BEGIN
+      IF "Automatic statement" <> "Automatic statement"::Automatic THEN
+        EXIT;
+
+      IF ("First statement start date" <> 0D) AND ("First statement start date" > WORKDATE) THEN
+        EXIT;
+
+      TESTFIELD("Send Statement Code");
+      SendCustomerStatement.GET("Send Statement Code");
+
+      IF FORMAT(SendCustomerStatement."Period Date Formula") <> '' THEN BEGIN
+        SendCustomerStatement.TESTFIELD("E-Mail Template Code");
+
+        IF ("Last per.statement start date" <> 0D) THEN
+          StartDate := "Last per.statement end date" + 1
+        ELSE BEGIN
+          IF "First statement start date" <> 0D THEN
+            StartDate := "First statement start date"
+          ELSE
+            StartDate := CALCDATE('<-1M>',WORKDATE);
+        END;
+        EndDate := CALCDATE(SendCustomerStatement."Period Date Formula",StartDate) - 1;
+
+        NextStartDate := StartDate;
+        WHILE (CALCDATE(SendCustomerStatement."Period Date Formula", EndDate) < WORKDATE) AND (EndDate > OldDate) DO BEGIN
+          OldDate := EndDate;
+
+          NextStartDate := CALCDATE(SendCustomerStatement."Period Date Formula",NextStartDate);
+          EndDate := CALCDATE(SendCustomerStatement."Period Date Formula",NextStartDate) - 1;
+        END;
+
+        IF (EndDate <> 0D) AND (EndDate < WORKDATE) THEN
+          CheckForStatement(SendCustomerStatement,StartDate,EndDate);
+      END;
+    END;
+
+    [External]
+    PROCEDURE CreateAutBalanceDueStatement@1160040006();
+    VAR
+      Cust@1000 : Record 18;
+      SendCustomerStatement@1160040002 : Record 6175285;
+      StartDate@1160040001 : Date;
+      EndDate@1160040000 : Date;
+    BEGIN
+      IF "Automatic statement" <> "Automatic statement"::Automatic THEN
+        EXIT;
+
+      IF NOT Cust.GET("Customer No.") THEN
+        EXIT;
+
+      TESTFIELD("Send Statement Code");
+      SendCustomerStatement.GET("Send Statement Code");
+
+      IF FORMAT(SendCustomerStatement."Send statement if Bal.Due D.F.") <> '' THEN BEGIN
+        SendCustomerStatement.TESTFIELD("E-Mail Template Code");
+
+        EndDate := CALCDATE(SendCustomerStatement."Send statement if Bal.Due D.F.",WORKDATE);
+        IF (EndDate <= "Last bal.due statem. end date") OR (EndDate <= GetLastPerStatementEndDate) THEN
+          EXIT;
+
+        IF "Last bal.due statem. end date" <> 0D THEN
+          StartDate := "Last bal.due statem. end date" + 1
+        ELSE
+          StartDate := CALCDATE('<-1M>',EndDate);
+
+        IF OpenEntriesInDueDatePeriod("Customer No.",StartDate,EndDate) THEN
+          CreateStatement(1,SendCustomerStatement.Output,StartDate,EndDate,SendCustomerStatement."E-Mail Template Code");
+      END;
+    END;
+
+    [External]
+    PROCEDURE CheckForStatement@1160040012(SendCustomerStatement@1160040005 : Record 6175285;StartDate@1160040002 : Date;EndDate@1160040001 : Date);
+    VAR
+      Cust@1160040004 : Record 18;
+    BEGIN
+      IF NOT Cust.GET("Customer No.") THEN
+        EXIT;
+
+      IF SendCustomerStatement."Do not send if neg. balance" THEN BEGIN
+        Cust.SETFILTER("Date Filter",'..%1',EndDate);
+        Cust.CALCFIELDS("Net Change (LCY)");
+        IF Cust."Net Change (LCY)" < 0 THEN
+          EXIT;
+      END;
+
+      CASE SendCustomerStatement."Send statement if" OF
+        SendCustomerStatement."Send statement if"::"Entries in period":
+          IF EntriesInPeriod("Customer No.",StartDate,EndDate) THEN
+            CreateStatement(0,SendCustomerStatement.Output,StartDate,EndDate,SendCustomerStatement."E-Mail Template Code");
+
+        SendCustomerStatement."Send statement if"::Balance:
+          IF Balance(Cust,EndDate) THEN
+            CreateStatement(0,SendCustomerStatement.Output,StartDate,EndDate,SendCustomerStatement."E-Mail Template Code");
+
+        SendCustomerStatement."Send statement if"::"Balance Due":
+          IF BalanceDue(Cust,EndDate) THEN
+            CreateStatement(0,SendCustomerStatement.Output,StartDate,EndDate,SendCustomerStatement."E-Mail Template Code");
+
+        SendCustomerStatement."Send statement if"::"Entries in period or Balance":
+          IF EntriesInPeriod("Customer No.",StartDate,EndDate) OR Balance(Cust,EndDate) THEN
+            CreateStatement(0,SendCustomerStatement.Output,StartDate,EndDate,SendCustomerStatement."E-Mail Template Code");
+
+        SendCustomerStatement."Send statement if"::"Entries in period or Balance Due":
+          IF EntriesInPeriod("Customer No.",StartDate,EndDate) OR BalanceDue(Cust,EndDate) THEN
+            CreateStatement(0,SendCustomerStatement.Output,StartDate,EndDate,SendCustomerStatement."E-Mail Template Code");
+      END;
+    END;
+
+    [External]
+    PROCEDURE CreateStatement@1160040002(Type@1160040005 : 'Period,Balance Due';Handle@1160040000 : 'Journal,E-Mail';StartDate@1160040003 : Date;EndDate@1160040004 : Date;EMailTemplateCode@1160040002 : Code[20]);
+    VAR
+      StatementJournalLine@1160040001 : Record 6175287;
+    BEGIN
+      IF StatementJournalLine.FINDLAST THEN ;
+      StatementJournalLine.INIT;
+      StatementJournalLine."Line No." += 1;
+      StatementJournalLine.Type := Type;
+      StatementJournalLine."Customer No." := "Customer No.";
+      StatementJournalLine."Start Date" := StartDate;
+      StatementJournalLine."End Date" := EndDate;
+      StatementJournalLine."E-Mail Template Code" := EMailTemplateCode;
+      CASE Handle OF
+        Handle::Journal:
+          IF NOT StatementJournalLine.RecExists THEN BEGIN
+            StatementJournalLine.CreatePDF;
+            StatementJournalLine.INSERT;
+          END;
+        Handle::"E-Mail":
+          BEGIN
+            StatementJournalLine.CreatePDF;
+            StatementJournalLine.SendMail(TRUE,TRUE,FALSE);
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetLastPerStatementEndDate@1160040007() ReturnValue : Date;
+    VAR
+      StatementJournalLine@1160040000 : Record 6175287;
+    BEGIN
+      ReturnValue := "Last per.statement end date";
+      StatementJournalLine.SETCURRENTKEY("Customer No.","Start Date");
+      StatementJournalLine.SETRANGE("Customer No.","Customer No.");
+      StatementJournalLine.SETRANGE(Type,StatementJournalLine.Type::Period);
+      IF StatementJournalLine.FINDSET THEN
+        REPEAT
+          IF ReturnValue < StatementJournalLine."End Date" THEN
+            ReturnValue := StatementJournalLine."End Date";
+        UNTIL StatementJournalLine.NEXT = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

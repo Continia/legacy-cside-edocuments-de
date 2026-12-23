@@ -1,0 +1,111 @@
+OBJECT Codeunit 6175292 CDO Stdandard NAV Actions
+{
+  OBJECT-PROPERTIES
+  {
+    Date=23-04-18;
+    Time=14:00:00;
+    Version List=CDOW19.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    [EventSubscriber(Codeunit,452,OnCreateAndSendPDF,"",Skip,Skip)]
+    LOCAL PROCEDURE "DistributionMgt-OnCreateAndSendPDF"@1(VAR RunStdNAVMail@1000 : Boolean;HeaderDoc@1002 : Variant;ReportID@1003 : Integer;HideDialog@1008 : Boolean);
+    VAR
+      EMailTemplateHeader@1009 : Record 6175283;
+      EMailTemplateLine@1004 : Record 6175284;
+      Field@1005 : Record 2000000041;
+      RecRef@1001 : RecordRef;
+      FRef@1006 : FieldRef;
+      LanguageCode@1007 : Code[20];
+    BEGIN
+      RunStdNAVMail := TRUE;
+      RecRef.GETTABLE(HeaderDoc);
+      Field.SETRANGE(TableNo,RecRef.NUMBER);
+      Field.SETRANGE(FieldName,'Language Code');
+      IF Field.FINDFIRST THEN BEGIN
+        FRef := RecRef.FIELD(Field."No.");
+        LanguageCode := FRef.VALUE;
+      END;
+      IF EMailTemplateLine.FindTemplate(ReportID,LanguageCode,RecRef) THEN BEGIN
+        //IF EMailTemplateHeader."Use Doc. Output in Std. NAV" = EMailTemplateHeader."Use Doc. Output in Std. NAV"::" " THEN
+        //  EXIT;
+        RunStdNAVMail := FALSE;
+        IF HideDialog THEN
+          EMailTemplateLine.SendSMTPMail(RecRef,HeaderDoc,0)
+        ELSE
+          EMailTemplateLine.OpenOutlookEMail(RecRef,HeaderDoc,0);
+      END;
+    END;
+
+    [EventSubscriber(Table,297,OnCreateAndSendPDF,"",Skip,Skip)]
+    LOCAL PROCEDURE "IssuedReminder-OnCreateAndSendPDF"@2(VAR RunStdNAVMail@1000 : Boolean;VAR IssuedReminderHeader@1001 : Record 297;ReportID@1002 : Integer);
+    VAR
+      IssuedReminderHeader2@1006 : Record 297;
+      EMailTemplateLine@1005 : Record 6175284;
+      RecRef@1003 : RecordRef;
+      HeaderDoc@1004 : Variant;
+    BEGIN
+      RunStdNAVMail := TRUE;
+      //IF EMailTemplateHeader."Use Doc. Output in Std. NAV" = EMailTemplateHeader."Use Doc. Output in Std. NAV"::" " THEN
+      //  EXIT;
+      RunStdNAVMail := FALSE;
+      IF IssuedReminderHeader.COUNT > 1 THEN BEGIN
+        IssuedReminderHeader.FINDSET;
+        REPEAT
+          IssuedReminderHeader2 := IssuedReminderHeader;
+          IssuedReminderHeader2.SETRECFILTER;
+          RecRef.GETTABLE(IssuedReminderHeader2);
+          HeaderDoc := IssuedReminderHeader2;
+          IF EMailTemplateLine.FindTemplate(ReportID,IssuedReminderHeader."Language Code",RecRef) THEN
+            EMailTemplateLine.SendSMTPMail(RecRef,HeaderDoc,0)
+        UNTIL IssuedReminderHeader.NEXT = 0;
+      END ELSE BEGIN
+        RecRef.GETTABLE(IssuedReminderHeader);
+        HeaderDoc := IssuedReminderHeader;
+        IF EMailTemplateLine.FindTemplate(ReportID,IssuedReminderHeader."Language Code",RecRef) THEN
+          EMailTemplateLine.OpenOutlookEMail(RecRef,HeaderDoc,0);
+      END;
+    END;
+
+    [EventSubscriber(Table,304,OnCreateAndSendPDF,"",Skip,Skip)]
+    LOCAL PROCEDURE "IssuedFinCharge-OnCreateAndSendPDF"@3(VAR RunStdNAVMail@1000 : Boolean;VAR IssuedFinChargeMemoHeader@1001 : Record 304;ReportID@1002 : Integer);
+    VAR
+      IssuedFinChargeMemoHeader2@1006 : Record 304;
+      EMailTemplateLine@1005 : Record 6175284;
+      RecRef@1004 : RecordRef;
+      HeaderDoc@1003 : Variant;
+    BEGIN
+      RunStdNAVMail := TRUE;
+      //IF EMailTemplate."Use Doc. Output in Std. NAV" = EMailTemplate."Use Doc. Output in Std. NAV"::" " THEN
+      //  EXIT;
+      RunStdNAVMail := FALSE;
+      IF IssuedFinChargeMemoHeader.COUNT > 1 THEN BEGIN
+        IssuedFinChargeMemoHeader.FINDSET;
+        REPEAT
+          IssuedFinChargeMemoHeader2 := IssuedFinChargeMemoHeader;
+          IssuedFinChargeMemoHeader2.SETRECFILTER;
+          RecRef.GETTABLE(IssuedFinChargeMemoHeader2);
+          HeaderDoc := IssuedFinChargeMemoHeader2;
+          IF EMailTemplateLine.FindTemplate(ReportID,IssuedFinChargeMemoHeader."Language Code",RecRef) THEN
+            EMailTemplateLine.SendSMTPMail(RecRef,HeaderDoc,0)
+        UNTIL IssuedFinChargeMemoHeader.NEXT = 0;
+      END ELSE BEGIN
+        RecRef.GETTABLE(IssuedFinChargeMemoHeader);
+        HeaderDoc := IssuedFinChargeMemoHeader;
+        IF EMailTemplateLine.FindTemplate(ReportID,IssuedFinChargeMemoHeader."Language Code",RecRef) THEN
+          EMailTemplateLine.OpenOutlookEMail(RecRef,HeaderDoc,0);
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

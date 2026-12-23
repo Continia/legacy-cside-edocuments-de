@@ -1,0 +1,710 @@
+OBJECT Codeunit 6225510 CTS-CDN eDocument Table Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=04-02-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6225510=imd,
+                TableData 6225512=imd,
+                TableData 6225514=imd,
+                TableData 6225516=imd;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE GetXMLStructureCode@6225500(eTableNo@6225500 : Integer;DocumentType@6225502 : Integer;DocumentNo@6225501 : Code[20]) : Code[20];
+    VAR
+      eBillingHeader@6225503 : Record 6225510;
+      eOrderHeader@1000 : Record 6225512;
+      eDocumentRespHeader@1002 : Record 6225516;
+      eOrderResponseHeader@1001 : Record 6225514;
+    BEGIN
+      CASE eTableNo OF
+        GetEBillingHeaderTableNo():
+          BEGIN
+            IF eBillingHeader.GET(DocumentType,DocumentNo) THEN
+              EXIT(eBillingHeader."XML Structure Code");
+          END;
+        GetEOrderHeaderTableNo():
+          BEGIN
+            IF eOrderHeader.GET(DocumentType,DocumentNo) THEN
+              EXIT(eOrderHeader."XML Structure Code");
+          END;
+        GetEDocumentResponseHeaderTableNo():
+          BEGIN
+            IF eDocumentRespHeader.GET(DocumentType,DocumentNo) THEN
+              EXIT(eDocumentRespHeader."XML Structure Code");
+          END;
+        GetEOrderResponseHeaderTableNo():
+          BEGIN
+            IF eOrderResponseHeader.GET(DocumentType,DocumentNo) THEN
+              EXIT(eOrderResponseHeader."XML Structure Code");
+          END;
+      END;
+    END;
+
+    PROCEDURE GetIDTemplateForXMLStructure@6225503(XMLStructureCode@6225500 : Code[20]) : Code[20];
+    VAR
+      XMLStructureSetup@6225501 : Record 6225504;
+    BEGIN
+      IF XMLStructureCode = '' THEN
+        EXIT;
+
+      IF XMLStructureSetup.GET(XMLStructureCode) THEN BEGIN
+        XMLStructureSetup.TESTFIELD("Electronic Document Type");
+        EXIT(XMLStructureSetup."XML Ident. Template No.");
+      END;
+    END;
+
+    PROCEDURE GetEDocRefFromRecordID@36(eDocumentRecordId@1000 : RecordID;VAR eDocRecRef@1001 : RecordRef) RecordExists : Boolean;
+    BEGIN
+      eDocRecRef.OPEN(eDocumentRecordId.TABLENO);
+      RecordExists := eDocRecRef.GET(eDocumentRecordId);
+    END;
+
+    [External]
+    PROCEDURE FindDocumentHeader@6225501(VAR eTableRef@6225503 : RecordRef;TableNo@6225502 : Integer;DocumentType@6225500 : Integer;DocumentNo@6225501 : Code[30];ThrowError@6225504 : Boolean) : Boolean;
+    BEGIN
+      // [External]
+      eTableRef.OPEN(TableNo);
+      SetDocumentHeaderFilter(eTableRef,TableNo,DocumentType,DocumentNo);
+      IF ThrowError THEN
+        eTableRef.FINDFIRST
+      ELSE
+        EXIT(eTableRef.FINDFIRST);
+    END;
+
+    [External]
+    PROCEDURE SetDocumentHeaderFilter@5(VAR RecRef@1000 : RecordRef;TableNo@1001 : Integer;DocumentType@6225500 : Integer;DocumentNo@1003 : Code[30]);
+    VAR
+      FilterRef@1002 : FieldRef;
+    BEGIN
+      // [External]
+      FilterRef := RecRef.FIELD(1);
+      FilterRef.SETRANGE(DocumentType);
+      FilterRef := RecRef.FIELD(2);
+      FilterRef.SETRANGE(DocumentNo);
+    END;
+
+    [External]
+    PROCEDURE SetDocumentFilter@72(VAR RecRef@1000 : RecordRef;TableNo@1001 : Integer;DocumentType@6225500 : Integer;DocumentNo@1003 : Code[30]);
+    VAR
+      FilterRef@1002 : FieldRef;
+    BEGIN
+      // [External]
+      FilterRef := RecRef.FIELD(1);
+      FilterRef.SETRANGE(DocumentType);
+      FilterRef := RecRef.FIELD(2);
+      FilterRef.SETRANGE(DocumentNo);
+      IF TableNo <> 0 THEN BEGIN
+        FilterRef := RecRef.FIELD(4);
+        FilterRef.SETRANGE(TableNo);
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetDocumentAllLinesFilter@43(VAR RecRef@1003 : RecordRef;TableNo@1002 : Integer;DocumentType@6225500 : Integer;DocumentNo@1001 : Code[30]);
+    VAR
+      FilterRef@1005 : FieldRef;
+    BEGIN
+      // [External]
+      FilterRef := RecRef.FIELD(1);
+      FilterRef.SETRANGE(DocumentType);
+      FilterRef := RecRef.FIELD(2);
+      FilterRef.SETRANGE(DocumentNo);
+      IF RecRef.FIELDEXIST(3) THEN BEGIN
+        FilterRef := RecRef.FIELD(3);
+        FilterRef.SETFILTER('<>%1',0);
+      END;
+
+      IF TableNo <> RecRef.NUMBER THEN
+        IF RecRef.FIELDEXIST(4) THEN BEGIN
+          FilterRef := RecRef.FIELD(4);
+          FilterRef.SETRANGE(TableNo);
+        END;
+    END;
+
+    [External]
+    PROCEDURE SetDocumentLineFilter@2(VAR RecRef@1003 : RecordRef;TableNo@1002 : Integer;DocumentType@6225500 : Integer;DocumentNo@1001 : Code[30];LineNo@1004 : Integer);
+    VAR
+      FilterRef@1005 : FieldRef;
+    BEGIN
+      // [External]
+      FilterRef := RecRef.FIELD(1);
+      FilterRef.SETRANGE(DocumentType);
+      FilterRef := RecRef.FIELD(2);
+      FilterRef.SETRANGE(DocumentNo);
+      IF RecRef.FIELDEXIST(3) THEN BEGIN
+        FilterRef := RecRef.FIELD(3);
+        FilterRef.SETRANGE(LineNo);
+      END;
+
+      IF (TableNo <> 0) AND (TableNo <> RecRef.NUMBER) THEN
+        IF RecRef.FIELDEXIST(4) THEN BEGIN
+          FilterRef := RecRef.FIELD(4);
+          FilterRef.SETRANGE(TableNo);
+        END;
+    END;
+
+    [External]
+    PROCEDURE GetEBillingHeaderTableNo@6() : Integer;
+    BEGIN
+      // [External]
+      EXIT(DATABASE::"CTS-CDN eBilling Header");
+    END;
+
+    [External]
+    PROCEDURE GetEBillingLineTableNo@26() : Integer;
+    BEGIN
+      // [External]
+      EXIT(DATABASE::"CTS-CDN eBilling Line");
+    END;
+
+    [External]
+    PROCEDURE GetEOrderHeaderTableNo@7() : Integer;
+    BEGIN
+      // [External]
+      EXIT(DATABASE::"CTS-CDN eOrder Header");
+    END;
+
+    [External]
+    PROCEDURE GetEOrderLineTableNo@27() : Integer;
+    BEGIN
+      // [External]
+      EXIT(DATABASE::"CTS-CDN eOrder Line");
+    END;
+
+    [External]
+    PROCEDURE GetEDocumentResponseHeaderTableNo@8() : Integer;
+    BEGIN
+      // [External]
+      EXIT(DATABASE::"CTS-CDN eDocument Resp. Header");
+    END;
+
+    [External]
+    PROCEDURE GetEDocumentResponseLineTableNo@28() : Integer;
+    BEGIN
+      // [External]
+      EXIT(DATABASE::"CTS-CDN eDocument Resp. Line");
+    END;
+
+    [External]
+    PROCEDURE GetEOrderResponseHeaderTableNo@11() : Integer;
+    BEGIN
+      // [External]
+      EXIT(DATABASE::"CTS-CDN eOrder Response Header");
+    END;
+
+    [External]
+    PROCEDURE GetEOrderResponseLineTableNo@29() : Integer;
+    BEGIN
+      // [External]
+      EXIT(DATABASE::"CTS-CDN eOrder Response Line");
+    END;
+
+    [External]
+    PROCEDURE GetLineTableNo@3(HeaderTableNo@1000 : Integer) : Integer;
+    BEGIN
+      // [External]
+      CASE HeaderTableNo OF
+        GetEBillingHeaderTableNo() : EXIT(GetEBillingLineTableNo());
+        GetEOrderHeaderTableNo() : EXIT(GetEOrderLineTableNo());
+        GetEDocumentResponseHeaderTableNo() : EXIT(GetEDocumentResponseLineTableNo());
+        GetEOrderResponseHeaderTableNo() : EXIT(GetEOrderResponseLineTableNo());
+      END;
+    END;
+
+    PROCEDURE GetHeaderTableNoFromLineNo@31(LineTableNo@1000 : Integer) : Integer;
+    BEGIN
+      CASE LineTableNo OF
+        GetEBillingLineTableNo() : EXIT(GetEBillingHeaderTableNo());
+        GetEOrderLineTableNo() : EXIT(GetEOrderHeaderTableNo());
+        GetEDocumentResponseLineTableNo() : EXIT(GetEDocumentResponseHeaderTableNo());
+        GetEOrderResponseLineTableNo() : EXIT(GetEOrderResponseHeaderTableNo());
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetLineTableNoRef@4(VAR HeaderRef@1000 : RecordRef) : Integer;
+    VAR
+      RecID@1001 : RecordID;
+    BEGIN
+      // [External]
+      RecID := HeaderRef.RECORDID;
+      EXIT(GetLineTableNo(RecID.TABLENO));
+    END;
+
+    [External]
+    PROCEDURE GetPageNoForTable@1(TableNo@1000 : Integer) : Integer;
+    BEGIN
+      // [External]
+      CASE TableNo OF
+        GetEBillingHeaderTableNo(): EXIT(6225502);
+      END;
+    END;
+
+    PROCEDURE UpdateItemIdentification@9(eTableNo@1006 : Integer;DocumentType@1005 : Integer;DocumentNo@1004 : Code[20]);
+    VAR
+      eOrderResponseHeader@1007 : Record 6225514;
+      eOrderResponseLine@1003 : Record 6225515;
+      Item@1000 : Record 27;
+      SearchString@1001 : Text;
+      ItemVendor@1002 : Record 99;
+    BEGIN
+      CASE eTableNo OF
+        DATABASE::"CTS-CDN eOrder Response Header":
+          BEGIN
+            eOrderResponseHeader.GET(DocumentType,DocumentNo);
+            eOrderResponseLine.SETRANGE("Document Type",DocumentType);
+            eOrderResponseLine.SETRANGE("Document No.",DocumentNo);
+            eOrderResponseLine.FILTERGROUP := -1;
+            SearchString := '''''';
+            eOrderResponseLine.SETFILTER("Standard Identification",'<>%1',SearchString);
+            eOrderResponseLine.SETFILTER("Sellers Identification",'<>%1',SearchString);
+            eOrderResponseLine.FILTERGROUP := 0;
+            IF eOrderResponseLine.FINDSET THEN
+              REPEAT
+                IF Item.GET(eOrderResponseLine."Translate to No.") THEN;
+                  IF eOrderResponseLine."Standard Identification" <> '' THEN
+                    IF Item.GTIN = '' THEN BEGIN
+                      Item.GTIN := eOrderResponseLine."Standard Identification";
+                      Item.MODIFY;
+                    END;
+
+                IF eOrderResponseLine."Sellers Identification" <> '' THEN BEGIN
+                  IF NOT ItemVendor.GET(eOrderResponseHeader."Vendor Endpoint Id",eOrderResponseLine."Translate to No.") THEN BEGIN
+                    ItemVendor.INIT;
+                    ItemVendor."Vendor No." := eOrderResponseHeader."Vendor Endpoint Id";
+                    ItemVendor."Item No." := eOrderResponseLine."Translate to No.";
+                    ItemVendor.INSERT;
+                  END;
+                END;
+              UNTIL eOrderResponseLine.NEXT = 0;
+          END;
+      END;
+    END;
+
+    PROCEDURE IsEDocHeaderRec@12(RecRef@1000 : RecordRef) : Boolean;
+    BEGIN
+      EXIT(
+        RecRef.NUMBER IN [
+          GetEBillingHeaderTableNo(),
+          GetEDocumentResponseHeaderTableNo(),
+          GetEOrderHeaderTableNo(),
+          GetEOrderResponseHeaderTableNo()
+        ]
+      );
+    END;
+
+    PROCEDURE IsEDocHeaderTable@49(TableNo@1000 : Integer) : Boolean;
+    BEGIN
+      EXIT(
+        TableNo IN [
+          GetEBillingHeaderTableNo(),
+          GetEDocumentResponseHeaderTableNo(),
+          GetEOrderHeaderTableNo(),
+          GetEOrderResponseHeaderTableNo()
+        ]
+      );
+    END;
+
+    PROCEDURE IsEDocLineRec@30(RecRef@1000 : RecordRef) : Boolean;
+    BEGIN
+      EXIT(
+        RecRef.NUMBER IN [
+          GetEBillingLineTableNo,
+          GetEDocumentResponseLineTableNo(),
+          GetEOrderLineTableNo(),
+          GetEOrderResponseLineTableNo()
+        ]
+      );
+    END;
+
+    PROCEDURE IsEDocResponseHeaderRec@13(RecRef@1000 : RecordRef) : Boolean;
+    BEGIN
+      EXIT(
+        RecRef.NUMBER IN [
+          GetEDocumentResponseHeaderTableNo(),
+          GetEOrderResponseHeaderTableNo()
+        ]
+      );
+    END;
+
+    PROCEDURE IsEDocPartyRec@22(RecRef@1000 : RecordRef) : Boolean;
+    BEGIN
+      EXIT(
+        RecRef.NUMBER IN [
+          DATABASE::"CTS-CDN Party Information",
+          DATABASE::"CTS-CDN Party Identification",
+          DATABASE::"CTS-CDN Party Tax Scheme"
+        ]
+      );
+    END;
+
+    PROCEDURE GetDocumentType@14(RecRef@1000 : RecordRef) : Integer;
+    BEGIN
+      EXIT(RecRef.FIELD(1).VALUE); // Type
+    END;
+
+    PROCEDURE GetDocumentNo@15(RecRef@1000 : RecordRef) : Text;
+    BEGIN
+      EXIT(RecRef.FIELD(2).VALUE); // No.
+    END;
+
+    PROCEDURE GetDocumentLineNo@44(RecRef@1000 : RecordRef) : Integer;
+    BEGIN
+      IF IsEDocHeaderRec(RecRef) THEN
+        EXIT(0);
+      IF RecRef.FIELDEXIST(3) THEN
+        EXIT(RecRef.FIELD(3).VALUE); // Document Line No.
+      EXIT(0);
+    END;
+
+    PROCEDURE GetDocumentHeaderTableNo@45(RecRef@1000 : RecordRef) : Integer;
+    BEGIN
+      IF IsEDocHeaderRec(RecRef) THEN
+        EXIT(RecRef.NUMBER);
+      IF IsEDocLineRec(RecRef) THEN
+        EXIT(GetHeaderTableNoFromLineNo(RecRef.NUMBER));
+      EXIT(RecRef.FIELD(4).VALUE); // Header Table No.
+    END;
+
+    PROCEDURE GetResponseCode@16(RecRef@1000 : RecordRef) : Text;
+    BEGIN
+      IF NOT IsEDocResponseHeaderRec(RecRef) THEN
+        EXIT;
+      EXIT(RecRef.FIELD(GetResponseCodeFieldId()).VALUE); // Response Code
+    END;
+
+    PROCEDURE GetResponseAccept@51(RecRef@1000 : RecordRef) : Boolean;
+    BEGIN
+      IF NOT IsEDocResponseHeaderRec(RecRef) THEN
+        EXIT;
+      EXIT(RecRef.FIELD(GetResponseAcceptFieldId()).VALUE); // Accept
+    END;
+
+    PROCEDURE GetDirection@20(RecRef@1000 : RecordRef) : Integer;
+    BEGIN
+      EXIT(RecRef.FIELD(4).VALUE); // Direction
+    END;
+
+    PROCEDURE GetDocumentStatus@19(RecRef@1000 : RecordRef) : Integer;
+    BEGIN
+      EXIT(RecRef.FIELD(6).VALUE); // Document Status
+    END;
+
+    PROCEDURE SetDocumentStatus@17(VAR RecRef@1000 : RecordRef;DocumentStatus@1001 : Option);
+    VAR
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      FieldRef := RecRef.FIELD(6); // Document Status
+      FieldRef.VALUE(DocumentStatus);
+    END;
+
+    PROCEDURE GetDocumentStatusVariant@41(eDocument@1000 : Variant) : Integer;
+    VAR
+      eDocumentRef@1001 : RecordRef;
+    BEGIN
+      eDocumentRef.GETTABLE(eDocument);
+
+      EXIT(eDocumentRef.FIELD(6).VALUE); // Document Status
+    END;
+
+    PROCEDURE SetDocumentStatusVariant@40(VAR eDocument@1004 : Variant;DocumentStatus@1001 : Option);
+    VAR
+      FieldRef@1002 : FieldRef;
+      eDocumentRef@1003 : RecordRef;
+    BEGIN
+      eDocumentRef.GETTABLE(eDocument);
+      SetDocumentStatus(eDocumentRef,DocumentStatus);
+      eDocumentRef.MODIFY;
+      eDocumentRef.SETTABLE(eDocument);
+    END;
+
+    PROCEDURE SetCDNGuid@32(VAR RecRef@1000 : RecordRef;CDNGuid@1001 : GUID);
+    VAR
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      FieldRef := RecRef.FIELD(GetCDNGuidFieldId());
+      FieldRef.VALUE(CDNGuid);
+    END;
+
+    PROCEDURE GetCDNGuid@50(VAR RecRef@1000 : RecordRef) : GUID;
+    BEGIN
+      EXIT(RecRef.FIELD(GetCDNGuidFieldId()).VALUE);
+    END;
+
+    PROCEDURE GetCreatedAt@21(RecRef@1000 : RecordRef) : DateTime;
+    BEGIN
+      EXIT(RecRef.FIELD(710).VALUE); // Created at
+    END;
+
+    PROCEDURE GetUpdatedAt@23(RecRef@1000 : RecordRef) : DateTime;
+    BEGIN
+      EXIT(RecRef.FIELD(711).VALUE); // Updated at
+    END;
+
+    PROCEDURE GetBusinessRecordId@55(RecRef@1000 : RecordRef;VAR BusinessDocRecordId@1001 : RecordID);
+    BEGIN
+      BusinessDocRecordId := RecRef.FIELD(GetBusinessRecordIdFieldId()).VALUE;
+    END;
+
+    PROCEDURE GetETableFieldCodeListId@25(HeaderTableNo@1003 : Integer;TableNo@1002 : Integer;FieldNo@1004 : Integer;DocumentType@1001 : Integer;DocumentNo@1000 : Code[20]) : Text;
+    VAR
+      XMLStructureMgt@1006 : Codeunit 6225501;
+      TempXmlStructure@1005 : TEMPORARY Record 6225501;
+    BEGIN
+      IF NOT (HeaderTableNo IN [GetEBillingHeaderTableNo(),GetEDocumentResponseHeaderTableNo(),GetEOrderHeaderTableNo(),GetEOrderResponseHeaderTableNo()]) THEN
+        EXIT;
+      IF XMLStructureMgt.FindFirstXmlStructureEntryByETableField(
+           GetXMLStructureCode(HeaderTableNo,DocumentType,DocumentNo),TableNo,FieldNo,TempXmlStructure)
+      THEN
+        EXIT(TempXmlStructure.GetCodeListId());
+    END;
+
+    PROCEDURE GetResponseCodeCodeListId@10(HeaderTableNo@1005 : Integer;TableNo@1002 : Integer;DocumentType@1001 : Integer;DocumentNo@1000 : Code[20]) : Text;
+    VAR
+      XMLStructureMgt@1003 : Codeunit 6225501;
+      TempXmlStructure@1004 : TEMPORARY Record 6225501;
+    BEGIN
+      IF NOT (TableNo IN [GetEDocumentResponseHeaderTableNo(),GetEOrderResponseHeaderTableNo()]) THEN
+        EXIT;
+      IF XMLStructureMgt.FindFirstXmlStructureEntryByETableField(GetXMLStructureCode(HeaderTableNo,DocumentType,DocumentNo),TableNo,
+           GetResponseCodeFieldId(),TempXmlStructure)
+      THEN
+        EXIT(TempXmlStructure.GetCodeListId());
+    END;
+
+    PROCEDURE GetLineStatusCodeListId@24(HeaderTableNo@1005 : Integer;TableNo@1002 : Integer;DocumentType@1001 : Integer;DocumentNo@1000 : Code[20]) : Text;
+    VAR
+      XMLStructureMgt@1003 : Codeunit 6225501;
+      TempXmlStructure@1004 : TEMPORARY Record 6225501;
+    BEGIN
+      IF NOT (TableNo IN [GetEOrderLineTableNo(),GetEOrderResponseLineTableNo()]) THEN
+        EXIT;
+      IF XMLStructureMgt.FindFirstXmlStructureEntryByETableField(GetXMLStructureCode(HeaderTableNo,DocumentType,DocumentNo),TableNo,
+           GetLineStatusCodeFieldId(),TempXmlStructure)
+      THEN
+        EXIT(TempXmlStructure.GetCodeListId());
+    END;
+
+    LOCAL PROCEDURE GetResponseCodeFieldId@18() : Integer;
+    BEGIN
+      EXIT(129);
+    END;
+
+    LOCAL PROCEDURE GetLineStatusCodeFieldId@37() : Integer;
+    BEGIN
+      EXIT(9);
+    END;
+
+    LOCAL PROCEDURE GetResponseAcceptFieldId@47() : Integer;
+    BEGIN
+      EXIT(180);
+    END;
+
+    PROCEDURE GetResponseToDocumentType@53(RecRef@1000 : RecordRef) : Integer;
+    BEGIN
+      EXIT(RecRef.FIELD(450).VALUE); // Response to Document Type
+    END;
+
+    LOCAL PROCEDURE GetCDNGuidFieldId@34() : Integer;
+    BEGIN
+      EXIT(703)
+    END;
+
+    LOCAL PROCEDURE GetBusinessRecordIdFieldId@52() : Integer;
+    BEGIN
+      EXIT(400);
+    END;
+
+    PROCEDURE FindAndUpdateEDocumentSendingStatus@33(CDNGuid@1000 : GUID;Success@1001 : Boolean);
+    BEGIN
+      IF UpdateSendingStatusForEDocument(GetEBillingHeaderTableNo,CDNGuid,Success) THEN
+        EXIT;
+      IF UpdateSendingStatusForEDocument(GetEDocumentResponseHeaderTableNo,CDNGuid,Success) THEN
+        EXIT;
+      IF UpdateSendingStatusForEDocument(GetEOrderHeaderTableNo,CDNGuid,Success) THEN
+        EXIT;
+      IF UpdateSendingStatusForEDocument(GetEOrderResponseHeaderTableNo,CDNGuid,Success) THEN
+        EXIT;
+    END;
+
+    LOCAL PROCEDURE UpdateSendingStatusForEDocument@39(TableNo@1005 : Integer;CDNGuid@1000 : GUID;Success@1001 : Boolean) : Boolean;
+    VAR
+      eDocumentRecRef@1002 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      eDocRecStatusOpt@1004 : Record 6225512;
+    BEGIN
+      eDocumentRecRef.OPEN(TableNo);
+      IF eDocumentRecRef.WRITEPERMISSION THEN BEGIN
+        FieldRef := eDocumentRecRef.FIELD(GetCDNGuidFieldId());
+        FieldRef.SETRANGE(CDNGuid);
+        IF eDocumentRecRef.FINDFIRST THEN BEGIN
+          IF Success THEN
+            SetDocumentStatus(eDocumentRecRef,eDocRecStatusOpt."Document Status"::Sent)
+          ELSE
+            SetDocumentStatus(eDocumentRecRef,eDocRecStatusOpt."Document Status"::Failed);
+          eDocumentRecRef.MODIFY;
+          EXIT(TRUE);
+        END;
+      END;
+    END;
+
+    PROCEDURE FindEDocHeaderRecByCDNGuid@46(CDNGuid@1000 : GUID;VAR eDocumentRecRef@1001 : RecordRef) : Boolean;
+    BEGIN
+      IF GetEDocHeaderRecByCDNGuid(CDNGuid,GetEBillingHeaderTableNo,eDocumentRecRef) THEN
+        EXIT(TRUE);
+      IF GetEDocHeaderRecByCDNGuid(CDNGuid,GetEDocumentResponseHeaderTableNo,eDocumentRecRef) THEN
+        EXIT(TRUE);
+      IF GetEDocHeaderRecByCDNGuid(CDNGuid,GetEOrderHeaderTableNo,eDocumentRecRef) THEN
+        EXIT(TRUE);
+      IF GetEDocHeaderRecByCDNGuid(CDNGuid,GetEOrderResponseHeaderTableNo,eDocumentRecRef) THEN
+        EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE GetEDocHeaderRecByCDNGuid@48(CDNGuid@1000 : GUID;TableNo@1002 : Integer;VAR eDocumentRecRef@1001 : RecordRef) : Boolean;
+    VAR
+      FieldRef@1003 : FieldRef;
+    BEGIN
+      CLEAR(eDocumentRecRef);
+      eDocumentRecRef.OPEN(TableNo);
+      IF eDocumentRecRef.WRITEPERMISSION THEN BEGIN
+        FieldRef := eDocumentRecRef.FIELD(GetCDNGuidFieldId());
+        FieldRef.SETRANGE(CDNGuid);
+        EXIT(eDocumentRecRef.FINDLAST);
+      END;
+    END;
+
+    PROCEDURE OpenEDocumentCard@35(eDocRecordID@1003 : RecordID);
+    VAR
+      eDocHeaderRecRef@1002 : RecordRef;
+      eDocHeaderVar@1001 : Variant;
+      eBillingHeader@1000 : Record 6225510;
+      eDocRespHeader@1004 : Record 6225516;
+    BEGIN
+      IF NOT GetEDocRefFromRecordID(eDocRecordID,eDocHeaderRecRef) THEN
+        EXIT;
+
+      eDocHeaderVar := eDocHeaderRecRef;
+      CASE eDocHeaderRecRef.NUMBER OF
+        GetEBillingHeaderTableNo:
+          BEGIN
+            eDocHeaderRecRef.SETTABLE(eBillingHeader);
+            CASE eBillingHeader.Direction OF
+              eBillingHeader.Direction::Incoming:
+                PAGE.RUN(6225650,eDocHeaderVar);
+              eBillingHeader.Direction::Outgoing:
+                PAGE.RUN(6225654,eDocHeaderVar);
+            END;
+          END;
+        GetEDocumentResponseHeaderTableNo:
+          BEGIN
+            eDocHeaderRecRef.SETTABLE(eDocRespHeader);
+            IF eDocRespHeader.Direction = eDocRespHeader.Direction::Incoming THEN
+              PAGE.RUN(6225515,eDocHeaderVar)
+            ELSE
+              PAGE.RUN(6225655,eDocHeaderVar);
+          END;
+        GetEOrderHeaderTableNo:
+          PAGE.RUN(6225660,eDocHeaderVar);
+        GetEOrderResponseHeaderTableNo:
+          PAGE.RUN(6225665,eDocHeaderVar);
+      END;
+    END;
+
+    PROCEDURE GetBusDocVariantForEDoc@38(eDocument@1000 : Variant;VAR BusinessDocument@1001 : Variant);
+    VAR
+      eDocumentRef@1002 : RecordRef;
+      BusRecordIDRef@1003 : FieldRef;
+      BusRecordID@1005 : RecordID;
+      BusDocumentRef@1004 : RecordRef;
+    BEGIN
+      eDocumentRef.GETTABLE(eDocument);
+      IF NOT eDocumentRef.FIELDEXIST(GetBusinessRecordIdFieldId()) THEN
+        EXIT;
+
+      BusRecordIDRef := eDocumentRef.FIELD(GetBusinessRecordIdFieldId()); // Business Record ID
+      BusRecordID := BusRecordIDRef.VALUE;
+      IF BusDocumentRef.GET(BusRecordID) THEN
+        BusinessDocument := BusDocumentRef;
+    END;
+
+    PROCEDURE GetEBillingHeaderFor@42(RecordVariant@1000 : Variant;VAR eBillingHeader@1013 : Record 6225510);
+    VAR
+      PurchaseHeader@1006 : Record 38;
+      PurchInvHeader@1014 : Record 122;
+      PurchCrMemoHdr@1015 : Record 124;
+      DCDocumentRef@1005 : RecordRef;
+      RelDocumentRecRef@1004 : RecordRef;
+      DCDocTableNoRef@1003 : FieldRef;
+      DCDocTypeRef@1002 : FieldRef;
+      DCDocNoRef@1001 : FieldRef;
+      eDocTableNo@1012 : Integer;
+      eDocType@1011 : Integer;
+      eDocNo@1010 : Code[20];
+      eDocTableNoRef@1009 : FieldRef;
+      eDocTypeRef@1008 : FieldRef;
+      eDocNoRef@1007 : FieldRef;
+    BEGIN
+      RelDocumentRecRef.GETTABLE(RecordVariant);
+
+      DCDocumentRef.OPEN(6085590);
+      DCDocTableNoRef := DCDocumentRef.FIELD(13);
+      DCDocTypeRef := DCDocumentRef.FIELD(14);
+      DCDocNoRef := DCDocumentRef.FIELD(15);
+
+      CASE RelDocumentRecRef.NUMBER OF
+        DATABASE::"Purchase Header":
+          BEGIN
+            PurchaseHeader := RecordVariant;
+            DCDocTableNoRef.SETRANGE(DATABASE::"Purchase Header");
+            DCDocTypeRef.SETRANGE(PurchaseHeader."Document Type");
+            DCDocNoRef.SETRANGE(PurchaseHeader."No.");
+            DCDocumentRef.FINDFIRST;
+          END;
+        DATABASE::"Purch. Inv. Header":
+          BEGIN
+            PurchInvHeader := RecordVariant;
+            DCDocTableNoRef.SETRANGE(DATABASE::"Purchase Header");
+            DCDocTypeRef.SETRANGE(PurchaseHeader."Document Type"::Invoice);
+            DCDocNoRef.SETRANGE(PurchInvHeader."Pre-Assigned No.");
+            DCDocumentRef.FINDFIRST;
+          END;
+        DATABASE::"Purch. Cr. Memo Hdr.":
+          BEGIN
+            PurchCrMemoHdr := RecordVariant;
+            DCDocTableNoRef.SETRANGE(DATABASE::"Purchase Header");
+            DCDocTypeRef.SETRANGE(PurchaseHeader."Document Type"::"Credit Memo");
+            DCDocNoRef.SETRANGE(PurchCrMemoHdr."Pre-Assigned No.");
+            DCDocumentRef.FINDFIRST;
+          END;
+        6085590:
+          DCDocumentRef.GETTABLE(RecordVariant);
+        ELSE
+          EXIT;
+      END;
+
+      eDocTableNoRef := DCDocumentRef.FIELD(510);
+      eDocTypeRef := DCDocumentRef.FIELD(511);
+      eDocNoRef := DCDocumentRef.FIELD(512);
+
+      eDocTableNo := eDocTableNoRef.VALUE;
+      eDocType := eDocTypeRef.VALUE;
+      eDocNo := eDocNoRef.VALUE;
+
+      eBillingHeader.GET(eDocType,eDocNo);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

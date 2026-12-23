@@ -1,0 +1,162 @@
+OBJECT Page 6175443 CDO Html Table Style Card
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-12-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Tabel design kort;
+               DEU=Tabellendesign Karte;
+               ENU=Table Style Card;
+               ESP=Table Style Card;
+               FRA=Carte de style table;
+               NLD=Tabelstijlkaart;
+               NOR=Tabellstilkort;
+               SVE=Tabellstilskort];
+    SourceTable=Table6175322;
+    PageType=Card;
+    OnInsertRecord=BEGIN
+                     UpdateSampleHtml()
+                   END;
+
+    OnDeleteRecord=BEGIN
+                     UpdateSampleHtml()
+                   END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           CreateLines();
+                           UpdateSampleHtml()
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 4       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                CaptionML=[DAN=Skabelon;
+                           DEU=Vorlage;
+                           ENU=Template;
+                           ESP=Plantilla;
+                           FRA=Modäle;
+                           NLD=Sjabloon;
+                           NOR=Mal;
+                           SVE=Mall];
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Code }
+
+    { 10  ;2   ;Field     ;
+                SourceExpr=Description }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr="Table border width";
+                OnValidate=BEGIN
+                             UpdateSampleHtml();
+                           END;
+                            }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr="Table border color";
+                OnValidate=BEGIN
+                             UpdateSampleHtml();
+                           END;
+                            }
+
+    { 74  ;1   ;Part      ;
+                SubPageLink=Type=FIELD(Type),
+                            Code=FIELD(Code),
+                            Merge Table No.=FIELD(Merge Table No.);
+                PagePartID=Page6175445;
+                PartType=Page;
+                ShowFilter=No;
+                UpdatePropagation=Both }
+
+    { 6   ;1   ;Group     ;
+                CaptionML=[DAN=Eksempel;
+                           DEU=Beispiel;
+                           ENU=Sample;
+                           ESP=Sample;
+                           FRA=êchantillon;
+                           NLD=Voorbeeld;
+                           NOR=Eksempel;
+                           SVE=Prov];
+                GroupType=Group }
+
+    { 5   ;2   ;Field     ;
+                Name=WebViewer;
+                ControlAddIn=[Microsoft.Dynamics.Nav.Client.WebPageViewer;PublicKeyToken=31bf3856ad364e35] }
+
+  }
+  CODE
+  {
+    VAR
+      WebViewerReady@1000 : Boolean;
+
+    LOCAL PROCEDURE CreateLines@1();
+    VAR
+      HtmlTableStyleLine@1000 : Record 6175324;
+    BEGIN
+      HtmlTableStyleLine.SETRANGE(Type,Type);
+      IF HtmlTableStyleLine.ISEMPTY() THEN BEGIN
+        HtmlTableStyleLine.Type := HtmlTableStyleLine.Type::"Style Template";
+        HtmlTableStyleLine.Code := Code;
+        HtmlTableStyleLine."Row Type" := HtmlTableStyleLine."Row Type"::"Top rows";
+        HtmlTableStyleLine.INSERT();
+        HtmlTableStyleLine."Row Type" := HtmlTableStyleLine."Row Type"::Rows;
+        HtmlTableStyleLine.INSERT();
+        HtmlTableStyleLine."Row Type" := HtmlTableStyleLine."Row Type"::"Bottom rows";
+        HtmlTableStyleLine.INSERT();
+      END;
+    END;
+
+    LOCAL PROCEDURE UpdateSampleHtml@3();
+    VAR
+      HtmlTableStyle@1000 : Record 6175322;
+    BEGIN
+      IF HtmlTableStyle.GET(Type,Code,"Merge Table No.") THEN
+        CurrPage.WebViewer.SetContent(HtmlTableStyle.GetHtmlSample());
+    END;
+
+    EVENT WebViewer@-5::ControlAddInReady@11(callbackUrl@1000 : Text);
+    BEGIN
+      WebViewerReady := TRUE;
+      UpdateSampleHtml();
+    END;
+
+    EVENT WebViewer@-5::DocumentReady@12();
+    BEGIN
+    END;
+
+    EVENT WebViewer@-5::Callback@13(data@1000 : Text);
+    BEGIN
+    END;
+
+    EVENT WebViewer@-5::Refresh@14(callbackUrl@1000 : Text);
+    BEGIN
+    END;
+
+    BEGIN
+    {
+      CurrPage.BodyHTMLMessage.EnableEditing(EMailIsEditable);
+      IF DOEMail.UseXml THEN
+        CurrPage.BodyHTMLMessage.SetEmailTemplate(DOEMail.GetMailBodyAndCIDAttachemntsAsXmlDocument,FALSE)
+      ELSE
+        CurrPage.BodyHTMLMessage.SetHTML(MailBody);
+      EditorInitCompleted := TRUE;
+    }
+    END.
+  }
+}
+

@@ -1,0 +1,82 @@
+OBJECT Table 6175325 CDO Automatic Document
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-09-24;
+    Time=09:40:37;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Automatisk dokument;
+               DEU=Automatische Dokumente;
+               ENU=Automatic Document;
+               ESP=Documento autom tico;
+               FRA=Document automatique;
+               NLD=Automatisch document];
+    LookupPageID=Page6175446;
+    DrillDownPageID=Page6175446;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code10        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode];
+                                                   NotBlank=Yes }
+    { 10  ;   ;Automatic Period Statement;Code10  ;TableRelation="CDO Automatic Period Statement";
+                                                   CaptionML=[DAN=Automatisk Periodeopg›relse;
+                                                              DEU=Automatischer periodischer Kontoauszug;
+                                                              ENU=Automatic Period Statement;
+                                                              ESP=Extracto autom tico periodo;
+                                                              FRA=Relev‚ automatique de p‚riode;
+                                                              NLD=Automatisch Periodiek Afschrift] }
+    { 14  ;   ;Automatic Due Date Statement;Code10;TableRelation="CDO Aut. Due Date Statement";
+                                                   CaptionML=[DAN=Automatisk forfaldsdato kontoudtog;
+                                                              DEU=Automatischer F„lligkeits-Kontoauszug;
+                                                              ENU=Automatic Due Date Statement;
+                                                              ESP=Extracto autom tico fecha vencimiento;
+                                                              FRA=Relev‚ de date d'‚ch‚ance automatique;
+                                                              NLD=Automatische vervaldatum statement] }
+    { 20  ;   ;Automatic Finance Charge;Code10    ;CaptionML=[DAN=Automatisk rentenota;
+                                                              DEU=Automatische Zinsrechnung;
+                                                              ENU=Automatic Finance Charge;
+                                                              ESP=Cargo financiero autom tico;
+                                                              FRA=Frais de financement automatique;
+                                                              NLD=Automatische financieringstoeslag] }
+    { 21  ;   ;Automatic Reminder  ;Code10        ;CaptionML=[DAN=Automatisk rykker;
+                                                              DEU=Automatische Mahnung;
+                                                              ENU=Automatic Reminder;
+                                                              ESP=Recordatorio autom tico;
+                                                              FRA=Rappel automatique;
+                                                              NLD=Automatische Herinnering] }
+    { 50  ;   ;Used By             ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CDO Customer Setup" WHERE (Automatic Documents=FIELD(Code)));
+                                                   CaptionML=[DAN=Brugt af;
+                                                              DEU=Verwendet von;
+                                                              ENU=Used By;
+                                                              ESP=Usado por;
+                                                              FRA=Utilis‚ par;
+                                                              NLD=Gebruikt door];
+                                                   BlankZero=Yes;
+                                                   Editable=No }
+  }
+  KEYS
+  {
+    {    ;Code                                    ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+    { 1   ;DropDown            ;Code                                     }
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

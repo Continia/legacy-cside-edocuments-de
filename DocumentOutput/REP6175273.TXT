@@ -1,0 +1,92 @@
+OBJECT Report 6175273 CDO UpdateE-MailLog(Ver. 1.39)
+{
+  OBJECT-PROPERTIES
+  {
+    Date=21-08-24;
+    Time=07:54:05;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+    ProcessingOnly=Yes;
+  }
+  DATASET
+  {
+    { 1   ;    ;DataItem;CDO E-Mail Log      ;
+               DataItemTable=Table6175273;
+               DataItemTableView=SORTING(Entry No.);
+               OnPreDataItem=BEGIN
+                               Window.OPEN('Entry No. #1##################');
+                             END;
+
+               OnAfterGetRecord=BEGIN
+                                  Window.UPDATE(1,"Entry No.");
+                                  RecID := "Record ID";
+                                  RecRef := RecID.GETRECORD;
+                                  RecRef.FIND;
+                                  SetFields;
+                                  MODIFY;
+                                  RecRef.CLOSE;
+                                END;
+                                 }
+
+  }
+  REQUESTPAGE
+  {
+    PROPERTIES
+    {
+    }
+    CONTROLS
+    {
+    }
+  }
+  LABELS
+  {
+  }
+  CODE
+  {
+    VAR
+      Window@1002 : Dialog;
+      RecRef@1000 : RecordRef;
+      RecID@1001 : RecordID;
+
+    [External]
+    PROCEDURE SetFields@1160040000();
+    VAR
+      PrimaryKeyRef@1160040004 : KeyRef;
+      KeyFldRef@1160040003 : FieldRef;
+      NoOfPrimaryKeyFields@1160040001 : Integer;
+      i@1160040000 : Integer;
+    BEGIN
+      PrimaryKeyRef := RecRef.KEYINDEX(1);
+      NoOfPrimaryKeyFields := PrimaryKeyRef.FIELDCOUNT;
+      IF NoOfPrimaryKeyFields > 2 THEN
+        NoOfPrimaryKeyFields := 2;
+      FOR i := 1 TO NoOfPrimaryKeyFields DO BEGIN
+        KeyFldRef := PrimaryKeyRef.FIELDINDEX(i);
+        CASE i OF
+          1:
+            BEGIN
+              "CDO E-Mail Log"."Primary Key Field 1 No." := KeyFldRef.NUMBER;
+              "CDO E-Mail Log"."Primary Key Field 1 Value" := FORMAT(KeyFldRef.VALUE,0,2);
+            END;
+          2:
+            BEGIN
+              "CDO E-Mail Log"."Primary Key Field 2 No." := KeyFldRef.NUMBER;
+              "CDO E-Mail Log"."Primary Key Field 2 Value" := FORMAT(KeyFldRef.VALUE,0,2);
+            END;
+        END;
+      END;
+      CLEAR(KeyFldRef);
+      CLEAR(PrimaryKeyRef);
+    END;
+
+    BEGIN
+    END.
+  }
+  RDLDATA
+  {
+  }
+}
+

@@ -1,0 +1,1231 @@
+OBJECT Codeunit 6225531 CTS-CDN Create eBilling
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=20:36:11;
+    Version List=DNW114.00.00.25.04x;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6225510=im,
+                TableData 6225511=i;
+    OnRun=VAR
+            SalesInvoiceHeader@6086220 : Record 112;
+          BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CDNCreateEDocument@6086220 : Codeunit 6225500;
+      CDNExportMgt@6086232 : Codeunit 6086234;
+      CDNIsoMgt@6086231 : Codeunit 6086233;
+      CDOProxy@6086229 : Codeunit 6086225;
+      CDNVariantDataMgt@1000 : Codeunit 6225515;
+      NetworkManagement@1003 : Codeunit 6225517;
+      NetworkProfile@6086228 : Record 6086222;
+      Participation@6086227 : Record 6086225;
+      CDNParticipIdType@6086226 : Record 6086224;
+      CDNDocument@6086225 : Record 6086229;
+      CustomerSetup@6086223 : Record 6086236;
+      CompanyInformation@6086222 : Record 79;
+      DocumentInProgress@1001 : TextConst '@@@="%1=Document No,%2=Document Status";DAN=Dokumentet kan ikke oprettes, fordi %1 allerede er %2;DEU=Das Dokument kann nicht erstellt werden, da %1 bereits %2 ist;ENU=Document can not be created because %1 is already %2;ESP=No se puede crear el documento porque %1 ya est  %2;FIN=Asiakirjaa ei voida luoda, koska %1 on jo %2;FRA=Le document ne peut pas ˆtre cr‚‚ car %1 est d‚j… %2;NLD=Het Document kan niet worden gemaakt omdat %1 al %2 is;NOR=Dokumentet kan ikke opprettes fordi %1 allerede er %2;PLK=Nie mo¾na utworzy† dokumentu, poniewa¾ %1 wynosi ju¾ %2;SVE=Dokumentet kan inte skapas eftersom %1 redan „r %2;PTG=O documento nÆo pode ser criado porque %1 j  ‚ %2';
+      eCase@1002 : Record 6225520;
+
+    PROCEDURE CreateEBillingDocument@6086221(DocHeader@6086220 : Variant;VAR eBillingHeader@1011 : Record 6225510);
+    VAR
+      SalesInvoiceLine@6086249 : Record 113;
+      GLSetup@6086234 : Record 98;
+      TempSalespersonPurchaser@6086235 : TEMPORARY Record 13;
+      TempCompanyInformation@1000 : TEMPORARY Record 79;
+      TempCustomer@6086237 : TEMPORARY Record 18;
+      TempContact@6086238 : TEMPORARY Record 5050;
+      TempShiptoAddress@6086239 : TEMPORARY Record 222;
+      TempAllowanceCharge@1007 : TEMPORARY Record 6225533;
+      TempeBillingLine@1008 : TEMPORARY Record 6225511;
+      XMLStructureSetup@1010 : Record 6225504;
+      CustomerVATIdType@1016 : Record 6086224;
+      PartyTaxScheme@1019 : Record 6225532;
+      CompanyIDType@1022 : Record 6086224;
+      TempVATSpecification@1006 : TEMPORARY Record 6225542;
+      LocalizationMgt@1021 : Codeunit 6086235;
+      eDocDataLibrary@1018 : Codeunit 6225518;
+      IdentifierMgt@1024 : Codeunit 6225603;
+      eCaseMgt@1015 : Codeunit 6225521;
+      CodeListMgt@1003 : Codeunit 6225602;
+      SendingProfile@1030 : Codeunit 6225507;
+      ShipToGLN@6086240 : Text[13];
+      DeliveryStartDate@6086244 : Date;
+      DeliveryEndDate@6086242 : Date;
+      PaymentMeansCode@6086241 : Code[2];
+      PaymentType@6086247 : 'Bank,KID,FIK';
+      PaymentID@6086246 : Text[1024];
+      AccountID@6086245 : Code[50];
+      FinancialInstitutionBranchID@6086243 : Text[1024];
+      DueDate@6086248 : Date;
+      DiscountAmount@6086222 : Decimal;
+      I@6086250 : Integer;
+      InvoicePeriodStartDate@6086225 : Date;
+      InvoicePeriodEndDate@6086224 : Date;
+      InvoicePeriodDescriptionCode@6086223 : Code[50];
+      OrderReferenceID@6086228 : Code[50];
+      OrderReferenceSalesOrderID@6086227 : Code[50];
+      OrderReferenceHandled@6086226 : Boolean;
+      Filename@6086232 : Text[1024];
+      ID@6086231 : Text[1024];
+      TempBlob@6086230 : TEMPORARY Record 6192868;
+      AdditionalDocRefLoaded@6086229 : Boolean;
+      ReadStream@6086233 : InStream;
+      CustomerCountryCode@1001 : Code[10];
+      CustomerIdValue@1002 : Text[250];
+      PaymentTermsNode@1004 : Text[250];
+      PaymentTermsHandled@1005 : Boolean;
+      DocHeaderRef@1009 : RecordRef;
+      XMLStructureCode@1012 : Code[30];
+      ReceiverIdType@1014 : Record 6086224;
+      ReceiverIdValue@1017 : Text[250];
+      SenderIdType@1013 : Record 6086224;
+      CompanyID@1020 : Text[250];
+      CompanyScheme@1023 : Text[250];
+      BusDocRecordID@1025 : RecordID;
+      CustomerSetupHandled@1027 : Boolean;
+      Handled@1028 : Boolean;
+      ConditionalPaymentAmount@1029 : Decimal;
+    BEGIN
+      OnBeforeGetCustomerSetup(CustomerSetup,DocHeader,CustomerSetupHandled);
+      IF NOT CustomerSetupHandled THEN
+        IF NOT CustomerSetup.GET(CDNVariantDataMgt.GetBillToCustomer(DocHeader)) THEN BEGIN
+          CustomerSetup.INIT;
+          CustomerSetup."Customer No." := CDNVariantDataMgt.GetBillToCustomer(DocHeader);
+          CustomerSetup.INSERT;
+        END;
+      CompanyInformation.GET;
+
+      XMLStructureCode := CDNVariantDataMgt.GetXMLStructure(CustomerSetup."Electronic Format",DocHeader);
+      XMLStructureSetup.GET(XMLStructureCode);
+
+      Handled := FALSE;
+      OnBeforeGetParticipation(Participation,CustomerSetup,DocHeader,Handled);
+      IF NOT Handled THEN BEGIN
+        Participation.SETCURRENTKEY("CDN GUID");
+        Participation.SETRANGE("CDN GUID",CustomerSetup."Participation GUID");
+        Participation.FINDFIRST;
+      END;
+
+      IdentifierMgt.GetCustomerParticipantInfo(CustomerSetup,CustomerSetup."CDN Receiver ID Type",CustomerSetup."CDN Receiver ID Value");
+
+      SendingProfile.SelectNetworkProfile(NetworkProfile,CustomerSetup,XMLStructureSetup,TRUE);
+
+      CDNVariantDataMgt.GetRecordId(DocHeader,BusDocRecordID);
+
+      eBillingHeader.INIT;
+      eBillingHeader.Type := CDNVariantDataMgt.GeteBillingType(DocHeader);
+      eBillingHeader."Network Profile" := NetworkProfile."System ID";
+      eBillingHeader."Network Name" := NetworkProfile."Network Name";
+      eBillingHeader."Profile ID" := NetworkProfile."Process Identifier";
+      eBillingHeader."Participation GUID" := Participation."CDN GUID";
+      eBillingHeader."Business Record ID" := BusDocRecordID;
+      eBillingHeader."XML Structure Code" := XMLStructureCode;
+      eBillingHeader.INSERT(TRUE);
+      IF NOT eCaseMgt.HasCaseRelation(DocHeader) THEN
+        eCaseMgt.InitiateCase(DocHeader,eCase.Type::Sale);
+      eCaseMgt.CopyCaseRelation(DocHeader,eBillingHeader);
+
+      // General Information
+      CDNCreateEDocument.SetParticipation(Participation);
+      eBillingHeader."Document Status" := eBillingHeader."Document Status"::Draft;
+      eBillingHeader.Direction := eBillingHeader.Direction::Outgoing;
+      DocHeaderRef.GETTABLE(DocHeader);
+
+      eBillingHeader."Document ID" := CDNVariantDataMgt.GetDocumentNo(DocHeader);
+      eBillingHeader."Issue Date" := CDNVariantDataMgt.GetPostingDate(DocHeader);
+      eBillingHeader."Due Date" := CDNVariantDataMgt.GetDueDate(DocHeader);
+      eBillingHeader."Document Type Code" := CDNVariantDataMgt.GetUNCL1001Code(DocHeader); // UNCL1001 subset
+      eBillingHeader."Buyer Reference" :=  CDNVariantDataMgt.GetYourReference(DocHeader);
+
+      // Header Notes
+      CreateNotes(eBillingHeader.Type,eBillingHeader."No.",eBillingHeader."XML Structure Code",CDNVariantDataMgt.GetDocumentNo(DocHeader),0);
+
+      // Currency
+      IF CDNVariantDataMgt.GetCurrencyCode(DocHeader) = '' THEN BEGIN
+        GLSetup.GET;
+        eBillingHeader."Currency Code" := GLSetup."LCY Code";
+      END ELSE
+        eBillingHeader."Currency Code" := CDNVariantDataMgt.GetCurrencyCode(DocHeader);
+
+      // Reference
+      OrderReferenceID := CDNVariantDataMgt.GetExternalDocumentNo(DocHeader);
+      OrderReferenceSalesOrderID := CDNVariantDataMgt.GetOrderNo(DocHeader);
+      OnBeforeSetOrderReference(DocHeader,OrderReferenceID,OrderReferenceSalesOrderID,OrderReferenceHandled);
+      IF NOT OrderReferenceHandled THEN
+        CDNCreateEDocument.CreateReference(eBillingHeader,eBillingHeader."Buyer Reference",OrderReferenceID,OrderReferenceSalesOrderID);
+
+      // Billing Reference
+      CDNCreateEDocument.CreateBillingReference(eBillingHeader,DocHeader);
+
+      // Invoice Period
+      OnBeforeSetInvPeriodHeader(DocHeader,InvoicePeriodStartDate,InvoicePeriodEndDate,InvoicePeriodDescriptionCode);
+      CDNCreateEDocument.CreateInvoicePeriod(eBillingHeader,InvoicePeriodStartDate,InvoicePeriodEndDate,InvoicePeriodDescriptionCode);
+
+      // Additional Document
+      OnCreateAdditionalDocRef(DocHeader,TempBlob,Filename,ID,AdditionalDocRefLoaded);
+      IF AdditionalDocRefLoaded THEN BEGIN
+        TempBlob.Blob.CREATEINSTREAM(ReadStream);
+        CDNCreateEDocument.CreateAdditionalDocRef(eBillingHeader,ReadStream,Filename,ID);
+      END;
+
+      // AccountingSupplierParty
+      CreateTempSalesPerson(DocHeader,TempSalespersonPurchaser);
+      CreateTempCompanyInformation(TempCompanyInformation);
+      SenderIdType.GET(Participation."Identifier Type ID");
+      eBillingHeader."Vendor Endpoint Id" := IdentifierMgt.ValidateEndPointID(SenderIdType,Participation."Identifier Value",TempCompanyInformation."Country/Region Code");
+      eBillingHeader."Vendor Endpoint Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(SenderIdType,eBillingHeader,eBillingHeader.FIELDNO("Vendor Endpoint Scheme"));
+      eBillingHeader."Vendor Network Profile ID" := SenderIdType."System ID";
+      OnBeforeCreateSupplierParty(eBillingHeader,DocHeader,TempSalespersonPurchaser,TempCompanyInformation);
+      CDNCreateEDocument.CreateSupplierParty(DATABASE::"CTS-CDN eBilling Header",eBillingHeader.Type,eBillingHeader."No.",TempSalespersonPurchaser,TempCompanyInformation);
+
+      // Party Tax Scheme
+      CompanyIDType.GetVATIdTypeForCountry(TempCompanyInformation."Country/Region Code",NetworkProfile."Network Name",FALSE);
+      CompanyID := eDocDataLibrary.TranslateVATToTaxCompanyID(LocalizationMgt.GetCompanyIdentifier(TempCompanyInformation,CompanyIDType,FALSE),TempCompanyInformation."Country/Region Code");
+      CDNCreateEDocument.CreateTaxScheme(DATABASE::"CTS-CDN eBilling Header",eBillingHeader.Type,eBillingHeader."No.",CompanyID,CompanyIDType,PartyTaxScheme."Party Type"::AccountingSupplier);
+
+      // Party Identification Supplier
+      OnBeforeCreateSupplierPartyIdentification(eBillingHeader,DocHeader,TempCompanyInformation);
+      CDNCreateEDocument.CreateSupplierPartyIdentification(DATABASE::"CTS-CDN eBilling Header",eBillingHeader.Type,eBillingHeader."No.",TempCompanyInformation,Participation."Network Name");
+
+      // AccountingCustomerParty
+      IF CustomerSetup."Use Doc. Info. CustomerParty" THEN
+        CreateTempCustomerFromDoc(DocHeader,TempCustomer)
+      ELSE
+        CreateTempCustomer(DocHeader,TempCustomer);
+      CreateTempContact(DocHeader,TempContact);
+      ReceiverIdType.GET(CustomerSetup."CDN Receiver ID Type");
+      eBillingHeader."Customer Endpoint Id" :=  IdentifierMgt.ValidateEndPointID(ReceiverIdType,CustomerSetup."CDN Receiver ID Value",TempCustomer."Country/Region Code");
+      eBillingHeader."Customer Endpoint Id"  := IdentifierMgt.GetCanonicalIdValue(ReceiverIdType."System ID",eBillingHeader."Customer Endpoint Id" );
+      eBillingHeader."Customer Endpoint Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(ReceiverIdType,eBillingHeader,eBillingHeader.FIELDNO("Customer Endpoint Scheme"));
+      eBillingHeader."Cust. Network Profile ID" := ReceiverIdType."System ID";
+      CustomerVATIdType.GetDefIdTypeForCountry(TempCustomer."Country/Region Code",NetworkProfile."Network Name",FALSE);
+      OnBeforeCreateCustomerParty(eBillingHeader,DocHeader,TempCustomer,TempContact,CustomerVATIdType,CustomerIdValue);
+      CDNCreateEDocument.CreateCustomerParty(DATABASE::"CTS-CDN eBilling Header",eBillingHeader.Type,eBillingHeader."No.",TempCustomer,TempContact,CustomerVATIdType,CustomerIdValue);
+
+      // Party Tax Scheme
+      CompanyID := eDocDataLibrary.TranslateVATToTaxCompanyID(LocalizationMgt.GetCustomerIdentifier(TempCustomer,CustomerVATIdType,FALSE),TempCustomer."Country/Region Code");
+      CDNCreateEDocument.CreateTaxScheme(DATABASE::"CTS-CDN eBilling Header",eBillingHeader.Type,eBillingHeader."No.",CompanyID,CustomerVATIdType,PartyTaxScheme."Party Type"::AccountingCustomer);
+
+      // Party Identification Customer
+      eDocDataLibrary.SetCustomerIDTypeAndCustomerID(TempCustomer,CustomerVATIdType,CustomerIdValue,NetworkProfile."Network Name");
+      OnBeforeCreateCustomerPartyIdentification(eBillingHeader,DocHeader,TempCustomer,CustomerVATIdType,CustomerIdValue);
+      CDNCreateEDocument.CreateCustomerPartyIdentification(DATABASE::"CTS-CDN eBilling Header",eBillingHeader.Type,eBillingHeader."No.",TempCustomer,CustomerVATIdType,CustomerIdValue);
+
+      // Delivery
+      CreateShipToAddress(DocHeader,TempShiptoAddress,ShipToGLN);
+      DeliveryStartDate := CDNVariantDataMgt.GetShipmentDate(DocHeader);
+      OnBeforeCreateDelivery(eBillingHeader,DocHeader,TempShiptoAddress,ShipToGLN,DeliveryStartDate,DeliveryEndDate);
+      CDNCreateEDocument.CreateDelivery(eBillingHeader,TempShiptoAddress,ShipToGLN,DeliveryStartDate,DeliveryEndDate);
+
+      // PaymentMeans
+      CreatePaymentMeans(eBillingHeader,DocHeader,PaymentMeansCode,PaymentType,PaymentID,AccountID,FinancialInstitutionBranchID,DueDate);
+      OnBeforeCreatePaymentMeans(eBillingHeader,DocHeader,PaymentMeansCode,PaymentType,PaymentID,AccountID,FinancialInstitutionBranchID,DueDate);
+      CDNCreateEDocument.CreatePaymentMeans(DATABASE::"CTS-CDN eBilling Header",eBillingHeader.Type,eBillingHeader."No.",PaymentMeansCode,PaymentType,PaymentID,AccountID,FinancialInstitutionBranchID,DueDate);
+
+      // Payment Terms
+      CreatePaymentTerms(DocHeader,eBillingHeader."XML Structure Code",PaymentTermsNode);
+      OnBeforeCreatePaymentTerms(eBillingHeader,DocHeader,PaymentTermsNode);
+      eBillingHeader."Payment Terms Note" := PaymentTermsNode;
+
+      // Discount
+      DiscountAmount := GetDiscountAmount(DocHeader);
+
+      // eBillingLines
+      CreateEBillingLines(eBillingHeader,DocHeader,TempeBillingLine,TempAllowanceCharge);
+      OnBeforeCreateEBillingLine(eBillingHeader,TempeBillingLine);
+      IF TempeBillingLine.FINDSET THEN
+        REPEAT
+          CDNCreateEDocument.CreateeBillingLine(TempeBillingLine);
+          // TaxSubTotal Line
+          CreateVATSpecificationLine(eBillingHeader,TempeBillingLine,TempVATSpecification);
+          OnBeforeCreateVATSpecificationLine(eBillingHeader,DocHeader,TempVATSpecification);
+          CDNCreateEDocument.CreateVATSpecificationLine(TempVATSpecification);
+        UNTIL TempeBillingLine.NEXT = 0;
+      CreateConditionalPaymentCharge(DocHeader,TempeBillingLine,TempAllowanceCharge);
+
+      // Allowance Charge
+      TempAllowanceCharge.RESET;
+      OnBeforeCreateAllowanceCharge(eBillingHeader,DocHeader,TempAllowanceCharge);
+      IF TempAllowanceCharge.FINDSET THEN
+        REPEAT
+          CDNCreateEDocument.CreateAllowanceCharge(TempAllowanceCharge);
+        UNTIL TempAllowanceCharge.NEXT = 0;
+
+      // TaxSubTotal Header
+      CreateVATSpecificationHeader(eBillingHeader,TempeBillingLine,TempVATSpecification,TempAllowanceCharge);
+      OnBeforeCreateVATSpecificationHeader(eBillingHeader,DocHeader,TempVATSpecification,TempAllowanceCharge);
+      IF TempVATSpecification.FINDSET THEN
+        REPEAT
+          CDNCreateEDocument.CreateVATSpecificationHeader(TempVATSpecification);
+        UNTIL TempVATSpecification.NEXT = 0;
+
+      ConditionalPaymentAmount := GetConditionalPaymentAmount(TempAllowanceCharge,TempeBillingLine);
+
+      // Monetary Total
+      eBillingHeader."Line Amount Net" := CDNVariantDataMgt.GetAmount(DocHeader) + DiscountAmount;                        // LineExtensionAmount
+      eBillingHeader.Amount := CDNVariantDataMgt.GetAmount(DocHeader);                                                    // TaxExclusiveAmount
+      eBillingHeader."Amount Incl. VAT" := CDNVariantDataMgt.GetAmountInclVAT(DocHeader);                                 // TaxInclusiveAmount
+      eBillingHeader."Discount Amount" := DiscountAmount + ConditionalPaymentAmount;                                      // AllowanceTotalAmount
+      eBillingHeader."Charge Amount" := ConditionalPaymentAmount;                                                         // ChargeTotalAmount
+      eBillingHeader."Prepaid Amount" := 0;                                                                               // PrepaidAmount
+      eBillingHeader."Rounding Amount" := 0;                                                                              // PayableRoundingAmount
+      eBillingHeader."Payable Amount" := CDNVariantDataMgt.GetAmountInclVAT(DocHeader);                                   // PayableAmount
+      eBillingHeader."VAT Amount" := CDNVariantDataMgt.GetAmountInclVAT(DocHeader) - CDNVariantDataMgt.GetAmount(DocHeader);
+
+      eBillingHeader.HandleLineAmounts;
+      eBillingHeader.MODIFY;
+
+      CDNCreateEDocument.FillMissingValuesWithDefault(eBillingHeader);
+      eBillingHeader.GET(eBillingHeader.RECORDID);
+
+      OnAfterCreateEDocument(DocHeader,eBillingHeader);
+    END;
+
+    LOCAL PROCEDURE CreateTempSalesPerson@6086227(Rec@6086220 : Variant;VAR TempSalespersonPurchaser@6086221 : Record 13);
+    VAR
+      SalespersonPurchaser@6086222 : Record 13;
+    BEGIN
+      IF SalespersonPurchaser.GET(CDNVariantDataMgt.GetSalesPersonCode(Rec)) THEN
+        TempSalespersonPurchaser.TRANSFERFIELDS(SalespersonPurchaser);
+
+      IF TempSalespersonPurchaser.Name = '' THEN
+        TempSalespersonPurchaser.Name := CompanyInformation."Contact Person";
+
+      IF TempSalespersonPurchaser."Phone No." = '' THEN
+        TempSalespersonPurchaser."Phone No." := CompanyInformation."Phone No.";
+
+      IF TempSalespersonPurchaser."E-Mail" = '' THEN
+        TempSalespersonPurchaser."E-Mail" := CompanyInformation."E-Mail";
+    END;
+
+    LOCAL PROCEDURE GetConditionalPaymentAmount@34(VAR TempHeaderAllowanceCharge@1000 : TEMPORARY Record 6225533;VAR TempEBillingLine@1001 : TEMPORARY Record 6225511) : Decimal;
+    VAR
+      IsHandled@1002 : Boolean;
+      ReturnValue@1003 : Decimal;
+    BEGIN
+      OnBeforeGetConditionalPrepaymentAmount(TempHeaderAllowanceCharge,TempEBillingLine,IsHandled,ReturnValue);
+      IF IsHandled THEN
+          EXIT(ReturnValue);
+
+      TempHeaderAllowanceCharge.RESET();
+      TempHeaderAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      TempHeaderAllowanceCharge.SETRANGE("Header Type",TempEBillingLine."Document Type");
+      TempHeaderAllowanceCharge.SETRANGE("Document No.",TempEBillingLine."Document No.");
+      TempHeaderAllowanceCharge.SETRANGE("Reason Code",'ZZZ');
+      TempHeaderAllowanceCharge.SETRANGE(Charge,TRUE);
+      IF TempHeaderAllowanceCharge.FINDFIRST() THEN
+          EXIT(TempHeaderAllowanceCharge.Amount);
+    END;
+
+    LOCAL PROCEDURE GetPaymentDiscount@35(DocHeader@1000 : Variant) : Decimal;
+    VAR
+      VariantDataMgt@1001 : Codeunit 6225515;
+      IsHandled@1002 : Boolean;
+      ReturnValue@1003 : Decimal;
+      GeneralLedgerSetup@1004 : Record 98;
+    BEGIN
+      OnBeforeGetPaymentDiscount(DocHeader,IsHandled,ReturnValue);
+      IF IsHandled THEN
+          EXIT(ReturnValue);
+
+      GeneralLedgerSetup.GET();
+
+      IF NOT GeneralLedgerSetup."Pmt. Disc. Excl. VAT" THEN
+          EXIT(0);
+
+      ReturnValue := VariantDataMgt.GetPaymentDiscount(DocHeader);
+      IF (GeneralLedgerSetup."VAT Tolerance %" < ReturnValue) THEN
+        ReturnValue := GeneralLedgerSetup."VAT Tolerance %";
+
+      EXIT(ReturnValue)
+    END;
+
+    LOCAL PROCEDURE CreateTempCompanyInformation@1(VAR TempCompanyInformation@6086221 : TEMPORARY Record 79);
+    VAR
+      Customer@6086222 : Record 18;
+      Contact@6086223 : Record 5050;
+    BEGIN
+      TempCompanyInformation.TRANSFERFIELDS(CompanyInformation);
+    END;
+
+    LOCAL PROCEDURE CreateTempCustomer@6086240(Rec@6086220 : Variant;VAR TempCustomer@6086221 : TEMPORARY Record 18);
+    VAR
+      Customer@6086222 : Record 18;
+      Contact@6086223 : Record 5050;
+    BEGIN
+      IF CustomerSetup."Use Sell-to Information" THEN
+        Customer.GET(CDNVariantDataMgt.GetSellToCustomer(Rec))
+      ELSE
+        Customer.GET(CDNVariantDataMgt.GetBillToCustomer(Rec));
+
+      TempCustomer.TRANSFERFIELDS(Customer);
+
+      TempCustomer."Country/Region Code" := GetCustCountryCode(TempCustomer);
+    END;
+
+    LOCAL PROCEDURE CreateTempCustomerFromDoc@6086226(Rec@6086220 : Variant;VAR TempCustomer@6086221 : TEMPORARY Record 18);
+    BEGIN
+      IF CustomerSetup."Use Sell-to Information" THEN BEGIN
+        TempCustomer."No." := CDNVariantDataMgt.GetSellToCustomer(Rec);
+        TempCustomer.Name := CDNVariantDataMgt.GetSellToCustomerName(Rec);
+        TempCustomer.Address := CDNVariantDataMgt.GetSellToCustomerAddress(Rec);
+        TempCustomer."Address 2" := CDNVariantDataMgt.GetSellToCustomerAddress2(Rec);
+        TempCustomer.City := CDNVariantDataMgt.GetSellToCustomerCity(Rec);
+        TempCustomer."Post Code" := CDNVariantDataMgt.GetSellToCustomerPostCode(Rec);
+        TempCustomer."Country/Region Code" := CDNVariantDataMgt.GetSellToCustomerCountryRegion(Rec);
+      END ELSE BEGIN
+        TempCustomer."No." := CDNVariantDataMgt.GetBillToCustomer(Rec);
+        TempCustomer.Name := CDNVariantDataMgt.GetBillToCustomerName(Rec);
+        TempCustomer.Address := CDNVariantDataMgt.GetBillToCustomerAddress(Rec);
+        TempCustomer."Address 2" := CDNVariantDataMgt.GetBillToCustomerAddress2(Rec);
+        TempCustomer.City := CDNVariantDataMgt.GetBillToCustomerCity(Rec);
+        TempCustomer."Post Code" := CDNVariantDataMgt.GetBillToCustomerPostCode(Rec);
+        TempCustomer."Country/Region Code" := CDNVariantDataMgt.GetBillToCustomerCountryRegion(Rec);
+      END;
+
+      TempCustomer."VAT Registration No." := CDNVariantDataMgt.GetVATRegistrationNo(Rec);
+    END;
+
+    LOCAL PROCEDURE CreateTempContact@6086242(Rec@6086220 : Variant;VAR TempContact@6086221 : TEMPORARY Record 5050);
+    VAR
+      Contact@6086222 : Record 5050;
+      Customer@6086223 : Record 18;
+    BEGIN
+      IF Contact.GET(CDNVariantDataMgt.GetSellToContactNo(Rec)) THEN BEGIN
+        TempContact.TRANSFERFIELDS(Contact);
+        EXIT;
+      END;
+
+      IF CustomerSetup."Use Sell-to Information" THEN
+        Customer.GET(CDNVariantDataMgt.GetSellToCustomer(Rec))
+      ELSE
+        Customer.GET(CDNVariantDataMgt.GetBillToCustomer(Rec));
+
+      IF Contact.GET(Customer."Primary Contact No.") THEN BEGIN
+        TempContact.TRANSFERFIELDS(Contact);
+        EXIT;
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateShipToAddress@6086222(Rec@6086220 : Variant;VAR TempShiptoAddress@6086221 : TEMPORARY Record 222;VAR ShipToGLN@6086224 : Text[13]);
+    VAR
+      Customer@6086222 : Record 18;
+      ShiptoAddress@6086223 : Record 222;
+    BEGIN
+      IF ShiptoAddress.GET(CDNVariantDataMgt.GetSellToCustomer(Rec),CDNVariantDataMgt.GetShipToCode(Rec)) THEN BEGIN
+        TempShiptoAddress.TRANSFERFIELDS(ShiptoAddress);
+      END ELSE BEGIN
+        TempShiptoAddress.INIT;
+        TempShiptoAddress.Name := CDNVariantDataMgt.GetShipToName(Rec);
+        TempShiptoAddress.Address := CDNVariantDataMgt.GetShipToAddress(Rec);;
+        TempShiptoAddress."Address 2" := CDNVariantDataMgt.GetShipToAddress2(Rec);
+        TempShiptoAddress.City := CDNVariantDataMgt.GetShipToCity(Rec);
+        TempShiptoAddress."Post Code" := CDNVariantDataMgt.GetShipToPostCode(Rec);;
+        TempShiptoAddress."Country/Region Code" := CDNVariantDataMgt.GetShipToCountryRegion(Rec);
+      END;
+
+      Customer.GET(CDNVariantDataMgt.GetSellToCustomer(Rec));
+      IF CDOProxy.CustomerGLNFieldExists THEN
+        ShipToGLN := CDOProxy.GetCustomerGLN(Customer);
+    END;
+
+    LOCAL PROCEDURE CreatePaymentMeans@6086225(VAR eBillingHeader@6086227 : Record 6225510;Rec@6086226 : Variant;VAR PaymentMeansCode@6086225 : Code[2];VAR PaymentType@6086224 : 'Bank,KID,FIK';VAR PaymentID@6086223 : Text[1024];VAR AccountID@6086222 : Code[50];VAR FinancialInstitutionBranchID@6086221 : Text[1024];VAR DueDate@6086220 : Date);
+    BEGIN
+      PaymentMeansCode := GetPaymentMeansCode(PaymentType,eBillingHeader."Network Name");
+
+      IF PaymentType = PaymentType::Bank THEN BEGIN
+        IF CompanyInformation."Bank Account No." <> '' THEN BEGIN
+          IF AccountID = '' THEN
+            AccountID := DELCHR(CompanyInformation."Bank Account No.",'=',' ');
+          IF FinancialInstitutionBranchID = '' THEN
+            FinancialInstitutionBranchID := CompanyInformation."Bank Branch No."
+        END ELSE BEGIN
+          IF AccountID = '' THEN
+            AccountID := CompanyInformation.IBAN;
+          IF FinancialInstitutionBranchID = '' THEN
+            FinancialInstitutionBranchID := DELCHR(CompanyInformation."SWIFT Code",'=',' ');
+        END;
+      END;
+
+      DueDate := CDNVariantDataMgt.GetDueDate(Rec);
+    END;
+
+    LOCAL PROCEDURE CreatePaymentTerms@6(Rec@1001 : Variant;XMLStructureCode@1002 : Code[20];VAR PaymentTermsNode@1000 : Text[250]);
+    VAR
+      PaymentTerms@1006 : Record 3;
+      DiscDateCalc@1005 : Text[250];
+      NoOfDays@1004 : Integer;
+      LF@1003 : Char;
+    BEGIN
+      PaymentTerms.GET(CDNVariantDataMgt.GetPaymentTermsCode(Rec));
+      CASE XMLStructureCode OF
+        'XRECHNUNG':
+          BEGIN
+            DiscDateCalc := FORMAT(PaymentTerms."Discount Date Calculation");
+            IF DiscDateCalc <> '' THEN BEGIN
+              NoOfDays := CALCDATE(PaymentTerms."Discount Date Calculation",CDNVariantDataMgt.GetPostingDate(Rec)) - CDNVariantDataMgt.GetPostingDate(Rec);
+              LF := 10;
+              PaymentTermsNode := STRSUBSTNO('#SKONTO#TAGE=%1#PROZENT=%2#%3',NoOfDays,FORMAT(PaymentTerms."Discount %",0,'<Precision,2:2><Standard Format,9>'),FORMAT(LF)); // (BR-DE-18)
+            END ELSE
+              PaymentTermsNode := PaymentTerms.Description;
+          END;
+
+        'PEPPOL':
+          PaymentTermsNode := PaymentTerms.Description;
+
+        ELSE
+          PaymentTermsNode := PaymentTerms.Description;
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateVATSpecificationHeader@25(VAR eBillingHeader@1004 : Record 6225510;VAR TempEBillingLine@1007 : TEMPORARY Record 6225511;VAR TempVATSpecification@1001 : TEMPORARY Record 6225542;VAR TempAllowanceCharge@1000 : TEMPORARY Record 6225533);
+    VAR
+      VATProductPostingGroupCategory@1005 : Record 324;
+      CodeListMgt@1002 : Codeunit 6225602;
+    BEGIN
+      IF TempEBillingLine.FINDSET() THEN
+        REPEAT
+          TempVATSpecification.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+          TempVATSpecification.SETRANGE("Header Type",eBillingHeader.Type);
+          TempVATSpecification.SETRANGE("Document No.",eBillingHeader."No.");
+          TempVATSpecification.SETRANGE("VAT Category Id",TempVATSpecification.GetVatCategory(TempEBillingLine."VAT Category Id",TempEBillingLine."VAT Scheme Id"));
+          TempVATSpecification.SETRANGE("VAT %",TempEBillingLine."VAT %");
+          TempVATSpecification.SETRANGE("Document Line No.",0);
+          IF NOT TempVATSpecification.FINDFIRST THEN BEGIN
+            TempVATSpecification.INIT;
+            TempVATSpecification."Header Table No." := DATABASE::"CTS-CDN eBilling Header";
+            TempVATSpecification."Header Type" := eBillingHeader.Type;
+            TempVATSpecification."Document No." := eBillingHeader."No.";
+            TempVATSpecification."VAT Category Id (ISO)" := TempEBillingLine."VAT Category Id";
+            TempVATSpecification."VAT Scheme Id" := TempEBillingLine."VAT Scheme Id";
+            TempVATSpecification."VAT %" := TempEBillingLine."VAT %";
+            TempVATSpecification."Document Line No." := 0;
+            TempVATSpecification.INSERT(TRUE);
+          END;
+
+          TempVATSpecification."VAT Base Amount" += TempEBillingLine."VAT Base Amount";
+          TempVATSpecification."VAT Amount" += TempEBillingLine."Amount Incl. VAT" - TempEBillingLine.Amount;
+
+          IF TempVATSpecification."VAT Category Id (ISO)" IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE] THEN
+            TempVATSpecification."VAT Exemption Reason" := CodeListMgt.GetCodelistValueName(TempVATSpecification,TempVATSpecification.FIELDNO("VAT Category Id (ISO)"),TempVATSpecification."VAT Category Id (ISO)");
+
+          TempVATSpecification.MODIFY;
+        UNTIL TempEBillingLine.NEXT = 0;
+
+      CreateHeaderConditionalPaymentCharge(TempEBillingLine,TempVATSpecification,TempAllowanceCharge);
+
+      TempVATSpecification.RESET;
+      TempVATSpecification.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      TempVATSpecification.SETRANGE("Header Type",eBillingHeader.Type);
+      TempVATSpecification.SETRANGE("Document No.",eBillingHeader."No.");
+      TempVATSpecification.SETRANGE("Document Line No.",0);
+    END;
+
+    LOCAL PROCEDURE CreateHeaderConditionalPaymentCharge@37(VAR TempEBillingLine@1001 : TEMPORARY Record 6225511;VAR TempVATSpecification@1002 : TEMPORARY Record 6225542;VAR TempAllowanceCharge@1003 : TEMPORARY Record 6225533);
+    VAR
+      CodeListMgt@1000 : Codeunit 6225602;
+    BEGIN
+      TempAllowanceCharge.RESET();
+      TempAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      TempAllowanceCharge.SETRANGE("Header Type",TempEBillingLine."Document Type");
+      TempAllowanceCharge.SETRANGE("Document No.",TempEBillingLine."Document No.");
+      TempAllowanceCharge.SETRANGE("Reason Code",'ZZZ');
+      IF TempAllowanceCharge.FINDFIRST() THEN BEGIN
+          TempVATSpecification.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+          TempVATSpecification.SETRANGE("Header Type",TempEBillingLine."Document Type");
+          TempVATSpecification.SETRANGE("Document No.",TempEBillingLine."Document No.");
+          TempVATSpecification.SETRANGE("Document Line No.",0);
+          TempVATSpecification.SETRANGE("VAT Category Id",TempVATSpecification.GetVatCategory(GetTaxCategoryE(),TempAllowanceCharge."VAT Scheme Id"));
+          TempVATSpecification.SETRANGE("VAT %",0);
+          IF NOT TempVATSpecification.FINDFIRST THEN BEGIN
+              TempVATSpecification.INIT;
+              TempVATSpecification."Header Table No." := DATABASE::"CTS-CDN eBilling Header";
+              TempVATSpecification."Header Type" := TempEBillingLine."Document Type";
+              TempVATSpecification."Document No." := TempEBillingLine."Document No.";
+              TempVATSpecification."VAT Category Id (ISO)" := GetTaxCategoryE();
+              TempVATSpecification."VAT Scheme Id" := TempAllowanceCharge."VAT Scheme Id";
+              TempVATSpecification."VAT Exemption Reason" := CodeListMgt.GetCodelistValueName(TempVATSpecification,TempVATSpecification.FIELDNO("VAT Category Id (ISO)"),TempVATSpecification."VAT Category Id (ISO)");
+              TempVATSpecification."VAT %" := 0;
+              TempVATSpecification."VAT Base Amount" := TempAllowanceCharge.Amount;
+              TempVATSpecification."Document Line No." := 0;
+              TempVATSpecification.INSERT(TRUE);
+          END ELSE BEGIN
+              TempVATSpecification."VAT Base Amount" += TempAllowanceCharge.Amount;
+              TempVATSpecification.MODIFY;
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateHeaderDiscount@17(VAR TempEBillingLine@1004 : TEMPORARY Record 6225511;VAR TempHeaderAllowanceCharge@1002 : TEMPORARY Record 6225533;DocHeader@1006 : Variant;DocLines@1000 : RecordRef;NetworkProfile@1005 : Text[30]);
+    VAR
+      VATPostingSetup@1003 : Record 325;
+      EntryNo@1001 : Integer;
+      InvoiceDiscountAmount@1007 : Decimal;
+    BEGIN
+      InvoiceDiscountAmount := CDNVariantDataMgt.GetLineInvoiceDiscountAmount(DocLines);
+      IF InvoiceDiscountAmount = 0 THEN
+        EXIT;
+
+      TempHeaderAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      TempHeaderAllowanceCharge.SETRANGE("Header Type",TempEBillingLine."Document Type");
+      TempHeaderAllowanceCharge.SETRANGE("Document No.",TempEBillingLine."Document No.");
+      TempHeaderAllowanceCharge.SETRANGE("VAT Category Id",TempEBillingLine."VAT Category Id");
+      TempHeaderAllowanceCharge.SETRANGE("VAT %",TempEBillingLine."VAT %");
+      TempHeaderAllowanceCharge.SETRANGE("Document Line No.",0);
+      TempHeaderAllowanceCharge.SETRANGE("Reason Code",'95');
+      IF NOT TempHeaderAllowanceCharge.FINDFIRST THEN BEGIN
+        TempHeaderAllowanceCharge.RESET;
+        TempHeaderAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+        TempHeaderAllowanceCharge.SETRANGE("Header Type",TempEBillingLine."Document Type");
+        TempHeaderAllowanceCharge.SETRANGE("Document No.",TempEBillingLine."Document No.");
+        TempHeaderAllowanceCharge.SETRANGE("Document Line No.",0);
+        IF NOT TempHeaderAllowanceCharge.FINDLAST THEN
+          EntryNo := 1
+        ELSE
+          EntryNo := TempHeaderAllowanceCharge."Entry No." + 1;
+        TempHeaderAllowanceCharge.INIT;
+        TempHeaderAllowanceCharge."Header Table No." := DATABASE::"CTS-CDN eBilling Header";
+        TempHeaderAllowanceCharge."Header Type" := TempEBillingLine."Document Type";
+        TempHeaderAllowanceCharge."Document No." := TempEBillingLine."Document No.";
+        TempHeaderAllowanceCharge."Document Line No." := 0;
+        TempHeaderAllowanceCharge."Entry No." := EntryNo;
+        CLEAR(VATPostingSetup);
+        CDNVariantDataMgt.GetLineVATPostingSetup(DocLines,VATPostingSetup);
+        TempHeaderAllowanceCharge."VAT Category Id" := GetCodelistValidTaxCategory(NetworkProfile,VATPostingSetup,TempHeaderAllowanceCharge,TempHeaderAllowanceCharge.FIELDNO("VAT Category Id"));
+        TempHeaderAllowanceCharge."VAT Category Id Scheme" := TempEBillingLine."VAT Category Id Scheme";
+        TempHeaderAllowanceCharge."VAT Category Id Sch. CodeList" := TempEBillingLine."VAT Category Id Sch. CodeList";
+        TempHeaderAllowanceCharge.INSERT;
+      END;
+
+      TempHeaderAllowanceCharge.ID := FORMAT(EntryNo);
+      TempHeaderAllowanceCharge."Sequence Numeric" := EntryNo;
+      TempHeaderAllowanceCharge.Charge := FALSE;
+      TempHeaderAllowanceCharge."Reason Code" := '95';
+      TempHeaderAllowanceCharge."Reason Text" := 'Discount';
+      TempHeaderAllowanceCharge.Amount += InvoiceDiscountAmount;
+      // TempHeaderAllowanceCharge."Base Amount" := TempEBillingLine.Amount + InvoiceDiscountAmount;
+      TempHeaderAllowanceCharge."VAT %" := TempEBillingLine."VAT %";
+      TempHeaderAllowanceCharge."VAT Scheme Id" := TempEBillingLine."VAT Scheme Id";
+      TempHeaderAllowanceCharge.MODIFY;
+    END;
+
+    LOCAL PROCEDURE CreateHeaderPaymentDiscount@38(VAR TempEBillingLine@1004 : TEMPORARY Record 6225511;VAR TempHeaderAllowanceCharge@1002 : TEMPORARY Record 6225533;DocHeader@1006 : Variant;DocLines@1000 : RecordRef;VAR eBillingHeader@1005 : Record 6225510);
+    VAR
+      VATPostingSetup@1003 : Record 325;
+      EntryNo@1001 : Integer;
+      PaymentDiscountAmount@1007 : Decimal;
+    BEGIN
+      PaymentDiscountAmount := GetPaymentDiscount(DocHeader);
+      IF PaymentDiscountAmount = 0 THEN
+          EXIT;
+
+      TempHeaderAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      TempHeaderAllowanceCharge.SETRANGE("Header Type",TempEBillingLine."Document Type");
+      TempHeaderAllowanceCharge.SETRANGE("Document No.",TempEBillingLine."Document No.");
+      TempHeaderAllowanceCharge.SETRANGE("VAT Category Id",TempEBillingLine."VAT Category Id");
+      TempHeaderAllowanceCharge.SETRANGE("VAT %",TempEBillingLine."VAT %");
+      TempHeaderAllowanceCharge.SETRANGE("Document Line No.",0);
+      TempHeaderAllowanceCharge.SETRANGE("Reason Code",'64');
+      IF NOT TempHeaderAllowanceCharge.FINDFIRST THEN BEGIN
+        TempHeaderAllowanceCharge.RESET;
+        TempHeaderAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+        TempHeaderAllowanceCharge.SETRANGE("Header Type",TempEBillingLine."Document Type");
+        TempHeaderAllowanceCharge.SETRANGE("Document No.",TempEBillingLine."Document No.");
+        TempHeaderAllowanceCharge.SETRANGE("Document Line No.",0);
+        IF NOT TempHeaderAllowanceCharge.FINDLAST THEN
+          EntryNo := 1
+        ELSE
+          EntryNo := TempHeaderAllowanceCharge."Entry No." + 1;
+        TempHeaderAllowanceCharge.INIT;
+        TempHeaderAllowanceCharge."Header Table No." := DATABASE::"CTS-CDN eBilling Header";
+        TempHeaderAllowanceCharge."Header Type" := TempEBillingLine."Document Type";
+        TempHeaderAllowanceCharge."Document No." := TempEBillingLine."Document No.";
+        TempHeaderAllowanceCharge."Document Line No." := 0;
+        TempHeaderAllowanceCharge."Entry No." := EntryNo;
+        CLEAR(VATPostingSetup);
+        CDNVariantDataMgt.GetLineVATPostingSetup(DocLines,VATPostingSetup);
+        TempHeaderAllowanceCharge."VAT Category Id" := GetCodelistValidTaxCategory(eBillingHeader."Network Name",VATPostingSetup,TempHeaderAllowanceCharge,TempHeaderAllowanceCharge.FIELDNO("VAT Category Id"));
+        TempHeaderAllowanceCharge."VAT Category Id Scheme" := TempEBillingLine."VAT Category Id Scheme";
+        TempHeaderAllowanceCharge."VAT Category Id Sch. CodeList" := TempEBillingLine."VAT Category Id Sch. CodeList";
+        TempHeaderAllowanceCharge.INSERT;
+      END;
+
+      TempHeaderAllowanceCharge.ID := FORMAT(EntryNo);
+      TempHeaderAllowanceCharge."Sequence Numeric" := EntryNo;
+      TempHeaderAllowanceCharge.Charge := FALSE;
+      TempHeaderAllowanceCharge."Reason Code" := '64';
+      TempHeaderAllowanceCharge."Reason Text" := eBillingHeader."Payment Terms Note";
+      TempHeaderAllowanceCharge.Amount += TempEBillingLine.Amount * PaymentDiscountAmount / 100;
+      TempHeaderAllowanceCharge."VAT %" := TempEBillingLine."VAT %";
+      TempHeaderAllowanceCharge."VAT Scheme Id" := TempEBillingLine."VAT Scheme Id";
+      TempHeaderAllowanceCharge.MODIFY;
+    END;
+
+    LOCAL PROCEDURE CreateConditionalPaymentCharge@39(DocHeader@1004 : Variant;VAR TempeBillingLine@1005 : TEMPORARY Record 6225511;VAR TempHeaderAllowanceCharge@1006 : TEMPORARY Record 6225533);
+    VAR
+      EntryNo@1001 : Integer;
+      PaymentDiscountAmount@1000 : Decimal;
+      TempHeaderAllowanceCharge2@1002 : TEMPORARY Record 6225533;
+      IsHandled@1003 : Boolean;
+    BEGIN
+      OnBeforeCreateConditionalPaymentCharge(DocHeader,TempeBillingLine,TempHeaderAllowanceCharge,PaymentDiscountAmount,IsHandled);
+      IF IsHandled THEN
+          EXIT;
+
+      PaymentDiscountAmount := GetPaymentDiscount(DocHeader);
+      IF PaymentDiscountAmount = 0 THEN
+          EXIT;
+
+      TempHeaderAllowanceCharge.RESET();
+      TempHeaderAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      TempHeaderAllowanceCharge.SETRANGE("Header Type",TempeBillingLine."Document Type");
+      TempHeaderAllowanceCharge.SETRANGE("Document No.",TempeBillingLine."Document No.");
+      TempHeaderAllowanceCharge.SETRANGE("Document Line No.",0);
+      IF TempHeaderAllowanceCharge.FINDLAST THEN
+          EntryNo := TempHeaderAllowanceCharge."Entry No." + 1;
+
+      TempHeaderAllowanceCharge.RESET();
+      TempHeaderAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      TempHeaderAllowanceCharge.SETRANGE("Header Type",TempeBillingLine."Document Type");
+      TempHeaderAllowanceCharge.SETRANGE("Document No.",TempeBillingLine."Document No.");
+      TempHeaderAllowanceCharge.SETRANGE("Document Line No.",0);
+      TempHeaderAllowanceCharge.SETRANGE("Reason Code",'ZZZ');
+      IF TempHeaderAllowanceCharge.ISEMPTY() THEN BEGIN
+          TempHeaderAllowanceCharge2.INIT;
+          TempHeaderAllowanceCharge2."Header Table No." := DATABASE::"CTS-CDN eBilling Header";
+          TempHeaderAllowanceCharge2."Header Type" := TempeBillingLine."Document Type";
+          TempHeaderAllowanceCharge2."Document No." := TempeBillingLine."Document No.";
+          TempHeaderAllowanceCharge2."Document Line No." := 0;
+          TempHeaderAllowanceCharge2."Entry No." := EntryNo;
+          TempHeaderAllowanceCharge2.Charge := TRUE;
+          TempHeaderAllowanceCharge2."Reason Code" := 'ZZZ';
+          TempHeaderAllowanceCharge2."Reason Text" := 'Conditional cash/payment discount';
+          TempHeaderAllowanceCharge2."VAT Category Id" := GetTaxCategoryE();
+          TempHeaderAllowanceCharge2."VAT %" := 0;
+          TempHeaderAllowanceCharge2."VAT Category Id Scheme" := TempeBillingLine."VAT Category Id Scheme";
+          TempHeaderAllowanceCharge2."VAT Category Id Sch. CodeList" := TempeBillingLine."VAT Category Id Sch. CodeList";
+          TempHeaderAllowanceCharge2.INSERT;
+
+          TempHeaderAllowanceCharge.RESET();
+          TempHeaderAllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+          TempHeaderAllowanceCharge.SETRANGE("Header Type",TempeBillingLine."Document Type");
+          TempHeaderAllowanceCharge.SETRANGE("Document No.",TempeBillingLine."Document No.");
+          TempHeaderAllowanceCharge.SETRANGE("Reason Code",'64');
+          TempHeaderAllowanceCharge.CALCSUMS(Amount);
+          TempHeaderAllowanceCharge2.Amount := TempHeaderAllowanceCharge.Amount;
+
+          TempHeaderAllowanceCharge.INIT();
+          TempHeaderAllowanceCharge := TempHeaderAllowanceCharge2;
+          TempHeaderAllowanceCharge.INSERT();
+      END;
+
+      TempHeaderAllowanceCharge.RESET();
+    END;
+
+    LOCAL PROCEDURE CreateLineDiscount@9(VAR TempeBillingLine@1000 : TEMPORARY Record 6225511;DiscountAmount@1006 : Decimal;VAR TempAllowanceCharge@1002 : TEMPORARY Record 6225533);
+    BEGIN
+      IF DiscountAmount = 0 THEN
+        EXIT;
+      TempAllowanceCharge.INIT;
+      TempAllowanceCharge."Header Table No." := DATABASE::"CTS-CDN eBilling Header";
+      TempAllowanceCharge."Header Type" := TempeBillingLine."Document Type";
+      TempAllowanceCharge."Document No." := TempeBillingLine."Document No.";
+      TempAllowanceCharge."Document Line No." := TempeBillingLine."Line No.";
+      TempAllowanceCharge."Entry No." := 1; // it's 1 while there is no need for multiple allowances on line
+      TempAllowanceCharge."Reason Code" := '95';
+      TempAllowanceCharge."Reason Text" := 'Discount';
+      TempAllowanceCharge.Amount := DiscountAmount;
+      TempAllowanceCharge."VAT Category Id" := TempeBillingLine."VAT Category Id";
+      TempAllowanceCharge."VAT Category Id Scheme" := TempeBillingLine."VAT Category Id Scheme";
+      TempAllowanceCharge."VAT Category Id Sch. CodeList" := TempeBillingLine."VAT Category Id Sch. CodeList";
+      TempAllowanceCharge."VAT %" := TempeBillingLine."VAT %";
+      TempAllowanceCharge."VAT Scheme Id" := TempeBillingLine."VAT Scheme Id";
+      TempAllowanceCharge."VAT Scheme Id Scheme" := TempeBillingLine."VAT Scheme Id Scheme";
+      TempAllowanceCharge."VAT Scheme Id Scheme CodeList" := TempeBillingLine."VAT Scheme Id Scheme CodeList";
+      TempAllowanceCharge.INSERT;
+    END;
+
+    LOCAL PROCEDURE CreateEBillingLines@7(VAR eBillingHeader@1000 : Record 6225510;DocHeader@1010 : Variant;VAR TempeBillingLine@1001 : TEMPORARY Record 6225511;VAR TempAllowanceCharge@1014 : TEMPORARY Record 6225533);
+    VAR
+      Item@1007 : Record 27;
+      UoM@1006 : Record 204;
+      ItemUnitofMeasure@1015 : Record 5404;
+      Resource@1004 : Record 156;
+      InvoicePeriodEndDate@1003 : Date;
+      InvoicePeriodStartDate@1002 : Date;
+      I@1008 : Integer;
+      DocLines@1011 : RecordRef;
+      LineType@1012 : ' ,G/L Account,Item,Resource,Fixed Asset,Charge (Item)';
+      CodeListMgt@1009 : Codeunit 6225602;
+      VATPostingSetup@1013 : Record 325;
+      ExportMgt@1016 : Codeunit 6086234;
+      BuyersItemId@1017 : Text[30];
+      BuyersOrderLineRef@1018 : Text[30];
+    BEGIN
+      I := 0;
+      IF CDNVariantDataMgt.GetDocumentLines(DocHeader,DocLines) THEN
+        REPEAT
+          IF NOT ExportMgt.SkipDocumentLine(0,DocLines,DocHeader) THEN BEGIN
+            TempeBillingLine.INIT;
+            TempeBillingLine."Document Type" := eBillingHeader.Type;
+            TempeBillingLine."Document No." := eBillingHeader."No.";
+            TempeBillingLine."Line No." := CDNVariantDataMgt.GetLineLineNo(DocLines);
+            TempeBillingLine.Description := CDNVariantDataMgt.GetLineDesc(DocLines);
+            I += 1;
+            TempeBillingLine.ID := FORMAT(I);
+
+            // Changing quantity and unit price signs due to eDocuments not supporting negative quantities and unit prices
+            IF CDNVariantDataMgt.GetLineAmount(DocLines) >= 0 THEN
+              TempeBillingLine.Quantity := ABS(CDNVariantDataMgt.GetLineQuantity(DocLines))
+            ELSE
+              TempeBillingLine.Quantity := -ABS(CDNVariantDataMgt.GetLineQuantity(DocLines));
+            TempeBillingLine."Gross Unit Price" := ABS(CDNVariantDataMgt.GetLineUnitPrice(DocLines));
+
+            TempeBillingLine."Line Amount" := CDNVariantDataMgt.GetLineAmount(DocLines) + CDNVariantDataMgt.GetLineInvoiceDiscountAmount(DocLines);
+            TempeBillingLine."Base Quantity" := 1;
+
+            IF CDNVariantDataMgt.GetLineQuantity(DocLines) <> 0 THEN
+              TempeBillingLine."Base Quantity Price" := ABS((CDNVariantDataMgt.GetLineAmount(DocLines) + CDNVariantDataMgt.GetLineLineDiscountAmount(DocLines) + CDNVariantDataMgt.GetLineInvoiceDiscountAmount(DocLines)) /
+                CDNVariantDataMgt.GetLineQuantity(DocLines));
+
+            TempeBillingLine.Amount := CDNVariantDataMgt.GetLineAmount(DocLines);
+            TempeBillingLine."VAT Base Amount" := CDNVariantDataMgt.GetLineVATBaseAmount(DocLines);
+            TempeBillingLine."Amount Incl. VAT" := CDNVariantDataMgt.GetLineAmountInclVAT(DocLines);
+            CLEAR(VATPostingSetup);
+            CDNVariantDataMgt.GetLineVATPostingSetup(DocLines,VATPostingSetup);
+            TempeBillingLine."VAT Category Id" := GetCodelistValidTaxCategory(eBillingHeader."Network Name",VATPostingSetup,TempeBillingLine,TempeBillingLine.FIELDNO("VAT Category Id"));
+            TempeBillingLine."VAT %" := CDNVariantDataMgt.GetLineVATPercent(DocLines);
+            TempeBillingLine."VAT Amount" := TempeBillingLine."Line Amount" * TempeBillingLine."VAT %" / 100;
+
+            TempeBillingLine."VAT Prod. Posting Group" := CDNVariantDataMgt.GetLineLineVATProdPostingGrp(DocLines);
+            BuyersOrderLineRef := CDNVariantDataMgt.GetOrderLineInfoFromtInboundOrder(DocLines,6); // field 6 = ID
+            IF BuyersOrderLineRef <> '' THEN
+              TempeBillingLine."Order Line No." := BuyersOrderLineRef;
+
+            LineType := CDNVariantDataMgt.GetLineType(DocLines);
+            IF DocLines.NUMBER IN [DATABASE::"Service Invoice Line",DATABASE::"Service Cr.Memo Line"] THEN
+              LineType := ExportMgt.MapServiceLineTypeToSalesLineType(LineType);
+            CASE LineType OF
+              LineType::Item:
+                BEGIN
+                  Item.GET(CDNVariantDataMgt.GetLineNo(DocLines));
+                  TempeBillingLine.Name := Item.Description;
+                  BuyersItemId := CDNVariantDataMgt.GetOrderLineInfoFromtInboundOrder(DocLines,12); // field 12 = Buyers Item Id
+                  IF BuyersItemId <> '' THEN
+                    TempeBillingLine."Buyers Identification" := BuyersItemId;
+                  TempeBillingLine."Sellers Identification" := Item."No.";
+                  TempeBillingLine."Standard Identification" := GetItemGTIN(Item);
+                  TempeBillingLine."Standard ID Scheme" := '0160';
+                  UoM.GET(CDNVariantDataMgt.GetLineUoM(DocLines));
+                  TempeBillingLine."Unit of Measure Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(UoM,TempeBillingLine,TempeBillingLine.FIELDNO("Unit of Measure Code"));
+                  IF TempeBillingLine."Unit of Measure Code" = '' THEN
+                    TempeBillingLine."Unit of Measure Code" := UoM."International Standard Code";
+                  TempeBillingLine."Unit of Measure" := UoM.Description;
+                  // Base Unit of Measure is the same as line Unit of Measure
+                  TempeBillingLine."Base Unit of Measure" := UoM.Description;
+                  TempeBillingLine."Base Unit of Measure Code" := TempeBillingLine."Unit of Measure Code";
+                  TempeBillingLine."Country of Origin" := CDNIsoMgt.GetCountryCodeISO31661(Item."Country/Region of Origin Code");
+                END;
+              LineType::Resource:
+                BEGIN
+                  Resource.GET(CDNVariantDataMgt.GetLineNo(DocLines));
+                  TempeBillingLine.Name := Resource.Name;
+                  TempeBillingLine."Sellers Identification" := CDNVariantDataMgt.GetLineNo(DocLines);
+                  UoM.GET(CDNVariantDataMgt.GetLineUoM(DocLines));
+                  TempeBillingLine."Unit of Measure Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(UoM,TempeBillingLine,TempeBillingLine.FIELDNO("Unit of Measure Code"));
+                  IF TempeBillingLine."Unit of Measure Code" = '' THEN
+                    TempeBillingLine."Unit of Measure Code" := UoM."International Standard Code";
+                  TempeBillingLine."Unit of Measure" := UoM.Description;
+                  // Base Unit of Measure is the same as line Unit of Measure
+                  TempeBillingLine."Base Unit of Measure" := UoM.Description;
+                  TempeBillingLine."Base Unit of Measure Code" := TempeBillingLine."Unit of Measure Code";
+                END;
+              LineType::"G/L Account":
+                BEGIN
+                  TempeBillingLine.Name := TempeBillingLine.Description;
+                  TempeBillingLine."Sellers Identification" := CDNVariantDataMgt.GetLineNo(DocLines);
+                  TempeBillingLine."Unit of Measure Code" := 'EA';
+                  TempeBillingLine."Base Unit of Measure Code" := 'EA';
+                END;
+              LineType::"Charge (Item)":
+                BEGIN
+                  IF TempeBillingLine.Name = '' THEN
+                    TempeBillingLine.Name := TempeBillingLine.Description;
+                  IF TempeBillingLine."Unit of Measure Code" = '' THEN
+                    TempeBillingLine."Unit of Measure Code" := 'EA';
+                  IF TempeBillingLine."Base Unit of Measure Code"  = '' THEN
+                    TempeBillingLine."Base Unit of Measure Code" := 'EA';
+                END;
+              LineType::" ":
+                BEGIN
+                  TempeBillingLine.Quantity := 1; // Quantity has to be more than zero
+                  TempeBillingLine.Name := CDNVariantDataMgt.GetLineDesc(DocLines);
+                  IF TempeBillingLine.Name = '' THEN
+                    TempeBillingLine.Name := 'Text';
+                  TempeBillingLine."Unit of Measure Code" := 'EA';
+                  TempeBillingLine."Base Unit of Measure Code" := 'EA';
+                  IF NetworkManagement.GetNemHandelNetworkName = eBillingHeader."Network Name" THEN
+                    TempeBillingLine."VAT Category Id" := 'ZeroRated';
+                  IF NetworkManagement.GetPeppolNetworkName = eBillingHeader."Network Name" THEN
+                    TempeBillingLine."VAT Category Id" := 'E';
+                END;
+            END;
+
+            TempeBillingLine."Net Amount" := CDNVariantDataMgt.GetLineAmount(DocLines);
+            TempeBillingLine."Net Amount Inc. VAT" := CDNVariantDataMgt.GetLineAmountInclVAT(DocLines);
+
+            TempeBillingLine."Gross Amount" := TempeBillingLine.Quantity * TempeBillingLine."Gross Unit Price";
+            TempeBillingLine."Gross Amount Incl. VAT" := (1 + CDNVariantDataMgt.GetLineVATPercent(DocLines) / 100) * TempeBillingLine."Gross Amount";
+
+            OnBeforeSetInvPeriodLine(DocLines,InvoicePeriodStartDate,InvoicePeriodEndDate);
+            TempeBillingLine."Invoice Period Start" := InvoicePeriodStartDate;
+            TempeBillingLine."Invoice Period End" := InvoicePeriodEndDate;
+            CreateLineDiscount(TempeBillingLine,CDNVariantDataMgt.GetLineLineDiscountAmount(DocLines),TempAllowanceCharge);
+            CreateHeaderDiscount(TempeBillingLine,TempAllowanceCharge,DocHeader,DocLines,eBillingHeader."Network Name");
+            IF NetworkManagement.GetPeppolNetworkName() = eBillingHeader."Network Name" THEN  // Currently only supported on Peppol
+                CreateHeaderPaymentDiscount(TempeBillingLine,TempAllowanceCharge,DocHeader,DocLines,eBillingHeader);
+            TempeBillingLine.INSERT;
+            // Line Notes
+            CreateNotes(eBillingHeader.Type,eBillingHeader."No.",eBillingHeader."XML Structure Code",CDNVariantDataMgt.GetDocumentNo(DocHeader),TempeBillingLine."Line No.");
+          END;
+        UNTIL DocLines.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CreateVATSpecificationLine@8(VAR eBillingHeader@1004 : Record 6225510;TempEBillingLine@1000 : TEMPORARY Record 6225511;VAR TempVATSpecification@1001 : TEMPORARY Record 6225542);
+    VAR
+      VATProductPostingGroupCategory@1005 : Record 324;
+      CodeListMgt@1002 : Codeunit 6225602;
+    BEGIN
+      TempVATSpecification.INIT;
+      TempVATSpecification."Header Table No." := DATABASE::"CTS-CDN eBilling Header";
+      TempVATSpecification."Header Type" := eBillingHeader.Type;
+      TempVATSpecification."Document No." := eBillingHeader."No.";
+      TempVATSpecification."VAT Category Id (ISO)" := TempEBillingLine."VAT Category Id";
+      TempVATSpecification."VAT Scheme Id" := TempEBillingLine."VAT Scheme Id";
+      TempVATSpecification."VAT %" := TempEBillingLine."VAT %";
+      TempVATSpecification."Document Line No." := TempEBillingLine."Line No.";
+
+      TempVATSpecification."VAT Base Amount" :=  TempEBillingLine."VAT Base Amount";//VAT Base Amount;
+      TempVATSpecification."VAT Amount" := TempEBillingLine."Line Amount" * TempEBillingLine."VAT %" / 100;
+      TempVATSpecification."Taxable Amount" := TempEBillingLine."Line Amount";
+
+      IF TempVATSpecification."VAT Category Id (ISO)" IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE] THEN
+        TempVATSpecification."VAT Exemption Reason" := CodeListMgt.GetCodelistValueName(TempVATSpecification,TempVATSpecification.FIELDNO("VAT Category Id (ISO)"),TempVATSpecification."VAT Category Id (ISO)");
+
+      TempVATSpecification.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateNotes@21(eDocumentType@1002 : Option;eDocumentNo@1003 : Code[20];XmlStructureCode@1006 : Code[20];DocumentNo@1001 : Code[30];DocumentLineNo@1004 : Integer);
+    VAR
+      SalesCommentLine@1000 : Record 44;
+      XMLStructureMgt@1005 : Codeunit 6225501;
+      DocumentNote@1007 : Record 6225536;
+      TempXmlStructure@1008 : TEMPORARY Record 6225501;
+      Comment@1009 : Text;
+      Handled@1010 : Boolean;
+    BEGIN
+      OnBeforeCreateNotes(eDocumentType,eDocumentNo,XmlStructureCode,DocumentNo,DocumentLineNo,Handled);
+      IF Handled THEN
+        EXIT;
+
+      SalesCommentLine.SETRANGE("Document Type",SalesCommentLine."Document Type"::"Posted Invoice");
+      SalesCommentLine.SETRANGE("No.",DocumentNo);
+      SalesCommentLine.SETRANGE("Document Line No.",DocumentLineNo);
+      SalesCommentLine.SETFILTER(Comment,'<>%1','');
+      IF NOT SalesCommentLine.FINDSET THEN
+        EXIT;
+      IF NOT XMLStructureMgt.FindFirstXmlStructureEntryByETableField2(XmlStructureCode,DocumentNote.RECORDID.TABLENO,DocumentNote.FIELDNO(Note),DocumentLineNo <> 0,TempXmlStructure) THEN
+        EXIT;
+
+      IF TempXmlStructure."Maximum Occurrence" = 1 THEN BEGIN
+        REPEAT
+          IF Comment = '' THEN
+            Comment := SalesCommentLine.Comment
+          ELSE
+            Comment := STRSUBSTNO('%1%2%3',Comment,GetLineBreak(),SalesCommentLine.Comment);
+        UNTIL SalesCommentLine.NEXT = 0;
+        CDNCreateEDocument.CreateNotes(DATABASE::"CTS-CDN eBilling Header",eDocumentType,eDocumentNo,SalesCommentLine."Document Line No.",10000,Comment);
+      END ELSE
+        REPEAT
+          CDNCreateEDocument.CreateNotes(DATABASE::"CTS-CDN eBilling Header",eDocumentType,eDocumentNo,SalesCommentLine."Document Line No.",SalesCommentLine."Line No.",SalesCommentLine.Comment);
+        UNTIL SalesCommentLine.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetPaymentMeansCode@6085595(PaymentType@6085575 : 'Bank,KID,FIK';NetworkName@1000 : Text[30]) : Code[2];
+    VAR
+      CompanyInformation@1001 : Record 79;
+    BEGIN
+      CompanyInformation.GET();
+
+      CASE PaymentType OF
+        PaymentType::FIK : EXIT('93');
+        PaymentType::KID,PaymentType::Bank:
+          BEGIN
+            CASE NetworkName OF
+              NetworkManagement.GetPeppolNetworkName:
+                IF CompanyInformation."Country/Region Code" = 'DK' THEN
+                    EXIT('42')
+                ELSE
+                    EXIT('30');
+              NetworkManagement.GetNemHandelNetworkName:
+                EXIT('42');
+            END;
+          END;
+      END;
+
+      EXIT('1');
+    END;
+
+    LOCAL PROCEDURE GetDiscountAmount@6086233(SalesInvoiceHeader@6086220 : Record 112) InvoiceDiscountAmountExclVAT : Decimal;
+    VAR
+      DocLines@1000 : RecordRef;
+    BEGIN
+      CDNVariantDataMgt.GetDocumentLines(SalesInvoiceHeader,DocLines);
+      IF DocLines.FINDSET THEN
+        REPEAT
+          InvoiceDiscountAmountExclVAT += CDNVariantDataMgt.GetLineInvoiceDiscountAmount(DocLines);
+        UNTIL DocLines.NEXT = 0;
+    END;
+
+    PROCEDURE GetCustCountryCode@2(Customer@6086220 : Record 18) CountryCode : Code[10];
+    VAR
+      CompanyInfo@6086221 : Record 79;
+    BEGIN
+      IF Customer."Country/Region Code" = '' THEN BEGIN
+        CompanyInfo.GET;
+        EXIT(CompanyInfo."Country/Region Code");
+      END ELSE
+        EXIT(Customer."Country/Region Code");
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryAE@52() : Text[10];
+    BEGIN
+      EXIT('AE');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryE@58() : Text[10];
+    BEGIN
+      EXIT('E');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryG@60() : Text[10];
+    BEGIN
+      EXIT('G');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryK@62() : Text[10];
+    BEGIN
+      EXIT('K');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryO@57() : Text[10];
+    BEGIN
+      EXIT('O');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryZ@16() : Text[10];
+    BEGIN
+      EXIT('Z');
+    END;
+
+    LOCAL PROCEDURE GetItemGTIN@15(Item@1000 : Record 27) : Code[14];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(Item);
+      IF RecRef.FIELDEXIST(1217) THEN BEGIN
+        FieldRef := RecRef.FIELD(1217);
+        EXIT(FieldRef.VALUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetCodelistValidTaxCategory@19(NetworkName@1000 : Text;VATPostingSetup@1001 : Record 325;AssignToEDocRec@1003 : Variant;AssignToFieldNo@1002 : Integer) TaxCategory : Text;
+    VAR
+      CodeListMgt@1004 : Codeunit 6225602;
+      NetworkManagement@1005 : Codeunit 6225517;
+    BEGIN
+      IF NetworkName = NetworkManagement.GetNemHandelNetworkName THEN BEGIN
+        CASE TRUE OF
+          VATPostingSetup."VAT %" = 0:
+            TaxCategory := 'ZeroRated';
+          VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT":
+            TaxCategory := 'ReverseCharge';
+          ELSE
+            TaxCategory := 'StandardRated';
+        END;
+        EXIT;
+      END ELSE
+        TaxCategory := VATPostingSetup."Tax Category";
+      IF NOT CodeListMgt.IsValidCodelistCodeValue(TaxCategory,AssignToEDocRec,AssignToFieldNo) THEN
+        TaxCategory := '';
+    END;
+
+    PROCEDURE GetTaxCategoryID@1060038(Type@1060000 : 'Normal VAT,Reverse Charge VAT,Full VAT,Sales Tax';VATPercent@1060001 : Decimal) : Text[15];
+    BEGIN
+      CASE Type OF
+        Type::"Normal VAT":
+          BEGIN
+            IF VATPercent <> 0 THEN
+              EXIT('StandardRated');
+            EXIT('ZeroRated');
+          END;
+        Type::"Full VAT":
+          EXIT('StandardRated');
+        Type::"Reverse Charge VAT":
+          EXIT('ReverseCharge');
+        ELSE
+          EXIT('ZeroRated');
+      END;
+    END;
+
+    LOCAL PROCEDURE GetLineBreak@27() : Text;
+    VAR
+      CR@1000 : Byte;
+      LF@1001 : Byte;
+    BEGIN
+      CR := 13;
+      LF := 10;
+      EXIT(STRSUBSTNO('%1%2',CR,LF))
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetOrderReference@86(DocHeader@1003 : Variant;VAR OrderRefID@1000 : Code[50];VAR OrderRefSalesOrderID@1002 : Code[50];VAR Handled@1001 : Boolean);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetInvPeriodHeader@14(DocHeader@1003 : Variant;VAR InvoicePeriodStartDate@1001 : Date;VAR InvoicePeriodEndDate@1000 : Date;VAR InvoicePeriodDescriptionCode@1002 : Code[50]);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetInvPeriodLine@33(DocLine@1003 : RecordRef;VAR InvoicePeriodStartDate@1001 : Date;VAR InvoicePeriodEndDate@1000 : Date);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnCreateAdditionalDocRef@6086220(DocHeader@6086223 : Variant;VAR TempBlob@6086222 : TEMPORARY Record 6192868;VAR Filename@6086221 : Text[1024];VAR ID@6086220 : Text[1024];VAR Handled@6086224 : Boolean);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreatePaymentMeans@6086224(VAR eBillingHeader@6086227 : Record 6225510;DocHeader@6086226 : Variant;VAR PaymentMeansCode@6086225 : Code[2];VAR PaymentType@6086224 : 'Bank,KID,FIK';VAR PaymentID@6086223 : Text[1024];VAR AccountID@6086222 : Code[50];VAR FinancialInstitutionBranchID@6086221 : Text[1024];VAR DueDate@6086220 : Date);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateSupplierParty@6086239(VAR eBillingHeader@6086220 : Record 6225510;DocHeader@6086221 : Variant;VAR TempSalespersonPurchaser@6086222 : TEMPORARY Record 13;TempCompanyInformation@1000 : TEMPORARY Record 79);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateCustomerParty@6086241(VAR eBillingHeader@6086220 : Record 6225510;DocHeader@6086221 : Variant;VAR TempCustomer@6086222 : TEMPORARY Record 18;VAR TempContact@6086223 : TEMPORARY Record 5050;VAR CustomerVATIdType@1001 : Record 6086224;VAR CustomerIdValue@1000 : Text[250]);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateDelivery@6086223(VAR eBillingHeader@6086224 : Record 6225510;DocHeader@6086225 : Variant;VAR TempShiptoAddress@6086223 : TEMPORARY Record 222;VAR GLN@6086222 : Text[13];VAR DeliveryStartDate@6086221 : Date;VAR DeliveryEndDate@6086220 : Date);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateSupplierPartyIdentification@12(VAR eBillingHeader@1001 : Record 6225510;DocHeader@1000 : Variant;VAR TempCompanyInformation@1002 : TEMPORARY Record 79);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateCustomerPartyIdentification@4(VAR eBillingHeader@1003 : Record 6225510;DocHeader@1004 : Variant;VAR TempCustomer@1002 : TEMPORARY Record 18;VAR CustomerVATIdType@1001 : Record 6086224;VAR CustomerIdValue@1000 : Text[250]);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreatePaymentTerms@20(VAR eBillingHeader@1000 : Record 6225510;DocHeader@1001 : Variant;VAR PaymentTermsCode@1002 : Text[250]);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateTaxSubTotalHeader@26(VAR eBillingHeader@1002 : Record 6225510;DocHeader@1000 : Variant;VAR TempVATSubTotal@1001 : TEMPORARY Record 6225535;VAR TempAllowanceCharge@1003 : TEMPORARY Record 6225533);
+    BEGIN
+      // [Obsolete('Replaced by OnBeforeCreateVATSpecificationHeader','25.0')]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateVATSpecificationHeader@23(VAR eBillingHeader@1002 : Record 6225510;DocHeader@1000 : Variant;VAR TempVATSpecification@1001 : TEMPORARY Record 6225542;VAR TempAllowanceCharge@1003 : TEMPORARY Record 6225533);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateVATSpecificationLine@24(VAR eBillingHeader@1000 : Record 6225510;DocHeader@1001 : Variant;VAR TempVATSpecification@1002 : TEMPORARY Record 6225542);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateAllowanceCharge@11(VAR eBillingHeader@1000 : Record 6225510;DocHeader@1001 : Variant;VAR TempAllowanceCharge@1002 : TEMPORARY Record 6225533);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateEBillingLine@5(VAR eBillingHeader@1000 : Record 6225510;VAR TempeBillingLine@1001 : TEMPORARY Record 6225511);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateTaxSubTotalLine@13(VAR eBillingHeader@1000 : Record 6225510;DocHeader@1001 : Variant;VAR TempVATSubTotal@1002 : TEMPORARY Record 6225535);
+    BEGIN
+      // [Obsolete('Replaced by OnBeforeCreateVATSpecificationLine','25.0')]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateEDocument@18(DocHeader@1001 : Variant;VAR eBillingHeader@1000 : Record 6225510);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateNotes@22(eDocumentType@1005 : Option;eDocumentNo@1004 : Code[20];XmlStructureCode@1003 : Code[20];DocumentNo@1001 : Code[30];DocumentLineNo@1000 : Integer;VAR Handled@1002 : Boolean);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCustomerSetup@30(VAR CustomerSetup@1000 : Record 6086236;DocHeader@1001 : Variant;VAR CustomerSetupHandled@1002 : Boolean);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetParticipation@31(VAR Participation@1000 : Record 6086225;CustomerSetup@1001 : Record 6086236;DocHeader@1003 : Variant;VAR Handled@1002 : Boolean);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetConditionalPrepaymentAmount@40(VAR TempHeaderAllowanceCharge@1000 : TEMPORARY Record 6225533;VAR TempEBillingLine@1001 : TEMPORARY Record 6225511;VAR IsHandled@1002 : Boolean;VAR ReturnValue@1003 : Decimal);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateConditionalPaymentCharge@41(DocHeader@1000 : Variant;VAR TempeBillingLine@1001 : TEMPORARY Record 6225511;VAR TempHeaderAllowanceCharge@1002 : Record 6225533;VAR PaymentDiscountAmount@1003 : Decimal;VAR IsHandled@1004 : Boolean);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCheckConditionalPaymentPossible@42(DocHeader@1000 : Variant;VAR IsHandled@1001 : Boolean;VAR ReturnValue@1002 : Boolean);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetPaymentDiscount@43(DocHeader@1000 : Variant;VAR IsHandled@1001 : Boolean;VAR ReturnValue@1002 : Decimal);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

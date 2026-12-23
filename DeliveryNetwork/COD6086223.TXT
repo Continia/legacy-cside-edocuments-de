@@ -1,0 +1,417 @@
+OBJECT Codeunit 6086223 CTS-CDN Document Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=07-04-25;
+    Time=01:00:00;
+    Version List=DNW13.70.00.25.04;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6086229=m;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      eDocumentNotFoundErr@1000 : TextConst 'ENU=EDocument was not found';
+
+    [External]
+    PROCEDURE GetCDNDocuments@1(Incoming@1000 : Boolean);
+    VAR
+      Participation@6085575 : Record 6086225;
+      CDNAPIInterface@6086220 : Codeunit 6086221;
+    BEGIN
+      // [External]
+      Participation.RESET;
+      IF Participation.FINDSET THEN
+        REPEAT
+          CDNAPIInterface.GETParticipationDocuments(Participation,Incoming);
+        UNTIL Participation.NEXT = 0;
+
+      IF NOT Incoming THEN
+        CDNAPIInterface.GETDocumentReceipts;
+    END;
+
+    [External]
+    PROCEDURE GetCDNDocumentsForDocCat@6085573(DocCatCode@6085573 : Code[20]) APICalled : Boolean;
+    VAR
+      ParticipProfileRel@6085574 : Record 6086226;
+      Participation@6085576 : Record 6086225;
+      TempParticipation@6085575 : TEMPORARY Record 6086225;
+      CDNAPIInterface@6086221 : Codeunit 6086221;
+      XMLStructureSetup@1001 : Record 6225504;
+      LicenseMgt@1000 : Codeunit 6086228;
+      eDocSetup@1002 : Record 6225500;
+      XmlStructNetProf@1003 : Record 6225509;
+    BEGIN
+      // [External]
+      APICalled := FALSE;
+      ParticipProfileRel.SETCURRENTKEY("DC Document Category");
+      ParticipProfileRel.SETFILTER("Profile Direction",'<>%1',ParticipProfileRel."Profile Direction"::Outbound);
+      // if the document category code is empty we take all the profiles with a document category
+      IF DocCatCode <> '' THEN
+        ParticipProfileRel.SETRANGE("DC Document Category",DocCatCode)
+      ELSE
+        ParticipProfileRel.SETFILTER("DC Document Category",'<>%1','');
+      IF NOT ParticipProfileRel.ISEMPTY THEN
+        IF ParticipProfileRel.FINDSET THEN
+          REPEAT
+            IF (ParticipProfileRel."Network Name" <> Participation."Network Name") OR
+              (ParticipProfileRel."Participation Identifier Type" <> Participation."Identifier Type ID") OR
+              (ParticipProfileRel."Participation Identifier Value" <> Participation."Identifier Value")
+            THEN
+              ParticipProfileRel.GetParticipation(Participation);
+
+            TempParticipation := Participation;
+            IF NOT TempParticipation.INSERT THEN
+              TempParticipation.MODIFY;
+          UNTIL ParticipProfileRel.NEXT = 0;
+
+      // Check for Invoice Response and MLR documents
+      IF DocCatCode = '' THEN
+        IF (LicenseMgt.HasLicenseAccessToEDocuments) THEN BEGIN
+            CLEAR(Participation);
+            ParticipProfileRel.RESET;
+            ParticipProfileRel.SETRANGE("DC Document Category",'');
+            IF ParticipProfileRel.FINDSET THEN
+              REPEAT
+                XmlStructNetProf.SETRANGE("Network Profile System Id",ParticipProfileRel."Profile System ID");
+                IF XmlStructNetProf.FINDSET() THEN BEGIN
+                  REPEAT
+                    XMLStructureSetup.GET(XmlStructNetProf."XML Structure Code");
+                    IF XMLStructureSetup."eDocument Resp. Doc. Type" <> XMLStructureSetup."eDocument Resp. Doc. Type"::" " THEN BEGIN
+                      IF (ParticipProfileRel."Network Name" <> Participation."Network Name") OR
+                        (ParticipProfileRel."Participation Identifier Type" <> Participation."Identifier Type ID") OR
+                        (ParticipProfileRel."Participation Identifier Value" <> Participation."Identifier Value")
+                      THEN
+                        ParticipProfileRel.GetParticipation(Participation);
+
+                      TempParticipation := Participation;
+                      IF NOT TempParticipation.INSERT THEN
+                        TempParticipation.MODIFY;
+                    END;
+                  UNTIL XmlStructNetProf.NEXT() = 0;
+                END
+              UNTIL Participation.NEXT = 0;
+          END;
+
+      TempParticipation.RESET;
+      IF TempParticipation.FINDSET THEN
+        REPEAT
+          APICalled := TRUE;
+          CDNAPIInterface.SetShowError(FALSE);
+          CDNAPIInterface.GETParticipationDocuments(TempParticipation,TRUE);
+        UNTIL TempParticipation.NEXT = 0;
+    END;
+
+    PROCEDURE GetResponseDocuments@6() APICalled : Boolean;
+    VAR
+      ParticipProfileRel@1003 : Record 6086226;
+      Participation@1002 : Record 6086225;
+      TempParticipation@1001 : TEMPORARY Record 6086225;
+      CDNAPIInterface@1000 : Codeunit 6086221;
+    BEGIN
+      APICalled := FALSE;
+      ParticipProfileRel.SETFILTER("Profile Direction",'<>%1',ParticipProfileRel."Profile Direction"::Outbound);
+      ParticipProfileRel.SETFILTER("DC Document Category",'=%1','');
+      IF NOT ParticipProfileRel.ISEMPTY THEN
+        IF ParticipProfileRel.FINDSET THEN
+          REPEAT
+            IF (ParticipProfileRel."Network Name" <> Participation."Network Name") OR
+              (ParticipProfileRel."Participation Identifier Type" <> Participation."Identifier Type ID") OR
+              (ParticipProfileRel."Participation Identifier Value" <> Participation."Identifier Value")
+            THEN
+              ParticipProfileRel.GetParticipation(Participation);
+
+            TempParticipation := Participation;
+            IF NOT TempParticipation.INSERT THEN
+              TempParticipation.MODIFY;
+          UNTIL ParticipProfileRel.NEXT = 0;
+
+      TempParticipation.RESET;
+      IF TempParticipation.FINDSET THEN
+        REPEAT
+          APICalled := TRUE;
+          CDNAPIInterface.SetShowError(FALSE);
+          CDNAPIInterface.GETParticipationDocuments(TempParticipation,TRUE);
+        UNTIL TempParticipation.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE GetNoOfIncomingDocsForDocCat@5(DocCatCode@6085573 : Code[20];VAR NoOfDocuments@1001 : Integer) APICalled : Boolean;
+    VAR
+      ParticipProfileRel@6085574 : Record 6086226;
+      Participation@6085576 : Record 6086225;
+      TempParticipation@6085575 : TEMPORARY Record 6086225;
+      CDNAPIInterface@6086221 : Codeunit 6086221;
+      NoOfDownloadedDocs@1000 : Integer;
+    BEGIN
+      // [External]
+      NoOfDocuments := 0;
+      APICalled := FALSE;
+      ParticipProfileRel.SETCURRENTKEY("DC Document Category");
+      ParticipProfileRel.SETRANGE("DC Document Category",DocCatCode);
+      IF NOT ParticipProfileRel.ISEMPTY THEN
+        IF ParticipProfileRel.FINDSET THEN
+          REPEAT
+            IF (ParticipProfileRel."Network Name" <> Participation."Network Name") OR
+              (ParticipProfileRel."Participation Identifier Type" <> Participation."Identifier Type ID") OR
+              (ParticipProfileRel."Participation Identifier Value" <> Participation."Identifier Value")
+            THEN
+              ParticipProfileRel.GetParticipation(Participation);
+
+            APICalled := TRUE;
+            CDNAPIInterface.SetShowError(FALSE);
+            NoOfDocuments += CDNAPIInterface.GETParticipationProfileDocumentsCount(Participation,ParticipProfileRel,TRUE);
+          UNTIL ParticipProfileRel.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE GetNoOfIncomingDocuments@3(DocCat@1001 : Code[20]) : Integer;
+    VAR
+      CDNDocument@6086226 : Record 6086229;
+      CDNAPIInterface@6086222 : Codeunit 6086221;
+    BEGIN
+      // [External]
+      CDNDocument.SETRANGE("Doc. Cat. Code",DocCat);
+      CDNDocument.SETRANGE(Direction,CDNDocument.Direction::Incoming);
+      CDNDocument.SETRANGE("CDC Processed",FALSE);
+      EXIT(CDNDocument.COUNT);
+    END;
+
+    [External]
+    PROCEDURE UpdateDocument@2(DocumentGUID@1000 : GUID);
+    VAR
+      CDNDocument@6086225 : Record 6086229;
+      CDNAPIInterface@6086223 : Codeunit 6086221;
+    BEGIN
+      // [External]
+      CDNDocument.SETRANGE("CDN GUID",DocumentGUID);
+      IF CDNDocument.FINDSET THEN BEGIN
+        REPEAT
+          CDNDocument.VALIDATE("CDC Processed",TRUE);
+          CDNDocument.MODIFY(TRUE);
+          COMMIT;
+        UNTIL CDNDocument.NEXT = 0;
+        CDNAPIInterface.SetShowError(FALSE);
+        CDNAPIInterface.DELETEDocument(CDNDocument);
+      END;
+    END;
+
+    PROCEDURE SendDocument@4(VAR CDNDocument@1000 : Record 6086229;VAR XmlDoc@1001 : Codeunit 6192820);
+    VAR
+      CDNAPIInterface@6086224 : Codeunit 6086221;
+      EmptyGuid@6086227 : GUID;
+    BEGIN
+      IF CDNDocument."CDN GUID" <> EmptyGuid THEN BEGIN
+        CDNDocument.SetElectronicXmlDoc(XmlDoc);
+        CDNDocument.MODIFY;
+
+        CDNAPIInterface.POSTDocument(CDNDocument);
+      END;
+    END;
+
+    PROCEDURE SendDocumentCopy@47(SourceDocument@1002 : Record 6086229) Result : Boolean;
+    VAR
+      APIInterface@1000 : Codeunit 6086221;
+      Document@1001 : Record 6086229;
+      NetworkDocMgt@1003 : Codeunit 6225516;
+      Handled@1004 : Boolean;
+    BEGIN
+      IF NOT CanSendCopy(SourceDocument) THEN
+        EXIT;
+
+      Result := CopyDocument(SourceDocument,Document);
+      IF NOT Result THEN
+        EXIT;
+      COMMIT;
+
+      OnBeforeSendDocumentCopy(Document,Handled);
+      IF Handled THEN
+        EXIT;
+
+      IF Document.IsCreatedFromEDocument THEN
+        NetworkDocMgt.ExecuteEDocumentDelivery(Document)
+      ELSE
+        SendCDODocumentCopy(Document);
+    END;
+
+    PROCEDURE CanSendCopy@65(Document@1000 : Record 6086229) : Boolean;
+    VAR
+      LicenseMgt@1001 : Codeunit 6086228;
+      NodeExistInStructure@1002 : Boolean;
+    BEGIN
+      IF Document.Status <> Document.Status::Successful THEN
+        EXIT(FALSE);
+
+      IF Document.IsCreatedFromEDocument THEN
+        IF TryCheckIfNodeExistInXMLStructure(Document."CDN GUID",NodeExistInStructure) THEN
+          EXIT(NodeExistInStructure);
+      EXIT(CheckIfCopyIndicatorSupported(Document));
+    END;
+
+    PROCEDURE GetOriginalDocument@8(CopyDocument@1001 : Record 6086229;VAR OriginalDocument@1002 : Record 6086229);
+    BEGIN
+      IF CopyDocument.Copy THEN BEGIN
+        CopyDocument.FindDocumentByGUID(CopyDocument."Copied From CDN GUID");
+        GetOriginalDocument(CopyDocument,OriginalDocument);
+      END ELSE
+        OriginalDocument.FindDocumentByGUID(CopyDocument."CDN GUID");
+    END;
+
+    LOCAL PROCEDURE CopyDocument@31(SourceDocument@1000 : Record 6086229;VAR CopiedDocument@1003 : Record 6086229) : Boolean;
+    BEGIN
+      CopiedDocument.INIT;
+      CopiedDocument.TRANSFERFIELDS(SourceDocument);
+      CopiedDocument."System ID" := 0;
+      CopiedDocument."CDN GUID" := CREATEGUID;
+      CopiedDocument.Status := CopiedDocument.Status::Draft;
+      CopiedDocument."Copied From CDN GUID" := SourceDocument."CDN GUID";
+      IF NOT EmbedCopyIndicatorToCopiedDocument(SourceDocument,CopiedDocument) THEN
+        EXIT;
+      CopiedDocument.Copy := TRUE;
+      CopiedDocument.INSERT;
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE SendCDODocumentCopy@9(VAR Document@1000 : Record 6086229);
+    VAR
+      CDNAPIInterface@1001 : Codeunit 6086221;
+      BusinessRecordRef@1002 : RecordRef;
+      RecordID@1003 : RecordID;
+    BEGIN
+      RecordID := Document."Source Record ID";
+      BusinessRecordRef.OPEN(RecordID.TABLENO);
+      BusinessRecordRef.GET(RecordID);
+      OnBeforeSendCDODocumentCopy(BusinessRecordRef);
+      CDNAPIInterface.POSTDocument(Document);
+    END;
+
+    LOCAL PROCEDURE EmbedCopyIndicatorToCopiedDocument@7(SourceDocument@1000 : Record 6086229;VAR CopiedDocument@1001 : Record 6086229) : Boolean;
+    VAR
+      ReadStream@1002 : InStream;
+      XMLDoc@1003 : Codeunit 6192820;
+      WriteStream@1004 : OutStream;
+      Embedded@1005 : Boolean;
+      CopyIndicatorNodeValue@1006 : Text;
+    BEGIN
+      SourceDocument.GetXmlFileAsStream(ReadStream);
+      XMLDoc.LoadFromStream(ReadStream);
+      CopyIndicatorNodeValue := GetNodeValue(XMLDoc,'cbc:CopyIndicator');
+      IF CopyIndicatorNodeValue = '' THEN
+        Embedded := EmbedCopyIndicator(XMLDoc);
+      IF UPPERCASE(CopyIndicatorNodeValue) = 'TRUE' THEN
+        Embedded := TRUE;
+      CopiedDocument.SetElectronicXmlDoc(XMLDoc);
+      EXIT(Embedded);
+    END;
+
+    LOCAL PROCEDURE EmbedCopyIndicator@15(VAR XMLDoc@1000 : Codeunit 6192820) : Boolean;
+    VAR
+      ReferenceNode@1001 : Codeunit 6192821;
+      CopyIndicatorNode@1002 : Codeunit 6192821;
+      RootNodeXMLDoc@1004 : Codeunit 6192820;
+      XMLNamespaceManager@1003 : Codeunit 6225400;
+      RootNode@1005 : Codeunit 6192821;
+      NamespaceURI@1006 : Text;
+    BEGIN
+      XMLNamespaceManager.CreateNamespaceManager(XMLDoc);
+      XMLDoc.GetDocumentElement(RootNode);
+      RootNode.SetNameSpaceManager(XMLNamespaceManager);
+      RootNode.SelectSingleNode(ReferenceNode,'cbc:ID');
+      IF ReferenceNode.IsClear THEN
+        EXIT;
+      XMLNamespaceManager.LookupNamespace('cbc',NamespaceURI);
+      XMLDoc.CreateNode(CopyIndicatorNode,'element','cbc:CopyIndicator',NamespaceURI);
+      CopyIndicatorNode.SetInnerText('true');
+      RootNode.InsertAfter(CopyIndicatorNode,ReferenceNode);
+      EXIT(TRUE);
+    END;
+
+    [TryFunction]
+    LOCAL PROCEDURE TryCheckIfNodeExistInXMLStructure@66(DocumentCDNGUID@1001 : GUID;VAR NodeExists@1005 : Boolean);
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1004 : FieldRef;
+      eDocumentTableMgt@1000 : Codeunit 6225510;
+      XMLStructureRecRef@1002 : RecordRef;
+      XMLStructureFieldRef@1006 : FieldRef;
+    BEGIN
+      IF NOT eDocumentTableMgt.FindEDocHeaderRecByCDNGuid(DocumentCDNGUID,RecRef) THEN
+        ERROR(eDocumentNotFoundErr);
+
+      FieldRef := RecRef.FIELD(3); // XML Structure Code
+
+      XMLStructureRecRef.OPEN(DATABASE::"CTS-CDN XML Structure");
+      XMLStructureFieldRef := XMLStructureRecRef.FIELD(2); // Code
+      XMLStructureFieldRef.SETRANGE(FieldRef.VALUE);
+
+      XMLStructureFieldRef := XMLStructureRecRef.FIELD(30); // Table No.
+      XMLStructureFieldRef.SETFILTER(
+        '%1|%2|%3|%4',
+        eDocumentTableMgt.GetEBillingHeaderTableNo,
+        eDocumentTableMgt.GetEOrderHeaderTableNo,
+        eDocumentTableMgt.GetEDocumentResponseHeaderTableNo,
+        eDocumentTableMgt.GetEOrderResponseHeaderTableNo);
+      XMLStructureFieldRef := XMLStructureRecRef.FIELD(31); // Field No.
+      XMLStructureFieldRef.SETRANGE(7); // Copy
+
+      NodeExists := NOT XMLStructureRecRef.ISEMPTY;
+    END;
+
+    LOCAL PROCEDURE CheckIfCopyIndicatorSupported@94(Document@1004 : Record 6086229) : Boolean;
+    VAR
+      RootNodeName@1002 : Text;
+      XMLDoc@1001 : Codeunit 6192820;
+      ReadStream@1000 : InStream;
+      RootNode@1005 : Codeunit 6192821;
+      CustomizationID@1003 : Text;
+      XMLNamespaceManager@1006 : Codeunit 6225400;
+      CDNXMLLibrary@1007 : Codeunit 6086231;
+    BEGIN
+      Document.GetXmlFileAsStream(ReadStream);
+      XMLDoc.LoadFromStream(ReadStream);
+      XMLNamespaceManager.CreateNamespaceManager(XMLDoc);
+      XMLDoc.GetDocumentElement(RootNode);
+      RootNodeName := CDNXMLLibrary.GetXMLNodeName(RootNode);
+      CustomizationID := GetNodeValue(XMLDoc,'cbc:CustomizationID');
+
+      EXIT((UPPERCASE(RootNodeName) IN ['INVOICE','CREDITNOTE','ORDER','ORDERCHANGE','ORDERCANCELLATION','ORDERRESPONSE'])
+        AND (STRPOS(CustomizationID,'OIOUBL') <> 0));
+    END;
+
+    LOCAL PROCEDURE GetNodeValue@83(VAR XMLDocument@1001 : Codeunit 6192820;NodeRelativeXPath@1000 : Text) : Text;
+    VAR
+      XMLNode@1002 : Codeunit 6192821;
+      RootNode@1003 : Codeunit 6192821;
+      XMLNamespaceManager@1004 : Codeunit 6225400;
+    BEGIN
+      XMLNamespaceManager.CreateNamespaceManager(XMLDocument);
+      XMLDocument.GetDocumentElement(RootNode);
+      RootNode.SetNameSpaceManager(XMLNamespaceManager);
+      RootNode.SelectSingleNode(XMLNode,NodeRelativeXPath);
+      IF XMLNode.IsClear THEN
+        EXIT;
+      EXIT(XMLNode.InnerText);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSendCDODocumentCopy@12(BusinessRecordRef@1000 : RecordRef);
+    BEGIN
+      // [IntegrationEvent]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSendDocumentCopy@10(VAR Document@1000 : Record 6086229;VAR Handled@1001 : Boolean);
+    BEGIN
+          // [IntegrationEvent]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

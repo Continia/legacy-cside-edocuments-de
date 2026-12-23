@@ -1,0 +1,310 @@
+OBJECT Page 6175294 CDO E-Mail Jobs
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-09-24;
+    Time=10:32:45;
+    Version List=CDOW113.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email opgaver;
+               DEU=E-Mail-Aufgaben;
+               ENU=E-Mail Jobs;
+               ESP=Proyectos correo electr¢nico;
+               FRA=TÉches e-mail;
+               NLD=E-mailtaken;
+               NOR=E-post jobb;
+               SVE=E-Post Projekt];
+    ApplicationArea=#All;
+    SourceTable=Table6175280;
+    PageType=List;
+    UsageCategory=Lists;
+    ActionList=ACTIONS
+    {
+      { 1160040000;0 ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 1160040001;1 ;Action    ;
+                      Name=RunAction;
+                      CaptionML=[DAN=Kõr;
+                                 DEU=AusfÅhren;
+                                 ENU=Run;
+                                 ESP=Ejecutar;
+                                 FRA=&ExÇcuter;
+                                 NLD=Uitvoeren;
+                                 NOR=Kjõr;
+                                 SVE=Kîr];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Start;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 Run;
+                               END;
+                                }
+      { 16      ;1   ;Action    ;
+                      Name=JobQueueEntries;
+                      CaptionML=[DAN=Opgavekõposter;
+                                 DEU=Aufgabenwarteschlangenposten;
+                                 ENU=Job Queue Entries;
+                                 ESP=Movs. cola proyecto;
+                                 FRA=êcritures file d'attente des travaux;
+                                 NLD=Taakwachtrijposten];
+                      RunObject=Page 672;
+                      RunPageView=WHERE(Object ID to Run=FILTER(6175271..6175371));
+                      Promoted=Yes;
+                      Image=List;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes }
+    }
+  }
+  CONTROLS
+  {
+    { 1000000000;0;Container;
+                ContainerType=ContentArea }
+
+    { 1000000001;1;Group  ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 1000000003;2;Field  ;
+                Name=1000000003;
+                ToolTipML=[DAN=Angiver det unikke nummer for denne Document Output opgave.;
+                           DEU=Gibt die eindeutige Nummer fÅr diese Document Output Aufgabe an.;
+                           ENU=Specifies the unique number for this Document Output job.;
+                           ESP=Especifica el n£mero un°voco para esta tarea de Document Output.;
+                           FRA=SpÇcifie le numÇro unique pour cette tÉche Document Output.;
+                           NLD=Specificeert het unieke nummer voor deze Document Output taak.;
+                           NOR=Angir det unike nummeret for Document Output jobben.;
+                           SVE=Anger det unika numret fîr detta Document Output jobb.];
+                SourceExpr="Job No." }
+
+    { 2   ;2   ;Field     ;
+                Name=2;
+                ToolTipML=[DAN=Angiver, om opgaven er aktiveret.;
+                           DEU=Gibt an, ob die Aufgabe aktiviert ist.;
+                           ENU=Specifies if the job is enabled.;
+                           ESP=Especifica si el trabajo est† habilitado.;
+                           FRA=SpÇcifie si la tÉche est activÇe.;
+                           NLD=Geeft aan of de taak is ingeschakeld.;
+                           NOR=Angir om jobben er aktivert.;
+                           SVE=Anger om jobbet Ñr aktiverat.];
+                SourceExpr=Enabled }
+
+    { 1   ;2   ;Field     ;
+                Name=1;
+                ToolTipML=[DAN=Angiver opgave typen.;
+                           DEU=Gibt die Aufgabenart an.;
+                           ENU=Specifies the job type.;
+                           ESP=Especifica el tipo de trabajo.;
+                           FRA=SpÇcifie le type de tÉche.;
+                           NLD=Specificeert het taaktype.;
+                           NOR=Angir jobbtypen.;
+                           SVE=Anger jobbtypen.];
+                SourceExpr=Type }
+
+    { 1000000006;2;Field  ;
+                Name=1000000006;
+                ToolTipML=[DAN=Angiver den kode, der relaterer til tabellen Email skabelon.;
+                           DEU=Gibt den Code an, der sich auf die E-Mail-Vorlagentabelle bezieht.;
+                           ENU=Specifies the code that relates to the E-Mail Template table.;
+                           ESP=Especifica el c¢digo que relaciona con la tabla de plantillas de correo electr¢nico.;
+                           FRA=SpÇcifie le code qui se rapporte Ö la table Modäle e-mail.;
+                           NLD=Specificeert de code die betrekking heeft op de E-mailsjabloontabel.;
+                           NOR=Angir koden som er relatert til tabellen for e-postmal.;
+                           SVE=Anger koden som Ñr relaterad till tabellen fîr e-postmall.];
+                SourceExpr="E-Mail Template Code" }
+
+    { 1000000005;2;Field  ;
+                Name=1000000005;
+                ToolTipML=[DAN=Angiver det filter, der skal bruges til denne opgave. Filteret kan angives til tabellen, der bruges til denne opgave.;
+                           DEU=Gibt den mit dieser Aufgabe zu verwendenden Filter an. Der Filter kann in der Tabelle angegeben werden, die fÅr diese Aufgabe verwendet wird.;
+                           ENU=Specifies the filter to use with this job. The filter can be specified on the table used with this job.;
+                           ESP=Especifica el filtro que se utilizar† con este trabajo. El filtro se puede especificar en la tabla utilizada con este trabajo.;
+                           FRA=SpÇcifie le filtre Ö utiliser avec cette tÉche. Le filtre peut àtre spÇcifiÇ dans la table utilisÇe avec cette tÉche.;
+                           NLD=Specificeert het filter dat bij deze taak moet worden gebruikt. Het filter kan worden gespecificeerd op de tabel die bij deze taak wordt gebruikt.;
+                           NOR=Angir filteret som skal brukes med denne jobben. Filteret kan angis pÜ tabellen som brukes med denne jobben.;
+                           SVE=Anger vilket filter som ska anvÑndas med det hÑr jobbet. Filtret kan anges i tabellen som anvÑnds med detta jobb.];
+                SourceExpr="Table Filter";
+                Editable=FALSE;
+                OnAssistEdit=VAR
+                               TableFilter@1160040001 : Record 9805;
+                               TableFilterPage@1160040000 : Page 9805;
+                             BEGIN
+                               TableFilter.FILTERGROUP(2);
+                               TableFilter.SETRANGE("Table Number","Table No.");
+                               TableFilter.FILTERGROUP(0);
+                               TableFilterPage.SETTABLEVIEW(TableFilter);
+                               TableFilterPage.SetSourceTable(FORMAT("Table Filter"),"Table No.","Table Caption");
+                               IF ACTION::OK = TableFilterPage.RUNMODAL THEN
+                                 EVALUATE("Table Filter",TableFilterPage.CreateTextTableFilter(FALSE));
+                             END;
+                              }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                ToolTipML=[DAN=Angiver tabelnummer, der skal bruges til denne opgave.;
+                           DEU=Gibt die in dieser Aufgabe zu verwendende Tabellennummer an.;
+                           ENU=Specifies the table number to be used in this job.;
+                           ESP=Especifica el n£mero de tabla que se utilizar† en esta tarea.;
+                           FRA=SpÇcifie le numÇro de table Ö utiliser dans cette tÉche.;
+                           NLD=Specificeert het tabelnummer dat in deze job moet worden gebruikt.;
+                           NOR=Angir tabellnummeret som skal brukes i denne jobben.;
+                           SVE=Anger tabellnumret som ska anvÑndas i detta jobb.];
+                SourceExpr="Table No.";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                ToolTipML=[DAN=Angiver tabelnavn, der skal bruges til denne opgave.;
+                           DEU=Gibt die in dieser Aufgabe zu verwendende Tabellenbeschriftung an.;
+                           ENU=Specifies the table caption to be used in this job.;
+                           ESP=Especifica la etiqueta de tabla que se utilizar† en esta tarea.;
+                           FRA=SpÇcifie la lÇgende de table Ö utiliser dans cette tÉche.;
+                           NLD=Specificeert het tabelbijschrift dat in deze taak moet worden gebruikt.;
+                           NOR=Angir tabelltekst som skal brukes i denne jobben.;
+                           SVE=Anger tabelltexten som ska anvÑndas i det hÑr jobbet.];
+                SourceExpr="Table Caption" }
+
+    { 15  ;2   ;Field     ;
+                Name=15;
+                ToolTipML=[DAN="Angiver, om du vil deaktivere kontrollen for dokumenter, der er blevet sendt tidligere. Kontrollen bruger loggen til at afgõre, om dokumentet allerede er sendt. Brug dette med forsigtighed, fordi dette gõr det muligt for Document Output at sende det ";
+                           DEU=Gibt an, ob Sie die PrÅfung auf frÅher gesendete Dokumente deaktivieren mîchten. Die PrÅfung ermittelt anhand des Protokolls, ob das Dokument bereits versendet wurde. Verwenden Sie dies mit Vorsicht, da Document Output dasselbe Dokument mehrmals send;
+                           ENU=Specifies if you want to disable the check for documents that have been sent earlier. The check uses the log to determine if the document has already been sent. Use this with caution, because this enables Document Output to send the same document multiple times.;
+                           ESP="Especifica si desea deshabilitar la verificaci¢n de documentos que se han enviado anteriormente. La verificaci¢n utiliza el registro para determinar si el documento ya se ha enviado. Util°celo con precauci¢n, ya que permite que Document Output env°e ";
+                           FRA=SpÇcifie si vous souhaitez dÇsactiver la vÇrification des documents qui ont ÇtÇ envoyÇs prÇcÇdemment. La vÇrification utilise le journal pour dÇterminer si le document a dÇjÖ ÇtÇ envoyÇ. Utilisez-le avec prudence, car cela permet Ö Document Output d';
+                           NLD=Geeft aan of u de controle op eerder verzonden documenten wilt uitschakelen. De controle gebruikt het logboek om te bepalen of het document al is verzonden. Wees hier voorzichtig mee, want hierdoor kan Document Output hetzelfde document meerdere kere;
+                           NOR=Angir om du vil deaktivere kontrollen for dokumenter som er sendt tidligere. Sjekken bruker loggen for Ü finne ut om dokumentet allerede er sendt. Bruk dette med forsiktighet, fordi dette gjõr at Document Output kan sende det samme dokumentet flere g;
+                           SVE=Anger om du vill inaktivera kontrollen fîr dokument som har skickats tidigare. Kontrollen anvÑnder loggen fîr att avgîra om dokumentet redan har skickats. AnvÑnd detta med fîrsiktighet, eftersom det gîr att Document Output kan skicka samma dokument f];
+                SourceExpr="Disable Check for sent erlier" }
+
+    { 5   ;2   ;Field     ;
+                Name=5;
+                ToolTipML=[DAN=Angiver det tidligste tidspunkt denne opgave starter.;
+                           DEU=Gibt den frÅhesten Zeitpunkt an, zu dem dieser Job jeden Tag gestartet werden soll.;
+                           ENU=Specifies the earliest time to start this job every day.;
+                           ESP=Especifica la primera hora para iniciar este trabajo todos los d°as.;
+                           FRA=SpÇcifie la premiäre heure journaliäre pour le dÇmarrage de cette tÉche.;
+                           NLD=Specificeert de vroegste tijd om deze taak elke dag te starten.;
+                           NOR=Angir det tidligste tidspunktet for Ü starte denne jobben hver dag.;
+                           SVE=Anger den tidigaste tidpunkten fîr att bîrja det hÑr jobbet varje dag.];
+                SourceExpr="Starting Time" }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                ToolTipML=[DAN=Angiver det seneste tidspunkt denne opgave mÜ kõre.;
+                           DEU=Gibt den spÑtesten Zeitpunkt an, zu dem dieser Job jeden Tag gestartet werden soll.;
+                           ENU=Specifies the latest time to start this job every day.;
+                           ESP=Especifica la £ltima hora para iniciar este trabajo todos los d°as.;
+                           FRA=SpÇcifie la derniäre heure journaliäre pour le dÇmarrage de cette tÉche.;
+                           NLD=Specificeert de laatste tijd om deze taak elke dag te starten.;
+                           NOR=Angir seneste tidspunkt for Ü starte denne jobben hver dag.;
+                           SVE=Anger den senaste tiden fîr att starta det hÑr jobbet varje dag.];
+                SourceExpr="Ending Time" }
+
+    { 7   ;2   ;Field     ;
+                Name=7;
+                ToolTipML=[DAN=Angiver, om du õnsker, at dene opgave skal kõre om mandagen.;
+                           DEU=Gibt an, ob dieser Job montags ausgefÅhrt werden soll.;
+                           ENU=Specifies if you want this job to run on Mondays.;
+                           ESP=Especifica si desea que este trabajo se ejecute los lunes.;
+                           FRA=Indique si vous souhaitez que cette tÉche s'exÇcute le lundi.;
+                           NLD=Geeft aan of u wilt dat deze taak op maandag wordt uitgevoerd.;
+                           NOR=Angir om du vil at denne jobben skal kjõre pÜ mandager.;
+                           SVE=Anger om du vill att det hÑr jobbet ska kîras pÜ mÜndagar.];
+                SourceExpr="Run on Mondays" }
+
+    { 8   ;2   ;Field     ;
+                Name=8;
+                ToolTipML=[DAN=Angiver, om du õnsker, at denne opgave skal kõre om tirsdagen.;
+                           DEU=Gibt an, ob dieser Job dienstags ausgefÅhrt werden soll.;
+                           ENU=Specifies if you want this job to run on Tuesdays.;
+                           ESP=Especifica si desea que este trabajo se ejecute los martes.;
+                           FRA=Indique si vous souhaitez que cette tÉche s'exÇcute les mardis.;
+                           NLD=Geeft aan of u wilt dat deze taak op dinsdag wordt uitgevoerd.;
+                           NOR=Angir om du vil at denne jobben skal kjõres pÜ tirsdager.;
+                           SVE=Anger om du vill att det hÑr jobbet ska kîras pÜ tisdagar.];
+                SourceExpr="Run on Tuesdays" }
+
+    { 9   ;2   ;Field     ;
+                Name=9;
+                ToolTipML=[DAN=Angiver, om du õnsker, at denne opgave skal kõre om onsdagen.;
+                           DEU=Gibt an, ob dieser Job mittwochs ausgefÅhrt werden soll.;
+                           ENU=Specifies if you want this job to run on Wednesdays.;
+                           ESP=Especifica si desea que este trabajo se ejecute los miÇrcoles.;
+                           FRA=Indique si vous souhaitez que cette tÉche s'exÇcute le mercredi.;
+                           NLD=Geeft aan of u wilt dat deze taak op woensdag wordt uitgevoerd.;
+                           NOR=Angir om du vil at denne jobben skal kjõre pÜ onsdager.;
+                           SVE=Anger om du vill att det hÑr jobbet ska kîras pÜ onsdagar.];
+                SourceExpr="Run on Wednesdays" }
+
+    { 10  ;2   ;Field     ;
+                Name=10;
+                ToolTipML=[DAN=Angiver, om du õnsker, at denne opgave skal kõre om torsdagen.;
+                           DEU=Gibt an, ob dieser Job donnerstags ausgefÅhrt werden soll.;
+                           ENU=Specifies if you want this job to run on Thursdays.;
+                           ESP=Especifica si desea que este trabajo se ejecute los jueves.;
+                           FRA=Indique si vous souhaitez que cette tÉche s'exÇcute le jeudi.;
+                           NLD=Geeft aan of u wilt dat deze taak op donderdag wordt uitgevoerd.;
+                           NOR=Angir om du vil at denne jobben skal kjõre pÜ torsdager.;
+                           SVE=Anger om du vill att det hÑr jobbet ska kîras pÜ torsdagar.];
+                SourceExpr="Run on Thursdays" }
+
+    { 11  ;2   ;Field     ;
+                Name=11;
+                ToolTipML=[DAN=Angiver, om du õnsker, at denne opgave skal kõre om fredagen.;
+                           DEU=Gibt an, ob dieser Job freitags ausgefÅhrt werden soll.;
+                           ENU=Specifies if you want this job to run on Fridays.;
+                           ESP=Especifica si desea que este trabajo se ejecute los viernes.;
+                           FRA=Indique si vous souhaitez que cette tÉche s'exÇcute le vendredi.;
+                           NLD=Geeft aan of u wilt dat deze taak op vrijdag wordt uitgevoerd.;
+                           NOR=Angir om du vil at denne jobben skal kjõre pÜ fredager.;
+                           SVE=Anger om du vill att det hÑr jobbet ska kîras pÜ fredagar.];
+                SourceExpr="Run on Fridays" }
+
+    { 12  ;2   ;Field     ;
+                Name=12;
+                ToolTipML=[DAN=Angiver, om du õnsker, at denne opgave skal kõre om lõrdagen.;
+                           DEU=Gibt an, ob dieser Job samstags ausgefÅhrt werden soll.;
+                           ENU=Specifies if you want this job to run on Saturdays.;
+                           ESP=Especifica si desea que este trabajo se ejecute los s†bados.;
+                           FRA=Indique si vous souhaitez que cette tÉche s'exÇcute le samedi.;
+                           NLD=Geeft aan of u wilt dat deze taak op zaterdag wordt uitgevoerd.;
+                           NOR=Angir om du vil at denne jobben skal kjõre pÜ lõrdager.;
+                           SVE=Anger om du vill att det hÑr jobbet ska kîras pÜ lîrdagar.];
+                SourceExpr="Run on Saturdays" }
+
+    { 13  ;2   ;Field     ;
+                Name=13;
+                ToolTipML=[DAN=Angiver, om du õnsker, at denne opgave skal kõre om sõndagen.;
+                           DEU=Gibt an, ob dieser Job sonntags ausgefÅhrt werden soll.;
+                           ENU=Specifies if you want this job to run on Sundays.;
+                           ESP=Especifica si desea que este trabajo se ejecute los domingos.;
+                           FRA=Indique si vous souhaitez que cette tÉche s'exÇcute le dimanche.;
+                           NLD=Geeft aan of u wilt dat deze taak op zondag wordt uitgevoerd.;
+                           NOR=Angir om du vil at denne jobben skal kjõre pÜ sõndager.;
+                           SVE=Anger om du vill att det hÑr jobbet ska kîras pÜ sîndagar.];
+                SourceExpr="Run on Sundays" }
+
+    { 14  ;2   ;Field     ;
+                Name=14;
+                ToolTipML=[DAN=Angiver, hvornÜr denne opgave kõrte sidste gang.;
+                           DEU=Gibt an, wann dieser Job das letzte Mal ausgefÅhrt wurde.;
+                           ENU=Specifies when this job ran the last time.;
+                           ESP=Especifica cu†ndo se ejecut¢ este trabajo por £ltima vez.;
+                           FRA=Indique quand cette tÉche a ÇtÇ exÇcutÇe pour la derniäre fois.;
+                           NLD=Geeft aan wanneer deze taak de laatste keer is uitgevoerd.;
+                           NOR=Angir nÜr denne jobben kjõrte sist.;
+                           SVE=Anger nÑr det hÑr jobbet kîrdes senast.];
+                SourceExpr="Last run time" }
+
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

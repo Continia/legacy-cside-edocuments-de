@@ -1,0 +1,205 @@
+OBJECT Codeunit 6225521 CTS-CDN eCase Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=28-05-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6225520=i,
+                TableData 6225521=i;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CaseRelationToRecordErr@1000 : TextConst '@@@="%1 - Any other type of programmin object, like XML Document. ";DAN=Kun poster og postreferencer kan relateres til eHandel ikke %1.;DEU=Nur DatensÑtze und Datensatzreferenzen kînnen mit eOrdnern verknÅpft werden. Nicht %1.;ENU=Only records and record references can be related to eCases. Not %1.;ESP=S¢lo los registros y las referencias de registros pueden relacionarse con eCasos. No %1.;FIN=Vain tietueet ja tietueviitteet voivat liittyÑ eCases-tapauksiin. Ei %1.;FRA=Seuls les enregistrements et les rÇfÇrences d''enregistrement peuvent àtre liÇs aux eCases. Pas %1.;NLD=Alleen records en recordreferenties kunnen worden gerelateerd aan eCases. Niet %1.;NOR=Bare poster og postreferanser kan relateres til eCases. Ikke %1.;PLK=Tylko rekordy i odwoàania do rekord¢w mog• byÜ powi•zane z e-sprawami. Nie %1.;SVE=Endast poster och postreferenser kan relateras till eMappar. Inte %1.;PTG=Somente registos e referàncias de registos podem ser relacionadas a eCases. %1 n∆o.';
+      TempECaseRelationCache@1001 : TEMPORARY Record 6225521;
+
+    PROCEDURE InitiateCase@1(FirstRelationRecord@1000 : Variant;CaseType@1002 : Option) CaseNo : Integer;
+    VAR
+      eCase@1001 : Record 6225520;
+    BEGIN
+      eCase.INIT();
+      eCase.Type := CaseType;
+      eCase.INSERT();
+      CaseNo := eCase."No.";
+      AddCaseRelation(FirstRelationRecord,CaseNo);
+    END;
+
+    PROCEDURE AddCaseRelation@2(RelationRecord@1000 : Variant;CaseNo@1001 : Integer);
+    VAR
+      eCaseRelation@1002 : Record 6225521;
+      EntryNo@1003 : Integer;
+      RelationRecRef@1004 : RecordRef;
+    BEGIN
+      ValidateRelationRecord(RelationRecord);
+      GetRelationRecRef(RelationRecord,RelationRecRef);
+
+      eCaseRelation.SETRANGE("Case No.",CaseNo);
+      IF eCaseRelation.FINDLAST THEN
+        EntryNo := eCaseRelation."Entry No.";
+      EntryNo += 1;
+
+      eCaseRelation.INIT();
+      eCaseRelation."Case No." := CaseNo;
+      eCaseRelation."Entry No." := EntryNo;
+      eCaseRelation."Relation Record ID" := RelationRecRef.RECORDID;
+      eCaseRelation."Table No." := RelationRecRef.NUMBER;
+      eCaseRelation.INSERT;
+    END;
+
+    PROCEDURE GetRelationCaseNo@6(RelationRecord@1000 : Variant) : Integer;
+    VAR
+      eCaseRelation@1002 : Record 6225521;
+      EntryNo@1003 : Integer;
+      RelationRecRef@1004 : RecordRef;
+      CaseNo@1001 : Integer;
+    BEGIN
+      ValidateRelationRecord(RelationRecord);
+      GetRelationRecRef(RelationRecord,RelationRecRef);
+
+      IF GetCaseNoFromCache(RelationRecRef,CaseNo) THEN
+        EXIT(CaseNo);
+
+      eCaseRelation.SETRANGE("Relation Record ID",RelationRecRef.RECORDID);
+      IF eCaseRelation.FINDFIRST THEN BEGIN
+        PutRelationToCache(eCaseRelation);
+        EXIT(eCaseRelation."Case No.");
+      END;
+    END;
+
+    PROCEDURE HasCaseRelation@3(RelationRecord@1000 : Variant) : Boolean;
+    VAR
+      eCaseRelation@1002 : Record 6225521;
+      EntryNo@1003 : Integer;
+      RelationRecRef@1004 : RecordRef;
+    BEGIN
+      ValidateRelationRecord(RelationRecord);
+      GetRelationRecRef(RelationRecord,RelationRecRef);
+
+      eCaseRelation.SETRANGE("Relation Record ID",RelationRecRef.RECORDID);
+      EXIT(NOT eCaseRelation.ISEMPTY());
+    END;
+
+    PROCEDURE CopyCaseRelation@5(FromRelationRecord@1000 : Variant;ToRelationRecord@1001 : Variant);
+    BEGIN
+      IF HasCaseRelation(FromRelationRecord) THEN
+        AddCaseRelation(ToRelationRecord,GetRelationCaseNo(FromRelationRecord));
+    END;
+
+    PROCEDURE FindCaseRelatedRecord@7(CaseNo@1000 : Integer;TableNo@1002 : Integer;VAR RelationRecRef@1001 : RecordRef) Found : Boolean;
+    VAR
+      eCaseRelation@1003 : Record 6225521;
+      RelationRecordId@1005 : RecordID;
+    BEGIN
+      eCaseRelation.SETRANGE("Case No.",CaseNo);
+      eCaseRelation.SETRANGE("Table No.",TableNo);
+      IF eCaseRelation.FINDSET() THEN
+        REPEAT
+          RelationRecordId := eCaseRelation."Relation Record ID";
+          RelationRecRef.OPEN(RelationRecordId.TABLENO);
+          IF RelationRecRef.GET(RelationRecordId) THEN
+            EXIT(TRUE);
+          RelationRecRef.CLOSE();
+        UNTIL eCaseRelation.NEXT() = 0;
+    END;
+
+    PROCEDURE GetCaseRelations@9(FromRelationRecord@1000 : Variant;VAR eCaseRelation@1001 : Record 6225521);
+    VAR
+      CaseNo@1002 : Integer;
+    BEGIN
+      CaseNo := GetRelationCaseNo(FromRelationRecord);
+      eCaseRelation.SETRANGE("Case No.",CaseNo);
+    END;
+
+    PROCEDURE GetCaseType@8(FromRelationRecord@1000 : Variant) CaseType : Integer;
+    VAR
+      eCase@1001 : Record 6225520;
+      CaseNo@1002 : Integer;
+      FeatureTelemetry@1003 : Codeunit 6192800;
+      TelemetryDimensions@1004 : Codeunit 6192809;
+    BEGIN
+      ValidateRelationRecord(FromRelationRecord);
+      CaseNo := GetRelationCaseNo(FromRelationRecord);
+      IF NOT eCase.GET(CaseNo) THEN BEGIN
+        FeatureTelemetry.LogUsage2('1012','eCase Mgmt.','GetCaseType',TelemetryDimensions,'eDocuments');
+        EXIT;
+      END;
+      EXIT(eCase.Type);
+    END;
+
+    PROCEDURE GetCaseRelatedRecords@12(CaseNo@1000 : Integer;VAR TempRelationRecRef@1001 : RecordRef);
+    VAR
+      eCaseRelation@1003 : Record 6225521;
+      RelationRecordId@1005 : RecordID;
+      RelationRecRef@1004 : RecordRef;
+    BEGIN
+      eCaseRelation.SETRANGE("Case No.",CaseNo);
+      eCaseRelation.SETRANGE("Table No.",TempRelationRecRef.NUMBER);
+      IF eCaseRelation.FINDFIRST THEN REPEAT
+        RelationRecordId := eCaseRelation."Relation Record ID";
+        IF RelationRecRef.GET(RelationRecordId) THEN
+          TransferRecord(RelationRecRef,TempRelationRecRef);
+      UNTIL eCaseRelation.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE ValidateRelationRecord@4(RelationRecord@1000 : Variant);
+    BEGIN
+      IF NOT (RelationRecord.ISRECORD OR RelationRecord.ISRECORDREF) THEN
+        ERROR(CaseRelationToRecordErr,RelationRecord);
+    END;
+
+    LOCAL PROCEDURE TransferRecord@10(VAR SourceRecRef@1000 : RecordRef;VAR DestinationRecRef@1001 : RecordRef);
+    VAR
+      i@1002 : Integer;
+      SourceFieldRef@1003 : FieldRef;
+      DestinationFieldRef@1004 : FieldRef;
+    BEGIN
+      DestinationRecRef.INIT;
+      FOR i := 1 TO SourceRecRef.FIELDCOUNT DO BEGIN
+        SourceFieldRef := SourceRecRef.FIELDINDEX(i);
+        IF UPPERCASE(FORMAT(SourceFieldRef.TYPE)) = 'BLOB' THEN
+          SourceFieldRef.CALCFIELD;
+
+        DestinationFieldRef := DestinationRecRef.FIELDINDEX(i);
+        DestinationFieldRef.VALUE(SourceFieldRef.VALUE);
+      END;
+      DestinationRecRef.INSERT;
+    END;
+
+    LOCAL PROCEDURE PutRelationToCache@11(eCaseRelation@1000 : Record 6225521);
+    BEGIN
+      IF TempECaseRelationCache.GET(eCaseRelation.RECORDID) THEN
+        EXIT;
+      TempECaseRelationCache.INIT;
+      TempECaseRelationCache.TRANSFERFIELDS(eCaseRelation);
+      TempECaseRelationCache.INSERT;
+    END;
+
+    LOCAL PROCEDURE GetCaseNoFromCache@15(RelationRecRef@1000 : RecordRef;VAR CaseNo@1001 : Integer) : Boolean;
+    BEGIN
+      TempECaseRelationCache.SETRANGE("Relation Record ID",RelationRecRef.RECORDID);
+      IF TempECaseRelationCache.FINDFIRST THEN BEGIN
+        CaseNo := TempECaseRelationCache."Case No.";
+        EXIT(TRUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetRelationRecRef@14(RelationRecord@1000 : Variant;VAR RelationRecRef@1001 : RecordRef);
+    BEGIN
+      IF RelationRecord.ISRECORD THEN
+        RelationRecRef.GETTABLE(RelationRecord);
+      IF RelationRecord.ISRECORDREF THEN
+        RelationRecRef := RelationRecord;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,51 @@
+OBJECT Table 6252182 CTS-CDN eCandidates Id Values
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-08-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    CaptionML=ENU=eCandidates Id Values;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Source Table No.    ;Integer       ;CaptionML=ENU=Source Table No. }
+    { 2   ;   ;Source No.          ;Code20        ;CaptionML=ENU=Source No. }
+    { 3   ;   ;ID Type System ID   ;Integer       ;TableRelation="CTS-CDN Participation ID Type"."System ID";
+                                                   CaptionML=ENU=System ID }
+    { 4   ;   ;ID Value            ;Text250       ;CaptionML=ENU=ID Value }
+    { 5   ;   ;ID Type Scheme ID   ;Text50        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup("CTS-CDN Participation ID Type"."Scheme ID" WHERE (System ID=FIELD(ID Type System ID)));
+                                                   CaptionML=ENU=Scheme ID }
+    { 6   ;   ;Network Name        ;Text50        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup("CTS-CDN Participation ID Type"."Network Name" WHERE (System ID=FIELD(ID Type System ID)));
+                                                   CaptionML=ENU=Network Name }
+    { 7   ;   ;Registered          ;Boolean       ;CaptionML=ENU=Registered }
+  }
+  KEYS
+  {
+    {    ;Source Table No.,Source No.,ID Type System ID,ID Value;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE FilterToeCandidate@1(eCandidate@1000 : Record 6252181;RegisteredValuesOnly@1001 : Boolean);
+    BEGIN
+      SETRANGE("Source Table No.", eCandidate."Source Table No.");
+      SETRANGE("Source No.", eCandidate."Source No.");
+      IF RegisteredValuesOnly THEN
+        SETRANGE(Registered, TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

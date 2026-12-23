@@ -1,0 +1,95 @@
+OBJECT Page 6175442 CDO Html Table Styles
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-12-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=Tabel designs;
+               DEU=Tabellenstile;
+               ENU=Table Styles;
+               ESP=Table Styles;
+               FRA=Styles de table;
+               NLD=Tabelstijlen;
+               NOR=Tabellstil;
+               SVE=Tabellstilar];
+    SourceTable=Table6175322;
+    SourceTableView=WHERE(Type=CONST(Style Template));
+    PageType=List;
+    UsageCategory=Administration;
+    CardPageID=CDO Html Table Style Card;
+    RefreshOnActivate=Yes;
+    OnOpenPage=BEGIN
+                 IF ISEMPTY() THEN
+                   CODEUNIT.RUN(CODEUNIT::"CDO Create Html Table Styles");
+               END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           IF WebViewerReady THEN
+                             CurrPage.WebViewer.SetContent(GetHtmlSample(),'');
+                         END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Code }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr=Description }
+
+    { 9   ;1   ;Group     ;
+                CaptionML=[DAN=Eksempel;
+                           DEU=Beispiel;
+                           ENU=Sample;
+                           ESP=Sample;
+                           FRA=êchantillon;
+                           NLD=Voorbeeld;
+                           NOR=Eksempel;
+                           SVE=Prov];
+                GroupType=Group }
+
+    { 10  ;2   ;Field     ;
+                Name=WebViewer;
+                ControlAddIn=[Microsoft.Dynamics.Nav.Client.WebPageViewer;PublicKeyToken=31bf3856ad364e35] }
+
+  }
+  CODE
+  {
+    VAR
+      WebViewerReady@1001 : Boolean;
+
+    EVENT WebViewer@-10::ControlAddInReady@11(callbackUrl@1000 : Text);
+    BEGIN
+      CurrPage.WebViewer.SetContent(GetHtmlSample(),'');
+      WebViewerReady := TRUE;
+    END;
+
+    EVENT WebViewer@-10::DocumentReady@12();
+    BEGIN
+    END;
+
+    EVENT WebViewer@-10::Callback@13(data@1000 : Text);
+    BEGIN
+    END;
+
+    EVENT WebViewer@-10::Refresh@14(callbackUrl@1000 : Text);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

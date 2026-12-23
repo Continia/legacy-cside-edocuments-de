@@ -1,0 +1,532 @@
+OBJECT Table 6225504 CTS-CDN XML Structure Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-04-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    OnDelete=BEGIN
+               DeleteXmlStructureData()
+             END;
+
+    CaptionML=[DAN=XML-strukturopsëtning;
+               DEU=XML-Struktur Einrichtung;
+               ENU=XML Structure Setup;
+               ESP=Configuraci¢n estructura XML;
+               FIN=XML Rakenneasetus;
+               FRA=Configuration structure XML;
+               NLD=XML Structuur instellingen;
+               NOR=XML strukturoppsett;
+               PLK=Konfiguracja struktury XML;
+               SVE=XML-struktur Setup;
+               PTG=Configuraá∆o da estrutura XML];
+    DrillDownPageID=Page6225504;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code30        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FIN=Koodi;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              PLK=Kod;
+                                                              SVE=Kod;
+                                                              PTG=C¢digo] }
+    { 2   ;   ;Description         ;Text50        ;CaptionML=[DAN=Beskrivelse;
+                                                              DEU=Beschreibung;
+                                                              ENU=Description;
+                                                              ESP=Descripci¢n;
+                                                              FIN=Kuvaus;
+                                                              FRA=Description;
+                                                              NLD=Omschrijving;
+                                                              NOR=Beskrivelse;
+                                                              PLK=Opis;
+                                                              SVE=Beskrivning;
+                                                              PTG=Descriá∆o] }
+    { 10  ;   ;Network Profile ID  ;Integer       ;TableRelation="CTS-CDN Network Profile";
+                                                   CaptionML=[DAN=Netvërksprofil-id;
+                                                              DEU=Netzwerkprofil ID;
+                                                              ENU=Network Profile ID;
+                                                              ESP=ID de perfil de red;
+                                                              FIN=Verkkoprofiilin tunnus;
+                                                              FRA=ID profil rÇseau;
+                                                              NLD=Netwerk Profiel-ID;
+                                                              NOR=Nettverksprofil-ID;
+                                                              PLK=ID profilu sieciowego;
+                                                              SVE=NÑtverksprofil ID;
+                                                              PTG=ID Perfil Rede];
+                                                   NotBlank=Yes;
+                                                   Description=[Obsolete('Not used. Table "CTS-CDN Xml Struct. Net. Prof." should be used instead.';Pending;'27.0')] }
+    { 11  ;   ;Electronic Document Type;Option    ;CaptionML=[DAN=Elektronisk dokumenttype;
+                                                              DEU=Elektronisches Dokument Typ;
+                                                              ENU=Electronic Document Type;
+                                                              ESP=Tipo documento electr¢nico;
+                                                              FIN=SÑhkîinen asiakirjatyyppi;
+                                                              FRA=Type document Çlectronique;
+                                                              NLD=Elektronisch Document Type;
+                                                              NOR=Elektronisk dokumenttype;
+                                                              PLK=Typ dokumentu elektronicznego;
+                                                              SVE=Elektronisk dokumenttyp;
+                                                              PTG=Tipo Documento Eletr¢nico];
+                                                   OptionCaptionML=[DAN=" ,eFakturering,eDokument svar,eOrdre,eOrdre svar";
+                                                                    DEU=" ,eAbrechnung,eDokumentantwort,eBestellung,eBestellantwort";
+                                                                    ENU=" ,eBilling,eDocument Response,eOrder,eOrder Response";
+                                                                    ESP=" ,eFactura,Respuesta eDocumento,ePedido,Respuesta ePedido";
+                                                                    FIN=" ,eLaskutus,eDokumentti Vastaus,eTilaus,eTilaus Vastaus";
+                                                                    FRA=" ,e-Facturation,RÇponse e-Document,e-Commande,RÇponse e-Commande";
+                                                                    NLD=" ,eFacturatie,eDocument Respons,eOrder,eOrder Respons";
+                                                                    NOR=" ,eHandel,eDokument Response,eOrdre,eOrdre svar";
+                                                                    PLK=" ,e-fakturowanie,odpowied´ na e-dokument,e-zam¢wienie,odpowied´ na e-zam¢wienie";
+                                                                    SVE=" ,eFaktura,eDokumentsvar ,eOrder,eOrdersvar";
+                                                                    PTG=" ,eBilling,Resposta eDocumento, eOrder,Resposta eOrder"];
+                                                   OptionString=[ ,eBilling,eDocumentResponse,eOrder,eOrderResponse] }
+    { 20  ;   ;eBilling Document Type;Option      ;CaptionML=[@@@=eBilling must not be translated. Document Type can be Invoice, CreditMemo;
+                                                              DAN=eFakturering dokumenttype;
+                                                              DEU=eAbrechnungsbelegart;
+                                                              ENU=eBilling Document Type;
+                                                              ESP=Tipo documento eFacturaci¢n;
+                                                              FIN=eBilling Asiakirjan Tyyppi;
+                                                              FRA=Type document e-Facturation;
+                                                              NLD=eFacturatie Document Type;
+                                                              NOR=eHandel dokumenttype;
+                                                              PLK=Typ dokumentu e-fakturowania;
+                                                              SVE=eFaktureringsdokumenttyp;
+                                                              PTG=Tipo Documentos de eBilling];
+                                                   OptionCaptionML=[DAN=" ,Faktura,Kreditnota";
+                                                                    DEU=" ,Rechnung,Gutschrift";
+                                                                    ENU=" ,Invoice,Credit Memo";
+                                                                    ESP=" ,Factura,Abono";
+                                                                    FIN=" ,Lasku,Hyvityslasku";
+                                                                    FRA=" ,Facture,Avoir";
+                                                                    NLD=" ,Factuur,Creditnota";
+                                                                    NOR=" ,Faktura,Kreditnota";
+                                                                    PLK=" ,Faktura,Faktura koryguj•ca";
+                                                                    SVE=" ,Faktura,Kreditnota";
+                                                                    PTG=" ,Fatura,Nota de CrÇdito"];
+                                                   OptionString=[ ,Invoice,CreditMemo] }
+    { 21  ;   ;eBilling Template No.;Code20       ;CaptionML=[@@@=eBilling must not be translated. This field represents the Template No. that will be used to capture Electronic Invoices/CreditMemos;
+                                                              DAN=eFakturering skabelonnr.;
+                                                              DEU=eAbrechnungsvorlagennr.;
+                                                              ENU=eBilling Template No.;
+                                                              ESP=Nß plantilla eFacturaci¢n;
+                                                              FIN=eBilling Malli Nro.;
+                                                              FRA=N¯ modäle e-Facturation;
+                                                              NLD=eFacturatie Sjabloon Nr.;
+                                                              NOR=eHandel malnr.;
+                                                              PLK=Nr szablonu e-fakturowania;
+                                                              SVE=eFakturamall nr.;
+                                                              PTG=N.ß Template de eBilling] }
+    { 22  ;   ;eOrder Document Type;Option        ;CaptionML=[@@@=eOrder must not be translated. Document Type can be Invoice, CreditMemo;
+                                                              DAN=eOrder dokumenttype;
+                                                              DEU=eBestellbelegart;
+                                                              ENU=eOrder Document Type;
+                                                              ESP=Tipo documento ePedido;
+                                                              FIN=eTilaus Asiakirjan Tyyppi;
+                                                              FRA=Type document e-Commande;
+                                                              NLD=e-Order Document Type;
+                                                              NOR=eOrder dokumenttype;
+                                                              PLK=Typ dokumentu e-zam¢wienia;
+                                                              SVE=eOrder Dokumenttyp;
+                                                              PTG=Tipo Documentos de eOrder];
+                                                   OptionCaptionML=[DAN=" ,Ordre,Returordre,índring,Annullering";
+                                                                    DEU=" ,Bestellung,Reklamation,énderung,Stornierung";
+                                                                    ENU=" ,Order,Return Order,Change,Cancellation";
+                                                                    ESP=" ,Pedido,Devoluci¢n,Cambio,Cancelaci¢n";
+                                                                    FIN=" ,Tilaus,Palautus Tilaus,Muutos,Peruutus";
+                                                                    FRA=" ,Commande,Commande de retour,Modification,Annulation";
+                                                                    NLD=" ,Order, Retourorder,Wijziging,Annulering";
+                                                                    NOR=" ,Ordre,Returordre,Endre,Annulering";
+                                                                    PLK=" ,Zam¢wienie,Zam¢wienie zwrotu,Zmiana,Anulowanie";
+                                                                    SVE=" ,Order,Returorder,éndra,Avbokning";
+                                                                    PTG=" ,Encomenda,Devoluá∆o,Alterar,Cancelado"];
+                                                   OptionString=[ ,Order,ReturnOrder,Change,Cancellation] }
+    { 23  ;   ;eOrder Template No. ;Code20        ;CaptionML=[@@@=eOrder must not be translated. This field represents the Template No. that will be used to capture Electronic Invoices/CreditMemos;
+                                                              DAN=eOrder skabelonnr.;
+                                                              DEU=eBestellvorlagennr.;
+                                                              ENU=eOrder Template No.;
+                                                              ESP=Nß plantilla ePedido;
+                                                              FIN=eTilausmalli Nro.;
+                                                              FRA=NumÇro modäle e-Commande;
+                                                              NLD=eOrder Sjabloon nr.;
+                                                              NOR=eOrder malnr.;
+                                                              PLK=Nr szablonu e-zam¢wienia;
+                                                              SVE=eOrdermall nr.;
+                                                              PTG=N.ß Template eOrder] }
+    { 24  ;   ;eDocument Resp. Doc. Type;Option   ;CaptionML=[DAN=eDokument svardokument type;
+                                                              DEU=eDokumentantwortbelegart;
+                                                              ENU=eDocument Response Document Type;
+                                                              ESP=Tipo documento respuesta eDocumento;
+                                                              FIN=eDokumentin Vastausasiakirjan Tyyppi;
+                                                              FRA=Type document de rÇponse e-Document;
+                                                              NLD=eDocument Respons Document Type;
+                                                              NOR=eDokument svardokument type;
+                                                              PLK=Typ dokumentu odpowiedzi na e-dokument;
+                                                              SVE=eDokumentsvar Dokumenttyp;
+                                                              PTG=Tipo Documento de Resposta do eDocument];
+                                                   OptionCaptionML=[DAN=" ,Faktura,Meddelelsesniveau";
+                                                                    DEU=" ,Rechnung,Nachrichtenebene";
+                                                                    ENU=" ,Invoice,Message Level";
+                                                                    ESP=" ,Factura,Nivel de mensaje";
+                                                                    FIN=" ,Lasku,Viestitaso";
+                                                                    FRA=" ,Facture,Niveau du message";
+                                                                    NLD=" ,Factuur,Berichtniveau";
+                                                                    NOR=" ,Faktura,MeldingsnivÜ";
+                                                                    PLK=,Faktura,Poziom komunikatu;
+                                                                    SVE=" ,Faktura,MeddelandenivÜ";
+                                                                    PTG=" ,Fatura,Nivel Mensagem"];
+                                                   OptionString=[ ,Invoice,MessageLevel] }
+    { 25  ;   ;eDocument Resp. Template No.;Code20;CaptionML=[DAN=eDokument svarskabelonnr;
+                                                              DEU=eDokumentantwortvorlagennr.;
+                                                              ENU=eDocument Response Template No.;
+                                                              ESP=Nß plantilla respuesta eDocumento;
+                                                              FIN=eDokumentin Vastausmalli Nro.;
+                                                              FRA=NumÇro modäle de rÇponse e-Document;
+                                                              NLD=eDocument Respons Sjabloonnr.;
+                                                              NOR=eDokument malnr.;
+                                                              PLK=Nr szablonu odpowiedzi na e-dokument;
+                                                              SVE=eDokumentsvar mallNr.;
+                                                              PTG=N.ß do Template de Resposta do eDocument.] }
+    { 26  ;   ;eOrder Resp. Document Type;Option  ;CaptionML=[DAN=eDokument svardokument type;
+                                                              DEU=eBestellantwortbelegart;
+                                                              ENU=eOrder Response Document Type;
+                                                              ESP=Tipo documento respuesta ePedido;
+                                                              FIN=eTilauksen Vastausasiakirjan Tyyppi;
+                                                              FRA=Type document de rÇponse e-Commande;
+                                                              NLD=eOrder Respons Document Type;
+                                                              NOR=eDokument svardokument type;
+                                                              PLK=Typ dokumentu odpowiedzi na e-zam¢wienie;
+                                                              SVE=eOrder svarsdokument typ;
+                                                              PTG=Tipo Documento de Resposta do eOrder];
+                                                   OptionCaptionML=[DAN=" ,Svar,índring,Aftale,Avanceret,Annullering";
+                                                                    DEU=" ,Antwort,énderung,Vereinbarung,Erweitert,Stornierung";
+                                                                    ENU=" ,Response,Change,Agreement,Advanced,Cancellation";
+                                                                    ESP=" ,Respuesta,Cambio,Acuerdo,Avanzado,Cancelaci¢n";
+                                                                    FIN=" ,Vastaus,Muutos,Sopimus,Edistynyt,Peruutus";
+                                                                    FRA=" ,RÇponse,Modification,Accord,AvancÇ,Annulation";
+                                                                    NLD=" ,Respons,Wijziging,Overeenkomst,Geavanceerd,Annulering";
+                                                                    NOR=" ,Response,Endre,Avtale,Avansert,Annulering";
+                                                                    PLK=" ,Odpowied´,Zmiana,Umowa,Zaawansowane,Anulowanie";
+                                                                    SVE=" ,Svar,éndra,Avtal,Avancerat,Avbokning";
+                                                                    PTG=" ,Resposta,Alterar,Acordo,Avanáado,Cancelado"];
+                                                   OptionString=[ ,Response,Change,Agreement,Advanced,Cancellation] }
+    { 27  ;   ;eOrder Resp. Template No.;Code20   ;CaptionML=[DAN=eOrdre svarskabelonnr;
+                                                              DEU=eBestellantwortvorlagennr.;
+                                                              ENU=eOrder Response Template No.;
+                                                              ESP=Nß plantilla respuesta ePedido;
+                                                              FIN=eTilauksen Vastausmalli Nro.;
+                                                              FRA=NumÇro modäle de rÇponse e-Commande;
+                                                              NLD=eOrder Respons Sjabloonnr.;
+                                                              NOR=eOrdre svarmalnr.;
+                                                              PLK=Nr szablonu odpowiedzi na e-zam¢wienie;
+                                                              SVE=svarsmall nr. Fîr eOrder.;
+                                                              PTG=N.ß do Template de Resposta do eOrder.] }
+    { 30  ;   ;Extends XML Structure Code;Code20  ;CaptionML=[DAN=XML-strukturudvidelseskode;
+                                                              DEU=XML-Struktur Codeerweiterung;
+                                                              ENU=XML Structure Code Extension;
+                                                              ESP=Extensi¢n de c¢digo de estructura XML;
+                                                              FIN=XML Rakennekoodin Laajennus;
+                                                              FRA=Extension code structure XML;
+                                                              NLD=XML Structuur Code Extensie;
+                                                              NOR=XML strukturutvidelseskode;
+                                                              PLK=Rozszerzenie kodu struktury XML;
+                                                              SVE=XML Structure Code Extension;
+                                                              PTG=Extens∆o de c¢digo de estrutura XML] }
+    { 40  ;   ;Stylesheet File     ;BLOB          ;CaptionML=[DAN=Stylesheet fil;
+                                                              DEU=XML-Stylesheet-Datei;
+                                                              ENU=XML Stylesheet File;
+                                                              ESP=Archivo hoja de estilo XML;
+                                                              FIN=XML tyylitiedosto;
+                                                              FRA=Fichier de style XML;
+                                                              NLD=XML Stylesheet bestand;
+                                                              NOR=XML stilark;
+                                                              PLK=Plik arkusza styl¢w XML;
+                                                              SVE=XML-formatmallfil;
+                                                              PTG=Stylesheet ficheiro XML] }
+    { 41  ;   ;Stylesheet File Extension;Text30   ;CaptionML=[DAN=XML-stylesheet filtypenavn;
+                                                              DEU=XML Stylesheet Dateiendung;
+                                                              ENU=XML Stylesheet File Extension;
+                                                              ESP=Extensi¢n archivo Stylesheet XML;
+                                                              FIN=XML-tyylitiedoston tiedostopÑÑte;
+                                                              FRA=Extension de fichier style XML;
+                                                              NLD=XML Stylesheet bestandsextensie;
+                                                              NOR=XML Stylesheet File Extension;
+                                                              PLK=Rozszerzenie pliku arkusza styl¢w XML;
+                                                              SVE=Extension XML Stylesheet-fil;
+                                                              PTG=Extensao de ficheiro stylesheet XML] }
+    { 42  ;   ;Stylesheet Main Filename;Text250   ;CaptionML=[DAN=XML-stylesheet hovedfilnavn;
+                                                              DEU=XML-Stylesheets Hauptdateiname;
+                                                              ENU=XML Stylesheet Main Filename;
+                                                              ESP=Nombre de archivo principal Stylesheet XML;
+                                                              FIN=XML-tyylitiedoston pÑÑtiedoston nimi;
+                                                              FRA=Nom de fichier principal de la feuille de style XML;
+                                                              NLD=XML Stylesheet Hoofdbestandsnaam;
+                                                              NOR=XML Stylesheet Main Filename;
+                                                              PLK=Nazwa gà¢wna arkusza styl¢w XML;
+                                                              SVE=XML Stylesheet Huvudfilnamn;
+                                                              PTG=Nome principal stylesheet do ficheiro XML] }
+    { 50  ;   ;Electronic Format   ;Code30        ;TableRelation="CTS-CDN Electronic Format".Code;
+                                                   CaptionML=[DAN=Elektronisk format;
+                                                              DEU=Elektronisches Format;
+                                                              ENU=Electronic Format;
+                                                              ESP=Formato electr¢nico;
+                                                              FIN=SÑhkîinen Muoto;
+                                                              FRA=Format Çlectronique;
+                                                              NLD=Elektronisch formaat;
+                                                              NOR=Elektronisk format;
+                                                              PLK=Format elektroniczny;
+                                                              SVE=Elektroniskt format;
+                                                              PTG=Formato eletr¢nico] }
+    { 51  ;   ;Response XML Structure;Code30      ;CaptionML=[DAN=Svar XML-struktur;
+                                                              DEU=Antwort-XML-Struktur;
+                                                              ENU=Response XML Structure;
+                                                              ESP=Estructura respuesta XML;
+                                                              FIN=Vastauksen XML rakenne;
+                                                              FRA=Structure XML de rÇponse;
+                                                              NLD=Respons XML Structuur;
+                                                              NOR=Svar XML struktur;
+                                                              PLK=Struktura XML odpowiedzi;
+                                                              SVE=Svars XML-struktur;
+                                                              PTG=Estrutura Resposta XML];
+                                                   Description=Obsolete('Not used',Pending,'25.0') }
+    { 60  ;   ;XML Ident. Template No.;Code20     ;CaptionML=[DAN=XML-identifikationsskabelon;
+                                                              DEU=XML Identifikationsvorlage;
+                                                              ENU=XML Identification Template;
+                                                              ESP=Plantilla de identificaci¢n XML;
+                                                              FIN=XML-tunnistusmalli;
+                                                              FRA=Modäle d'identification XML;
+                                                              NLD=XML Identificatie Sjabloon;
+                                                              NOR=XML Identifikasjonsmal;
+                                                              PLK=Szablon identyfikacji XML;
+                                                              SVE=XML-Identifieringsmall;
+                                                              PTG=Template de Identificaáao XML] }
+    { 70  ;   ;Supported by Network Profiles;Integer;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Count("CTS-CDN XML Struct. Net. Prof." WHERE (XML Structure Code=FIELD(Code)));
+                                                   CaptionML=[DAN=Understõttet af netvërksprofiler;
+                                                              DEU=UnterstÅtzt von Netzwerkprofile;
+                                                              ENU=Supported by Network Profiles;
+                                                              ESP=Compatible con perfiles de red;
+                                                              FIN=Verkkoprofiilien tukema;
+                                                              FRA=Pris en charge par les profils rÇseau;
+                                                              NLD=Ondersteund door netwerkprofielen;
+                                                              NOR=Stõttes av nettverksprofiler;
+                                                              PLK=Obsàugiwane przez profile sieciowe;
+                                                              SVE=Stîds av nÑtverksprofiler;
+                                                              PTG=Suportado pelos Perfis de Rede];
+                                                   Editable=No }
+  }
+  KEYS
+  {
+    {    ;Code                                    ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      ModifyAllWithSameElectronicFormat@1000 : TextConst '@@@="%1 Alternative Electronic Format , %2 = Electronic Format, %3 Electronic Format Value %4 Alternativ Electronic Format Value";DAN=índring af %1 for %2 %3 vil ëndre hver %1 til %4. Vil du fortsëtte?;DEU=Das éndern von %1 fÅr %2 %3 Ñndert alle %1 bis %4. Mîchten Sie fortfahren?;ENU=Changing %1 for %2 %3 will change every %1 to %4. Do you want to proceed?;ESP=Cambiar %1 por %2 %3 cambiar† cada %1 a %4. ®Desea continuar?;FIN=Muuttaminen %1 arvolle %2 %3 muuttuu joka %1 arvoon %4. Haluatko jatkaa?;FRA=Remplacer %1 par %2 %3 changera tous les %1 en %4. Voulez-vous continuer ?;NLD=Als u %1 voor %2 %3 verandert, wordt elke %1 naar %4 gewijzigd. Wilt u doorgaan?;NOR=Hvis du endrer %1 for %2 %3, endres hver %1 til %4. Vil du fortsette?;PLK=Zmiana %1 na %2 %3 spowoduje zmian© kaædej %1 na %4. Czy chcesz kontynuowaÜ?;SVE=Om du Ñndrar %1 fîr %2 %3 Ñndras varje %1 till %4. Vill du fortsÑtta?;PTG=Alterar %1 para %2 %3 mudar† cada %1 para %4. Deseja prosseguir?';
+      eOrderHeaderOpt@1001 : Record 6225512;
+
+    [External]
+    PROCEDURE GetDocTypeForHeaderTableNo@6225500(HeaderTableNo@6225500 : Integer) : Integer;
+    VAR
+      eDocTableMgt@6225501 : Codeunit 6225510;
+    BEGIN
+      // [External]
+      // Options strings are different in XML Structure Setup and eBilling Header Type. This needs conversion to assign the correct value
+      CASE HeaderTableNo OF
+        eDocTableMgt.GetEBillingHeaderTableNo:
+          EXIT("eBilling Document Type"-1);
+        eDocTableMgt.GetEDocumentResponseHeaderTableNo:
+          EXIT("eDocument Resp. Doc. Type"-1);
+        eDocTableMgt.GetEOrderHeaderTableNo:
+          CASE "eOrder Document Type" OF
+            "eOrder Document Type"::Order:
+              EXIT(eOrderHeaderOpt.Type::Order);
+            "eOrder Document Type"::Change:
+              EXIT(eOrderHeaderOpt.Type::Change);
+            "eOrder Document Type"::Cancellation:
+              EXIT(eOrderHeaderOpt.Type::Cancellation);
+          END;
+        eDocTableMgt.GetEOrderResponseHeaderTableNo:
+          EXIT("eOrder Resp. Document Type"-1);
+      END;
+    END;
+
+    LOCAL PROCEDURE DeleteXmlStructureData@1();
+    VAR
+      XmlStructure@1000 : Record 6225501;
+      XmlStructureMetadata@1004 : Record 6225508;
+      XmlStructureRefs@1001 : Record 6225502;
+      XmlStructureExt@1003 : Record 6225506;
+    BEGIN
+      XmlStructure.SETRANGE(Code,Code);
+      IF NOT XmlStructure.ISEMPTY THEN
+        XmlStructure.DELETEALL(TRUE);
+      XmlStructureMetadata.SETRANGE(Code,Code);
+      IF NOT XmlStructureMetadata.ISEMPTY THEN
+        XmlStructureMetadata.DELETEALL(TRUE);
+      XmlStructureRefs.SETRANGE("XML Structure Code",Code);
+      IF NOT XmlStructureRefs.ISEMPTY THEN
+        XmlStructureRefs.DELETEALL(TRUE);
+      XmlStructureExt.SETRANGE("Extension Code",Code);
+      IF NOT XmlStructureExt.ISEMPTY THEN
+        XmlStructureExt.DELETEALL(TRUE);
+      ClearXmlStructureNetworkProfiles();
+    END;
+
+    PROCEDURE ClearXmlStructureNetworkProfiles@5();
+    VAR
+      XmlStructNetProf@1000 : Record 6225509;
+    BEGIN
+      XmlStructNetProf.SETRANGE("XML Structure Code",Code);
+      IF NOT XmlStructNetProf.ISEMPTY THEN
+          XmlStructNetProf.DELETEALL(TRUE);
+    END;
+
+    PROCEDURE SetStylesheetFile@2(ReadStream@1000 : InStream);
+    VAR
+      WriteStream@1001 : OutStream;
+    BEGIN
+      CLEAR("Stylesheet File");
+      "Stylesheet File".CREATEOUTSTREAM(WriteStream);
+      COPYSTREAM(WriteStream, ReadStream);
+      MODIFY;
+    END;
+
+    PROCEDURE GetStylesheetFile@3(VAR TempFile@1000 : TEMPORARY Record 6192839) : Boolean;
+    VAR
+      ReadStream@1001 : InStream;
+      WriteStream@1002 : OutStream;
+    BEGIN
+      CALCFIELDS("Stylesheet File");
+      IF NOT "Stylesheet File".HASVALUE THEN
+          EXIT(FALSE);
+
+      TempFile.INIT;
+      TempFile.Name := STRSUBSTNO('%1.%2', Code, "Stylesheet File Extension");
+      "Stylesheet File".CREATEINSTREAM(ReadStream);
+      IF NOT ReadStream.EOS THEN BEGIN
+          TempFile.Data.CREATEOUTSTREAM(WriteStream);
+          COPYSTREAM(WriteStream, ReadStream);
+      END;
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE ImportStylesheet@4();
+    VAR
+      TempFile@1000 : TEMPORARY Record 6192839;
+      ClientFilePath@1001 : Text;
+      ReadStream@1002 : InStream;
+      FileMgt@1003 : Codeunit 6086238;
+    BEGIN
+      CALCFIELDS("Stylesheet File"); //For versions older than 6.00.00
+      IF "Stylesheet File".HASVALUE THEN
+          IF NOT CONFIRM('Are you sure you want to overwrite the stylesheet?') THEN
+              EXIT;
+      TempFile.INIT;
+      TempFile.Data.CREATEINSTREAM(ReadStream);
+      UPLOADINTOSTREAM('Import', '', 'xml files (*.xml)|*.xml|All files (*.*)|*.*', ClientFilePath, ReadStream);
+      IF ClientFilePath = '' THEN
+          EXIT;
+
+      "Stylesheet File Extension" := FileMgt.GetFileExtension(ClientFilePath);
+      // IF "XML Stylesheet File Extension" = 'zip' THEN BEGIN
+      //     ZipMgt.SelectFileFromZipFile(TempFile, "XML Stylesheet Main Filename", "XML Stylesheet Main Filename C");
+
+      //     IF ("XML Stylesheet Main Filename" = '') OR ("XML Stylesheet Main Filename C" = '') THEN
+      //         ERROR('');
+      // END ELSE BEGIN
+      "Stylesheet Main Filename" := FileMgt.GetFilenameWithoutExt(ClientFilePath);
+
+      SetStylesheetFile(ReadStream);
+    END;
+
+    PROCEDURE GetBestMatchNetworkProfile@7(VAR NetworkProfile@1000 : Record 6086222;SuppressError@1001 : Boolean) Found : Boolean;
+    VAR
+      XmlStructNetProf@1002 : Record 6225509;
+    BEGIN
+      XmlStructNetProf.SETCURRENTKEY(Priority);
+      XmlStructNetProf.SETRANGE("XML Structure Code",Code);
+      IF SuppressError THEN BEGIN
+        IF NOT XmlStructNetProf.FINDFIRST() THEN
+          EXIT(FALSE);
+        Found := NetworkProfile.GET(XmlStructNetProf."Network Profile System Id")
+      END ELSE BEGIN
+        XmlStructNetProf.FINDFIRST();
+        NetworkProfile.GET(XmlStructNetProf."Network Profile System Id");
+        Found := TRUE;
+      END;
+    END;
+
+    PROCEDURE GetBestMatchNetworkProfileSystemId@8(SuppressError@1000 : Boolean) : Integer;
+    VAR
+      NetworkProfile@1001 : Record 6086222;
+    BEGIN
+      IF GetBestMatchNetworkProfile(NetworkProfile,SuppressError) THEN
+        EXIT(NetworkProfile."System ID");
+    END;
+
+    PROCEDURE GetSupportedNetworkProfiles@9(VAR XmlStructNetProf@1000 : Record 6225509) : Boolean;
+    BEGIN
+      XmlStructNetProf.SETCURRENTKEY(Priority);
+      XmlStructNetProf.SETRANGE("XML Structure Code",Code);
+      EXIT(NOT XmlStructNetProf.ISEMPTY());
+    END;
+
+    PROCEDURE GetSupportedNetworkProfilesFilter@10(ForProcessIdentifier@1000 : Text[250]) FilterText : Text;
+    VAR
+      XmlStructNetProf@1001 : Record 6225509;
+      NetworkProfile@1002 : Record 6086222;
+    BEGIN
+      XmlStructNetProf.SETRANGE("XML Structure Code",Code);
+      IF NOT XmlStructNetProf.FINDSET() THEN
+        EXIT('0');
+      REPEAT
+        IF NetworkProfile.GET(XmlStructNetProf."Network Profile System Id") THEN
+          IF NetworkProfile."Process Identifier" = ForProcessIdentifier THEN
+            IF FilterText = '' THEN
+              FilterText := FORMAT(XmlStructNetProf."Network Profile System Id")
+            ELSE
+              FilterText := STRSUBSTNO('%1|%2',FilterText,XmlStructNetProf."Network Profile System Id");
+      UNTIL XmlStructNetProf.NEXT() = 0;
+    END;
+
+    PROCEDURE GetSupportedNetworkProfilesFilter2@11() FilterText : Text;
+    VAR
+      XmlStructNetProf@1000 : Record 6225509;
+    BEGIN
+      XmlStructNetProf.SETRANGE("XML Structure Code",Code);
+      IF XmlStructNetProf.ISEMPTY() THEN
+        EXIT('0');
+      XmlStructNetProf.FINDSET();
+      FilterText := FORMAT(XmlStructNetProf."Network Profile System Id");
+      WHILE XmlStructNetProf.NEXT() <> 0 DO
+        FilterText := STRSUBSTNO('%1|%2',FilterText,XmlStructNetProf."Network Profile System Id");
+    END;
+
+    PROCEDURE RecalculateSupportedProfilesPriorities@12();
+    VAR
+      XmlStructNetProf@1000 : Record 6225509;
+    BEGIN
+      XmlStructNetProf.SETRANGE("XML Structure Code",Code);
+      IF XmlStructNetProf.FINDFIRST() THEN
+        XmlStructNetProf.RecalculatePriorities();
+    END;
+
+    BEGIN
+    {
+      // Move this to 6225500 when translations are done
+    }
+    END.
+  }
+}
+

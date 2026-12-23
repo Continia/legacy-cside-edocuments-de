@@ -1,0 +1,251 @@
+OBJECT Codeunit 6175299 CDO Functions
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-07-25;
+    Time=11:55:48;
+    Version List=CDOW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text002@1160040001 : TextConst 'DAN=Mappen %1 kunne ikke oprettes.;DEU=Das Verzeichnis %1 konnte nicht erstellt werden.;ENU=The folder %1 could not be created.;ESP=La carpeta %1 no ha podido ser creada.;FRA=Le dossier %1 nÉa pas pu ˆtre cr‚‚.;NLD=De map %1 kon niet worden aangemaakt.;NOR=Mappen %1 kunne ikke opprettes.;SVE=Mappen %1 kunde ej skapas.';
+      NoOfReportSelectionsWithReport@1001 : TextConst 'DAN="""Antal rapportvalg med rapport-id: """;DEU="""Anzahl Berichtsauswahlen mit Berichts-ID: """;ENU="No. of Report Selections with report id: ";ESP="""No. de selecciones de informes con Id de informe: """;FRA="""Nombre de s‚lections de rapport avec ID rapportÿ: """;NLD="""Aantal rapportselecties met rapport-ID: """;NOR="""Antall rapportvalg med rapport-ID: """;SVE="""Antal rapportval med rapport-id: """';
+      UsageText@1000 : TextConst 'DAN="""Brug:""";DEU="Verwendung: ";ENU="Usage: ";ESP="""Uso: """;FRA="""Utilisationÿ:""";NLD="""Gebruik: """;NOR="""Forbruk: """;SVE="""Anv„ndning: """';
+
+    [External]
+    PROCEDURE GetCDOVer@1060003() VersionNo : Text[100];
+    VAR
+      Object@1060008 : Record 2000000001;
+      VersionID@1160040000 : Code[10];
+      TempVersionList@1060000 : Text[1024];
+      Pos@1060002 : Integer;
+      CommaPos@1060006 : Integer;
+    BEGIN
+      EXIT('25.04.00'); // CDO Version No.
+    END;
+
+    [External]
+    PROCEDURE GetCDOVerAsInteger@8() ReturnValue : Integer;
+    VAR
+      CDOVersion@1000 : Text;
+      Major@1001 : Integer;
+      Minor@1002 : Integer;
+      Patch@1003 : Integer;
+    BEGIN
+      CDOVersion := GetCDOVer;
+      EVALUATE(Major,COPYSTR(CDOVersion,1,STRPOS(CDOVersion,'.') - 1));
+      EVALUATE(Minor,COPYSTR(CDOVersion,STRPOS(CDOVersion,'.') + 1,1));
+      EVALUATE(Patch,COPYSTR(CDOVersion,STRPOS(CDOVersion,'.') + 2,1));
+      Major := Major * 10000;
+      Minor := Minor * 100;
+      ReturnValue := Major + Minor + Patch;
+    END;
+
+    [External]
+    PROCEDURE GetCountryCode@27() : Text;
+    VAR
+      ApplicationSystemConstants@1000 : Codeunit 9015;
+      CountryCode@1001 : Text;
+    BEGIN
+      CountryCode := COPYSTR(ApplicationSystemConstants.ApplicationVersion,1,2);
+      IF CountryCode IN['AU','BE','DE','DK','ES','FR','GB','NA','NL','NO','NZ','SE','US','W1'] THEN
+        EXIT(CountryCode)
+      ELSE
+        CASE CountryCode OF
+          'AT': EXIT('DE');
+          'CH': EXIT('DE');
+          'CA': EXIT('W1');
+          'FI': EXIT('W1');
+          ELSE
+            EXIT('W1');
+        END;
+    END;
+
+    [External]
+    PROCEDURE GetNAVVer@30() ReturnValue : Text;
+    VAR
+      ApplicationSystemConstants@1000 : Codeunit 9015;
+      i@1001 : Integer;
+    BEGIN
+      ReturnValue := DELCHR(COPYSTR(ApplicationSystemConstants.OriginalApplicationVersion,3),'<>',' ');
+
+      IF STRPOS(ReturnValue,'Dynamics NAV') = 1 THEN
+        ReturnValue := DELCHR(COPYSTR(ReturnValue,13),'<>',' ');
+
+      i := STRPOS(ReturnValue,',');
+      IF i > 0 THEN
+        ReturnValue := COPYSTR(ReturnValue,1,i - 1);
+    END;
+
+    [External]
+    PROCEDURE GetValidNAVVer@11() ReturnValue : Text;
+    VAR
+      NAVVersion@1000 : Text;
+    BEGIN
+      EXIT('14.0');
+    END;
+
+    [External]
+    PROCEDURE IsQueueActive@9() : Boolean;
+    VAR
+      EMailJob@1000 : Record 6175280;
+    BEGIN
+      EMailJob.SETRANGE(Enabled,TRUE);
+      EMailJob.SETRANGE(Type,EMailJob.Type::"E-Mail Queue");
+      EXIT(NOT EMailJob.ISEMPTY);
+    END;
+
+    [External]
+    PROCEDURE ShowPrintAction@2() : Boolean;
+    VAR
+      FileMgt@1000 : Codeunit 419;
+    BEGIN
+      EXIT(FileMgt.CanRunDotNetOnClient);
+    END;
+
+    [External]
+    PROCEDURE ShowWhseFactBox@1() : Boolean;
+    VAR
+      WarehouseEmployee@1000 : Record 7301;
+    BEGIN
+      IF NOT WarehouseEmployee.READPERMISSION THEN
+        EXIT(FALSE);
+      WarehouseEmployee.SETRANGE("User ID",USERID);
+      IF WarehouseEmployee.ISEMPTY THEN
+        EXIT(FALSE)
+      ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE MakeDateFilter@12(DateFilter@1001 : Text) : Text;
+    VAR
+      TextManagement@1000 : Codeunit 41;
+    BEGIN
+      TextManagement.MakeDateFilter(DateFilter);
+      EXIT(DateFilter);
+    END;
+
+    [External]
+    PROCEDURE GetLogWebService@13() : Text;
+    VAR
+      WebService@1002 : Record 2000000076;
+      DOSetup@1001 : Record 6175281;
+      LogWebService@1000 : Text;
+    BEGIN
+      WebService.SETRANGE("Object Type",WebService."Object Type"::Codeunit);
+      WebService.SETRANGE("Object ID",CODEUNIT::"CDO Web Service E-Mail Log");
+      WebService.SETRANGE(Published,TRUE);
+      IF WebService.FINDFIRST THEN BEGIN
+        DOSetup.GET;
+        IF (DOSetup."E-Mail Log Web Service Server" <> '') AND (DOSetup."E-Mail Log WS Instance Name" <> '') AND (DOSetup."E-Mail Log WS Port (SOAP)" > 0) THEN
+          EXIT(DOSetup.GetSOAPUrl(FALSE))
+        ELSE
+          EXIT(GETURL(CLIENTTYPE::SOAP,COMPANYNAME,OBJECTTYPE::Codeunit,WebService."Object ID"));
+      END;
+    END;
+
+    [External]
+    PROCEDURE CustomReportPrint@4(CustomerVendorNo@1006 : Code[21];ReportSelectionUsage@1005 : Integer;ReportID@1004 : Integer;CustomReportLayoutCode@1002 : Code[20];ReportParameters@1003 : Text;VAR FilterRecord@1001 : RecordRef);
+    VAR
+      WriteStream@1000 : OutStream;
+    BEGIN
+      CustomReportRun(CustomerVendorNo,ReportSelectionUsage,ReportID,CustomReportLayoutCode,ReportParameters,REPORTFORMAT::Pdf,FilterRecord,WriteStream,TRUE);
+    END;
+
+    LOCAL PROCEDURE CustomReportRun@5(CustomerVendorNo@1000 : Code[21];ReportSelectionUsage@1001 : Integer;ReportID@1006 : Integer;CustomReportLayoutCode@1012 : Code[20];ReportParameters@1007 : Text;ReportFormat@1008 : ReportFormat;VAR FilterRecord@1010 : RecordRef;VAR WriteStream@1009 : OutStream;PrintReport@1011 : Boolean);
+    VAR
+      CustomReportSelection@1002 : Record 9657;
+      CustomReportLayout@1003 : Record 9650;
+      ReportLayoutSelection@1005 : Record 9651;
+      ResetLayout@1004 : Boolean;
+    BEGIN
+      CustomReportSelection.SETRANGE(Usage,ReportSelectionUsage);
+
+      CASE COPYSTR(CustomerVendorNo,1,1) OF
+        'C': CustomReportSelection.SETRANGE("Source Type",DATABASE::Customer);
+        'V': CustomReportSelection.SETRANGE("Source Type",DATABASE::Vendor);
+      END;
+      CustomReportSelection.SETRANGE("Source No.",COPYSTR(CustomerVendorNo,2));
+
+      IF CustomReportSelection.FINDFIRST THEN BEGIN
+        IF CustomReportLayout.GET(CustomReportSelection."Custom Report Layout Code") THEN BEGIN
+          ResetLayout := TRUE;
+          ReportLayoutSelection.SetTempLayoutSelected(CustomReportLayout.Code);
+        END;
+        IF CustomReportSelection."Report ID" > 0 THEN
+          ReportID := CustomReportSelection."Report ID";
+      END ELSE
+        IF CustomReportLayoutCode <> '' THEN
+          IF CustomReportLayout.GET(CustomReportLayoutCode) THEN BEGIN
+            ResetLayout := TRUE;
+            ReportLayoutSelection.SetTempLayoutSelected(CustomReportLayoutCode);
+          END;
+
+      IF PrintReport THEN
+        REPORT.PRINT(ReportID,ReportParameters,'',FilterRecord)
+      ELSE
+        REPORT.SAVEAS(ReportID,ReportParameters,ReportFormat,WriteStream,FilterRecord);
+
+      IF ResetLayout THEN
+        ReportLayoutSelection.SetTempLayoutSelected('');
+    END;
+
+    [External]
+    PROCEDURE GetCustomReportLayout@10(VAR ReportID@1005 : Integer;CustomerVendorNo@1001 : Code[21];ReportSelectionUsage@1000 : Integer) ReturnValue : Code[20];
+    VAR
+      CustomReportSelection@1004 : Record 9657;
+      CustomReportLayout@1003 : Record 9650;
+      ReportLayoutSelection@1002 : Record 9651;
+    BEGIN
+      CustomReportSelection.SETRANGE(Usage,ReportSelectionUsage);
+      CASE COPYSTR(CustomerVendorNo,1,1) OF
+        'C': CustomReportSelection.SETRANGE("Source Type",DATABASE::Customer);
+        'V': CustomReportSelection.SETRANGE("Source Type",DATABASE::Vendor);
+      END;
+      CustomReportSelection.SETRANGE("Source No.",COPYSTR(CustomerVendorNo,2));
+      IF CustomReportSelection.FINDFIRST THEN BEGIN
+        IF CustomReportLayout.GET(CustomReportSelection."Custom Report Layout Code") THEN
+          ReturnValue := CustomReportLayout.Code;
+        IF CustomReportSelection."Report ID" > 0 THEN
+          ReportID := CustomReportSelection."Report ID";
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetWhseReportSelection@3(EMailTemplateHeader@1000 : Record 6175283) : Text;
+    VAR
+      ReportSelectionWarehouse@1001 : Record 7355;
+      NoOfRec@1002 : Integer;
+      UsageAsText@1003 : Text;
+    BEGIN
+      ReportSelectionWarehouse.SETRANGE("Report ID",EMailTemplateHeader."Report-ID");
+      NoOfRec := ReportSelectionWarehouse.COUNT;
+      IF NoOfRec = 1 THEN BEGIN
+        ReportSelectionWarehouse.FINDFIRST;
+        EXIT(UsageText + FORMAT(ReportSelectionWarehouse.Usage));
+      END ELSE
+        IF NoOfRec > 1 THEN BEGIN
+          IF ReportSelectionWarehouse.FINDSET THEN
+            REPEAT
+              IF UsageAsText = '' THEN
+                UsageAsText := FORMAT(ReportSelectionWarehouse.Usage)
+              ELSE
+                UsageAsText += ', ' + FORMAT(ReportSelectionWarehouse.Usage);
+            UNTIL ReportSelectionWarehouse.NEXT = 0;
+          EXIT(NoOfReportSelectionsWithReport + STRSUBSTNO('%1 (%2)',NoOfRec,UsageAsText))
+        END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,119 @@
+OBJECT Table 6175298 CDO E-Mail Signature Attach.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=13:21:21;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email signatur vedh‘ftning;
+               DEU=E-Mail-Signatur Anhang;
+               ENU=E-Mail Signature Attachment;
+               ESP=Adjunto de firma de correo electr¢nico;
+               FRA=PiŠce jointe signature e-mail;
+               NLD=E-mail Handtekeningbijlage;
+               NOR=E-post signatur vedlegg;
+               SVE=E-Post signatur bilaga];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Signature Code      ;Code20        ;TableRelation="CDO E-Mail Signature".Code WHERE (Start Date=FIELD(Signature Start Date));
+                                                   CaptionML=[DAN=Signatur kode;
+                                                              DEU=Signatur Code;
+                                                              ENU=Signature Code;
+                                                              ESP=C¢digo de firma;
+                                                              FRA=Code signature;
+                                                              NLD=Handtekeningcode;
+                                                              NOR=Signatur kode;
+                                                              SVE=Signatur kod] }
+    { 2   ;   ;Signature Start Date;Date          ;TableRelation="CDO E-Mail Signature"."Start Date" WHERE (Code=FIELD(Signature Code));
+                                                   CaptionML=[DAN=Signatur start dato;
+                                                              DEU=Signatur Startdatum;
+                                                              ENU=Signature Start Date;
+                                                              ESP=Fecha de inicio firma;
+                                                              FRA=Date de d‚but signature;
+                                                              NLD=Handtekening startdatum;
+                                                              NOR=Signatur start dato;
+                                                              SVE=Startdatum f”r signatur] }
+    { 3   ;   ;CID                 ;Text250       ;CaptionML=[DAN=CID;
+                                                              DEU=CID;
+                                                              ENU=CID;
+                                                              ESP=CID;
+                                                              FRA=CID;
+                                                              NLD=CID;
+                                                              NOR=CID;
+                                                              SVE=CID] }
+    { 4   ;   ;File Name           ;Text250       ;CaptionML=[DAN=Filnavn;
+                                                              DEU=Dateiname;
+                                                              ENU=File Name;
+                                                              ESP=Nombre archivo;
+                                                              FRA=Nom fichier;
+                                                              NLD=Bestandsnaam;
+                                                              NOR=Fil navn;
+                                                              SVE=Filnamn] }
+    { 5   ;   ;Content Type        ;Text30        ;CaptionML=[DAN=Indholdstype;
+                                                              DEU=Inhaltstyp;
+                                                              ENU=Content Type;
+                                                              ESP=Tipo de contenido;
+                                                              FRA=Type contenu;
+                                                              NLD=Inhoudstype;
+                                                              NOR=Innholdstype;
+                                                              SVE=Inneh†llstyp] }
+    { 6   ;   ;Attachment          ;BLOB          ;CaptionML=[DAN=Vedh‘fted fil;
+                                                              DEU=Anhang;
+                                                              ENU=Attachment;
+                                                              ESP=Archivo adjunto;
+                                                              FRA=PiŠce jointe;
+                                                              NLD=Bijlage;
+                                                              NOR=Vedlegg;
+                                                              SVE=Bilaga] }
+    { 7   ;   ;Encoding            ;Text30        ;CaptionML=[DAN=Encoding;
+                                                              DEU=Codierung;
+                                                              ENU=Encoding;
+                                                              ESP=Codificaci¢n;
+                                                              FRA=Encodage;
+                                                              NLD=Codering;
+                                                              NOR=Koding;
+                                                              SVE=Encoding] }
+  }
+  KEYS
+  {
+    {    ;Signature Code,Signature Start Date,CID ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040005 : TextConst 'DAN=Den vedh‘ftede fil er tom.;DEU=Der Anhang ist leer.;ENU=The attachment is empty.;ESP=El adjunto est  vac¡o.;FRA=La piŠce jointe est vide.;NLD=De bijlage is leeg.;NOR=Det er ikke noen vedlegg.;SVE=Bilagan „r tom.';
+      Text002@1160040008 : TextConst 'DAN=Vil du fjerne %1 %2?;DEU=M”chten Sie %1 %2 l”schen?;ENU=Do you want to remove %1 %2?;ESP=¨Desea eliminar %1 %2?;FRA=Voulez-vous supprimer %1 %2ÿ?;NLD=Wilt u %1 %2 verwijderen?;NOR=Vil du fjerne %1 %2?;SVE=Vill du ta bort %1 %2?';
+
+    [External]
+    PROCEDURE FilterBySignature@1160040005(Signature@1160040000 : Record 6175297);
+    BEGIN
+      SETRANGE("Signature Code", Signature.Code);
+      SETRANGE("Signature Start Date", Signature."Start Date");
+    END;
+
+    [External]
+    PROCEDURE GetContentType@1() : Text;
+    VAR
+      FileMgt@1001 : Codeunit 419;
+      FileType@1000 : Text;
+    BEGIN
+      IF "Content Type" = '' THEN BEGIN
+        FileType := FileMgt.GetExtension("File Name");
+        IF FileType <> '' THEN
+          EXIT('image/' + FileType);
+      END ELSE
+        EXIT("Content Type");
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

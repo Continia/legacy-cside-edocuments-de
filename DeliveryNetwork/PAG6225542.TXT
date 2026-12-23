@@ -1,0 +1,73 @@
+OBJECT Page 6225542 CTS-CDN VAT Specification
+{
+  OBJECT-PROPERTIES
+  {
+    Date=05-06-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Momsspecifikationer;
+               DEU=MwSt.-Spezifikationen;
+               ENU=VAT Specifications;
+               ESP=Especificaciones IVA;
+               FIN=ALV Tiedot;
+               FRA=Sp‚cifications TVA;
+               NLD=BTW-specificaties;
+               NOR=Momsspesifikasjoner;
+               PLK=Specyfikacje VAT;
+               SVE=Momspecifikationer;
+               PTG=Especifica‡äes de IVA];
+    SourceTable=Table6225542;
+    PageType=List;
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=VAT Category Id;
+                SourceExpr="VAT Category Id (ISO)";
+                OnLookup=BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValues(Rec,Rec.FIELDNO("VAT Category Id (ISO)"),Text));
+                         END;
+                          }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="VAT %" }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="VAT Base Amount" }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="VAT Amount" }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr="VAT Exemption Reason Code" }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr="VAT Exemption Reason" }
+
+    { 9   ;2   ;Field     ;
+                SourceExpr="VAT Scheme Id" }
+
+    { 10  ;2   ;Field     ;
+                SourceExpr="Rounding Amount" }
+
+  }
+  CODE
+  {
+    VAR
+      CodeListMgt@1000 : Codeunit 6225602;
+
+    BEGIN
+    END.
+  }
+}
+

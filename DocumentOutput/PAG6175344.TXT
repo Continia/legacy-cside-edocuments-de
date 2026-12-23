@@ -1,0 +1,223 @@
+OBJECT Page 6175344 CDO E-Mail Attachments
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=15:37:55;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=Vedhëftede filer;
+               DEU=AnhÑnge;
+               ENU=Attachments;
+               ESP=Archivos adjuntos;
+               FRA=Piäces jointes;
+               NLD=Bijlagen;
+               NOR=Vedlegg;
+               SVE=Bilagor];
+    SourceTable=Table6175301;
+    PageType=ListPart;
+    SourceTableTemporary=Yes;
+    ActionList=ACTIONS
+    {
+      { 4       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 7       ;1   ;Action    ;
+                      Name=ShowAction;
+                      ShortCutKey=Return;
+                      CaptionML=[DAN=Vis;
+                                 DEU=Anzeigen;
+                                 ENU=Show;
+                                 ESP=Mostrar;
+                                 FRA=Afficher;
+                                 NLD=Toon;
+                                 NOR=Vis;
+                                 SVE=Visa];
+                      ToolTipML=[DAN=Viser den vedhëftede fil.;
+                                 DEU=Zeigt den Anhang an.;
+                                 ENU=Shows the attachment.;
+                                 ESP=Ver el adjunto.;
+                                 FRA=Affiche la piäce jointe.;
+                                 NLD=Toont de bijlage.;
+                                 NOR=Viser vedlegget.;
+                                 SVE=Visar bilagan.];
+                      Image=ExportAttachment;
+                      OnAction=BEGIN
+                                 IF "Entry No." > 0 THEN
+                                   ShowSaveFile(TRUE);
+                               END;
+                                }
+      { 5       ;1   ;Action    ;
+                      Name=NewAction;
+                      CaptionML=[DAN=Ny;
+                                 DEU=Neu;
+                                 ENU=New;
+                                 ESP=Nuevo;
+                                 FRA=Nouveau;
+                                 NLD=Nieuw;
+                                 NOR=Ny;
+                                 SVE=Ny];
+                      ToolTipML=[DAN=Importerer en ny vedhëftet fil.;
+                                 DEU=Importiert einen neuen Dateianhang.;
+                                 ENU=Imports a new attachment.;
+                                 ESP=Importa un nuevo archivo adjunto.;
+                                 FRA=Importe une nouvelle piäce jointe.;
+                                 NLD=Importeert een nieuwe bijlage.;
+                                 NOR=Importerer nytt vedlegg.;
+                                 SVE=Importerar en ny bilaga.];
+                      Image=Attach;
+                      OnAction=BEGIN
+                                 NewFile();
+                               END;
+                                }
+      { 6       ;1   ;Action    ;
+                      Name=DeleteAction;
+                      CaptionML=[DAN=Slet;
+                                 DEU=Lîschen;
+                                 ENU=Delete;
+                                 ESP=Eliminar;
+                                 FRA=Supprimer;
+                                 NLD=Verwijderen;
+                                 NOR=Slett;
+                                 SVE=Radera];
+                      ToolTipML=[DAN=Sletter alle kõ linjer.;
+                                 DEU=Lîscht alle WarteschlangeneintrÑge.;
+                                 ENU=Deletes all the queue entries.;
+                                 ESP=Borra todas las entradas de la cola.;
+                                 FRA=Supprime toutes les Çcritures de la file d'attente.;
+                                 NLD=Verwijdert alle wachtrijvermeldingen.;
+                                 NOR=Sletter alle kõ-oppfõringene.;
+                                 SVE=Tar bort alla kîposter.];
+                      Image=CancelAttachment;
+                      OnAction=BEGIN
+                                 DeleteFiles();
+                               END;
+                                }
+      { 8       ;1   ;Action    ;
+                      Name=ZipAction;
+                      CaptionML=[DAN=Zip filer;
+                                 DEU=Dateien ZIP-komprimieren;
+                                 ENU=Zip files;
+                                 ESP=Archivos Zip;
+                                 FRA=Fichiers zip;
+                                 NLD=Zip-bestanden;
+                                 NOR=Zip filer;
+                                 SVE=Zip -filer];
+                      ToolTipML=[DAN=Genererer en ZIP fil med de markerede filer.;
+                                 DEU=Erzeugt eine ZIP-Datei mit den markierten Dateien.;
+                                 ENU=Generates a ZIP file with the marked files.;
+                                 ESP=Genera un archivo ZIP con los archivos marcados.;
+                                 FRA=GÇnäre un fichier ZIP avec les fichiers marquÇs.;
+                                 NLD=Genereert een ZIP-bestand met de gemarkeerde bestanden.;
+                                 NOR=Genererer en ZIP-fil med de merkede filene.;
+                                 SVE=Genererar en ZIP-fil med de markerade filerna.];
+                      Image=Compress;
+                      OnAction=BEGIN
+                                 ZipFiles();
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                SourceExpr=Filename }
+
+  }
+  CODE
+  {
+    VAR
+      DownloadText@1001 : TextConst 'DAN=Hent fil;DEU=Datei herunterladen;ENU=Download file;ESP=Descargar archivo;FRA=TÇlÇcharger fichier;NLD=Downloaden van bestand;NOR=Last ned fil;SVE=HÑmta fil';
+      InserAttachmentText@1002 : TextConst 'DAN=Indsët vedhëftet fil;DEU=Anlage einfÅgen;ENU=Insert Attachment;ESP=Insertar archivo adjunto;FRA=InsÇrer piäce jointe;NLD=Bijlage invoegen;NOR=Sett inn vedlegg;SVE=Infoga bifogad fil';
+      DeleteText@1000 : TextConst 'DAN=Slet %1 filer?;DEU=%1 Datei(en) lîschen?;ENU=Delete %1 files?;ESP=®Eliminar archivos %1?;FRA=Supprimer %1 fichiersˇ?;NLD=%1 bestanden verwijderen?;NOR=Slett %1 filer?;SVE=Ta bort %1 filer?';
+      CreateZipText@1004 : TextConst 'DAN=Komprimer %1 filer til %2 fil?;DEU=%1 Dateien zu %2 Datei ZIP-komprimieren?;ENU=Compress %1 files to %2 file?;ESP=®Comprimir archivos %1 en archivo %2?;FRA=Compresser %1 fichiers en %2 fichierˇ?;NLD=%1 bestanden bijvoegen aan %2 bestand?;NOR=Komprimere %1 filer til %2 fil?;SVE=Komprimera %1 filer till %2 fil?';
+      AddZipText@1005 : TextConst 'DAN=Tilfõj %1 filer til %2 fil?;DEU=%1 Dateien zu %2 Datei hinzufÅgen?;ENU=Add %1 files to %2 file?;ESP=®Agregar archivos %1 a archivo %2?;FRA=Ajouter %1 fichiers Ö %2 fichierˇ?;NLD=%1 bestanden toevoegen aan %2 bestand?;NOR=Legg til %1 filer til %2 fil?;SVE=LÑgga till %1 filer till %2 fil?';
+      ZipFilename@1003 : TextConst 'DAN=Vedhëftede dokumenter.zip;DEU=Anlagen.zip;ENU=Attachments.zip;ESP=Adjuntos.zip;FRA=Piäces jointes.zip;NLD=Bijlagen.zip;NOR=Vedlegg.zip;SVE=Attachments.zip';
+
+    [External]
+    PROCEDURE SetDOFiles@4(VAR NewDOFile@1000 : Record 6175301);
+    BEGIN
+      COPY(NewDOFile,TRUE);
+    END;
+
+    LOCAL PROCEDURE NewFile@3();
+    VAR
+      DOFile@1003 : Record 6175301;
+    BEGIN
+      DOFile.INIT;
+      IF DOFile.ImportClientFileWithDialog THEN BEGIN
+        Rec := DOFile;
+        INSERT(TRUE);
+      END;
+      CurrPage.UPDATE(FALSE);
+    END;
+
+    LOCAL PROCEDURE DeleteFiles@1();
+    VAR
+      DOFile@1000 : TEMPORARY Record 6175301;
+    BEGIN
+      DOFile.COPY(Rec,TRUE);
+      CurrPage.SETSELECTIONFILTER(DOFile);
+      IF CONFIRM(DeleteText,TRUE,DOFile.COUNT) THEN
+        DOFile.DELETEALL;
+    END;
+
+    LOCAL PROCEDURE ZipFiles@2();
+    VAR
+      DOFile@1001 : TEMPORARY Record 6175301;
+      DOFileZip@1000 : TEMPORARY Record 6175301;
+    BEGIN
+      DOFile.COPY(Rec,TRUE);
+      DOFileZip.COPY(Rec,TRUE);
+      CurrPage.SETSELECTIONFILTER(DOFile);
+      DOFileZip.SETRANGE(Filename,ZipFilename);
+      IF DOFileZip.FINDFIRST THEN BEGIN
+        DOFile.SETFILTER(Filename,'<>%1',ZipFilename);
+        IF DOFile.FINDSET THEN BEGIN
+          IF CONFIRM(AddZipText,TRUE,DOFile.COUNT,ZipFilename) THEN BEGIN
+            DOFileZip.CALCFIELDS("File Blob");
+            REPEAT
+              DOFile.CALCFIELDS("File Blob");
+              DOFileZip.AddDOFileToZip(DOFile,DOFile.Filename);
+              DOFile.DELETE;
+            UNTIL DOFile.NEXT = 0;
+            DOFileZip.MODIFY;
+            Rec := DOFileZip;
+            CurrPage.UPDATE(FALSE);
+          END;
+        END;
+      END ELSE
+        IF CONFIRM(CreateZipText,TRUE,DOFile.COUNT,ZipFilename) THEN BEGIN
+          IF DOFile.FINDSET THEN BEGIN
+
+            DOFileZip := DOFile;
+            DOFileZip.CALCFIELDS("File Blob");
+            DOFileZip.CreateZip(DOFile.Filename);
+            DOFileZip.Filename := ZipFilename;
+            WHILE DOFile.NEXT = 1 DO BEGIN
+                DOFile.CALCFIELDS("File Blob");
+                DOFileZip.AddDOFileToZip(DOFile,DOFile.Filename);
+                DOFile.DELETE;
+            END;
+            DOFileZip.MODIFY;
+            Rec := DOFileZip;
+            CurrPage.UPDATE(FALSE);
+          END;
+        END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

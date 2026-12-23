@@ -1,0 +1,101 @@
+OBJECT Codeunit 6225600 CTS-CDN CodeList Import Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CodeListElementMissingErr@1000 : TextConst 'DAN=Prim‘r XML-strukturnode blev ikke fundet.;DEU=Der Hauptknoten der XML-Struktur wurde nicht gefunden.;ENU=CodeList element is missing in root of XML document;ESP=No se encontr¢ el nodo de estructura XML principal.;FIN=XML-rakenteen p„„solmukohtaa ei l”ytynyt.;FRA=Le noud de structure XML principal est introuvable.;NLD=Hoofdknooppunt XML-structuur is niet gevonden.;NOR=Hovednoden for XML-struktur ble ikke funnet.;PLK=Nie znaleziono gˆ¢wnego w©zˆa struktury XML.;SVE=Huvudnoden f”r XML-struktur hittades inte.;PTG=Nƒo existe elemento CodeList na raiz do documento XML';
+      CodeListWithoutIdErr@1001 : TextConst 'DAN=Kodelisten skal have en identifikator;DEU=Die Codeliste muss einen Identifikator haben;ENU=The code list must have an identifier;ESP=La lista de c¢digos debe tener un identificador;FIN=Koodiluettelossa on oltava tunniste;FRA=La liste de codes doit avoir un identifiant;NLD=De codelijst moet een ID hebben;NOR=Kodelisten m† ha en identifikator;PLK=Lista kod¢w musi mie† identyfikator;SVE=Kodlistan m†ste ha en identifierare;PTG=A lista de c¢digos deve ter um identificador';
+      CodeListAlreadeExistsErr@1002 : TextConst 'DAN=Kodeliste %1 findes allerede.;DEU=Codeliste %1 ist bereits vorhanden.;ENU=Code list %1 already exists.;ESP=Ya existe la lista de c¢digos %1.;FIN=Koodiluettelo %1 on jo olemassa.;FRA=Le code liste %1 existe d‚j….;NLD=Code Lijst %1 bestaat al.;NOR=Kodeliste %1 eksisterer allerede.;PLK=Lista kod¢w %1 ju¾ istnieje.;SVE=Kodlistan %1 finns redan.;PTG=O C¢digo da lista %1 j  existe.';
+
+    PROCEDURE ImportPeppolCodeListFromXml@1(CodeListXmlUrl@1001 : Text);
+    VAR
+      XmlDoc@1000 : Codeunit 6192820;
+      RootElement@1003 : Codeunit 6225401;
+      NamespaceManager@1002 : Codeunit 6225400;
+    BEGIN
+      DownloadXML(XmlDoc,CodeListXmlUrl);
+      NamespaceManager.CreateNamespaceManager(XmlDoc);
+      IF NOT XmlDoc.GetRootElement(RootElement) OR (RootElement.Name <> 'CodeList') THEN
+        ERROR(CodeListElementMissingErr);
+      RootElement.SetNameSpaceManager(NamespaceManager);
+      ReadPeppolCodeList(RootElement,NamespaceManager);
+    END;
+
+    LOCAL PROCEDURE ReadPeppolCodeList@5(RootElement@1000 : Codeunit 6225401;NamespaceManager@1003 : Codeunit 6225400);
+    VAR
+      CodeList@1001 : Record 6225600;
+      TempElement@1002 : Codeunit 6225401;
+      CodeNodeList@1004 : Codeunit 6192822;
+      I@1005 : Integer;
+      CodeElement@1006 : Codeunit 6225401;
+    BEGIN
+      IF NOT RootElement.SelectSingleElement(TempElement,'ns:Identifier') THEN
+        ERROR(CodeListWithoutIdErr);
+      IF CodeList.GET(TempElement.InnerText) THEN
+        ERROR(CodeListAlreadeExistsErr,TempElement.InnerText);
+      CodeList.INIT;
+      CodeList.ID := TempElement.InnerText;
+      IF RootElement.SelectSingleElement(TempElement,'ns:Title') THEN
+        CodeList.Name := TempElement.InnerText;
+      IF RootElement.SelectSingleElement(TempElement,'ns:Version') THEN
+        CodeList.Version := TempElement.InnerText;
+      IF RootElement.SelectSingleElement(TempElement,'ns:Agency') THEN
+        CodeList.Agency := TempElement.InnerText;
+      CodeList.INSERT;
+
+      IF NOT RootElement.SelectNodes(CodeNodeList,'ns:Code') THEN
+        EXIT;
+      CodeElement.SetNameSpaceManager(NamespaceManager);
+      FOR I := 0 TO CodeNodeList.Count - 1 DO BEGIN
+        CodeNodeList.GetElementItem(CodeElement,I);
+        ReadPeppolCodeListCodes(CodeElement,CodeList.ID);
+      END;
+    END;
+
+    LOCAL PROCEDURE ReadPeppolCodeListCodes@59(CodeElement@1000 : Codeunit 6225401;CodeListId@1004 : Text[50]);
+    VAR
+      CodeListTranslation@1001 : Record 6225601;
+      TempElement@1002 : Codeunit 6225401;
+      NamespaceManager@1003 : Codeunit 6225400;
+    BEGIN
+      CodeListTranslation.INIT;
+      CodeListTranslation."Code List ID" := CodeListId;
+      IF CodeElement.SelectSingleElement(TempElement,'ns:Id') THEN
+        CodeListTranslation.Code := TempElement.InnerText;
+      IF CodeElement.SelectSingleElement(TempElement,'ns:Name') THEN
+        CodeListTranslation.Name := TempElement.InnerText;
+      IF CodeElement.SelectSingleElement(TempElement,'ns:Description') THEN
+        CodeListTranslation.Description := TempElement.InnerText;
+      CodeListTranslation.INSERT;
+    END;
+
+    PROCEDURE DownloadXML@6225502(VAR XMLDoc@6225500 : Codeunit 6192820;FileURL@6225501 : Text);
+    VAR
+      TempBlob@6225502 : Record 6225539;
+      Http@6225503 : Codeunit 6192812;
+      WriteStream@6225504 : OutStream;
+      ReadStream@6225505 : InStream;
+    BEGIN
+      TempBlob.Data.CREATEOUTSTREAM(WriteStream);
+      Http.DownloadToStream(FileURL,WriteStream);
+      TempBlob.Data.CREATEINSTREAM(ReadStream);
+      XMLDoc.LoadFromStream(ReadStream);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

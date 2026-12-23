@@ -1,0 +1,283 @@
+OBJECT Page 6175325 CDO Customer Setup Card
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-09-24;
+    Time=13:47:09;
+    Version List=CDOW18.00.00.7.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=ENU=Document Output Customer Setup Card;
+    SourceTable=Table6175286;
+    DataCaptionFields=Customer No.,Customer Name;
+    PageType=Card;
+    OnOpenPage=BEGIN
+                 IF DOSetup.GET THEN
+                   OldOutputProfileVisible := NOT DOSetup."Only Use Output Profiles";
+                 // <CDN>
+                 CurrPage.CDNSubpart.PAGE.InitRecord("Customer No.");
+                 // </CDN>
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 1160040002;1;Group  ;
+                CaptionML=[DAN=Generelt;
+                           DEU=Allgemein;
+                           ENU=General;
+                           ESP=General;
+                           FRA=GÇnÇral;
+                           NLD=Algemeen;
+                           NOR=Generelt;
+                           SVE=Generell];
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver debitornummeret for denne linje.;
+                           DEU=Gibt die Debitorennummer dieser Zeile an.;
+                           ENU=Specifies the customer number for this line.;
+                           ESP=Especifica el n£mero de cliente de esta l°nea.;
+                           FRA=SpÇcifie le numÇro de client pour cette ligne.;
+                           NLD=Specificeert het klantnummer voor deze regel.;
+                           NOR=Angir kundenummer for denne linjen.;
+                           SVE=Anger kundnumret fîr denna rad.];
+                SourceExpr="Customer No.";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver navnet pÜ debitor.;
+                           DEU=Gibt den Namen des Debitors an.;
+                           ENU=Specifies the name of the customer.;
+                           ESP=Especifica el nombre del cliente.;
+                           FRA=SpÇcifie le nom du client.;
+                           NLD=Hiermee wordt de naam van de klant opgegeven.;
+                           NOR=Angir navnet pÜ kunden.;
+                           SVE=Anger kundens namn.];
+                SourceExpr="Customer Name";
+                Visible=FALSE }
+
+    { 2   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den kode, der definerer, hvordan denne debitor skal modtage dokumenter.;
+                           DEU=Gibt den Code an, der definiert, wie dieser Debitor Dokumente erhalten soll.;
+                           ENU=Specifies the code that defines how this customer should receive documents.;
+                           ESP=Especifica el c¢digo que define c¢mo debe recibir los documentos este cliente.;
+                           FRA=SpÇcifie le code qui dÇfinit comment ce client doit recevoir les documents.;
+                           NLD=Specificeert de code die definieert hoe deze klant documenten moet ontvangen.;
+                           NOR=Angir koden som definerer hvordan denne kunden skal motta dokumenter.;
+                           SVE=Anger koden som definierar hur denna kund ska ta emot dokument.];
+                SourceExpr="Send Code";
+                OnValidate=BEGIN
+                             // <CDN>
+                             CurrPage.CDNSubpart.PAGE.CDNGetParticipInfo(TRUE);
+                             CurrPage.UPDATE(TRUE);
+                             // </CDN>
+                           END;
+                            }
+
+    { 1160040000;2;Field  ;
+                ToolTipML=[DAN=Angiver den outputtype, du õnsker for denne debitor ved afsendelse af dokumenter fra Document Output.;
+                           DEU=Gibt den Ausgabe-Typ fÅr diesen Debitor an, wenn Dokumente von Document Output gesendet werden.;
+                           ENU=Specifies the output type you want for this customer when sending documents from Document Output.;
+                           ESP=Especifica el tipo de salida que desea para este cliente al enviar documentos desde Document Output.;
+                           FRA=SpÇcifie le type de sortie souhaitÇ pour ce client lors de l'envoi de documents Ö partir de Document Output.;
+                           NLD=Specificeert het gewenste uitvoertype voor deze klant bij het verzenden van documenten vanuit Document Output.;
+                           NOR=Angir utdata typen du õnsker for denne kunden ved sending av dokumenter fra Document Output.;
+                           SVE=Anger vilken utmatningstyp du vill ha fîr denna kund nÑr du skickar dokument frÜn Document Output.];
+                SourceExpr="On E-Mail (SMTP)";
+                Visible=OldOutputProfileVisible }
+
+    { 1160040001;2;Field  ;
+                ToolTipML=[DAN=Angiver antallet af skabeloner, der er sat op for denne debitor.;
+                           DEU=Gibt die Anzahl der eingerichteten Vorlagen fÅr diesen Debitor an.;
+                           ENU=Specifies the number of templates set up for this customer.;
+                           ESP=Especifica el n£mero de plantillas configuradas para este cliente.;
+                           FRA=SpÇcifie le nombre de modäles configurÇs pour ce client.;
+                           NLD=Specificeert het aantal sjablonen dat voor deze klant is ingesteld.;
+                           NOR=Angir antall av maler det er satt opp for denne kunden.;
+                           SVE=Anger antalet mallar som stÑllts in fîr denna kund.];
+                SourceExpr="Template Setup";
+                Visible=OldOutputProfileVisible }
+
+    { 1160040010;2;Field  ;
+                ToolTipML=[DAN=Angiver om emails til denne kunde altid skal sendes med Outlook.;
+                           DEU=Gibt an, ob E-Mails fÅr diesen Kunden immer Åber Outlook versendet werden sollen.;
+                           ENU=Specifies if emails for this customer should always be sent with Outlook.;
+                           ESP=Especifica si los correos electr¢nicos para este cliente deben enviarse siempre con Outlook.;
+                           FRA=SpÇcifie si les e-mails de ce client doivent toujours àtre envoyÇs avec Outlook.;
+                           NLD=Geeft aan of e-mails voor deze klant altijd met Outlook moeten worden verzonden.;
+                           NOR=Angir om e-poster til denne kunden alltid skal sendes med Outlook.;
+                           SVE=Anger om e-postmeddelanden fîr denna kund alltid ska skickas med Outlook.];
+                SourceExpr="Always send using Outlook";
+                Importance=Additional }
+
+    { 1160040009;2;Field  ;
+                ToolTipML=[DAN=Angiver den sidste dato, hvor et automatisk kontoudtog blev sendt.;
+                           DEU=Gibt das letzte Datum an, an dem ein automatischer Kontoauszug gesendet wurde.;
+                           ENU=Specifies the last date an automatic statement was sent.;
+                           ESP=Especifica la £ltima fecha en que se envi¢ un extracto autom†tico.;
+                           FRA=Indique la derniäre date Ö laquelle un relevÇ automatique a ÇtÇ envoyÇ.;
+                           NLD=Geeft de laatste datum aan waarop een automatisch afschrift is verzonden.;
+                           NOR=Angir siste dato en automatisk kontoutdrag ble sendt.;
+                           SVE=Anger det senaste datumet dÜ ett automatiskt utddrag skickades.];
+                SourceExpr="Last Automatic Date";
+                Visible=FALSE }
+
+    { 10  ;2   ;Field     ;
+                ExtendedDatatype=Masked;
+                ToolTipML=[DAN=Angiver adgangskoden, der bruges til at beskytte pdf'en. Klik pÜ knappen for at vise adgangskoden.;
+                           DEU=Gibt das Kennwort an, das zum SchÅtzen der PDF-Datei verwendet wird. Verwenden Sie den Drilldown-Button, um das Passwort anzuzeigen.;
+                           ENU=Specifies the password that is used to protect the PDF. Use the drill down button to show the password.;
+                           ESP=Especifica la contrase§a que se utiliza para proteger el PDF. Utilice el bot¢n de desplegado para mostrar la contrase§a.;
+                           FRA=SpÇcifie le mot de passe utilisÇ pour protÇger le PDF. Utilisez le bouton d'exploration pour afficher le mot de passe.;
+                           NLD=Specificeert het wachtwoord dat wordt gebruikt om de PDF te beveiligen. Gebruik de drill-down-knop om het wachtwoord weer te geven.;
+                           NOR=Angir passordet som brukes til Ü beskytte PDF. Bruk drill down-knappen for Ü vise passordet.;
+                           SVE=Anger lîsenordet som anvÑnds fîr att skydda PDF-filen. AnvÑnd drill down-knappen fîr att visa lîsenordet.];
+                SourceExpr="PDF Password";
+                OnDrillDown=BEGIN
+                              IF "PDF Password" <> '' THEN
+                                MESSAGE("PDF Password");
+                            END;
+                             }
+
+    { 9   ;1   ;Group     ;
+                CaptionML=[DAN=Kontoudtog;
+                           DEU=Kontoauszug;
+                           ENU=Statement;
+                           ESP=Extracto;
+                           FRA=RelevÇ;
+                           NLD=Afschrift;
+                           NOR=Kontoutdrag;
+                           SVE=Kontoutdrag];
+                GroupType=Group }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, hvordan kontoudtog sendes. Manuel: hvis du vil sende kontoudtog manuelt. Automatisk: hvis du vil have Dokument Output til at generere kontoudtog for dig og danne en kladde eller sende dem direkte.;
+                           DEU=Gibt an, wie KontoauszÅge gesendet werden. Manuell: wenn Sie KontoauszÅge manuell versenden mîchten. Automatisch: Wenn Sie mîchten, dass Document Output KontoauszÅge fÅr Sie generiert und sie in ein Journal einfÅgt oder direkt versendet.;
+                           ENU=Specifies how to send statements. Manual: if you want to send statements manually. Automatic: if you want Document Output to generate statements for you, and place them in a journal or send directly.;
+                           ESP=Especifica c¢mo enviar extractos. Manual: si desea enviar extractos manualmente. Autom†tico: si desea que Document Output genere extractos por usted y los coloque en un diario o los env°e directamente.;
+                           FRA=SpÇcifie comment envoyer des relevÇs. Manuel : si vous souhaitez envoyer les relevÇs manuellement. Automatiqueˇ: si vous souhaitez que Document Output gÇnäre des relevÇs pour vous et les place dans un journal ou les envoie directement.;
+                           NLD=Specificeert hoe afschriften moeten worden verzonden. Handmatig: als u handmatig afschriften wilt versturen. Automatisch: als u wilt dat Document Output Afschriften voor u genereert, in een dagboek plaatst of direct verzendt.;
+                           NOR=Angir hvordan kontoutdrag skal sendes. Manual: Hvis du vil sende kontoutdrag manuelt. Automatisk: Hvis du õnsker at Document Output skal generere kontoutdrag for deg, og legge dem i en kladd eller sende direkte.;
+                           SVE=Anger hur utdrag ska skickas. Manuell: om du vill skicka utdrag manuellt. Automatisk: om du vill att Document Output ska generera utdraget Üt dig och lÑgga dem i en journal eller skicka direkt.];
+                SourceExpr="Automatic statement" }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver koden for, hvornÜr kontoudtog skal sendes.;
+                           DEU=Gibt den Code fÅr das Senden von KontoauszÅgen an.;
+                           ENU=Specifies the code for when to send statements.;
+                           ESP=Especifica el c¢digo para cu†ndo enviar extractos.;
+                           FRA=SpÇcifie le code du moment d'envoi des relevÇs.;
+                           NLD=Specificeert de code voor wanneer afschriften moeten worden verzonden.;
+                           NOR=Angir koden for nÜr kontoutdrag skal sendes.;
+                           SVE=Anger koden fîr nÑr utdrag ska skickas.];
+                SourceExpr="Send Statement Code" }
+
+    { 7   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den dato, hvor et automatisk kontoudtog fõrste gang mÜ sendes.;
+                           DEU=Gibt das erste Datum an, an dem ein automatischer Kontoauszug gesendet wurde.;
+                           ENU=Specifies the first date an automatic statement was sent.;
+                           ESP=Especifica la primera fecha en que se envi¢ un extracto autom†tico.;
+                           FRA=SpÇcifie la premiäre date Ö laquelle un relevÇ automatique a ÇtÇ envoyÇ.;
+                           NLD=Specificeert de eerste datum waarop een automatisch afschrift is verzonden.;
+                           NOR=Angir fõrste dato en automatisk kontoutdrag ble sendt.;
+                           SVE=Anger det fîrsta datumet dÜ ett automatiskt utdrag skickades.];
+                SourceExpr="First statement start date" }
+
+    { 1160040003;2;Group  ;
+                CaptionML=[DAN=Periode kontoudtog;
+                           DEU=Auszugszeitraum;
+                           ENU=Period Statement;
+                           ESP=Extracto periodo;
+                           FRA=RelevÇ periode;
+                           NLD=Periode afschrift;
+                           NOR=Kontoutdrag;
+                           SVE=Period Rapport];
+                GroupType=Group }
+
+    { 1160040004;3;Field  ;
+                ToolTipML=[DAN=Angiver startdatoen for det sidste automatiske (periode) kontoudtog. Periode kontoudtog udlõses af Periode datoformel.;
+                           DEU=Gibt das Startdatum des letzten automatischen (periodischen) Auszugs an. PeriodenauszÅge werden durch eine Periodendatumsformel ausgelîst.;
+                           ENU=Specifies the start date of the last automatic (period) statement. Period statements are triggered by Period Date Formula.;
+                           ESP=Especifica la fecha de inicio del £ltimo extracto autom†tico (peri¢dico). Los extractos peri¢dicos se activan mediante la f¢rmula de fecha de per°odo.;
+                           FRA=SpÇcifie la date de dÇbut du derniäre relevÇ automatique (pÇriode). Les relevÇs de pÇriode sont dÇclenchÇs par la formule pÇriode date.;
+                           NLD=Specificeert de startdatum van het laatste automatische (periode) afschrift. Periodieke afschriften worden geactiveerd door de Periodedatum-formule.;
+                           NOR=Angir startdatoen for den siste automatiske (periode)-kontoutdrag. Periode kontoutdrag utlõses av Periode datoformel.;
+                           SVE=Anger startdatumet fîr det senaste automatiska (period) kontoutdraget. Periodrapporter utlîses av Period Datum Formel.];
+                SourceExpr="Last per.statement start date" }
+
+    { 1160040005;3;Field  ;
+                ToolTipML=[DAN=Angiver slutdatoen for den sidste automatiske (periode) kontoudtog. Periode kontoudtog udlõses af Periode datoformel.;
+                           DEU=Gibt das Enddatum des letzten automatischen (periodischen) Auszugs an. PeriodenauszÅge werden durch eine Periodendatumsformel ausgelîst.;
+                           ENU=Specifies the end date of the last automatic (period) statement. Period statements are triggered by Period Date Formula.;
+                           ESP=Especifica la fecha de finalizaci¢n del £ltimo extracto autom†tico (peri¢dico). Los extractos peri¢dicos se activan mediante la f¢rmula de fecha de per°odo.;
+                           FRA=SpÇcifie la date de fin du derniäre relevÇ automatique (pÇriode). Les relevÇs de pÇriode sont dÇclenchÇs par la formule pÇriode date.;
+                           NLD=Specificeert de einddatum van het laatste automatische (periode) afschrift. Periodieke afschriften worden geactiveerd door de Periodedatum-formule.;
+                           NOR=Angir sluttdatoen for den siste automatiske (periode)-kontoutdrag. Periode kontoutdrag utlõses av Periode datoformel.;
+                           SVE=Anger slutdatumet fîr det senaste automatiska (period) kontoutdraget. Periodrapporter utlîses av Period Datum Formel.];
+                SourceExpr="Last per.statement end date" }
+
+    { 1160040006;2;Group  ;
+                CaptionML=[DAN=Forfaldensaldo kontoudtog;
+                           DEU=FÑlliger Saldo Auszug;
+                           ENU=Balance Due Statement;
+                           ESP=Extracto saldo pendiente;
+                           FRA=RelevÇ solde dñ;
+                           NLD=Vervallen saldo-afschrift;
+                           NOR=Forfalt saldo kontoutdrag;
+                           SVE=Fîrfallet saldo kontoutdrag];
+                GroupType=Group }
+
+    { 1160040007;3;Field  ;
+                ToolTipML=[DAN=Angiver startdatoen for den sidste automatiske (forfaldensaldo) kontoudtog. Forfaldensaldo kontoudtog udlõses af Send kontoudtog hvis forfalden saldo datoformel.;
+                           DEU=Gibt das Startdatum des letzten automatischen (fÑlligen) Kontoauszugs an.;
+                           ENU=Specifies the start date of the last automatic (balance due) statement.;
+                           ESP=Especifica la fecha de incio del £ltimo extracto autom†tico (vencimiento saldo).;
+                           FRA=SpÇcifie la date de dÇbut du dernier relevÇ automatique (solde dñ).;
+                           NLD=Specificeert de startdatum van het laatste automatische (te betalen saldo) Afschrift.;
+                           NOR=Angir startdatoen for den siste automatiske (forfallen saldo) kontoutdrag.;
+                           SVE=Anger startdatumet fîr den senaste automatiska (fîrfallodagen) kontoutdraget.];
+                SourceExpr="Last bal.due statem.start date" }
+
+    { 1160040008;3;Field  ;
+                ToolTipML=[DAN=Angiver slutdatoen for den sidste automatiske (forfaldensaldo) kontoudtog. Forfaldensaldo kontoudtog udlõses af Send kontoudtog hvis forfalden saldo datoformel.;
+                           DEU=Gibt das Enddatum des letzten automatischen (fÑlligen) Kontoauszugs an.;
+                           ENU=Specifies the end date of the last automatic (balance due) statement.;
+                           ESP=Especifica la fecha de finalizaci¢n del £ltimo extracto autom†tico (vencimiento saldo).;
+                           FRA=Indique la date de fin du dernier relevÇ automatique (solde dñ).;
+                           NLD=Specificeert de einddatum van het laatste automatische (saldo) Afschrift.;
+                           NOR=Angir sluttdatoen for den siste automatiske (forfallen saldo) kontoutdrag.;
+                           SVE=Anger slutdatumet fîr det senaste automatiska (fîrfallobeloppet) kontoutdraget.];
+                SourceExpr="Last bal.due statem. end date" }
+
+    { 8   ;1   ;Part      ;
+                Name=CDNSubpart;
+                AccessByPermission=TableData 6086225=R;
+                CaptionML=[DAN=Continia Delivery Network;
+                           DEU=Continia Delivery Network;
+                           ENU=Continia Delivery Network;
+                           ESP=Continia Delivery Network;
+                           FRA=Continia Delivery Network;
+                           NLD=Continia Delivery Network;
+                           NOR=Continia Delivery Network;
+                           SVE=Continia Delivery Network];
+                SubPageLink=Customer No.=FIELD(Customer No.);
+                PagePartID=Page6086234;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      DOSetup@1001 : Record 6175281;
+      OldOutputProfileVisible@1000 : Boolean;
+
+    BEGIN
+    END.
+  }
+}
+

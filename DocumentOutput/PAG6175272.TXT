@@ -1,0 +1,356 @@
+OBJECT Page 6175272 CDO E-Mail Templates
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=10:35:24;
+    Version List=CDOW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email skabelonr;
+               DEU=E-Mail Vorlagen;
+               ENU=Email templates;
+               ESP=Email templates;
+               FRA=Modäles e-mail;
+               NLD=E-mail sjablonen;
+               NOR=E-post maler;
+               SVE=E-postmallar];
+    ApplicationArea=#All;
+    SourceTable=Table6175283;
+    PageType=List;
+    UsageCategory=Lists;
+    CardPageID=CDO E-Mail Template Card;
+    PromotedActionCategoriesML=[DAN=Administrer,Proces,Rapport,Skabelon,Continia Online,Import/eksport;
+                                DEU=Verwalten, Verarbeiten, Bericht, Vorlage, Continia Online, Import/Export;
+                                ENU=Manage,Process,Report,Template,Continia Online,Import/Export;
+                                ESP=Gestionar,Procesar,Informar,Plantilla,Continia Online,Importar/Exportar;
+                                FRA=GÇrer,Traiter,Etat,Modäle,Continia Online,Importer/exporter;
+                                NLD=Beheren,Verwerken,Rapporteren,Sjabloon,Continia Online,Importeren/Exporteren;
+                                NOR=Administrer,Behandle,Rapporter,Mal,Continia Online,Import/Eksport;
+                                SVE=Hantera,Bearbeta,Rapportera,Mall,Continia Online,Importera/Exportera];
+    OnOpenPage=BEGIN
+                 CODEUNIT.RUN(CODEUNIT::"CDO Ver. 2.0 Convert");
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       ReportSelectionText := GetReportSelection;
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 1900000003;  ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 3       ;1   ;Action    ;
+                      Name=MergeFields;
+                      CaptionML=[DAN=Flettefelter;
+                                 DEU=Seriendruckfelder;
+                                 ENU=Merge Fields;
+                                 ESP=Campos plantilla;
+                                 FRA=Champs fusion;
+                                 NLD=Velden samenvoegen;
+                                 NOR=Flett felt;
+                                 SVE=SlÜ samman fÑlt];
+                      RunObject=Page 6175275;
+                      RunPageLink=E-Mail Template Code=FIELD(Code);
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=SelectField;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes }
+      { 8       ;1   ;Action    ;
+                      Name=MergeTables;
+                      CaptionML=[DAN=Flette tabeller;
+                                 DEU=Tabellen zusammenfÅhren;
+                                 ENU=Merge Tables;
+                                 ESP=Merge Tables;
+                                 FRA=Fusionner les tables;
+                                 NLD=Samenvoeg Tabellen;
+                                 NOR=Flett tabeller;
+                                 SVE=SlÜ samman tabeller];
+                      RunObject=Page 6175435;
+                      RunPageLink=E-Mail Template Code=FIELD(Code);
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Table;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes }
+      { 7       ;1   ;Action    ;
+                      Name=ShowRecipientsSetup;
+                      CaptionML=[DAN=Opsëtning af modtagere;
+                                 DEU=EmpfÑngereinrichtung;
+                                 ENU=Recipients Setup;
+                                 ESP=Configuraci¢n de destinatarios;
+                                 FRA=Configuration destinataires;
+                                 NLD=Ontvangers instellingen;
+                                 NOR=Mottakere oppsett;
+                                 SVE=InstÑllning av mottagare];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=MailSetup;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes;
+                      OnAction=VAR
+                                 RecipientMgt@1000 : Codeunit 6175295;
+                               BEGIN
+                                 RecipientMgt.ShowRecipientsSetup(Rec);
+                               END;
+                                }
+      { 1000000039;1 ;Action    ;
+                      Name=Log;
+                      CaptionML=[DAN=Email log;
+                                 DEU=Protokoll;
+                                 ENU=Log;
+                                 ESP=Log;
+                                 FRA=Journal;
+                                 NLD=Log;
+                                 NOR=Logg;
+                                 SVE=Logg];
+                      RunObject=Page 6175277;
+                      RunPageView=SORTING(E-Mail Template Code,Language Code);
+                      RunPageLink=E-Mail Template Code=FIELD(Code);
+                      Promoted=Yes;
+                      Image=Journals;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes }
+      { 1000000042;1 ;Action    ;
+                      Name=CopyTemplate;
+                      CaptionML=[DAN=Kopier skabelon;
+                                 DEU=Vorlage kopieren;
+                                 ENU=Copy Template;
+                                 ESP=Copiar plantilla;
+                                 FRA=Copier modäle;
+                                 NLD=Kopieer sjabloon;
+                                 NOR=Kopier Mal;
+                                 SVE=Kopiera mall];
+                      RunObject=Report 6175271;
+                      Promoted=Yes;
+                      Image=Copy;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes }
+      { 2       ;1   ;Action    ;
+                      Name=DownloadTemplate;
+                      CaptionML=[DAN=Download skabeloner;
+                                 DEU=Vorlage herunterladen;
+                                 ENU=Download Template;
+                                 ESP=Descargar plantilla;
+                                 FRA=TÇlÇcharger modäle;
+                                 NLD=Downloadsjabloon;
+                                 NOR=Last ned mal;
+                                 SVE=HÑmta mall];
+                      ToolTipML=[DAN=Downloader standardskabeloner fra Continia online.;
+                                 DEU=LÑdt Standardvorlagen von Continia online herunter.;
+                                 ENU=Downloads default templates from Continia online.;
+                                 ESP=Descargue las plantillas predeterminadas de Continia Online.;
+                                 FRA=TÇlÇcharge les modäles par dÇfaut de Continia online.;
+                                 NLD=Downloadt standaardsjablonen van Continia online.;
+                                 NOR=Laster ned standardmaler fra Continia online.;
+                                 SVE=Laddar ned standardmallar frÜn Continia online.];
+                      Promoted=Yes;
+                      Image=ElectronicDoc;
+                      PromotedCategory=Category5;
+                      PromotedOnly=Yes;
+                      OnAction=VAR
+                                 DownloadCountryTemplatePage@1001 : Page 6175401;
+                               BEGIN
+                                 DownloadCountryTemplatePage.LOOKUPMODE := TRUE;
+                                 IF DownloadCountryTemplatePage.RUNMODAL = ACTION::LookupOK THEN
+                                   DownloadCountryTemplatePage.DownloadAndImport();
+                               END;
+                                }
+      { 1000000040;1 ;Action    ;
+                      Name=ImportTemplate;
+                      CaptionML=[DAN=Importer skabelon;
+                                 DEU=Vorlage importieren;
+                                 ENU=Import Template;
+                                 ESP=Importar plantilla;
+                                 FRA=Importation modäle;
+                                 NLD=Importeer sjabloon;
+                                 NOR=Importer mal;
+                                 SVE=Importera mall];
+                      ToolTipML=[DAN=Importerer skabeloner fra en XML-fil.;
+                                 DEU=Importiert Vorlagen aus einer XML-Datei.;
+                                 ENU=Imports templates from an XML file.;
+                                 ESP=Importa plantillas desde un archivo XML.;
+                                 FRA=Importe des modäles Ö partir d'un fichier XML.;
+                                 NLD=Importeert sjablonen uit een XML-bestand.;
+                                 NOR=Importerer maler fra en XML-fil.;
+                                 SVE=Importerar mallar frÜn en XML-fil.];
+                      Promoted=Yes;
+                      Image=Import;
+                      PromotedCategory=Category6;
+                      PromotedOnly=Yes;
+                      OnAction=VAR
+                                 EMailTemplateImportExport@1000000001 : Codeunit 6175278;
+                               BEGIN
+                                 EMailTemplateImportExport.ImportXMLDialog;
+                               END;
+                                }
+      { 1000000041;1 ;Action    ;
+                      Name=ExportTemplate;
+                      CaptionML=[DAN=Export skabelon;
+                                 DEU=Vorlage exportieren;
+                                 ENU=Export Template;
+                                 ESP=Exportar plantilla;
+                                 FRA=Export modäle;
+                                 NLD=Exporteer sjabloon;
+                                 NOR=Eksporter mal;
+                                 SVE=Exportera mall];
+                      ToolTipML=[DAN=Eksporterer skabeloner til en XML-fil.;
+                                 DEU=Exportiert Vorlagen in eine XML-Datei.;
+                                 ENU=Exports templates to an XML file.;
+                                 ESP=Exporta las plantillas a un archivo XML.;
+                                 FRA=Exporte les modäles vers un fichier XML.;
+                                 NLD=Exporteert sjablonen naar een XML-bestand.;
+                                 NOR=Eksporterer maler til en XML-fil.;
+                                 SVE=Exporterar mallar till en XML-fil.];
+                      Promoted=Yes;
+                      Image=Export;
+                      PromotedCategory=Category6;
+                      PromotedOnly=Yes;
+                      OnAction=VAR
+                                 EMailTemplateHeader@1000000001 : Record 6175283;
+                                 EMailTemplateImportExport@1000000002 : Codeunit 6175278;
+                               BEGIN
+                                 CurrPage.SETSELECTIONFILTER(EMailTemplateHeader);
+                                 EMailTemplateImportExport.ExportAsXMLDialog(EMailTemplateHeader);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1900000001;0;Container;
+                ContainerType=ContentArea }
+
+    { 1000000000;1;Group  ;
+                GroupType=Repeater }
+
+    { 1000000001;2;Field  ;
+                Name=1000000001;
+                ToolTipML=[DAN=Angiver den kode, der identificerer skabelonen.;
+                           DEU=Gibt den Code der E-Mail-Vorlage an.;
+                           ENU=Specifies the code that identifies the template.;
+                           ESP=Especifica el c¢digo que identifica la plantilla.;
+                           FRA=SpÇcifie le code qui identifie le modäle.;
+                           NLD=Specificeert de code die de sjabloon identificeert.;
+                           NOR=Angir koden som identifiserer malen.;
+                           SVE=Anger koden som identifierar mallen.];
+                SourceExpr=Code }
+
+    { 1000000007;2;Field  ;
+                Name=1000000007;
+                ToolTipML=[DAN=Angiver dokumentgruppen for skabelonen. Dokumentgruppen bruges med email-modtagere og specificeres pÜ debitorer, kreditorer og kontakter. NÜr du bruger dokumentgrupper, skal du kun angive en emailadresse pr. gruppe pÜ debitor, kreditor eller kontaktp;
+                           DEU=Gibt die Vorlagengruppe dieser Vorlage an. Die Vorlagengruppe wird mit E-Mail-EmpfÑngern verwendet und fÅr Debitoren, Kreditoren und Kontakte angegeben. Wenn Sie Vorlagengruppen verwenden, mÅssen Sie nur eine E-Mail-Adresse pro Gruppe fÅr Debitor, Kr;
+                           ENU=Specifies the document group for the template. The document group is used with email recipients and specified on Customers, Vendors, and Contacts. When you use document groups, you only need to specify an email address per group on the Customer, Vendor, or Contact.;
+                           ESP="Especifica el Grupo de documentos para la plantilla. El grupo de documentos se usa con destinatarios de correo electr¢nico y se especifica en Clientes, Proveedores y Contactos. Cuando usa Grupos de documentos, s¢lo necesita especificar una direcci¢n ";
+                           FRA=SpÇcifie le Groupe document pour le modäle. Le groupe document est utilisÇ avec les destinataires des e-mails et est spÇcifiÇ sur les clients, fournisseurs et contacts. Lorsque vous utilisez des groupes documents, il vous suffit de spÇcifier une adre;
+                           NLD=Specificeert de documentgroep voor de sjabloon. De documentgroep wordt gebruikt met e-mailontvangers en gespecificeerd op Klanten, Leveranciers en Contactpersonen. Wanneer u documentgroepen gebruikt, hoeft u alleen een e-mailadres per groep op te gev;
+                           NOR=Angir dokumentgruppen for malen. Dokumentgruppen brukes med e-postmottakere og spesifisert pÜ Kunder, Leverandõrer og Kontakter. NÜr du bruker dokumentgrupper, trenger du bare Ü spesifisere en e-postadresse per gruppe pÜ Kunden, Leverandõren eller Ko;
+                           SVE=Anger dokumentgruppen fîr mallen. Dokumentgruppen anvÑnds med e-postmottagare och specificeras pÜ kunder, leverantîrer och kontakter. NÑr du anvÑnder dokumentgrupper behîver du bara ange en e-postadress per grupp pÜ Kunden, Leverantîren eller Kontakt];
+                SourceExpr="Document Group" }
+
+    { 1000000003;2;Field  ;
+                Name=ReportID;
+                ToolTipML=[DAN=Angiver rapportnummeret for denne skabelon. Rapporten bruges til at oprette PDF'en der vedhëftes emailen.;
+                           DEU=Gibt die Berichtsnummer fÅr diese Vorlage an. Der Bericht wird verwendet, um das an die E-Mail angehÑngte PDF zu erstellen.;
+                           ENU=Specifies the report number for this template. The report is used to create the PDF attached to the email.;
+                           ESP=Especifica el n£mero de informe para esta plantilla. El informe se utiliza para crear el PDF adjunto al correo electr¢nico.;
+                           FRA=SpÇcifie le numÇro de l'Çtat pour ce modäle. L'Çtat est utilisÇ pour crÇer le PDF joint Ö l'e-mail.;
+                           NLD=Specificeert het rapportnummer voor deze sjabloon. Het rapport wordt gebruikt om de PDF te maken die bij de e-mail is gevoegd.;
+                           NOR=Angir rapportnummeret for denne malen. Rapporten brukes til Ü lage PDF-en vedlagt e-posten.;
+                           SVE=Anger rapportnumret fîr denna mall. Rapporten anvÑnds fîr att skapa PDF-filen som bifogas mejlet.];
+                SourceExpr="Report-ID";
+                LookupPageID=CDO NAV Objects }
+
+    { 1000000005;2;Field  ;
+                Name=ReportName;
+                ToolTipML=[DAN=Angiver navnet pÜ rapporten angivet i Rapport-ID.;
+                           DEU=Gibt den Namen des in Berichts-ID angegebenen Berichts an.;
+                           ENU=Specifies the name of the report specified in Report-ID.;
+                           ESP=Indica el nombre del informe especificado en ID informe.;
+                           FRA=SpÇcifie le nom du rapport spÇcifiÇ dans ID Çtat.;
+                           NLD=Specificeert de naam van het rapport gespecificeerd in Rapport-ID.;
+                           NOR=Angir navnet pÜ rapporten spesifisert i Rapport-ID.;
+                           SVE=Anger namnet pÜ rapporten som anges i Rapport-ID.];
+                SourceExpr="Report Name" }
+
+    { 1   ;2   ;Field     ;
+                Name=1;
+                ToolTipML=[DAN=Angiver den fõrste tabel/datapost i rapporten angivet i Rapport-ID.;
+                           DEU=Gibt das erste Tabellen-/Datenelement im Bericht an, der in Berichts-ID angegeben ist.;
+                           ENU=Specifies the first Table/Data Item in the report specified in Report-ID.;
+                           ESP=Indica el primer elemento de Tabla/Datos en el informe especificado en ID Informe.;
+                           FRA=SpÇcifie le premier ÇlÇment de table/donnÇes dans l'Çtat spÇcifiÇ dans ID Çtat.;
+                           NLD=Specificeert de eerste Tabel/Data item in het rapport gespecificeerd in Rapport-ID.;
+                           NOR=Angir den fõrste tabellen/dataelementet i rapporten spesifisert i Rapport-ID.;
+                           SVE=Anger den fîrsta tabellen/dataposten i rapporten som anges i Rapport-ID.];
+                SourceExpr="First Table in Report";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                ToolTipML=[DAN=Angiver det tabelnavn, der er indtastet i Fõrste tabel i rapport.;
+                           DEU=Gibt den Tabellennamen an, der im Feld "Erste Tabelle im Bericht" eingegeben wurde.;
+                           ENU=Specifies the table name entered in first table in the Report.;
+                           ESP=Indica el nombre de la tabla especificado como primera tabla en el Informe.;
+                           FRA=SpÇcifie le nom de table saisi dans la premiäre table de l'Çtat.;
+                           NLD=Specificeert de tabelnaam die is ingevoerd in de eerste tabel in het rapport.;
+                           NOR=Angir tabell navnet angitt i den fõrste tabellen i rapporten.;
+                           SVE=Anger tabellnamnet som anges i den fîrsta tabellen i rapporten.];
+                SourceExpr="First Table in Report Table N.";
+                Visible=FALSE }
+
+    { 1000000009;2;Field  ;
+                Name=1000000009;
+                ToolTipML=[DAN="Angiver, hvordan PDF-filen genereres. Den anbefalede metode er NAV-PDF. NAV-PDF: Business Centrals indbyggede PDF generering. NAV-Excel: Business Centrals indbyggede Excel generering (kan ikke bruges med rapporter, der bruger Word-layout). NAV-Word: ";
+                           DEU="Gibt an, wie die PDF-Datei generiert wird. Die empfohlene Methode ist NAV-PDF. NAV-PDF: Die integrierte PDF-Engine von Business Central. NAV-Excel: Die integrierte Excel-Engine von Business Central (kann nicht bei Berichten mit Word-Layout verwendet ";
+                           ENU=Specifies how the PDF file is generated. The recommended method is NAV-PDF. NAV-PDF: The Business Central's built-in PDF writer. NAV-Excel: Business Central's built-in Excel writer (can't be used with reports using Word layout). NAV-Word: Business Central's built-in Word writer. Document Output Setup: The PDF writer specified in Document Output Setup.;
+                           ESP=Especifica c¢mo se genera el archivo PDF. El mÇtodo recomendado es NAV-PDF. NAV-PDF: el generador de PDF integrado en Business Central. NAV-Excel: el generador de Excel integrado en Business Central (no se puede usar con informes que utilizan el dise;
+                           FRA=SpÇcifie comment le fichier PDF est gÇnÇrÇ. La mÇthode recommandÇe est NAV-PDF. NAV-PDF : le rÇdacteur PDF intÇgrÇ de Business Central. NAV-Excel : rÇdacteur Excel intÇgrÇ de Business Central (ne peut pas àtre utilisÇ avec des rapports utilisant la m;
+                           NLD="Specificeert hoe het PDF-bestand wordt gegenereerd. De aanbevolen methode is NAV-PDF. NAV-PDF: de ingebouwde PDF-writer van Business Central. NAV-Excel: de ingebouwde Excel-writer van Business Central (kan niet worden gebruikt met rapporten met Word ";
+                           NOR=Angir hvordan PDF-filen genereres. Den anbefalte metoden er NAV-PDF. NAV-PDF: Business Centrals innebygde PDF-skriver. NAV-Excel: Business Centrals innebygde Excel-skriver (kan ikke brukes med rapporter som bruker Word-layout). NAV-Word: Business Cen;
+                           SVE=Anger hur PDF-filen genereras. Den rekommenderade metoden Ñr NAV-PDF. NAV-PDF: Business Centrals inbyggda PDF-skrivare. NAV-Excel: Business Centrals inbyggda Excel-skrivare (kan inte anvÑndas med rapporter som anvÑnder Word-layout). NAV-Word: Busines];
+                SourceExpr=Engine;
+                Visible=FALSE }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                SourceExpr="Report Selection Usage" }
+
+    { 5   ;2   ;Field     ;
+                Name=5;
+                CaptionML=[DAN=Rapportvalg;
+                           DEU=Berichtsauswahl;
+                           ENU=Report Selection;
+                           ESP=Selecci¢n informe;
+                           FRA=SÇlection Çtat;
+                           NLD=Rapportselectie;
+                           NOR=Rapportvalg;
+                           SVE=Rapportval];
+                SourceExpr=ReportSelectionText }
+
+    { 9   ;    ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 11  ;1   ;Part      ;
+                SubPageLink=E-Mail Template Code=FIELD(Code);
+                PagePartID=Page6175426;
+                PartType=Page }
+
+    { 10  ;1   ;Part      ;
+                SubPageLink=E-Mail Template Code=FIELD(Code);
+                PagePartID=Page6175282;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      ReportSelectionText@1000 : Text;
+
+    BEGIN
+    END.
+  }
+}
+

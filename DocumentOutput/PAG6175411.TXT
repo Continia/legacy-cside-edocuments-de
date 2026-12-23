@@ -1,0 +1,133 @@
+OBJECT Page 6175411 CDO Page - Default Filters
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-06-24;
+    Time=13:12:27;
+    Version List=CDOW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Side - Standardfiltre;
+               DEU=Seite Í Standardfilter;
+               ENU=Page - Default Filters;
+               ESP=P gina - Filtros predeterminados;
+               FRA=Page - Filtres par d‚faut;
+               NLD=Pagina - Standaardfilters;
+               NOR=Side - Standard filtre;
+               SVE=Sida - Standardfilter];
+    ApplicationArea=#All;
+    InsertAllowed=No;
+    ModifyAllowed=No;
+    LinksAllowed=No;
+    SourceTable=Table6175292;
+    PageType=List;
+    UsageCategory=Administration;
+    OnAfterGetRecord=BEGIN
+                       CurrPageCaption := GetPageCaption;
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                SourceExpr="Page No." }
+
+    { 11  ;2   ;Field     ;
+                Name=PageCaption;
+                CaptionML=[DAN=Sideoverskrift;
+                           DEU=Seitenbeschriftung;
+                           ENU=Page Caption;
+                           ESP=T¡tulo p gina;
+                           FRA=L‚gende de la page;
+                           NLD=Paginabijschrift;
+                           NOR=Sideoverskrift;
+                           SVE=Sidrubrik];
+                SourceExpr=CurrPageCaption;
+                Editable=FALSE }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                SourceExpr="Table No." }
+
+    { 5   ;2   ;Field     ;
+                Name=5;
+                SourceExpr="Page Filter";
+                Visible=FALSE }
+
+    { 12  ;2   ;Field     ;
+                Name=Filters;
+                CaptionML=[DAN=Filtre;
+                           DEU=Filter;
+                           ENU=Filters;
+                           ESP=Filtros;
+                           FRA=Filtres;
+                           NLD=Filters;
+                           NOR=Filter;
+                           SVE=Filter];
+                SourceExpr=GetPageFilters }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                SourceExpr="Show E-Mail" }
+
+    { 7   ;2   ;Field     ;
+                Name=7;
+                SourceExpr="Show Print" }
+
+    { 8   ;2   ;Field     ;
+                Name=8;
+                SourceExpr="Show E-Document" }
+
+    { 9   ;2   ;Field     ;
+                Name=9;
+                SourceExpr="E-Mail Log Filter" }
+
+    { 10  ;2   ;Field     ;
+                Name=10;
+                SourceExpr="Only Documents With E-Mail" }
+
+  }
+  CODE
+  {
+    VAR
+      CurrPageCaption@1000 : Text;
+
+    LOCAL PROCEDURE GetPageCaption@3() : Text;
+    VAR
+      AllObjWithCaption@1000 : Record 2000000058;
+    BEGIN
+      IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Page,"Page No.") THEN
+        EXIT(AllObjWithCaption."Object Caption");
+    END;
+
+    LOCAL PROCEDURE GetPageFilters@2() ReturnValue : Text;
+    VAR
+      ReadStream@1000 : InStream;
+      RecRef@1001 : RecordRef;
+      TextLine@1002 : Text;
+    BEGIN
+      IF "Table No." > 0 THEN BEGIN
+        RecRef.OPEN("Table No.");
+        CALCFIELDS("View (Blob)");
+        "View (Blob)".CREATEINSTREAM(ReadStream);
+        ReadStream.READTEXT(TextLine);
+        RecRef.SETVIEW(TextLine);
+        ReturnValue := RecRef.GETFILTERS();
+        RecRef.CLOSE();
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

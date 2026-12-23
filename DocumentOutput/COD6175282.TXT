@@ -1,0 +1,298 @@
+OBJECT Codeunit 6175282 CDO Merge Field Value Finder
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-12-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01;
+  }
+  PROPERTIES
+  {
+    TableNo=6175277;
+    OnRun=BEGIN
+            RecRef.OPEN(Rec."Table No.");
+            RecRef.SETPOSITION(Rec.Position);
+
+            IF NOT RecRef.FIND() THEN
+              EXIT;
+
+            CASE Rec.Parameter OF
+              'PackTrack':
+                Rec.SetReturnValue(ShipmentHeaderPackageTracking(RecRef));
+              'ShippingAgent':
+                Rec.SetReturnValue(ShippingAgentName(GetCodeValue(RecRef,DATABASE::"Shipping Agent",1)));
+              'SalespersonName':
+                Rec.SetReturnValue(SalespersonName(GetCodeValue(RecRef,DATABASE::"Salesperson/Purchaser",1)));
+              'SalespersonJobTitle':
+                Rec.SetReturnValue(SalespersonJobTitle(GetCodeValue(RecRef,DATABASE::"Salesperson/Purchaser",1)));
+              'SalespersonPhoneNo':
+                Rec.SetReturnValue(SalespersonPhoneNo(GetCodeValue(RecRef,DATABASE::"Salesperson/Purchaser",1)));
+              'SalespersonEMail':
+                Rec.SetReturnValue(SalespersonEMail(GetCodeValue(RecRef,DATABASE::"Salesperson/Purchaser",1)));
+              'Contact1FirstName':
+                IF Rec."Contact No." <> '' THEN
+                  Rec.SetReturnValue(ContFirstName(Rec."Contact No."))
+                ELSE
+                  Rec.SetReturnValue(ContFirstName(GetCodeValue(RecRef,DATABASE::Contact,1)));
+              'Contact2FirstName':
+                Rec.SetReturnValue(ContFirstName(GetCodeValue(RecRef,DATABASE::Contact,2)));
+              'Contact1Surname':
+                IF Rec."Contact No." <> '' THEN
+                  Rec.SetReturnValue(ContSurname(Rec."Contact No."))
+                ELSE
+                  Rec.SetReturnValue(ContSurname(GetCodeValue(RecRef,DATABASE::Contact,1)));
+              'Contact2Surname':
+                Rec.SetReturnValue(ContSurname(GetCodeValue(RecRef,DATABASE::Contact,2)));
+              'Contact1FormalSalutation':
+                IF Rec."Contact No." <> '' THEN
+                  Rec.SetReturnValue(ContSalutation(Rec."Contact No.",0))
+                ELSE
+                  Rec.SetReturnValue(ContSalutation(GetCodeValue(RecRef,DATABASE::Contact,1),0));
+              'Contact2FormalSalutation':
+                Rec.SetReturnValue(ContSalutation(GetCodeValue(RecRef,DATABASE::Contact,2),0));
+              'Contact1InformalSalutation':
+                IF Rec."Contact No." <> '' THEN
+                  Rec.SetReturnValue(ContSalutation(Rec."Contact No.",1))
+                ELSE
+                  Rec.SetReturnValue(ContSalutation(GetCodeValue(RecRef,DATABASE::Contact,1),1));
+              'Contact2InformalSalutation':
+                Rec.SetReturnValue(ContSalutation(GetCodeValue(RecRef,DATABASE::Contact,2),1));
+              'VATAmount':
+                Rec.SetReturnValue(GetVATAmount(RecRef,Rec.View));
+              'BalanceDue':
+                Rec.SetReturnValue(CustBalanceDue(RecRef,Rec.View));
+              'BalanceDueLCY':
+                Rec.SetReturnValue(CustBalanceDueLCY(RecRef,Rec.View));
+              'Count':
+                Rec.SetReturnValue(GetNoOfRecords(RecRef,Rec.View));
+              'NextStatementNo':
+                Rec.SetReturnValue(GetNextStatementNo(RecRef));
+            END;
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      TableFieldArrayMgt@1000 : Codeunit 6175294;
+      RecRef@1000000000 : RecordRef;
+      FRef@1000000001 : FieldRef;
+
+    LOCAL PROCEDURE ShipmentHeaderPackageTracking@1160040002(VAR RecRef@1160040000 : RecordRef) : Text[250];
+    VAR
+      SalesShpmtHeader@1160040001 : Record 110;
+      Country@1160040002 : Record 9;
+      ShippingAgent@1160040003 : Record 291;
+    BEGIN
+      RecRef.SETTABLE(SalesShpmtHeader);
+
+      IF SalesShpmtHeader."Shipping Agent Code" = '' THEN
+        EXIT;
+      ShippingAgent.GET(SalesShpmtHeader."Shipping Agent Code");
+      IF SalesShpmtHeader."Ship-to Country/Region Code" <> '' THEN
+        Country.GET(SalesShpmtHeader."Ship-to Country/Region Code");
+      EXIT(STRSUBSTNO(
+       ShippingAgent."Internet Address",SalesShpmtHeader."Package Tracking No.",Country.Name,
+       SalesShpmtHeader."Shipment Date",ShippingAgent."Account No."));
+    END;
+
+    [External]
+    PROCEDURE ContSalutation@1160040000(ContactNo@1160040000 : Code[20];SalutationType@1160040003 : 'Formal,Informal') : Text[260];
+    VAR
+      Cont@1160040001 : Record 5050;
+      SalutationFormula@1160040002 : Record 5069;
+      LanguageCode@1160040004 : Code[20];
+    BEGIN
+      IF Cont.GET(ContactNo) THEN BEGIN
+        LanguageCode := Cont."Language Code";
+        IF NOT SalutationFormula.GET(Cont."Salutation Code",LanguageCode,SalutationType) THEN BEGIN
+          LanguageCode := '';
+          IF NOT SalutationFormula.GET(Cont."Salutation Code",'',SalutationType) THEN
+            EXIT(Cont.Name);
+        END;
+        IF SalutationFormula.Salutation = '' THEN
+          EXIT(Cont.Name);
+        EXIT(Cont.GetSalutation(SalutationType,LanguageCode));
+      END;
+    END;
+
+    LOCAL PROCEDURE ContFirstName@1160040003(ContactNo@1160040001 : Code[20]) : Text[250];
+    VAR
+      Cont@1160040000 : Record 5050;
+    BEGIN
+      IF Cont.GET(ContactNo) THEN
+        EXIT(Cont."First Name");
+    END;
+
+    LOCAL PROCEDURE ContSurname@1160040004(ContactNo@1160040000 : Code[20]) : Text[250];
+    VAR
+      Cont@1160040001 : Record 5050;
+    BEGIN
+      IF Cont.GET(ContactNo) THEN
+        EXIT(Cont.Surname);
+    END;
+
+    [External]
+    PROCEDURE SalespersonName@1160040007(SalespersonCode@1160040001 : Code[20]) : Text[250];
+    VAR
+      Salesperson@1160040000 : Record 13;
+    BEGIN
+      IF Salesperson.GET(SalespersonCode) THEN
+        EXIT(Salesperson.Name);
+    END;
+
+    [External]
+    PROCEDURE SalespersonJobTitle@1160040015(SalespersonCode@1160040001 : Code[20]) : Text[250];
+    VAR
+      Salesperson@1160040000 : Record 13;
+    BEGIN
+      IF Salesperson.GET(SalespersonCode) THEN
+        EXIT(Salesperson."Job Title");
+    END;
+
+    [External]
+    PROCEDURE SalespersonPhoneNo@1160040014(SalespersonCode@1160040001 : Code[20]) : Text[250];
+    VAR
+      Salesperson@1160040000 : Record 13;
+    BEGIN
+      IF Salesperson.GET(SalespersonCode) THEN
+        EXIT(Salesperson."Phone No.");
+    END;
+
+    [External]
+    PROCEDURE SalespersonEMail@1160040013(SalespersonCode@1160040001 : Code[20]) : Text[250];
+    VAR
+      Salesperson@1160040000 : Record 13;
+    BEGIN
+      IF Salesperson.GET(SalespersonCode) THEN
+        EXIT(Salesperson."E-Mail");
+    END;
+
+    [External]
+    PROCEDURE ShippingAgentName@1160040020(ShippingAgentCode@1160040001 : Code[20]) : Text[250];
+    VAR
+      ShippingAgent@1160040000 : Record 291;
+    BEGIN
+      IF ShippingAgent.GET(ShippingAgentCode) THEN
+        EXIT(ShippingAgent.Name);
+    END;
+
+    [External]
+    PROCEDURE GetCodeValue@1160040011(VAR RecRef@1160040000 : RecordRef;RelationTableNo@1160040002 : Integer;Number@1160040004 : Integer) : Code[20];
+    VAR
+      Field@1160040001 : Record 2000000041;
+      FRef@1160040003 : FieldRef;
+    BEGIN
+      Field.SETRANGE(TableNo,RecRef.NUMBER);
+      Field.SETRANGE(RelationTableNo,RelationTableNo);
+      IF Field.FINDFIRST THEN BEGIN
+        IF Number > 1 THEN
+          IF Field.NEXT(Number - 1) = 0 THEN
+            EXIT;
+        FRef := RecRef.FIELD(Field."No.");
+        EXIT(FORMAT(FRef.VALUE))
+      END;
+    END;
+
+    LOCAL PROCEDURE GetVATAmount@3(VAR RecRef@1001 : RecordRef;View@1000 : Text) : Decimal;
+    VAR
+      FRef@1002 : FieldRef;
+      Amount@1004 : Decimal;
+      AmountInclVAT@1005 : Decimal;
+    BEGIN
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Header",DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",DATABASE::"Purch. Cr. Memo Hdr.":
+          BEGIN
+            FRef := RecRef.FIELD(60); // Amount
+            FRef.CALCFIELD;
+            Amount := FRef.VALUE();
+            FRef := RecRef.FIELD(61); // Amount Including VAT
+            FRef.CALCFIELD;
+            AmountInclVAT := FRef.VALUE();
+            EXIT(AmountInclVAT - Amount);
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE CustBalanceDue@1160040001(VAR RecRef@1160040000 : RecordRef;View@1160040003 : Text) : Text[250];
+    BEGIN
+      EXIT(GetCustBalanceDue(RecRef,View,FALSE));
+    END;
+
+    [External]
+    PROCEDURE CustBalanceDueLCY@1160040005(VAR RecRef@1160040000 : RecordRef;View@1160040003 : Text) : Text[250];
+    BEGIN
+      EXIT(GetCustBalanceDue(RecRef,View,TRUE));
+    END;
+
+    LOCAL PROCEDURE GetCustBalanceDue@11(VAR RecRef@1001 : RecordRef;View@1000 : Text;LCY@1005 : Boolean) : Text[250];
+    VAR
+      Cust@1004 : Record 18;
+      FRef@1003 : FieldRef;
+      AutoFormatManagement@1006 : Codeunit 45;
+    BEGIN
+      CASE RecRef.NUMBER OF
+        DATABASE::Customer :
+          BEGIN
+            RecRef.SETTABLE(Cust);
+            IF View <> '' THEN
+              Cust.SETVIEW(View);
+          END;
+
+        DATABASE::"Sales Header",DATABASE::"Sales Shipment Header",DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",DATABASE::"Return Receipt Header":
+          BEGIN
+            FRef := RecRef.FIELD(4); //Bill-to Customer No.
+            IF NOT Cust.GET(FORMAT(FRef.VALUE)) THEN
+              EXIT;
+          END;
+
+        DATABASE::"Reminder Header",DATABASE::"Issued Reminder Header",DATABASE::"Finance Charge Memo Header",DATABASE::"Issued Fin. Charge Memo Header":
+          BEGIN
+            FRef := RecRef.FIELD(2); //Customer No.
+            IF NOT Cust.GET(FORMAT(FRef.VALUE)) THEN
+              EXIT;
+          END;
+
+        ELSE
+          EXIT;
+      END;
+
+      IF Cust.GETFILTER("Date Filter") <> '' THEN
+        Cust.SETFILTER("Date Filter",'..%1',Cust.GETRANGEMAX("Date Filter"))
+      ELSE
+        Cust.SETFILTER("Date Filter",'..%1',WORKDATE);
+
+      IF LCY THEN BEGIN
+        Cust.CALCFIELDS("Balance Due (LCY)");
+        EXIT(FORMAT(Cust."Balance Due (LCY)",0,AutoFormatManagement.AutoFormatTranslate(1,Cust."Currency Code")));
+      END ELSE BEGIN
+        Cust.CALCFIELDS("Balance Due");
+        EXIT(FORMAT(Cust."Balance Due",0,AutoFormatManagement.AutoFormatTranslate(1,Cust."Currency Code")));
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetNoOfRecords@1(VAR RecRef@1001 : RecordRef;View@1000 : Text) : Text;
+    VAR
+      LocalRecRef@1002 : RecordRef;
+    BEGIN
+      LocalRecRef := RecRef.DUPLICATE;
+      LocalRecRef.SETVIEW(View);
+      EXIT(FORMAT(LocalRecRef.COUNT));
+    END;
+
+    [External]
+    PROCEDURE GetNextStatementNo@2(VAR RecRef@1000 : RecordRef) : Code[20];
+    VAR
+      Cust@1001 : Record 18;
+    BEGIN
+      RecRef.SETTABLE(Cust);
+      EXIT(FORMAT(Cust."Last Statement No." + 1));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

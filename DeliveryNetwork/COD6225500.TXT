@@ -1,0 +1,854 @@
+OBJECT Codeunit 6225500 CTS-CDN Create EDocument
+{
+  OBJECT-PROPERTIES
+  {
+    Date=09-04-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6225510=im,
+                TableData 6225511=im,
+                TableData 6225512=im,
+                TableData 6225513=im,
+                TableData 6225514=im,
+                TableData 6225515=im,
+                TableData 6225516=im,
+                TableData 6225517=im,
+                TableData 6225530=im,
+                TableData 6225531=im,
+                TableData 6225532=im,
+                TableData 6225533=im,
+                TableData 6225534=im,
+                TableData 6225536=im,
+                TableData 6225537=im,
+                TableData 6225538=im,
+                TableData 6225539=im,
+                TableData 6225540=im,
+                TableData 6225541=im,
+                TableData 6225542=im,
+                TableData 6225546=im,
+                TableData 6225547=im,
+                TableData 6225548=im,
+                TableData 6225549=im,
+                TableData 6225550=im,
+                TableData 6225551=im,
+                TableData 6225552=im,
+                TableData 6225553=im,
+                TableData 6225554=im;
+    OnRun=VAR
+            SalesInvoiceHeader@6086220 : Record 112;
+          BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CDNExportMgt@6086220 : Codeunit 6086234;
+      CDNIsoMgt@6086227 : Codeunit 6086233;
+      CDNLocalizationMgt@6086228 : Codeunit 6086235;
+      CDOProxy@6086229 : Codeunit 6086225;
+      eDocDataLibrary@1000 : Codeunit 6225518;
+      NetworkManagement@1001 : Codeunit 6225517;
+      CDNNetworkProfile@6086226 : Record 6086222;
+      CDNParticipation@6086225 : TEMPORARY Record 6086225;
+      CDNParticipIdType@6086224 : Record 6086224;
+      CDNDocument@6086223 : Record 6086229;
+      CDNCustomerSetup@6086230 : Record 6086236;
+      CDNVariantDataMgt@1002 : Codeunit 6225515;
+
+    PROCEDURE SetParticipation@6086221(Participation@6086220 : Record 6086225);
+    BEGIN
+      CDNParticipation := Participation;
+    END;
+
+    PROCEDURE CreateNotes@6086225(HeaderTableNo@1003 : Integer;HeaderType@1001 : Integer;DocumentNo@1002 : Code[30];DocumentLineNo@1005 : Integer;LineNo@1004 : Integer;Comment@6086221 : Text);
+    VAR
+      DocumentNote@6086222 : Record 6225536;
+      OutStr@1000 : OutStream;
+    BEGIN
+      DocumentNote.INIT;
+      DocumentNote."Header Type" := HeaderType;
+      DocumentNote."Document No." := DocumentNo;
+      DocumentNote."Header Table No." := HeaderTableNo;
+      DocumentNote."Document Line No." := DocumentLineNo;
+      DocumentNote."Line No." := LineNo;
+      DocumentNote.Note.CREATEOUTSTREAM(OutStr);
+      OutStr.WRITE(Comment);
+      DocumentNote.INSERT;
+    END;
+
+    PROCEDURE CreateReference@6086249(VAR eBillingHeader@6086221 : Record 6225510;BuyerReference@6086220 : Text[50];CustomerOrderNo@6086222 : Text[35];VendorOrderNo@6086223 : Text[30]);
+    BEGIN
+      eBillingHeader."Buyer Reference" := BuyerReference;
+      eBillingHeader."Customer Order No." := CustomerOrderNo;
+      eBillingHeader."Vendor Order No." := VendorOrderNo;
+    END;
+
+    PROCEDURE CreateBillingReference@4(eBillingHeader@1000 : Record 6225510;DocHeader@1005 : Variant);
+    VAR
+      BillingReference@1001 : Record 6225540;
+      BusinessRecID@1003 : RecordID;
+      NextEntryNo@1004 : Integer;
+      BillingReferenceID@1006 : Text[30];
+      VariantMgt@1007 : Codeunit 6225515;
+    BEGIN
+      BillingReference.SETRANGE("Header Table No.", DATABASE::"CTS-CDN eBilling Header");
+      BillingReference.SETRANGE("Header Type", eBillingHeader.Type);
+      BillingReference.SETRANGE("Document No.", eBillingHeader."No.");
+      IF BillingReference.FINDLAST THEN
+        NextEntryNo := BillingReference."Entry No." + 1
+      ELSE
+        NextEntryNo := 1;
+
+      BillingReference."Header Table No." := DATABASE::"CTS-CDN eBilling Header";
+      BillingReference."Header Type" := eBillingHeader.Type;
+      BillingReference."Document No." := eBillingHeader."No.";
+      BusinessRecID := eBillingHeader."Business Record ID";
+      CASE BusinessRecID.TABLENO OF
+        DATABASE::"Sales Cr.Memo Header":
+          BEGIN
+            BillingReference."Entry No." := NextEntryNo;
+            BillingReferenceID := VariantMgt.GetAppliesToDocNo(DocHeader);
+            IF BillingReferenceID <> '' THEN
+              BillingReference.ID := BillingReferenceID
+            ELSE
+              BillingReference.ID := 'N/A';
+
+            BillingReference.INSERT;
+          END;
+      END;
+    END;
+
+    PROCEDURE CreateInvoicePeriod@6086255(VAR eBillingHeader@6086223 : Record 6225510;InvoicePeriodStartDate@6086222 : Date;InvoicePeriodEndDate@6086221 : Date;InvoicePeriodDescriptionCode@6086220 : Code[50]);
+    BEGIN
+      eBillingHeader."Invoice Period Start" := InvoicePeriodStartDate;
+      eBillingHeader."Invoice Period End" := InvoicePeriodEndDate;
+      eBillingHeader."Invoice Period Description" := InvoicePeriodDescriptionCode;
+    END;
+
+    PROCEDURE CreateSupplierParty@6086228(HeaderTableNo@1004 : Integer;HeaderType@1003 : Integer;DocumentNo@1002 : Code[30];TempSalespersonPurchaser@6086221 : TEMPORARY Record 13;TempCompanyInformation@1000 : TEMPORARY Record 79);
+    VAR
+      SupplierPartyInformation@6086223 : Record 6225530;
+      CountryVatIDType@1001 : Record 6086224;
+      CountryRegion@1008 : Record 9;
+      CodeListMgt@1007 : Codeunit 6225602;
+    BEGIN
+      CountryVatIDType.GetVATIdTypeForCountry(TempCompanyInformation."Country/Region Code",CDNParticipation."Network Name",FALSE);
+
+      SupplierPartyInformation.INIT;
+      SupplierPartyInformation."Header Type" := HeaderType;
+      SupplierPartyInformation."Document No." := DocumentNo;
+      SupplierPartyInformation."Header Table No." := HeaderTableNo;
+      IF HeaderTableNo = DATABASE::"CTS-CDN eOrder Response Header" THEN
+        SupplierPartyInformation.Type := SupplierPartyInformation.Type::SellerSupplier
+      ELSE
+        SupplierPartyInformation.Type := SupplierPartyInformation.Type::AccountingSupplier;
+
+      // Postal Address
+      SupplierPartyInformation.Name := TempCompanyInformation.Name;
+      SupplierPartyInformation.Address := TempCompanyInformation.Address;
+      SupplierPartyInformation."Address 2" := TempCompanyInformation."Address 2";
+      SupplierPartyInformation.City := TempCompanyInformation.City;
+      SupplierPartyInformation."Post Code" := TempCompanyInformation."Post Code";
+      SupplierPartyInformation."Country Subentity" := TempCompanyInformation.County;
+      CountryRegion.GET(TempCompanyInformation."Country/Region Code");
+      SupplierPartyInformation."Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,SupplierPartyInformation,
+                                                    SupplierPartyInformation.FIELDNO("Country Code"));
+
+      // Party Legal Entity
+      SupplierPartyInformation."Legal Name" := TempCompanyInformation.Name;
+      SupplierPartyInformation."Legal Identifier" := eDocDataLibrary.TranslateVATToLegalCompanyID(CDNLocalizationMgt.GetCompanyIdentifier(TempCompanyInformation,CountryVatIDType,FALSE),TempCompanyInformation."Country/Region Code");
+      SupplierPartyInformation."Legal ID Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryVatIDType,SupplierPartyInformation,
+                                                      SupplierPartyInformation.FIELDNO("Legal ID Scheme"));
+      SupplierPartyInformation."Registration City" := TempCompanyInformation.City;
+      CountryRegion.GET(TempCompanyInformation."Country/Region Code");
+      SupplierPartyInformation."Registration Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,SupplierPartyInformation,
+                                                                SupplierPartyInformation.FIELDNO("Registration Country Code"));
+
+      HandleLegalIDSchemeForNetwork(SupplierPartyInformation."Legal ID Scheme",CountryVatIDType."Network Name");
+
+      // Contact
+      SupplierPartyInformation."Contact ID" := TempSalespersonPurchaser.Code;
+      SupplierPartyInformation."Contact Name" := TempSalespersonPurchaser.Name;
+      SupplierPartyInformation."Phone No." := TempSalespersonPurchaser."Phone No.";
+      SupplierPartyInformation."E-mail" := TempSalespersonPurchaser."E-Mail";
+
+      SupplierPartyInformation.INSERT;
+    END;
+
+    PROCEDURE CreateSupplierPartyIdentification@1(HeaderTableNo@1007 : Integer;HeaderType@1006 : Integer;DocumentNo@1005 : Code[30];TempCompanyInformation@1000 : TEMPORARY Record 79;NetworkName@1004 : Text[30]);
+    VAR
+      CountryVatIDType@1002 : Record 6086224;
+      SupplierPartyIdentification@1003 : Record 6225531;
+      CodeListMgt@1001 : Codeunit 6225602;
+    BEGIN
+      SupplierPartyIdentification.INIT;
+      SupplierPartyIdentification."Header Type" := HeaderType;
+      SupplierPartyIdentification."Document No." := DocumentNo;
+      SupplierPartyIdentification."Header Table No." := HeaderTableNo;
+      SupplierPartyIdentification."Party Type" := SupplierPartyIdentification."Party Type"::AccountingSupplier;
+
+      CountryVatIDType.GetVATIdTypeForCountry(TempCompanyInformation."Country/Region Code",NetworkName,FALSE);
+
+      IF (CountryVatIDType."VAT in Country" = '') OR (CountryVatIDType."Identifier Type ID" = '0088') THEN
+        SupplierPartyIdentification."Party Identification" := CDNLocalizationMgt.GetCompanyIdentifier(TempCompanyInformation,CountryVatIDType,FALSE)
+      ELSE
+        SupplierPartyIdentification."Party Identification" := eDocDataLibrary.TranslateVATToPartyID(CDNLocalizationMgt.GetCompanyIdentifier(TempCompanyInformation,CountryVatIDType,FALSE),TempCompanyInformation."Country/Region Code");
+      SupplierPartyIdentification.Scheme := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryVatIDType,SupplierPartyIdentification,
+                                              SupplierPartyIdentification.FIELDNO(Scheme));
+
+      SupplierPartyIdentification.INSERT;
+    END;
+
+    PROCEDURE CreateSupplierPartyFromVendor@6(HeaderTableNo@1004 : Integer;HeaderType@1003 : Integer;DocumentNo@1002 : Code[30];TempContact@6086221 : TEMPORARY Record 5050;TempVendor@1000 : TEMPORARY Record 23);
+    VAR
+      SupplierPartyInformation@6086223 : Record 6225530;
+      CountryVatIDType@1001 : Record 6086224;
+      CountryRegion@1005 : Record 9;
+      CodeListMgt@1007 : Codeunit 6225602;
+      CompanyInformation@1006 : Record 79;
+    BEGIN
+      CompanyInformation.GET;
+      CountryVatIDType.GetVATIdTypeForCountry(CompanyInformation."Country/Region Code",CDNParticipation."Network Name",FALSE);
+
+      SupplierPartyInformation.INIT;
+      SupplierPartyInformation."Header Type" := HeaderType;
+      SupplierPartyInformation."Document No." := DocumentNo;
+      SupplierPartyInformation."Header Table No." := HeaderTableNo;
+      SupplierPartyInformation.Type := SupplierPartyInformation.Type::SellerSupplier;
+
+      // Postal Address
+      SupplierPartyInformation.Name := TempVendor.Name;
+      SupplierPartyInformation.Address := TempVendor.Address;
+      SupplierPartyInformation."Address 2" := TempVendor."Address 2";
+      SupplierPartyInformation.City := TempVendor.City;
+      SupplierPartyInformation."Post Code" := TempVendor."Post Code";
+      SupplierPartyInformation."Country Subentity" := TempVendor.County;
+      CountryRegion.GET(TempVendor."Country/Region Code");
+      SupplierPartyInformation."Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,SupplierPartyInformation,
+                                                    SupplierPartyInformation.FIELDNO("Country Code"));
+
+      // Party Legal Entity
+      SupplierPartyInformation."Legal Name" := TempVendor.Name;
+      SupplierPartyInformation."Legal Identifier" := eDocDataLibrary.TranslateVATToLegalCompanyID(CDNLocalizationMgt.GetVendorIdentifier(TempVendor),TempVendor."Country/Region Code");
+      SupplierPartyInformation."Legal ID Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryVatIDType,SupplierPartyInformation,
+                                                      SupplierPartyInformation.FIELDNO("Legal ID Scheme"));
+      SupplierPartyInformation."Registration City" := TempVendor.City;
+      CountryRegion.GET(TempVendor."Country/Region Code");
+      SupplierPartyInformation."Registration Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,SupplierPartyInformation,
+                                                                SupplierPartyInformation.FIELDNO("Registration Country Code"));
+
+      // Contact
+      SupplierPartyInformation."Contact ID" := TempContact."No.";
+      SupplierPartyInformation."Contact Name" := TempContact.Name;
+      SupplierPartyInformation."Phone No." := TempContact."Phone No.";
+      SupplierPartyInformation."E-mail" := TempContact."E-Mail";
+
+      SupplierPartyInformation.INSERT;
+
+      // Party Tax Scheme
+      // CreateTaxScheme(SupplierPartyInformation,eDocDataLibrary.TranslateVATToTaxCompanyID(CDNLocalizationMgt.GetVendorIdentifier(TempVendor),TempVendor."Country/Region Code"));
+    END;
+
+    PROCEDURE CreateSupplierPartyIDFromVendor@5(HeaderTableNo@1007 : Integer;HeaderType@1006 : Integer;DocumentNo@1005 : Code[30];TempVendor@1000 : TEMPORARY Record 23;NetworkName@1004 : Text[30]);
+    VAR
+      CountryVatIDType@1002 : Record 6086224;
+      SupplierPartyIdentification@1003 : Record 6225531;
+      CodeListMgt@1001 : Codeunit 6225602;
+    BEGIN
+      SupplierPartyIdentification.INIT;
+      SupplierPartyIdentification."Header Type" := HeaderType;
+      SupplierPartyIdentification."Document No." := DocumentNo;
+      SupplierPartyIdentification."Header Table No." := HeaderTableNo;
+      SupplierPartyIdentification."Party Type" := SupplierPartyIdentification."Party Type"::SellerSupplier;
+
+      CountryVatIDType.GetVATIdTypeForCountry(TempVendor."Country/Region Code",NetworkName,FALSE);
+
+      IF (CountryVatIDType."VAT in Country" = '') OR (CountryVatIDType."Identifier Type ID" = '0088') THEN
+        SupplierPartyIdentification."Party Identification" := CDNLocalizationMgt.GetVendorIdentifier(TempVendor)
+      ELSE
+        SupplierPartyIdentification."Party Identification" := eDocDataLibrary.TranslateVATToPartyID(CDNLocalizationMgt.GetVendorIdentifier(TempVendor),TempVendor."Country/Region Code");
+      SupplierPartyIdentification.Scheme := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryVatIDType,SupplierPartyIdentification,
+                                              SupplierPartyIdentification.FIELDNO(Scheme));
+
+      SupplierPartyIdentification.INSERT;
+    END;
+
+    PROCEDURE CreateReceiverPartyFromVendor@20(HeaderTableNo@1004 : Integer;HeaderType@1003 : Integer;DocumentNo@1002 : Code[30];TempContact@6086221 : TEMPORARY Record 5050;TempVendor@1000 : TEMPORARY Record 23);
+    VAR
+      ReceiverPartyInformation@6086223 : Record 6225530;
+      CountryVatIDType@1001 : Record 6086224;
+      CountryRegion@1005 : Record 9;
+      CodeListMgt@1007 : Codeunit 6225602;
+      CompanyInformation@1006 : Record 79;
+    BEGIN
+      CompanyInformation.GET;
+      CountryVatIDType.GetVATIdTypeForCountry(CompanyInformation."Country/Region Code",CDNParticipation."Network Name",FALSE);
+
+      ReceiverPartyInformation.INIT;
+      ReceiverPartyInformation."Header Type" := HeaderType;
+      ReceiverPartyInformation."Document No." := DocumentNo;
+      ReceiverPartyInformation."Header Table No." := HeaderTableNo;
+      ReceiverPartyInformation.Type := ReceiverPartyInformation.Type::Receiver;
+
+      // Postal Address
+      ReceiverPartyInformation.Name := TempVendor.Name;
+      ReceiverPartyInformation.Address := TempVendor.Address;
+      ReceiverPartyInformation."Address 2" := TempVendor."Address 2";
+      ReceiverPartyInformation.City := TempVendor.City;
+      ReceiverPartyInformation."Post Code" := TempVendor."Post Code";
+      ReceiverPartyInformation."Country Subentity" := TempVendor.County;
+      CountryRegion.GET(TempVendor."Country/Region Code");
+      ReceiverPartyInformation."Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,ReceiverPartyInformation,
+                                                    ReceiverPartyInformation.FIELDNO("Country Code"));
+
+      // Party Legal Entity
+      ReceiverPartyInformation."Legal Name" := TempVendor.Name;
+      ReceiverPartyInformation."Legal Identifier" := eDocDataLibrary.TranslateVATToLegalCompanyID(CDNLocalizationMgt.GetVendorIdentifier(TempVendor),TempVendor."Country/Region Code");
+      ReceiverPartyInformation."Legal ID Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryVatIDType,ReceiverPartyInformation,
+                                                      ReceiverPartyInformation.FIELDNO("Legal ID Scheme"));
+      ReceiverPartyInformation."Registration City" := TempVendor.City;
+      CountryRegion.GET(TempVendor."Country/Region Code");
+      ReceiverPartyInformation."Registration Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,ReceiverPartyInformation,
+                                                                ReceiverPartyInformation.FIELDNO("Registration Country Code"));
+
+      // Contact
+      ReceiverPartyInformation."Contact ID" := TempContact."No.";
+      ReceiverPartyInformation."Contact Name" := TempContact.Name;
+      ReceiverPartyInformation."Phone No." := TempContact."Phone No.";
+      ReceiverPartyInformation."E-mail" := TempContact."E-Mail";
+
+      ReceiverPartyInformation.INSERT;
+    END;
+
+    PROCEDURE CreateCustomerParty@6086227(HeaderTableNo@1004 : Integer;HeaderType@1003 : Integer;DocumentNo@1002 : Code[30];TempCustomer@6086221 : TEMPORARY Record 18;TempContact@6086223 : TEMPORARY Record 5050;CountryVatIDType@1001 : Record 6086224;CustomerIdentifier@1000 : Text[250]);
+    VAR
+      CustomerPartyInformation@6086222 : Record 6225530;
+      Contact@6086224 : Record 5050;
+      CountryRegion@1008 : Record 9;
+      CodeListMgt@1007 : Codeunit 6225602;
+    BEGIN
+      CustomerPartyInformation.INIT;
+      CustomerPartyInformation."Header Type" := HeaderType;
+      CustomerPartyInformation."Document No." := DocumentNo;
+      CustomerPartyInformation."Header Table No." := HeaderTableNo;
+      IF HeaderTableNo = DATABASE::"CTS-CDN eOrder Response Header" THEN
+        CustomerPartyInformation.Type := CustomerPartyInformation.Type::BuyerCustomer
+      ELSE
+        CustomerPartyInformation.Type := CustomerPartyInformation.Type::AccountingCustomer;
+
+      // Postal Address
+      CustomerPartyInformation.Name := TempCustomer.Name;
+      CustomerPartyInformation.Address := TempCustomer.Address;
+      CustomerPartyInformation."Address 2" := TempCustomer."Address 2";
+      CustomerPartyInformation.City := TempCustomer.City;
+      CustomerPartyInformation."Post Code" := TempCustomer."Post Code";
+      CustomerPartyInformation."Country Subentity" := TempCustomer.County;
+      CountryRegion.GET(TempCustomer."Country/Region Code");
+      CustomerPartyInformation."Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,CustomerPartyInformation,
+                                                    CustomerPartyInformation.FIELDNO("Country Code"));
+
+      // Party Legal Entity
+      CustomerPartyInformation."Legal Name" := TempCustomer.Name;
+      CustomerPartyInformation."Legal Identifier" := eDocDataLibrary.TranslateVATToLegalCompanyID(CDNLocalizationMgt.GetCustomerIdentifier(TempCustomer,CountryVatIDType,FALSE),TempCustomer."Country/Region Code");
+      CustomerPartyInformation."Legal ID Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryVatIDType,CustomerPartyInformation,
+                                                      CustomerPartyInformation.FIELDNO("Legal ID Scheme"));
+      CustomerPartyInformation."Registration City" := TempCustomer.City;
+      CountryRegion.GET(TempCustomer."Country/Region Code");
+      CustomerPartyInformation."Registration Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,CustomerPartyInformation,
+                                                                CustomerPartyInformation.FIELDNO("Registration Country Code"));
+
+      HandleLegalIDSchemeForNetwork(CustomerPartyInformation."Legal ID Scheme",CountryVatIDType."Network Name");
+
+      // Contact
+      CustomerPartyInformation."Contact ID" := TempContact."No.";
+      CustomerPartyInformation."Contact Name" := TempContact.Name;
+      CustomerPartyInformation."Phone No." := TempContact."Phone No.";
+      CustomerPartyInformation."E-mail" := TempContact."E-Mail";
+
+      CustomerPartyInformation.INSERT;
+    END;
+
+    PROCEDURE CreateCustomerPartyFromCompanyInfo@7(HeaderTableNo@1004 : Integer;HeaderType@1003 : Integer;DocumentNo@1002 : Code[30];TempCompanyInfo@6086221 : TEMPORARY Record 79;TempSalespersonPurchaser@6086223 : TEMPORARY Record 13);
+    VAR
+      CustomerPartyInformation@6086222 : Record 6225530;
+      Contact@6086224 : Record 5050;
+      CDNLocalizationMgt@6086226 : Codeunit 6086235;
+      CountryCode@6086225 : Code[10];
+      CountryVatIDType@1005 : Record 6086224;
+      CountryRegion@1007 : Record 9;
+      CodeListMgt@1006 : Codeunit 6225602;
+    BEGIN
+      CountryVatIDType.GetVATIdTypeForCountry(TempCompanyInfo."Country/Region Code",CDNParticipation."Network Name",FALSE);
+
+      CustomerPartyInformation.INIT;
+      CustomerPartyInformation."Header Type" := HeaderType;
+      CustomerPartyInformation."Document No." := DocumentNo;
+      CustomerPartyInformation."Header Table No." := HeaderTableNo;
+      CustomerPartyInformation.Type := CustomerPartyInformation.Type::BuyerCustomer;
+
+      // Postal Address
+      CustomerPartyInformation.Name := TempCompanyInfo.Name;
+      CustomerPartyInformation.Address := TempCompanyInfo.Address;
+      CustomerPartyInformation."Address 2" := TempCompanyInfo."Address 2";
+      CustomerPartyInformation.City := TempCompanyInfo.City;
+      CustomerPartyInformation."Post Code" := TempCompanyInfo."Post Code";
+      CustomerPartyInformation."Country Subentity" := TempCompanyInfo.County;
+      CountryRegion.GET(TempCompanyInfo."Country/Region Code");
+      CustomerPartyInformation."Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,CustomerPartyInformation,
+                                                    CustomerPartyInformation.FIELDNO("Country Code"));
+
+      // Party Legal Entity
+      CustomerPartyInformation."Legal Name" := TempCompanyInfo.Name;
+      CustomerPartyInformation."Legal Identifier" := eDocDataLibrary.TranslateVATToLegalCompanyID(CDNLocalizationMgt.GetCompanyIdentifier(TempCompanyInfo,CountryVatIDType,FALSE),TempCompanyInfo."Country/Region Code");
+      CustomerPartyInformation."Legal ID Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryVatIDType,CustomerPartyInformation,
+                                                      CustomerPartyInformation.FIELDNO("Legal ID Scheme"));
+      CustomerPartyInformation."Registration City" := TempCompanyInfo.City;
+      CountryRegion.GET(TempCompanyInfo."Country/Region Code");
+      CustomerPartyInformation."Registration Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,CustomerPartyInformation,
+                                                                CustomerPartyInformation.FIELDNO("Registration Country Code"));
+
+      // Contact
+      CustomerPartyInformation."Contact ID" := TempSalespersonPurchaser.Code;
+      CustomerPartyInformation."Contact Name" := TempSalespersonPurchaser.Name;
+      CustomerPartyInformation."Phone No." := TempSalespersonPurchaser."Phone No.";
+      CustomerPartyInformation."E-mail" := TempSalespersonPurchaser."E-Mail";
+
+      CustomerPartyInformation.INSERT;
+
+      // Party Tax Scheme
+      // CreateTaxScheme(CustomerPartyInformation,eDocDataLibrary.TranslateVATToTaxCompanyID(CDNLocalizationMgt.GetCompanyIdentifier(TempCompanyInfo,CountryVatIDType,FALSE),CountryCode));
+    END;
+
+    PROCEDURE CreateCustomerPartyIdentification@2(HeaderTableNo@1007 : Integer;HeaderType@1006 : Integer;DocumentNo@1005 : Code[30];TempParty@1003 : Variant;ReceiverIdType@1000 : Record 6086224;ReceiverIdValue@1004 : Text[250]);
+    VAR
+      CustomerPartyIdentification@1001 : Record 6225531;
+      VariantMgt@1002 : Codeunit 6225515;
+      CodeListMgt@1008 : Codeunit 6225602;
+    BEGIN
+      CustomerPartyIdentification.INIT;
+      CustomerPartyIdentification."Header Type" := HeaderType;
+      CustomerPartyIdentification."Document No." := DocumentNo;
+      CustomerPartyIdentification."Header Table No." := HeaderTableNo;
+      CustomerPartyIdentification."Party Type" := CustomerPartyIdentification."Party Type"::AccountingCustomer;
+
+       IF (ReceiverIdType."VAT in Country" = '') OR (ReceiverIdType."Identifier Type ID" = '0088') THEN
+        CustomerPartyIdentification."Party Identification" := ReceiverIdValue
+       ELSE
+        CustomerPartyIdentification."Party Identification" := eDocDataLibrary.TranslateVATToPartyID(ReceiverIdValue,VariantMgt.GetPartyCountry(TempParty));
+
+      CustomerPartyIdentification.Scheme := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(ReceiverIdType,CustomerPartyIdentification,
+                                              CustomerPartyIdentification.FIELDNO(Scheme));
+
+      CustomerPartyIdentification.INSERT;
+    END;
+
+    PROCEDURE CreateCustomerPartyIDFromCompInfo@8(HeaderTableNo@1007 : Integer;HeaderType@1006 : Integer;DocumentNo@1005 : Code[30];TempCompanyInfo@1003 : TEMPORARY Record 79);
+    VAR
+      CustomerPartyIdentification@1001 : Record 6225531;
+      VariantMgt@1002 : Codeunit 6225515;
+      CountryVatIDType@1000 : Record 6086224;
+      CodeListMgt@1004 : Codeunit 6225602;
+    BEGIN
+      CountryVatIDType.GetVATIdTypeForCountry(TempCompanyInfo."Country/Region Code",CDNParticipation."Network Name",FALSE);
+
+      CustomerPartyIdentification.INIT;
+      CustomerPartyIdentification."Header Type" := HeaderType;
+      CustomerPartyIdentification."Document No." := DocumentNo;
+      CustomerPartyIdentification."Header Table No." := HeaderTableNo;
+      CustomerPartyIdentification."Party Type" := CustomerPartyIdentification."Party Type"::BuyerCustomer;
+
+      IF (CountryVatIDType."VAT in Country" = '') OR (CountryVatIDType."Identifier Type ID" = '0088') THEN
+        CustomerPartyIdentification."Party Identification" := CDNLocalizationMgt.GetCompanyIdentifier(TempCompanyInfo,CountryVatIDType,FALSE)
+      ELSE
+        CustomerPartyIdentification."Party Identification" := eDocDataLibrary.TranslateVATToPartyID(CDNLocalizationMgt.GetCompanyIdentifier(TempCompanyInfo,CountryVatIDType,FALSE),TempCompanyInfo."Country/Region Code");
+      CustomerPartyIdentification.Scheme := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryVatIDType,CustomerPartyIdentification,
+                                              CustomerPartyIdentification.FIELDNO(Scheme));
+
+      CustomerPartyIdentification.INSERT;
+    END;
+
+    PROCEDURE CreateDeliveryLocationPartyFromDocument@16(HeaderTableNo@1004 : Integer;HeaderType@1003 : Integer;DocumentNo@1002 : Code[30];DocHeader@1000 : Variant);
+    VAR
+      DeliveryLocationPartyInformation@6086222 : Record 6225530;
+      CountryCode@6086225 : Code[10];
+      CountryRegion@1007 : Record 9;
+      CodeListMgt@1006 : Codeunit 6225602;
+    BEGIN
+      DeliveryLocationPartyInformation.INIT;
+      DeliveryLocationPartyInformation."Header Type" := HeaderType;
+      DeliveryLocationPartyInformation."Document No." := DocumentNo;
+      DeliveryLocationPartyInformation."Header Table No." := HeaderTableNo;
+      DeliveryLocationPartyInformation.Type := DeliveryLocationPartyInformation.Type::DeliveryLocation;
+
+      // Address
+      DeliveryLocationPartyInformation.Name := CDNVariantDataMgt.GetShipToName(DocHeader);
+      DeliveryLocationPartyInformation.Address := CDNVariantDataMgt.GetShipToAddress(DocHeader);
+      DeliveryLocationPartyInformation."Address 2" := CDNVariantDataMgt.GetShipToAddress2(DocHeader);
+      DeliveryLocationPartyInformation.City := CDNVariantDataMgt.GetShipToCity(DocHeader);
+      DeliveryLocationPartyInformation."Post Code" := CDNVariantDataMgt.GetShipToPostCode(DocHeader);
+      IF CountryRegion.GET(CDNVariantDataMgt.GetShipToCountryRegion(DocHeader)) THEN
+        DeliveryLocationPartyInformation."Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,DeliveryLocationPartyInformation,
+          DeliveryLocationPartyInformation.FIELDNO("Country Code"));
+      DeliveryLocationPartyInformation.INSERT;
+    END;
+
+    PROCEDURE CreateSenderParty@18(HeaderTableNo@1004 : Integer;HeaderType@1003 : Integer;DocumentNo@1002 : Code[30];TempSalespersonPurchaser@6086221 : TEMPORARY Record 13;TempCompanyInformation@1000 : TEMPORARY Record 79);
+    VAR
+      SenderPartyInformation@6086223 : Record 6225530;
+      CountryVatIDType@1001 : Record 6086224;
+      CountryRegion@1008 : Record 9;
+      CodeListMgt@1007 : Codeunit 6225602;
+    BEGIN
+      CountryVatIDType.GetVATIdTypeForCountry(TempCompanyInformation."Country/Region Code",CDNParticipation."Network Name",FALSE);
+
+      SenderPartyInformation.INIT;
+      SenderPartyInformation."Header Type" := HeaderType;
+      SenderPartyInformation."Document No." := DocumentNo;
+      SenderPartyInformation."Header Table No." := HeaderTableNo;
+      SenderPartyInformation.Type := SenderPartyInformation.Type::Sender;
+
+      // Postal Address
+      SenderPartyInformation.Name := TempCompanyInformation.Name;
+      SenderPartyInformation.Address := TempCompanyInformation.Address;
+      SenderPartyInformation."Address 2" := TempCompanyInformation."Address 2";
+      SenderPartyInformation.City := TempCompanyInformation.City;
+      SenderPartyInformation."Post Code" := TempCompanyInformation."Post Code";
+      SenderPartyInformation."Country Subentity" := TempCompanyInformation.County;
+      CountryRegion.GET(TempCompanyInformation."Country/Region Code");
+      SenderPartyInformation."Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,SenderPartyInformation,
+                                                  SenderPartyInformation.FIELDNO("Country Code"));
+
+      // Party Legal Entity
+      SenderPartyInformation."Legal Name" := TempCompanyInformation.Name;
+      SenderPartyInformation."Legal Identifier" := eDocDataLibrary.TranslateVATToLegalCompanyID(CDNLocalizationMgt.GetCompanyIdentifier(TempCompanyInformation,CountryVatIDType,FALSE),TempCompanyInformation."Country/Region Code");
+      SenderPartyInformation."Legal ID Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryVatIDType,SenderPartyInformation,
+                                                      SenderPartyInformation.FIELDNO("Legal ID Scheme"));
+      SenderPartyInformation."Registration City" := TempCompanyInformation.City;
+      CountryRegion.GET(TempCompanyInformation."Country/Region Code");
+      SenderPartyInformation."Registration Country Code" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CountryRegion,SenderPartyInformation,
+                                                                SenderPartyInformation.FIELDNO("Registration Country Code"));
+
+      HandleLegalIDSchemeForNetwork(SenderPartyInformation."Legal ID Scheme",CountryVatIDType."Network Name");
+
+      // Contact
+      SenderPartyInformation."Contact ID" := TempSalespersonPurchaser.Code;
+      SenderPartyInformation."Contact Name" := TempSalespersonPurchaser.Name;
+      SenderPartyInformation."Phone No." := TempSalespersonPurchaser."Phone No.";
+      SenderPartyInformation."E-mail" := TempSalespersonPurchaser."E-Mail";
+
+      SenderPartyInformation.INSERT;
+    END;
+
+    PROCEDURE CreateDelivery@6086230(VAR eBillingHeader@6086220 : Record 6225510;TempShiptoAddress@6086222 : TEMPORARY Record 222;GLN@6086221 : Text[13];DeliveryStartDate@6086223 : Date;DeliveryEndDate@6086224 : Date);
+    BEGIN
+      eBillingHeader."Actual Delivery Date" := DeliveryStartDate;
+      eBillingHeader."Latest Delivery Date" := DeliveryEndDate;
+    END;
+
+    PROCEDURE CreatePaymentMeans@6086231(HeaderTableNo@1002 : Integer;HeaderType@1001 : Integer;DocumentNo@1000 : Code[30];PaymentMeansCode@6086223 : Code[2];PaymentType@6086227 : 'Bank,KID,FIK';PaymentID@6086226 : Text[1024];AccountID@6086225 : Code[50];FinancialInstitutionBranchID@6086224 : Text[1024];DueDate@6086221 : Date);
+    VAR
+      PaymentMeans@6086222 : Record 6225534;
+    BEGIN
+      PaymentMeans.INIT;
+      PaymentMeans."Document No." := DocumentNo;
+      PaymentMeans."Header Type" := HeaderType;
+      PaymentMeans."Header Table No." := HeaderTableNo;
+      PaymentMeans."Entry No." := 1;
+
+      PaymentMeans.Code := PaymentMeansCode;
+      PaymentMeans.Name := eDocDataLibrary.GetPaymentMeansTxt(PaymentMeansCode,PaymentType);
+      PaymentMeans."Payment Id" := PaymentID;
+      PaymentMeans."Payment Card PAN" := '';
+      PaymentMeans."Payment Card Network ID" := '';
+      PaymentMeans."Payment Card Holder Name" := '';
+      PaymentMeans."Bill-to Account No." := AccountID;
+      PaymentMeans."Bill-to Account Name" := '';
+      PaymentMeans."Bill-to Account Branch ID" := FinancialInstitutionBranchID;
+      PaymentMeans."Payment Mandate Id" := '';
+      PaymentMeans."Payment Mandate Account ID" := '';
+      PaymentMeans."Due Date" := DueDate;
+      PaymentMeans."Payment Channel" := 'DK:BANK'; // Only used in OIOUBL
+      PaymentMeans.INSERT;
+    END;
+
+    PROCEDURE CreateeBillingLine@6086236(TempEBillingLine@6086221 : TEMPORARY Record 6225511);
+    VAR
+      eBillingLine@6086222 : Record 6225511;
+    BEGIN
+      eBillingLine.INIT;
+      eBillingLine.TRANSFERFIELDS(TempEBillingLine);
+      eBillingLine.INSERT;
+    END;
+
+    PROCEDURE CreateeOrderLine@3(TempeOrderLine@6086221 : TEMPORARY Record 6225513);
+    VAR
+      eOrderLine@6086222 : Record 6225513;
+    BEGIN
+      eOrderLine.INIT;
+      eOrderLine.TRANSFERFIELDS(TempeOrderLine);
+      eOrderLine.INSERT;
+    END;
+
+    [External]
+    PROCEDURE CreateAdditionalDocRef@27(VAR eBillingHeader@1000 : Record 6225510;VAR ReadStream@1001 : InStream;Filename@1004 : Text[1024];ID@6085573 : Text[1024]);
+    VAR
+      FileMgt@6085574 : Codeunit 419;
+      CDNFileMgt@1007 : Codeunit 6086238;
+      AdditionalDocRef@6086220 : Record 6225539;
+      WriteStream@6225181 : OutStream;
+    BEGIN
+      // [External]
+
+      IF Filename = '' THEN
+        EXIT;
+
+      AdditionalDocRef.INIT;
+      AdditionalDocRef."Header Type" := eBillingHeader.Type;
+      AdditionalDocRef."Document No." := eBillingHeader."No.";
+      AdditionalDocRef."Document Line No." := 0;
+      AdditionalDocRef."Header Table No." := DATABASE::"CTS-CDN eBilling Header";
+
+      AdditionalDocRef.ID := ID;
+      AdditionalDocRef."ID Scheme" := '';
+      AdditionalDocRef.Description := '';
+      AdditionalDocRef."Document Type Code" := '';
+      AdditionalDocRef."Document Type" := '';
+      AdditionalDocRef.Data.CREATEOUTSTREAM(WriteStream);
+      COPYSTREAM(WriteStream,ReadStream);
+      AdditionalDocRef.MimeCode := CDNFileMgt.GetFileNameMimeType(Filename);
+      AdditionalDocRef.Filename := Filename;
+      AdditionalDocRef.URI := '';
+      AdditionalDocRef.INSERT;
+    END;
+
+    PROCEDURE CreateVATSpecificationHeader@6086232(TempVATSpecification@6086220 : TEMPORARY Record 6225542);
+    VAR
+      VATSpecification@6086222 : Record 6225542;
+      VATProductPostingGroupCategory@6086226 : TEMPORARY Record 324;
+    BEGIN
+      VATSpecification.INIT;
+      VATSpecification.TRANSFERFIELDS(TempVATSpecification);
+      VATSpecification.INSERT;
+    END;
+
+    PROCEDURE CreateVATSpecificationLine@6086222(TempVATSpecification@1000 : TEMPORARY Record 6225542);
+    VAR
+      VATSpecification@6086222 : Record 6225542;
+      VATProductPostingGroupCategory@6086226 : TEMPORARY Record 324;
+    BEGIN
+      VATSpecification.INIT;
+      VATSpecification.TRANSFERFIELDS(TempVATSpecification);
+      VATSpecification.INSERT;
+    END;
+
+    PROCEDURE CreateAllowanceCharge@6086229(TempAllowanceCharge@6086223 : TEMPORARY Record 6225533);
+    VAR
+      AllowanceCharge@6086222 : Record 6225533;
+    BEGIN
+      AllowanceCharge.INIT;
+      AllowanceCharge.TRANSFERFIELDS(TempAllowanceCharge);
+      AllowanceCharge.INSERT;
+    END;
+
+    PROCEDURE CreateTaxScheme@9(HeaderTableNo@1004 : Integer;HeaderType@1003 : Integer;DocumentNo@1000 : Code[30];CompanyID@1002 : Text[50];CompanyIDType@1006 : Record 6086224;PartyType@1005 : Integer);
+    VAR
+      PartyTaxScheme@1001 : Record 6225532;
+      CodeListMgt@1007 : Codeunit 6225602;
+    BEGIN
+      PartyTaxScheme.INIT;
+      PartyTaxScheme."Header Type" := HeaderType;
+      PartyTaxScheme."Document No." := DocumentNo;
+      PartyTaxScheme."Header Table No." := HeaderTableNo;
+      PartyTaxScheme."Party Type" := PartyType;
+      PartyTaxScheme."Company ID" := CompanyID;
+      PartyTaxScheme."Company Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(CompanyIDType,PartyTaxScheme,PartyTaxScheme.FIELDNO("Company Scheme"));
+
+      HandleTaxSchemeIDSchemeForNetwork(PartyTaxScheme."Company Scheme",CompanyIDType."Network Name");
+      PartyTaxScheme.INSERT;
+    END;
+
+    PROCEDURE FillMissingValuesWithDefault@10(eDocumentHeaderVariant@1000 : Variant);
+    VAR
+      eDocHeaderRecRef@1001 : RecordRef;
+      TempCombinedExtStructure@1007 : TEMPORARY Record 6225501;
+      eTableManagement@1002 : Codeunit 6225510;
+      XMLStructureMgt@1006 : Codeunit 6225501;
+      eDocumentType@1003 : Option;
+      eDocumentNo@1004 : Code[20];
+      XmlStructureCode@1005 : Code[20];
+    BEGIN
+      eDocHeaderRecRef.GETTABLE(eDocumentHeaderVariant);
+      IF NOT eTableManagement.IsEDocHeaderRec(eDocHeaderRecRef) THEN
+        EXIT;
+      eDocumentType := eTableManagement.GetDocumentType(eDocHeaderRecRef);
+      eDocumentNo := eTableManagement.GetDocumentNo(eDocHeaderRecRef);
+      XmlStructureCode := eTableManagement.GetXMLStructureCode(eDocHeaderRecRef.NUMBER,eDocumentType,eDocumentNo);
+
+      XMLStructureMgt.GetCombinedExtensionStructure(TempCombinedExtStructure,XmlStructureCode);
+
+      FillMissingTableValuesWithDefault(eDocHeaderRecRef.NUMBER,eDocumentType,eDocumentNo,TempCombinedExtStructure,DATABASE::"CTS-CDN Allowance/Charge");
+      FillMissingTableValuesWithDefault(eDocHeaderRecRef.NUMBER,eDocumentType,eDocumentNo,TempCombinedExtStructure,DATABASE::"CTS-CDN VAT Specification");
+      FillMissingTableValuesWithDefault(eDocHeaderRecRef.NUMBER,eDocumentType,eDocumentNo,TempCombinedExtStructure,DATABASE::"CTS-CDN Payment Means");
+      FillMissingTableValuesWithDefault(eDocHeaderRecRef.NUMBER,eDocumentType,eDocumentNo,TempCombinedExtStructure,DATABASE::"CTS-CDN Party Tax Scheme");
+      FillMissingTableValuesWithDefault(eDocHeaderRecRef.NUMBER,eDocumentType,eDocumentNo,TempCombinedExtStructure,DATABASE::"CTS-CDN Party Information");
+      FillMissingTableValuesWithDefault(eDocHeaderRecRef.NUMBER,eDocumentType,eDocumentNo,TempCombinedExtStructure,eDocHeaderRecRef.NUMBER);
+      FillMissingTableValuesWithDefault(eDocHeaderRecRef.NUMBER, eDocumentType, eDocumentNo, TempCombinedExtStructure, eTableManagement.GetLineTableNo(eDocHeaderRecRef.NUMBER));
+    END;
+
+    LOCAL PROCEDURE FillMissingTableValuesWithDefault@19(eDocHeaderTableNo@1008 : Integer;eDocumentType@1011 : Option;eDocumentNo@1010 : Code[20];VAR TempCombinedExtStructure@1000 : TEMPORARY Record 6225501;eDocTableNo@1001 : Integer);
+    VAR
+      eDocTableRecRef@1005 : RecordRef;
+      eDocTableFieldRef@1006 : FieldRef;
+      TempMappedFieldsStructure@1002 : TEMPORARY Record 6225501;
+      LastSequenceUnderNode@1003 : Integer;
+      XMLStructureMgt@1004 : Codeunit 6225501;
+      eTableManagement@1007 : Codeunit 6225510;
+    BEGIN
+      eDocTableRecRef.OPEN(eDocTableNo);
+      TempMappedFieldsStructure.COPY(TempCombinedExtStructure,TRUE);
+
+      TempMappedFieldsStructure.SETRANGE("Table No.",eDocTableNo);
+      TempMappedFieldsStructure.SETFILTER("Field No.",'<>%1',0);
+      TempMappedFieldsStructure.SETFILTER("Minimum Occurrence",'<>%1',0);
+      TempMappedFieldsStructure.SETFILTER("Default Value",'<>''''');
+
+      TempCombinedExtStructure.SETRANGE("Table No.",eDocTableNo);
+      TempCombinedExtStructure.SETRANGE("Field No.",0);
+      IF NOT TempCombinedExtStructure.FINDSET THEN
+        EXIT;
+      REPEAT
+        eDocTableRecRef.RESET;
+        IF eTableManagement.IsEDocHeaderRec(eDocTableRecRef) OR eTableManagement.IsEDocLineRec(eDocTableRecRef) THEN
+          eTableManagement.SetDocumentHeaderFilter(eDocTableRecRef,eDocHeaderTableNo,eDocumentType,eDocumentNo)
+        ELSE
+          eTableManagement.SetDocumentFilter(eDocTableRecRef,eDocHeaderTableNo,eDocumentType,eDocumentNo);
+        IF eDocTableRecRef.FIELDEXIST(3) AND NOT eTableManagement.IsEDocHeaderRec(eDocTableRecRef) THEN BEGIN // Line No.
+          eDocTableFieldRef := eDocTableRecRef.FIELD(3);
+          IF TempCombinedExtStructure."Line Child Node" OR (eTableManagement.IsEDocLineRec(eDocTableRecRef) AND (TempCombinedExtStructure."Line Node")) THEN
+            eDocTableFieldRef.SETFILTER('<>%1',0)
+          ELSE
+            eDocTableFieldRef.SETRANGE(0);
+        END;
+        XMLStructureMgt.SetDocAdvMappingFilterRecRef(eDocTableRecRef,TempCombinedExtStructure);
+        LastSequenceUnderNode := XMLStructureMgt.GetLastNodeSequenceUnderNode(TempCombinedExtStructure);
+        TempMappedFieldsStructure.SETRANGE(Sequence,TempCombinedExtStructure.Sequence + 1,LastSequenceUnderNode);
+        IF TempMappedFieldsStructure.FINDSET THEN REPEAT
+          IF eDocTableRecRef.FINDSET THEN REPEAT
+            eDocTableFieldRef := eDocTableRecRef.FIELD(TempMappedFieldsStructure."Field No.");
+            IF XMLStructureMgt.IsVariantEmpty(eDocTableFieldRef.VALUE) THEN BEGIN
+              EVALUATE(eDocTableFieldRef,TempMappedFieldsStructure."Default Value");
+              eDocTableRecRef.MODIFY();
+            END;
+          UNTIL eDocTableRecRef.NEXT = 0;
+        UNTIL TempMappedFieldsStructure.NEXT = 0;
+      UNTIL TempCombinedExtStructure.NEXT = 0;
+
+      TempCombinedExtStructure.RESET;
+    END;
+
+    LOCAL PROCEDURE HandleLegalIDSchemeForNetwork@11(VAR LegalIDScheme@1000 : Text[10];NetworkName@1001 : Text[30]) : Text;
+    BEGIN
+      IF (LegalIDScheme = '') AND (NetworkName = NetworkManagement.GetNemHandelNetworkName) THEN
+        LegalIDScheme := 'ZZZ';
+    END;
+
+    LOCAL PROCEDURE HandleTaxSchemeIDSchemeForNetwork@17(VAR TaxSchemeIDScheme@1000 : Text[10];NetworkName@1001 : Text[30]) : Text;
+    BEGIN
+      IF (TaxSchemeIDScheme = '') AND (NetworkName = NetworkManagement.GetNemHandelNetworkName) THEN
+        TaxSchemeIDScheme := 'DK:SE';
+    END;
+
+    PROCEDURE CreateTempVendor@14(Rec@6086220 : Variant;VAR TempVendor@6086221 : TEMPORARY Record 23);
+    VAR
+      Vendor@6086222 : Record 23;
+      Contact@6086223 : Record 5050;
+    BEGIN
+      Vendor.GET(CDNVariantDataMgt.GetBillToCustomer(Rec));
+
+      TempVendor.TRANSFERFIELDS(Vendor);
+
+      TempVendor."Country/Region Code" := GetVendorCountryCode(TempVendor);
+    END;
+
+    PROCEDURE CreateTempVendorFromDoc@6086220(Rec@6086220 : Variant;VAR TempVendor@6086221 : TEMPORARY Record 23);
+    BEGIN
+      TempVendor."No." := CDNVariantDataMgt.GetBillToCustomer(Rec);
+      TempVendor.Name := CDNVariantDataMgt.GetBillToCustomerName(Rec);
+      TempVendor.Address := CDNVariantDataMgt.GetBillToCustomerAddress(Rec);
+      TempVendor."Address 2" := CDNVariantDataMgt.GetBillToCustomerAddress2(Rec);
+      TempVendor.City := CDNVariantDataMgt.GetBillToCustomerCity(Rec);
+      TempVendor."Post Code" := CDNVariantDataMgt.GetBillToCustomerPostCode(Rec);
+      TempVendor."Country/Region Code" := CDNVariantDataMgt.GetBillToCustomerCountryRegion(Rec);
+      TempVendor."VAT Registration No." := CDNVariantDataMgt.GetVATRegistrationNo(Rec);
+    END;
+
+    PROCEDURE CreateTempContact@6086242(Rec@6086220 : Variant;VAR TempContact@6086221 : TEMPORARY Record 5050);
+    VAR
+      Contact@6086222 : Record 5050;
+      Vendor@6086223 : Record 23;
+    BEGIN
+      IF Contact.GET(CDNVariantDataMgt.GetSellToContactNo(Rec)) THEN BEGIN
+        TempContact.TRANSFERFIELDS(Contact);
+        EXIT;
+      END;
+
+      Vendor.GET(CDNVariantDataMgt.GetBillToCustomer(Rec));
+
+      IF Contact.GET(Vendor."Primary Contact No.") THEN BEGIN
+        TempContact.TRANSFERFIELDS(Contact);
+        EXIT;
+      END;
+    END;
+
+    PROCEDURE GetVendorCountryCode@12(VAR TempVendor@6086220 : TEMPORARY Record 23) CountryCode : Code[10];
+    VAR
+      CompanyInfo@6086221 : Record 79;
+    BEGIN
+      IF TempVendor."Country/Region Code" = '' THEN BEGIN
+        CompanyInfo.GET;
+        EXIT(CompanyInfo."Country/Region Code");
+      END ELSE
+        EXIT(TempVendor."Country/Region Code");
+    END;
+
+    PROCEDURE CreateTempSalesPerson@15(Rec@6086220 : Variant;VAR TempSalespersonPurchaser@6086221 : Record 13);
+    VAR
+      SalespersonPurchaser@6086222 : Record 13;
+      CompanyInformation@1000 : Record 79;
+    BEGIN
+      CompanyInformation.GET;
+      IF SalespersonPurchaser.GET(CDNVariantDataMgt.GetSalesPersonCode(Rec)) THEN
+        TempSalespersonPurchaser.TRANSFERFIELDS(SalespersonPurchaser);
+
+      IF TempSalespersonPurchaser.Code = '' THEN
+        TempSalespersonPurchaser.Code := 'NA';
+
+      IF TempSalespersonPurchaser.Name = '' THEN
+        TempSalespersonPurchaser.Name := CompanyInformation."Contact Person";
+
+      IF TempSalespersonPurchaser."Phone No." = '' THEN
+        TempSalespersonPurchaser."Phone No." := CompanyInformation."Phone No.";
+
+      IF TempSalespersonPurchaser."E-Mail" = '' THEN
+        TempSalespersonPurchaser."E-Mail" := CompanyInformation."E-Mail";
+    END;
+
+    PROCEDURE CreateTempCompanyInformation@13(VAR TempCompanyInformation@6086221 : TEMPORARY Record 79);
+    VAR
+      CompanyInformation@1000 : Record 79;
+      Customer@6086222 : Record 18;
+      Contact@6086223 : Record 5050;
+    BEGIN
+      CompanyInformation.GET;
+      TempCompanyInformation.TRANSFERFIELDS(CompanyInformation);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

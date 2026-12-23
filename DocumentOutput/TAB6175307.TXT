@@ -1,0 +1,540 @@
+OBJECT Table 6175307 CDO E-Mail Templ. Line Report
+{
+  OBJECT-PROPERTIES
+  {
+    Date=02-12-22;
+    Time=14:00:00;
+    Version List=CDOW110.00.00.7.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Emailskabelonlinje rapportlayout;
+               DEU=E-Mail-Vorlagenzeile Berichtslayout;
+               ENU=E-Mail Template Line Report Layout;
+               ESP=Dise¤o de informe de l¡nea de plantilla de correo electr¢nico;
+               FRA=Rapport de mise en page lignes modŠle e-mail;
+               NLD=E-mail sjabloon regelrapportage lay-out;
+               NOR=E-post mal linje rapport layout;
+               SVE=Rapportlayout f”r e-postmall];
+    LookupPageID=Page6175409;
+    DrillDownPageID=Page6175409;
+  }
+  FIELDS
+  {
+    { 1   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 2   ;   ;Language Code       ;Code10        ;TableRelation=Language;
+                                                   CaptionML=[DAN=Sprogkode;
+                                                              DEU=Sprachcode;
+                                                              ENU=Language Code;
+                                                              ESP=C¢digo idioma;
+                                                              FRA=Code langue;
+                                                              NLD=Taalcode;
+                                                              NOR=Spr†kkode;
+                                                              SVE=Spr†kkod] }
+    { 3   ;   ;Template Variant Value Code;Code20 ;CaptionML=[DAN=V‘rdi for skabelon variantkode;
+                                                              DEU=Vorlagenvariante Wert;
+                                                              ENU=Template Variant Value Code;
+                                                              ESP=C¢digo valor variante plantilla;
+                                                              FRA=Code valeur modŠle dynamique;
+                                                              NLD=Sjabloonvariantwaardecode;
+                                                              NOR=Mal variant Verdi kode;
+                                                              SVE=Mall variant v„rdekod] }
+    { 5   ;   ;Sequence            ;Code10        ;CaptionML=[DAN=R‘kkef›lge;
+                                                              DEU=Reihenfolge;
+                                                              ENU=Sequence;
+                                                              ESP=Secuencia;
+                                                              FRA=S‚quence;
+                                                              NLD=Volgorde;
+                                                              NOR=Sekvens;
+                                                              SVE=Sekvens];
+                                                   Numeric=Yes }
+    { 6   ;   ;Report-ID           ;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Report Name");
+                                                              END;
+
+                                                   CaptionML=[DAN=Rapport-ID;
+                                                              DEU=Berichts-ID;
+                                                              ENU=Report-ID;
+                                                              ESP=ID de informe;
+                                                              FRA=ID ‚tat;
+                                                              NLD=Rapport ID;
+                                                              NOR=Rapport ID;
+                                                              SVE=Rapport-ID];
+                                                   NotBlank=Yes }
+    { 7   ;   ;File Name           ;Text250       ;CaptionML=[DAN=Filnavn;
+                                                              DEU=Dateiname;
+                                                              ENU=File Name;
+                                                              ESP=Nombre archivo;
+                                                              FRA=Nom fichier;
+                                                              NLD=Bestandsnaam;
+                                                              NOR=Fil navn;
+                                                              SVE=Filnamn] }
+    { 9   ;   ;Combined Docs. File Name;Text250   ;CaptionML=[DAN=Samlede PDF'er filnavn;
+                                                              DEU=Dateiname zusammengefgte Belege;
+                                                              ENU=Combined Docs. File Name;
+                                                              ESP=Nombre archivo docs. combinados;
+                                                              FRA=Nom fichier doc. combin‚s;
+                                                              NLD=Gecombineerde Docs. Bestandsnaam;
+                                                              NOR=Kombinert Docs. filnavn;
+                                                              SVE=Kombinerade Docs. Filnamn] }
+    { 17  ;   ;Custom Report Layout ID;Integer    ;CaptionML=[DAN=Rapportlayout ID;
+                                                              DEU=Benutzerdefinierter Bericht Layout-ID;
+                                                              ENU=Custom Report Layout ID;
+                                                              ESP=Id. dise¤o de informe personalizado;
+                                                              FRA=ID ‚tat mise en page personnalis‚;
+                                                              NLD=Aangepaste Rapport Layout ID;
+                                                              NOR=Egendefinert rapportoppsett ID;
+                                                              SVE=Anpassad rapport Layout-ID] }
+    { 18  ;   ;Custom Report Layout Code;Code20   ;CaptionML=[DAN=Rapportlayout kode;
+                                                              DEU=Benutzerdefinierter Bericht Layout Code;
+                                                              ENU=Custom Report Layout Code;
+                                                              ESP=C¢digo de dise¤o de informe personalizado;
+                                                              FRA=Code ‚tat mise en page personnalis‚;
+                                                              NLD=Aangepaste Rapport Layout Code;
+                                                              NOR=Egendefinert rapportoppsett kode;
+                                                              SVE=Anpassad rapport Layout-kod] }
+    { 19  ;   ;Report Layout Description;Text250  ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup("Custom Report Layout".Description WHERE (Code=FIELD(Custom Report Layout Code)));
+                                                   OnLookup=BEGIN
+                                                              LookupReportLayout;
+                                                            END;
+
+                                                   CaptionML=[DAN=Rapportlayout beskrivelse;
+                                                              DEU=Berichtslayout Beschreibung;
+                                                              ENU=Report Layout Description;
+                                                              ESP=Descripci¢n dise¤o informe;
+                                                              FRA=Description mise en page ‚tat;
+                                                              NLD=Rapport Layout Beschrijving;
+                                                              NOR=Report Layout beskrivelse;
+                                                              SVE=Beskrivning av Layout];
+                                                   Editable=No }
+    { 80  ;   ;Show Request Page   ;Boolean       ;CaptionML=[DAN=Vis anfordring;
+                                                              DEU=Zeige Request Page;
+                                                              ENU=Show Request Page;
+                                                              ESP=Mostrar solicitud de p gina;
+                                                              FRA=Afficher page de demande;
+                                                              NLD=Toon opstartscherm;
+                                                              NOR=Vis foresp›rsel side;
+                                                              SVE=Visa sidf”rfr†ga] }
+    { 81  ;   ;Request Page (xml)  ;BLOB          ;CaptionML=[DAN=Anmodnings side (xml);
+                                                              DEU=Request Page (xml);
+                                                              ENU=Request Page (xml);
+                                                              ESP=Solicitud de p gina (xml);
+                                                              FRA=Page demande (xml);
+                                                              NLD=Opstartscherm (xml);
+                                                              NOR=Foresp›rsel side (xml);
+                                                              SVE=Sidf”rfr†ga (xml)] }
+    { 100 ;   ;Background PDF File Name;Text250   ;OnValidate=BEGIN
+                                                                IF "Background PDF File Name" = '' THEN
+                                                                  CLEAR("Background PDF")
+                                                                ELSE
+                                                                  SetBackgroundPDF;
+                                                              END;
+
+                                                   OnLookup=BEGIN
+                                                              SetBackgroundPDF;
+                                                            END;
+
+                                                   CaptionML=[DAN=Baggrund PDF filnavn;
+                                                              DEU=Hintergrund-PDF Dateiname;
+                                                              ENU=Background PDF File Name;
+                                                              ESP=Nombre archivo PDF fondo;
+                                                              FRA=Nom fichier PDF Fond;
+                                                              NLD=Achtergrond PDF-bestandsnaam;
+                                                              NOR=PDF bakgrunnsmal filnavn;
+                                                              SVE=PDF schablonfilnamn] }
+    { 101 ;   ;Background PDF      ;BLOB          ;CaptionML=[DAN=Baggrund PDF;
+                                                              DEU=Hintergrund-PDF;
+                                                              ENU=Background PDF;
+                                                              ESP=PDF fondo;
+                                                              FRA=PDF Fond;
+                                                              NLD=Achtergrond PDF;
+                                                              NOR=Background PDF;
+                                                              SVE=PDF schablon] }
+    { 103 ;   ;Merge PDF File Name ;Text250       ;OnValidate=BEGIN
+                                                                IF "Merge PDF File Name" = '' THEN
+                                                                  CLEAR("Merge PDF")
+                                                                ELSE
+                                                                  SetMergePDF;
+                                                              END;
+
+                                                   OnLookup=BEGIN
+                                                              SetMergePDF;
+                                                            END;
+
+                                                   CaptionML=[DAN=Flette PDF filnavn;
+                                                              DEU=Zusammengefgte PDF Dateiname;
+                                                              ENU=Merge PDF File Name;
+                                                              ESP=Nombre archivo combinar PDF;
+                                                              FRA=Fusionner nom fichier PDF;
+                                                              NLD=Samenvoeg-PDF-bestandsnaam;
+                                                              NOR=Flett PDF fil navn;
+                                                              SVE=Sl† samman PDF filnamn] }
+    { 104 ;   ;Merge PDF           ;BLOB          ;CaptionML=[DAN=Flette PDF fil;
+                                                              DEU=Zusammengefgte PDF Datei;
+                                                              ENU=Merge PDF file;
+                                                              ESP=Combinar PDF;
+                                                              FRA=Fusionner fichier PDF;
+                                                              NLD=Merge PDF-bestand;
+                                                              NOR=Flett PDF fil;
+                                                              SVE=Sl† samman PDF fil] }
+    { 120 ;   ;Background FP PDF File Name;Text250;OnValidate=BEGIN
+                                                                IF "Background PDF File Name" = '' THEN
+                                                                  CLEAR("Background PDF")
+                                                                ELSE
+                                                                  SetBackgroundPDF;
+                                                              END;
+
+                                                   OnLookup=BEGIN
+                                                              SetBackgroundPDF;
+                                                            END;
+
+                                                   CaptionML=[DAN=Baggrunds pdf til f›rste side filnavn;
+                                                              DEU=Hintergrund-PDF erste Seite Dateiname;
+                                                              ENU=Background First Page PDF File Name;
+                                                              ESP=Nombre fichero PDF Fondo primera p gina;
+                                                              FRA=Nom fichier PDF premiŠre page de fond;
+                                                              NLD=Achtergrond eerste pagina PDF-bestandsnaam;
+                                                              NOR=Bakgrunn f›rste side PDF-filnavn;
+                                                              SVE=Bakgrund F”rsta sidan PDF-filnamn] }
+    { 121 ;   ;Background First Page PDF;BLOB     ;CaptionML=[DAN=Baggrunds pdf til f›rste side;
+                                                              DEU=Hintergrund-PDF erste Seite;
+                                                              ENU=Background First Page PDF;
+                                                              ESP=PDF Fondo primera p gina;
+                                                              FRA=PDF premiŠre page de fond;
+                                                              NLD=Achtergrond eerste pagina PDF;
+                                                              NOR=Bakgrunn f›rste side PDF;
+                                                              SVE=Bakgrund F”rsta sidan PDF] }
+    { 122 ;   ;Background LP PDF File Name;Text250;OnValidate=BEGIN
+                                                                IF "Background PDF File Name" = '' THEN
+                                                                  CLEAR("Background PDF")
+                                                                ELSE
+                                                                  SetBackgroundPDF;
+                                                              END;
+
+                                                   OnLookup=BEGIN
+                                                              SetBackgroundPDF;
+                                                            END;
+
+                                                   CaptionML=[DAN=Baggrunds pdf til sidste side filnavn;
+                                                              DEU=Hintergrund-PDF letzte Seite Dateiname;
+                                                              ENU=Background Last Page PDF File Name;
+                                                              ESP=Nombre fichero PDF Fondo £ltima p gina;
+                                                              FRA=Nom fichier PDF derniŠre page de fond;
+                                                              NLD=Achtergrond laatste pagina PDF-bestandsnaam;
+                                                              NOR=Bakgrunn siste side PDF-filnavn;
+                                                              SVE=Bakgrund Sista sidan PDF-filnamn] }
+    { 123 ;   ;Background Last Page PDF;BLOB      ;CaptionML=[DAN=Baggrunds pdf til sidste side;
+                                                              DEU=Hintergrund-PDF letzte Seite;
+                                                              ENU=Background Last Page PDF;
+                                                              ESP=PDF Fondo £ltima p gina;
+                                                              FRA=PDF derniŠre page de fond;
+                                                              NLD=Achtergrond laatste pagina PDF;
+                                                              NOR=Bakgrunn siste side PDF;
+                                                              SVE=Bakgrund Sista sidan PDF] }
+    { 130 ;   ;One Page Document Background;Option;OnValidate=BEGIN
+                                                                CASE "One Page Document Background" OF
+                                                                  "One Page Document Background"::" ":
+                                                                    BEGIN
+                                                                      IF "Background First Page PDF".HASVALUE THEN
+                                                                        "One Page Document Background" := "One Page Document Background"::"First Page Background"
+                                                                      ELSE
+                                                                        IF "Background Last Page PDF".HASVALUE THEN
+                                                                          "One Page Document Background" := "One Page Document Background"::"Last Page Background"
+                                                                        ELSE
+                                                                          "One Page Document Background" := "One Page Document Background"::" ";
+                                                                    END;
+                                                                  "One Page Document Background"::"First Page Background":
+                                                                    BEGIN
+                                                                      IF NOT "Background First Page PDF".HASVALUE THEN
+                                                                        IF "Background Last Page PDF".HASVALUE THEN
+                                                                          "One Page Document Background" := "One Page Document Background"::"Last Page Background"
+                                                                        ELSE
+                                                                          "One Page Document Background" := "One Page Document Background"::" ";
+                                                                    END;
+                                                                  "One Page Document Background"::"Last Page Background":
+                                                                    BEGIN
+                                                                      IF NOT "Background Last Page PDF".HASVALUE THEN
+                                                                        IF "Background First Page PDF".HASVALUE THEN
+                                                                          "One Page Document Background" := "One Page Document Background"::"First Page Background"
+                                                                        ELSE
+                                                                          "One Page Document Background" := "One Page Document Background"::" ";
+                                                                    END;
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Baggrund til dokument p† en side;
+                                                              DEU=Einseitiger Beleghintergrund;
+                                                              ENU=One Page Document Background;
+                                                              ESP=Fondo de documento de una p gina;
+                                                              FRA=Fond de document d'une page;
+                                                              NLD=‚n pagina document achtergrond;
+                                                              NOR=Bakgrunn for en-sidet dokument;
+                                                              SVE=En sidas dokumentbakgrund];
+                                                   OptionCaptionML=[DAN=" ,Baggrund for f›rste side, Baggrund for sidste side";
+                                                                    DEU=" ,Hintergrund erste Seite,Hintergrund letzte Seite";
+                                                                    ENU=" ,First Page Background,Last Page Background";
+                                                                    ESP=" ,Fondo de la primera p gina,Fondo de la £ltima p gina";
+                                                                    FRA=" ,PremiŠre page de fond,DerniŠre page de fond";
+                                                                    NLD=" ,Eerste pagina-achtergrond,Laatste pagina-achtergrond";
+                                                                    NOR=" ,F›rste side bakgrunn,Siste side bakgrunn";
+                                                                    SVE=" ,F”rsta sidans bakgrund, Sista sidans bakgrund"];
+                                                   OptionString=[ ,First Page Background,Last Page Background] }
+    { 200 ;   ;Report Name         ;Text250       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Report),
+                                                                                                             Object ID=FIELD(Report-ID)));
+                                                   CaptionML=[DAN=Rapportnavn;
+                                                              DEU=Berichtsname;
+                                                              ENU=Report Name;
+                                                              ESP=Nombre informe;
+                                                              FRA=Nom ‚tat;
+                                                              NLD=Rapportnaam;
+                                                              NOR=Rapport Navn;
+                                                              SVE=Rapportnamn];
+                                                   Editable=No }
+  }
+  KEYS
+  {
+    {    ;E-Mail Template Code,Language Code,Template Variant Value Code,Sequence;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE SetEMailTemplateLineFilter@10(EMailTemplateLine@1000 : Record 6175284);
+    BEGIN
+      SETRANGE("E-Mail Template Code",EMailTemplateLine."E-Mail Template Code");
+      SETRANGE("Language Code",EMailTemplateLine."Language Code");
+      SETRANGE("Template Variant Value Code",EMailTemplateLine."Template Variant Value Code");
+    END;
+
+    PROCEDURE GetFileName@1160040019(EMailTemplateLine@1002 : Record 6175284;VAR FilterRecord@1160040000 : RecordRef) : Text;
+    VAR
+      EMailTemplateHeader@1001 : Record 6175283;
+      MergeFieldCIDAttachment@1000 : TEMPORARY Record 6175274;
+    BEGIN
+      EMailTemplateHeader.GET("E-Mail Template Code");
+      IF (EMailTemplateHeader."Combine Documents to one PDF" > 0) AND (FilterRecord.COUNT > 1) THEN BEGIN
+        TESTFIELD("Combined Docs. File Name");
+        EXIT(EMailTemplateLine.InsertMergeFields("Combined Docs. File Name",'',FilterRecord,FALSE,TRUE,MergeFieldCIDAttachment));
+      END ELSE BEGIN
+        TESTFIELD("File Name");
+        EXIT(EMailTemplateLine.InsertMergeFields("File Name",'',FilterRecord,FALSE,TRUE,MergeFieldCIDAttachment));
+      END;
+    END;
+
+    PROCEDURE LookupReportLayout@6();
+    VAR
+      ReportLayoutMangement@1000 : Codeunit 6175284;
+    BEGIN
+      ReportLayoutMangement.TemplLineReportLookupReportLayout(Rec);
+    END;
+
+    PROCEDURE SetRequestPage@1160040027(ReportParameters@1160040000 : Text);
+    VAR
+      WriteStream@1160040001 : OutStream;
+    BEGIN
+      CLEAR("Request Page (xml)");
+      "Request Page (xml)".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(ReportParameters);
+      MODIFY;
+    END;
+
+    PROCEDURE GetRequestPage@1160040029() ReturnValue : Text;
+    VAR
+      ReadStream@1160040000 : InStream;
+    BEGIN
+      CALCFIELDS("Request Page (xml)");
+      IF "Request Page (xml)".HASVALUE THEN BEGIN
+        "Request Page (xml)".CREATEINSTREAM(ReadStream);
+        ReadStream.READTEXT(ReturnValue);
+      END;
+    END;
+
+    PROCEDURE DeleteRequestPage@1160040028();
+    BEGIN
+      CLEAR("Request Page (xml)");
+      MODIFY;
+    END;
+
+    PROCEDURE SetBackgroundPDF@1160040004();
+    VAR
+      DOFile@1160040000 : TEMPORARY Record 6175301;
+    BEGIN
+      IF DOFile.ImportClientPdfFileWithDialog THEN BEGIN
+        "Background PDF File Name" := DOFile.Filename;
+        "Background PDF" := DOFile."File Blob";
+        MODIFY;
+      END;
+    END;
+
+    PROCEDURE DeleteBackgroundPDF@1160040011();
+    BEGIN
+      "Background PDF File Name" := '';
+      CLEAR("Background PDF");
+      VALIDATE("One Page Document Background");
+      MODIFY;
+    END;
+
+    PROCEDURE ShowBackgroundPDF@1160040012();
+    VAR
+      DOFile@1160040000 : Record 6175301;
+    BEGIN
+      CALCFIELDS("Background PDF");
+      IF "Background PDF".HASVALUE THEN BEGIN
+        DOFile.SetFilename("Background PDF File Name");
+        DOFile."File Blob" := "Background PDF";
+        DOFile.ShowSaveFile(FALSE);
+      END;
+    END;
+
+    PROCEDURE HasBackgroundPDF@1160040001() : Boolean;
+    BEGIN
+      CALCFIELDS("Background PDF");
+      EXIT("Background PDF".HASVALUE);
+    END;
+
+    PROCEDURE SetFPBackgroundPDF@4();
+    VAR
+      DOFile@1160040000 : TEMPORARY Record 6175301;
+    BEGIN
+      IF DOFile.ImportClientPdfFileWithDialog THEN BEGIN
+        "Background FP PDF File Name" := DOFile.Filename;
+        "Background First Page PDF" := DOFile."File Blob";
+        IF "One Page Document Background" = "One Page Document Background"::" " THEN
+          "One Page Document Background" := "One Page Document Background"::"First Page Background";
+        MODIFY;
+      END;
+    END;
+
+    PROCEDURE DeleteFPBackgroundPDF@3();
+    BEGIN
+      "Background FP PDF File Name" := '';
+      CLEAR("Background First Page PDF");
+      VALIDATE("One Page Document Background");
+      MODIFY;
+    END;
+
+    PROCEDURE ShowFPBackgroundPDF@2();
+    VAR
+      DOFile@1160040000 : Record 6175301;
+    BEGIN
+      CALCFIELDS("Background First Page PDF");
+      IF "Background First Page PDF".HASVALUE THEN BEGIN
+        DOFile.SetFilename("Background FP PDF File Name");
+        DOFile."File Blob" := "Background First Page PDF";
+        DOFile.ShowSaveFile(FALSE);
+      END;
+    END;
+
+    PROCEDURE HasFPBackgroundPDF@1() : Boolean;
+    BEGIN
+      CALCFIELDS("Background First Page PDF");
+      EXIT("Background First Page PDF".HASVALUE);
+    END;
+
+    PROCEDURE SetLPBackgroundPDF@9();
+    VAR
+      DOFile@1160040000 : TEMPORARY Record 6175301;
+    BEGIN
+      IF DOFile.ImportClientPdfFileWithDialog THEN BEGIN
+        "Background LP PDF File Name" := DOFile.Filename;
+        "Background Last Page PDF" := DOFile."File Blob";
+        IF "One Page Document Background" = "One Page Document Background"::" " THEN
+          "One Page Document Background" := "One Page Document Background"::"Last Page Background";
+        MODIFY;
+      END;
+    END;
+
+    PROCEDURE DeleteLPBackgroundPDF@8();
+    BEGIN
+      "Background LP PDF File Name" := '';
+      CLEAR("Background Last Page PDF");
+      VALIDATE("One Page Document Background");
+      MODIFY;
+    END;
+
+    PROCEDURE ShowLPBackgroundPDF@7();
+    VAR
+      DOFile@1160040000 : Record 6175301;
+    BEGIN
+      CALCFIELDS("Background Last Page PDF");
+      IF "Background Last Page PDF".HASVALUE THEN BEGIN
+        DOFile.SetFilename("Background LP PDF File Name");
+        DOFile."File Blob" := "Background Last Page PDF";
+        DOFile.ShowSaveFile(FALSE);
+      END;
+    END;
+
+    PROCEDURE HasLPBackgroundPDF@5() : Boolean;
+    BEGIN
+      CALCFIELDS("Background Last Page PDF");
+      EXIT("Background Last Page PDF".HASVALUE);
+    END;
+
+    PROCEDURE SetMergePDF@1160040005();
+    VAR
+      DOFile@1160040001 : Record 6175301;
+    BEGIN
+      IF DOFile.ImportClientPdfFileWithDialog THEN BEGIN
+        "Merge PDF File Name" := DOFile.Filename;
+        "Merge PDF" := DOFile."File Blob";
+        MODIFY;
+      END;
+    END;
+
+    PROCEDURE DeleteMergePDF@1160040009();
+    BEGIN
+      CLEAR("Merge PDF");
+      MODIFY;
+    END;
+
+    PROCEDURE ShowMergePDF@1160040010();
+    VAR
+      DOFile@1000 : Record 6175301;
+    BEGIN
+      CALCFIELDS("Merge PDF");
+      IF "Merge PDF".HASVALUE THEN BEGIN
+        DOFile.SetFilename("Merge PDF File Name");
+        DOFile."File Blob" := "Merge PDF";
+        DOFile.ShowSaveFile(FALSE);
+      END;
+    END;
+
+    PROCEDURE HasMergePDF@1160040002() : Boolean;
+    BEGIN
+      CALCFIELDS("Merge PDF");
+      EXIT("Merge PDF".HASVALUE);
+    END;
+
+    PROCEDURE NewRecord@11();
+    VAR
+      EMailTemplLineReport@1000 : Record 6175307;
+    BEGIN
+      EMailTemplLineReport.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      EMailTemplLineReport.SETRANGE("Language Code","Language Code");
+      EMailTemplLineReport.SETRANGE("Template Variant Value Code","Template Variant Value Code");
+
+      IF EMailTemplLineReport.FINDLAST  AND (EMailTemplLineReport.Sequence <> '') THEN
+        Sequence := INCSTR(EMailTemplLineReport.Sequence)
+      ELSE
+        Sequence := '1';
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

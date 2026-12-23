@@ -1,0 +1,102 @@
+OBJECT Codeunit 6175347 CDO JSON Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-12-22;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.7.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      JObject@1000 : DotNet "'Newtonsoft.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed'.Newtonsoft.Json.Linq.JObject";
+
+    PROCEDURE Parse@2(JsonString@1000 : Text);
+    BEGIN
+      JObject := JObject.Parse(JsonString);
+    END;
+
+    PROCEDURE GetAsString@3(Path@1000 : Text;VAR Value@1002 : Text) : Boolean;
+    BEGIN
+      EXIT(GetValue(Path, Value));
+    END;
+
+    PROCEDURE GetAsInteger@4(Path@1000 : Text;VAR Value@1002 : Integer) : Boolean;
+    VAR
+      StringValue@1001 : Text;
+    BEGIN
+      IF NOT GetValue(Path, StringValue) THEN
+        EXIT(FALSE);
+
+      EVALUATE(Value, StringValue);
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE GetAsBool@5(Path@1000 : Text;VAR Value@1002 : Boolean) : Boolean;
+    VAR
+      StringValue@1001 : Text;
+    BEGIN
+      IF NOT GetValue(Path, StringValue) THEN
+        EXIT(FALSE);
+
+      EVALUATE(Value, StringValue);
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE GetAsDecimal@6(Path@1000 : Text;VAR Value@1002 : Decimal) : Boolean;
+    VAR
+      StringValue@1001 : Text;
+    BEGIN
+      IF NOT GetValue(Path, StringValue) THEN
+        EXIT(FALSE);
+
+      EVALUATE(Value, StringValue);
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE GetValue@7(Path@1000 : Text;VAR Value@1001 : Text) : Boolean;
+    VAR
+      Token@1002 : DotNet "'Newtonsoft.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed'.Newtonsoft.Json.Linq.JToken";
+    BEGIN
+      Token := JObject.SelectToken(Path);
+      IF ISNULL(Token) THEN
+        EXIT(FALSE);
+
+      Value := Token.ToString;
+      EXIT(TRUE);
+    END;
+
+    EVENT JObject@1000::PropertyChanged@123(sender@1001 : Variant;e@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.ComponentModel.PropertyChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT JObject@1000::PropertyChanging@124(sender@1001 : Variant;e@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.ComponentModel.PropertyChangingEventArgs");
+    BEGIN
+    END;
+
+    EVENT JObject@1000::ListChanged@125(sender@1001 : Variant;e@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.ComponentModel.ListChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT JObject@1000::AddingNew@126(sender@1001 : Variant;e@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.ComponentModel.AddingNewEventArgs");
+    BEGIN
+    END;
+
+    EVENT JObject@1000::CollectionChanged@127(sender@1001 : Variant;e@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Collections.Specialized.NotifyCollectionChangedEventArgs");
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

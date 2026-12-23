@@ -1,0 +1,41 @@
+OBJECT Codeunit 6086257 CTS-CDN E-Doc. Cr.M. Delivery
+{
+  OBJECT-PROPERTIES
+  {
+    Date=15-03-21;
+    Time=01:00:00;
+    Version List=DNW17.00.00.2.00;
+  }
+  PROPERTIES
+  {
+    TableNo=114;
+    OnRun=VAR
+            Document@1001 : Record 6086229;
+            DocMgt@1002 : Codeunit 6086223;
+            XmlDoc@1000 : Codeunit 6192820;
+            DOProxy@1004 : Codeunit 6086229;
+            ReadStream@1003 : InStream;
+          BEGIN
+            IF Document.FindDocumentFromRecord(Rec) THEN BEGIN
+              IF Document.Status <> Document.Status::Draft THEN BEGIN
+                DOProxy.SetDeliveryResponse(FALSE,'');
+                EXIT;
+              END;
+
+              Document.GetXmlFileAsStream(ReadStream);
+              XmlDoc.LoadFromStream(ReadStream);
+              DocMgt.SendDocument(Document,XmlDoc);
+
+              DOProxy.SetDeliveryResponse(TRUE,'');
+            END;
+          END;
+
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,370 @@
+OBJECT Page 6225515 CTS-CDN eBilling Resp. Card
+{
+  OBJECT-PROPERTIES
+  {
+    Date=16-09-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=aFakturering svar;
+               DEU=eAbrechnungsantwort;
+               ENU=eBilling Response;
+               ESP=Respuesta de eFacturaci¢n;
+               FIN=eLaskutus Vastaus;
+               FRA=RÇponse e-Facture;
+               NLD=eFacturatie Respons;
+               NOR=eFaktureringssvar;
+               PLK=Odpowied´ na e-fakturowanie;
+               SVE=eFaktureringssvar;
+               PTG=Resposta de eFaturaá∆o];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6225516;
+    PageType=Card;
+    OnQueryClosePage=BEGIN
+                       IF (Direction = Direction::Outgoing) AND ("Document Status" = "Document Status"::Draft) THEN
+                         IF  CONFIRM(EDocNotSendQst) THEN
+                           EXIT(TRUE)
+                         ELSE
+                           EXIT(FALSE);
+                     END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           ShowSend := "Document Status" = "Document Status"::Draft;
+                           ShowResend := "Document Status" IN ["Document Status"::NotValid,"Document Status"::Failed];
+                           CurrPage.Reason.PAGE.SetXMLStructure("XML Structure Code");
+                           ResponseCodeName := CodeListMgt.GetCodelistValueName(Rec,Rec.FIELDNO("Response CodeList Code"),"Response CodeList Code");
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 31      ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 35      ;1   ;Action    ;
+                      Name=ValidationLog;
+                      CaptionML=[DAN=Valideringslog;
+                                 DEU=Validierungsprotokoll;
+                                 ENU=Validation Log;
+                                 ESP=Registro de validaci¢n;
+                                 FIN=Validointiloki;
+                                 FRA=Journal de validation;
+                                 NLD=Validatie logboek;
+                                 NOR=Valideringslogg;
+                                 PLK=Dziennik walidacji;
+                                 SVE=Valideringslogg;
+                                 PTG=Log Validaá∆o];
+                      ToolTipML=[DAN=èbner valideringsloggen for XML-strukturfejl relateret til eDokumentet.;
+                                 DEU=ôffnet das Validierungsprotokoll fÅr die XML-Strukturfehler im bei der eDokument-Verarbeitung.;
+                                 ENU=Opens the validation log for the XML structure errors related to the eDocument processing.;
+                                 ESP=Abre el registro de validaci¢n para los errores de estructura XML relacionados con el procesamiento de eDocumentos.;
+                                 FIN=Avaa eDokumentin kÑsittelyyn liittyvien XML-rakennevirheiden vahvistuslokin.;
+                                 FRA=Ouvre le journal de validation pour les erreurs de structure XML liÇes au traitement du e-Document.;
+                                 NLD=Opent het validatielogboek voor de XML-structuurfouten die verband houden met de eDocument-verwerking.;
+                                 NOR=èpner valideringsloggen for XML-strukturfeil relatert til eDocumentet.;
+                                 PLK=Otwiera dziennik walidacji bà©d¢w struktury XML powi•zanych z przetwarzaniem e-dokumentu.;
+                                 SVE=ôppnar valideringsloggen fîr XML-strukturfel relaterade till eDokument hanteringen.;
+                                 PTG=Abre o log de validaá∆o para erros de estrutura XML relacionados ao processamento do eDocumento.];
+                      ApplicationArea=#Basic,#Suite;
+                      Image=Log;
+                      OnAction=VAR
+                                 eValidationLogList@1000 : Page 6225560;
+                                 ValidationLog@1001 : Record 6225560;
+                               BEGIN
+                                 ValidationLog.SETRANGE("Header Record ID",Rec.RECORDID);
+                                 eValidationLogList.SETTABLEVIEW(ValidationLog);
+                                 eValidationLogList.RUNMODAL;
+                               END;
+                                }
+      { 39      ;1   ;Action    ;
+                      Name=Resend;
+                      CaptionML=[DAN=Send igen;
+                                 DEU=Erneut senden;
+                                 ENU=Resend;
+                                 ESP=Reenviar;
+                                 FIN=LÑhetÑ Uudelleen;
+                                 FRA=Renvoyer;
+                                 NLD=Opnieuw verzenden;
+                                 NOR=Send pÜ nytt;
+                                 PLK=Wyòlij ponownie;
+                                 SVE=Skicka igen;
+                                 PTG=Reenviar];
+                      Promoted=Yes;
+                      Visible=ShowResend;
+                      PromotedIsBig=Yes;
+                      Image=Reuse;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 NetworkDocMgt@1000 : Codeunit 6225516;
+                               BEGIN
+                                 NetworkDocMgt.ValidateAndResendEDocument(Rec);
+                               END;
+                                }
+      { 38      ;1   ;Action    ;
+                      Name=Send;
+                      CaptionML=[DAN=Send;
+                                 DEU=Senden;
+                                 ENU=Send;
+                                 ESP=Enviar;
+                                 FIN=LÑhetÑ;
+                                 FRA=Envoyer;
+                                 NLD=Verzenden;
+                                 NOR=Send;
+                                 PLK=Wyòlij;
+                                 SVE=Skicka;
+                                 PTG=Enviar];
+                      Promoted=Yes;
+                      Visible=ShowSend;
+                      PromotedIsBig=Yes;
+                      Image=SendTo;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 NetworkDocMgt@1000 : Codeunit 6225516;
+                               BEGIN
+                                 NetworkDocMgt.ValidateAndResendEDocument(Rec);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                GroupType=Group }
+
+    { 34  ;2   ;Field     ;
+                SourceExpr="No.";
+                Editable=FALSE }
+
+    { 33  ;2   ;Field     ;
+                SourceExpr=Type;
+                Editable=FALSE }
+
+    { 30  ;2   ;Field     ;
+                SourceExpr=Direction;
+                Editable=FALSE }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="Document Status";
+                Editable=FALSE }
+
+    { 9   ;2   ;Field     ;
+                Name=BusinessRecID;
+                CaptionML=[DAN=Forretningspost;
+                           DEU=GeschÑftsdatensatz;
+                           ENU=Business Record;
+                           ESP=Registro negocio;
+                           FIN=Yritystieto;
+                           FRA=ID enregistrement;
+                           NLD=Bedrijfsrecord;
+                           NOR=Forretningspost;
+                           PLK=Rekord biznesowy;
+                           SVE=AffÑrsregister;
+                           PTG=Registo Comercial];
+                ToolTipML=[DAN=Angiver oplysninger om det relaterede forretningsdokument.;
+                           DEU=Gibt Informationen zum zugehîrigen GeschÑftsdokument an.;
+                           ENU=Specifies information about the related business document.;
+                           ESP=Especifica informaci¢n sobre el documento negocio relacionado.;
+                           FIN=MÑÑrittÑÑ tiedot liittyvÑstÑ liikeasiakirjasta.;
+                           FRA=SpÇcifie des informations sur le document commercial associÇ.;
+                           NLD=Specificeert informatie over het gerelateerde bedrijfsdocument.;
+                           NOR=Angir informasjon om det relaterte forretningsdokumentet.;
+                           PLK=Okreòla informacje o powi•zanym dokumencie biznesowym.;
+                           SVE=Anger information om det relaterade affÑrsdokumentet.;
+                           PTG=Especifica informaá‰es sobre o documento comercial relacionado.];
+                SourceExpr=FindEntriesMgmt.GetBusinessRecordDescription("Business Record ID");
+                Editable=FALSE;
+                OnDrillDown=BEGIN
+                              FindEntriesMgmt.BusinessRecordRunPageModal("Business Record ID");
+                            END;
+                             }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Document ID" }
+
+    { 27  ;2   ;Field     ;
+                SourceExpr="Issue Date" }
+
+    { 28  ;2   ;Field     ;
+                SourceExpr="Issue Time" }
+
+    { 3   ;1   ;Group     ;
+                CaptionML=[DAN=Svar;
+                           DEU=Antwort;
+                           ENU=Response;
+                           ESP=Respuesta;
+                           FIN=Vastaus;
+                           FRA=RÇponse;
+                           NLD=Respons;
+                           NOR=Svar;
+                           PLK=Odpowied´;
+                           SVE=Svar;
+                           PTG=Resposta];
+                GroupType=Group }
+
+    { 7   ;2   ;Field     ;
+                Name=Resp2;
+                SourceExpr="Response CodeList Code";
+                OnValidate=BEGIN
+                             ResponseCodeName := CodeListMgt.GetCodelistValueName(Rec,Rec.FIELDNO("Response CodeList Code"),"Response CodeList Code");
+                           END;
+
+                OnLookup=BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValues(Rec,Rec.FIELDNO("Response CodeList Code"),Text));
+                         END;
+                          }
+
+    { 15  ;2   ;Field     ;
+                Name=ResponseDescription;
+                CaptionML=[DAN=Navn;
+                           DEU=Name;
+                           ENU=Name;
+                           ESP=Nombre;
+                           FIN=Nimi;
+                           FRA=Nom;
+                           ITA=Nome;
+                           NLD=Naam;
+                           NOR=Navn;
+                           PLK=Nazwa;
+                           SVE=Namn;
+                           PTG=Nome];
+                SourceExpr=ResponseCodeName;
+                Editable=FALSE }
+
+    { 16  ;2   ;Field     ;
+                SourceExpr="Response Code List Agency ID";
+                Importance=Additional }
+
+    { 17  ;2   ;Field     ;
+                SourceExpr="Response Code List ID";
+                Importance=Additional }
+
+    { 18  ;2   ;Field     ;
+                SourceExpr="Response Reference ID" }
+
+    { 19  ;2   ;Field     ;
+                SourceExpr="Response Effective Date" }
+
+    { 8   ;1   ;Part      ;
+                Name=Reason;
+                CaptionML=[DAN=èrsager;
+                           DEU=GrÅnde;
+                           ENU=Reasons;
+                           ESP=Motivos;
+                           FIN=Syy;
+                           FRA=Les raisons;
+                           NLD=Redenen;
+                           NOR=èrsak;
+                           PLK=Przyczyny;
+                           SVE=Orsak;
+                           PTG=Motivos];
+                SubPageLink=Header Type=FIELD(Type),
+                            Document No.=FIELD(No.),
+                            Header Table No.=CONST(6225516);
+                PagePartID=Page6225656;
+                PartType=Page }
+
+    { 29  ;1   ;Group     ;
+                CaptionML=[DAN=Reference;
+                           DEU=Referenz;
+                           ENU=Reference;
+                           ESP=Referencia;
+                           FIN=Viite;
+                           FRA=RÇfÇrence;
+                           NLD=Referentie;
+                           NOR=Referanse;
+                           PLK=Odwoàanie;
+                           SVE=Referens;
+                           PTG=Referància];
+                GroupType=Group }
+
+    { 20  ;2   ;Field     ;
+                SourceExpr="Reference Document ID" }
+
+    { 21  ;2   ;Field     ;
+                SourceExpr="Reference Issue Date" }
+
+    { 22  ;2   ;Field     ;
+                SourceExpr="Reference Copy" }
+
+    { 23  ;2   ;Field     ;
+                SourceExpr="Reference UUID" }
+
+    { 24  ;2   ;Field     ;
+                SourceExpr="Ref. Document Type Code" }
+
+    { 25  ;2   ;Field     ;
+                SourceExpr="Ref. Doc. Type List Agency ID" }
+
+    { 26  ;2   ;Field     ;
+                SourceExpr="Ref. Document Type List ID" }
+
+    { 32  ;1   ;Group     ;
+                CaptionML=[DAN=Teknisk information;
+                           DEU=Technische Informationen;
+                           ENU=Technical Information;
+                           ESP=Informaci¢n tÇcnica;
+                           FIN=TeknisiÑ Tietoja;
+                           FRA=Information technique;
+                           NLD=Technische informatie;
+                           NOR=Teknisk informasjon;
+                           PLK=Informacje techniczne;
+                           SVE=Teknisk information;
+                           PTG=Informaá∆o TÇcnica];
+                GroupType=Group }
+
+    { 36  ;2   ;Field     ;
+                SourceExpr="Created at";
+                Editable=FALSE }
+
+    { 37  ;2   ;Field     ;
+                SourceExpr="Updated at";
+                Editable=FALSE }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="XML Structure Code";
+                Editable=FALSE }
+
+    { 10  ;2   ;Field     ;
+                SourceExpr="Vendor Endpoint Id";
+                Editable=FALSE }
+
+    { 11  ;2   ;Field     ;
+                SourceExpr="Vendor Endpoint Scheme";
+                Editable=FALSE }
+
+    { 12  ;2   ;Field     ;
+                SourceExpr="Vendor Endpoint Sch. CodeList";
+                Importance=Additional;
+                Editable=FALSE }
+
+    { 13  ;2   ;Field     ;
+                SourceExpr="Customer Endpoint Id";
+                Editable=FALSE }
+
+    { 14  ;2   ;Field     ;
+                SourceExpr="Customer Endpoint Scheme";
+                Editable=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      CodeListMgt@1000 : Codeunit 6225602;
+      ShowSend@1001 : Boolean;
+      ShowResend@1002 : Boolean;
+      EDocNotSendQst@1003 : TextConst 'DAN=eDokumentet blev ikke sendt. Er du sikker pÜ, at du vil lukke siden?;DEU=Das eDokument wurde nicht gesendet. Mîchten Sie die Seite wirklich schlie·en?;ENU=The eDocument was not sent. Are you sure you want to close the page?;ESP=El eDocumento no se ha enviado. ®Est† seguro de que desea cerrar la p†gina?;FIN=eDokumenttia ei lÑhetetty. Haluatko varmasti sulkea sivun?;FRA=eDocument n''a pas ÇtÇ envoyÇ. Etes-vous sñr de vouloir fermer la pageˇ?;NLD=Het eDocument is niet verzonden. Weet u zeker dat u de pagina wilt sluiten?;NOR=eDokumentet ble ikke sendt. Er du sikker pÜ at du vil lukke siden?;PLK=E-dokument nie zostaà wysàany. Czy na pewno chcesz zamkn•Ü stron©?;SVE=eDokumentet skickades inte. ér du sÑker pÜ att du vill stÑnga sidan?;PTG=O eDocumento n∆o foi enviado. Tem certeza de que deseja fechar a p†gina?';
+      ResponseCodeName@1004 : Text;
+      FindEntriesMgmt@1005 : Codeunit 6225590;
+
+    BEGIN
+    END.
+  }
+}
+

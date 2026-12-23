@@ -1,0 +1,118 @@
+OBJECT Codeunit 6175352 CDO Azure Blob Storage
+{
+  OBJECT-PROPERTIES
+  {
+    Date=02-12-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CoreAzureBlobStorageMgt@1001 : Codeunit 6192868;
+      ContainerName@1002 : Text;
+      SetupCoreAzureMgtIsDone@1000 : Boolean;
+      LoadFileErrorPrefixText@1003 : TextConst 'DAN=Azure Blob fejl. Filen kunne ikke indl‘ses. %1;DEU=Azure Blob Fehler. Datei konnte nicht geladen werden. %1;ENU=Azure Blob error. Could not load file. %1;ESP=Azure Blob error. Could not load file. %1;FRA=Azure Blob error. Could not load file. %1;NLD=Azure Blob-fout. Kan bestand niet laden. %1;NOR=Azure Blob feil. Kunne ikke laste filen. %1;SVE=Azure Blob fel. Kunde inte ladda fil. %1';
+      SaveFileErrorPrefixText@1004 : TextConst 'DAN=Azure Blob fejl. Kunne ikke gemme filen. %1;DEU=Azure Blob Fehler. Datei konnte nicht gespeichert werden. %1;ENU=Azure Blob error. Could not save file. %1;ESP=Azure Blob error. Could not save file. %1;FRA=Azure Blob error. Could not save file. %1;NLD=Azure Blob fout. Kan bestand %1 niet opslaan.;NOR=Azure Blob feil. Kunne ikke lagre filen. %1;SVE=Azure Blob-fel. Kunde inte spara fil. %1';
+      DeleteFileErrorPrefixText@1005 : TextConst 'DAN=Azure Blob fejl. Kunne ikke slette filen. %1;DEU=Azure Blob Fehler. Datei konnte nicht gel”scht werden. %1;ENU=Azure Blob error. Could not delete file. %1;ESP=Azure Blob error. Could not delete file. %1;FRA=Azure Blob error. Could not delete file. %1;NLD=Azure Blob-fout. Kan bestand niet verwijderen. %1;NOR=Azure Blob feil. Kunne ikke slette filen. %1;SVE=Azure Blob fel. Kunde inte ta bort fil. %1';
+
+    [External]
+    PROCEDURE TryConnect@7() : Boolean;
+    BEGIN
+      SetupCoreAzureMgt();
+      EXIT(CoreAzureBlobStorageMgt.TryConnect());
+    END;
+
+    [External]
+    PROCEDURE FileExists@4(Filename@1000 : Text) : Boolean;
+    BEGIN
+      SetupCoreAzureMgt();
+      EXIT(CoreAzureBlobStorageMgt.Exist(ContainerName,Filename));
+    END;
+
+    [External]
+    PROCEDURE LoadFile@2(Filename@1002 : Text;VAR DOTempBlob@1001 : Record 6175296);
+    VAR
+      CoreTempBlob@1000 : TEMPORARY Record 6192868;
+    BEGIN
+      SetupCoreAzureMgt();
+      IF CoreAzureBlobStorageMgt.Get(CoreTempBlob, ContainerName, Filename) THEN BEGIN
+        DOTempBlob.Blob := CoreTempBlob.Blob;
+        EXIT;
+      END;
+
+      ERROR(STRSUBSTNO(LoadFileErrorPrefixText, CoreAzureBlobStorageMgt.GetLastErrorText()));
+    END;
+
+    [External]
+    PROCEDURE SaveFile@1(Filename@1001 : Text;Blob@1002 : Variant);
+    VAR
+      CoreTempBlob@1000 : TEMPORARY Record 6192868;
+      Retries@1003 : Integer;
+      ErrorText@1004 : Text;
+    BEGIN
+      SetupCoreAzureMgt();
+      CoreTempBlob.Blob := Blob;
+
+      // Retry 3 times if the file could not be saved
+      FOR Retries := 1 TO 3 DO BEGIN
+          IF CoreAzureBlobStorageMgt.Put(CoreTempBlob, ContainerName, Filename) THEN
+              EXIT;
+
+          ErrorText := CoreAzureBlobStorageMgt.GetLastErrorText();
+          // Check if error message contains the error code  AuthenticationFailed
+          // If so, retry
+          IF STRPOS(ErrorText, 'AuthenticationFailed') = 0 THEN
+              Retries := 3;
+      END;
+
+      // Could not save the file - show error message
+      ERROR(STRSUBSTNO(SaveFileErrorPrefixText, CoreAzureBlobStorageMgt.GetLastErrorText()));
+    END;
+
+    [External]
+    PROCEDURE DeleteFile@3(Filename@1000 : Text);
+    VAR
+      ErrorText@1001 : Text;
+    BEGIN
+      SetupCoreAzureMgt();
+      IF CoreAzureBlobStorageMgt.Delete(ContainerName, Filename) THEN
+          EXIT;
+
+      ErrorText := CoreAzureBlobStorageMgt.GetLastErrorText();
+      // Check if the error message contains the status code 404 (Not Found)
+      IF STRPOS(ErrorText, '404') > 0 THEN
+          EXIT;
+
+      ERROR(STRSUBSTNO(DeleteFileErrorPrefixText, ErrorText));
+    END;
+
+    LOCAL PROCEDURE SetupCoreAzureMgt@5();
+    VAR
+      DOSetup@1000 : Record 6175281;
+    BEGIN
+      IF SetupCoreAzureMgtIsDone THEN
+        EXIT;
+
+      DOSetup.GET();
+      DOSetup.TESTFIELD("Azure Storage Account Name");
+      DOSetup.TESTFIELD("Azure Storage Account Key");
+      DOSetup.TESTFIELD("Azure Blob Container Name");
+
+      CoreAzureBlobStorageMgt.SetStorageAccountName(DOSetup."Azure Storage Account Name");
+      CoreAzureBlobStorageMgt.SetStorageAccountKey(DOSetup."Azure Storage Account Key");
+      ContainerName := DOSetup."Azure Blob Container Name";
+      SetupCoreAzureMgtIsDone := TRUE;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

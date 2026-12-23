@@ -1,0 +1,940 @@
+OBJECT Codeunit 6086279 CTS-CDN OIOUBL Sv. Cr.Memo
+{
+  OBJECT-PROPERTIES
+  {
+    Date=09-09-25;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    TableNo=5994;
+    Permissions=TableData 6086229=m;
+    OnRun=VAR
+            XmlDoc@1000 : Codeunit 6192820;
+            DOProxy@1010 : Codeunit 6086229;
+            WriteStream@1007 : OutStream;
+            RecordRef@1009 : RecordRef;
+            Filename@1008 : Text[1024];
+            ReadStream@1011 : InStream;
+            DocCreated@1001 : Boolean;
+          BEGIN
+            IF CDNDocument.FindDocumentFromRecord(Rec) AND
+              (CDNDocument.Status IN [CDNDocument.Status::InProcess,CDNDocument.Status::Sent,CDNDocument.Status::Successful])
+            THEN BEGIN
+              IF GUIALLOWED THEN
+                MESSAGE(DocInProcessErr,CDNDocument.TABLECAPTION,CDNDocument."CDN GUID");
+              CDNDocument.GetXmlFileAsStream(ReadStream);
+              XmlDoc.LoadFromStream(ReadStream);
+            END ELSE BEGIN
+              CDNCustomerSetup.GET("Bill-to Customer No.");
+
+              IF CDNExportMgt.IsCDNNemHandelActive THEN
+                CDNNetworkProfile.FindNetworkProfile(CDNOIOUBLMgt.GetNetworkName,GetProcessID,GetDocumentID,FALSE)
+              ELSE
+                CDNNetworkProfile.FindLocalNetworkProfile(CDNOIOUBLMgt.GetNetworkName,GetProcessID,GetDocumentID);
+
+              CurrencyCode := CDNIsoMgt.GetCurrencyCodeISO4217(Rec."Currency Code");
+              DocCreated := CDNExportMgt.InitializeRecords(Rec,CDNNetworkProfile,CDNParticipation,CDNParticipIdType,ReceiverIdType,ReceiverIdValue,CDNDocument);
+              GetTotals(Rec);
+
+              // Create XML Document
+              ExportToXMLDoc(Rec,XmlDoc);
+
+              IF DocCreated THEN BEGIN
+                CDNDocument."XML File".CREATEOUTSTREAM(WriteStream);
+                XmlDoc.SaveToStream(WriteStream);
+                CDNDocument.MODIFY;
+              END;
+            END;
+
+            IF DocCreated THEN
+              Filename := CDNDocument.GetGUIDFilename
+            ELSE
+              Filename := CDNExportMgt.GetNewGUIDFilename;
+
+            RecordRef.GETTABLE(Rec);
+            DOProxy.SetExportResponse(RecordRef,XmlDoc,Filename);
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CDNNetworkProfile@1000 : Record 6086222;
+      CDNOIOUBLMgt@1001 : Codeunit 6086270;
+      SalesLine@1002 : Record 37;
+      TempVATAmtLine@1003 : TEMPORARY Record 290;
+      TempVATProdPostingGrCat@1004 : TEMPORARY Record 324;
+      CDNExportMgt@1005 : Codeunit 6086234;
+      CDNIsoMgt@1006 : Codeunit 6086233;
+      XmlExportMgt@1007 : Codeunit 6086231;
+      CDNParticipation@1012 : TEMPORARY Record 6086225;
+      CDNParticipIdType@1011 : Record 6086224;
+      CDNDocument@1010 : Record 6086229;
+      ReceiverIdType@1009 : Record 6086224;
+      ReceiverIdValue@1008 : Text[250];
+      GLSetup@1013 : Record 98;
+      DocInProcessErr@6086000 : TextConst 'DAN=%1 %2 er allerede sendt.;DEU=%1 %2 wurde bereits gesendet.;ENU=%1 %2 has already been sent.;ESP=%1 %2 ya se ha enviado.;FIN=%1 %2 on jo l„hetetty.;FRA=%1 %2 a d‚j… ‚t‚ envoy‚.;NLD=%1 %2 is al verzonden.;NOR=%1 %2 er allerede sendt.;PLK=%1 %2 zostaˆ ju¾ wysˆany.;SVE=%1 %2 har redan skickats.;PTG=%1 %2 j  foram enviados.';
+      CurrencyCode@6086220 : Code[10];
+      CDNCustomerSetup@6086221 : Record 6086236;
+      FormatUtils@1014 : Codeunit 6252183;
+
+    LOCAL PROCEDURE ExportToXMLDoc@6085581(ServiceCrMemoHeader@1000 : Record 5994;VAR XmlDoc@6085573 : Codeunit 6192820);
+    VAR
+      Namespaces@6085582 : TEMPORARY Record 6086230;
+      RootNode@6085581 : Codeunit 6192821;
+      LinesNodeList@6085580 : Codeunit 6192822;
+      RootNamespaceUrl@6085579 : Text[1024];
+      CustomizationId@6085578 : Text[1024];
+      RootNodeName@6085577 : Text[1024];
+      Handled@6085576 : Boolean;
+      HeaderHandled@6085575 : Boolean;
+      LinesHandled@6085574 : Boolean;
+    BEGIN
+      CDNNetworkProfile."Document Identifier" := GetCreditNoteDocumentID;
+      CDNOIOUBLMgt.InitializeOIOUBLXmlDoc(XmlDoc,RootNode,CDNNetworkProfile);
+
+      // Create Header with Events
+      OnBeforeCreateHeader(ServiceCrMemoHeader,XmlDoc,RootNode,HeaderHandled);
+      IF NOT HeaderHandled THEN
+        CreateHeader(ServiceCrMemoHeader,XmlDoc,RootNode);
+      OnAfterCreateHeader(ServiceCrMemoHeader,XmlDoc,RootNode);
+
+      // Create Lines with Events
+      OnBeforeCreateLines(ServiceCrMemoHeader,XmlDoc,RootNode,LinesHandled);
+      IF NOT LinesHandled THEN
+        CreateLines(ServiceCrMemoHeader,XmlDoc,RootNode,LinesNodeList);
+      OnAfterCreateLines(ServiceCrMemoHeader,XmlDoc,LinesNodeList);
+    END;
+
+    LOCAL PROCEDURE "--- Data Gatherers ---"@6085586();
+    BEGIN
+    END;
+
+    LOCAL PROCEDURE FindNetworkProfile@6085573();
+    BEGIN
+      CDNNetworkProfile.RESET;
+      CDNNetworkProfile.SETRANGE("Network Name",CDNOIOUBLMgt.GetNetworkName);
+      CDNNetworkProfile.SETRANGE("Process Identifier",GetProcessID);
+      CDNNetworkProfile.SETRANGE("Document Identifier",GetDocumentID);
+      CDNNetworkProfile.FINDFIRST;
+    END;
+
+    LOCAL PROCEDURE GetDocumentID@6085574() : Text[250];
+    BEGIN
+      EXIT('urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##OIOUBL-2.02::2.0');
+    END;
+
+    LOCAL PROCEDURE GetCreditNoteDocumentID@14() : Text[250];
+    BEGIN
+      EXIT('urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2::CreditNote##OIOUBL-2.02::2.0');
+    END;
+
+    LOCAL PROCEDURE GetProcessID@6085575() : Text[250];
+    BEGIN
+      IF CDNCustomerSetup."OIOUBL Process ID" <> '' THEN
+        EXIT(CDNCustomerSetup."OIOUBL Process ID")
+      ELSE
+        EXIT('Procurement-BilSim-1.0');
+    END;
+
+    LOCAL PROCEDURE CreateHeader@43(ServiceCrMemoHeader@1018 : Record 5994;VAR XmlDoc@1003 : Codeunit 6192820;VAR RootNode@1004 : Codeunit 6192821);
+    VAR
+      InvoicePeriod@1000 : Codeunit 6192821;
+      TempNode@1001 : Codeunit 6192821;
+      TempNode2@1002 : Codeunit 6192821;
+      TempNode3@1026 : Codeunit 6192821;
+      Customer@6085575 : Record 18;
+      ShipToAddress@6085576 : Record 222;
+      Salesperson@1012 : Record 13;
+      ServiceCrMemoLine@1009 : Record 5995;
+      SalesCommentLine@6086003 : Record 44;
+      TempBlob@6086007 : TEMPORARY Record 6192868;
+      CustomisationId@1006 : Text[1024];
+      FinancialInstitutionBranchID@1008 : Text[1024];
+      ShipToGLN@1011 : Text[13];
+      PaymentTermsText@1014 : Text[1024];
+      PaymentType@1019 : 'Bank,KID,FIK';
+      AccountID@1020 : Code[50];
+      PaymentID@6085580 : Integer;
+      DiscountPercentage@6085583 : Decimal;
+      InvoiceDiscountAmount@1017 : Decimal;
+      PaymentTermsHandled@1015 : Boolean;
+      HeaderDiscountHandled@1007 : Boolean;
+      AdditionalDocRefHandled@1021 : Boolean;
+      PartiesHandled@1016 : Boolean;
+      DeliveryHandled@1010 : Boolean;
+      PaymMeansHandled@1005 : Boolean;
+      TaxTotalHandled@1013 : Boolean;
+      LegalMonetaryHandled@1022 : Boolean;
+      OrderReferenceHandled@1023 : Boolean;
+      AccountingSupplierPartyHandled@1024 : Boolean;
+      AccountingCustomerPartyHandled@1025 : Boolean;
+      HeaderNotesHandled@6086006 : Boolean;
+      AdditionalDocRefLoaded@6086008 : Boolean;
+      ReadStream@6086222 : InStream;
+      Filename@6086221 : Text[1024];
+      ID@6086220 : Text[1024];
+      OrderReferenceID@6086001 : Code[50];
+      OrderReferenceSalesOrderID@6086000 : Code[50];
+      PaymentIDText@6086002 : Text[1024];
+      CRChar@6086005 : Char;
+      LFChar@6086004 : Char;
+      InstructionID@1028 : Text[1024];
+      PaymentDueDate@1027 : Date;
+      SalesPersonHandled@6086223 : Boolean;
+      Amount@1029 : Decimal;
+      AmountInclVAT@1030 : Decimal;
+      TempFile@6086225 : TEMPORARY Record 6192839;
+      TempFilesLoaded@6086224 : Boolean;
+    BEGIN
+      AppendChildNodeTo(RootNode,'cbc','ID',ServiceCrMemoHeader."No.",TRUE);
+      AppendChildNodeTo(RootNode,'cbc','IssueDate',FORMAT(ServiceCrMemoHeader."Posting Date",0,9),TRUE);
+
+      OnBeforeSetHeaderNotes(ServiceCrMemoHeader,RootNode,HeaderNotesHandled);
+      IF NOT HeaderNotesHandled THEN
+        SetHeaderNotes(ServiceCrMemoHeader,RootNode);
+
+      AppendChildNodeTo(RootNode,'cbc','DocumentCurrencyCode',CurrencyCode,TRUE);
+
+      // Order Reference
+      OrderReferenceID := FormatUtils.GetExternalDocumentNoOrYourReference(ServiceCrMemoHeader);
+
+      OnBeforeSetOrderReference(ServiceCrMemoHeader,OrderReferenceID,OrderReferenceSalesOrderID,OrderReferenceHandled);
+      IF NOT OrderReferenceHandled THEN
+        CDNOIOUBLMgt.CreateOrderReference(RootNode,OrderReferenceID,OrderReferenceSalesOrderID,ServiceCrMemoHeader."Posting Date");
+      OnAfterSetOrderReference(ServiceCrMemoHeader,RootNode);
+
+      // Additional Document Reference
+      OnBeforeCreateAdditionalDocRef(ServiceCrMemoHeader,XmlDoc,RootNode,AdditionalDocRefHandled);
+
+      OnCreateAdditionalDocRef(ServiceCrMemoHeader,TempBlob,Filename,ID,AdditionalDocRefLoaded);
+      IF (NOT AdditionalDocRefHandled) AND AdditionalDocRefLoaded THEN BEGIN
+        TempBlob.Blob.CREATEINSTREAM(ReadStream);
+        CDNOIOUBLMgt.CreateAdditionalDocRef(RootNode,ReadStream,Filename,ID);
+      END;
+
+      CDNExportMgt.LoadTempFilesForAdditionalDocument(ServiceCrMemoHeader,TempFile,TempFilesLoaded);
+      IF (TempFilesLoaded) AND (NOT TempFile.ISEMPTY) THEN BEGIN
+        TempFile.SETAUTOCALCFIELDS(Data);
+        TempFile.FINDSET;
+        REPEAT
+          ID := CREATEGUID;
+          Filename := TempFile.Name;
+          TempFile.Data.CREATEINSTREAM(ReadStream);
+          CDNOIOUBLMgt.CreateAdditionalDocRef(RootNode,ReadStream,Filename,ID);
+        UNTIL TempFile.NEXT = 0;
+      END;
+
+      OnAfterCreateAdditionalDocRef(ServiceCrMemoHeader,XmlDoc,RootNode);
+
+      // Parties
+      OnBeforeCreateParties(ServiceCrMemoHeader,XmlDoc,RootNode,PartiesHandled);
+      IF NOT PartiesHandled THEN BEGIN
+        IF CDNCustomerSetup."Use Sell-to Information" THEN
+          Customer.GET(ServiceCrMemoHeader."Customer No.")
+        ELSE
+          Customer.GET(ServiceCrMemoHeader."Bill-to Customer No.");
+
+        OnBeforeGetSalesPerson(ServiceCrMemoHeader,Salesperson,SalesPersonHandled);
+        IF NOT SalesPersonHandled THEN
+          IF ServiceCrMemoHeader."Salesperson Code" <> '' THEN
+            Salesperson.GET(ServiceCrMemoHeader."Salesperson Code");
+
+        CDNOIOUBLMgt.CreateAccountingSupplierParty(RootNode,CDNParticipation,CDNParticipIdType,Salesperson);
+        IF CDNCustomerSetup."Use Doc. Info. CustomerParty" THEN
+          CDNOIOUBLMgt.CreateAccountingCustomerPartyWithDocInfo(RootNode,Customer,ReceiverIdType,ReceiverIdValue,ServiceCrMemoHeader)
+        ELSE
+          CDNOIOUBLMgt.CreateAccountingCustomerParty(RootNode,Customer,ReceiverIdType,ReceiverIdValue,ServiceCrMemoHeader);
+      END;
+      OnAfterCreateParties(ServiceCrMemoHeader,XmlDoc,RootNode);
+
+      // Delivery
+      OnBeforeCreateDelivery(ServiceCrMemoHeader,XmlDoc,RootNode,DeliveryHandled);
+      IF NOT DeliveryHandled THEN BEGIN
+        GetShipToAddress(ServiceCrMemoHeader,ShipToAddress,ShipToGLN);
+        CDNOIOUBLMgt.CreateDelivery(RootNode,ShipToGLN,CALCDATE('<0D>'),ShipToAddress);
+      END;
+
+      //Payment Means
+      PaymentDueDate := ServiceCrMemoHeader."Due Date";
+      OnSetPaymentMeans(ServiceCrMemoHeader,RootNode,PaymentType,PaymentIDText,AccountID,FinancialInstitutionBranchID,InstructionID,PaymentDueDate,PaymMeansHandled);
+      IF NOT PaymMeansHandled THEN
+        CDNOIOUBLMgt.CreatePaymentMeans(
+          RootNode,PaymentType,PaymentIDText,AccountID,FinancialInstitutionBranchID,ServiceCrMemoHeader."Payment Terms Code",InstructionID,PaymentDueDate);
+
+      Amount := GetAmount(ServiceCrMemoHeader);
+      AmountInclVAT := GetAmountInclVAT(ServiceCrMemoHeader);
+
+      // Payment Terms
+      OnBeforePaymentTerms(ServiceCrMemoHeader,RootNode,PaymentTermsText,PaymentTermsHandled);
+      IF NOT PaymentTermsHandled THEN BEGIN
+        PaymentTermsText := GetPaymentTermsNote(ServiceCrMemoHeader);
+        CDNOIOUBLMgt.CreatePaymentTerms(RootNode,PaymentTermsText,AmountInclVAT,CurrencyCode);
+      END;
+
+      // Allowance Charge
+      InvoiceDiscountAmount := GetInvoiceDiscountAmount(ServiceCrMemoHeader);
+
+      OnBeforeCreateHeaderDiscounts(ServiceCrMemoHeader,RootNode,HeaderDiscountHandled);
+      IF NOT HeaderDiscountHandled THEN
+        IF InvoiceDiscountAmount > 0 THEN BEGIN
+          IF TempVATAmtLine.COUNT = 1 THEN BEGIN
+            DiscountPercentage := GetInvoiceDiscountPercentage(ServiceCrMemoHeader);
+
+            ServiceCrMemoLine.SETRANGE("Document No.",ServiceCrMemoHeader."No.");
+            ServiceCrMemoLine.FINDFIRST;
+
+            CDNOIOUBLMgt.CreateSingleAllowanceCharge(RootNode,InvoiceDiscountAmount,DiscountPercentage,
+              Amount + InvoiceDiscountAmount,CurrencyCode,
+              ServiceCrMemoHeader."VAT Bus. Posting Group",ServiceCrMemoLine."VAT Prod. Posting Group",FALSE);
+          END ELSE
+            CDNOIOUBLMgt.CreateAllowanceCharge(RootNode,TempVATAmtLine,TempVATProdPostingGrCat,CurrencyCode);
+        END;
+
+      // Tax Total
+      OnBeforeCreateTaxTotal(ServiceCrMemoHeader,RootNode,TaxTotalHandled);
+      IF NOT TaxTotalHandled THEN
+        CDNOIOUBLMgt.CreateTaxTotal(RootNode,TempVATAmtLine,TempVATProdPostingGrCat,AmountInclVAT - Amount,CurrencyCode);
+
+
+      // Legal Monetary Total
+      OnBeforeCreateLegalMonetary(ServiceCrMemoHeader,RootNode,LegalMonetaryHandled);
+      IF NOT LegalMonetaryHandled THEN
+        CDNOIOUBLMgt.CreateLegalMonetaryTotal(
+          RootNode,
+          Amount + InvoiceDiscountAmount,                          // LineExtensionAmount
+          AmountInclVAT - Amount,                                  // TaxExclusiveAmount
+          AmountInclVAT,                                           // TaxInclusiveAmount
+          InvoiceDiscountAmount,                                   // AllowanceTotalAmount
+          0,                                                       // ChargeTotalAmount
+          0,                                                       // PrepaidAmount
+          0,                                                       // PayableRoundingAmount
+          AmountInclVAT,                                           // PayableAmount
+          CurrencyCode);                                           // Currency
+    END;
+
+    LOCAL PROCEDURE CreateLines@6(ServiceCrMemoHeader@1009 : Record 5994;VAR XmlDoc@1004 : Codeunit 6192820;VAR RootNode@1003 : Codeunit 6192821;VAR LinesNodeList@1005 : Codeunit 6192822);
+    VAR
+      InvoicePeriod@1002 : Codeunit 6192821;
+      InvoiceLine@1001 : Codeunit 6192821;
+      TempNode@1000 : Codeunit 6192821;
+      TempNode2@1006 : Codeunit 6192821;
+      ServiceCrMemoLine@6085573 : Record 5995;
+      DiscountPercentage@6085574 : Decimal;
+      BaseAmount@6085575 : Decimal;
+      Quantity@6085576 : Decimal;
+      UOM@6085577 : Code[10];
+      LineOrderLineNo@1007 : Integer;
+      LineOrderNo@1008 : Code[20];
+      LineHandled@1010 : Boolean;
+      SkipLine@1011 : Boolean;
+      Qty@1012 : Decimal;
+      DeliveryQuantity@1021 : Decimal;
+      DeliveryMinQuantity@1020 : Decimal;
+      DeliveryMaxQuantity@1019 : Decimal;
+      DeliveryActualDeliveryDate@1018 : Date;
+      DeliveryActualDeliveryTime@1017 : Time;
+      DeliveryTrackingID@1016 : Text[250];
+      DeliveryHandled@1015 : Boolean;
+      DeliveryNode@1014 : Codeunit 6192821;
+      CreateDelivery@1013 : Boolean;
+    BEGIN
+      ServiceCrMemoLine.RESET;
+      ServiceCrMemoLine.SETRANGE("Document No.",ServiceCrMemoHeader."No.");
+      ServiceCrMemoLine.FINDSET;
+
+      REPEAT
+        LineHandled := FALSE;
+        OnBeforeCreateLineLoop(ServiceCrMemoLine,RootNode,LineHandled);
+        SkipLine := CDNExportMgt.SkipDocumentLine(CODEUNIT::"CTS-CDN OIOUBL Sv. Cr.Memo",ServiceCrMemoLine,ServiceCrMemoHeader);
+        IF (NOT LineHandled) AND (NOT SkipLine) THEN BEGIN
+          AppendVarChildNodeTo(RootNode,InvoiceLine,'cac','CreditNoteLine','',TRUE);
+          AppendChildNodeTo(InvoiceLine,'cbc','ID',ServiceCrMemoLine."Line No.",TRUE);
+
+          SetLineNotes(InvoiceLine,ServiceCrMemoLine);
+
+          IF ServiceCrMemoLine.Quantity = 0 THEN
+            Qty := 1
+          ELSE
+            Qty := ServiceCrMemoLine.Quantity;
+
+          AppendVarChildNodeTo(InvoiceLine,TempNode,'cbc','CreditedQuantity',FORMAT(Qty,0,9),TRUE);
+          AppendAttributeTo(TempNode,'unitCode',CDNIsoMgt.GetUOMCodeUNECERec20(ServiceCrMemoLine."Unit of Measure Code"),TRUE);
+
+          AppendVarChildNodeTo(InvoiceLine,TempNode,'cbc','LineExtensionAmount',DecimalToText(ServiceCrMemoLine.Amount + ServiceCrMemoLine."Inv. Discount Amount"),TRUE);
+          AppendAttributeTo(TempNode,'currencyID',CurrencyCode,TRUE);
+
+          AppendChildNodeTo(InvoiceLine,'cbc','AccountingCost','',FALSE);
+
+          IF AppendVarChildNodeTo(InvoiceLine,InvoicePeriod,'cac','InvoicePeriod','',FALSE) THEN BEGIN
+            AppendChildNodeTo(InvoicePeriod,'cbc','StartDate','',FALSE);
+            AppendChildNodeTo(InvoicePeriod,'cbc','EndDate','',FALSE);
+            AppendChildNodeTo(InvoicePeriod,'cbc','DescriptionCode','',FALSE);
+          END;
+
+          LineOrderLineNo := GetLineOrderLineNo(ServiceCrMemoLine);
+          LineOrderNo := GetLineOrderNo(ServiceCrMemoLine);
+
+          IF AppendVarChildNodeTo(InvoiceLine,TempNode,'cac','OrderLineReference','',LineOrderLineNo > 0) THEN
+            AppendChildNodeTo(TempNode,'cbc','LineID',LineOrderLineNo,TRUE);
+
+          IF AppendVarChildNodeTo(InvoiceLine,TempNode,'cac','DocumentReference','',LineOrderNo <> '') THEN BEGIN
+            IF AppendVarChildNodeTo(TempNode,TempNode2,'cbc','ID',LineOrderNo,TRUE) THEN
+              AppendAttributeTo(TempNode2,'schemeID','',FALSE);
+
+            AppendChildNodeTo(TempNode,'cbc','DocumentTypeCode','130',TRUE);
+          END;
+
+          OnBeforeSetInvoiceLineDelivery(InvoiceLine,ServiceCrMemoLine,DeliveryQuantity,DeliveryMinQuantity,DeliveryMaxQuantity,
+            DeliveryActualDeliveryDate,DeliveryActualDeliveryTime,DeliveryTrackingID,DeliveryHandled);
+
+          CreateDelivery := (DeliveryQuantity <> 0) OR (DeliveryMinQuantity <> 0) OR (DeliveryMaxQuantity <> 0) OR
+            (DeliveryActualDeliveryDate <> 0D) OR (DeliveryActualDeliveryTime <> 0T) OR (DeliveryTrackingID <> '');
+
+          IF (NOT DeliveryHandled) AND (CreateDelivery) THEN
+            IF AppendVarChildNodeTo(InvoiceLine,DeliveryNode,'cac','Delivery','',TRUE) THEN BEGIN
+              IF DeliveryQuantity <> 0 THEN
+                AppendChildNodeTo(DeliveryNode,'cbc','Quantity',FORMAT(DeliveryQuantity,0,9),FALSE);
+              IF DeliveryMinQuantity <> 0 THEN
+                AppendChildNodeTo(DeliveryNode,'cbc','MinimumQuantity',FORMAT(DeliveryMinQuantity,0,9),FALSE);
+              IF DeliveryMaxQuantity <> 0 THEN
+                AppendChildNodeTo(DeliveryNode,'cbc','MaximumQuantity',FORMAT(DeliveryMaxQuantity,0,9),FALSE);
+              AppendChildNodeTo(DeliveryNode,'cbc','ActualDeliveryDate',FORMAT(DeliveryActualDeliveryDate,0,9),FALSE);
+              AppendChildNodeTo(DeliveryNode,'cbc','ActualDeliveryTime',FORMAT(DeliveryActualDeliveryTime,0,9),FALSE);
+              AppendChildNodeTo(DeliveryNode,'cbc','TrackingID',DeliveryTrackingID,FALSE);
+            END;
+
+          CreateTaxTotal(InvoiceLine,ServiceCrMemoLine);
+          CreateLineItem(InvoiceLine,ServiceCrMemoLine);
+        END;
+        OnAfterCreateLineLoop(ServiceCrMemoLine,InvoiceLine);
+      UNTIL ServiceCrMemoLine.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CreateLineItem@37(VAR InvoiceLineNode@1001 : Codeunit 6192821;VAR ServiceCrMemoLine@1000 : Record 5995);
+    VAR
+      ItemNode@1002 : Codeunit 6192821;
+      ClassifiedTaxCatNode@1004 : Codeunit 6192821;
+      PriceNode@1011 : Codeunit 6192821;
+      AllowanceChargeNode@1012 : Codeunit 6192821;
+      TempNode@1003 : Codeunit 6192821;
+      TempNode2@1006 : Codeunit 6192821;
+      Item@1005 : Record 27;
+      Resource@6085575 : Record 156;
+      VATBaseIdx@6085576 : Decimal;
+      InvoiceLinePriceAmount@6085577 : Decimal;
+      VatProdGrp@1008 : Code[20];
+      VatBusGrp@1009 : Code[20];
+      ServiceCrMemoHeader@1010 : Record 5994;
+      ItemPriceHandled@1007 : Boolean;
+      AreFieldsCalculated@1019 : Boolean;
+      PriceAmount@1018 : Decimal;
+      BaseQuantity@1017 : Decimal;
+      UOMCode@1016 : Code[10];
+      DiscountAmount@1015 : Decimal;
+      DiscountBaseAmount@1014 : Decimal;
+    BEGIN
+      CASE ServiceCrMemoLine.Type OF
+        ServiceCrMemoLine.Type::Item:
+          BEGIN
+            Item.GET(ServiceCrMemoLine."No.");
+
+            CDNOIOUBLMgt.CreateLineItemWithItem(InvoiceLineNode,Item,ServiceCrMemoLine.Description,
+              ServiceCrMemoLine."VAT Bus. Posting Group",ServiceCrMemoLine."VAT Prod. Posting Group");
+
+            OnBeforeSetLineItemPrice(ServiceCrMemoLine,InvoiceLineNode,PriceAmount,BaseQuantity,UOMCode,DiscountAmount,DiscountBaseAmount,CurrencyCode,AreFieldsCalculated,ItemPriceHandled);
+            IF ItemPriceHandled THEN
+              EXIT;
+
+            IF NOT AreFieldsCalculated THEN BEGIN
+              PriceAmount := ROUND((ServiceCrMemoLine.Amount + ServiceCrMemoLine."Inv. Discount Amount") / ServiceCrMemoLine.Quantity);
+              BaseQuantity := 1;
+              UOMCode := ServiceCrMemoLine."Unit of Measure Code";
+              DiscountAmount := 0;
+              DiscountBaseAmount := 0;
+            END;
+
+            CDNOIOUBLMgt.CreateLinePrice(
+              InvoiceLineNode,
+              PriceAmount,
+              BaseQuantity,
+              UOMCode,
+              DiscountAmount,
+              DiscountBaseAmount,
+              CurrencyCode);
+            EXIT;
+          END;
+
+        ServiceCrMemoLine.Type::"G/L Account":
+          BEGIN
+            CDNOIOUBLMgt.CreateGeneralLineItem(InvoiceLineNode,'',ServiceCrMemoLine.Description,ServiceCrMemoLine."No.",
+              ServiceCrMemoLine."VAT Bus. Posting Group",ServiceCrMemoLine."VAT Prod. Posting Group");
+          END;
+
+        ServiceCrMemoLine.Type::Resource:
+          BEGIN
+            Resource.GET(ServiceCrMemoLine."No.");
+            CDNOIOUBLMgt.CreateGeneralLineItem(InvoiceLineNode,Resource.Name,ServiceCrMemoLine.Description,ServiceCrMemoLine."No.",
+              ServiceCrMemoLine."VAT Bus. Posting Group",ServiceCrMemoLine."VAT Prod. Posting Group");
+          END;
+
+        ELSE
+          BEGIN
+            IF ServiceCrMemoLine.Type = ServiceCrMemoLine.Type::" " THEN BEGIN
+              VatBusGrp := '';
+              VatProdGrp := '';
+            END ELSE BEGIN
+              VatProdGrp := ServiceCrMemoLine."VAT Prod. Posting Group";
+              VatBusGrp := ServiceCrMemoLine."VAT Bus. Posting Group";
+            END;
+
+            IF ServiceCrMemoLine."No." = '' THEN
+              CDNOIOUBLMgt.CreateGeneralLineItem(InvoiceLineNode,ServiceCrMemoLine.Description,ServiceCrMemoLine.Description,'TEXT',
+                VatBusGrp,VatProdGrp)
+            ELSE
+              CDNOIOUBLMgt.CreateGeneralLineItem(InvoiceLineNode,ServiceCrMemoLine.Description,ServiceCrMemoLine.Description,ServiceCrMemoLine."No.",
+                VatBusGrp,VatProdGrp);
+          END;
+      END;
+
+      // No matter what type we create the price.
+      IF ServiceCrMemoLine.Quantity = 0 THEN
+        InvoiceLinePriceAmount := 0
+      ELSE
+        InvoiceLinePriceAmount := (ServiceCrMemoLine.Amount + ServiceCrMemoLine."Inv. Discount Amount") / ServiceCrMemoLine.Quantity;
+
+      CDNOIOUBLMgt.CreateLinePrice(
+        InvoiceLineNode,
+        InvoiceLinePriceAmount,
+        1,
+        ServiceCrMemoLine."Unit of Measure Code",
+        0,
+        0,
+        CurrencyCode);
+    END;
+
+    LOCAL PROCEDURE CreateTaxTotal@6086000(VAR InvoiceLineNode@6086001 : Codeunit 6192821;VAR ServiceCrMemoLine@6086000 : Record 5995);
+    VAR
+      TaxTotalNode@6086002 : Codeunit 6192821;
+      TaxAmountNode@6086003 : Codeunit 6192821;
+      TaxSubTotalNode@6086004 : Codeunit 6192821;
+      TaxableAmountNode@6086005 : Codeunit 6192821;
+      TaxAmount2Node@6086006 : Codeunit 6192821;
+      TaxCategoryNode@6086007 : Codeunit 6192821;
+      IDNode@6086008 : Codeunit 6192821;
+      TaxSchemeNode@6086009 : Codeunit 6192821;
+      IDNode2@6086010 : Codeunit 6192821;
+    BEGIN
+      AppendVarChildNodeTo(InvoiceLineNode,TaxTotalNode,'cac','TaxTotal','',TRUE);
+
+      AppendVarChildNodeTo(TaxTotalNode,TaxAmountNode,'cbc','TaxAmount',DecimalToText(ServiceCrMemoLine."Amount Including VAT" - ServiceCrMemoLine.Amount),TRUE);
+      AppendAttributeTo(TaxAmountNode,'currencyID',CurrencyCode,TRUE);
+
+      IF AppendVarChildNodeTo(TaxTotalNode,TaxSubTotalNode,'cac','TaxSubtotal','',TRUE) THEN BEGIN
+        AppendVarChildNodeTo(TaxSubTotalNode,TaxableAmountNode,'cbc','TaxableAmount',DecimalToText(ServiceCrMemoLine.Amount),TRUE);
+        AppendAttributeTo(TaxableAmountNode,'currencyID',CurrencyCode,TRUE);
+
+        AppendVarChildNodeTo(TaxSubTotalNode,TaxAmount2Node,'cbc','TaxAmount',DecimalToText(ServiceCrMemoLine."Amount Including VAT" - ServiceCrMemoLine.Amount),TRUE);
+        AppendAttributeTo(TaxAmount2Node,'currencyID',CurrencyCode,TRUE);
+
+        IF AppendVarChildNodeTo(TaxSubTotalNode,TaxCategoryNode,'cac','TaxCategory','',TRUE) THEN BEGIN
+          AppendVarChildNodeTo(TaxCategoryNode,IDNode,'cbc','ID',GetTaxCategoryID(ServiceCrMemoLine),TRUE);
+          AppendAttributeTo(IDNode,'schemeAgencyID','320',TRUE);
+          AppendAttributeTo(IDNode,'schemeID','urn:oioubl:id:taxcategoryid-1.1',TRUE);
+
+          AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',ServiceCrMemoLine."VAT %",TRUE);
+
+          IF AppendVarChildNodeTo(TaxCategoryNode,TaxSchemeNode,'cac','TaxScheme','',TRUE) THEN BEGIN
+            AppendVarChildNodeTo(TaxSchemeNode,IDNode2,'cbc','ID','63',TRUE);
+            AppendAttributeTo(IDNode2,'schemeAgencyID','320',TRUE);
+            AppendAttributeTo(IDNode2,'schemeID','urn:oioubl:id:taxschemeid-1.1',TRUE);
+            AppendChildNodeTo(TaxSchemeNode,'cbc','Name','Moms',TRUE);
+          END;
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryID@6086013(ServiceCrMemoLine@6086000 : Record 5995) : Text[50];
+    BEGIN
+      CASE ServiceCrMemoLine."VAT Calculation Type" OF
+        ServiceCrMemoLine."VAT Calculation Type"::"Normal VAT":
+          BEGIN
+            IF ServiceCrMemoLine."VAT %" <> 0 THEN
+              EXIT('StandardRated');
+            EXIT('ZeroRated');
+          END;
+        ServiceCrMemoLine."VAT Calculation Type"::"Full VAT":
+          EXIT('StandardRated');
+        ServiceCrMemoLine."VAT Calculation Type"::"Reverse Charge VAT":
+          EXIT('ReverseCharge');
+        ELSE
+          EXIT('ZeroRated');
+      END;
+    END;
+
+    LOCAL PROCEDURE GetTotals@20(ServiceCrMemoHeader@6085575 : Record 5994);
+    VAR
+      ServiceCrMemoLine@6085574 : Record 5995;
+    BEGIN
+      ServiceCrMemoLine.SETRANGE("Document No.",ServiceCrMemoHeader."No.");
+      IF ServiceCrMemoLine.FINDSET THEN
+        REPEAT
+          IF NOT CDNExportMgt.SkipDocumentLine(CODEUNIT::"CTS-CDN OIOUBL Sv. Cr.Memo",ServiceCrMemoLine,ServiceCrMemoHeader) THEN BEGIN
+            CDNExportMgt.TransferLineToSalesLine(ServiceCrMemoLine,SalesLine);
+            SalesLine.Type := CDNExportMgt.MapServiceLineTypeToSalesLineType(ServiceCrMemoLine.Type);
+            CDNOIOUBLMgt.GetTotals(SalesLine,TempVATAmtLine);
+            CDNOIOUBLMgt.GetTaxCategories(SalesLine,TempVATProdPostingGrCat);
+          END;
+        UNTIL ServiceCrMemoLine.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetAmount@6086223(ServiceCrMemoHeader@1001 : Record 5994) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      ServiceCrMemoLine@1000 : Record 5995;
+    BEGIN
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      IF RecRef.FIELDEXIST(60) THEN BEGIN // Amount
+        FieldRef := RecRef.FIELD(60);
+        FieldRef.CALCFIELD;
+        EXIT(FieldRef.VALUE);
+      END;
+
+      ServiceCrMemoLine.SETRANGE("Document No.",ServiceCrMemoHeader."No.");
+      ServiceCrMemoLine.CALCSUMS(Amount);
+      EXIT(ServiceCrMemoLine.Amount);
+    END;
+
+    LOCAL PROCEDURE GetAmountInclVAT@23(ServiceCrMemoHeader@1001 : Record 5994) AmountInclVAT : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      ServiceCrMemoLine@1000 : Record 5995;
+    BEGIN
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      IF RecRef.FIELDEXIST(61) THEN BEGIN // Amount Incl. VAT
+        FieldRef := RecRef.FIELD(61);
+        FieldRef.CALCFIELD;
+        EXIT(FieldRef.VALUE);
+      END;
+
+      ServiceCrMemoLine.SETRANGE("Document No.",ServiceCrMemoHeader."No.");
+      IF ServiceCrMemoLine.FINDSET THEN
+        REPEAT
+          AmountInclVAT += ServiceCrMemoLine."Amount Including VAT";
+        UNTIL ServiceCrMemoLine.NEXT = 0;
+      EXIT(AmountInclVAT);
+    END;
+
+    LOCAL PROCEDURE GetInvoiceDiscountAmount@3(ServiceCrMemoHeader@1000 : Record 5994) : Decimal;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      IF RecRef.FIELDEXIST(1305) THEN BEGIN // Invoice Discount Amount
+        FieldRef := RecRef.FIELD(1305);
+        EXIT(FieldRef.VALUE);
+      END ELSE
+        EXIT(0);
+    END;
+
+    LOCAL PROCEDURE GetInvoiceDiscountPercentage@7(ServiceCrMemoHeader@1000 : Record 5994) : Decimal;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      IF RecRef.FIELDEXIST(121) THEN BEGIN // Invoice Discount Calculation
+        FieldRef := RecRef.FIELD(121);
+        IF FORMAT(FieldRef.VALUE,0,2) = '1' THEN BEGIN // "%"
+          FieldRef := RecRef.FIELD(122); // Invoice Discount Value
+          EXIT(FieldRef.VALUE);
+        END;
+      END ELSE
+        EXIT(0);
+    END;
+
+    LOCAL PROCEDURE GetLineDiscountPercentage@12(ServiceCrMemoLine@1000 : Record 5995) : Decimal;
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1001 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceCrMemoLine);
+      IF RecRef.FIELDEXIST(180) THEN BEGIN // Line Discount Calculation
+        FieldRef := RecRef.FIELD(180);
+        IF FORMAT(FieldRef.VALUE,0,2) = '2' THEN BEGIN
+          FieldRef := RecRef.FIELD(27); // Line Discount %
+          EXIT(FieldRef.VALUE);
+        END;
+      END ELSE
+        EXIT(0);
+    END;
+
+    LOCAL PROCEDURE SetHeaderNotes@6086001(ServiceCrMemoHeader@1007 : Record 5994;VAR ParentElement@1001 : Codeunit 6192821);
+    VAR
+      SalesCommentLine@1000 : Record 44;
+      ReadStream@1005 : InStream;
+      TempBlob@1002 : TEMPORARY Record 6192868;
+    BEGIN
+      SalesCommentLine.SETRANGE("No.",ServiceCrMemoHeader."No.");
+      SalesCommentLine.SETRANGE("Document Type",SalesCommentLine."Document Type"::"Posted Invoice");
+      SalesCommentLine.SETRANGE("Document Line No.",0);
+      IF CDNExportMgt.GetSalesCommentsAsStream(SalesCommentLine,TempBlob) THEN BEGIN
+        TempBlob.Blob.CREATEINSTREAM(ReadStream);
+        AppendChildNoteFromStream(ParentElement,'cbc','Note',ReadStream);
+      END;
+    END;
+
+    LOCAL PROCEDURE SetLineNotes@1(VAR ParentElement@1001 : Codeunit 6192821;ServiceCrMemoLine@1007 : Record 5995);
+    VAR
+      SalesCommentLine@1000 : Record 44;
+      ReadStream@1005 : InStream;
+      TempBlob@1002 : TEMPORARY Record 6192868;
+    BEGIN
+      SalesCommentLine.SETRANGE("No.",ServiceCrMemoLine."Document No.");
+      SalesCommentLine.SETRANGE("Document Type",SalesCommentLine."Document Type"::"Posted Invoice");
+      SalesCommentLine.SETRANGE("Document Line No.",ServiceCrMemoLine."Line No.");
+      IF CDNExportMgt.GetSalesCommentsAsStream(SalesCommentLine,TempBlob) THEN BEGIN
+        TempBlob.Blob.CREATEINSTREAM(ReadStream);
+        AppendChildNoteFromStream(ParentElement,'cbc','Note',ReadStream);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetShipToAddress@6085592(ServiceCrMemoHeader@1002 : Record 5994;VAR ShipToAddress@6085575 : Record 222;VAR GLN@1000 : Text[13]);
+    VAR
+      Customer@6085574 : Record 18;
+      CDOProxy@1001 : Codeunit 6086225;
+    BEGIN
+      IF NOT ShipToAddress.GET(ServiceCrMemoHeader."Customer No.",ServiceCrMemoHeader."Ship-to Code") THEN BEGIN
+        ShipToAddress.INIT;
+        ShipToAddress.Name := ServiceCrMemoHeader."Ship-to Name";
+        ShipToAddress.Address := ServiceCrMemoHeader."Ship-to Address";
+        ShipToAddress."Address 2" := ServiceCrMemoHeader."Ship-to Address 2";
+        ShipToAddress.City := ServiceCrMemoHeader."Ship-to City";
+        ShipToAddress."Post Code" := ServiceCrMemoHeader."Ship-to Post Code";
+        ShipToAddress."Country/Region Code" := ServiceCrMemoHeader."Ship-to Country/Region Code";
+        Customer.GET(ServiceCrMemoHeader."Customer No.");
+        IF CDOProxy.CustomerGLNFieldExists THEN
+          GLN := CDOProxy.GetCustomerGLN(Customer);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetPaymentTermsNote@5(ServiceCrMemoHeader@1003 : Record 5994) : Text[250];
+    VAR
+      PaymentTerms@1000 : Record 3;
+    BEGIN
+      // (BR-DE-18)
+      PaymentTerms.GET(ServiceCrMemoHeader."Payment Terms Code");
+      EXIT(PaymentTerms.Description);
+    END;
+
+    LOCAL PROCEDURE GetLineOrderLineNo@31(ServiceCrMemoLine@1000 : Record 5995) : Integer;
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1001 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceCrMemoLine);
+      IF RecRef.FIELDEXIST(66) THEN BEGIN // Order Line No.
+        FieldRef := RecRef.FIELD(66);
+        EXIT(FieldRef.VALUE);
+      END ELSE
+        EXIT(0);
+    END;
+
+    LOCAL PROCEDURE GetLineOrderNo@34(ServiceCrMemoLine@1000 : Record 5995) : Code[20];
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1001 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceCrMemoLine);
+      IF RecRef.FIELDEXIST(65) THEN BEGIN // Order No.
+        FieldRef := RecRef.FIELD(65);
+        EXIT(FieldRef.VALUE);
+      END ELSE
+        EXIT('');
+    END;
+
+    LOCAL PROCEDURE DecimalToText@30(Decimal@1000 : Decimal) : Text[250];
+    BEGIN
+      EXIT(FORMAT(Decimal,0,'<Precision,2:3><Sign><Integer><Decimals><Comma,.>'));
+    END;
+
+    LOCAL PROCEDURE "---  XML Library ---"@2();
+    BEGIN
+    END;
+
+    PROCEDURE AppendChildNodeTo@22(VAR ParentNode@1004 : Codeunit 6192821;Namespace@1002 : Text[1024];NodeName@1001 : Text[1024];InnerText@6085573 : Variant;CreateIfBlank@1006 : Boolean) Created : Boolean;
+    VAR
+      ChildNode@1005 : Codeunit 6192821;
+    BEGIN
+      EXIT(CDNOIOUBLMgt.AppendChildNodeTo(ParentNode,Namespace,NodeName,InnerText,CreateIfBlank));
+    END;
+
+    LOCAL PROCEDURE AppendVarChildNodeTo@119(VAR ParentNode@1004 : Codeunit 6192821;VAR ChildNode@1007 : Codeunit 6192821;Namespace@1002 : Text[1024];NodeName@1001 : Text[1024];InnerText@1003 : Variant;CreateIfBlank@1006 : Boolean) Created : Boolean;
+    BEGIN
+      EXIT(CDNOIOUBLMgt.AppendVarChildNodeTo(ParentNode,ChildNode,Namespace,NodeName,InnerText,CreateIfBlank));
+    END;
+
+    LOCAL PROCEDURE AppendChildNoteFromStream@9(VAR ParentNode@1005 : Codeunit 6192821;Namespace@1003 : Text[1024];NodeName@1002 : Text[1024];VAR ReadStream@1001 : InStream) : Boolean;
+    BEGIN
+      EXIT(CDNOIOUBLMgt.AppendChildNoteFromStream(ParentNode,Namespace,NodeName,ReadStream));
+    END;
+
+    LOCAL PROCEDURE AppendAttributeTo@36(VAR Node@1007 : Codeunit 6192821;AttributeName@1004 : Text[1024];AttributeValue@1003 : Text[1024];CreateIfBlank@1001 : Boolean) : Boolean;
+    BEGIN
+      CDNOIOUBLMgt.AppendAttributeTo(Node,AttributeName,AttributeValue,CreateIfBlank);
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE "--- Publishers ---"@10();
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateHeader@17(ServiceCrMemoHeader@1003 : Record 5994;VAR XmlDoc@1000 : Codeunit 6192820;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateHeader@18(ServiceCrMemoHeader@1002 : Record 5994;VAR XmlDoc@1001 : Codeunit 6192820;VAR RootNode@1000 : Codeunit 6192821);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateLines@19(ServiceCrMemoHeader@1003 : Record 5994;VAR XmlDoc@1001 : Codeunit 6192820;VAR RootNode@1000 : Codeunit 6192821;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateLines@6085584(ServiceCrMemoHeader@1002 : Record 5994;VAR XmlDoc@1001 : Codeunit 6192820;VAR LineNodeList@1000 : Codeunit 6192822);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateAdditionalDocRef@13(ServiceCrMemoHeader@1003 : Record 5994;VAR XmlDoc@1001 : Codeunit 6192820;VAR RootNode@1000 : Codeunit 6192821;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateAdditionalDocRef@15(ServiceCrMemoHeader@1002 : Record 5994;VAR XmlDoc@1001 : Codeunit 6192820;VAR RootNode@1000 : Codeunit 6192821);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateParties@48(ServiceCrMemoHeader@1003 : Record 5994;VAR XmlDoc@1002 : Codeunit 6192820;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateParties@49(ServiceCrMemoHeader@1002 : Record 5994;VAR XmlDoc@1001 : Codeunit 6192820;VAR RootNode@1000 : Codeunit 6192821);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateDelivery@6085644(ServiceCrMemoHeader@1000 : Record 5994;VAR XmlDoc@6085575 : Codeunit 6192820;VAR RootNode@6085574 : Codeunit 6192821;VAR Handled@6085573 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnCreateAdditionalDocRef@6086220(ServiceCrMemoHeader@6086004 : Record 5994;VAR TempBlob@6086003 : TEMPORARY Record 6192868;VAR Filename@6086002 : Text[1024];VAR ID@6086001 : Text[1024];VAR Handled@6086000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforePaymentTerms@4(ServiceCrMemoHeader@1001 : Record 5994;VAR RootNode@1000 : Codeunit 6192821;VAR PaymentTermsText@6085574 : Text[1024];VAR Handled@6085577 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateHeaderDiscounts@26(ServiceCrMemoHeader@1001 : Record 5994;VAR RootNode@1003 : Codeunit 6192821;VAR Handled@1000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateTaxTotal@21(ServiceCrMemoHeader@1002 : Record 5994;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateLegalMonetary@24(ServiceCrMemoHeader@1002 : Record 5994;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetOrderReference@86(ServiceCrMemoHeader@1003 : Record 5994;VAR OrderRefID@1000 : Code[50];VAR OrderRefSalesOrderID@1002 : Code[50];VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterSetOrderReference@16(ServiceCrMemoHeader@1002 : Record 5994;VAR RootNode@1000 : Codeunit 6192821);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateLineLoop@39(ServiceCrMemoLine@1000 : Record 5995;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateLineLoop@40(ServiceCrMemoLine@1001 : Record 5995;VAR InvoiceLineNode@1000 : Codeunit 6192821);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetHeaderNotes@6086221(ServiceCrMemoHeader@6086000 : Record 5994;VAR XMLNode@6086001 : Codeunit 6192821;VAR HeaderNotesHandled@6086002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetInvoiceLineDelivery@6086004(VAR InvoiceLine@6086009 : Codeunit 6192821;ServiceCrMemoLine@6086008 : Record 5995;VAR DeliveryQuantity@6086006 : Decimal;VAR DeliveryMinQuantity@6086005 : Decimal;VAR DeliveryMaxQuantity@6086004 : Decimal;VAR DeliveryActualDeliveryDate@6086003 : Date;VAR DeliveryActualDeliveryTime@6086002 : Time;VAR DeliveryTrackingID@6086001 : Text[250];VAR DeliveryHandled@6086000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetLineItemPrice@8(ServiceCrMemoLine@1000 : Record 5995;VAR InvoiceLineNode@1001 : Codeunit 6192821;VAR PriceAmount@1007 : Decimal;VAR BaseQuantity@1006 : Decimal;VAR UOMCode@1005 : Code[10];VAR DiscountAmount@1004 : Decimal;VAR DiscountBaseAmount@1003 : Decimal;VAR CurrencyCode@1002 : Code[10];VAR FieldsCalculated@1009 : Boolean;VAR Handled@1008 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnSetPaymentMeans@11(ServiceCrMemoHeader@1001 : Record 5994;VAR RootNode@1000 : Codeunit 6192821;VAR PaymentType@6085574 : 'Bank,KID,FIK';VAR PaymentID@6085575 : Text[1024];VAR AccountID@6085578 : Code[50];VAR FinancialInstitutionBranchID@6085576 : Text[1024];VAR InstructionID@1003 : Text[1024];VAR PaymentDueDate@1002 : Date;VAR Handled@6085577 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetSalesPerson@6086222(ServiceCrMemoHeader@6086220 : Record 5994;VAR SalespersonPurchaser@6086221 : Record 13;VAR Handled@6086222 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

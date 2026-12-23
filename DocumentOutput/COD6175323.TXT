@@ -1,0 +1,126 @@
+OBJECT Codeunit 6175323 CDO Xml Document
+{
+  OBJECT-PROPERTIES
+  {
+    Date=21-12-20;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.3.21;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      GlobalMSXmlDoc@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+      GlobalMSXmlRoot@1001 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      CanNotCreateMSXml@1000 : TextConst 'DAN=Kan ikke oprette automation - Microsoft XML, v6.0;DEU=Automation Microsoft XML, v6.0 kann nicht erstellt werden;ENU=Can not create automation - Microsoft XML, v6.0;ESP=No se puede crear automation - Microsoft XML, v6.0;FRA=Impossible de cr‚er l''automatisation - Microsoft XML, v6.0;NLD=Kan automation - Microsoft XML, v6.0 niet aanmaken.;NOR=Kan ikke opprette automasjon - Microsoft XML, v6.0;SVE=Kan inte ska automatisering - Microsoft XML, v6.0';
+
+    PROCEDURE Save@8(ServerFileName@1000 : Text);
+    BEGIN
+      GlobalMSXmlDoc.Save(ServerFileName);
+    END;
+
+    PROCEDURE SaveToOutStream@1(VAR WriteStream@1000 : OutStream);
+    BEGIN
+      GlobalMSXmlDoc.Save(WriteStream);
+    END;
+
+    PROCEDURE CreateElement@5(VAR NewXmlNode@1001 : Codeunit 6175324;Name@1000 : Text);
+    VAR
+      XmlNode@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNode";
+    BEGIN
+      IF DocumentIsNull THEN
+        ERROR('Can''t create element. MSXmlDocument is not set.');
+
+      XmlNode := GlobalMSXmlDoc.CreateElement(Name);
+      NewXmlNode.SetXmlNode(XmlNode);
+    END;
+
+    PROCEDURE InnerXml@6() : Text;
+    BEGIN
+      EXIT(GlobalMSXmlDoc.InnerXml);
+    END;
+
+    PROCEDURE OuterXml@7() : Text;
+    BEGIN
+      EXIT(GlobalMSXmlDoc.OuterXml);
+    END;
+
+    PROCEDURE SelectSingleNode@11(VAR XmlNode@1001 : Codeunit 6175324;xpath@1000 : Text) : Boolean;
+    VAR
+      MSXmlNode@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNode";
+    BEGIN
+      IF DocumentIsNull THEN
+        ERROR('Can''t select node. MSXmlDocument is not set.');
+
+      MSXmlNode := GlobalMSXmlDoc.SelectSingleNode(xpath);
+      IF ISNULL(MSXmlNode) THEN
+        EXIT(FALSE);
+
+      XmlNode.SetXmlNode(MSXmlNode);
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE SelectNodes@9(VAR XmlNodeList@1001 : Codeunit 6175325;xpath@1000 : Text) : Boolean;
+    VAR
+      MSXmlNodeList@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeList";
+    BEGIN
+      IF DocumentIsNull THEN
+        ERROR('Can''t select nodes. MSXmlDocument is not set.');
+
+      MSXmlNodeList := GlobalMSXmlDoc.SelectNodes(xpath);
+      IF ISNULL(MSXmlNodeList) THEN
+        EXIT(FALSE);
+
+      XmlNodeList.SetXmlNodeList(MSXmlNodeList);
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE DocumentIsNull@12() : Boolean;
+    BEGIN
+      EXIT(ISNULL(GlobalMSXmlDoc));
+    END;
+
+    PROCEDURE SetXmlDoc@14(MSXmlDoc@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument");
+    BEGIN
+      GlobalMSXmlDoc := MSXmlDoc;
+    END;
+
+    PROCEDURE GetXmlDoc@15(VAR MSXmlDoc@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument");
+    BEGIN
+      MSXmlDoc := GlobalMSXmlDoc;
+    END;
+
+    EVENT GlobalMSXmlDoc@1002::NodeInserting@94(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT GlobalMSXmlDoc@1002::NodeInserted@95(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT GlobalMSXmlDoc@1002::NodeRemoving@96(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT GlobalMSXmlDoc@1002::NodeRemoved@97(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT GlobalMSXmlDoc@1002::NodeChanging@98(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT GlobalMSXmlDoc@1002::NodeChanged@99(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

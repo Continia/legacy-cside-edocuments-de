@@ -1,0 +1,638 @@
+OBJECT Codeunit 6225516 CTS-CDN Network Doc. Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-04-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6086229=im,
+                TableData 6225610=i;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      EDocCouldNotBeCreated@1000 : TextConst '@@@="%1 = Purchase Header: Order,106009";DAN=Et eDokument for %1 kunne ikke oprettes.;DEU=Es konnte kein eDokument fÅr %1 erstellt werden.;ENU=An eDocument for %1 could not be created.;ESP=No se pudo crear un eDocumento para %1.;FIN=eAsiakirjaa kohteelle %1 ei voitu luoda.;FRA=Un e-Document  %1 n''a pas pu àtre crÇÇ.;NLD=Er kon geen eDocument voor %1 worden gemaakt.;NOR=Et eDokument for %1 kunne ikke opprettes.;PLK=Nie moæna utworzyÜ e-dokumentu dla %1 .;SVE=Ett eDokument fîr %1 kunde inte skapas.;PTG=N∆o foi poss°vel criar um eDocumento para %1.';
+      LogAction@1001 : 'Create,Validate,Send,Receive,Handle,Register';
+      EDocCouldNotBeSend@1002 : TextConst '@@@="%1 = Purchase Header: Order,106009";DAN=Et eDokument for %1 kunne ikke sendes.;DEU=Ein eDokument fÅr %1 konnte nicht gesendet werden.;ENU=An eDocument for %1 could not be send.;ESP=No se pudo enviar un eDocumento para %1.;FIN=eAsiakirjaa %1 ei voitu lÑhettÑÑ.;FRA=Un e-Document  %1 n''a pas pu àtre envoyÇ.;NLD=Er kon geen eDocument voor %1 worden verstuurd.;NOR=Et eDokument for %1 kunne ikke sendes.;PLK=Nie moæna wysàaÜ e-dokumentu dla %1 .;SVE=Ett eDokument fîr %1 kunde inte skickas.;PTG=N∆o foi poss°vel enviar um eDocumento para %1.';
+      DocInProcessErr@1003 : TextConst 'DAN=%1 %2 er allerede sendt.;DEU=%1 %2 wurde bereits gesendet.;ENU=%1 %2 has already been sent.;ESP=%1 %2 ya se ha enviado.;FIN=%1 %2 on jo lÑhetetty.;FRA=%1 %2 a dÇjÖ ÇtÇ envoyÇ.;NLD=%1 %2 is al verzonden.;NOR=%1 %2 er allerede sendt.;PLK=%1 %2 zostaà juæ wysàany.;SVE=%1 %2 har redan skickats.;PTG=%1 %2 j† foram enviados.';
+      DCDocumentNotFound@1004 : TextConst 'DAN=Document Capture ordredokumentet findes ikke.;DEU=Das Document Capture Bestelldokument wurde nicht gefunden.;ENU=The Document Capture Order Document was not found.;ESP=No se encontr¢ el documento de pedido de Document Capture.;FIN=Asiakirjan Document Capture tilausasiakirjaa ei lîytynyt.;FRA=La commande de Document Capture n''a pas ÇtÇ trouvÇe.;NLD=Het Document Capture Order Document kan niet worden gevonden.;NOR=Document Capture ordredokumentet finnes ikke.;PLK=Nie znaleziono dokumentu zam¢wienia Document Capture.;SVE=Document Capture orderdokumentet hittades inte.;PTG=O Documento de Captura do Documento de Encomenda n∆o foi encontrado.';
+      OpenEOrderResponseCard@1005 : TextConst 'DAN=eOrdre bekrëftelsesdokumentet blev oprettet og sendt. Vil du Übne det?;DEU=Das eBestellbestÑtigungsdokument wurde erstellt und gesendet. Mîchten Sie es îffnen?;ENU=The eOrder Confirmation document was created and sent. Would you like to open it?;ESP=Se cre¢ y envi¢ el documento de confirmaci¢n de ePedido. ®Quiere abrirlo?;FIN=eTilauksen vahvistusasiakirja luotiin ja lÑhetettiin. Haluatko avata sen?;FRA=La confirmation e-Commande a ÇtÇ crÇÇe et envoyÇe. Souhaitez-vous l''ouvrir ?;NLD=Het eOrder Bevestigings Document is aangemaakt en verzonden. Wilt u het openen?;NOR=eOrdre bekreftelsesdokumentet ble opprettet og sendt. Vil du Üpne det?;PLK=Dokument potwierdzenia e-zam¢wienia zostaà utworzony i wysàany. Czy chcesz go otworzyÜ?;SVE=Dokumentet fîr eOrderbekrÑftelse skapades och skickades. Vill du îppna det?';
+      OpenEBillingResponseCard@1006 : TextConst 'DAN=eFakturerings svardokumentet blev oprettet og sendt. Vil du Übne det?;DEU=Das eAbrechnungsantwortdokument wurde erstellt und versendet. Mîchten Sie es îffnen?;ENU=The eBilling Response document was created and sent. Would you like to open it?;ESP=Se cre¢ y envi¢ el documento de respuesta de eFacturaci¢n. ®Quiere abrirlo?;FIN=eLaskutuksen Vastausasiakirja luotiin ja lÑhetettiin. Haluatko avata sen?;FRA=La rÇponse e-Facturation a ÇtÇ crÇÇe et envoyÇe. Souhaitez-vous l''ouvrir ?;NLD=Het eFacturatie Response Document is gemaakt en verzonden. Wilt u het openen?;NOR=eHandel response dokumentet ble opprettet og sendt. Vil du Üpne den?;PLK=Dokument odpowiedzi na e-fakturowanie zostaà utworzony i wysàany. Czy chcesz to otworzyÜ?;SVE=Dokumentet fîr eFakturasvar skapades och skickades. Vill du îppna det?';
+      EBillingSend@1007 : TextConst 'DAN=Den elektroniske faktura blev sendt korrekt.;DEU="Die elektronische Rechnung wurde erfolgreich versendet. ";ENU="The Electronic Invoice was sent sucessfully. ";ESP=La Factura Electr¢nica fue enviada correctamente.;FIN="SÑhkîisen Laskun lÑhetys onnistui. ";FRA="La facture Çlectronique a ÇtÇ envoyÇe avec succäs. ";NLD="De Elektronische Factuur is succesvol verzonden. ";NOR=Den elektroniske faktura ble sendt korrekt.;PLK=Faktura elektroniczna zostaàa pomyòlnie wysàana.;SVE="Den elektroniska fakturan skickades framgÜngsrikt. ";PTG="A Fatura eletr¢nica foi enviada com sucesso. "';
+      EOrderSend@1008 : TextConst 'DAN=Den elektroniske ordre blev sendt korrekt.;DEU="Die elektronische Bestellung wurde erfolgreich gesendet. ";ENU="The Electronic Order was sent sucessfully. ";ESP=El Pedido Electr¢nico fue enviado correctamente.;FIN="SÑhkîisen Tilauksen lÑhetys onnistui. ";FRA="La commande Çlectronique a ÇtÇ envoyÇe avec succäs. ";NLD="De Elektronische Order is succesvol verzonden. ";NOR="Den elektroniske ordren ble sendt. ";PLK=Zam¢wienie elektroniczne zostaào pomyòlnie wysàane.;SVE="Den elektroniska ordern skickades framgÜngsrikt. ";PTG="A eEncomenda foi enviada com sucesso. "';
+      eBillingRespChoices@1009 : TextConst '@@@=You can find a full description of the meaning of each word here https://docs.peppol.eu/poacc/upgrade-3/codelist/UNCL4343-T111/;DAN=I gangvërende,Undersõges,Accepteret,Afvist,Betalt;DEU=In Bearbeitung,In Abfrage,Akzeptiert,Abgelehnt,Bezahlt;ENU=In Process,Under Query,Accepted,Rejected,Paid;ESP=En curso,Pendiente consulta,Aceptado,Rechazado,Pagado;FIN=KÑsittelyssÑ, KyselyssÑ, HyvÑksytty, HylÑtty, Maksettu;FRA=En cours,Requàte en cours,AcceptÇ,RejetÇ,PayÇ;NLD=In behandeling,In Aanvraag,Geaccepteerd,Afgewezen,Betaald;NOR=I prosess,Under forespõrsel,Godtatt,Avvist,Betalt;PLK=W trakcie,W trakcie zapytania,Zaakceptowane,Odrzucone,Zapàacone;SVE=PÜgÜr, Under fîrfrÜgan, GodkÑnd, Avvisad, Betald;PTG=Em processo, sob consulta, aceito, rejeitado, pago';
+      eBillingRespInstuction@1010 : TextConst 'DAN=Vëlg hvilken type eFakturerings-svar du vil sende:;DEU=WÑhlen Sie aus, welche Art von eAbrechnungsantwort Sie senden mîchten:;ENU=Choose which type of eBilling Response you would like to send:;ESP=Seleccione quÇ tipo de respuesta de eFacturaci¢n desea enviar:;FIN=Valitse, minkÑ tyyppisen eLaskutusvastauksen haluat lÑhettÑÑ:;FRA=Choisissez le type de rÇponse e-Facturation que vous souhaitez envoyerˇ:;NLD=Kies welk type eFacturatie Respons u wilt verzenden:;NOR=Velg hvilken type eHandelssvar du vil sende:;PLK=Wybierz typ odpowiedzi na e-fakturowanie, kt¢r• chcesz wysàaÜ:;SVE=VÑlj vilken typ av e-faktureringssvar du vill skicka:;PTG=Escolha que tipo de resposta da eFaturaá∆o gostaria de enviar:';
+      eDocRecStatusOpt@1011 : Record 6225512;
+      LogStatus@1012 : 'Created,NotValid,Sent,Resent';
+
+    PROCEDURE SendVendorEDocument@5(ReportUsage@1006 : Integer;RecordVariant@1005 : Variant;DocNo@1004 : Code[20];ToVendor@1003 : Code[20];DocName@1002 : Text[150];VendorNoFieldNo@1001 : Integer;DocumentNoFieldNo@1000 : Integer;Manual@1007 : Boolean);
+    VAR
+      eDocVariant@1008 : Variant;
+    BEGIN
+      IF NOT CreateEDocument(RecordVariant,DocNo,ToVendor,eDocVariant) THEN BEGIN
+        CreateEDocumentLog(RecordVariant,eDocVariant,LogAction::Create);
+        EXIT;
+      END;
+
+      IF NOT ValidateEDocument(eDocVariant) THEN BEGIN
+        CreateEDocumentLog(RecordVariant,eDocVariant,LogAction::Validate);
+        EXIT;
+      END;
+
+      IF NOT SendEDocument(RecordVariant,eDocVariant) THEN BEGIN
+        CreateEDocumentLog(RecordVariant,eDocVariant,LogAction::Send);
+        EXIT;
+      END;
+
+      IF Manual THEN
+        MESSAGE(EOrderSend);
+    END;
+
+    PROCEDURE SendCustomerEDocument@4(ReportUsage@1006 : Integer;RecordVariant@1005 : Variant;DocNo@1004 : Code[20];ToCust@1003 : Code[20];DocName@1002 : Text[150];CustNoFieldNo@1001 : Integer;DocumentNoFieldNo@1000 : Integer;Manual@1008 : Boolean);
+    VAR
+      eDocVariant@1007 : Variant;
+    BEGIN
+      IF NOT CreateEDocument(RecordVariant,DocNo,ToCust,eDocVariant) THEN BEGIN
+        CreateEDocumentLog(RecordVariant,eDocVariant,LogAction::Create);
+        EXIT;
+      END;
+
+      IF NOT ValidateEDocument(eDocVariant) THEN BEGIN
+        CreateEDocumentLog(RecordVariant,eDocVariant,LogAction::Validate);
+        EXIT;
+      END;
+
+      IF NOT SendEDocument(RecordVariant,eDocVariant) THEN BEGIN
+        CreateEDocumentLog(RecordVariant,eDocVariant,LogAction::Send);
+        EXIT;
+      END;
+
+      IF Manual THEN
+        MESSAGE(EBillingSend);
+    END;
+
+    PROCEDURE ValidateAndSendEDocument@19(RecordVariant@1000 : Variant;eDocVariant@1001 : Variant);
+    BEGIN
+      IF NOT ValidateEDocument(eDocVariant) THEN BEGIN
+        CreateEDocumentLog(RecordVariant,eDocVariant,LogAction::Validate);
+        EXIT;
+      END;
+
+      IF NOT SendEDocument(RecordVariant,eDocVariant) THEN BEGIN
+        CreateEDocumentLog(RecordVariant,eDocVariant,LogAction::Send);
+        EXIT;
+      END;
+    END;
+
+    PROCEDURE ValidateAndResendEDocument@14(eDocVariant@1007 : Variant);
+    VAR
+      RecordRef@1000 : RecordRef;
+      eDocTableMgt@1001 : Codeunit 6225510;
+      BusinessDocument@1002 : Variant;
+    BEGIN
+      eDocTableMgt.GetBusDocVariantForEDoc(eDocVariant,BusinessDocument);
+
+      LogFeatureUsage(eDocVariant,LogStatus::Resent);
+
+      IF NOT ValidateEDocument(eDocVariant) THEN BEGIN
+        CreateEDocumentLog(BusinessDocument,eDocVariant,LogAction::Validate);
+        EXIT;
+      END;
+
+      IF NOT SendEDocument(BusinessDocument,eDocVariant) THEN BEGIN
+        CreateEDocumentLog(BusinessDocument,eDocVariant,LogAction::Send);
+        EXIT;
+      END;
+    END;
+
+    PROCEDURE SendEOrderConfirmation@3(SalesHeader@1000 : Record 36;ShowValidationError@1016 : Boolean);
+    VAR
+      DCDocumentRef@1006 : RecordRef;
+      DCDocTableNoRef@1007 : FieldRef;
+      DCDocTypeRef@1009 : FieldRef;
+      DCDocNoRef@1008 : FieldRef;
+      eDocTableNo@1012 : Integer;
+      eDocType@1011 : Integer;
+      eDocNo@1010 : Code[20];
+      eDocTableNoRef@1015 : FieldRef;
+      eDocTypeRef@1014 : FieldRef;
+      eDocNoRef@1013 : FieldRef;
+      eOrderHeader@1002 : Record 6225512;
+      eOrderLine@1004 : Record 6225513;
+      CreateEOrderResponse@1003 : Codeunit 6225534;
+      eOrderResponseVar@1005 : Variant;
+      eOrderResponse@1001 : Record 6225514;
+    BEGIN
+      DCDocumentRef.OPEN(6085590);
+      DCDocTableNoRef := DCDocumentRef.FIELD(13);
+      DCDocTypeRef := DCDocumentRef.FIELD(14);
+      DCDocNoRef := DCDocumentRef.FIELD(15);
+
+      DCDocTableNoRef.SETRANGE(DATABASE::"Sales Header");
+      DCDocTypeRef.SETRANGE(SalesHeader."Document Type");
+      DCDocNoRef.SETRANGE(SalesHeader."No.");
+      IF NOT DCDocumentRef.FINDFIRST THEN
+        ERROR(DCDocumentNotFound);
+
+      eDocTableNoRef := DCDocumentRef.FIELD(510);
+      eDocTypeRef := DCDocumentRef.FIELD(511);
+      eDocNoRef := DCDocumentRef.FIELD(512);
+
+      eDocTableNo := eDocTableNoRef.VALUE;
+      eDocType := eDocTypeRef.VALUE;
+      eDocNo := eDocNoRef.VALUE;
+
+      IF eDocTableNo <> DATABASE::"CTS-CDN eOrder Header" THEN BEGIN
+        CreateEDocumentLog(SalesHeader,eOrderResponseVar,LogAction::Send);
+        EXIT;
+      END;
+
+      eOrderHeader.GET(eDocType,eDocNo);
+      IF CreateEOrderResponse.CreateEOrderResponseAcceptance(SalesHeader,eOrderHeader,eOrderResponseVar,ShowValidationError) THEN
+        LogFeatureUsage(eOrderHeader,LogStatus::Created)
+      ELSE
+        EXIT;
+
+      IF NOT ValidateEDocument(eOrderResponseVar) THEN BEGIN
+        CreateEDocumentLog(SalesHeader,eOrderResponseVar,LogAction::Validate);
+        EXIT;
+      END;
+
+      IF NOT SendEDocument(SalesHeader,eOrderResponseVar) THEN BEGIN
+       CreateEDocumentLog(SalesHeader,eOrderResponseVar,LogAction::Send);
+       EXIT;
+      END;
+    END;
+
+    PROCEDURE SendEBillingUpdate@9(RelatedDocument@1000 : Variant;ResponseType@1006 : Option;RunPage@1007 : Boolean);
+    VAR
+      eBillingHeader@1002 : Record 6225510;
+      eBillingResponse@1001 : Record 6225516;
+      CreateEBillingResponse@1005 : Codeunit 6225533;
+      eDocTableMgt@1004 : Codeunit 6225510;
+      eBillingResponseVar@1003 : Variant;
+      ShowValidationError@1008 : Boolean;
+    BEGIN
+      ShowValidationError := RunPage;
+      eDocTableMgt.GetEBillingHeaderFor(RelatedDocument,eBillingHeader);
+
+      IF NOT CreateEBillingResponse.CreateEBillingRespHeader(RelatedDocument,eBillingHeader,ResponseType,TODAY,eBillingResponseVar,ShowValidationError) THEN
+        EXIT;
+      COMMIT;
+      LogFeatureUsage(eBillingResponseVar,LogStatus::Created);
+      IF RunPage THEN
+        PAGE.RUN(6225655,eBillingResponseVar);
+    END;
+
+    PROCEDURE CreateEDocument@1(RecordVariant@1005 : Variant;DocNo@1004 : Code[20];ToVendorCust@1003 : Code[20];VAR eDocVariant@1006 : Variant) : Boolean;
+    VAR
+      DocRef@1000 : RecordRef;
+      PurchHeader@1001 : Record 38;
+      SalesInvHeader@1008 : Record 112;
+      SalesCrMemoHeader@1011 : Record 114;
+      ServiceInvoiceHeader@1013 : Record 5992;
+      ServiceCrMemoHeader@1014 : Record 5994;
+      CreateEOrder@1002 : Codeunit 6225532;
+      CreateEBilling@1010 : Codeunit 6225531;
+      eOrderHeader@1007 : Record 6225512;
+      eBillingHeader@1009 : Record 6225510;
+      NetworkDocument@1012 : Record 6086229;
+    BEGIN
+      IF NetworkDocument.FindDocumentFromRecord(RecordVariant) AND
+        (NetworkDocument.Status IN [NetworkDocument.Status::InProcess,NetworkDocument.Status::Sent,NetworkDocument.Status::Successful])
+      THEN BEGIN
+        IF GUIALLOWED THEN
+          MESSAGE(DocInProcessErr,NetworkDocument.TABLECAPTION,NetworkDocument."CDN GUID");
+        EXIT;
+      END;
+
+      DocRef.GETTABLE(RecordVariant);
+      CASE DocRef.NUMBER OF
+        DATABASE::"Purchase Header":
+          BEGIN
+            PurchHeader := RecordVariant;
+            CASE PurchHeader."Document Type" OF
+              PurchHeader."Document Type"::Order,PurchHeader."Document Type"::"Return Order":
+                BEGIN
+                  CreateEOrder.CreateEOrderDocument(RecordVariant,ToVendorCust,eOrderHeader);
+                  eDocVariant := eOrderHeader;
+                  LogFeatureUsage(eDocVariant,LogStatus::Created);
+                  EXIT(TRUE);
+                END;
+            END;
+          END;
+        DATABASE::"Sales Invoice Header":
+          BEGIN
+            SalesInvHeader := RecordVariant;
+            CreateEBilling.CreateEBillingDocument(RecordVariant,eBillingHeader);
+            eDocVariant := eBillingHeader;
+            LogFeatureUsage(eDocVariant,LogStatus::Created);
+            EXIT(TRUE);
+          END;
+        DATABASE::"Sales Cr.Memo Header":
+          BEGIN
+            SalesCrMemoHeader := RecordVariant;
+            CreateEBilling.CreateEBillingDocument(RecordVariant, eBillingHeader);
+            eDocVariant := eBillingHeader;
+            LogFeatureUsage(eDocVariant,LogStatus::Created);
+            EXIT(TRUE);
+          END;
+        DATABASE::"Service Invoice Header":
+          BEGIN
+            ServiceInvoiceHeader := RecordVariant;
+            CreateEBilling.CreateEBillingDocument(RecordVariant,eBillingHeader);
+            eDocVariant := eBillingHeader;
+            LogFeatureUsage(eDocVariant,LogStatus::Created);
+            EXIT(TRUE);
+          END;
+        DATABASE::"Service Cr.Memo Header":
+          BEGIN
+            ServiceCrMemoHeader := RecordVariant;
+            CreateEBilling.CreateEBillingDocument(RecordVariant,eBillingHeader);
+            eDocVariant := eBillingHeader;
+            LogFeatureUsage(eDocVariant,LogStatus::Created);
+            EXIT(TRUE);
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE SendEDocument@7(RecordVariant@1002 : Variant;VAR eDocHeader@1001 : Variant) : Boolean;
+    VAR
+      eDocTableMgt@1003 : Codeunit 6225510;
+    BEGIN
+      SendNetworkDocument(RecordVariant,eDocHeader);
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateEDocumentLog@8(RecordVariant@1003 : Variant;eDocVariant@1001 : Variant;Action@1002 : 'Create,Validate,Send,Receive,Handle,Register');
+    VAR
+      eDocumentLog@1000 : Record 6225610;
+      DocRef@1004 : RecordRef;
+    BEGIN
+      DocRef.GETTABLE(RecordVariant);
+      eDocumentLog.INIT;
+      eDocumentLog.Direction := eDocumentLog.Direction::Outgoing;
+      eDocumentLog.Action := Action;
+      CASE eDocumentLog.Action OF
+        eDocumentLog.Action::Create:
+          eDocumentLog."Error Message" := STRSUBSTNO(EDocCouldNotBeCreated,DocRef.RECORDID);
+        eDocumentLog.Action::Send:
+          eDocumentLog."Error Message" := STRSUBSTNO(EDocCouldNotBeSend,DocRef.RECORDID);
+      END;
+      eDocumentLog."Business Doc. Record ID" := DocRef.RECORDID;
+      eDocumentLog.INSERT(TRUE);
+    END;
+
+    PROCEDURE SendNetworkDocument@16(RecordVariant@1004 : Variant;VAR eDocVariant@1001 : Variant) : Boolean;
+    VAR
+      NetworkDocument@1000 : Record 6086229;
+      ExportMgt@1002 : Codeunit 6086234;
+      eDocumentToXML@1003 : Codeunit 6225503;
+      XMLDoc@1005 : Codeunit 6192820;
+      eDocTableMgt@1009 : Codeunit 6225510;
+      WriteStream@1006 : OutStream;
+      Core@1008 : Codeunit 6192833;
+      Handled@1010 : Boolean;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        OnBeforeSendNetworkDocument(RecordVariant,eDocVariant,Handled);
+        IF Handled THEN
+          EXIT;
+      END;
+
+      // Setting the status to failed and committing in case the sending throws an error
+      eDocTableMgt.SetDocumentStatusVariant(eDocVariant,eDocRecStatusOpt."Document Status"::Failed);
+      COMMIT;
+
+      LogFeatureUsage(eDocVariant,LogStatus::Sent);
+
+      ExportMgt.InitializeNetworkDocFromETable(RecordVariant,eDocVariant,NetworkDocument);
+
+      eDocumentToXML.CreateXMLfromEDoc(eDocVariant,XMLDoc);
+      NetworkDocument."XML File".CREATEOUTSTREAM(WriteStream);
+      XMLDoc.SaveToStream(WriteStream);
+      NetworkDocument.MODIFY;
+
+      COMMIT;
+      IF ExecuteEDocumentDelivery(NetworkDocument) THEN BEGIN
+        COMMIT;
+        eDocTableMgt.SetDocumentStatusVariant(eDocVariant,eDocRecStatusOpt."Document Status"::InProgress);
+        CreateDigitalVoucher(RecordVariant,eDocVariant,NetworkDocument);
+        EXIT(TRUE);
+      END ELSE
+        EXIT(FALSE);
+    END;
+
+    PROCEDURE ExecuteEDocumentDelivery@22(VAR NetworkDocument@1001 : Record 6086229) : Boolean;
+    VAR
+      EDocDelivery@1000 : Codeunit 6225519;
+    BEGIN
+      IF EDocDelivery.RUN(NetworkDocument) THEN BEGIN
+        OnCreateUsageLogForNetworkDocument(NetworkDocument);
+        EXIT(TRUE);
+      END;
+    END;
+
+    PROCEDURE GetOrderRespXMLStructureCodeFor@2(eTableHeader@1000 : Variant) : Code[30];
+    VAR
+      OrderXMLStructureSetup@1002 : Record 6225504;
+      eTableRef@1001 : RecordRef;
+      OrderXMLStructureCode@1004 : Code[30];
+      OrderXMLStructureRef@1005 : FieldRef;
+      OrdRespXMLStructureSetup@1003 : Record 6225504;
+    BEGIN
+      eTableRef.GETTABLE(eTableHeader);
+      OrderXMLStructureRef := eTableRef.FIELD(3);
+      OrderXMLStructureCode := OrderXMLStructureRef.VALUE;
+
+      IF OrderXMLStructureCode = '' THEN
+        EXIT;
+
+      OrderXMLStructureSetup.GET(OrderXMLStructureCode);
+      OrdRespXMLStructureSetup.SETRANGE("Electronic Format",OrderXMLStructureSetup."Electronic Format");
+      OrdRespXMLStructureSetup.SETRANGE("Electronic Document Type",OrdRespXMLStructureSetup."Electronic Document Type"::eOrderResponse);
+      OrdRespXMLStructureSetup.SETRANGE("eOrder Resp. Document Type",OrdRespXMLStructureSetup."eOrder Resp. Document Type"::Response);
+      IF OrdRespXMLStructureSetup.FINDFIRST THEN
+        EXIT(OrdRespXMLStructureSetup.Code);
+    END;
+
+    PROCEDURE GetOrderRespAdvXMLStructureCodeFor@24(eTableHeader@1000 : Variant) : Code[30];
+    VAR
+      OrderXMLStructureSetup@1002 : Record 6225504;
+      eTableRef@1001 : RecordRef;
+      OrderXMLStructureCode@1004 : Code[30];
+      OrderXMLStructureRef@1005 : FieldRef;
+      OrdRespXMLStructureSetup@1003 : Record 6225504;
+    BEGIN
+      eTableRef.GETTABLE(eTableHeader);
+      OrderXMLStructureRef := eTableRef.FIELD(3);
+      OrderXMLStructureCode := OrderXMLStructureRef.VALUE;
+
+      IF OrderXMLStructureCode = '' THEN
+        EXIT;
+
+      OrderXMLStructureSetup.GET(OrderXMLStructureCode);
+      OrdRespXMLStructureSetup.SETRANGE("Electronic Format",OrderXMLStructureSetup."Electronic Format");
+      OrdRespXMLStructureSetup.SETRANGE("Electronic Document Type",OrdRespXMLStructureSetup."Electronic Document Type"::eOrderResponse);
+      OrdRespXMLStructureSetup.SETRANGE("eOrder Resp. Document Type",OrdRespXMLStructureSetup."eOrder Resp. Document Type"::Advanced);
+      IF OrdRespXMLStructureSetup.FINDFIRST THEN
+        EXIT(OrdRespXMLStructureSetup.Code);
+    END;
+
+    PROCEDURE GetOrderCancellationXMLStructureCodeFor@11(eTableHeader@1000 : Variant) : Code[30];
+    VAR
+      OrderXMLStructureSetup@1002 : Record 6225504;
+      eTableRef@1001 : RecordRef;
+      OrderXMLStructureCode@1004 : Code[30];
+      OrderXMLStructureRef@1005 : FieldRef;
+      OrdCancellationXMLStructureSetup@1003 : Record 6225504;
+    BEGIN
+      eTableRef.GETTABLE(eTableHeader);
+      OrderXMLStructureRef := eTableRef.FIELD(3);
+      OrderXMLStructureCode := OrderXMLStructureRef.VALUE;
+
+      IF OrderXMLStructureCode = '' THEN
+        EXIT;
+
+      OrderXMLStructureSetup.GET(OrderXMLStructureCode);
+      OrdCancellationXMLStructureSetup.SETRANGE("Electronic Format",OrderXMLStructureSetup."Electronic Format");
+      OrdCancellationXMLStructureSetup.SETRANGE("Electronic Document Type",OrdCancellationXMLStructureSetup."Electronic Document Type"::eOrder);
+      OrdCancellationXMLStructureSetup.SETRANGE("eOrder Document Type",OrdCancellationXMLStructureSetup."eOrder Document Type"::Cancellation);
+      IF OrdCancellationXMLStructureSetup.FINDFIRST THEN
+        EXIT(OrdCancellationXMLStructureSetup.Code);
+    END;
+
+    PROCEDURE GetOrderChangeXMLStructureCodeFor@15(eTableHeader@1000 : Variant) : Code[30];
+    VAR
+      OrderXMLStructureSetup@1002 : Record 6225504;
+      eTableRef@1001 : RecordRef;
+      OrderXMLStructureCode@1004 : Code[30];
+      OrderXMLStructureRef@1005 : FieldRef;
+      OrdChangeXMLStructureSetup@1003 : Record 6225504;
+    BEGIN
+      eTableRef.GETTABLE(eTableHeader);
+      OrderXMLStructureRef := eTableRef.FIELD(3);
+      OrderXMLStructureCode := OrderXMLStructureRef.VALUE;
+
+      IF OrderXMLStructureCode = '' THEN
+        EXIT;
+
+      OrderXMLStructureSetup.GET(OrderXMLStructureCode);
+      OrdChangeXMLStructureSetup.SETRANGE("Electronic Format",OrderXMLStructureSetup."Electronic Format");
+      OrdChangeXMLStructureSetup.SETRANGE("Electronic Document Type",OrdChangeXMLStructureSetup."Electronic Document Type"::eOrder);
+      OrdChangeXMLStructureSetup.SETRANGE("eOrder Document Type",OrdChangeXMLStructureSetup."eOrder Document Type"::Change);
+      IF OrdChangeXMLStructureSetup.FINDFIRST THEN
+        EXIT(OrdChangeXMLStructureSetup.Code);
+    END;
+
+    PROCEDURE GetEBillingRespXMLStructureCodeFor@10(eTableHeader@1000 : Variant) : Code[30];
+    VAR
+      BillingXMLStructureSetup@1002 : Record 6225504;
+      eTableRef@1001 : RecordRef;
+      BillingXMLStructureCode@1004 : Code[30];
+      BillingXMLStructureRef@1005 : FieldRef;
+      BillingRespXMLStructureSetup@1003 : Record 6225504;
+    BEGIN
+      eTableRef.GETTABLE(eTableHeader);
+      BillingXMLStructureRef := eTableRef.FIELD(3);
+      BillingXMLStructureCode := BillingXMLStructureRef.VALUE;
+
+      IF BillingXMLStructureCode = '' THEN
+        EXIT;
+
+      BillingXMLStructureSetup.GET(BillingXMLStructureCode);
+      BillingRespXMLStructureSetup.SETRANGE("Electronic Format",BillingXMLStructureSetup."Electronic Format");
+      BillingRespXMLStructureSetup.SETRANGE("Electronic Document Type",BillingRespXMLStructureSetup."Electronic Document Type"::eDocumentResponse);
+      BillingRespXMLStructureSetup.SETRANGE("eDocument Resp. Doc. Type",BillingRespXMLStructureSetup."eDocument Resp. Doc. Type"::Invoice);
+      IF BillingRespXMLStructureSetup.FINDFIRST THEN
+        EXIT(BillingRespXMLStructureSetup.Code);
+    END;
+
+    PROCEDURE CopyCDNDocInfoTo@6(CDNDocGUID@1000 : GUID;VAR eTableRef@1001 : RecordRef);
+    VAR
+      CDNDocument@1002 : Record 6086229;
+      NetworkProfileRef@1003 : FieldRef;
+      NetworkRef@1004 : FieldRef;
+      ParticipationGUID@1005 : FieldRef;
+      Participation@1006 : Record 6086225;
+      eDocumentTableMgt@1007 : Codeunit 6225510;
+    BEGIN
+      CDNDocument.SETCURRENTKEY("CDN GUID");
+      CDNDocument.SETRANGE("CDN GUID",CDNDocGUID);
+      IF NOT CDNDocument.FINDFIRST THEN
+        EXIT;
+
+      NetworkRef := eTableRef.FIELD(700); // Network Profile
+      NetworkRef.VALUE := CDNDocument."Network Name";
+
+      NetworkProfileRef := eTableRef.FIELD(701); // Network Profile
+      NetworkProfileRef.VALUE := CDNDocument."Network Profile ID";
+
+      ParticipationGUID := eTableRef.FIELD(702); // Participation GUID;
+      IF CDNDocument.Direction = CDNDocument.Direction::Incoming THEN BEGIN
+        IF Participation.GET(CDNDocument."Network Name",CDNDocument."Receiver ID Type ID",CDNDocument."Receiver ID Value") THEN
+          ParticipationGUID.VALUE := Participation."CDN GUID";
+      END ELSE BEGIN
+        IF Participation.GET(CDNDocument."Network Name",CDNDocument."Sender ID Type ID",CDNDocument."Sender ID Value") THEN
+          ParticipationGUID.VALUE := Participation."CDN GUID";
+      END;
+      eDocumentTableMgt.SetCDNGuid(eTableRef,CDNDocGUID);
+    END;
+
+    PROCEDURE ValidateEDocument@13(VAR eDocVariant@1006 : Variant) : Boolean;
+    VAR
+      ValidateEDocument@1000 : Codeunit 6225530;
+    BEGIN
+      IF NOT ValidateEDocument.IsDocumentValid(eDocVariant) THEN BEGIN
+
+        LogFeatureUsage(eDocVariant,LogStatus::NotValid);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE LogFeatureUsage@12(eDocumentVariant@1003 : Variant;Status@1004 : 'Created,NotValid,Sent,Resent');
+    VAR
+      FeatureTelemetry@1002 : Codeunit 6192800;
+      TelemetryDimensions@1006 : Codeunit 6192809;
+      TelemetryFormatMgt@1005 : Codeunit 6192796;
+      eDocRef@1007 : RecordRef;
+      EventName@1001 : Text;
+      EventId@1000 : Code[10];
+    BEGIN
+      CASE Status OF
+        Status::Created: BEGIN
+          EventName := 'eDocument created';
+          EventId := '1003';
+        END;
+        Status::NotValid: BEGIN
+          EventName := 'eDocument not valid';
+          EventId := '1004';
+        END;
+        Status::Sent: BEGIN
+          EventName := 'Send eDocument';
+          EventId := '1005';
+        END;
+        Status::Resent: BEGIN
+          EventName := 'eDocument resent';
+          EventId := '1006';
+        END;
+      END;
+
+      eDocRef.GETTABLE(eDocumentVariant);
+      TelemetryDimensions.Add('eDocument Table',eDocRef.NAME);
+      FeatureTelemetry.LogUsage2(EventId,'Creating and Sending eDocuments',EventName,TelemetryDimensions,'eDocuments');
+    END;
+
+    LOCAL PROCEDURE CreateDigitalVoucher@18(BusinessDocVariant@1001 : Variant;VAR eDocVariant@1000 : Variant;NetworkDocument@1003 : Record 6086229);
+    VAR
+      eDocRef@1002 : RecordRef;
+      BusDocRef@1004 : RecordRef;
+    BEGIN
+      IF NOT BusinessDocVariant.ISRECORD THEN
+        EXIT;
+
+      IF NOT eDocVariant.ISRECORD THEN
+        EXIT;
+
+      BusDocRef.GETTABLE(BusinessDocVariant);
+      eDocRef.GETTABLE(eDocVariant);
+      IF eDocRef.NUMBER <> DATABASE::"CTS-CDN eBilling Header" THEN
+        EXIT;
+
+      OnAfterSendNetworkDocument(BusDocRef.RECORDID,NetworkDocument);
+    END;
+
+    PROCEDURE ShouldSellerUseAdvancedOrdering@21(CustomerSetup@1011 : Record 6086236) : Boolean;
+    VAR
+      NetworkDocMgt@1001 : Codeunit 6225516;
+      XMLStructureSetup@1003 : Record 6225504;
+      Participation@1004 : Record 6086225;
+      XmlStructNetProf@1000 : Record 6225509;
+    BEGIN
+      XMLStructureSetup.SETRANGE("Electronic Format",CustomerSetup."Electronic Format");
+      XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eOrderResponse);
+      XMLStructureSetup.SETRANGE("eOrder Resp. Document Type",XMLStructureSetup."eOrder Resp. Document Type"::Advanced);
+      IF NOT XMLStructureSetup.FINDFIRST THEN
+        EXIT(FALSE); // Order Response Advanced structure does not exist
+
+      Participation.SETCURRENTKEY("CDN GUID");
+      Participation.SETRANGE("CDN GUID",CustomerSetup."Participation GUID");
+      IF NOT Participation.FINDFIRST THEN
+        EXIT(FALSE);
+
+      XmlStructNetProf.SETRANGE("XML Structure Code",XMLStructureSetup.Code);
+      IF XmlStructNetProf.ISEMPTY() THEN
+          EXIT(FALSE); // There are no profiles to support Order Response Advanced
+
+      IF NOT SenderIsRegisteredToSendDocument(Participation,XmlStructNetProf) THEN
+          EXIT(FALSE); // Sender Participation is not registered to send Order Response Advanced
+
+      IF NOT ReceiverIsRegisteredToReceiveDocument(CustomerSetup,XmlStructNetProf) THEN
+          EXIT(FALSE); // Recipient is not registered to receive Order Response Advanced
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE SenderIsRegisteredToSendDocument@23(Participation@1000 : Record 6086225;VAR XmlStructNetProf@1001 : Record 6225509) : Boolean;
+    VAR
+      ParticipProfileRel@1002 : Record 6086226;
+    BEGIN
+      Participation.FilterProfileRelations(ParticipProfileRel);
+      ParticipProfileRel.SETRANGE(Disabled,0DT);
+      ParticipProfileRel.SETFILTER("Profile Direction",'%1|%2',ParticipProfileRel."Profile Direction"::Both,ParticipProfileRel."Profile Direction"::Outbound);
+      XmlStructNetProf.FINDSET();
+      REPEAT
+        ParticipProfileRel.SETRANGE("Profile System ID",XmlStructNetProf."Network Profile System Id");
+        IF NOT ParticipProfileRel.ISEMPTY() THEN
+          EXIT(TRUE);
+      UNTIL XmlStructNetProf.NEXT() = 0;
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE ReceiverIsRegisteredToReceiveDocument@25(CustomerSetup@1000 : Record 6086236;VAR XMLStructNetProf@1001 : Record 6225509) : Boolean;
+    VAR
+      TempParticipationProfRelCache@1002 : TEMPORARY Record 6225620;
+      IdentifierMgt@1003 : Codeunit 6225603;
+      ParticipCacheMgt@1004 : Codeunit 6225522;
+      IdTypeId@1005 : Integer;
+      IdValue@1006 : Text[1024];
+    BEGIN
+      IdentifierMgt.GetCustomerParticipantInfo(CustomerSetup,IdTypeId,IdValue);
+      ParticipCacheMgt.LookupParticipationProfileRelationsFromCache(IdTypeId,IdValue,TempParticipationProfRelCache);
+      TempParticipationProfRelCache.SETRANGE(Disabled,FALSE);
+      XMLStructNetProf.FINDSET();
+      REPEAT
+        TempParticipationProfRelCache.SETRANGE("Network Profile ID",XMLStructNetProf."Network Profile System Id");
+        IF NOT TempParticipationProfRelCache.ISEMPTY() THEN
+          EXIT(TRUE);
+      UNTIL XMLStructNetProf.NEXT() = 0;
+      EXIT(FALSE);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnCreateUsageLogForNetworkDocument@20(VAR NetworkDocument@1000 : Record 6086229);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterSendNetworkDocument@17(DestinationRecID@1002 : RecordID;NetworkDocument@1001 : Record 6086229);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSendNetworkDocument@30(RecordVariant@1002 : Variant;VAR eDocVariant@1000 : Variant;VAR Handled@1001 : Boolean);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

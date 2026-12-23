@@ -1,0 +1,119 @@
+OBJECT Codeunit 6086292 CTS-CDN Job Queue Access Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-09-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE JobQueuesCanBeCreatedUpdated@6085576() : Boolean;
+    VAR
+      JobQueueEntry@6085573 : Record 472;
+    BEGIN
+      IF NOT (SESSION.CURRENTCLIENTTYPE IN [CLIENTTYPE::Web,CLIENTTYPE::Desktop,CLIENTTYPE::Tablet,CLIENTTYPE::Phone,CLIENTTYPE::Windows]) THEN
+        EXIT(FALSE);
+
+      IF NOT TASKSCHEDULER.CANCREATETASK THEN
+        EXIT(FALSE);
+
+      IF NOT (JobQueueEntry.READPERMISSION AND JobQueueEntry.WRITEPERMISSION) THEN
+        EXIT(FALSE);
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE JobQueuesForEDocsCanBeCreatedUpdated@6085578() : Boolean;
+    VAR
+      CDNLicenseMgt@6085573 : Codeunit 6086228;
+      eDocumentsSetup@6085574 : Record 6225500;
+    BEGIN
+      IF NOT JobQueuesCanBeCreatedUpdated THEN
+        EXIT(FALSE);
+
+      IF NOT CDNLicenseMgt.HasLicenseAccessToEDocuments THEN
+        EXIT(FALSE);
+
+      IF eDocumentsSetup.ISEMPTY THEN
+        EXIT(FALSE);
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE UserHasRequiredMetadataUpdatePermissions@6085574() : Boolean;
+    VAR
+      CDNNetwork@6085573 : Record 6086221;
+      CDNParticipantIdType@6085574 : Record 6086224;
+      CDNNetworkProfile@6085575 : Record 6086222;
+      CDNNetworkProfileGroup@6085576 : Record 6086223;
+    BEGIN
+      IF NOT (CDNNetwork.READPERMISSION AND CDNNetwork.WRITEPERMISSION) THEN
+        EXIT(FALSE);
+
+      IF NOT (CDNParticipantIdType.READPERMISSION AND CDNParticipantIdType.WRITEPERMISSION) THEN
+        EXIT(FALSE);
+
+      IF NOT (CDNNetworkProfile.READPERMISSION AND CDNNetworkProfile.WRITEPERMISSION) THEN
+        EXIT(FALSE);
+
+      IF NOT (CDNNetworkProfileGroup.READPERMISSION AND CDNNetworkProfileGroup.WRITEPERMISSION) THEN
+        EXIT(FALSE);
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE UserHasRequiredDocumentUpdatePermissions@6085580() : Boolean;
+    VAR
+      Participation@6085573 : Record 6086225;
+      ParticipProfileRel@6085574 : Record 6086226;
+      XMLStructureSetup@6085575 : Record 6225504;
+      CDNDocument@6085576 : Record 6086229;
+      ParticipantIDType@6085577 : Record 6086224;
+      eBillingHeader@1000 : Record 6225510;
+      eDocumentRespHeader@1001 : Record 6225516;
+      eOrderHeader@1002 : Record 6225512;
+      eOrderResponseHeader@1003 : Record 6225514;
+    BEGIN
+      IF NOT Participation.READPERMISSION THEN
+        EXIT(FALSE);
+
+      IF NOT ParticipProfileRel.READPERMISSION THEN
+        EXIT(FALSE);
+
+      IF NOT XMLStructureSetup.READPERMISSION THEN
+        EXIT(FALSE);
+
+      IF NOT (CDNDocument.READPERMISSION AND CDNDocument.WRITEPERMISSION) THEN
+        EXIT(FALSE);
+
+      IF NOT ParticipantIDType.READPERMISSION THEN
+        EXIT(FALSE);
+
+      IF NOT (eBillingHeader.READPERMISSION AND eBillingHeader.WRITEPERMISSION) THEN
+        EXIT(FALSE);
+
+      IF NOT (eDocumentRespHeader.READPERMISSION AND eDocumentRespHeader.WRITEPERMISSION) THEN
+        EXIT(FALSE);
+
+      IF NOT (eOrderHeader.READPERMISSION AND eOrderHeader.WRITEPERMISSION) THEN
+        EXIT(FALSE);
+
+      IF NOT (eOrderResponseHeader.READPERMISSION AND eOrderResponseHeader.WRITEPERMISSION) THEN
+        EXIT(FALSE);
+
+      EXIT(TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

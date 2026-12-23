@@ -1,0 +1,413 @@
+OBJECT Page 6175277 CDO Log
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-05-25;
+    Time=14:16:41;
+    Version List=CDOW114.00.00.25.03;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=Document Output Log;
+               DEU=Document Output Protokoll;
+               ENU=Document Output Log;
+               ESP=Document Output Registro;
+               FRA=Journal Document Output;
+               NLD=Document Output logboek;
+               NOR=Document Output Logg;
+               SVE=Dokument Output logg];
+    ApplicationArea=#All;
+    SourceTable=Table6175273;
+    SourceTableView=SORTING(Hidden);
+    PageType=List;
+    UsageCategory=Lists;
+    OnOpenPage=BEGIN
+                 SETRANGE(Hidden,FALSE);
+               END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           OpenEMailEnabled := ShowSaveEMailPossible;
+                           ShowPasswordEnabled := "PDF Password" <> '';
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 1900000004;0 ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 1000000022;1 ;Action    ;
+                      Name=OpenMail;
+                      CaptionML=[DAN=&èbn Mail;
+                                 DEU=&ôffne E-Mail;
+                                 ENU=&Open Mail;
+                                 ESP=&Abrir correo;
+                                 FRA=&Ouvrir e-mail;
+                                 NLD=&Open mail;
+                                 NOR=&èpen Mail;
+                                 SVE=ôppna Mail];
+                      ToolTipML=[DAN=èbner den email, der er gemt pÜ denne log linje.;
+                                 DEU=ôffnet die mit diesem Protokolleintrag gespeicherte E-Mail.;
+                                 ENU=Opens the email saved with this log entry.;
+                                 ESP=Abre el correo electr¢nico archivado con esta entrada de registro.;
+                                 FRA=Ouvre l'e-mail enregistrÇ avec cette Çcriture journal.;
+                                 NLD=Opent de e-mail die is opgeslagen met deze logboekvermelding.;
+                                 NOR=èpner e-posten som er lagret med denne loggposten.;
+                                 SVE=ôppnar e-postmeddelandet som sparats med denna loggpost.];
+                      Promoted=Yes;
+                      Enabled=OpenEMailEnabled;
+                      Image=Email;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 ShowSaveEMail;
+                               END;
+                                }
+      { 11      ;1   ;Action    ;
+                      Name=ShowPDFPassword;
+                      CaptionML=[DAN=Vis pdf &adgangskode;
+                                 DEU=PDF anzeigen &Passwort;
+                                 ENU=Show PDF &Password;
+                                 ESP=Mostrar PDF &Contrase§a;
+                                 FRA="Afficher &mot de passe PDF ";
+                                 NLD=Toon PDF &Wachtwoord;
+                                 NOR=Vis PDF &Passord;
+                                 SVE=Visa PDF &Lîsenord];
+                      ToolTipML=[DAN=Viser adgangskoden til rapporten, der er gemt med denne logpost.;
+                                 DEU=Zeigt das Passwort fÅr den mit diesem Protokolleintrag gespeicherten Bericht an.;
+                                 ENU=Shows the password for the report saved with this log entry.;
+                                 ESP=Muestra la contrase§a del informe guardado con esta entrada de log.;
+                                 FRA=Affiche le mot de passe du rapport enregistrÇ avec cette Çcriture journal.;
+                                 NLD=Toont het wachtwoord voor het rapport dat met deze logboekvermelding is opgeslagen.;
+                                 NOR=Viser passordet for rapporten som er lagret med denne loggoppfõringen.;
+                                 SVE=Visar lîsenordet fîr rapporten som sparats med denna loggpost.];
+                      Promoted=Yes;
+                      Enabled=ShowPasswordEnabled;
+                      Image=Lock;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 ShowPassword;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1900000001;0;Container;
+                ContainerType=ContentArea }
+
+    { 1000000000;1;Group  ;
+                GroupType=Repeater }
+
+    { 1000000001;2;Field  ;
+                ToolTipML=[DAN=Angiver et unikt lõbenummer for loglinjen.;
+                           DEU=Gibt die eindeutige Eintragsnummer fÅr die Protokollzeile an.;
+                           ENU=Specifies a unique entry number for the log line.;
+                           ESP=Especifica un n£mero de entrada £nico para la l°nea de registro.;
+                           FRA=SpÇcifie un numÇro dÇcriture unique pour la ligne du journal.;
+                           NLD=Specificeert een uniek invoernummer voor de logregel.;
+                           NOR=Angir et unikt lõpenummer for logglinjen.;
+                           SVE=Anger ett unikt inmatningsnummer fîr loggraden.];
+                SourceExpr="Entry No." }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, hvordan dokumentet blev hÜndteret (sendt via email, udskrevet eller sendt som et elektronisk dokument).;
+                           DEU=Gibt an, wie das Dokument verarbeitet wurde (per Mail gesendet, gedruckt oder als elektronisches Dokument).;
+                           ENU=Specifies how the document was handled (sent by email, printed, or sent as an electronic document).;
+                           ESP=Especifica c¢mo se proces¢ el documento (enviado por eMail, impreso, o enviado como documento electr¢nico).;
+                           FRA=SpÇcifie comment le document a ÇtÇ traitÇ (envoyÇ par e-mail, imprimÇ ou envoyÇ en tant que document Çlectronique).;
+                           NLD=Geeft aan hoe het document is verwerkt (verzonden per e-mail, afgedrukt of verzonden als elektronisch document).;
+                           NOR=Angir hvordan dokumentet ble hÜndtert (sendt via e-post, skrevet ut eller sendt som et elektronisk dokument).;
+                           SVE=Anger hur dokumentet hanterades (skickat via e-post, utskrivet eller skickat som ett elektroniskt dokument).];
+                SourceExpr=Type }
+
+    { 1000000023;2;Field  ;
+                ToolTipML=[DAN=Angiver den skabelonkode, der blev brugt, da denne email blev sendt.;
+                           DEU=Gibt den Vorlagencode an, der beim Senden dieser E-Mail verwendet wurde.;
+                           ENU=Specifies the template code that was used when this email was sent.;
+                           ESP=Especifica el c¢digo de plantilla que se us¢ cuando se envi¢ este correo electr¢nico.;
+                           FRA=SpÇcifie le code modäle qui a ÇtÇ utilisÇ lors de l'envoi de cet e-mail.;
+                           NLD=Specificeert de sjablooncode die werd gebruikt toen deze E-mail werd verzonden.;
+                           NOR=Angir malkoden som ble brukt da denne e-posten ble sendt.;
+                           SVE=Anger mallkoden som anvÑndes nÑr detta e-postmeddelande skickades.];
+                SourceExpr="E-Mail Template Code" }
+
+    { 1000000025;2;Field  ;
+                ToolTipML=[DAN=Angiver den sprogkode, der blev brugt, da denne email blev sendt.;
+                           DEU=Gibt den Sprachcode fÅr, der fÅr diese E-Mail verwendet wurde.;
+                           ENU=Specifies the language code used for this email.;
+                           ESP=Especifica el c¢digo de idioma utilizado para este eMail.;
+                           FRA=SpÇcifie le code de langue utilisÇ pour cet e-mail.;
+                           NLD=Specificeert de taalcode die voor deze E-mail wordt gebruikt.;
+                           NOR=Angir sprÜkkoden som brukes for denne e-posten.;
+                           SVE=Anger sprÜkkoden som anvÑnds fîr detta e-postmeddelande.];
+                SourceExpr="Language Code" }
+
+    { 1000000003;2;Field  ;
+                ToolTipML=[DAN=Angiver den bruger, der sendte denne email.;
+                           DEU=Gibt den Benutzer an, der die E-Mail gesendet hat.;
+                           ENU=Specifies the user who sent this email.;
+                           ESP=Especifica el usuario que envi¢ este correo electr¢nico.;
+                           FRA=SpÇcifie l'utilisateur qui a envoyÇ l'e-mail.;
+                           NLD=Specificeert de gebruiker die deze E-mail heeft verzonden.;
+                           NOR=Angir brukeren som sendte denne e-posten.;
+                           SVE=Anger anvÑndaren som skickade detta e-postmeddelande.];
+                SourceExpr="User ID" }
+
+    { 1000000005;2;Field  ;
+                ToolTipML=[DAN=Angiver datoen og tidspunktet for afsendelsen af emailen.;
+                           DEU=Gibt das Datum und die Uhrzeit an, zu der die E-Mail gesendet wurde.;
+                           ENU=Specifies the date and time the email was sent.;
+                           ESP=Especifica la fecha y la hora en la que se envi¢ el correo.;
+                           FRA=Indique la date et l'heure d'envoi de l'e-mail.;
+                           NLD=Specificeert de datum en tijd waarop de E-mail is verzonden.;
+                           NOR=Angir dato og klokkeslett e-posten ble sendt.;
+                           SVE=Anger datum och tid dÜ e-postmeddelandet skickades.];
+                SourceExpr="Date Time" }
+
+    { 1   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver hvilken tabel linjen er knyttet til. Vërdier kan vëre Debitor eller Kreditor.;
+                           DEU=Gibt an, mit welcher Tabelle die Zeile verknÅpft ist. Wert kann Debitor oder Kreditor sein.;
+                           ENU=Specifies what table the line is linked to. Values could be Customer or Vendor.;
+                           ESP=Especifica a quÇ tabla est† vinculada la l°nea. Los valores pueden ser Cliente o Proveedor.;
+                           FRA=SpÇcifie Ö quelle table la ligne est liÇe. Les valeurs peuvent àtre Client ou Fournisseur.;
+                           NLD=Specificeert aan welke tabel de regel is gekoppeld. Waarden kunnen Klant of Leverancier zijn.;
+                           NOR=Angir hvilken tabell linjen er knyttet til. Verdier kan vëre kunde eller leverandõr.;
+                           SVE=Anger vilken tabell raden Ñr lÑnkad till. VÑrden kan vara kund eller leverantîr.];
+                SourceExpr="Linked to Table" }
+
+    { 2   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver debitor- eller kreditornummeret afhëngigt af hvilken tabel der er angivet i feltet Relatereret til tabel.;
+                           DEU=Gibt die Kunden- oder Lieferantennummer an, je nachdem, welche Tabelle im Feld VerknÅpft mit Tabelle angegeben ist.;
+                           ENU=Specifies the customer or vendor number depending on which table is specified in the Linked to Table field.;
+                           ESP=Especifica el n£mero de cliente o proveedor seg£n la tabla especificada en el campo Vinculado a tabla.;
+                           FRA=SpÇcifie le numÇro de client ou de vendeur selon la table spÇcifiÇe dans le champ LiÇ Ö table.;
+                           NLD=Specificeert het klant- of leveranciernummer, afhankelijk van welke tabel is opgegeven in het veld Gekoppeld aan tabelveld.;
+                           NOR=Angir kunde- eller leverandõrnummer avhengig av hvilken tabell som er angitt i feltet Koblet til tabell.;
+                           SVE=Anger kund- eller leverantîrsnummer beroende pÜ vilken tabell som anges i fÑltet LÑnkad till tabell.];
+                SourceExpr="Linked to Code" }
+
+    { 1060000;2;Field     ;
+                ToolTipML=[DAN=Angiver det tabelnummer, der blev brugt til at generere PDF'en.;
+                           DEU=Gibt die Tabellennummer an, die zum Generieren der PDF-Datei verwendet wird.;
+                           ENU=Specifies the table number used for generating the PDF.;
+                           ESP=Especifica el n£mero de tabla utilizado para generar el PDF.;
+                           FRA=SpÇcifie le numÇro de table utilisÇe pour gÇnÇrer le PDF.;
+                           NLD=Specificeert het tabelnummer dat wordt gebruikt voor het genereren van de PDF.;
+                           NOR=Angir tabellnummeret som ble brukt til Ü generere PDF-en.;
+                           SVE=Anger tabellnumret som anvÑnds fîr att generera PDF-filen.];
+                SourceExpr="Table No." }
+
+    { 1060002;2;Field     ;
+                ToolTipML=[DAN=Angiver det filter, der blev anvendt til at generere PDF'en;
+                           DEU=Gibt den Filter an, der zum Generieren der PDF-Datei verwendet wurde;
+                           ENU=Specifies the filter used to generate the PDF;
+                           ESP=Especifica el filtro utilizado para generar el PDF;
+                           FRA=SpÇcifie le filtre utilisÇ pour gÇnÇrer le PDF;
+                           NLD=Specificeert het filter dat wordt gebruikt om de PDF te genereren;
+                           NOR=Angir filteret som ble brukt til Ü generere PDF-en;
+                           SVE=Anger filtret som anvÑnds fîr att generera PDF-filen];
+                SourceExpr=Filter }
+
+    { 1060004;2;Field     ;
+                SourceExpr=FORMAT("Record ID");
+                CaptionClass='3,' + FIELDCAPTION("Record ID");
+                Visible=FALSE }
+
+    { 15  ;2   ;Field     ;
+                SourceExpr="Document Type" }
+
+    { 1000000007;2;Field  ;
+                ToolTipML=[DAN=Angiver det rapportnummer, der blev anvendt til at generere PDF'en.;
+                           DEU=Gibt die Berichtsnummer an, die zum Generieren des PDF verwendet wurde.;
+                           ENU=Specifies the report number used to generate the PDF.;
+                           ESP=Especifica el n£mero de informe utilizado para generar el PDF.;
+                           FRA=SpÇcifie le numÇro de l'Çtat utilisÇ pour gÇnÇrer le PDF.;
+                           NLD=Specificeert het rapportnummer dat wordt gebruikt om de PDF te genereren.;
+                           NOR=Angir rapportnummeret som ble brukt til Ü generere PDF-en.;
+                           SVE=Anger rapportnumret som anvÑnds fîr att generera PDF-filen.];
+                SourceExpr="Report-ID" }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver om emailen sendes via Outlook eller SMTP.;
+                           DEU=Gibt an, ob die E-Mail via Outlook oder SMTP gesendet wurde.;
+                           ENU=Specifies if the email is sent via Outlook or SMTP.;
+                           ESP=Especifica si el correo electr¢nico se env°a a travÇs de Outlook o SMTP.;
+                           FRA=SpÇcifie si l'e-mail est envoyÇ via Outlook ou SMTP.;
+                           NLD=Geeft aan of de E-mail wordt verzonden via Outlook of SMTP.;
+                           NOR=Angir om e-posten sendes via Outlook eller SMTP.;
+                           SVE=Anger om e-postmeddelandet skickas via Outlook eller SMTP.];
+                SourceExpr="Sent with" }
+
+    { 9   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den fra email adresse, der blev anvendt til at sende emailen.;
+                           DEU=Gibt die Absender-E-Mail-Adresse an, die zum Senden der E-Mail verwendet wird.;
+                           ENU=Specifies the From E-Mail Address used to send the email.;
+                           ESP=Especifica la direcci¢n del remitente ("De") utilizado para enviar el correo electr¢nico.;
+                           FRA=SpÇcifie l'adresse e-mail expÇditeur utilisÇe pour envoyer l'email.;
+                           NLD=Specificeert het Van E-mailadres dat wordt gebruikt om de E-mail te verzenden.;
+                           NOR=Spesifiserer Fra-e-postadressen som brukes til Ü sende e-posten.;
+                           SVE=Anger frÜn-e-postadressen som anvÑnds fîr att skicka e-postmeddelandet.];
+                SourceExpr="From E-Mail Address" }
+
+    { 1000000009;2;Field  ;
+                ToolTipML=[DAN=Angiver til modtageren af emailen.;
+                           DEU=Gibt den EmpfÑnger der E-Mail an.;
+                           ENU=Specifies the To recipient of the email.;
+                           ESP=Especifica el destinatario "Para" del mensaje de correo electr¢nico.;
+                           FRA=SpÇcifie le destinataire de l'e-mail.;
+                           NLD=Hiermee wordt de afzender van de e-mail opgegeven.;
+                           NOR=Angir mottakeren av e-posten.;
+                           SVE=Anger till-mottagaren av e-postmeddelandet.];
+                SourceExpr="To" }
+
+    { 1000000011;2;Field  ;
+                ToolTipML=[DAN=Angiver cc modtageren af emailen.;
+                           DEU=Gibt den Cc (Carbon copy) EmpfÑnger der E-Mail an.;
+                           ENU=Specifies the Cc (Carbon copy) recipient of the email.;
+                           ESP=Especifica el destinatario "CC" (Con Copia/Copia Carb¢n) del mensaje de correo electr¢nico.;
+                           FRA=SpÇcifie le destinataire CC (Copie Carbone) de l'e-mail.;
+                           NLD=Specificeert de Cc (Carbon copy) ontvanger van de E-mail.;
+                           NOR=Angir kopi-mottakeren av e-posten.;
+                           SVE=Anger CC-mottagaren av e-postmeddelandet.];
+                SourceExpr=Cc }
+
+    { 1000000013;2;Field  ;
+                ToolTipML=[DAN=Angiver bcc modtageren af emailen.;
+                           DEU=Gibt den Bcc (Blind carbon copy) EmpfÑnger der E-Mail an.;
+                           ENU=Specifies the Bcc (Blind carbon copy) recipient of the email.;
+                           ESP=Especifica el destinatario "CCO" (Copia Carb¢n Oculta) del mensaje de correo electr¢nico.;
+                           FRA=SpÇcifie le destinataire BCC (Copie cachÇ) de l'e-mail.;
+                           NLD=Specificeert de Bcc (Blind carbon copy) ontvanger van de E-mail.;
+                           NOR=Angir blindkopi-mottakeren av e-posten.;
+                           SVE=Anger BCC-mottagaren av e-postmeddelandet.];
+                SourceExpr=Bcc }
+
+    { 8   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver emnet for den sendte email.;
+                           DEU=Gibt den Betreff der gesendeten E-Mail an.;
+                           ENU=Specifies the subject of the sent email.;
+                           ESP=Especifica el asunto del eMail enviado.;
+                           FRA=SpÇcifie le sujet de l'e-mail envoyÇ.;
+                           NLD=Specificeert het onderwerp van de verzonden E-mail.;
+                           NOR=Angir emnet for den sendte e-posten.;
+                           SVE=Anger Ñmnet fîr det skickade e-postmeddelandet.];
+                SourceExpr=Subject }
+
+    { 1000000015;2;Field  ;
+                ToolTipML=[DAN=Gemmer den email, der blev sendt. Kan vises ved at trykke pÜ knappen "èbn email".;
+                           DEU=Speichert die gesendete E-Mail. Kann durch DrÅcken der SchaltflÑche "ôffne E-Mail" angezeigt werden.;
+                           ENU=Stores the email that was sent. Can be shown by pressing the "Open email" button.;
+                           ESP=Almacena el correo electr¢nico que se envi¢. Se puede mostrar presionando el bot¢n "Abrir eMail".;
+                           FRA=Stocke l'e-mail qui a ÇtÇ envoyÇ. Peut àtre affichÇ en appuyant sur le bouton "Ouvrir e-mail".;
+                           NLD=Slaat de E-mail op die is verzonden. Kan worden getoond door op de knop "E-mail openen" te drukken.;
+                           NOR=Lagrer e-posten som ble sendt. Kan vises ved Ü trykke pÜ "èpne e-post"-knappen.;
+                           SVE=Lagrar e-postmeddelandet som skickades. Kan visas genom att trycka pÜ knappen "ôppna e-post".];
+                SourceExpr="E-Mail";
+                Visible=FALSE }
+
+    { 1000000017;2;Field  ;
+                ToolTipML=[DAN=Angiver filnavnet pÜ emailen/dokumentet.;
+                           DEU=Gibt den Dateinamen der Mail/des Dokuments an.;
+                           ENU=Specifies the file name of the email/document.;
+                           ESP=Especifica el nombre de archivo del eMail/documento.;
+                           FRA=SpÇcifie le nom du fichier de l'email/document.;
+                           NLD=Specificeert de bestandsnaam van de E-mail/het document.;
+                           NOR=Angir filnavnet pÜ e-posten/dokumentet.;
+                           SVE=Anger filnamnet fîr e-postmeddelandet/dokumentet.];
+                SourceExpr="File Name";
+                Visible=FALSE }
+
+    { 1000000018;2;Field  ;
+                ToolTipML=[DAN=Angiver antallet af vedhëftede filer i den sendte email.;
+                           DEU=Gibt die Anzahl der E-Mail-AnhÑnge an, die mit der Mail gesendet wurden.;
+                           ENU=Specifies the number of attachments in the sent email.;
+                           ESP=Especifica el n£mero de adjuntos en el correo electr¢nico enviado.;
+                           FRA=SpÇcifie le nombre de piäces jointes dans l'e-mail envoyÇ.;
+                           NLD=Specificeert het aantal bijlagen in de verzonden E-mail.;
+                           NOR=Angir antall vedlegg i den sendte e-posten.;
+                           SVE=Anger antalet bilagor i det skickade e-postmeddelandet.];
+                SourceExpr=Attachments }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den dimensionsvërdi, der er angivet i feltet Dimension kode, eller koden for tabellen, der er angivet i Skabelon variant felt nr.;
+                           DEU=Gibt den im Dimensionscode angegebenen Dimensionswert oder den Code der Tabelle, der im Vorlagenvariante Wert Feld angegeben ist, an.;
+                           ENU=Specifies the dimension value specified in the Dimension Code field or the code of the table specified in Template Variant Field No.;
+                           ESP=Especifica el valor de dimensi¢n especificado en C¢digo de dimensi¢n, o el c¢digo de la tabla especificada en No. de campo de variante de plantilla.;
+                           FRA=SpÇcifie la valeur de l'axe analytique spÇcifiÇe dans le champ Code Axe analytique, ou le code de la table spÇcifiÇ dans le champ N¯ champ dynamique.;
+                           NLD=Specificeert de dimensiewaarde die is opgegeven in het Dimensiecode veld, of de code van de tabel die is opgegeven in Sjabloonvariantveldnr.;
+                           NOR=Angir dimensjonsverdien som er spesifisert i Dimensjonskode, eller koden til tabellen spesifisert i Mal Variant Feltnr.;
+                           SVE=Anger dimensionsvÑrdet som anges i fÑltet Dimension Code eller koden fîr tabellen som anges i Template Variant Field No.];
+                SourceExpr="Template Variant Value Code";
+                Visible=FALSE }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver lõbenummeret for det fõrste dokument i den samlede PDF.;
+                           DEU=Gibt die Eintragsnummer des ersten Dokuments im kombinierten PDF an.;
+                           ENU=Specifies the entry number of the first document in the combined PDF.;
+                           ESP=Especifica el n£mero de entrada del primer documento en el PDF combinado.;
+                           FRA=SpÇcifie le numÇro Çcriture du premier document dans le PDF combinÇ.;
+                           NLD=Specificeert het invoernummer van het eerste document in de samengevoegde PDF.;
+                           NOR=Angir lõpenummeret til det fõrste dokumentet i den kombinerte PDF-filen.;
+                           SVE=Anger postnumret fîr det fîrsta dokumentet i den kombinerade PDF-filen.];
+                SourceExpr="Combined in Entry No.";
+                Visible=FALSE }
+
+    { 10  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver stien, hvis log data er gemt pÜ filsystemet.;
+                           DEU=Gibt den Basispfad an, wenn Protokolldaten im Dateisystem gespeichert werden.;
+                           ENU=Specifies the base path if log data is stored in the file system.;
+                           ESP=Specifies the base path if log data is stored in the file system.;
+                           FRA=SpÇcifie le chemin de base si les donnÇes du journal sont stockÇes dans le systäme de fichiers.;
+                           NLD=Specificeert het basispad als loggegevens in het bestandssysteem zijn opgeslagen.;
+                           NOR=Angir basis fil-banen hvis loggdata er lagret i filsystemet.;
+                           SVE=Anger basvÑgen om loggdata lagras i filsystemet.];
+                SourceExpr="File Path" }
+
+    { 12  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, hvor log data i õjeblikket er gemt.;
+                           DEU=Gibt an, wo Protokolldaten derzeit gespeichert werden.;
+                           ENU=Specifies where log data is currently stored.;
+                           ESP=Specifies where log data is currently stored.;
+                           FRA=SpÇcifie oó les donnÇes du journal sont actuellement stockÇes.;
+                           NLD=Specificeert waar loggegevens momenteel worden opgeslagen.;
+                           NOR=Angir hvor loggdata for õyeblikket er lagret.;
+                           SVE=Anger var loggdata fîr nÑrvarande lagras.];
+                SourceExpr="Stored At" }
+
+    { 7   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver om loglinjen er skjult.;
+                           DEU=Gibt an, ob die Protokollzeile ausgeblendet ist.;
+                           ENU=Specifies if the log line is hidden.;
+                           ESP=Especifica si la l°nea de registro est† oculta.;
+                           FRA=SpÇcifie si la ligne journal est masquÇe.;
+                           NLD=Geeft aan of de logregel verborgen is.;
+                           NOR=Angir om logglinjen er skjult.;
+                           SVE=Anger om loggraden Ñr dold.];
+                SourceExpr=Hidden;
+                Visible=FALSE }
+
+    { 16  ;2   ;Field     ;
+                ToolTipML=ENU=Specifies if the document was printed as a fallback.;
+                ApplicationArea=#All;
+                SourceExpr="Print Fallback";
+                Visible=FALSE }
+
+    { 13  ;    ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 14  ;1   ;Part      ;
+                SubPageLink=Log Entry No.=FIELD(Entry No.);
+                PagePartID=Page6175434;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      OpenEMailEnabled@1000 : Boolean;
+      ShowPasswordEnabled@1001 : Boolean;
+
+    BEGIN
+    END.
+  }
+}
+

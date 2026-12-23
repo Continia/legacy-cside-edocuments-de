@@ -1,0 +1,108 @@
+OBJECT Table 6086240 CTS-CDN Outgoing Documents Cue
+{
+  OBJECT-PROPERTIES
+  {
+    Date=31-08-23;
+    Time=01:00:00;
+    Version List=DNW114.00.00.6.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=UdgÜende dokumentkõ;
+               DEU=Stichwort ausgehender Dokumente;
+               ENU=Outgoing Documents Cue;
+               ESP=Se§al de documentos salientes;
+               FIN=LÑhtevien Asiakirjojen Merkki;
+               FRA=Pile documents sortants;
+               NLD=Reeks Uitgaande Documenten;
+               NOR=UtgÜende dokumentkõ;
+               PLK=Wska´nik dokument¢w wychodz•cych;
+               SVE=UtgÜende Dokument Kî;
+               PTG=Fila de Saida de Documentos];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Primary Key         ;Code10        ;CaptionML=[DAN=Primërnõgle;
+                                                              DEU=PrimÑrschlÅssel;
+                                                              ENU=Primary Key;
+                                                              ESP=Clave primaria;
+                                                              FIN=Ensisijainen avain;
+                                                              FRA=ClÇ primaire;
+                                                              NLD=Primaire sleutel;
+                                                              NOR=Primërnõkkel;
+                                                              PLK=Klucz podstawowy;
+                                                              SVE=PrimÑrnyckel;
+                                                              PTG=Chave Prim†ria] }
+    { 2   ;   ;In Process          ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CTS-CDN Document" WHERE (Direction=CONST(Outgoing),
+                                                                                               Status=CONST(InProcess)));
+                                                   CaptionML=[DAN=Under behandling;
+                                                              DEU=In Bearbeitung;
+                                                              ENU=In Process;
+                                                              ESP=En proceso;
+                                                              FIN=Tyîn Alla;
+                                                              FRA=En cours;
+                                                              NLD=In verwerking;
+                                                              NOR=I arbeid;
+                                                              PLK=Przetwarzanie;
+                                                              SVE=PÜgÜende;
+                                                              PTG=Em Execuá∆o];
+                                                   Editable=No }
+    { 3   ;   ;Failed              ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CTS-CDN Document" WHERE (Direction=CONST(Outgoing),
+                                                                                               Status=CONST(Failed)));
+                                                   CaptionML=[DAN=Mislykket;
+                                                              DEU=Fehlgeschlagen;
+                                                              ENU=Failed;
+                                                              ESP=Fallo;
+                                                              FIN=EpÑonnistui;
+                                                              FRA=êchouÇ;
+                                                              NLD=Mislukt;
+                                                              NOR=Mislykket;
+                                                              PLK=Niepowodzenie;
+                                                              SVE=Misslyckades;
+                                                              PTG=Falha];
+                                                   Editable=No }
+    { 4   ;   ;Sent Last Week      ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CTS-CDN Document" WHERE (Direction=CONST(Outgoing),
+                                                                                               Created=FIELD(Last Week DateTime Filter)));
+                                                   CaptionML=[DAN=Sent sidste uge;
+                                                              DEU=Gesendet letzte Woche;
+                                                              ENU=Sent Last Week;
+                                                              ESP=Enviados la semana pasada;
+                                                              FIN=LÑhetetty Viime Viikolla;
+                                                              FRA=EnvoyÇ semaine derniäre;
+                                                              NLD=Vorige week verzonden;
+                                                              NOR=Sendt forrige uke;
+                                                              PLK=Wysàano w zeszàym tygodniu;
+                                                              SVE=Skickat fîrra veckan;
+                                                              PTG=Enviado na semana passada];
+                                                   Editable=No }
+    { 20  ;   ;Last Week DateTime Filter;DateTime ;FieldClass=FlowFilter;
+                                                   CaptionML=[DAN=Sidste uge filter;
+                                                              DEU=Filter Letzte Woche;
+                                                              ENU=Last Week Filter;
+                                                              ESP=Filtro £ltima semana;
+                                                              FIN=Viime Viikko Suodatin;
+                                                              FRA=Filtre semaine derniäre;
+                                                              NLD=Vorige Week Filter;
+                                                              NOR=Forrige uke filter;
+                                                              PLK=Filtr ostatniego tygodnia;
+                                                              SVE=Fîrra veckans filter;
+                                                              PTG=Filtro da semana passada] }
+  }
+  KEYS
+  {
+    {    ;Primary Key                             ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

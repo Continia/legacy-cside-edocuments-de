@@ -1,0 +1,113 @@
+OBJECT Page 6225530 CTS-CDN Party Information
+{
+  OBJECT-PROPERTIES
+  {
+    Date=25-02-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=3. partsinformation;
+               DEU=Dritt-Parteiinformationen;
+               ENU=3rd Party Information;
+               ESP=Informaci¢n de terceros;
+               FIN=Kolmannen Osapuolen Tiedot;
+               FRA=Information tierce;
+               NLD=Informatie van derden;
+               NOR=Tredjepartsinformasjon;
+               PLK=Informacje o osobach trzecich;
+               SVE=Tredje parts information;
+               PTG=Informa‡äes 3¦ Parte];
+    SourceTable=Table6225530;
+    DataCaptionFields=Type,Name;
+    PageType=Card;
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Name }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr=Address }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Address 2" }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="Address 3" }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr=City }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr="Post Code" }
+
+    { 9   ;2   ;Field     ;
+                SourceExpr="Country Subentity" }
+
+    { 10  ;2   ;Field     ;
+                SourceExpr="Country Code";
+                OnLookup=BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValues(Rec,Rec.FIELDNO("Country Code"),Text));
+                         END;
+                          }
+
+    { 12  ;2   ;Field     ;
+                SourceExpr="Contact Name" }
+
+    { 13  ;2   ;Field     ;
+                SourceExpr="Phone No." }
+
+    { 14  ;2   ;Field     ;
+                SourceExpr="E-mail" }
+
+    { 15  ;2   ;Field     ;
+                SourceExpr="Legal Name" }
+
+    { 16  ;2   ;Field     ;
+                SourceExpr="Legal Identifier" }
+
+    { 17  ;2   ;Field     ;
+                SourceExpr="Legal ID Scheme";
+                OnLookup=BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValues(Rec,Rec.FIELDNO("Legal ID Scheme"),Text));
+                         END;
+                          }
+
+    { 18  ;2   ;Field     ;
+                SourceExpr="Legal Form" }
+
+    { 21  ;2   ;Field     ;
+                SourceExpr=Website }
+
+    { 22  ;2   ;Field     ;
+                SourceExpr="Language ID" }
+
+    { 23  ;2   ;Field     ;
+                SourceExpr="Address ID" }
+
+    { 24  ;2   ;Field     ;
+                SourceExpr="Address Format" }
+
+    { 25  ;2   ;Field     ;
+                SourceExpr=Department }
+
+  }
+  CODE
+  {
+    VAR
+      CodeListMgt@1000 : Codeunit 6225602;
+
+    BEGIN
+    END.
+  }
+}
+

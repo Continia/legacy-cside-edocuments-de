@@ -1,0 +1,134 @@
+OBJECT Codeunit 6225601 CTS-CDN CodeList Transl. Mgmt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=25-02-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE GetTranslateToValue@1(CodeListValue@1000 : Record 6225601) : Text;
+    VAR
+      TranslateToRecRef@1002 : RecordRef;
+      TranslateToFieldRef@1005 : FieldRef;
+    BEGIN
+      IF NOT GetTranslatedRecordFromCodelistValue(CodeListValue,TranslateToRecRef) THEN
+        EXIT;
+      TranslateToFieldRef := TranslateToRecRef.FIELD(CodeListValue.GetTranslateToFieldNo());
+      EXIT(FORMAT(TranslateToFieldRef.VALUE));
+    END;
+
+    PROCEDURE MapToTranslationValue@2(VAR CodeListValue@1000 : Record 6225601) : Text;
+    VAR
+      CodeList@1001 : Record 6225600;
+      TranslateToRecRef@1002 : RecordRef;
+      TranslateToRecVariant@1003 : Variant;
+      RecordIDMgtProxy@1004 : Codeunit 6225520;
+      TranslateToRecId@1005 : RecordID;
+    BEGIN
+      CodeList.GET(CodeListValue."Code List ID");
+      IF (CodeList."Translate to Table No." = 0) OR (CodeList."Translate to Field No." = 0) THEN
+        EXIT;
+
+      TranslateToRecRef.OPEN(CodeList."Translate to Table No.");
+      IF CodeListValue."Translate to Record ID Tree ID" <> 0 THEN BEGIN
+        RecordIDMgtProxy.GetRecIDFromTreeID(CodeListValue."Translate to Record ID Tree ID",TranslateToRecId);
+        IF TranslateToRecRef.GET(TranslateToRecId) THEN; // Is used for user experience.
+      END;
+
+      TranslateToRecVariant := TranslateToRecRef;
+
+      IF PAGE.RUNMODAL(0,TranslateToRecVariant) = ACTION::LookupOK THEN BEGIN
+        TranslateToRecRef := TranslateToRecVariant;
+        MapCodelistValueToRecord(CodeListValue,TranslateToRecRef);
+      END;
+    END;
+
+    PROCEDURE ClearTranslateToValue@9(CodeListValue@1000 : Record 6225601) : Text;
+    VAR
+      TranslateToRecRef@1002 : RecordRef;
+      TranslateToFieldRef@1005 : FieldRef;
+    BEGIN
+      IF NOT GetTranslatedRecordFromCodelistValue(CodeListValue,TranslateToRecRef) THEN
+        EXIT;
+      CodeListValue."Translate to Record ID Tree ID" := 0;
+      CodeListValue.MODIFY;
+    END;
+
+    PROCEDURE MapCodelistValueToRecord@8(VAR CodeListValue@1000 : Record 6225601;TranslateToRecRef@1003 : RecordRef);
+    VAR
+      RecordIDMgtProxy@1001 : Codeunit 6225520;
+    BEGIN
+      CodeListValue."Translate to Record ID Tree ID" := RecordIDMgtProxy.GetRecIDTreeID(TranslateToRecRef,TRUE);
+    END;
+
+    PROCEDURE ClearCodelistTranslations@3(CodeListId@1000 : Text);
+    VAR
+      CodeListValue@1001 : Record 6225601;
+    BEGIN
+      CodeListValue.SETRANGE("Code List ID",CodeListId);
+      IF NOT CodeListValue.FINDSET THEN
+        EXIT;
+      REPEAT
+        CodeListValue."Translate to Record ID Tree ID" := 0;
+        CodeListValue.MODIFY;
+      UNTIL CodeListValue.NEXT = 0;
+    END;
+
+    PROCEDURE CodelistValueIsTranslated@4(CodeListValue@1000 : Record 6225601) : Boolean;
+    BEGIN
+      EXIT(CodeListValue."Translate to Record ID Tree ID" <> 0);
+    END;
+
+    PROCEDURE GetTranslatedRecordFromCodelistValue@5(CodeListValue@1000 : Record 6225601;VAR TranslateToRecRef@1001 : RecordRef) : Boolean;
+    VAR
+      RecordIDMgtProxy@1003 : Codeunit 6225520;
+      TranslateToRecId@1004 : RecordID;
+    BEGIN
+      IF (CodeListValue.GetTranslateToTableNo() = 0) OR (CodeListValue.GetTranslateToFieldNo() = 0) THEN
+        EXIT(FALSE);
+      RecordIDMgtProxy.GetRecIDFromTreeID(CodeListValue."Translate to Record ID Tree ID",TranslateToRecId);
+      TranslateToRecRef.OPEN(CodeListValue.GetTranslateToTableNo());
+      EXIT(TranslateToRecRef.GET(TranslateToRecId));
+    END;
+
+    PROCEDURE GetTranslatedValueFromCodelistValue@7(CodeListValue@1000 : Record 6225601;VAR TranslateToFieldRef@1001 : FieldRef) : Boolean;
+    VAR
+      RecordIDMgtProxy@1003 : Codeunit 6225520;
+      TranslateToRecId@1004 : RecordID;
+      TranslateToRecRef@1002 : RecordRef;
+    BEGIN
+      IF NOT GetTranslatedRecordFromCodelistValue(CodeListValue,TranslateToRecRef) THEN
+        EXIT(FALSE);
+      TranslateToFieldRef := TranslateToRecRef.FIELD(CodeListValue.GetTranslateToFieldNo());
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE GetCodelistValueFromTranslatedRecord@6(TranslateToRecVariant@1001 : Variant;CodeListId@1005 : Text;VAR CodeListValue@1000 : Record 6225601) : Boolean;
+    VAR
+      RecordIDMgtProxy@1003 : Codeunit 6225520;
+      TranslateToRecRef@1002 : RecordRef;
+      TreeId@1004 : Integer;
+    BEGIN
+      IF NOT TranslateToRecVariant.ISRECORD THEN
+        EXIT(FALSE);
+      TranslateToRecRef.GETTABLE(TranslateToRecVariant);
+      TreeId := RecordIDMgtProxy.GetRecIDTreeID(TranslateToRecRef,TRUE);
+      CodeListValue.SETRANGE("Code List ID",CodeListId);
+      CodeListValue.SETRANGE("Translate to Record ID Tree ID",TreeId);
+      EXIT(CodeListValue.FINDFIRST);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

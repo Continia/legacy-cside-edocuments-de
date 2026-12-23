@@ -1,0 +1,634 @@
+OBJECT Codeunit 6225502 CTS-CDN XML to eDocument
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-05-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6225510=im,
+                TableData 6225511=i,
+                TableData 6225512=im,
+                TableData 6225513=i,
+                TableData 6225514=im,
+                TableData 6225515=i,
+                TableData 6225516=im,
+                TableData 6225517=i,
+                TableData 6225530=i,
+                TableData 6225531=i,
+                TableData 6225532=i,
+                TableData 6225533=i,
+                TableData 6225534=i,
+                TableData 6225536=i,
+                TableData 6225537=i,
+                TableData 6225538=i,
+                TableData 6225539=i,
+                TableData 6225540=i,
+                TableData 6225541=i,
+                TableData 6225542=i,
+                TableData 6225546=i,
+                TableData 6225547=i,
+                TableData 6225548=i,
+                TableData 6225549=i,
+                TableData 6225550=i,
+                TableData 6225551=i,
+                TableData 6225552=i,
+                TableData 6225553=i,
+                TableData 6225554=i;
+    OnRun=VAR
+            XMLDoc@1001 : Codeunit 6192820;
+            HeaderRef@1000 : RecordRef;
+          BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      AdvancedMappingValueTypeNotSupportedErr@1001 : TextConst '@@@=%1 - will be replaced by the field type, for example: Decimal,Boolean,etc;DAN=Avanceret mapning af vërditype er ikke supporteret for felttype %1.;DEU=Die erweiterte Zuordnung wird fÅr Feldtyp %1 nicht unterstÅtzt;ENU=Advanced mapping is not supported for field type %1;ESP=La asignaci¢n avanzada no se adminte con el tipo de campo %1;FIN=Tarkennettua kohdistusta ei tueta kenttÑtyypille %1;FRA=Le mappage avancÇ n''est pas pris en charge pour le type de champ %1;NLD=Geavanceerde mapping wordt niet ondersteund voor veldtype %1;NOR=Avansert mapping stõttes ikke for felttype %1;PLK=Zaawansowane mapowanie nie jest obsàugiwane w przypadku pola typu %1;SVE=Avancerad mappning stîds inte fîr fÑlttyp %1;PTG=O mapeamento avanáado n∆o Ç compat°vel com o tipo de campo %1';
+      SupressError@6225501 : Boolean;
+      NoStructureSetupFoundErr@6225502 : TextConst '@@@="%1 = XML Structure Code, %2 = [XML Structure Code]";DAN="Der blev ikke fundet nogen XML-strukturopsëtning for %1 = %2.";DEU="FÅr %1 = %2 wurde kein XML-Struktur-Einrichtung gefunden.";ENU="No XML structure setup was found for %1 = %2.";ESP="No se encontr¢ configuraci¢n de estructura XML para %1 = %2.";FIN="XML-rakenteen asetusta ei lîytynyt arvolle %1 = %2.";FRA="Aucune configuration de structure XML n''a ÇtÇ trouvÇe pour %1 = %2.";NLD="Er is geen XML Structuur Configuratie gevonden voor %1 = %2.";NOR="Ingen XML strukturoppsett ble funnet for %1 = %2.";PLK="Nie znaleziono konfiguracji struktury XML dla %1 = %2.";SVE="Ingen XML-strukturinstÑllning hittades fîr %1 = %2.";PTG="Nenhuma configuraá∆o de estrutura XML foi encontrada para %1 = %2."';
+      eDocRecStatusOpt@1000 : Record 6225512;
+
+    [External]
+    PROCEDURE CreateETableFromXML@6225500(VAR XMLDoc@6225500 : Codeunit 6192820;VAR HeaderRef@6225501 : RecordRef) StructureCode : Code[20];
+    VAR
+      XMLStructureMgt@6225511 : Codeunit 6225501;
+      NSManager@6225507 : Codeunit 6225400;
+      XMLLibrary@1002 : Codeunit 6086231;
+      TempCombinedExtStructure@1000 : TEMPORARY Record 6225501;
+      TempRootStructure@6225504 : TEMPORARY Record 6225501;
+      NetworkProfile@6225502 : Record 6086222;
+      eTableSetup@6225514 : Record 6225500;
+      StructureSetup@6225515 : Record 6225504;
+      HdrTypeRef@6225510 : FieldRef;
+      HdrNetworkProfileRef@6225509 : FieldRef;
+      HdrNoRef@6225508 : FieldRef;
+      HeaderFldRef@6225516 : FieldRef;
+      HdrStructureRef@6225517 : FieldRef;
+      MainParentEntryId@6225505 : GUID;
+      HeaderTableNo@6225506 : Integer;
+      HeaderType@6225513 : Integer;
+      HeaderNo@6225512 : Code[30];
+      eDocTableMgt@1001 : Codeunit 6225510;
+    BEGIN
+      StructureCode := FindStructureCode(XMLDoc);
+
+      IF (StructureCode = '') THEN
+        EXIT;
+
+      XMLStructureMgt.GetCombinedExtensionStructure(TempCombinedExtStructure,StructureCode);
+
+      TempRootStructure.COPY(TempCombinedExtStructure,TRUE);
+      TempRootStructure.FindRootStructure();
+
+      MainParentEntryId := TempRootStructure."Entry ID";
+      HeaderTableNo := TempRootStructure."Table No.";
+
+      IF NOT eTableSetup.GET THEN
+        EXIT('');
+
+      //Do not handle eBilling documents if setup specifies so
+      IF (HeaderTableNo = eDocTableMgt.GetEBillingHeaderTableNo) AND NOT eTableSetup."Handle Incoming eBilling Docs." THEN
+        EXIT('');
+
+      // Check that we have a No. Series.
+      IF NOT eTableSetup.HasNoSeriesForETableNo(HeaderTableNo) THEN
+        IF NOT SupressError THEN
+          eTableSetup.CheckNoSeriesForETableNo(HeaderTableNo)
+        ELSE
+          EXIT('');
+
+      eTableSetup.GetNoSeriesForETableNo(HeaderTableNo);
+
+      IF NOT StructureSetup.GET(StructureCode) THEN
+        IF SupressError THEN
+          EXIT('')
+        ELSE
+          ERROR(STRSUBSTNO(NoStructureSetupFoundErr,NetworkProfile.FIELDCAPTION("XML Structure Code"),StructureCode));
+
+      XMLLibrary.CreateNSManagerFromStructure(XMLDoc,NSManager,TempCombinedExtStructure);
+
+      XMLDoc.SetNamespaceManager(NSManager);
+
+      // Find an create header
+      HeaderRef.OPEN(HeaderTableNo);
+      HeaderRef.INIT;
+
+      // Type
+      HdrTypeRef := HeaderRef.FIELD(1);
+      HeaderType := StructureSetup.GetDocTypeForHeaderTableNo(HeaderTableNo);
+      HdrTypeRef.VALUE := HeaderType;
+
+      // XML Structure Code
+      HdrStructureRef := HeaderRef.FIELD(3);
+      HdrStructureRef.VALUE(StructureCode);
+
+      // Direction default is Incoming.
+      eDocTableMgt.SetDocumentStatus(HeaderRef,eDocRecStatusOpt."Document Status"::" ");
+      HeaderRef.INSERT(TRUE);
+
+      HdrNoRef := HeaderRef.FIELD(2);
+      HeaderNo := HdrNoRef.VALUE;
+
+      SaveHeaderValues(XMLDoc,HeaderRef,HeaderTableNo,TempCombinedExtStructure);
+
+      SaveRelatedTableValues(XMLDoc,NSManager,HeaderTableNo,HeaderType,HeaderNo,TempCombinedExtStructure);
+
+      SaveLineValues(XMLDoc,NSManager,HeaderTableNo,HeaderType,HeaderNo,TempCombinedExtStructure);
+
+      SaveSpecialValues(XMLDoc,NSManager,MainParentEntryId,HeaderTableNo,HeaderType,HeaderNo,TempCombinedExtStructure);
+
+      RunPostImport(HeaderRef);
+    END;
+
+    LOCAL PROCEDURE DownloadStructureXML@6225502(VAR XMLDoc@6225500 : Codeunit 6192820;FileURL@6225501 : Text);
+    VAR
+      TempBlob@6225502 : Record 6225539;
+      Http@6225503 : Codeunit 6192812;
+      WriteStream@6225504 : OutStream;
+      ReadStream@6225505 : InStream;
+    BEGIN
+      TempBlob.Data.CREATEOUTSTREAM(WriteStream);
+      Http.DownloadToStream(FileURL,WriteStream);
+      TempBlob.Data.CREATEINSTREAM(ReadStream);
+      XMLDoc.LoadFromStream(ReadStream);
+    END;
+
+    PROCEDURE SaveHeaderValues@6225508(VAR XMLDoc@6225502 : Codeunit 6192820;VAR HeaderRef@6225501 : RecordRef;HeaderTableNo@6225503 : Integer;VAR TempCombinedExtStructure@1001 : TEMPORARY Record 6225501);
+    VAR
+      eTableRefHelper@6225505 : Codeunit 6225511;
+      HeaderFldRef@6225504 : FieldRef;
+      TempNode@1000 : Codeunit 6192821;
+    BEGIN
+      // Handle fields that save to header.
+      TempCombinedExtStructure.RESET;
+      TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+      TempCombinedExtStructure.SETRANGE("Table No.",HeaderTableNo);
+      TempCombinedExtStructure.SETFILTER("Field No.",'<>%1',0);
+      TempCombinedExtStructure.SETFILTER(Direction,'%1|%2',TempCombinedExtStructure.Direction::Both,TempCombinedExtStructure.Direction::Inbound);
+      IF TempCombinedExtStructure.FINDSET THEN
+        REPEAT
+          HeaderFldRef := HeaderRef.FIELD(TempCombinedExtStructure."Field No.");
+           IF XMLDoc.SelectSingleNode(TempNode,TempCombinedExtStructure."XML Path") THEN
+            eTableRefHelper.EvaluateFieldRef(HeaderFldRef,TempNode);
+        UNTIL TempCombinedExtStructure.NEXT = 0;
+
+      HeaderRef.MODIFY(TRUE);
+    END;
+
+    PROCEDURE SaveRelatedTableValues@6225513(VAR XMLDoc@6225502 : Codeunit 6192820;VAR NSManager@6225501 : Codeunit 6225400;HeaderTableNo@6225500 : Integer;HeaderType@6225505 : Integer;HeaderNo@6225506 : Code[20];VAR TempCombinedExtStructure@1000 : TEMPORARY Record 6225501);
+    VAR
+      NodeList@6225504 : Codeunit 6192822;
+    BEGIN
+      // Find an create other tables besides the line related ones.
+      TempCombinedExtStructure.RESET;
+      TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+      TempCombinedExtStructure.SETFILTER("Table No.",'<>%1',HeaderTableNo);
+      TempCombinedExtStructure.SETFILTER("Field No.",'=%1',0);
+      TempCombinedExtStructure.SETRANGE("Line Node",FALSE);
+      TempCombinedExtStructure.SETRANGE("Line Child Node",FALSE);
+      TempCombinedExtStructure.SETFILTER(Direction,'%1|%2',TempCombinedExtStructure.Direction::Both,TempCombinedExtStructure.Direction::Inbound);
+      IF TempCombinedExtStructure.FINDSET THEN
+        REPEAT
+          IF XMLDoc.SelectNodes(NodeList,TempCombinedExtStructure."XML Path") THEN
+            HandleNodeLists(NSManager,NodeList,TempCombinedExtStructure,HeaderTableNo,HeaderType,HeaderNo,0);
+        UNTIL TempCombinedExtStructure.NEXT = 0;
+    END;
+
+    PROCEDURE SaveLineValues@6225514(VAR XMLDoc@6225505 : Codeunit 6192820;VAR NSManager@6225506 : Codeunit 6225400;HeaderTableNo@6225504 : Integer;HeaderType@6225503 : Integer;HeaderNo@6225502 : Code[20];VAR TempCombinedExtStructure@1000 : TEMPORARY Record 6225501);
+    VAR
+      NodeList@6225500 : Codeunit 6192822;
+    BEGIN
+      // Find and handle the lines, this will handle under notes as well.
+      TempCombinedExtStructure.RESET;
+      TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+      TempCombinedExtStructure.SETRANGE("Line Node",TRUE);
+      IF TempCombinedExtStructure.FINDSET THEN
+        REPEAT
+          IF XMLDoc.SelectNodes(NodeList,TempCombinedExtStructure."XML Path") THEN ;
+            HandleNodeLists(NSManager,NodeList,TempCombinedExtStructure,HeaderTableNo,HeaderType,HeaderNo,0);
+        UNTIL TempCombinedExtStructure.NEXT = 0;
+    END;
+
+    PROCEDURE SaveSpecialValues@6225515(VAR XMLDoc@6225503 : Codeunit 6192820;VAR NSManager@1002 : Codeunit 6225400;RootParentEntryId@6225504 : GUID;HeaderTableNo@6225502 : Integer;HeaderType@6225501 : Integer;HeaderNo@6225500 : Code[20];VAR TempCombinedExtStructure@1000 : TEMPORARY Record 6225501);
+    VAR
+      NodeList@1001 : Codeunit 6192822;
+    BEGIN
+      // Other special nodes that where not on the header table like notes on header that will be split
+      TempCombinedExtStructure.RESET;
+      TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+      TempCombinedExtStructure.SETFILTER("Table No.",'<>%1',HeaderTableNo);
+      TempCombinedExtStructure.SETRANGE("Parent Entry ID",RootParentEntryId);
+      TempCombinedExtStructure.SETFILTER(Direction,'%1|%2',TempCombinedExtStructure.Direction::Both,TempCombinedExtStructure.Direction::Inbound);
+      IF TempCombinedExtStructure.FINDSET THEN
+      REPEAT
+        CASE TempCombinedExtStructure."Table No." OF
+          DATABASE::"CTS-CDN Document Note":
+            BEGIN
+              IF TempCombinedExtStructure."Field No." = 10 THEN
+                IF XMLDoc.SelectNodes(NodeList,TempCombinedExtStructure."XML Path") THEN
+                  SaveNotes(NSManager,NodeList,TempCombinedExtStructure,HeaderTableNo,HeaderType,HeaderNo,0);
+            END;
+        END;
+      UNTIL TempCombinedExtStructure.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE SaveNotes@35(VAR XmlNSManager@1015 : Codeunit 6225400;NodeList@1007 : Codeunit 6192822;VAR TempParentStructure@1008 : TEMPORARY Record 6225501;HeaderTableNo@1004 : Integer;HeaderType@1003 : Integer;HeaderNo@1002 : Code[30];DocumentLineNo@1001 : Integer);
+    VAR
+      TempCombinedExtStructure@1011 : TEMPORARY Record 6225501;
+      DocumentNote@1005 : Record 6225536;
+      CurrentLineNo@1006 : Integer;
+      Note@1000 : Text;
+      I@1009 : Integer;
+      CurrentNode@1010 : Codeunit 6192821;
+      LastSequenceUnderNode@1012 : Integer;
+      XMLStructureMgt@1013 : Codeunit 6225501;
+      XMLPath@1014 : Text;
+      TempNode@1016 : Codeunit 6192821;
+      FldRef@1017 : FieldRef;
+      RecRef@1018 : RecordRef;
+      eTableRefHelper@1019 : Codeunit 6225511;
+    BEGIN
+      TempCombinedExtStructure.COPY(TempParentStructure,TRUE); // Extracting Combined structure from Parent structure
+      TempCombinedExtStructure.RESET;
+      TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+      LastSequenceUnderNode := XMLStructureMgt.GetLastNodeSequenceUnderNode(TempParentStructure);
+      TempCombinedExtStructure.RESET;
+      TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+      TempCombinedExtStructure.SETRANGE("Table No.",TempParentStructure."Table No.");
+      TempCombinedExtStructure.SETFILTER("Field No.",'<>%1',0);
+      TempCombinedExtStructure.SETRANGE(Sequence,TempParentStructure.Sequence + 1,LastSequenceUnderNode);
+      TempCombinedExtStructure.SETFILTER(Direction,'%1|%2',TempCombinedExtStructure.Direction::Both,TempCombinedExtStructure.Direction::Inbound);
+      IF DocumentLineNo = 0 THEN
+        TempCombinedExtStructure.SETRANGE("Subline Node",FALSE);
+
+      FOR I := 0 TO NodeList.Count - 1 DO BEGIN
+        NodeList.GetItem(CurrentNode,I);
+        DocumentNote.INIT;
+        DocumentNote."Header Table No." := HeaderTableNo;
+        DocumentNote."Header Type" := HeaderType;
+        DocumentNote."Document No." := HeaderNo;
+        DocumentNote."Document Line No." := DocumentLineNo;
+        CurrentLineNo += 10000;
+        DocumentNote."Line No." := CurrentLineNo;
+        DocumentNote.AssignNoteFromText(CurrentNode.InnerText());
+        DocumentNote.INSERT;
+        RecRef.GETTABLE(DocumentNote);
+        IF TempCombinedExtStructure.FINDSET THEN
+          REPEAT
+            XMLPath := COPYSTR(TempCombinedExtStructure."XML Path",STRPOS(TempCombinedExtStructure."XML Path",TempParentStructure."XML Path")+STRLEN(TempParentStructure."XML Path")+1);
+            CurrentNode.SetNameSpaceManager(XmlNSManager);
+            IF CurrentNode.SelectSingleNode(TempNode,XMLPath) THEN BEGIN
+              FldRef := RecRef.FIELD(TempCombinedExtStructure."Field No.");
+              eTableRefHelper.EvaluateFieldRef(FldRef,TempNode);
+            END;
+          UNTIL TempCombinedExtStructure.NEXT = 0;
+          RecRef.MODIFY;
+          RecRef.CLOSE;
+      END;
+    END;
+
+    LOCAL PROCEDURE HandleNodeLists@4(VAR XmlNSManager@1014 : Codeunit 6225400;VAR NodeList@1003 : Codeunit 6192822;VAR TempParentStructure@1015 : TEMPORARY Record 6225501;HeaderTableNo@1017 : Integer;HeaderType@1001 : Integer;HeaderNo@1000 : Code[30];LineNo@1002 : Integer);
+    VAR
+      XMLStructureMgt@1019 : Codeunit 6225501;
+      eTableRefHelper@6225500 : Codeunit 6225511;
+      TempCombinedExtStructure@1005 : TEMPORARY Record 6225501;
+      CurrentNode@1012 : Codeunit 6192821;
+      LinesNode@1006 : Codeunit 6192821;
+      TempNode@1009 : Codeunit 6192821;
+      TempNodeList@1008 : Codeunit 6192822;
+      I@1010 : Integer;
+      CurrentLineNo@6225502 : Integer;
+      CurrentEntryNo@6225501 : Integer;
+      XMLPath@1013 : Text;
+      RecRef@1011 : RecordRef;
+      FldRef@1004 : FieldRef;
+      HdrDocTypeRef@6225503 : FieldRef;
+      HdrDocNoRef@6225504 : FieldRef;
+      LineNoRef@6225505 : FieldRef;
+      HdrTableNo@6225506 : FieldRef;
+      EntryNoRef@6225507 : FieldRef;
+      ParentLineNoRef@1020 : FieldRef;
+      TempInnerXML@1016 : Text;
+      LastSequenceUnderNode@1018 : Integer;
+      LineChildNodeList@1007 : Codeunit 6192822;
+    BEGIN
+      TempCombinedExtStructure.COPY(TempParentStructure,TRUE); // Extracting Combined structure from Parent structure
+      TempCombinedExtStructure.RESET;
+      TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+
+      CurrentEntryNo := 0;
+      CurrentLineNo := 0;
+      IF TempParentStructure."Table No." = 0 THEN
+        EXIT;
+
+      LastSequenceUnderNode := XMLStructureMgt.GetLastNodeSequenceUnderNode(TempParentStructure);
+
+      RecRef.OPEN(TempParentStructure."Table No.");
+      FOR I := 0 TO NodeList.Count - 1 DO BEGIN
+        NodeList.GetItem(CurrentNode,I);
+
+        CurrentLineNo += 10000;
+        CurrentEntryNo += 1;
+        RecRef.INIT;
+
+        HdrDocTypeRef := RecRef.FIELD(1); // Always Header Document Type
+        HdrDocTypeRef.VALUE(HeaderType);
+
+        HdrDocNoRef := RecRef.FIELD(2); // Always Header Document No.
+        HdrDocNoRef.VALUE(HeaderNo);
+
+        // LineNo is only used to relate other tables to the line tables.
+        IF RecRef.FIELDEXIST(3) AND RecRef.FIELDEXIST(7) THEN BEGIN // used to handle Sub Lines
+          LineNoRef := RecRef.FIELD(3);
+          LineNoRef.VALUE(CurrentLineNo+LineNo);
+          ParentLineNoRef := RecRef.FIELD(7); // Always Parent Line No. if existing.
+          ParentLineNoRef.VALUE(LineNo);
+        END ELSE IF  RecRef.FIELDEXIST(3) THEN BEGIN
+          LineNoRef := RecRef.FIELD(3); // Always Line No. if table has also line relations.
+          IF TempParentStructure."Line Node" THEN
+            LineNoRef.VALUE(CurrentLineNo)
+          ELSE
+            LineNoRef.VALUE(LineNo);
+        END;
+
+        IF RecRef.FIELDEXIST(4) THEN BEGIN
+          HdrTableNo := RecRef.FIELD(4); // Always Header Table No.
+          HdrTableNo.VALUE(HeaderTableNo); // This needs to always be the main header table.
+        END;
+
+        IF RecRef.FIELDEXIST(5) THEN BEGIN
+          EntryNoRef := RecRef.FIELD(5); // Always Entry No. if existing.
+          EntryNoRef.VALUE(CurrentEntryNo);
+        END;
+
+        ApplyAdvancedMapping(RecRef,TempParentStructure);
+
+        // Take first node and attribute elements and only for the current table.
+        TempCombinedExtStructure.RESET;
+        TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+        TempCombinedExtStructure.SETRANGE("Table No.",TempParentStructure."Table No.");
+        TempCombinedExtStructure.SETFILTER("Field No.",'<>%1',0);
+        TempCombinedExtStructure.SETRANGE(Sequence,TempParentStructure.Sequence + 1,LastSequenceUnderNode);
+        TempCombinedExtStructure.SETFILTER(Direction,'%1|%2',TempCombinedExtStructure.Direction::Both,TempCombinedExtStructure.Direction::Inbound);
+        IF LineNo = 0 THEN
+          TempCombinedExtStructure.SETRANGE("Subline Node",FALSE);
+        IF TempCombinedExtStructure.FINDSET THEN
+          REPEAT
+            XMLPath := COPYSTR(TempCombinedExtStructure."XML Path",STRPOS(TempCombinedExtStructure."XML Path",TempParentStructure."XML Path")+STRLEN(TempParentStructure."XML Path")+1);
+            CurrentNode.SetNameSpaceManager(XmlNSManager);
+            IF CurrentNode.SelectSingleNode(TempNode,XMLPath) THEN BEGIN
+              FldRef := RecRef.FIELD(TempCombinedExtStructure."Field No.");
+              eTableRefHelper.EvaluateFieldRef(FldRef,TempNode);
+            END;
+            // Handle under nodes
+          UNTIL TempCombinedExtStructure.NEXT = 0;
+
+        RecRef.INSERT(TRUE);
+
+        IF TempParentStructure."Line Node" THEN BEGIN
+          //Handle Line related data
+          TempCombinedExtStructure.RESET;
+          TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+          TempCombinedExtStructure.SETFILTER("Table No.",'<>%1',0);
+          TempCombinedExtStructure.SETFILTER("Field No.",'=%1',0);
+          TempCombinedExtStructure.SETRANGE(Sequence,TempParentStructure.Sequence + 1,LastSequenceUnderNode);
+          TempCombinedExtStructure.SETRANGE("Line Child Node",TRUE);
+          TempCombinedExtStructure.SETFILTER(Direction,'%1|%2',TempCombinedExtStructure.Direction::Both,TempCombinedExtStructure.Direction::Inbound);
+          IF TempCombinedExtStructure.FINDSET THEN
+            REPEAT
+              XMLPath := COPYSTR(TempCombinedExtStructure."XML Path",STRPOS(TempCombinedExtStructure."XML Path",TempParentStructure."XML Path") + STRLEN(TempParentStructure."XML Path") + 1);
+              CurrentNode.SetNameSpaceManager(XmlNSManager);
+              IF CurrentNode.SelectNodes(LineChildNodeList,XMLPath) THEN
+                HandleNodeLists(XmlNSManager,LineChildNodeList,TempCombinedExtStructure,HeaderTableNo,HeaderType,HeaderNo,CurrentLineNo);
+            UNTIL TempCombinedExtStructure.NEXT = 0;
+
+          //Handle Document Note
+          TempCombinedExtStructure.RESET;
+          TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+          TempCombinedExtStructure.SETFILTER("Table No.",'<>%1',TempParentStructure."Table No.");
+          TempCombinedExtStructure.SETRANGE(Sequence,TempParentStructure.Sequence + 1,LastSequenceUnderNode);
+          TempCombinedExtStructure.SETFILTER(Direction,'%1|%2',TempCombinedExtStructure.Direction::Both,TempCombinedExtStructure.Direction::Inbound);
+          IF TempCombinedExtStructure.FINDSET THEN
+            REPEAT
+              CASE TempCombinedExtStructure."Table No." OF
+                DATABASE::"CTS-CDN Document Note":
+                  BEGIN
+                    IF TempCombinedExtStructure."Field No." = 10 THEN BEGIN
+                      XMLPath := COPYSTR(TempCombinedExtStructure."XML Path",STRPOS(TempCombinedExtStructure."XML Path",TempParentStructure."XML Path")+STRLEN(TempParentStructure."XML Path")+1);
+                      CurrentNode.SetNameSpaceManager(XmlNSManager);
+                      IF CurrentNode.SelectNodes(TempNodeList,XMLPath) THEN
+                        SaveNotes(XmlNSManager,TempNodeList,TempCombinedExtStructure,HeaderTableNo,HeaderType,HeaderNo,CurrentLineNo);
+                    END;
+                  END;
+              END;
+            UNTIL TempCombinedExtStructure.NEXT = 0;
+        END;
+      END;
+      RecRef.CLOSE;
+    END;
+
+    PROCEDURE FindStructureCode@6225501(VAR XMLDoc@6225500 : Codeunit 6192820) StructureCode : Code[20];
+    VAR
+      XMLStructureMgt@6225505 : Codeunit 6225501;
+      TempCombinedXMLStructure@6225504 : TEMPORARY Record 6225501;
+      TempXMLStructure@1000 : TEMPORARY Record 6225501;
+      XMLStructureSetup@6225506 : Record 6225504;
+      FormatIDNode@6225503 : Codeunit 6192821;
+      NSManager@1003 : Codeunit 6225400;
+      XMLLibrary@1002 : Codeunit 6086231;
+      DocumentNSPrefix@6225501 : Text;
+      TempNamespaceXMLStructure@1001 : TEMPORARY Record 6225501;
+    BEGIN
+      XMLStructureSetup.SETFILTER("Electronic Format",'<>%1','');
+      IF XMLStructureSetup.FINDSET THEN BEGIN
+        REPEAT
+          DocumentNSPrefix := XMLStructureMgt.GetDocumentNamespacePrefix(XMLStructureSetup.Code);
+          TempXMLStructure.INIT;
+          TempXMLStructure."Entry ID" := CREATEGUID();
+          TempXMLStructure.Code := XMLStructureSetup.Code;
+          TempXMLStructure."Node Name" := DocumentNSPrefix; // Saving Document namespace for later use
+          TempXMLStructure.INSERT;
+        UNTIL XMLStructureSetup.NEXT = 0;
+      END;
+
+      TempXMLStructure.RESET;
+      IF TempXMLStructure.FINDSET THEN
+        REPEAT
+          XMLStructureMgt.GetCombinedExtensionStructure(TempCombinedXMLStructure,TempXMLStructure.Code);
+          XMLLibrary.CreateNSManagerFromStructure(XMLDoc,NSManager,TempCombinedXMLStructure);
+
+          XMLDoc.SetNamespaceManager(NSManager);
+
+          TempCombinedXMLStructure.SETRANGE("Format Identifier",TRUE);
+          IF TempCombinedXMLStructure.FINDSET THEN
+            REPEAT
+              IF XMLDoc.SelectSingleNode(FormatIDNode,TempCombinedXMLStructure."XML Path") THEN
+                IF FormatIDNode.InnerText = TempCombinedXMLStructure."Default Value" THEN BEGIN
+                  TempXMLStructure."Identification Points" += TempCombinedXMLStructure."Identification Points";
+                  TempXMLStructure.MODIFY;
+                END;
+            UNTIL TempCombinedXMLStructure.NEXT = 0;
+        UNTIL TempXMLStructure.NEXT = 0;
+
+      TempXMLStructure.RESET;
+      TempXMLStructure.SETCURRENTKEY("Identification Points");
+      TempXMLStructure.SETASCENDING("Identification Points",FALSE);
+      TempXMLStructure.SETFILTER("Identification Points",'<>%1',0);
+      IF TempXMLStructure.FINDFIRST THEN
+        EXIT(TempXMLStructure.Code);
+    END;
+
+    LOCAL PROCEDURE ApplyAdvancedMapping@3(VAR RecRef@1000 : RecordRef;TempStructure@1001 : TEMPORARY Record 6225501);
+    VAR
+      AdvancedMapping@1002 : Record 6225503;
+      FieldRef@1003 : FieldRef;
+    BEGIN
+      AdvancedMapping.SETRANGE("Related Entry ID",TempStructure."Entry ID");
+      AdvancedMapping.SETFILTER(Direction,'%1|%2',AdvancedMapping.Direction::Both,AdvancedMapping.Direction::Incoming);
+      IF AdvancedMapping.FINDSET THEN
+        REPEAT
+          IF AdvancedMapping."Table No." = RecRef.NUMBER THEN BEGIN
+            FieldRef := RecRef.FIELD(AdvancedMapping."Field No.");
+            CASE UPPERCASE(FORMAT(FieldRef.TYPE)) OF
+              'INTEGER','OPTION':
+                FieldRef.VALUE(AdvancedMapping."Fixed Value (Integer)");
+              'TEXT','CODE':
+                FieldRef.VALUE(AdvancedMapping."Fixed Value");
+              'DECIMAL':
+                FieldRef.VALUE(AdvancedMapping."Fixed Value (Decimal)");
+              'BOOLEAN':
+                FieldRef.VALUE(AdvancedMapping."Fixed Value (Boolean)");
+              'DATE','DATETIME':
+                FieldRef.VALUE(AdvancedMapping."Fixed Value (Date)");
+              //ELSE
+              // TODO: ApplicationInsights.Log;
+            END;
+            //ELSE
+              // TODO: ApplicationInsights.Log;
+          END;
+        UNTIL AdvancedMapping.NEXT = 0;
+    END;
+
+    PROCEDURE SetSupressError@6225503(NewSupressError@6225500 : Boolean);
+    BEGIN
+      SupressError := NewSupressError;
+    END;
+
+    LOCAL PROCEDURE RunPostImport@1(VAR HeaderRef@1000 : RecordRef);
+    VAR
+      eOrderResponseHeader@1001 : Record 6225514;
+      eOrderHeader@1002 : Record 6225512;
+      eBillingHeader@1004 : Record 6225510;
+      eDocumentRespHeader@1005 : Record 6225516;
+      eDocTableMgt@1003 : Codeunit 6225510;
+      PaymentMeans@1006 : Record 6225534;
+    BEGIN
+      CASE HeaderRef.NUMBER OF
+        eDocTableMgt.GetEBillingHeaderTableNo:
+          BEGIN
+            HeaderRef.SETTABLE(eBillingHeader);
+            HandleEBillingRelation(eBillingHeader);
+            eBillingHeader.HandleLineAmounts();
+            PaymentMeans.CreatePaymentIDString(eBillingHeader);
+            HeaderRef.GETTABLE(eBillingHeader);
+          END;
+        eDocTableMgt.GetEDocumentResponseHeaderTableNo:
+          BEGIN
+            HeaderRef.SETTABLE(eDocumentRespHeader);
+            HandleEDocumentResponseRelation(eDocumentRespHeader);
+            HeaderRef.GETTABLE(eDocumentRespHeader);
+          END;
+        eDocTableMgt.GetEOrderResponseHeaderTableNo:
+          BEGIN
+            HeaderRef.SETTABLE(eOrderResponseHeader);
+            HandleEOrderResponseRelation(eOrderResponseHeader);
+            eOrderResponseHeader.HandleLineAmounts();
+            HeaderRef.GETTABLE(eOrderResponseHeader);
+          END;
+        eDocTableMgt.GetEOrderHeaderTableNo:
+          BEGIN
+            HeaderRef.SETTABLE(eOrderHeader);
+            HandleEOrderRelation(eOrderHeader);
+            eOrderHeader.HandleLineAmounts();
+            HeaderRef.GETTABLE(eOrderHeader);
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE HandleEOrderResponseRelation@5(VAR eOrderResponseHeader@1000 : Record 6225514);
+    VAR
+      eCaseMgt@1004 : Codeunit 6225521;
+      eOrderReferenceHeader@1005 : Record 6225512;
+    BEGIN
+      eOrderReferenceHeader.SETRANGE(Direction,eOrderReferenceHeader.Direction::Outgoing);
+      eOrderReferenceHeader.SETRANGE("Vendor Endpoint Id",eOrderResponseHeader."Vendor Endpoint Id");
+      eOrderReferenceHeader.SETFILTER("Document Status",'%1|%2',eOrderReferenceHeader."Document Status"::InProgress,eOrderReferenceHeader."Document Status"::Sent);
+      eOrderReferenceHeader.SETRANGE("Document ID",eOrderResponseHeader."Order Reference ID");
+      IF NOT eOrderReferenceHeader.FINDFIRST THEN
+        EXIT;
+      eOrderResponseHeader."Business Record ID" := eOrderReferenceHeader."Business Record ID";
+      eCaseMgt.CopyCaseRelation(eOrderReferenceHeader,eOrderResponseHeader);
+    END;
+
+    LOCAL PROCEDURE HandleEOrderRelation@2(VAR eOrderHeader@1000 : Record 6225512);
+    VAR
+      eCaseMgt@1004 : Codeunit 6225521;
+      eCase@1001 : Record 6225520;
+      eOrderReferenceHeader@1002 : Record 6225512;
+    BEGIN
+      IF eOrderHeader.Type = eOrderHeader.Type::Order THEN
+        eCaseMgt.InitiateCase(eOrderHeader,eCase.Type::Sale)
+      ELSE BEGIN
+        eOrderReferenceHeader.SETRANGE(Direction,eOrderReferenceHeader.Direction::Incoming);
+        eOrderReferenceHeader.SETRANGE("Customer Endpoint Id",eOrderHeader."Customer Endpoint Id");
+        eOrderReferenceHeader.SETRANGE("Document Status",eOrderReferenceHeader."Document Status"::Registered);
+        eOrderReferenceHeader.SETRANGE("Document ID",eOrderHeader."Order Reference ID");
+        IF NOT eOrderReferenceHeader.FINDFIRST THEN
+          EXIT;
+        eOrderHeader."Business Record ID" := eOrderReferenceHeader."Business Record ID";
+        eCaseMgt.CopyCaseRelation(eOrderReferenceHeader,eOrderHeader);
+      END;
+    END;
+
+    LOCAL PROCEDURE HandleEBillingRelation@8(VAR eBillingHeader@1000 : Record 6225510);
+    VAR
+      eOrderHeader@1002 : Record 6225512;
+      eCaseMgt@1004 : Codeunit 6225521;
+      eCaseOpt@1001 : Record 6225520;
+    BEGIN
+      eOrderHeader.SETRANGE(Direction,eOrderHeader.Direction::Outgoing);
+      eOrderHeader.SETRANGE("Vendor Endpoint Id",eBillingHeader."Vendor Endpoint Id");
+      eOrderHeader.SETFILTER("Document Status",'%1|%2',eOrderHeader."Document Status"::InProgress,eOrderHeader."Document Status"::Sent);
+      eOrderHeader.SETRANGE("Document ID",eBillingHeader."Customer Order No.");
+      IF eOrderHeader.FINDFIRST THEN
+        eCaseMgt.CopyCaseRelation(eOrderHeader,eBillingHeader)
+      ELSE
+        eCaseMgt.InitiateCase(eBillingHeader,eCaseOpt.Type::Purchase);
+    END;
+
+    LOCAL PROCEDURE HandleEDocumentResponseRelation@14(VAR eDocumentRespHeader@1003 : Record 6225516);
+    VAR
+      eBillingHeader@1000 : Record 6225510;
+      eCaseMgt@1004 : Codeunit 6225521;
+      eCaseOpt@1001 : Record 6225520;
+    BEGIN
+      eBillingHeader.SETRANGE(Direction,eBillingHeader.Direction::Outgoing);
+      eBillingHeader.SETRANGE("Customer Endpoint Id",eDocumentRespHeader."Customer Endpoint Id");
+      eBillingHeader.SETFILTER("Document Status",'%1|%2',eBillingHeader."Document Status"::InProgress,eBillingHeader."Document Status"::Sent);
+      eBillingHeader.SETRANGE("Document ID",eDocumentRespHeader."Reference Document ID");
+      IF NOT eBillingHeader.FINDFIRST THEN
+        EXIT;
+      eDocumentRespHeader."Business Record ID" := eBillingHeader."Business Record ID";
+      eDocumentRespHeader.MODIFY;
+      eCaseMgt.CopyCaseRelation(eBillingHeader,eDocumentRespHeader);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

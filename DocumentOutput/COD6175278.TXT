@@ -1,0 +1,952 @@
+OBJECT Codeunit 6175278 CDO E-MailTemplateImportExport
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-12-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1060003 : TextConst 'DAN=Gem skabelon;DEU=Vorlage speichern;ENU=Save Template;ESP=Guardar plantilla;FRA=Sauvegarder modäle;NLD=Sjabloon opslaan;NOR=Lagre mal;SVE=Spara mall';
+      Text002@1060002 : TextConst 'DAN=Importer skabelon;DEU=Vorlage importieren;ENU=Import Template;ESP=Importar plantilla;FRA=Importation modäle;NLD=Importeer sjabloon;NOR=Importer mal;SVE=Importera mall';
+      NoTemplatesFound@1060001 : TextConst 'DAN=Der er ingen skabeloner i filen.;DEU=Es existiert keine Vorlage in der Datei.;ENU=There is no templates in file.;ESP=No hay plantillas en el archivo.;FRA=Il n…y a aucun modäle dans le fichier.;NLD=Er zijn geen sjablonen in het bestand.;NOR=Det finns ikke noen mal i filen.;SVE=Det finns inga mallar i filen.';
+      Text004@1060000 : TextConst 'DAN=Kan ikke oprette automation - Microsoft XML, v6.0;DEU=Automation Microsoft XML, v6.0 kann nicht erstellt werden;ENU=Can not create automation - Microsoft XML, v6.0;ESP=No se puede crear automation - Microsoft XML, v6.0;FRA=Impossible de crÇer l''automatisation - Microsoft XML, v6.0;NLD=Kan automation - Microsoft XML, v6.0 niet aanmaken.;NOR=Kan ikke opprette automasjon - Microsoft XML, v6.0;SVE=Kan inte ska automatisering - Microsoft XML, v6.0';
+      Text005@1060006 : TextConst 'DAN=XML filer (*.xml)|*.xml|Alle filer (*.*)|*.*;DEU=XML Dateien (*.xml)|*.xml|Alle Dateien (*.*)|*.*;ENU=XML files (*.xml)|*.xml|All files (*.*)|*.*;ESP=Archivos XML (*.xml)|*.xml|Todos los archivos (*.*)|*.*;FRA=Fichiers XML (*.xml)|*.xml|Tous les fichiers (*.*)|*.*;NLD=XML bestanden (*.xml)|*.xml|Alle bestanden (*.*)|*.*;NOR=XML files (*.xml)|*.xml|All files (*.*)|*.*;SVE=XML Filer (*.xml)|*.xml|Alla Filer (*.*)|*.*';
+      Text006@1060005 : TextConst 'DAN=Kunne ikke lëse %1 fra skabelon filen. Filen er muligvis õdelagt.;DEU=%1 kann nicht von der temporÑren Datei importiert werden. Die Datei kînnte beschÑdigt sein.;ENU=Could not import %1 from Template file. The file might be corrupt.;ESP=No se pudo importar %1 del archivo de plantilla. El archivo puede estar da§ado.;FRA=Impossible d…importer %1 du fichier modäle. Le fichier peut àtre corrompu.;NLD=Kan niet importeren vanuit sjabloonbestand %1. Het bestand is wellicht beschadigd.;NOR=Kunne ikke importere %1 fra mal filen. Filen kan vëre skadet.;SVE=Kunde inte importera %1 frÜn mallfilen. Filen kan vara korrupt.';
+      Text007@1060004 : TextConst 'DAN=Kunne ikke udlëse %1 til skabelon filen.;DEU=%1 kann nicht in die temporÑre Datei exportiert werden.;ENU=Could not export %1 to the Template File.;ESP=No se pudo exportar %1 al archivo de plantilla.;FRA=Impossible d''exporter %1 vers le fichier modäle.;NLD=Kan %1 niet exporteren naar het sjabloonbestand.;NOR=Kunne ikke eksportere %1 til mal filen.;SVE=Kunde inte exportera %1 frÜn mallfilen.';
+      TemplateFileName@1000 : TextConst 'DAN=CDO Skabeloner.xml;DEU=CDO Templates.xml;ENU=CDO Templates.xml;ESP=CDO Plantillas.xml;FRA=CDO Templates.xml;NLD=CDO Sjablonen.xml;NOR=CDO Maler.xml;SVE=CDO Templates.xml';
+
+    [External]
+    PROCEDURE ExportAsXMLDialog@1000000014(VAR EMailTemplateHeader@1060000 : Record 6175283);
+    VAR
+      XmlDocument@1000 : Codeunit 6175323;
+      DOTempBlob@1001 : Record 6175296;
+      WriteStream@1003 : OutStream;
+      ReadStream@1002 : InStream;
+      ClientFileName@1000000001 : Text[1024];
+    BEGIN
+      ExportAsXML(XmlDocument,EMailTemplateHeader);
+      DOTempBlob.Blob.CREATEOUTSTREAM(WriteStream);
+      XmlDocument.SaveToOutStream(WriteStream);
+      DOTempBlob.Blob.CREATEINSTREAM(ReadStream);
+      ClientFileName := TemplateFileName;
+      DOWNLOADFROMSTREAM(ReadStream,Text001,'',Text005,ClientFileName);
+    END;
+
+    [External]
+    PROCEDURE ExportAsXML@1000000012(VAR XmlDocument@1004 : Codeunit 6175323;VAR EMailTemplateHeader@1060000 : Record 6175283);
+    VAR
+      EMailTemplateLine@1002 : Record 6175284;
+      EMailTemplateLineReport@1000 : Record 6175307;
+      EMailTemplateMergeField@1000000006 : Record 6175275;
+      TemplateRecipientSetup@1012 : Record 6175315;
+      EMailTemplateAttachment@1000000008 : Record 6175274;
+      EmailTemplateMergeTable@1015 : Record 6175317;
+      MergeTableLink@1017 : Record 6175318;
+      MergeTableField@1018 : Record 6175320;
+      MergeTableTopBottom@1019 : Record 6175321;
+      MergeMLText@1023 : Record 6175319;
+      HtmlTableStyle@1025 : Record 6175322;
+      DOTempBlob@1008 : Record 6175296;
+      XmlMgt@1003 : Codeunit 6175326;
+      XmlRootNode@1005 : Codeunit 6175324;
+      XmlTemplateNode@1006 : Codeunit 6175324;
+      XmlTemplateLineNode@1007 : Codeunit 6175324;
+      XmlBlobNode@1009 : Codeunit 6175324;
+      XmlTemplateAttachmentNode@1010 : Codeunit 6175324;
+      XmlTemplateReportNode@1001 : Codeunit 6175324;
+      XmlTemplateMergeFieldNode@1011 : Codeunit 6175324;
+      XmlMergeTableNode@1016 : Codeunit 6175324;
+      XmlMergeTableLinkNode@1022 : Codeunit 6175324;
+      XmlMergeTableFieldNode@1021 : Codeunit 6175324;
+      XmlMergeTableTopBottomNode@1020 : Codeunit 6175324;
+      XmlMergeTableStyleNode@1026 : Codeunit 6175324;
+      XmlTemplateRecipientSetupNode@1013 : Codeunit 6175324;
+      XmlMergeMLTextNode@1024 : Codeunit 6175324;
+      DOEvents@1014 : Codeunit 6175298;
+    BEGIN
+      IF EMailTemplateHeader.FINDSET THEN BEGIN
+        XmlMgt.CreateXmlDocument(XmlDocument,XmlRootNode,'EMailTemplates');
+        REPEAT
+          XmlRootNode.AddNode(XmlTemplateNode,'Template');
+
+          XmlTemplateNode.SetAttribute('Code',EMailTemplateHeader.Code);
+          XmlTemplateNode.SetAttribute('TemplateVariantFieldNo',EMailTemplateHeader."Template Variant Field No.");
+          XmlTemplateNode.SetAttribute('DimensionCode',EMailTemplateHeader."Dimension Code");
+
+          XmlTemplateNode.SetAttribute('ReportSelectionUsage',EMailTemplateHeader."Report Selection Usage");
+          XmlTemplateNode.SetAttribute('ReportID',EMailTemplateHeader."Report-ID");
+          XmlTemplateNode.SetAttribute('MergeAllReportsToOneDoc',EMailTemplateHeader."Merge all reports to one doc.");
+
+          XmlTemplateNode.SetAttribute('Engine',EMailTemplateHeader.Engine);
+          XmlTemplateNode.SetAttribute('PrinterName',EMailTemplateHeader."Printer Name");
+          XmlTemplateNode.SetAttribute('GetEMailsFromTableNo',EMailTemplateHeader."First Table in Report");
+          XmlTemplateNode.SetAttribute('GetEMailsFromFieldType',EMailTemplateHeader."E-Mail Recipients Field");
+          XmlTemplateNode.SetAttribute('GetEMailsFromFieldNo',EMailTemplateHeader."E-Mail Address Field");
+          XmlTemplateNode.SetAttribute('EMailIsMandatory',EMailTemplateHeader."E-Mail is Mandatory");
+
+          XmlTemplateNode.SetAttribute('FromEMail',EMailTemplateHeader."From E-Mail");
+          XmlTemplateNode.SetAttribute('FromEMailAddress',EMailTemplateHeader."From E-Mail Address");
+          XmlTemplateNode.SetAttribute('FromEMailName',EMailTemplateHeader."From E-Mail Name");
+          XmlTemplateNode.SetAttribute('FindFromAddressOnQueue',EMailTemplateHeader."Find from address on queue");
+          XmlTemplateNode.SetAttribute('FromEMailAddressField',EMailTemplateHeader."From E-Mail Address Field");
+          XmlTemplateNode.SetAttribute('ShowFromEMailAddress',EMailTemplateHeader."Show From E-Mail Address");
+
+          XmlTemplateNode.SetAttribute('FixedCc',EMailTemplateHeader."Fixed Cc Recipient(s)");
+          XmlTemplateNode.SetAttribute('FixedBcc',EMailTemplateHeader."Fixed Bcc Recipient(s)");
+          XmlTemplateNode.SetAttribute('LogEMails',EMailTemplateHeader."Log E-Mails");
+          XmlTemplateNode.SetAttribute('DocumentGroup',EMailTemplateHeader."Document Group");
+
+          XmlTemplateNode.SetAttribute('SMTPServer',EMailTemplateHeader."SMTP Server");
+          XmlTemplateNode.SetAttribute('SMTPTemplate',EMailTemplateHeader."SMTP E-Mail Template");
+          XmlTemplateNode.SetAttribute('OnEMailSMTP',EMailTemplateHeader."On E-Mail (SMTP)");
+
+          XmlTemplateNode.SetAttribute('OpenEMailWith',EMailTemplateHeader."Open E-Mail with");
+
+          XmlTemplateNode.SetAttribute('DocumentFolder',EMailTemplateHeader."Document Folder");
+          XmlTemplateNode.SetAttribute('DoNotSaveToDocFolder',EMailTemplateHeader."Do Not Save to Document Folder");
+
+          XmlTemplateNode.SetAttribute('UseReportsForEmailAttachments',EMailTemplateHeader."Use reports for email attachm.");
+          XmlTemplateNode.SetAttribute('IncludeDocumentAttachements',EMailTemplateHeader."Include Document Attachements");
+          XmlTemplateNode.SetAttribute('IncludeDocumentLineAttachments',EMailTemplateHeader."Include Doc. Line Attachments");
+          XmlTemplateNode.SetAttribute('ZipDocumentAttachments',EMailTemplateHeader."Zip Document Attachments");
+
+          XmlTemplateNode.SetAttribute('LinkedTo',EMailTemplateHeader."Linked to");
+          XmlTemplateNode.SetAttribute('LinkedToFieldNo',EMailTemplateHeader."Linked to Field No.");
+
+          XmlTemplateNode.SetAttribute('CombineDocumentsToOnePDF',EMailTemplateHeader."Combine Documents to one PDF");
+
+          XmlTemplateNode.SetAttribute('KeepEMailLogFor',EMailTemplateHeader."Keep E-Mail log for");
+
+          //PDF Sign (Password not included)
+          XmlTemplateNode.SetAttribute('PDFSignFileName',EMailTemplateHeader."PDF Sign File Name");
+          XmlTemplateNode.SetAttribute('PDFSignReason',EMailTemplateHeader."PDF Sign Reason");
+          XmlTemplateNode.SetAttribute('PDFSignLocation',EMailTemplateHeader."PDF Sign Location");
+
+          // Certificate
+          EMailTemplateHeader.CALCFIELDS("PDF Sign Certificate");
+          IF EMailTemplateHeader."PDF Sign Certificate".HASVALUE THEN BEGIN
+            DOTempBlob.Blob := EMailTemplateHeader."PDF Sign Certificate";
+            XmlTemplateNode.AddNodeWithInnerText(XmlBlobNode,'Certificate',DOTempBlob.ToBase64String);
+          END;
+
+          DOEvents.OnExportTemplateHeader(XmlTemplateNode,EMailTemplateHeader);
+
+          // Template Lines
+          EMailTemplateLine.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+          IF EMailTemplateLine.FINDSET THEN BEGIN
+            REPEAT
+              XmlTemplateNode.AddNode(XmlTemplateLineNode,'TemplateLine');
+
+              XmlTemplateLineNode.SetAttribute('Enabled',EMailTemplateLine.Enabled);
+              XmlTemplateLineNode.SetAttribute('LanguageCode',EMailTemplateLine."Language Code");
+              XmlTemplateLineNode.SetAttribute('TemplateVariantFieldNo',FORMAT(EMailTemplateLine."Template Variant Field No.",0,9));
+              XmlTemplateLineNode.SetAttribute('TemplateVariantValueCode',EMailTemplateLine."Template Variant Value Code");
+              XmlTemplateLineNode.SetAttribute('DimensionCode',EMailTemplateLine."Dimension Code");
+
+              XmlTemplateLineNode.SetAttribute('FileName',EMailTemplateLine."File Name");
+              XmlTemplateLineNode.SetAttribute('CombinedDocsFileName',EMailTemplateLine."Combined Docs. File Name");
+              XmlTemplateLineNode.SetAttribute('CombinedDocuments',EMailTemplateLine."Combine Documents");
+
+              XmlTemplateLineNode.SetAttribute('MailFormat',EMailTemplateLine."Mail Format");
+              XmlTemplateLineNode.SetAttribute('MailImportance',EMailTemplateLine."Mail Importance");
+
+              XmlTemplateLineNode.SetAttribute('RequestReadReceipt',EMailTemplateLine."Request Read Receipt");
+              XmlTemplateLineNode.SetAttribute('RequestDeliveryReceipt',EMailTemplateLine."Request Delivery Receipt");
+
+              XmlTemplateLineNode.SetAttribute('FromEMailAddress',EMailTemplateLine."From E-Mail Address");
+              XmlTemplateLineNode.SetAttribute('FromEMailName',EMailTemplateLine."From E-Mail Name");
+
+              XmlTemplateLineNode.SetAttribute('BackgroundPDFFilename',EMailTemplateLine."Background PDF File Name");
+              XmlTemplateLineNode.SetAttribute('BackgroundFPPDFFileName',EMailTemplateLine."Background FP PDF File Name");
+              XmlTemplateLineNode.SetAttribute('BackgroundLPPDFFileName',EMailTemplateLine."Background LP PDF File Name");
+              XmlTemplateLineNode.SetAttribute('MergePDFFilename',EMailTemplateLine."Merge PDF File Name");
+
+              XmlTemplateLineNode.SetAttribute('AttachOpenDocuments',EMailTemplateLine."Attach Open Documents");
+              XmlTemplateLineNode.SetAttribute('AttachOpenDocFileName',EMailTemplateLine."Attach Open Doc. File Name");
+              XmlTemplateLineNode.SetAttribute('AttachOpenDocFilter',EMailTemplateLine."Attach Open Documents Filter");
+
+              XmlTemplateLineNode.SetAttribute('EDocumentFileName',EMailTemplateLine."E-Document File Name");
+
+              XmlTemplateLineNode.SetAttribute('UseOutlookSignature',EMailTemplateLine."Use Outlook Signature");
+              XmlTemplateLineNode.SetAttribute('UseHtmlTemplateInOutlook',EMailTemplateLine."Use Html Template in Outlook");
+
+              XmlTemplateLineNode.SetAttribute('FixedCc',EMailTemplateLine."Fixed Cc Recipient(s)");
+              XmlTemplateLineNode.SetAttribute('FixedBcc',EMailTemplateLine."Fixed Bcc Recipient(s)");
+
+              XmlTemplateLineNode.SetAttribute('DocumentFolder',EMailTemplateLine."Document Folder");
+              XmlTemplateLineNode.SetAttribute('DoNotSaveToDocFolder',EMailTemplateLine."Do Not Save to Document Folder");
+
+              XmlTemplateLineNode.SetAttribute('DocumentAttachmentsFilter',EMailTemplateLine."Document Attachments Filter");
+
+              XmlTemplateLineNode.SetAttribute('ShowRequestPage',EMailTemplateLine."Show Request Page");
+
+              XmlTemplateLineNode.SetAttribute('PrintUses',EMailTemplateLine."Print uses");
+
+              // Subject
+              EMailTemplateLine.CALCFIELDS("Subject Template");
+              IF EMailTemplateLine."Subject Template".HASVALUE THEN BEGIN
+                DOTempBlob.Blob := EMailTemplateLine."Subject Template";
+                XmlTemplateLineNode.AddNodeWithInnerText(XmlBlobNode,'Subject',DOTempBlob.ToBase64String);
+              END;
+
+              // SMTP Template
+              EMailTemplateLine.CALCFIELDS("Outlook E-Mail Template");
+              IF EMailTemplateLine."Outlook E-Mail Template".HASVALUE THEN BEGIN
+                DOTempBlob.Blob := EMailTemplateLine."Outlook E-Mail Template";
+                XmlTemplateLineNode.AddNodeWithInnerText(XmlBlobNode,'SMTPEMailTemplate',DOTempBlob.ToBase64String);
+              END;
+
+              // Outlook Template
+              EMailTemplateLine.CALCFIELDS("SMTP E-Mail Template");
+              IF EMailTemplateLine."SMTP E-Mail Template".HASVALUE THEN BEGIN
+                DOTempBlob.Blob := EMailTemplateLine."SMTP E-Mail Template";
+                XmlTemplateLineNode.AddNodeWithInnerText(XmlBlobNode,'OutlookEMailTemplate',DOTempBlob.ToBase64String);
+              END;
+
+              // HTML Template
+              EMailTemplateLine.CALCFIELDS("HTML E-Mail Template");
+              IF EMailTemplateLine."HTML E-Mail Template".HASVALUE THEN BEGIN
+                DOTempBlob.Blob := EMailTemplateLine."HTML E-Mail Template";
+                XmlTemplateLineNode.AddNodeWithInnerText(XmlBlobNode,'HTMLEMailTemplate',DOTempBlob.ToBase64String);
+              END;
+
+              // Plain Text Template
+              EMailTemplateLine.CALCFIELDS("Plain Text E-Mail Template");
+              IF EMailTemplateLine."Plain Text E-Mail Template".HASVALUE THEN BEGIN
+                DOTempBlob.Blob := EMailTemplateLine."Plain Text E-Mail Template";
+                XmlTemplateLineNode.AddNodeWithInnerText(XmlBlobNode,'PlainTextEMailTemplate',DOTempBlob.ToBase64String);
+              END;
+
+              // Background
+              EMailTemplateLine.CALCFIELDS("Background PDF");
+              IF EMailTemplateLine."Background PDF".HASVALUE THEN BEGIN
+                DOTempBlob.Blob := EMailTemplateLine."Background PDF";
+                XmlTemplateLineNode.AddNodeWithInnerText(XmlBlobNode,'BackgroundPDF',DOTempBlob.ToBase64String);
+              END;
+
+              // Background First Page PDF
+              EMailTemplateLine.CALCFIELDS("Background First Page PDF");
+              IF EMailTemplateLine."Background First Page PDF".HASVALUE THEN BEGIN
+                DOTempBlob.Blob := EMailTemplateLine."Background First Page PDF";
+                XmlTemplateLineNode.AddNodeWithInnerText(XmlBlobNode,'BackgroundFirstPagePDF',DOTempBlob.ToBase64String);
+              END;
+
+              // Background Last Page PDF
+              EMailTemplateLine.CALCFIELDS("Background Last Page PDF");
+              IF EMailTemplateLine."Background Last Page PDF".HASVALUE THEN BEGIN
+                DOTempBlob.Blob := EMailTemplateLine."Background Last Page PDF";
+                XmlTemplateLineNode.AddNodeWithInnerText(XmlBlobNode,'BackgroundLastPagePDF',DOTempBlob.ToBase64String);
+              END;
+
+              // Merge PDF
+              EMailTemplateLine.CALCFIELDS("Merge PDF");
+              IF EMailTemplateLine."Merge PDF".HASVALUE THEN BEGIN
+                DOTempBlob.Blob := EMailTemplateLine."Merge PDF";
+                XmlTemplateLineNode.AddNodeWithInnerText(XmlBlobNode,'MergePDF',DOTempBlob.ToBase64String);
+              END;
+
+              // Request Page Xml
+              EMailTemplateLine.CALCFIELDS("Request Page (xml)");
+              IF EMailTemplateLine."Request Page (xml)".HASVALUE THEN BEGIN
+                DOTempBlob.Blob := EMailTemplateLine."Request Page (xml)";
+                XmlTemplateLineNode.AddNodeWithInnerText(XmlBlobNode,'RequestPageXml',DOTempBlob.ToBase64String);
+              END;
+
+              DOEvents.OnExportTemplateLine(XmlTemplateLineNode,EMailTemplateLine,EMailTemplateHeader);
+
+              // Attachments
+              EMailTemplateAttachment.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+              EMailTemplateAttachment.SETRANGE("Language Code",EMailTemplateLine."Language Code");
+              EMailTemplateAttachment.SETRANGE("Variant Value Code",EMailTemplateLine."Template Variant Value Code");
+              IF EMailTemplateAttachment.FINDSET THEN
+                REPEAT
+                  XmlTemplateLineNode.AddNode(XmlTemplateAttachmentNode,'Attachment');
+                  XmlTemplateAttachmentNode.SetAttribute('EntryNo',EMailTemplateAttachment."Entry No.");
+                  XmlTemplateAttachmentNode.SetAttribute('TemplateType',EMailTemplateAttachment."Template Type");
+                  XmlTemplateAttachmentNode.SetAttribute('FileName',EMailTemplateAttachment."File Name");
+                  XmlTemplateAttachmentNode.SetAttribute('CID',EMailTemplateAttachment.CID);
+
+                  EMailTemplateAttachment.CALCFIELDS(Attachment);
+                  DOTempBlob.Blob := EMailTemplateAttachment.Attachment;
+                  XmlTemplateAttachmentNode.AddNodeWithInnerText(XmlBlobNode,'AttachmentFile',DOTempBlob.ToBase64String);
+
+                  DOEvents.OnExportTemplateLineAttachment(XmlTemplateAttachmentNode,EMailTemplateAttachment,EMailTemplateLine,EMailTemplateHeader);
+
+                UNTIL EMailTemplateAttachment.NEXT = 0;
+
+              // Reports
+              EMailTemplateLineReport.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+              EMailTemplateLineReport.SETRANGE("Language Code",EMailTemplateLine."Language Code");
+              EMailTemplateLineReport.SETRANGE("Template Variant Value Code",EMailTemplateLine."Template Variant Value Code");
+              IF EMailTemplateLineReport.FINDSET THEN
+                REPEAT
+                  XmlTemplateLineNode.AddNode(XmlTemplateReportNode,'Report');
+                  XmlTemplateReportNode.SetAttribute('Sequence',EMailTemplateLineReport.Sequence);
+                  XmlTemplateReportNode.SetAttribute('ReportID',EMailTemplateLineReport."Report-ID");
+                  XmlTemplateReportNode.SetAttribute('FileName',EMailTemplateLineReport."File Name");
+                  XmlTemplateReportNode.SetAttribute('CombinedDocsFileName',EMailTemplateLineReport."Combined Docs. File Name");
+                  XmlTemplateReportNode.SetAttribute('CustomReportLayoutID',EMailTemplateLineReport."Custom Report Layout ID");
+                  XmlTemplateReportNode.SetAttribute('CustomReportLayoutCode',EMailTemplateLineReport."Custom Report Layout Code");
+                  XmlTemplateReportNode.SetAttribute('ShowRequestPage',EMailTemplateLineReport."Show Request Page");
+                  XmlTemplateReportNode.SetAttribute('BackgroundPDFFileName',EMailTemplateLineReport."Background PDF File Name");
+                  XmlTemplateReportNode.SetAttribute('MergePDFFileName',EMailTemplateLineReport."Merge PDF File Name");
+                  XmlTemplateReportNode.SetAttribute('BackgroundFPPDFFileName',EMailTemplateLineReport."Background FP PDF File Name");
+                  XmlTemplateReportNode.SetAttribute('BackgroundLPPDFFileName',EMailTemplateLineReport."Background LP PDF File Name");
+                  XmlTemplateReportNode.SetAttribute('OnePageDocumentBackground',EMailTemplateLineReport."One Page Document Background");
+
+                  // Request Page
+                  EMailTemplateLineReport.CALCFIELDS("Request Page (xml)");
+                  IF EMailTemplateLineReport."Request Page (xml)".HASVALUE THEN BEGIN
+                    DOTempBlob.Blob := EMailTemplateLineReport."Request Page (xml)";
+                    XmlTemplateReportNode.AddNodeWithInnerText(XmlBlobNode,'RequestPageXml',DOTempBlob.ToBase64String);
+                  END;
+
+                  // Background PDF
+                  EMailTemplateLineReport.CALCFIELDS("Background PDF");
+                  IF EMailTemplateLineReport."Background PDF".HASVALUE THEN BEGIN
+                    DOTempBlob.Blob := EMailTemplateLineReport."Background PDF";
+                    XmlTemplateReportNode.AddNodeWithInnerText(XmlBlobNode,'BackgroundPDF',DOTempBlob.ToBase64String);
+                  END;
+
+                  // Merge PDF
+                  EMailTemplateLineReport.CALCFIELDS("Merge PDF");
+                  IF EMailTemplateLineReport."Merge PDF".HASVALUE THEN BEGIN
+                    DOTempBlob.Blob := EMailTemplateLineReport."Merge PDF";
+                    XmlTemplateReportNode.AddNodeWithInnerText(XmlBlobNode,'MergePDF',DOTempBlob.ToBase64String);
+                  END;
+
+                  // Background First Page PDF
+                  EMailTemplateLineReport.CALCFIELDS("Background First Page PDF");
+                  IF EMailTemplateLineReport."Background First Page PDF".HASVALUE THEN BEGIN
+                    DOTempBlob.Blob := EMailTemplateLineReport."Background First Page PDF";
+                    XmlTemplateReportNode.AddNodeWithInnerText(XmlBlobNode,'BackgroundFirstPagePDF',DOTempBlob.ToBase64String);
+                  END;
+
+                  // Background Last Page PDF
+                  EMailTemplateLineReport.CALCFIELDS("Background Last Page PDF");
+                  IF EMailTemplateLineReport."Background Last Page PDF".HASVALUE THEN BEGIN
+                    DOTempBlob.Blob := EMailTemplateLineReport."Background Last Page PDF";
+                    XmlTemplateReportNode.AddNodeWithInnerText(XmlBlobNode,'BackgroundLastPagePDF',DOTempBlob.ToBase64String);
+                  END;
+                  DOEvents.OnExportTemplateReport(XmlTemplateReportNode,EMailTemplateLineReport,EMailTemplateLine,EMailTemplateHeader);
+                UNTIL EMailTemplateLineReport.NEXT = 0;
+
+            UNTIL EMailTemplateLine.NEXT = 0;
+          END;
+
+          // Merge Fields
+          EMailTemplateMergeField.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+          IF EMailTemplateMergeField.FINDSET THEN
+            REPEAT
+              XmlTemplateNode.AddNode(XmlTemplateMergeFieldNode,'MergeField');
+              XmlTemplateMergeFieldNode.SetAttribute('ShowText',EMailTemplateMergeField."Show Text");
+              XmlTemplateMergeFieldNode.SetAttribute('WebAddress',EMailTemplateMergeField."Web Address");
+
+              XmlTemplateMergeFieldNode.SetAttribute('FormatString',EMailTemplateMergeField."Format String");
+              XmlTemplateMergeFieldNode.SetAttribute('Width',EMailTemplateMergeField.Width);
+              XmlTemplateMergeFieldNode.SetAttribute('Height',EMailTemplateMergeField.Height);
+
+              XmlTemplateMergeFieldNode.SetAttribute('Type',EMailTemplateMergeField.Type);
+              XmlTemplateMergeFieldNode.SetAttribute('CodeunitID',EMailTemplateMergeField."Codeunit ID");
+              XmlTemplateMergeFieldNode.SetAttribute('CodeunitParameter',EMailTemplateMergeField."Codeunit Parameter");
+              XmlTemplateMergeFieldNode.SetAttribute('ValueFromTableFieldArray',EMailTemplateMergeField."Value From Table Field Array");
+              XmlTemplateMergeFieldNode.SetAttribute('GetFromFieldNo',EMailTemplateMergeField."Get From Field No.");
+              XmlTemplateMergeFieldNode.SetAttribute('GetFromTableNo',EMailTemplateMergeField."Get From Table No.");
+              XmlTemplateMergeFieldNode.SetAttribute('GetFieldFrom',EMailTemplateMergeField."Get Field From");
+              XmlTemplateMergeFieldNode.SetAttribute('Description',EMailTemplateMergeField.Description);
+              XmlTemplateMergeFieldNode.SetAttribute('Number',EMailTemplateMergeField.Number);
+
+              DOEvents.OnExportTemplateMergeField(XmlTemplateMergeFieldNode,EMailTemplateMergeField,EMailTemplateHeader);
+            UNTIL EMailTemplateMergeField.NEXT = 0;
+
+          // Merge Tables
+          EmailTemplateMergeTable.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+          IF EmailTemplateMergeTable.FINDSET() THEN
+            REPEAT
+              XmlTemplateNode.AddNode(XmlMergeTableNode,'MergeTable');
+              XmlMergeTableNode.SetAttribute('Number',EmailTemplateMergeTable.Number);
+              XmlMergeTableNode.SetAttribute('Description',EmailTemplateMergeTable.Description);
+              XmlMergeTableNode.SetAttribute('TableNo',EmailTemplateMergeTable."Table No.");
+              XmlMergeTableNode.SetAttribute('LineSubTableNo',EmailTemplateMergeTable."Line/Sub Table No.");
+              XmlMergeTableNode.SetAttribute('TableType',EmailTemplateMergeTable."Table Type");
+              XmlMergeTableNode.SetAttribute('HtmlTableWidth',EmailTemplateMergeTable."Html Table Width");
+
+              DOEvents.OnExportMergeTable(XmlMergeTableNode,EmailTemplateMergeTable,EMailTemplateHeader);
+
+              // Merge Table Links
+              MergeTableLink.SETRANGE("E-Mail Template Code",EmailTemplateMergeTable."E-Mail Template Code");
+              MergeTableLink.SETRANGE("Merge Table Number",EmailTemplateMergeTable.Number);
+              IF MergeTableLink.FINDSET() THEN
+                REPEAT
+                  XmlMergeTableNode.AddNode(XmlMergeTableLinkNode,'MergeTableLink');
+                  MergeTableLink.ExportAsXmlNode(XmlMergeTableLinkNode,EMailTemplateHeader);
+                UNTIL MergeTableLink.NEXT() = 0;
+
+              // Merge Table Fields
+              MergeTableField.SETRANGE("E-Mail Template Code",EmailTemplateMergeTable."E-Mail Template Code");
+              MergeTableField.SETRANGE("Merge Table Number",EmailTemplateMergeTable.Number);
+              IF MergeTableField.FINDSET() THEN
+                REPEAT
+                  XmlMergeTableNode.AddNode(XmlMergeTableFieldNode,'MergeTableField');
+                  MergeTableField.ExportAsXmlNode(XmlMergeTableFieldNode,EMailTemplateHeader);
+                UNTIL MergeTableField.NEXT() = 0;
+
+              // Merge Table Top/Bottom rows
+              MergeTableTopBottom.SETRANGE("E-Mail Template Code",EmailTemplateMergeTable."E-Mail Template Code");
+              MergeTableTopBottom.SETRANGE("Merge Table Number",EmailTemplateMergeTable.Number);
+              IF MergeTableTopBottom.FINDSET() THEN
+                REPEAT
+                  XmlMergeTableNode.AddNode(XmlMergeTableTopBottomNode,'MergeTableTopBottom');
+                  MergeTableTopBottom.ExportAsXmlNode(XmlMergeTableTopBottomNode,EMailTemplateHeader);
+                UNTIL MergeTableTopBottom.NEXT() = 0;
+
+              // Merge Table Style
+              HtmlTableStyle.SetMergeTableFilter(EmailTemplateMergeTable);
+              IF HtmlTableStyle.FINDSET() THEN
+                REPEAT
+                  XmlMergeTableNode.AddNode(XmlMergeTableStyleNode,'MergeTableStyle');
+                  HtmlTableStyle.ExportTableStyleAsXmlNode(XmlMergeTableStyleNode,EMailTemplateHeader);
+                UNTIL HtmlTableStyle.NEXT() = 0;
+            UNTIL EmailTemplateMergeTable.NEXT() = 0;
+
+          // Recipients Setup
+          TemplateRecipientSetup.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+          IF TemplateRecipientSetup.FINDSET THEN
+            REPEAT
+              XmlTemplateNode.AddNode(XmlTemplateRecipientSetupNode,'RecipientSetup');
+              XmlTemplateRecipientSetupNode.SetAttribute('Priority',TemplateRecipientSetup.Priority);
+              XmlTemplateRecipientSetupNode.SetAttribute('EMailRecipientsField',TemplateRecipientSetup."E-Mail Recipients Field");
+              XmlTemplateRecipientSetupNode.SetAttribute('EMailAddressField',TemplateRecipientSetup."E-Mail Address Field");
+
+              DOEvents.OnExportTemplateRecipientSetup(XmlTemplateRecipientSetupNode,TemplateRecipientSetup,EMailTemplateHeader);
+            UNTIL TemplateRecipientSetup.NEXT = 0;
+
+          // Merge ML Text
+          MergeMLText.SETRANGE("E-Mail Template Code",EMailTemplateHeader.Code);
+          IF MergeMLText.FINDSET() THEN
+            REPEAT
+              XmlTemplateNode.AddNode(XmlMergeMLTextNode,'MergeMLText');
+              MergeMLText.ExportAsXmlNode(XmlMergeMLTextNode,EMailTemplateHeader);
+            UNTIL MergeMLText.NEXT() = 0
+
+        UNTIL EMailTemplateHeader.NEXT = 0;
+      END;
+      DOEvents.OnAfterExportAsXML(XmlDocument,EMailTemplateHeader);
+    END;
+
+    [External]
+    PROCEDURE ImportXMLDialog@1000000015();
+    VAR
+      XmlMgt@1004 : Codeunit 6175326;
+      XmlDocument@1003 : Codeunit 6175323;
+      EMailTemplateImportWorksh@1002 : Page 6175321;
+      ClientFileName@1000000001 : Text;
+      ReadStream@1005 : InStream;
+    BEGIN
+      IF UPLOADINTOSTREAM(Text002,'',Text005,ClientFileName,ReadStream) THEN BEGIN
+        XmlMgt.LoadFromInStream(XmlDocument,ReadStream);
+        EMailTemplateImportWorksh.PageImportXMLToWorksheet(XmlDocument);
+        COMMIT;
+
+        EMailTemplateImportWorksh.LOOKUPMODE := TRUE;
+        IF EMailTemplateImportWorksh.RUNMODAL = ACTION::LookupOK THEN
+          EMailTemplateImportWorksh.PageCreateTemplates;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ImportXmlDocument@1000000021(VAR XmlDocument@1000000013 : Codeunit 6175323;VAR EMailTemplateHeader@1008 : Record 6175283;VAR EMailTemplateLine@1007 : Record 6175284;VAR EMailTemplateMergeField@1003 : Record 6175275;VAR TemplateRecipientSetup@1027 : Record 6175315;VAR EMailTemplateAttachment@1000 : Record 6175274;VAR EMailTemplateLineReport@1025 : Record 6175307;VAR EmailTemplateMergeTable@1001 : Record 6175317;VAR MergeTableLink@1036 : Record 6175318;VAR MergeTableField@1035 : Record 6175320;VAR MergeTableTopBottom@1034 : Record 6175321;VAR HtmlTableStyle@1048 : Record 6175322;VAR HtmlTableStyleLine@1047 : Record 6175324;VAR MergeMLText@1045 : Record 6175319);
+    VAR
+      DocGroup@1002 : Record 6175276;
+      DOTempBlob@1015 : Record 6175296;
+      EMailSignature@1022 : Record 6175297;
+      XmlTemplateNodeList@1012 : Codeunit 6175325;
+      XmlTemplateNode@1011 : Codeunit 6175324;
+      XmlTemplateLineNodeList@1016 : Codeunit 6175325;
+      XmlTemplateLineNode@1017 : Codeunit 6175324;
+      XmlTemplateLineAttachmentsNodeList@1018 : Codeunit 6175325;
+      XmlTemplateLineAttachmentNode@1019 : Codeunit 6175324;
+      XmlTemplateLineReportsNodeList@1024 : Codeunit 6175325;
+      XmlTemplateLineReportNode@1023 : Codeunit 6175324;
+      XmlMergeFieldNodeList@1004 : Codeunit 6175325;
+      XmlMergeFieldNode@1006 : Codeunit 6175324;
+      XmlMergeTableNodeList@1033 : Codeunit 6175325;
+      XmlMergeTableNode@1032 : Codeunit 6175324;
+      XmlMergeTableLinkNodeList@1038 : Codeunit 6175325;
+      XmlMergeTableLinkNode@1037 : Codeunit 6175324;
+      XmlMergeTableFieldNodeList@1040 : Codeunit 6175325;
+      XmlMergeTableFieldNode@1039 : Codeunit 6175324;
+      XmlMergeTableTopBottomNodeList@1042 : Codeunit 6175325;
+      XmlMergeTableTopBottomNode@1041 : Codeunit 6175324;
+      XmlRecipientSetupNodeList@1026 : Codeunit 6175325;
+      XmlRecipientSetupNode@1028 : Codeunit 6175324;
+      XmlHtmlTableStyleNodeList@1049 : Codeunit 6175325;
+      XmlHtmlTableStyleNode@1050 : Codeunit 6175324;
+      XmlMergeMLTextNodeList@1046 : Codeunit 6175325;
+      XmlMergeMLTextNode@1044 : Codeunit 6175324;
+      XmlMgt@1020 : Codeunit 6175326;
+      EmailSignImportExport@1014 : Codeunit 6175327;
+      SignatureXmlDoc@1013 : Codeunit 6175323;
+      XmlSignatureNodeList@1021 : Codeunit 6175325;
+      XmlSignatureNode@1009 : Codeunit 6175324;
+      RecipientMgt@1029 : Codeunit 6175295;
+      DOEvents@1031 : Codeunit 6175298;
+      ValueText@1010 : Text;
+      i@1000000009 : Integer;
+      x@1000000011 : Integer;
+      y@1005 : Integer;
+      NoOfRecipientSetup@1030 : Integer;
+      MergeTableCount@1043 : Integer;
+    BEGIN
+      IF NOT XmlDocument.SelectNodes(XmlTemplateNodeList,'EMailTemplates/Template') THEN
+        EXIT;
+
+      IF XmlTemplateNodeList.Count = 0 THEN
+        ERROR(NoTemplatesFound);
+
+      FOR i := 1 TO XmlTemplateNodeList.Count DO BEGIN
+        IF XmlTemplateNodeList.ItemOf(XmlTemplateNode,i) THEN BEGIN
+          EMailTemplateHeader.INIT;
+          EMailTemplateHeader.Code := XmlTemplateNode.GetAttribute('Code');
+
+          EMailTemplateHeader."Template Variant Field No." := XmlTemplateNode.GetAttributeAsInteger('TemplateVariantFieldNo');
+          EMailTemplateHeader."Dimension Code" := XmlTemplateNode.GetAttribute('DimensionCode');
+
+          EMailTemplateHeader."Report Selection Usage" := XmlTemplateNode.GetAttributeAsInteger('ReportSelectionUsage');
+          EMailTemplateHeader."Report-ID" := XmlTemplateNode.GetAttributeAsInteger('ReportID');
+
+          IF XmlTemplateNode.GetAttribute('MergeAllReportsToOneDoc') <> '' THEN
+            EMailTemplateHeader."Merge all reports to one doc." := XmlTemplateNode.GetAttributeAsBoolean('MergeAllReportsToOneDoc');
+
+          EMailTemplateHeader.Engine := XmlTemplateNode.GetAttributeAsInteger('Engine');
+          EMailTemplateHeader."Printer Name" := XmlTemplateNode.GetAttribute('PrinterName');
+          EMailTemplateHeader."First Table in Report":= XmlTemplateNode.GetAttributeAsInteger('GetEMailsFromTableNo');
+          EMailTemplateHeader."E-Mail Recipients Field" := XmlTemplateNode.GetAttributeAsInteger('GetEMailsFromFieldType');
+          EMailTemplateHeader."E-Mail Address Field" := XmlTemplateNode.GetAttribute('GetEMailsFromFieldNo');
+          EMailTemplateHeader."E-Mail is Mandatory" := XmlTemplateNode.GetAttributeAsBoolean('EMailIsMandatory');
+
+          EMailTemplateHeader."From E-Mail" := XmlTemplateNode.GetAttributeAsInteger('FromEMail');
+          EMailTemplateHeader."From E-Mail Address" := XmlTemplateNode.GetAttribute('FromEMailAddress');
+          EMailTemplateHeader."From E-Mail Name" := XmlTemplateNode.GetAttribute('FromEMailName');
+          EMailTemplateHeader."Find from address on queue" := XmlTemplateNode.GetAttributeAsInteger('FindFromAddressOnQueue');
+          EMailTemplateHeader."From E-Mail Address Field" := XmlTemplateNode.GetAttribute('FromEMailAddressField');
+          EMailTemplateHeader."Show From E-Mail Address" := XmlTemplateNode.GetAttributeAsBoolean('ShowFromEMailAddress');
+
+          EMailTemplateHeader."Fixed Cc Recipient(s)" := XmlTemplateNode.GetAttribute('FixedCc');
+          EMailTemplateHeader."Fixed Bcc Recipient(s)" := XmlTemplateNode.GetAttribute('FixedBcc');
+          EMailTemplateHeader."Log E-Mails" := XmlTemplateNode.GetAttributeAsBoolean('LogEMails');
+          EMailTemplateHeader."Document Group" := XmlTemplateNode.GetAttribute('DocumentGroup');
+
+          EMailTemplateHeader."SMTP Server" := XmlTemplateNode.GetAttribute('SMTPServer');
+
+          ValueText := XmlTemplateNode.GetAttribute('SMTPTemplate');
+          IF ValueText <> '' THEN
+            IF NOT EVALUATE(EMailTemplateHeader."SMTP E-Mail Template",ValueText)  THEN
+              ERROR(Text006,EMailTemplateHeader.FIELDCAPTION("SMTP E-Mail Template"));
+
+          ValueText := XmlTemplateNode.GetAttribute('OnEMailSMTP');
+          IF ValueText <> '' THEN
+            IF NOT EVALUATE(EMailTemplateHeader."On E-Mail (SMTP)",ValueText)  THEN
+              ERROR(Text006,EMailTemplateHeader.FIELDCAPTION("On E-Mail (SMTP)"));
+
+          ValueText := XmlTemplateNode.GetAttribute('OpenEMailWith');
+          IF ValueText <> '' THEN
+            IF NOT EVALUATE(EMailTemplateHeader."Open E-Mail with",ValueText)  THEN
+              ERROR(Text006,EMailTemplateHeader.FIELDCAPTION("Open E-Mail with"));
+
+          EMailTemplateHeader."Document Folder" := XmlTemplateNode.GetAttribute('DocumentFolder');
+          EMailTemplateHeader."Do Not Save to Document Folder" := XmlTemplateNode.GetAttributeAsBoolean('DoNotSaveToDocFolder');
+
+          IF XmlTemplateNode.GetAttribute('UseReportsForEmailAttachments') <> '' THEN
+            EMailTemplateHeader."Use reports for email attachm." := XmlTemplateNode.GetAttributeAsBoolean('UseReportsForEmailAttachments');
+          EMailTemplateHeader."Include Document Attachements" := XmlTemplateNode.GetAttributeAsBoolean('IncludeDocumentAttachements');
+          EMailTemplateHeader."Include Doc. Line Attachments" := XmlTemplateNode.GetAttributeAsBoolean('IncludeDocumentLineAttachments');
+          EMailTemplateHeader."Zip Document Attachments" := XmlTemplateNode.GetAttributeAsBoolean('ZipDocumentAttachments');
+
+          EMailTemplateHeader."Linked to" := XmlTemplateNode.GetAttributeAsInteger('LinkedTo');
+          EMailTemplateHeader."Linked to Field No." := XmlTemplateNode.GetAttributeAsInteger('LinkedToFieldNo');
+
+          ValueText := XmlTemplateNode.GetAttribute('CombineDocumentsToOnePDF');
+          IF ValueText <> '' THEN
+            IF NOT EVALUATE(EMailTemplateHeader."Combine Documents to one PDF",ValueText)  THEN
+              ERROR(Text006,EMailTemplateHeader.FIELDCAPTION("Combine Documents to one PDF"));
+
+          ValueText := XmlTemplateNode.GetAttribute('KeepEMailLogFor');
+          IF ValueText <> '' THEN
+            IF NOT EVALUATE(EMailTemplateHeader."Keep E-Mail log for",ValueText) THEN
+              ERROR(Text006,EMailTemplateHeader.FIELDCAPTION("Keep E-Mail log for"));
+
+          //PDF Sign (Password not included)
+          EMailTemplateHeader."PDF Sign File Name" := XmlTemplateNode.GetAttribute('PDFSignFileName');
+          EMailTemplateHeader."PDF Sign Reason" := XmlTemplateNode.GetAttribute('PDFSignReason');
+          EMailTemplateHeader."PDF Sign Location" := XmlTemplateNode.GetAttribute('PDFSignLocation');
+
+          // Certificate
+          IF XmlTemplateNode.GetNodeAsBlob(DOTempBlob,'Certificate') THEN
+            EMailTemplateHeader."PDF Sign Certificate" := DOTempBlob.Blob;
+
+          // Lines
+          IF XmlTemplateNode.SelectNodes(XmlTemplateLineNodeList,'TemplateLine') THEN BEGIN
+            FOR x := 1 TO XmlTemplateLineNodeList.Count() DO BEGIN
+              IF XmlTemplateLineNodeList.ItemOf(XmlTemplateLineNode,x) THEN BEGIN
+                EMailTemplateLine.INIT();
+                EMailTemplateLine."E-Mail Template Code" := EMailTemplateHeader.Code;
+                EMailTemplateLine."Language Code" := XmlTemplateLineNode.GetAttribute('LanguageCode');
+
+                EMailTemplateLine."Template Variant Value Code" := XmlTemplateLineNode.GetAttribute('TemplateVariantValueCode');
+                EMailTemplateLine."Template Variant Field No." := XmlTemplateLineNode.GetAttributeAsInteger('TemplateVariantFieldNo');
+
+                EMailTemplateLine."Dimension Code" := XmlTemplateLineNode.GetAttribute('DimensionCode');
+
+                EMailTemplateLine.Enabled := XmlTemplateLineNode.GetAttributeAsBoolean('Enabled');
+
+                EMailTemplateLine."File Name" := XmlTemplateLineNode.GetAttribute('FileName');
+                EMailTemplateLine."Combined Docs. File Name" := XmlTemplateLineNode.GetAttribute('CombinedDocsFileName');
+
+                IF XmlTemplateLineNode.GetAttribute('CombinedDocuments') = '' THEN BEGIN
+                  IF XmlTemplateLineNode.GetAttributeAsBoolean('DisableCombineDocuments') THEN
+                    EMailTemplateLine."Combine Documents" := EMailTemplateLine."Combine Documents"::"Disable combine";
+                END ELSE
+                  EMailTemplateLine."Combine Documents" := XmlTemplateLineNode.GetAttributeAsInteger('CombinedDocuments');
+
+                EMailTemplateLine."Mail Format" := XmlTemplateLineNode.GetAttributeAsInteger('MailFormat');
+                EMailTemplateLine."Mail Importance" := XmlTemplateLineNode.GetAttributeAsInteger('MailImportance');
+
+                EMailTemplateLine."Request Read Receipt" := XmlTemplateLineNode.GetAttributeAsBoolean('RequestReadReceipt');
+                EMailTemplateLine."Request Delivery Receipt" := XmlTemplateLineNode.GetAttributeAsBoolean('RequestDeliveryReceipt');
+
+                EMailTemplateLine."Use Outlook Signature" := XmlTemplateLineNode.GetAttributeAsBoolean('UseOutlookSignature');
+                EMailTemplateLine."Use Html Template in Outlook" := XmlTemplateLineNode.GetAttributeAsBoolean('UseHtmlTemplateInOutlook');
+
+                EMailTemplateLine."From E-Mail Address" := XmlTemplateLineNode.GetAttribute('FromEMailAddress');
+                EMailTemplateLine."From E-Mail Name" := XmlTemplateLineNode.GetAttribute('FromEMailName');
+
+                EMailTemplateLine."Fixed Cc Recipient(s)" := XmlTemplateLineNode.GetAttribute('FixedCc');
+                EMailTemplateLine."Fixed Bcc Recipient(s)" := XmlTemplateLineNode.GetAttribute('FixedBcc');
+
+                EMailTemplateLine."Background PDF File Name" := XmlTemplateLineNode.GetAttribute('BackgroundPDFFilename');
+                EMailTemplateLine."Background FP PDF File Name" := XmlTemplateLineNode.GetAttribute('BackgroundFPPDFFileName');
+                EMailTemplateLine."Background LP PDF File Name" := XmlTemplateLineNode.GetAttribute('BackgroundLPPDFFileName');
+
+                EMailTemplateLine."Merge PDF File Name" := XmlTemplateLineNode.GetAttribute('MergePDFFilename');
+
+                EMailTemplateLine."Attach Open Documents" := XmlTemplateLineNode.GetAttributeAsBoolean('AttachOpenDocuments');
+                EMailTemplateLine."Attach Open Doc. File Name" := FORMAT(XmlTemplateLineNode.GetAttribute('AttachOpenDocFileName'));
+
+                ValueText := XmlTemplateLineNode.GetAttribute('AttachOpenDocFilter');
+                IF ValueText <> '' THEN
+                  IF NOT EVALUATE(EMailTemplateLine."Attach Open Documents Filter",ValueText) THEN
+                    ERROR(Text006,EMailTemplateLine.FIELDCAPTION("Attach Open Documents Filter"));
+
+                EMailTemplateLine."E-Document File Name" := XmlTemplateLineNode.GetAttribute('EDocumentFileName');
+
+                EMailTemplateLine."Document Folder" := XmlTemplateLineNode.GetAttribute('DocumentFolder');
+                EMailTemplateLine."Do Not Save to Document Folder" := XmlTemplateLineNode.GetAttributeAsBoolean('DoNotSaveToDocFolder');
+
+                EMailTemplateLine."Document Attachments Filter" := XmlTemplateLineNode.GetAttribute('DocumentAttachmentsFilter');
+
+                EMailTemplateLine."Show Request Page" := XmlTemplateLineNode.GetAttributeAsBoolean('ShowRequestPage');
+
+                ValueText := XmlTemplateLineNode.GetAttribute('PrintUses');
+                IF ValueText <> '' THEN
+                  IF NOT EVALUATE(EMailTemplateLine."Print uses",ValueText) THEN
+                    ERROR(Text006,EMailTemplateLine.FIELDCAPTION("Print uses"));
+
+                // Subject
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'Subject') THEN
+                  EMailTemplateLine."Subject Template" := DOTempBlob.Blob;
+
+                // Web Archive (old xml format)
+                 IF XmlTemplateNode.GetNodeAsBlob(DOTempBlob,'EMailTemplateWebArchive') THEN
+                    EMailTemplateLine."Outlook E-Mail Template" := DOTempBlob.Blob;
+
+                // HTML (Old xml format)
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'EMailTemplateHTML') THEN
+                  EMailTemplateLine."SMTP E-Mail Template" := DOTempBlob.Blob;
+
+                // SMTP Template
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'SMTPEMailTemplate') THEN
+                  EMailTemplateLine."Outlook E-Mail Template" := DOTempBlob.Blob;
+
+                // Outlook Template
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'OutlookEMailTemplate') THEN
+                  EMailTemplateLine."SMTP E-Mail Template" := DOTempBlob.Blob;
+
+                // HTML Template
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'HTMLEMailTemplate') THEN
+                  EMailTemplateLine."HTML E-Mail Template" := DOTempBlob.Blob;
+
+                // Plain Text Template
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'PlainTextEMailTemplate') THEN
+                  EMailTemplateLine."Plain Text E-Mail Template" := DOTempBlob.Blob;
+
+                // Background
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'BackgroundPDF') THEN
+                  EMailTemplateLine."Background PDF" := DOTempBlob.Blob;
+
+                // Background First Page PDF
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'BackgroundFirstPagePDF') THEN
+                  EMailTemplateLine."Background First Page PDF" := DOTempBlob.Blob;
+
+                // Background Last Page PDF
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'BackgroundLastPagePDF') THEN
+                  EMailTemplateLine."Background Last Page PDF" := DOTempBlob.Blob;
+
+                // Merge PDF
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'MergePDF') THEN
+                  EMailTemplateLine."Merge PDF" := DOTempBlob.Blob;
+
+                // Request Page Xml
+                IF XmlTemplateLineNode.GetNodeAsBlob(DOTempBlob,'RequestPageXml') THEN
+                  EMailTemplateLine."Request Page (xml)" := DOTempBlob.Blob;
+
+                DOEvents.OnImportTemplateLine(XmlTemplateLineNode,EMailTemplateLine,EMailTemplateHeader);
+                EMailTemplateLine.INSERT();
+
+                // Attachemnts
+                IF XmlTemplateLineNode.SelectNodes(XmlTemplateLineAttachmentsNodeList,'Attachment') THEN BEGIN
+                  FOR y := 1 TO XmlTemplateLineAttachmentsNodeList.Count() DO BEGIN
+                    IF XmlTemplateLineAttachmentsNodeList.ItemOf(XmlTemplateLineAttachmentNode,y) THEN BEGIN
+                      EMailTemplateAttachment."E-Mail Template Code" := EMailTemplateHeader.Code;
+                      EMailTemplateAttachment."Language Code" := EMailTemplateLine."Language Code";
+                      EMailTemplateAttachment."Template Variant Field No." := EMailTemplateLine."Template Variant Field No.";
+                      EMailTemplateAttachment."Variant Value Code" := EMailTemplateLine."Template Variant Value Code";
+                      EMailTemplateAttachment."Dimension Code" := EMailTemplateLine."Dimension Code";
+
+                      EMailTemplateAttachment."Entry No.":= XmlTemplateLineAttachmentNode.GetAttributeAsInteger('EntryNo');
+
+
+                      ValueText := XmlTemplateLineAttachmentNode.GetAttribute('TemplateType');
+                      IF ValueText <> '' THEN
+                        IF NOT EVALUATE(EMailTemplateAttachment."Template Type",ValueText) THEN
+                          ERROR(Text006,EMailTemplateAttachment.FIELDCAPTION("Template Type"));
+
+                      EMailTemplateAttachment."File Name" := XmlTemplateLineAttachmentNode.GetAttribute('FileName');
+                      EMailTemplateAttachment.CID := XmlTemplateLineAttachmentNode.GetAttribute('CID');
+
+                      IF XmlTemplateLineAttachmentNode.GetNodeAsBlob(DOTempBlob,'AttachmentFile') THEN BEGIN
+                        EMailTemplateAttachment.Attachment := DOTempBlob.Blob;
+
+                        DOEvents.OnImportTemplateLineAttachment(XmlTemplateLineAttachmentNode,EMailTemplateAttachment,EMailTemplateLine,EMailTemplateHeader);
+                        EMailTemplateAttachment.INSERT();
+                      END;
+                    END;
+                  END;
+                END; // Attachments
+
+                // Reports
+                IF XmlTemplateLineNode.SelectNodes(XmlTemplateLineReportsNodeList,'Report') THEN BEGIN
+                  FOR y := 1 TO XmlTemplateLineReportsNodeList.Count() DO BEGIN
+                    IF XmlTemplateLineReportsNodeList.ItemOf(XmlTemplateLineReportNode,y) THEN BEGIN
+                      EMailTemplateLineReport.INIT;
+                      EMailTemplateLineReport."E-Mail Template Code" := EMailTemplateHeader.Code;
+                      EMailTemplateLineReport."Language Code" := EMailTemplateLine."Language Code";
+                      EMailTemplateLineReport."Template Variant Value Code" := EMailTemplateLine."Template Variant Value Code";
+
+                      EMailTemplateLineReport.Sequence := XmlTemplateLineReportNode.GetAttribute('Sequence');
+                      EMailTemplateLineReport."Report-ID" := XmlTemplateLineReportNode.GetAttributeAsInteger('ReportID');
+                      EMailTemplateLineReport."File Name" := XmlTemplateLineReportNode.GetAttribute('FileName');
+                      EMailTemplateLineReport."Combined Docs. File Name" := XmlTemplateLineReportNode.GetAttribute('CombinedDocsFileName');
+                      EMailTemplateLineReport."Custom Report Layout ID" := XmlTemplateLineReportNode.GetAttributeAsInteger('CustomReportLayoutID');
+                      EMailTemplateLineReport."Custom Report Layout Code" := XmlTemplateLineReportNode.GetAttribute('CustomReportLayoutCode');
+                      EMailTemplateLineReport."Show Request Page" := XmlTemplateLineReportNode.GetAttributeAsBoolean('ShowRequestPage');
+                      EMailTemplateLineReport."Background PDF File Name" := XmlTemplateLineReportNode.GetAttribute('BackgroundPDFFileName');
+                      EMailTemplateLineReport."Merge PDF File Name" := XmlTemplateLineReportNode.GetAttribute('MergePDFFileName');
+                      EMailTemplateLineReport."Background FP PDF File Name" := XmlTemplateLineReportNode.GetAttribute('BackgroundFPPDFFileName');
+                      EMailTemplateLineReport."Background LP PDF File Name" := XmlTemplateLineReportNode.GetAttribute('BackgroundLPPDFFileName');
+                      EMailTemplateLineReport."One Page Document Background" := XmlTemplateLineReportNode.GetAttributeAsInteger('OnePageDocumentBackground');
+
+                      // Request Page
+                      IF XmlTemplateLineReportNode.GetNodeAsBlob(DOTempBlob,'RequestPageXml') THEN
+                        EMailTemplateLineReport."Request Page (xml)" := DOTempBlob.Blob;
+
+                      // Background PDF
+                      IF XmlTemplateLineReportNode.GetNodeAsBlob(DOTempBlob,'BackgroundPDF') THEN
+                        EMailTemplateLineReport."Background PDF" := DOTempBlob.Blob;
+
+                      // Merge PDF
+                      IF XmlTemplateLineReportNode.GetNodeAsBlob(DOTempBlob,'MergePDF') THEN
+                        EMailTemplateLineReport."Merge PDF" := DOTempBlob.Blob;
+
+                      // Background First Page PDF
+                      IF XmlTemplateLineReportNode.GetNodeAsBlob(DOTempBlob,'BackgroundFirstPagePDF') THEN
+                        EMailTemplateLineReport."Background First Page PDF" := DOTempBlob.Blob;
+
+                      // Background Last Page PDF
+                      IF XmlTemplateLineReportNode.GetNodeAsBlob(DOTempBlob,'BackgroundLastPagePDF') THEN
+                        EMailTemplateLineReport."Background Last Page PDF" := DOTempBlob.Blob;
+
+                      DOEvents.OnImportTemplateReport(XmlTemplateLineReportNode,EMailTemplateLineReport,EMailTemplateLine,EMailTemplateHeader);
+                      EMailTemplateLineReport.INSERT();
+                    END;
+                  END;
+                END; // Reports
+              END;
+            END;
+          END; // Lines
+
+          // Merge Fields
+          IF XmlTemplateNode.SelectNodes(XmlMergeFieldNodeList,'MergeField') THEN BEGIN
+            FOR x := 1 TO XmlMergeFieldNodeList.Count() DO BEGIN
+              IF XmlMergeFieldNodeList.ItemOf(XmlMergeFieldNode,x) THEN BEGIN
+                EMailTemplateMergeField."E-Mail Template Code" := EMailTemplateHeader.Code;
+                EMailTemplateMergeField.Number := XmlMergeFieldNode.GetAttributeAsInteger('Number');
+                EMailTemplateMergeField.Description := XmlMergeFieldNode.GetAttribute('Description');
+                EMailTemplateMergeField."Get Field From" := XmlMergeFieldNode.GetAttributeAsInteger('GetFieldFrom');
+                EMailTemplateMergeField."Get From Table No." := XmlMergeFieldNode.GetAttributeAsInteger('GetFromTableNo');
+                EMailTemplateMergeField."Get From Field No." := XmlMergeFieldNode.GetAttributeAsInteger('GetFromFieldNo');
+                EMailTemplateMergeField."Codeunit ID" := XmlMergeFieldNode.GetAttributeAsInteger('CodeunitID');
+                EMailTemplateMergeField.Type := XmlMergeFieldNode.GetAttributeAsInteger('Type');
+                EMailTemplateMergeField."Value From Table Field Array" := XmlMergeFieldNode.GetAttribute('ValueFromTableFieldArray');
+                EMailTemplateMergeField."Codeunit Parameter" := XmlMergeFieldNode.GetAttribute('CodeunitParameter');
+                EMailTemplateMergeField."Web Address" := XmlMergeFieldNode.GetAttribute('WebAddress');
+                EMailTemplateMergeField."Show Text" := XmlMergeFieldNode.GetAttribute('ShowText');
+                EMailTemplateMergeField."Format String" := XmlMergeFieldNode.GetAttribute('FormatString');
+                EMailTemplateMergeField.Width := XmlMergeFieldNode.GetAttributeAsDecimal('Width');
+                EMailTemplateMergeField.Height := XmlMergeFieldNode.GetAttributeAsDecimal('Height');
+
+                DOEvents.OnImportTemplateMergeField(XmlMergeFieldNode,EMailTemplateMergeField,EMailTemplateHeader);
+                EMailTemplateMergeField.INSERT();
+              END;
+            END;
+          END;
+
+          // Merge Tables
+          IF XmlTemplateNode.SelectNodes(XmlMergeTableNodeList,'MergeTable') THEN BEGIN
+            FOR MergeTableCount := 1 TO XmlMergeTableNodeList.Count() DO BEGIN
+              IF XmlMergeTableNodeList.ItemOf(XmlMergeTableNode,MergeTableCount) THEN BEGIN
+                EmailTemplateMergeTable."E-Mail Template Code" := EMailTemplateHeader.Code;
+                EmailTemplateMergeTable.Number := XmlMergeTableNode.GetAttributeAsInteger('Number');
+                EmailTemplateMergeTable.Description := XmlMergeTableNode.GetAttribute('Description');
+                EmailTemplateMergeTable."Table No." := XmlMergeTableNode.GetAttributeAsInteger('TableNo');
+                EmailTemplateMergeTable."Line/Sub Table No." := XmlMergeTableNode.GetAttributeAsInteger('LineSubTableNo');
+                EmailTemplateMergeTable."Table Type" := XmlMergeTableNode.GetAttributeAsInteger('TableType');
+                EmailTemplateMergeTable."Html Table Width" := XmlMergeTableNode.GetAttribute('HtmlTableWidth');
+
+                DOEvents.OnImportMergeTable(XmlMergeTableNode,EmailTemplateMergeTable,EMailTemplateHeader);
+                EmailTemplateMergeTable.INSERT();
+              END;
+
+              // Merge Table Links
+              IF XmlMergeTableNode.SelectNodes(XmlMergeTableLinkNodeList,'MergeTableLink') THEN BEGIN
+                FOR x := 1 TO XmlMergeTableLinkNodeList.Count() DO BEGIN
+                  IF XmlMergeTableLinkNodeList.ItemOf(XmlMergeTableLinkNode,x) THEN BEGIN
+                    MergeTableLink."E-Mail Template Code" := EmailTemplateMergeTable."E-Mail Template Code";
+                    MergeTableLink."Merge Table Number" := EmailTemplateMergeTable.Number;
+                    MergeTableLink.ImportFromXmlNode(XmlMergeTableLinkNode,EMailTemplateHeader);
+                    MergeTableLink.INSERT();
+                  END;
+                END;
+              END;
+
+              // Merge Table Field
+              IF XmlMergeTableNode.SelectNodes(XmlMergeTableFieldNodeList,'MergeTableField') THEN BEGIN
+                FOR x := 1 TO XmlMergeTableFieldNodeList.Count() DO BEGIN
+                  IF XmlMergeTableFieldNodeList.ItemOf(XmlMergeTableFieldNode,x) THEN BEGIN
+                    MergeTableField."E-Mail Template Code" := EmailTemplateMergeTable."E-Mail Template Code";
+                    MergeTableField."Merge Table Number" := EmailTemplateMergeTable.Number;
+                    MergeTableField.ImportFromXmlNode(XmlMergeTableFieldNode,EMailTemplateHeader);
+                    MergeTableField.INSERT();
+                  END;
+                END;
+              END;
+
+              // Merge Table Top/Bottom rows
+              IF XmlMergeTableNode.SelectNodes(XmlMergeTableTopBottomNodeList,'MergeTableTopBottom') THEN BEGIN
+                FOR x := 1 TO XmlMergeTableTopBottomNodeList.Count() DO BEGIN
+                  IF XmlMergeTableTopBottomNodeList.ItemOf(XmlMergeTableTopBottomNode,x) THEN BEGIN
+                    MergeTableTopBottom."E-Mail Template Code" := EmailTemplateMergeTable."E-Mail Template Code";
+                    MergeTableTopBottom."Merge Table Number" := EmailTemplateMergeTable.Number;
+                    MergeTableTopBottom.ImportFromXmlNode(XmlMergeTableTopBottomNode,EMailTemplateHeader);
+                    MergeTableTopBottom.INSERT();
+                  END;
+                END;
+              END;
+
+              // Merge Table Style
+              IF XmlMergeTableNode.SelectNodes(XmlHtmlTableStyleNodeList,'MergeTableStyle') THEN BEGIN
+                FOR x := 1 TO XmlHtmlTableStyleNodeList.Count() DO BEGIN
+                  IF XmlHtmlTableStyleNodeList.ItemOf(XmlHtmlTableStyleNode,x) THEN BEGIN
+                    HtmlTableStyle.Type := HtmlTableStyle.Type::"E-Mail Template";
+                    HtmlTableStyle.Code := EmailTemplateMergeTable."E-Mail Template Code";
+                    HtmlTableStyle."Merge Table No." := EmailTemplateMergeTable.Number;
+                    HtmlTableStyle.ImportTableStyleFromXmlNode(XmlHtmlTableStyleNode,HtmlTableStyleLine,EMailTemplateHeader);
+                    HtmlTableStyle.INSERT();
+                  END;
+                END;
+              END;
+
+            END;
+          END;
+
+          // Recipients Setup
+          IF XmlTemplateNode.SelectNodes(XmlRecipientSetupNodeList,'RecipientSetup') THEN BEGIN
+            FOR x := 1 TO XmlRecipientSetupNodeList.Count() DO BEGIN
+              IF XmlRecipientSetupNodeList.ItemOf(XmlRecipientSetupNode,x) THEN BEGIN
+                TemplateRecipientSetup."E-Mail Template Code" := EMailTemplateHeader.Code;
+                TemplateRecipientSetup.Priority := XmlRecipientSetupNode.GetAttribute('Priority');
+                TemplateRecipientSetup."E-Mail Recipients Field" := XmlRecipientSetupNode.GetAttributeAsInteger('EMailRecipientsField');
+                TemplateRecipientSetup."E-Mail Address Field" := XmlRecipientSetupNode.GetAttribute('EMailAddressField');
+
+                DOEvents.OnImportTemplateRecipientSetup(XmlRecipientSetupNode,TemplateRecipientSetup,EMailTemplateHeader);
+                TemplateRecipientSetup.INSERT();
+              END;
+            END;
+          END ELSE
+            RecipientMgt.MoveRecipientFromHeaderToTable(EMailTemplateHeader,TemplateRecipientSetup);
+
+          // Merge ML Text
+          IF XmlTemplateNode.SelectNodes(XmlMergeMLTextNodeList,'MergeMLText') THEN BEGIN
+            FOR x := 1 TO XmlMergeMLTextNodeList.Count() DO BEGIN
+              IF XmlMergeMLTextNodeList.ItemOf(XmlMergeMLTextNode,x) THEN BEGIN
+                MergeMLText.ImportFromXmlNode(XmlMergeMLTextNode,EMailTemplateHeader);
+                MergeMLText.INSERT();
+              END;
+            END;
+          END;
+
+          // Create Template Header
+          DOEvents.OnImportTemplateHeader(XmlTemplateNode,EMailTemplateHeader);
+          EMailTemplateHeader.INSERT();
+
+          IF EMailTemplateHeader."Document Group" <> '' THEN
+            IF NOT DocGroup.GET(EMailTemplateHeader."Document Group") THEN BEGIN
+              DocGroup.Code := EMailTemplateHeader."Document Group";
+              IF STRLEN(DocGroup.Code) > 1 THEN
+                DocGroup.Description := UPPERCASE(COPYSTR(DocGroup.Code,1,1)) + LOWERCASE(COPYSTR(DocGroup.Code,2));
+              DocGroup.INSERT();
+            END;
+        END;
+      END;
+
+      // Singatures
+      IF XmlDocument.SelectNodes(XmlSignatureNodeList,'EMailTemplates/Signatures/Signature') THEN BEGIN
+        FOR i := 1 TO XmlSignatureNodeList.Count DO BEGIN
+          XmlSignatureNodeList.ItemOf(XmlSignatureNode,i);
+          IF EMailSignature.GET(XmlSignatureNode.GetAttribute('Code')) THEN
+            EXIT; // Exit if signature exists
+        END;
+      END;
+
+      IF XmlDocument.SelectSingleNode(XmlSignatureNode,'EMailTemplates/Signatures') THEN BEGIN
+        XmlMgt.LoadXml(XmlDocument,XmlSignatureNode.OuterXml);
+        EmailSignImportExport.ImportXML(XmlDocument,'',FALSE);
+      END;
+
+      DOEvents.OnAfterImportXmlDocument(XmlDocument,EMailTemplateHeader,EMailTemplateLine,EMailTemplateMergeField,TemplateRecipientSetup,EMailTemplateAttachment,EMailTemplateLineReport);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

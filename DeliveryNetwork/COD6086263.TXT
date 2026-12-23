@@ -1,0 +1,39 @@
+OBJECT Codeunit 6086263 CTS-CDN E-Doc. Reminder Deli.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=08-02-24;
+    Time=01:00:00;
+    Version List=DNW17.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    TableNo=297;
+    OnRun=VAR
+            Document@1004 : Record 6086229;
+            DocMgt@1003 : Codeunit 6086223;
+            XmlDoc@1002 : Codeunit 6192820;
+            DOProxy@1001 : Codeunit 6086229;
+            ReadStream@1000 : InStream;
+          BEGIN
+            IF Document.FindDocumentFromRecord(Rec) THEN BEGIN
+              IF Document.Status <> Document.Status::Draft THEN BEGIN
+                DOProxy.SetDeliveryResponse(FALSE,'');
+                EXIT;
+              END;
+              Document.GetXmlFileAsStream(ReadStream);
+              XmlDoc.LoadFromStream(ReadStream);
+              DocMgt.SendDocument(Document,XmlDoc);
+              DOProxy.SetDeliveryResponse(TRUE,'');
+            END;
+          END;
+
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,1523 @@
+OBJECT Codeunit 6086236 CTS-CDN Config Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=15:41:21;
+    Version List=DNW17.00.00.25.04x;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+            CreateISOCodes;
+
+            RunParticipationMgt();
+
+            CreateOIOUBLTempConfig;
+
+            CreatePEPPOLB3EDocSendCodes;
+            CreateXRech2DocSendCodes;
+            CreateOIOUBLEDocSendCodes;
+            CreateCIIEDocSendCodes;
+
+            CreateIDValueRegEx;
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      InvoiceTxt@1001 : TextConst 'DAN=Faktura;DEU=Rechnung;ENU=Invoice;ESP=Factura;FIN=Lasku;FRA=Facture;NLD=Factuur;NOR=Faktura;PLK=Faktura;SVE=Faktura;PTG=Fatura';
+      CrMemoTxt@1000 : TextConst 'DAN=Kreditnota;DEU=Gutschrift;ENU=Credit Memo;ESP=Abono;FIN=Hyvityslasku;FRA=Avoir;NLD=Creditnota;NOR=Kreditnota;PLK=Faktura koryguj•ca;SVE=Kreditnota;PTG=Nota de CrÇdito';
+      ReminderTxt@1006 : TextConst 'DAN=Rykker;DEU=Mahnung;ENU=Reminder;ESP=Recordatorio;FIN=Muistutus;FRA=Rappel;NLD=Herinnering;NOR=Purring;PLK=Monit;SVE=BetalningspÜminnelse;PTG=Lembrete';
+      PEPPOLTxt@1002 : TextConst 'DAN=Peppol BIS3;DEU=Peppol BIS3;ENU=Peppol BIS3;ESP=Peppol BIS3;FIN=Peppol BIS3;FRA=Peppol BIS3;NLD=Peppol BIS3;NOR=Peppol BIS3;PLK=Peppol BIS3;SVE=Peppol BIS3;PTG=Peppol BIS3';
+      XRechnungTxt@1003 : TextConst 'DAN=XRechnung 2;DEU=XRechnung 2;ENU=XRechnung 2;ESP=XRechnung 2;FIN=XRechnung 2;FRA=XRechnung 2;NLD=XRechnung 2;NOR=XRechnung 2;PLK=XRechnung 2;SVE=XRechnung 2;PTG=XRechnung 2';
+      ServInvoiceTxt@6086222 : TextConst 'DAN=Servicefaktura;DEU=Servicerechnung;ENU=Service Invoice;ESP=Factura servicio;FIN=Huoltolasku;FRA=Facture service;NLD=Servicefactuur;NOR=Servicefaktura;PLK=Faktura serwisu;SVE=Servicefaktura;PTG=Fatura de Serviáo';
+      ServCrMemoTxt@6086223 : TextConst 'DAN=Servicekreditnota;DEU=Servicegutschrift;ENU=Service Credit Memo;ESP=Abono servicio;FIN=Huollon hyvityslasku;FRA=Avoir service;NLD=Servicecreditnota;NOR=Servicekredittnota;PLK=Faktura koryguj•ca serwisu;SVE=Servicekreditnota;PTG=Nota CrÇdito Serviáo';
+      CIITxt@1004 : TextConst 'DAN=Cross Industry Invoice;DEU=Cross Industry Invoice;ENU=Cross Industry Invoice;ESP=Cross Industry Invoice;FIN=Cross Industry Invoice;FRA=Facture intersectorielle;NLD=Cross Industry Invoice;NOR=Cross Industry Invoice;PLK=Faktura mi©dzybranæowa;SVE=Branschîverskridande faktura;PTG=Fatura Inter sectorial';
+      ZugferdTxt@1005 : TextConst 'DAN=ZUGFeRD;DEU=ZUGFeRD;ENU=ZugFerd;ESP=ZUGFeRD;FIN=ZUGFeRD;FRA=ZUGFeRD;NLD=ZUGFeRD;NOR=ZUGFeRD;PLK=ZUGFeRD;SVE=ZUGFeRD;PTG=ZUGFeRD';
+      OIOUBLTxt@6086220 : TextConst 'DAN=OIOUBL;DEU=OIOUBL;ENU=OIOUBL;ESP=OIOUBL;FIN=OIOUBL;FRA=OIOUBL;NLD=OIOUBL;NOR=OIOUBL;PLK=OIOUBL;SVE=OIOUBL;PTG=OIOUBL';
+
+    PROCEDURE RunParticipationMgt@13();
+    VAR
+      Core@1000 : Codeunit 6192833;
+    BEGIN
+      IF Core.IsDemo THEN BEGIN
+        CreateNetworks;
+        CreateIdentifierTypes;
+        CreateNetworkProfiles;
+        CreateNetworkProfileGroups;
+      END ELSE
+        CODEUNIT.RUN(CODEUNIT::"CTS-CDN Participation Mgt.");
+    END;
+
+    LOCAL PROCEDURE CreatePEPPOLB3EDocSendCodes@1();
+    VAR
+      DOMgt@1004 : Codeunit 6086225;
+      SalesInvoiceHeader@1003 : Record 112;
+      SalesCrMemoHeader@1002 : Record 114;
+      ServiceInvoiceHeader@6086222 : Record 5992;
+      ServiceCrMemoHeader@6086223 : Record 5994;
+      RecRef@1005 : RecordRef;
+      ESendCode@1000 : RecordRef;
+      FieldRef@1001 : FieldRef;
+      FilterRef@1008 : FieldRef;
+      EDocCode@1010 : Code[20];
+      InvTemplateCode@1006 : Code[20];
+      CrMTemplateCode@1007 : Code[20];
+      ShouldInsert@1011 : Boolean;
+      ServInvTemplateCode@6086221 : Code[20];
+      ServCrMTemplateCode@6086220 : Code[20];
+    BEGIN
+      EDocCode := 'PEPPOLBIS3';
+
+      ESendCode.OPEN(6175299);
+      ShouldInsert := FALSE;
+      FilterRef := ESendCode.FIELD(1); // Code
+      FilterRef.SETRANGE(EDocCode);
+      IF NOT ESendCode.FINDFIRST THEN BEGIN
+        ESendCode.INIT;
+        FieldRef := ESendCode.FIELD(1); // Code
+        FieldRef.VALIDATE(EDocCode);
+        ShouldInsert := TRUE;
+      END;
+
+      FieldRef := ESendCode.FIELD(5); // Description
+      FieldRef.VALIDATE(PEPPOLTxt);
+
+      FieldRef := ESendCode.FIELD(20); // Sales Invoice Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN PEPPOL Chk. Sales Inv.");
+
+      FieldRef := ESendCode.FIELD(22); // Sales Invoice Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(24); // Sales Invoice Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN PEPPOL BIS3 Inv.");
+
+      FieldRef := ESendCode.FIELD(26); // Sales Invoice Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Inv. Delivery");
+
+      FieldRef := ESendCode.FIELD(30); // Credit Memo Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN PEPPOL Chk. Sales Cr.M");
+
+      FieldRef := ESendCode.FIELD(32); // Credit Memo Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(34); // Credit Memo Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN PEPPOL BIS3 Cr.M.");
+
+      FieldRef := ESendCode.FIELD(36); // Credit Memo Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Cr.M. Delivery");
+
+      FieldRef := ESendCode.FIELD(50); // Service Invoice Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN PEPPOL Chk. Serv. Inv.");
+
+      FieldRef := ESendCode.FIELD(52); // Service Invoice Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(54); // Service Invoice Export ID
+
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN PEPPOL BIS3 Sv. Inv.");
+
+      FieldRef := ESendCode.FIELD(56); // Service Invoice Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Sv. Inv. Deliv.");
+
+      FieldRef := ESendCode.FIELD(60); // Service Credit Memo Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN PEPPOL Chk. Serv. Cr.M");
+
+      FieldRef := ESendCode.FIELD(62); // Service Credit Memo Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(64); // Service Credit Memo Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN PEPPOL BIS3 Sv. Cr.M.");
+
+      FieldRef := ESendCode.FIELD(66); // Service Credit Memo Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Sv. Cr.M.Deliv.");
+
+      IF ShouldInsert THEN
+        ESendCode.INSERT(TRUE)
+      ELSE
+        ESendCode.MODIFY(TRUE);
+      ESendCode.CLOSE;
+
+      RecRef.GETTABLE(SalesInvoiceHeader);
+      InvTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(SalesCrMemoHeader);
+      CrMTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(ServiceInvoiceHeader);
+      ServInvTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      ServCrMTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      CreateDOSendCode(EDocCode,InvTemplateCode,STRSUBSTNO('%1 %2',PEPPOLTxt,InvoiceTxt),EDocCode);
+      CreateDOSendCode(EDocCode,CrMTemplateCode,STRSUBSTNO('%1 %2',PEPPOLTxt,CrMemoTxt),EDocCode);
+
+      CreateDOSendCode(EDocCode,ServInvTemplateCode,STRSUBSTNO('%1 %2',PEPPOLTxt,ServInvoiceTxt),EDocCode);
+      CreateDOSendCode(EDocCode,ServCrMTemplateCode,STRSUBSTNO('%1 %2',PEPPOLTxt,ServCrMemoTxt),EDocCode);
+      CreateDOSendCode(EDocCode,'','','');
+    END;
+
+    LOCAL PROCEDURE CreateXRech2DocSendCodes@10();
+    VAR
+      DOMgt@1006 : Codeunit 6086225;
+      SalesInvoiceHeader@1005 : Record 112;
+      SalesCrMemoHeader@1004 : Record 114;
+      ServiceInvoiceHeader@6086221 : Record 5992;
+      ServiceCrMemoHeader@6086220 : Record 5994;
+      RecRef@1003 : RecordRef;
+      TemplateCode@1002 : Code[20];
+      ESendCode@1000 : RecordRef;
+      FieldRef@1001 : FieldRef;
+      FilterRef@1011 : FieldRef;
+      EDocCode@1010 : Code[20];
+      InvTemplateCode@1009 : Code[20];
+      CrMTemplateCode@1008 : Code[20];
+      ShouldInsert@1007 : Boolean;
+      ServInvTemplateCode@6086223 : Code[20];
+      ServCrMTemplateCode@6086222 : Code[20];
+    BEGIN
+      EDocCode := 'XRECHNUNG2';
+
+      ESendCode.OPEN(6175299);
+      ShouldInsert := FALSE;
+      FilterRef := ESendCode.FIELD(1); // Code
+      FilterRef.SETRANGE(EDocCode);
+      IF NOT ESendCode.FINDFIRST THEN BEGIN
+        ESendCode.INIT;
+        FieldRef := ESendCode.FIELD(1); // Code
+        FieldRef.VALIDATE(EDocCode);
+        ShouldInsert := TRUE;
+      END;
+
+      FieldRef := ESendCode.FIELD(5); // Description
+      FieldRef.VALIDATE(XRechnungTxt);
+
+      FieldRef := ESendCode.FIELD(20); // Sales Invoice Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN XRech2 Chk. Sales Inv.");
+
+      FieldRef := ESendCode.FIELD(22); // Sales Invoice Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(24); // Sales Invoice Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN XRechnung 2 Inv.");
+
+      FieldRef := ESendCode.FIELD(26); // Sales Invoice Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Inv. Delivery");
+
+      FieldRef := ESendCode.FIELD(30); // Credit Memo Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN XRech2 Chk. Sales Cr.M");
+
+      FieldRef := ESendCode.FIELD(32); // Credit Memo Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(34); // Credit Memo Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN XRechnung 2 Cr.Memo");
+
+      FieldRef := ESendCode.FIELD(36); // Credit Memo Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Cr.M. Delivery");
+
+      FieldRef := ESendCode.FIELD(50); // Service Invoice Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN XRech2 Chk. Sv. Inv.");
+
+      FieldRef := ESendCode.FIELD(52); // Service Invoice Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(54); // Service Invoice Export ID
+
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN XRechnung 2 Sv. Inv.");
+
+      FieldRef := ESendCode.FIELD(56); // Service Invoice Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Sv. Inv. Deliv.");
+
+      FieldRef := ESendCode.FIELD(60); // Service Credit Memo Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN XRech2 Chk. Sv. Cr.M");
+
+      FieldRef := ESendCode.FIELD(62); // Service Credit Memo Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(64); // Service Credit Memo Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN XRechnung 2 Sv.Cr.Memo");
+
+      FieldRef := ESendCode.FIELD(66); // Service Credit Memo Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Sv. Cr.M.Deliv.");
+
+      IF ShouldInsert THEN
+        ESendCode.INSERT(TRUE)
+      ELSE
+        ESendCode.MODIFY(TRUE);
+      ESendCode.CLOSE;
+
+      RecRef.GETTABLE(SalesInvoiceHeader);
+      InvTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(SalesCrMemoHeader);
+      CrMTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(ServiceInvoiceHeader);
+      ServInvTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      ServCrMTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      CreateDOSendCode(EDocCode,InvTemplateCode,STRSUBSTNO('%1 %2',XRechnungTxt,InvoiceTxt),EDocCode);
+      CreateDOSendCode(EDocCode,CrMTemplateCode,STRSUBSTNO('%1 %2',XRechnungTxt,CrMemoTxt),EDocCode);
+
+      CreateDOSendCode(EDocCode,ServInvTemplateCode,STRSUBSTNO('%1 %2',XRechnungTxt,ServInvoiceTxt),EDocCode);
+      CreateDOSendCode(EDocCode,ServCrMTemplateCode,STRSUBSTNO('%1 %2',XRechnungTxt,ServCrMemoTxt),EDocCode);
+      CreateDOSendCode(EDocCode,'','','');
+    END;
+
+    LOCAL PROCEDURE CreateOIOUBLEDocSendCodes@6086225();
+    VAR
+      DOMgt@1004 : Codeunit 6086225;
+      LocalizationMgnt@6086224 : Codeunit 6192827;
+      SalesInvoiceHeader@1003 : Record 112;
+      SalesCrMemoHeader@1002 : Record 114;
+      IssuedReminderHeader@1009 : Record 297;
+      ServiceInvoiceHeader@6086222 : Record 5992;
+      ServiceCrMemoHeader@6086223 : Record 5994;
+      Network@6086225 : Record 6086221;
+      RecRef@1005 : RecordRef;
+      ESendCode@1000 : RecordRef;
+      FieldRef@1001 : FieldRef;
+      FilterRef@1008 : FieldRef;
+      EDocCode@1010 : Code[20];
+      InvTemplateCode@1006 : Code[20];
+      CrMTemplateCode@1007 : Code[20];
+      ShouldInsert@1011 : Boolean;
+      ServInvTemplateCode@6086221 : Code[20];
+      ServCrMTemplateCode@6086220 : Code[20];
+      ReminderTemplateCode@1012 : Code[20];
+    BEGIN
+      IF LocalizationMgnt.Localization <> 'DK' THEN
+        EXIT;
+
+      IF NOT Network.GET('nemhandel') THEN
+        EXIT;
+
+      EDocCode := 'OIOUBL';
+
+      ESendCode.OPEN(6175299);
+      ShouldInsert := FALSE;
+      FilterRef := ESendCode.FIELD(1); // Code
+      FilterRef.SETRANGE(EDocCode);
+      IF NOT ESendCode.FINDFIRST THEN BEGIN
+        ESendCode.INIT;
+        FieldRef := ESendCode.FIELD(1); // Code
+        FieldRef.VALIDATE(EDocCode);
+        ShouldInsert := TRUE;
+      END;
+
+      FieldRef := ESendCode.FIELD(5); // Description
+      FieldRef.VALIDATE('OIOUBL');
+
+      FieldRef := ESendCode.FIELD(20); // Sales Invoice Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN OIOUBL Chk. Sales Inv.");
+
+      FieldRef := ESendCode.FIELD(22); // Sales Invoice Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(24); // Sales Invoice Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN OIOUBL Export Inv.");
+
+      FieldRef := ESendCode.FIELD(26); // Sales Invoice Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Inv. Delivery");
+
+      FieldRef := ESendCode.FIELD(30); // Credit Memo Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN OIOUBL Chk. Sales Cr.M");
+
+      FieldRef := ESendCode.FIELD(32); // Credit Memo Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(34); // Credit Memo Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN OIOUBL Export Cr.");
+
+      FieldRef := ESendCode.FIELD(36); // Credit Memo Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Cr.M. Delivery");
+
+      FieldRef := ESendCode.FIELD(40); // Reminder Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN OIOUBL Chk. Reminder");
+
+      FieldRef := ESendCode.FIELD(42); // Reminder Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(44); // Reminder Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN OIOUBL Reminder");
+
+      FieldRef := ESendCode.FIELD(46); // Reminder Delivery CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Reminder Deli.");
+
+      FieldRef := ESendCode.FIELD(50); // Service Invoice Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN OIOUBL Chk. Sv. Inv.");
+
+      FieldRef := ESendCode.FIELD(52); // Service Invoice Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(54); // Service Invoice Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN OIOUBL Sv. Inv.");
+
+      FieldRef := ESendCode.FIELD(56); // Service Invoice Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Sv. Inv. Deliv.");
+
+      FieldRef := ESendCode.FIELD(60); // Service Credit Memo Validation CU ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN OIOUBL Chk. Sv.Cr.Memo");
+
+      FieldRef := ESendCode.FIELD(62); // Service Credit Memo Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(64); // Service Credit Memo Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN OIOUBL Sv. Cr.Memo");
+
+      FieldRef := ESendCode.FIELD(66); // Service Credit Memo Delivery ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN E-Doc. Sv. Cr.M.Deliv.");
+
+      IF ShouldInsert THEN
+        ESendCode.INSERT(TRUE)
+      ELSE
+        ESendCode.MODIFY(TRUE);
+      ESendCode.CLOSE;
+
+      RecRef.GETTABLE(SalesInvoiceHeader);
+      InvTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(SalesCrMemoHeader);
+      CrMTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(IssuedReminderHeader);
+      ReminderTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(ServiceInvoiceHeader);
+      ServInvTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      ServCrMTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      CreateDOSendCode(EDocCode,InvTemplateCode,STRSUBSTNO('%1 %2',OIOUBLTxt,InvoiceTxt),EDocCode);
+      CreateDOSendCode(EDocCode,CrMTemplateCode,STRSUBSTNO('%1 %2',OIOUBLTxt,CrMemoTxt),EDocCode);
+      CreateDOSendCode(EDocCode,ReminderTemplateCode,STRSUBSTNO('%1 %2',OIOUBLTxt,ReminderTxt),EDocCode);
+      CreateDOSendCode(EDocCode,ServInvTemplateCode,STRSUBSTNO('%1 %2',OIOUBLTxt,ServInvoiceTxt),EDocCode);
+      CreateDOSendCode(EDocCode,ServCrMTemplateCode,STRSUBSTNO('%1 %2',OIOUBLTxt,ServCrMemoTxt),EDocCode);
+      CreateDOSendCode(EDocCode,'','','');
+    END;
+
+    LOCAL PROCEDURE CreateCIIEDocSendCodes@4();
+    VAR
+      DOMgt@1016 : Codeunit 6086225;
+      LocalizationMgnt@1015 : Codeunit 6192827;
+      SalesInvoiceHeader@1014 : Record 112;
+      SalesCrMemoHeader@1013 : Record 114;
+      ServiceInvoiceHeader@1012 : Record 5992;
+      ServiceCrMemoHeader@1011 : Record 5994;
+      Network@1010 : Record 6086221;
+      RecRef@1009 : RecordRef;
+      ESendCode@1008 : RecordRef;
+      FieldRef@1007 : FieldRef;
+      FilterRef@1006 : FieldRef;
+      EDocCode@1005 : Code[20];
+      InvTemplateCode@1004 : Code[20];
+      CrMTemplateCode@1003 : Code[20];
+      ShouldInsert@1002 : Boolean;
+      ServInvTemplateCode@1001 : Code[20];
+      ServCrMTemplateCode@1000 : Code[20];
+    BEGIN
+      EDocCode := 'CII';
+
+      ESendCode.OPEN(6175299);
+      ShouldInsert := FALSE;
+      FilterRef := ESendCode.FIELD(1); // Code
+      FilterRef.SETRANGE(EDocCode);
+      IF NOT ESendCode.FINDFIRST THEN BEGIN
+        ESendCode.INIT;
+        FieldRef := ESendCode.FIELD(1); // Code
+        FieldRef.VALIDATE(EDocCode);
+        ShouldInsert := TRUE;
+      END;
+
+      FieldRef := ESendCode.FIELD(5); // Description
+      FieldRef.VALIDATE(CIITxt);
+
+      FieldRef := ESendCode.FIELD(22); // Sales Invoice Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(24); // Sales Invoice Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN CII Inv.");
+
+      FieldRef := ESendCode.FIELD(32); // Credit Memo Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(34); // Credit Memo Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN CII Cr.M.");
+
+      FieldRef := ESendCode.FIELD(52); // Service Invoice Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(54); // Service Invoice Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN CII Sv. Inv.");
+
+      FieldRef := ESendCode.FIELD(62); // Service Credit Memo Export Type
+      FieldRef.VALIDATE(2); // Codeunit
+
+      FieldRef := ESendCode.FIELD(64); // Service Credit Memo Export ID
+      FieldRef.VALIDATE(CODEUNIT::"CTS-CDN CII Sv. Cr.M.");
+
+      IF ShouldInsert THEN
+        ESendCode.INSERT(TRUE)
+      ELSE
+        ESendCode.MODIFY(TRUE);
+      ESendCode.CLOSE;
+
+      RecRef.GETTABLE(SalesInvoiceHeader);
+      InvTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(SalesCrMemoHeader);
+      CrMTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(ServiceInvoiceHeader);
+      ServInvTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      ServCrMTemplateCode := DOMgt.GetTemplateCode(RecRef);
+
+      CreateDOSendCode(ZugferdTxt,InvTemplateCode,STRSUBSTNO('%1 %2',ZugferdTxt,InvoiceTxt),EDocCode);
+      CreateDOSendCode(ZugferdTxt,CrMTemplateCode,STRSUBSTNO('%1 %2',ZugferdTxt,CrMemoTxt),EDocCode);
+      CreateDOSendCode(ZugferdTxt,ServInvTemplateCode,STRSUBSTNO('%1 %2',ZugferdTxt,ServInvoiceTxt),EDocCode);
+      CreateDOSendCode(ZugferdTxt,ServCrMTemplateCode,STRSUBSTNO('%1 %2',ZugferdTxt,ServCrMemoTxt),EDocCode);
+      CreateDOSendCode(ZugferdTxt,'','','');
+    END;
+
+    LOCAL PROCEDURE CreateDOSendCode@20(Code@1000 : Code[20];TemplateCode@1001 : Code[20];Description@1002 : Text[50];EDocSendCode@1003 : Code[20]);
+    VAR
+      ESendCode@1007 : RecordRef;
+      FieldRef@1006 : FieldRef;
+      FilterRef@1005 : FieldRef;
+      FilterRef2@1004 : FieldRef;
+      ShouldInsert@1008 : Boolean;
+    BEGIN
+      ESendCode.OPEN(6175300);
+      FilterRef := ESendCode.FIELD(1); // Send Code
+      FilterRef.SETRANGE(Code);
+      FilterRef2 := ESendCode.FIELD(12); // Template
+      FilterRef2.SETRANGE(TemplateCode);
+      ShouldInsert := FALSE;
+      IF NOT ESendCode.FINDFIRST THEN BEGIN
+        ESendCode.INIT;
+
+        FieldRef := ESendCode.FIELD(1); // Send Code
+        FieldRef.VALIDATE(Code);
+
+        FieldRef := ESendCode.FIELD(12); // Template
+        FieldRef.VALIDATE(TemplateCode);
+        ShouldInsert := TRUE;
+      END;
+
+      FieldRef := ESendCode.FIELD(5); // Description
+      FieldRef.VALIDATE(Description);
+
+      FieldRef := ESendCode.FIELD(18); // eDocument Send Code
+      FieldRef.VALIDATE(EDocSendCode);
+
+      IF EDocSendCode = 'CII' THEN BEGIN
+        FieldRef := ESendCode.FIELD(20); // E-mail
+        FieldRef.VALIDATE(0);
+
+        FieldRef := ESendCode.FIELD(24); // Create PDF/A
+        FieldRef.VALIDATE(TRUE);
+
+        FieldRef := ESendCode.FIELD(30); // Append eDocument to PDF
+        FieldRef.VALIDATE(TRUE);
+      END;
+
+      IF (EDocSendCode = '') AND (TemplateCode = '') THEN BEGIN
+        FieldRef := ESendCode.FIELD(20); // E-mail
+        FieldRef.VALIDATE(0);
+      END;
+
+      IF ShouldInsert THEN
+        ESendCode.INSERT(TRUE)
+      ELSE
+        ESendCode.MODIFY(TRUE);
+      ESendCode.CLOSE;
+    END;
+
+    LOCAL PROCEDURE CreateNetworks@3();
+    VAR
+      Network@1000 : Record 6086221;
+      Network2@1001 : Record 6086221;
+    BEGIN
+      Network.INIT;
+      Network.VALIDATE(Name,'peppol');
+      Network.VALIDATE(Description,'PEPPOL eDelivery Network');
+      Network.VALIDATE("Display Name",'Peppol');
+
+      IF Network2.GET('peppol') THEN
+        Network.MODIFY
+      ELSE
+        Network.INSERT;
+
+      Network.INIT;
+      Network.VALIDATE(Name,'nemhandel');
+      Network.VALIDATE(Description,'NemHandel');
+      Network.VALIDATE("Display Name",'NemHandel');
+      Network.VALIDATE(Disabled,TRUE);
+
+      IF Network2.GET('nemhandel') THEN
+        Network.MODIFY
+      ELSE
+        Network.INSERT;
+    END;
+
+    LOCAL PROCEDURE CreateIdentifierTypes@6();
+    VAR
+      CSCLocMgt@1000 : Codeunit 6192827;
+      IDType@1001 : Record 6086224;
+    BEGIN
+      CreateSingleIdentifierType('peppol','0002','FR:SIRENE','','',TRUE,
+        'INSEE: National Institute for statistics and Economic studies');
+      CreateSingleIdentifierType('peppol','0007','SE:ORGNR','SE','SE',TRUE,'The Swedish National Tax Board');
+      CreateSingleIdentifierType('peppol','0009','FR:SIRET','FR','FR',TRUE,'DU PONT DE NEMOURS');
+      CreateSingleIdentifierType('peppol','0037','FI:OVT','FI','FI',TRUE,'Finnish tax board');
+      CreateSingleIdentifierType('peppol','0060','DUNS','','',TRUE,'Dun and Bradstreet Ltd');
+      CreateSingleIdentifierType('peppol','0088','GLN','NZ','NZ',TRUE,'GS1');
+      CreateSingleIdentifierType('peppol','0096','DK:P','','',TRUE,'The Danish Commerce and Companies Agency');
+      CreateSingleIdentifierType('peppol','0097','IT:FTI','','',TRUE,'Ediforum Italia');
+      CreateSingleIdentifierType('peppol','0106','NL:KVK','','',TRUE,'Vereniging van Kamers van Koophandel en Fabrieken in Nederland');
+      CreateSingleIdentifierType('peppol','0130','EU:NAL','','',TRUE,'Directorates of the European Commission');
+      CreateSingleIdentifierType('peppol','0135','IT:SIA','','',TRUE,'SocietÖ Interbancaria per l Automazione');
+      CreateSingleIdentifierType('peppol','0142','IT:SECETI','','',TRUE,'Servizi Centralizzati SECETI');
+      CreateSingleIdentifierType('peppol','0151','AU:ABN','AU','AU',TRUE,'Australian Business Number (ABN) Scheme');
+      CreateSingleIdentifierType('peppol','0183','CH:UIDB','CH','',TRUE,'Swiss Unique Business Identification Number');
+      CreateSingleIdentifierType('peppol','0184','DK:DIGST','DK','DK',TRUE,'DIGSTORG');
+      CreateSingleIdentifierType('peppol','0190','NL:OINO','NL','',TRUE,'Organisatie Indentificatie Nummer');
+      CreateSingleIdentifierType('peppol','0191','EE:CC','','',TRUE,'Estonia company code');
+      CreateSingleIdentifierType('peppol','0192','NO:ORG','NO','NO',TRUE,'The Brõnnõysund Register Centre');
+      CreateSingleIdentifierType('peppol','0193','UBLBE','','',TRUE,'UBL.BE');
+      CreateSingleIdentifierType('peppol','0195','SG:UEN','SG','',TRUE,'Singapore Nationwide elnvoice Framework');
+      CreateSingleIdentifierType('peppol','0196','IS:KTNR','','',TRUE,'Icelandic National Registry');
+      CreateSingleIdentifierType('peppol','0198','DK:ERST','','',TRUE,'The Danish Business Authority');
+      CreateSingleIdentifierType('peppol','0199','LEI','','',TRUE,'Legal Entity Identifier');
+      CreateSingleIdentifierType('peppol','0200','LT:LEC','','',TRUE,'State Enterprise Centre of Registers');
+      CreateSingleIdentifierType('peppol','0201','IT:CUUO','','',TRUE,'Codice Univoco UnitÖ Organizzativa iPA');
+      CreateSingleIdentifierType('peppol','0204','DE:LWID','','',TRUE,'Koordinierungsstelle fÅr IT-Standards (KoSIT)');
+      CreateSingleIdentifierType('peppol','0208','BE:EN','BE','BE',TRUE,'Numero entreprise / ondernemingsnummer / Unternehmensnummer');
+      CreateSingleIdentifierType('peppol','9901','DK:CPR','','',FALSE,'Danish Ministry of the Interior and Health');
+      CreateSingleIdentifierType('peppol','9902','DK:CVR','','',FALSE,'The Danish Commerce and Companies Agency');
+      CreateSingleIdentifierType('peppol','9904','DK:SE','','',FALSE,
+        'Danish Ministry of Taxation, Central Customs and Tax Administration');
+      CreateSingleIdentifierType('peppol','9905','DK:VANS','','',FALSE,'Danish VANS providers');
+      CreateSingleIdentifierType('peppol','9906','IT:VAT','IT','IT',FALSE,'Ufficio responsabile gestione partite IVA');
+      CreateSingleIdentifierType('peppol','9907','IT:CF','','',FALSE,'TAX Authority');
+      CreateSingleIdentifierType('peppol','9908','NO:ORGNR','','',FALSE,'Enhetsregisteret ved Brõnnõysundregistrene');
+      CreateSingleIdentifierType('peppol','9909','NO:VAT','','',FALSE,'Enhetsregisteret ved Brõnnõysundregistrene');
+      CreateSingleIdentifierType('peppol','9910','HU:VAT','HU','HU',FALSE,'Hungarian Tax Board');
+      CreateSingleIdentifierType('peppol','9912','EU:VAT','','',FALSE,'National ministries of Economy');
+      CreateSingleIdentifierType('peppol','9913','EU:REID','','',FALSE,'Business Registers Network');
+      CreateSingleIdentifierType('peppol','9914','AT:VAT','AT','AT',FALSE,'ôsterreichische Umsatzsteuer-Identifikationsnummer');
+      CreateSingleIdentifierType('peppol','9915','AT:GOV','','',FALSE,'ôsterreichisches Verwaltungs bzw. Organisationskennzeichen');
+      CreateSingleIdentifierType('peppol','9917','IS:KT','','',FALSE,'Icelandic National Registry');
+      CreateSingleIdentifierType('peppol','9918','IBAN','','',FALSE,
+        'S.W.I.F.T. Society for Worldwide Interbank Financial Telecommunications s.c.');
+      CreateSingleIdentifierType('peppol','9919','AT:KUR','','',FALSE,'Kennziffer des Unternehmensregisters');
+      CreateSingleIdentifierType('peppol','9920','ES:VAT','ES','ES',FALSE,'Agencia Espa§ola de Administraci¢n Tributaria');
+      CreateSingleIdentifierType('peppol','9921','IT:IPA','','',FALSE,'Indice delle Pubbliche Amministrazioni');
+      CreateSingleIdentifierType('peppol','9922','AD:VAT','AD','AD',FALSE,'Andorra VAT number');
+      CreateSingleIdentifierType('peppol','9923','AL:VAT','AL','AL',FALSE,'Albania VAT number');
+      CreateSingleIdentifierType('peppol','9924','BA:VAT','BA','BA',FALSE,'Bosnia and Herzegovina VAT number');
+      CreateSingleIdentifierType('peppol','9925','BE:VAT','','',FALSE,'Belgium VAT number');
+      CreateSingleIdentifierType('peppol','9926','BG:VAT','BG','BG',FALSE,'Bulgaria VAT number');
+      CreateSingleIdentifierType('peppol','9927','CH:VAT','','CH',FALSE,'Switzerland VAT number');
+      CreateSingleIdentifierType('peppol','9928','CY:VAT','CY','CY',FALSE,'Cyprus VAT number');
+      CreateSingleIdentifierType('peppol','9929','CZ:VAT','CZ','CZ',FALSE,'Czech Republic VAT number');
+      CreateSingleIdentifierType('peppol','9930','DE:VAT','DE','DE',FALSE,'Germany VAT number');
+      CreateSingleIdentifierType('peppol','9931','EE:VAT','EE','EE',FALSE,'Estonia VAT number');
+      CreateSingleIdentifierType('peppol','9932','GB:VAT','GB','GB',FALSE,'United Kingdom VAT number');
+      CreateSingleIdentifierType('peppol','9933','GR:VAT','EL','EL',FALSE,'Greece VAT number');
+      CreateSingleIdentifierType('peppol','9934','HR:VAT','HR','HR',FALSE,'Croatia VAT number');
+      CreateSingleIdentifierType('peppol','9935','IE:VAT','IE','IE',FALSE,'Ireland VAT number');
+      CreateSingleIdentifierType('peppol','9936','LI:VAT','LI','LI',FALSE,'Liechtenstein VAT number');
+      CreateSingleIdentifierType('peppol','9937','LT:VAT','LT','LT',FALSE,'Lithuania VAT number');
+      CreateSingleIdentifierType('peppol','9938','LU:VAT','LU','LU',FALSE,'Luxemburg VAT number');
+      CreateSingleIdentifierType('peppol','9939','LV:VAT','LV','LV',FALSE,'Latvia VAT number');
+      CreateSingleIdentifierType('peppol','9940','MC:VAT','MC','MC',FALSE,'Monaco VAT number');
+      CreateSingleIdentifierType('peppol','9941','ME:VAT','ME','ME',FALSE,'Montenegro VAT number');
+      CreateSingleIdentifierType('peppol','9942','MK:VAT','MK','MK',FALSE,'Macedonia, the former Yugoslav Republic of VAT number');
+      CreateSingleIdentifierType('peppol','9943','MT:VAT','MT','MT',FALSE,'Malta VAT number');
+      CreateSingleIdentifierType('peppol','9944','NL:VAT','','NL',FALSE,'Netherlands VAT number');
+      CreateSingleIdentifierType('peppol','9945','PL:VAT','PL','PL',FALSE,'Poland VAT number');
+      CreateSingleIdentifierType('peppol','9946','PT:VAT','PT','PT',FALSE,'Portugal VAT number');
+      CreateSingleIdentifierType('peppol','9947','RO:VAT','RO','RO',FALSE,'Romania VAT number');
+      CreateSingleIdentifierType('peppol','9948','RS:VAT','RS','RS',FALSE,'Serbia VAT number');
+      CreateSingleIdentifierType('peppol','9949','SI:VAT','SI','SI',FALSE,'Slovenia VAT number');
+      CreateSingleIdentifierType('peppol','9950','SK:VAT','SK','SK',FALSE,'Slovakia VAT number');
+      CreateSingleIdentifierType('peppol','9951','SM:VAT','SM','SM',FALSE,'San Marino VAT number');
+      CreateSingleIdentifierType('peppol','9952','TR:VAT','TR','TR',FALSE,'Turkey VAT number');
+      CreateSingleIdentifierType('peppol','9953','VA:VAT','VA','VA',FALSE,'Holy See (Vatican City State) VAT number');
+      CreateSingleIdentifierType('peppol','9954','NL:OIN','','',FALSE,'Dutch Originator''s Identification Number');
+      CreateSingleIdentifierType('peppol','9955','SE:VAT','','',FALSE,'Swedish VAT number');
+      CreateSingleIdentifierType('peppol','9956','BE:CBE','','',FALSE,'Belgian Crossroad Bank of Enterprises');
+      CreateSingleIdentifierType('peppol','9957','FR:VAT','','',FALSE,'France VAT number');
+      CreateSingleIdentifierType('peppol','9958','DE:LID','','',FALSE,'German Leitweg ID');
+
+      CreateSingleIdentifierType('nemhandel','0088','GLN','','',FALSE,'EAN/GLN');
+      CreateSingleIdentifierType('nemhandel','0002','DK:CVR','DK','DK',FALSE,'CVR');
+      CreateSingleIdentifierType('nemhandel','0003','DK:SE','','',FALSE,'SE');
+      CreateSingleIdentifierType('nemhandel','0004','DK:VANS','','',FALSE,'VANS');
+      CreateSingleIdentifierType('nemhandel','0005','DK:P','','',FALSE,'P-nummer');
+      CreateSingleIdentifierType('nemhandel','0006','IBAN','','',FALSE,'IBAN');
+      CreateSingleIdentifierType('nemhandel','0007','DUNS','','',FALSE,'DUNS');
+    END;
+
+    LOCAL PROCEDURE CreateSingleIdentifierType@18(NetworkName@1000 : Text[30];TypeIDCode@1002 : Code[10];SchemeID@1004 : Text[50];DefaultInCountry@1006 : Code[10];VATInCountry@1007 : Code[10];ICDCode@1008 : Boolean;Description@1003 : Text[250]);
+    VAR
+      IDType@1001 : Record 6086224;
+      ShouldInsert@1009 : Boolean;
+    BEGIN
+      ShouldInsert := FALSE;
+
+      IDType.SETRANGE("Network Name",NetworkName);
+      IDType.SETRANGE("Identifier Type ID",TypeIDCode);
+      IF NOT IDType.FINDFIRST THEN BEGIN
+        IDType.INIT;
+        IDType."System ID" := 0;
+        IDType.VALIDATE("Network Name",NetworkName);
+        IDType.VALIDATE("Identifier Type ID",TypeIDCode);
+        ShouldInsert := TRUE;
+      END;
+
+      IDType.VALIDATE(Description,Description);
+      IDType.VALIDATE("Scheme ID",SchemeID);
+      IDType.VALIDATE("Default in Country",DefaultInCountry);
+      IDType.VALIDATE("VAT in Country",VATInCountry);
+      IDType.VALIDATE("ICD Code",ICDCode);
+      IDType.VALIDATE(Enabled,TRUE);
+      IDType.VALIDATE("CDN GUID",CREATEGUID);
+      IF (DefaultInCountry <> '') AND (DefaultInCountry = GetCurrentCountryCode) THEN
+          IDType.VALIDATE(Default,TRUE);
+
+      IF ShouldInsert THEN
+        IDType.INSERT(TRUE)
+      ELSE
+        IDType.MODIFY(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateNetworkProfiles@8();
+    VAR
+      Profile@1000 : Record 6086222;
+    BEGIN
+      IF NOT Profile.ISEMPTY THEN
+        EXIT;
+
+      CreatePeppolBIS3InvProfile;
+      CreatePeppolBIS3CrMProfile;
+      CreatePeppolBIS3InvRespProfile;
+      CreatePeppolBIS3OrdProfile;
+      CreatePeppolBIS3OrdRespProfile;
+      CreatePeppolBIS3OrdRespAdvProfile();
+      CreatePeppolBIS3OrderChangeProfile();
+      CreatePeppolBIS3OrdCancelProfile();
+      CreateXRechnungInvProfile;
+      CreateXRechnungCrMProfile;
+      CreateNemHandelBilSimProfile;
+      CreateNemHandelBilSimRProfile;
+      CreateNemHandelOrdSimProfile;
+      CreateNemHandelOrdSimRProfile;
+      CreateNemHandelNES5Profile;
+    END;
+
+    LOCAL PROCEDURE CreatePeppolBIS3InvProfile@9();
+    VAR
+      Profile@1000 : Record 6086222;
+      ShouldInsert@1001 : Boolean;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'peppol');
+      Profile.VALIDATE(Description,'PEPPOL Invoice (BIS 3.0)');
+      Profile.VALIDATE("Process Identifier",'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##'+
+        'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0::2.1');
+      Profile.VALIDATE(Enabled,TRUE);
+      Profile.VALIDATE("Network Profile Group Code",'PEPPOL BIS3.0');
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreatePeppolBIS3CrMProfile@16();
+    VAR
+      Profile@1000 : Record 6086222;
+      ShouldInsert@1001 : Boolean;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'peppol');
+      Profile.VALIDATE(Description,'PEPPOL Credit Note (BIS 3.0)');
+      Profile.VALIDATE("Process Identifier",'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2::CreditNote##'+
+        'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0::2.1');
+      Profile.VALIDATE(Enabled,TRUE);
+      Profile.VALIDATE("Network Profile Group Code",'PEPPOL BIS3.0');
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreatePeppolBIS3InvRespProfile@31();
+    VAR
+      Profile@1000 : Record 6086222;
+      ShouldInsert@1001 : Boolean;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'peppol');
+      Profile.VALIDATE(Description,'PEPPOL Invoice Response (BIS 3.0)');
+      Profile.VALIDATE("Process Identifier",'urn:fdc:peppol.eu:poacc:bis:invoice_response:3');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2::ApplicationResponse##'+
+        'urn:fdc:peppol.eu:poacc:trns:invoice_response:3::2.1');
+      Profile.VALIDATE(Enabled,TRUE);
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreatePeppolBIS3OrdProfile@30();
+    VAR
+      Profile@1000 : Record 6086222;
+      ShouldInsert@1001 : Boolean;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'peppol');
+      Profile.VALIDATE(Description,'PEPPOL Order (BIS 3.0)');
+      Profile.VALIDATE("Process Identifier",'urn:fdc:peppol.eu:poacc:bis:ordering:3');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:Order-2::Order##'+
+        'urn:fdc:peppol.eu:poacc:trns:order:3::2.1');
+      Profile.VALIDATE(Enabled,TRUE);
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreatePeppolBIS3OrdRespProfile@29();
+    VAR
+      Profile@1000 : Record 6086222;
+      ShouldInsert@1001 : Boolean;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'peppol');
+      Profile.VALIDATE(Description,'PEPPOL Order Response (BIS 3.0)');
+      Profile.VALIDATE("Process Identifier",'urn:fdc:peppol.eu:poacc:bis:ordering:3');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:OrderResponse-2::OrderResponse##'+
+        'urn:fdc:peppol.eu:poacc:trns:order_response:3::2.1');
+      Profile.VALIDATE(Enabled,TRUE);
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreatePeppolBIS3OrdRespAdvProfile@32();
+    VAR
+      Profile@1000 : Record 6086222;
+      ShouldInsert@1001 : Boolean;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'peppol');
+      Profile.VALIDATE(Description,'Peppol Order Response Advanced (BIS 3.0)');
+      Profile.VALIDATE("Process Identifier",'urn:fdc:peppol.eu:poacc:bis:advanced_ordering:3');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:OrderResponse-2::OrderResponse##' +
+        'urn:fdc:peppol.eu:poacc:trns:order_response_advanced:3::2.3');
+      Profile.VALIDATE(Enabled,TRUE);
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreatePeppolBIS3OrderChangeProfile@28();
+    VAR
+      Profile@1000 : Record 6086222;
+      ShouldInsert@1001 : Boolean;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'peppol');
+      Profile.VALIDATE(Description,'Peppol Order Change (BIS 3.0)');
+      Profile.VALIDATE("Process Identifier",'urn:fdc:peppol.eu:poacc:bis:advanced_ordering:3');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:OrderChange-2::OrderChange##' +
+        'urn:fdc:peppol.eu:poacc:trns:order_change:3::2.3');
+      Profile.VALIDATE(Enabled,TRUE);
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreatePeppolBIS3OrdCancelProfile@22();
+    VAR
+      Profile@1000 : Record 6086222;
+      ShouldInsert@1001 : Boolean;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'peppol');
+      Profile.VALIDATE(Description,'Peppol Order Cancellation (BIS 3.0)');
+      Profile.VALIDATE("Process Identifier",'urn:fdc:peppol.eu:poacc:bis:advanced_ordering:3');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:OrderCancellation-2::OrderCancellation##' +
+        'urn:fdc:peppol.eu:poacc:trns:order_cancellation:3::2.3');
+      Profile.VALIDATE(Enabled,TRUE);
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateXRechnungInvProfile@24();
+    VAR
+      Profile@1000 : Record 6086222;
+      ShouldInsert@1001 : Boolean;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'peppol');
+      Profile.VALIDATE(Description,'XRechnung UBL Invoice V2.0 Extension');
+      Profile.VALIDATE("Process Identifier",'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##'+
+        'urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0::2.1');
+      Profile.VALIDATE(Enabled,TRUE);
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateXRechnungCrMProfile@23();
+    VAR
+      Profile@1000 : Record 6086222;
+      ShouldInsert@1001 : Boolean;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'peppol');
+      Profile.VALIDATE(Description,'XRechnung UBL CreditNote V2.0 Extension');
+      Profile.VALIDATE("Process Identifier",'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2::CreditNote##'+
+        'urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0::2.1');
+      Profile.VALIDATE(Enabled,TRUE);
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateNetworkProfileGroups@14();
+    BEGIN
+      CreatePeppolBis3ProfileGroup();
+      CreateNemhandelBilSimProfileGroup()
+    END;
+
+    LOCAL PROCEDURE CreatePeppolBis3ProfileGroup@26();
+    VAR
+      NetworkProfileGroup@1000 : Record 6086223;
+    BEGIN
+      IF NOT NetworkProfileGroup.GET('peppol','PEPPOL BIS3.0') THEN BEGIN
+        NetworkProfileGroup.INIT;
+        NetworkProfileGroup."System ID" := 0;
+        NetworkProfileGroup.VALIDATE("Network Name",'peppol');
+        NetworkProfileGroup.VALIDATE(Code,'PEPPOL BIS3.0');
+        NetworkProfileGroup.INSERT;
+      END;
+      NetworkProfileGroup.VALIDATE(Description,'PEPPOL BIS3 (Invoice, Credit Note, CII)');
+      NetworkProfileGroup.MODIFY;
+    END;
+
+    LOCAL PROCEDURE CreateNemhandelBilSimProfileGroup@19();
+    VAR
+      NetworkProfileGroup@1000 : Record 6086223;
+    BEGIN
+      IF NOT NetworkProfileGroup.GET('nemhandel','BILSIM') THEN BEGIN
+        NetworkProfileGroup.INIT;
+        NetworkProfileGroup."System ID" := 0;
+        NetworkProfileGroup.VALIDATE("Network Name",'nemhandel');
+        NetworkProfileGroup.VALIDATE(Code,'BILSIM');
+        NetworkProfileGroup.INSERT;
+      END;
+      NetworkProfileGroup.VALIDATE(Description,'Simpel Fakturaproces');
+      NetworkProfileGroup.MODIFY;
+    END;
+
+    PROCEDURE CreateIDValueRegEx@2();
+    VAR
+      IDType@1000 : Record 6086224;
+    BEGIN
+      IDType.SETRANGE("Network Name",'peppol');
+      IF IDType.FINDSET THEN
+        REPEAT
+          CASE IDType."Identifier Type ID" OF
+            '0002': IDType."Validation Rule" := '[0-9]{9}([0-9]{5})?';
+            '0007': IDType."Validation Rule" := '[0-9]{10}';
+            '0009': IDType."Validation Rule" := '[0-9]{14}';
+            '0060': IDType."Validation Rule" := '[0-9]{9}';
+            '0088': IDType."Validation Rule" := '[0-9]{13}';
+            '0096': IDType."Validation Rule" := '[0-9]{17}';
+            '0097': IDType."Validation Rule" := '[0-9]{11,16}';
+            '0151': IDType."Validation Rule" := '[0-9]{11}';
+            '0183': IDType."Validation Rule" := 'CHE[0-9]{9}';
+            '0184': IDType."Validation Rule" := '^(?:DK)?[1-9][0-9]{7}$';
+            '0190': IDType."Validation Rule" := '[0-9]{20}';
+            '0192': IDType."Validation Rule" := '[0-9]{9}';
+            '0198': IDType."Validation Rule" := 'DK[0-9]{8}';
+            '0204': IDType."Validation Rule" := '[0-9]{0,12}(\-[0-9a-zA-Z]{0,30}(\-[0-9]{2}))';
+            '0208': IDType."Validation Rule" := '[0-1]{1}[0-9]{9}';
+            '9906': IDType."Validation Rule" := 'IT[0-9]{11}';
+            '9910': IDType."Validation Rule" := 'HU[0-9]{8}';
+            '9914': IDType."Validation Rule" := 'ATU[0-9]{8}';
+            '9930': IDType."Validation Rule" := 'DE[0-9]{9}';
+          END;
+          IDType.MODIFY;
+        UNTIL IDType.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CreateISOCodes@6086220();
+    BEGIN
+      CreateCountryISOCodes;
+      CreateCurrencyISOCodes;
+      CreateUOMISOCodes;
+      CreateVATPostingISOCodes;
+    END;
+
+    LOCAL PROCEDURE CreateCountryISOCodes@6086221();
+    VAR
+      Field@6086221 : Record 2000000041;
+      RecRef@6086224 : RecordRef;
+      FilterFieldRef@6086222 : FieldRef;
+    BEGIN
+      Field.SETRANGE(TableNo,DATABASE::"Country/Region");
+      Field.SETRANGE("No.",4); // ISO Code;
+      IF NOT Field.ISEMPTY THEN
+        RecRef.OPEN(DATABASE::"Country/Region")
+      ELSE
+        RecRef.OPEN(DATABASE::"CTS-CDN Country (ISO)");
+
+      FilterFieldRef := RecRef.FIELD(4);
+      FilterFieldRef.SETFILTER('<>%1','');
+      IF NOT RecRef.ISEMPTY THEN
+        EXIT;
+
+      FilterFieldRef.SETRANGE;
+
+      CreateCountryISOCode(RecRef,'AT','AT');
+      CreateCountryISOCode(RecRef,'BE','BE');
+      CreateCountryISOCode(RecRef,'BG','BG');
+      CreateCountryISOCode(RecRef,'CY','CY');
+      CreateCountryISOCode(RecRef,'CZ','CZ');
+      CreateCountryISOCode(RecRef,'DE','DE');
+      CreateCountryISOCode(RecRef,'DK','DK');
+      CreateCountryISOCode(RecRef,'EE','EE');
+      CreateCountryISOCode(RecRef,'EL','EL');
+      CreateCountryISOCode(RecRef,'ES','ES');
+      CreateCountryISOCode(RecRef,'FI','FI');
+      CreateCountryISOCode(RecRef,'FR','FR');
+      CreateCountryISOCode(RecRef,'GB','GB');
+      CreateCountryISOCode(RecRef,'HR','HR');
+      CreateCountryISOCode(RecRef,'HU','HU');
+      CreateCountryISOCode(RecRef,'IE','IE');
+      CreateCountryISOCode(RecRef,'IT','IT');
+      CreateCountryISOCode(RecRef,'LT','LT');
+      CreateCountryISOCode(RecRef,'LU','LU');
+      CreateCountryISOCode(RecRef,'LV','LV');
+      CreateCountryISOCode(RecRef,'MT','MT');
+      CreateCountryISOCode(RecRef,'NL','NL');
+      CreateCountryISOCode(RecRef,'PL','PL');
+      CreateCountryISOCode(RecRef,'PT','PT');
+      CreateCountryISOCode(RecRef,'RO','RO');
+      CreateCountryISOCode(RecRef,'SE','SE');
+      CreateCountryISOCode(RecRef,'SI','SI');
+      CreateCountryISOCode(RecRef,'SK','SK');
+    END;
+
+    LOCAL PROCEDURE CreateCountryISOCode@6086228(VAR RecRef@6086220 : RecordRef;CountryCode@6086221 : Code[10];ISOCode@6086222 : Code[2]);
+    VAR
+      FieldRef@6086223 : FieldRef;
+      FilterFieldRef@6086224 : FieldRef;
+    BEGIN
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(CountryCode);
+      IF RecRef.FINDFIRST THEN BEGIN
+        FieldRef := RecRef.FIELD(4);
+        FieldRef.VALUE := ISOCode;
+        FieldRef.VALIDATE;
+        RecRef.MODIFY(TRUE);
+      END ELSE
+        IF RecRef.NUMBER = DATABASE::"CTS-CDN Country (ISO)" THEN BEGIN
+          RecRef.INIT;
+          FieldRef := RecRef.FIELD(1);
+          FieldRef.VALUE := CountryCode;
+          FieldRef := RecRef.FIELD(4);
+          FieldRef.VALUE := ISOCode;
+          FieldRef.VALIDATE;
+          RecRef.INSERT(TRUE);
+        END;
+    END;
+
+    LOCAL PROCEDURE CreateCurrencyISOCodes@6086222();
+    VAR
+      Field@6086222 : Record 2000000041;
+      RecRef@6086221 : RecordRef;
+      FilterFieldRef@6086220 : FieldRef;
+    BEGIN
+      Field.SETRANGE(TableNo,DATABASE::Currency);
+      Field.SETRANGE("No.",4); // ISO Code;
+      IF NOT Field.ISEMPTY THEN
+        RecRef.OPEN(DATABASE::Currency)
+      ELSE
+        RecRef.OPEN(DATABASE::"CTS-CDN Currency (ISO)");
+
+      FilterFieldRef := RecRef.FIELD(4);
+      FilterFieldRef.SETFILTER('<>%1','');
+      IF NOT RecRef.ISEMPTY THEN
+        EXIT;
+
+      FilterFieldRef.SETRANGE;
+
+      CreateCurrencyISOCode(RecRef,'AED','AED');
+      CreateCurrencyISOCode(RecRef,'AUD','AUD');
+      CreateCurrencyISOCode(RecRef,'BGN','BGN');
+      CreateCurrencyISOCode(RecRef,'BND','BND');
+      CreateCurrencyISOCode(RecRef,'BRL','BRL');
+      CreateCurrencyISOCode(RecRef,'CAD','CAD');
+      CreateCurrencyISOCode(RecRef,'CHF','CHF');
+      CreateCurrencyISOCode(RecRef,'CZK','CZK');
+      CreateCurrencyISOCode(RecRef,'DKK','DKK');
+      CreateCurrencyISOCode(RecRef,'DZD','DZD');
+      CreateCurrencyISOCode(RecRef,'EUR','EUR');
+      CreateCurrencyISOCode(RecRef,'FJD','FJD');
+      CreateCurrencyISOCode(RecRef,'HKD','HKD');
+      CreateCurrencyISOCode(RecRef,'HRK','HRK');
+      CreateCurrencyISOCode(RecRef,'HUF','HUF');
+      CreateCurrencyISOCode(RecRef,'IDR','IDR');
+      CreateCurrencyISOCode(RecRef,'INR','INR');
+      CreateCurrencyISOCode(RecRef,'ISK','ISK');
+      CreateCurrencyISOCode(RecRef,'JPY','JPY');
+      CreateCurrencyISOCode(RecRef,'KES','KES');
+      CreateCurrencyISOCode(RecRef,'MAD','MAD');
+      CreateCurrencyISOCode(RecRef,'MXN','MXN');
+      CreateCurrencyISOCode(RecRef,'MYR','MYR');
+      CreateCurrencyISOCode(RecRef,'MZN','MZN');
+      CreateCurrencyISOCode(RecRef,'NGN','NGN');
+      CreateCurrencyISOCode(RecRef,'NOK','NOK');
+      CreateCurrencyISOCode(RecRef,'NZD','NZD');
+      CreateCurrencyISOCode(RecRef,'PHP','PHP');
+      CreateCurrencyISOCode(RecRef,'PLN','PLN');
+      CreateCurrencyISOCode(RecRef,'RON','RON');
+      CreateCurrencyISOCode(RecRef,'RSD','RSD');
+      CreateCurrencyISOCode(RecRef,'RUB','RUB');
+      CreateCurrencyISOCode(RecRef,'SAR','SAR');
+      CreateCurrencyISOCode(RecRef,'SBD','SBD');
+      CreateCurrencyISOCode(RecRef,'SEK','SEK');
+      CreateCurrencyISOCode(RecRef,'SGD','SGD');
+      CreateCurrencyISOCode(RecRef,'SZL','SZL');
+      CreateCurrencyISOCode(RecRef,'THB','THB');
+      CreateCurrencyISOCode(RecRef,'TND','TND');
+      CreateCurrencyISOCode(RecRef,'TOP','TOP');
+      CreateCurrencyISOCode(RecRef,'TRY','TRY');
+      CreateCurrencyISOCode(RecRef,'UGX','UGX');
+      CreateCurrencyISOCode(RecRef,'USD','USD');
+      CreateCurrencyISOCode(RecRef,'VUV','VUV');
+      CreateCurrencyISOCode(RecRef,'WST','WST');
+      CreateCurrencyISOCode(RecRef,'XPF','XPF');
+      CreateCurrencyISOCode(RecRef,'ZAR','ZAR');
+    END;
+
+    LOCAL PROCEDURE CreateCurrencyISOCode@6086234(VAR RecRef@6086222 : RecordRef;CurrencyCode@6086221 : Code[10];ISOCode@6086220 : Code[3]);
+    VAR
+      FieldRef@6086224 : FieldRef;
+      FilterFieldRef@6086223 : FieldRef;
+    BEGIN
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(CurrencyCode);
+      IF RecRef.FINDFIRST THEN BEGIN
+        FieldRef := RecRef.FIELD(4);
+        FieldRef.VALUE := ISOCode;
+        FieldRef.VALIDATE;
+        RecRef.MODIFY(TRUE);
+      END ELSE
+        IF RecRef.NUMBER = DATABASE::"CTS-CDN Currency (ISO)" THEN BEGIN
+          RecRef.INIT;
+          FieldRef := RecRef.FIELD(1);
+          FieldRef.VALUE := CurrencyCode;
+          FieldRef := RecRef.FIELD(4);
+          FieldRef.VALUE := ISOCode;
+          FieldRef.VALIDATE;
+          RecRef.INSERT(TRUE);
+        END;
+    END;
+
+    LOCAL PROCEDURE CreateVATPostingISOCodes@6086223();
+    VAR
+      Field@6086222 : Record 2000000041;
+      RecRef@6086221 : RecordRef;
+      FieldRef@6086225 : FieldRef;
+      FilterFieldRef@6086220 : FieldRef;
+      FilterFieldRef2@6086224 : FieldRef;
+      VATPosting@6086223 : Record 325;
+      TaxCat@1160040000 : Code[10];
+    BEGIN
+      Field.SETRANGE(TableNo,DATABASE::"VAT Posting Setup");
+      Field.SETRANGE("No.",17); // Tax category
+      IF NOT Field.ISEMPTY THEN
+        RecRef.OPEN(DATABASE::"VAT Posting Setup")
+      ELSE
+        RecRef.OPEN(DATABASE::"CTS-CDN Tax Category (ISO)");
+
+      FilterFieldRef := RecRef.FIELD(17);
+      FilterFieldRef.SETFILTER('<>%1','');
+      IF NOT RecRef.ISEMPTY THEN
+        EXIT;
+
+      FilterFieldRef.SETRANGE;
+
+      IF VATPosting.FINDSET THEN
+        REPEAT
+          FilterFieldRef := RecRef.FIELD(1);
+          FilterFieldRef.SETRANGE(VATPosting."VAT Bus. Posting Group");
+          FilterFieldRef2 := RecRef.FIELD(2);
+          FilterFieldRef2.SETRANGE(VATPosting."VAT Prod. Posting Group");
+
+          IF VATPosting."VAT %" = 0 THEN
+            TaxCat := 'E'
+          ELSE
+            TaxCat := 'S';
+
+          IF VATPosting."VAT Calculation Type" = VATPosting."VAT Calculation Type"::"Reverse Charge VAT" THEN
+            TaxCat := 'AE';
+
+           IF RecRef.FINDFIRST THEN BEGIN
+             FieldRef := RecRef.FIELD(17);
+             FieldRef.VALUE := TaxCat;
+             RecRef.MODIFY(TRUE);
+           END ELSE
+             IF RecRef.NUMBER = DATABASE::"CTS-CDN Tax Category (ISO)" THEN BEGIN
+               RecRef.INIT;
+               FieldRef := RecRef.FIELD(1);
+               FieldRef.VALUE := VATPosting."VAT Bus. Posting Group";
+               FieldRef := RecRef.FIELD(2);
+               FieldRef.VALUE := VATPosting."VAT Prod. Posting Group";
+               FieldRef := RecRef.FIELD(17);
+               FieldRef.VALUE := TaxCat;
+               FieldRef.VALIDATE;
+               RecRef.INSERT(TRUE);
+             END;
+
+        UNTIL VATPosting.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CreateUOMISOCodes@6086224();
+    VAR
+      Field@6086222 : Record 2000000041;
+      RecRef@6086221 : RecordRef;
+      FilterFieldRef@6086220 : FieldRef;
+      LocMgt@6086223 : Codeunit 6192827;
+    BEGIN
+      Field.SETRANGE(TableNo,DATABASE::"Unit of Measure");
+      Field.SETRANGE("No.",3); // International Standard Code;
+      IF NOT Field.ISEMPTY THEN
+        RecRef.OPEN(DATABASE::"Unit of Measure")
+      ELSE
+        RecRef.OPEN(DATABASE::"CTS-CDN Unit of Measure (ISO)");
+
+      FilterFieldRef := RecRef.FIELD(3);
+      FilterFieldRef.SETFILTER('<>%1','');
+      IF NOT RecRef.ISEMPTY THEN
+        EXIT;
+
+      FilterFieldRef.SETRANGE;
+
+      CASE LocMgt.Localization OF
+        'SE':
+          BEGIN
+            CreateUOMISOCode(RecRef,'BURK','CA');
+            CreateUOMISOCode(RecRef,'DAG','DAY');
+            CreateUOMISOCode(RecRef,'GR','GRM');
+            CreateUOMISOCode(RecRef,'KARTONG','BX');
+            CreateUOMISOCode(RecRef,'KG','KGM');
+            CreateUOMISOCode(RecRef,'KM','KMT');
+            CreateUOMISOCode(RecRef,'L','LTR');
+            CreateUOMISOCode(RecRef,'MILES','1A');
+            CreateUOMISOCode(RecRef,'PALL','PF');
+            CreateUOMISOCode(RecRef,'PARTI','PK');
+            CreateUOMISOCode(RecRef,'STYCK','EA');
+            CreateUOMISOCode(RecRef,'TIMME','HUR');
+          END;
+        'ES':
+          BEGIN
+            CreateUOMISOCode(RecRef,'BT','CA');
+            CreateUOMISOCode(RecRef,'CAJA','BX');
+            CreateUOMISOCode(RecRef,'D÷A','DAY');
+            CreateUOMISOCode(RecRef,'GR','GRM');
+            CreateUOMISOCode(RecRef,'HORA','HUR');
+            CreateUOMISOCode(RecRef,'KG','KGM');
+            CreateUOMISOCode(RecRef,'KM','KMT');
+            CreateUOMISOCode(RecRef,'L','LTR');
+            CreateUOMISOCode(RecRef,'MILES','1A');
+            CreateUOMISOCode(RecRef,'PALET','PF');
+            CreateUOMISOCode(RecRef,'PAQ.','PK');
+            CreateUOMISOCode(RecRef,'UDS','EA');
+          END;
+        'CH':
+          BEGIN
+            CreateUOMISOCode(RecRef,'DOSE','CA');
+            CreateUOMISOCode(RecRef,'GR','GRM');
+            CreateUOMISOCode(RecRef,'KG','KGM');
+            CreateUOMISOCode(RecRef,'KM','KMT');
+            CreateUOMISOCode(RecRef,'L','LTR');
+            CreateUOMISOCode(RecRef,'MILES','1A');
+            CreateUOMISOCode(RecRef,'PAKET','PK');
+            CreateUOMISOCode(RecRef,'PALETTE','PF');
+            CreateUOMISOCode(RecRef,'SCHACHTEL','BX');
+            CreateUOMISOCode(RecRef,'STK','EA');
+            CreateUOMISOCode(RecRef,'STUNDE','HUR');
+            CreateUOMISOCode(RecRef,'TAG','DAY');
+          END;
+        'NO':
+          BEGIN
+            CreateUOMISOCode(RecRef,'BOKS','CA');
+            CreateUOMISOCode(RecRef,'DAG','DAY');
+            CreateUOMISOCode(RecRef,'ESKE','BX');
+            CreateUOMISOCode(RecRef,'GR','GRM');
+            CreateUOMISOCode(RecRef,'KG','KGM');
+            CreateUOMISOCode(RecRef,'KM','KMT');
+            CreateUOMISOCode(RecRef,'L','LTR');
+            CreateUOMISOCode(RecRef,'MILES','1A');
+            CreateUOMISOCode(RecRef,'PAKKE','PK');
+            CreateUOMISOCode(RecRef,'PALLE','PF');
+            CreateUOMISOCode(RecRef,'STK','EA');
+            CreateUOMISOCode(RecRef,'TIME','HUR');
+          END;
+        'NL':
+          BEGIN
+            CreateUOMISOCode(RecRef,'DAG','DAY');
+            CreateUOMISOCode(RecRef,'DOOS','BX');
+            CreateUOMISOCode(RecRef,'GR','GRM');
+            CreateUOMISOCode(RecRef,'KAN','CA');
+            CreateUOMISOCode(RecRef,'KG','KGM');
+            CreateUOMISOCode(RecRef,'KM','KMT');
+            CreateUOMISOCode(RecRef,'L','LTR');
+            CreateUOMISOCode(RecRef,'MILES','1A');
+            CreateUOMISOCode(RecRef,'PAK','PK');
+            CreateUOMISOCode(RecRef,'PALLET','PF');
+            CreateUOMISOCode(RecRef,'STUKS','EA');
+            CreateUOMISOCode(RecRef,'UUR','HUR');
+          END;
+        'DE','AT':
+          BEGIN
+            CreateUOMISOCode(RecRef,'DOSE','CA');
+            CreateUOMISOCode(RecRef,'GR','GRM');
+            CreateUOMISOCode(RecRef,'KG','KGM');
+            CreateUOMISOCode(RecRef,'KM','KMT');
+            CreateUOMISOCode(RecRef,'L','LTR');
+            CreateUOMISOCode(RecRef,'MILES','1A');
+            CreateUOMISOCode(RecRef,'PAKET','PK');
+            CreateUOMISOCode(RecRef,'PALETTE','PF');
+            CreateUOMISOCode(RecRef,'SCHACHTEL','BX');
+            CreateUOMISOCode(RecRef,'STöCK','EA');
+            CreateUOMISOCode(RecRef,'STUNDE','HUR');
+            CreateUOMISOCode(RecRef,'TAG','DAY');
+          END;
+        'FR':
+          BEGIN
+            CreateUOMISOCode(RecRef,'BIDON','CA');
+            CreateUOMISOCode(RecRef,'BOITE','BX');
+            CreateUOMISOCode(RecRef,'GR','GRM');
+            CreateUOMISOCode(RecRef,'HEURE','HUR');
+            CreateUOMISOCode(RecRef,'JOUR','DAY');
+            CreateUOMISOCode(RecRef,'KG','KGM');
+            CreateUOMISOCode(RecRef,'KM','KMT');
+            CreateUOMISOCode(RecRef,'L','LTR');
+            CreateUOMISOCode(RecRef,'MILES','1A');
+            CreateUOMISOCode(RecRef,'PALETTE','PF');
+            CreateUOMISOCode(RecRef,'PAQUET','PK');
+            CreateUOMISOCode(RecRef,'PCS','EA');
+          END;
+        'DK':
+          BEGIN
+            CreateUOMISOCode(RecRef,'DAG','DAY');
+            CreateUOMISOCode(RecRef,'DèSE','CA');
+            CreateUOMISOCode(RecRef,'GR','GRM');
+            CreateUOMISOCode(RecRef,'KASSE','BX');
+            CreateUOMISOCode(RecRef,'KG','KGM');
+            CreateUOMISOCode(RecRef,'KM','KMT');
+            CreateUOMISOCode(RecRef,'L','LTR');
+            CreateUOMISOCode(RecRef,'MILES','1A');
+            CreateUOMISOCode(RecRef,'PAKKE','PK');
+            CreateUOMISOCode(RecRef,'PALLE','PF');
+            CreateUOMISOCode(RecRef,'STK','EA');
+            CreateUOMISOCode(RecRef,'TIME','HUR');
+          END;
+        'BE':
+          BEGIN
+            CreateUOMISOCode(RecRef,'DAG','DAY');
+            CreateUOMISOCode(RecRef,'DOOS','BX');
+            CreateUOMISOCode(RecRef,'GR','GRM');
+            CreateUOMISOCode(RecRef,'KAN','CA');
+            CreateUOMISOCode(RecRef,'KG','KGM');
+            CreateUOMISOCode(RecRef,'KM','KMT');
+            CreateUOMISOCode(RecRef,'L','LTR');
+            CreateUOMISOCode(RecRef,'MILES','1A');
+            CreateUOMISOCode(RecRef,'PAK','PK');
+            CreateUOMISOCode(RecRef,'PALLET','PF');
+            CreateUOMISOCode(RecRef,'STUKS','EA');
+            CreateUOMISOCode(RecRef,'UUR','HUR');
+          END;
+        'W1','NZ','AU','GB':
+          BEGIN
+            CreateUOMISOCode(RecRef,'BOX','BX');
+            CreateUOMISOCode(RecRef,'CAN','CA');
+            CreateUOMISOCode(RecRef,'DAY','DAY');
+            CreateUOMISOCode(RecRef,'GR','GRM');
+            CreateUOMISOCode(RecRef,'HOUR','HUR');
+            CreateUOMISOCode(RecRef,'KG','KGM');
+            CreateUOMISOCode(RecRef,'KM','KMT');
+            CreateUOMISOCode(RecRef,'L','LTR');
+            CreateUOMISOCode(RecRef,'MILES','1A');
+            CreateUOMISOCode(RecRef,'PACK','PK');
+            CreateUOMISOCode(RecRef,'PALLET','PF');
+            CreateUOMISOCode(RecRef,'PCS','EA');
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateUOMISOCode@6086250(VAR RecRef@6086225 : RecordRef;UOMCode@6086224 : Code[10];ISOCode@6086223 : Code[10]);
+    VAR
+      FieldRef@6086226 : FieldRef;
+      FilterFieldRef@6086222 : FieldRef;
+    BEGIN
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(UOMCode);
+      IF RecRef.FINDFIRST THEN BEGIN
+        FieldRef := RecRef.FIELD(3);
+        FieldRef.VALUE := ISOCode;
+        FieldRef.VALIDATE;
+        RecRef.MODIFY(TRUE);
+      END ELSE
+        IF RecRef.NUMBER = DATABASE::"CTS-CDN Unit of Measure (ISO)" THEN BEGIN
+          RecRef.INIT;
+          FieldRef := RecRef.FIELD(1);
+          FieldRef.VALUE := UOMCode;
+          FieldRef := RecRef.FIELD(3);
+          FieldRef.VALUE := ISOCode;
+          FieldRef.VALIDATE;
+          RecRef.INSERT(TRUE);
+        END;
+    END;
+
+    LOCAL PROCEDURE CreateOIOUBLTempConfig@6086226();
+    VAR
+      Network@6086220 : Record 6086221;
+      Profile@6086221 : Record 6086222;
+    BEGIN
+      IF Network.GET('nemhandel') THEN
+        EXIT;
+
+      Network.INIT;
+      Network.VALIDATE(Name,'nemhandel');
+      Network.VALIDATE(Description,'NemHandel');
+      Network.VALIDATE("Display Name",'NemHandel');
+      Network.VALIDATE(Disabled,TRUE);
+      Network.INSERT;
+
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",Network.Name);
+      Profile.VALIDATE(Description,'OIOUBL');
+      Profile.VALIDATE("Process Identifier",'Procurement-BilSim-1.0');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##OIOUBL-2.02::2.0');
+      Profile.INSERT(TRUE);
+
+      CreateSingleIdentifierType(Network.Name,'0088','GLN','','',FALSE,'EAN/GLN');
+      CreateSingleIdentifierType(Network.Name,'0002','DK:CVR','DK','DK',FALSE,'CVR');
+      CreateSingleIdentifierType(Network.Name,'0003','DK:SE','','',FALSE,'SE');
+      CreateSingleIdentifierType(Network.Name,'0004','DK:VANS','','',FALSE,'VANS');
+      CreateSingleIdentifierType(Network.Name,'0005','DK:P','','',FALSE,'P-nummer');
+      CreateSingleIdentifierType(Network.Name,'0006','IBAN','','',FALSE,'IBAN');
+      CreateSingleIdentifierType(Network.Name,'0007','DUNS','','',FALSE,'DUNS');
+    END;
+
+    LOCAL PROCEDURE CreateNemHandelBilSimProfile@15();
+    VAR
+      Profile@1001 : Record 6086222;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'nemhandel');
+      Profile.VALIDATE(Description,'Simpel Fakturaproces - Procurement-BilSim-1.0');
+      Profile.VALIDATE("Process Identifier",'Procurement-BilSim-1.0');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##OIOUBL-2.02::2.0');
+      Profile.VALIDATE("Network Profile Group Code",'BILSIM');
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateNemHandelBilSimRProfile@21();
+    VAR
+      Profile@1001 : Record 6086222;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'nemhandel');
+      Profile.VALIDATE(Description,'Fakturabekrëftelse - Procurement-BilSimR-1.0');
+      Profile.VALIDATE("Process Identifier",'Procurement-BilSimR-1.0');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2::ApplicationResponse##OIOUBL-2.02::2.0');
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateNemHandelOrdSimProfile@25();
+    VAR
+      Profile@1001 : Record 6086222;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'nemhandel');
+      Profile.VALIDATE(Description,'Simpel Ordreproces - Procurement-OrdSim-1.0');
+      Profile.VALIDATE("Process Identifier",'Procurement-OrdSim-1.0');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:Order-2::Order##OIOUBL-2.02::2.0');
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateNemHandelOrdSimRProfile@27();
+    VAR
+      Profile@1001 : Record 6086222;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'nemhandel');
+      Profile.VALIDATE(Description,'Simpel Ordrebekrëftelse - Procurement-OrdSimR-1.0');
+      Profile.VALIDATE("Process Identifier",'Procurement-OrdSimR-1.0');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:OrderResponseSimple-2::OrderResponseSimple##OIOUBL-2.02::2.0');
+      Profile.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateNemHandelNES5Profile@17();
+    VAR
+      Profile@1001 : Record 6086222;
+    BEGIN
+      Profile.INIT;
+      Profile."System ID" := 0;
+      Profile.VALIDATE("Network Name",'nemhandel');
+      Profile.VALIDATE(Description,'NES5');
+      Profile.VALIDATE("Process Identifier",'urn:www.nesubl.eu:profiles:profile5:ver2.0');
+      Profile.VALIDATE("Document Identifier",'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##OIOUBL-2.02::2.0');
+      Profile.INSERT(TRUE);
+    END;
+
+    PROCEDURE GetPeppolCode@5() : Code[50];
+    BEGIN
+      EXIT(PEPPOLTxt);
+    END;
+
+    PROCEDURE GetXRechnungCode@7() : Code[50];
+    BEGIN
+      EXIT(XRechnungTxt);
+    END;
+
+    PROCEDURE GetOIOUBLCode@11() : Code[50];
+    BEGIN
+      EXIT(OIOUBLTxt);
+    END;
+
+    PROCEDURE GetZugFerdCode@12() : Code[50];
+    BEGIN
+      EXIT(ZugferdTxt);
+    END;
+
+    LOCAL PROCEDURE GetCurrentCountryCode@33() : Code[10];
+    VAR
+      CompanyInformation@1000 : Record 79;
+      ISOCodeMgt@1001 : Codeunit 6086233;
+    BEGIN
+      CompanyInformation.GET;
+      EXIT(ISOCodeMgt.GetCountryCodeISO31661(CompanyInformation."Country/Region Code"));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

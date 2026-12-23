@@ -1,0 +1,262 @@
+OBJECT Codeunit 6175277 CDO .Net SMTP Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-04-23;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.8.00.03;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      SentMailDOFile@1008 : TEMPORARY Record 6175301;
+      MailMessage@1160040011 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mail.MailMessage";
+      MailMessage2@1001 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mail.MailMessage";
+      MailAddress@1005 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mail.MailAddress";
+      Attachment@1160040009 : ARRAY [100] OF DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mail.Attachment";
+      AlternateView@1160040008 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mail.AlternateView";
+      LinkedResource@1160040007 : ARRAY [100] OF DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mail.LinkedResource";
+      MailPriority@1003 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mail.MailPriority";
+      MimeContentType@1004 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mime.ContentType";
+      ServicePointManager@1006 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.ServicePointManager";
+      SecurityProtocolType@1007 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.SecurityProtocolType";
+      FileMgt@1002 : Codeunit 419;
+      Subject@1160040005 : Text;
+      HTMLBody@1160040006 : Text;
+      NoOfAttachments@1160040010 : Integer;
+      NoOfLinkedRes@1000 : Integer;
+      SaveSentMailToEml@1009 : Boolean;
+
+    PROCEDURE Send@1160040000(DOSMTPSetup@1160040000 : Record 6175278);
+    VAR
+      NetworkCredential@1160040001 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.NetworkCredential";
+      SMTPClient@1160040003 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mail.SmtpClient";
+      SmtpDeliveryMethod@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mail.SmtpDeliveryMethod";
+      Directory@1001 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.Directory";
+      FileArray@1003 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Array";
+      ServerFileName@1002 : Text;
+      ServerTempFolder@1004 : Text;
+    BEGIN
+      IF NOT ISNULL(AlternateView) THEN
+        MailMessage.AlternateViews.Add(AlternateView);
+      IF DOSMTPSetup.Port = 0 THEN
+        SMTPClient := SMTPClient.SmtpClient(DOSMTPSetup."SMTP Server Address")
+      ELSE
+        SMTPClient := SMTPClient.SmtpClient(DOSMTPSetup."SMTP Server Address",DOSMTPSetup.Port);
+
+      IF DOSMTPSetup."Connection Timeout (sec)" > 0 THEN
+        SMTPClient.Timeout := DOSMTPSetup."Connection Timeout (sec)" * 1000;
+
+      // save to eml file
+      IF SaveSentMailToEml THEN BEGIN
+        ServerTempFolder := TEMPORARYPATH + FORMAT(SESSIONID) + '\eml';
+        IF Directory.Exists(ServerTempFolder) THEN
+          Directory.Delete(ServerTempFolder,TRUE);
+        Directory.CreateDirectory(ServerTempFolder);
+        SMTPClient.PickupDirectoryLocation(ServerTempFolder);
+
+        SMTPClient.DeliveryMethod(SmtpDeliveryMethod.SpecifiedPickupDirectory);
+        MailMessage2 := MailMessage;
+        SMTPClient.Send(MailMessage2);
+        SMTPClient.DeliveryMethod(SmtpDeliveryMethod.Network);
+
+        FileArray := Directory.GetFiles(ServerTempFolder);
+        ServerFileName := FileArray.GetValue(0);
+        SentMailDOFile.ImportServerFile(ServerFileName);
+      END;
+
+      // Set SSL
+      IF DOSMTPSetup.UseCredentials THEN BEGIN
+        CASE DOSMTPSetup.Protocol OF
+          DOSMTPSetup.Protocol::"TLS 1.1": ServicePointManager.SecurityProtocol := SecurityProtocolType.Tls11;
+          DOSMTPSetup.Protocol::"TLS 1.2": ServicePointManager.SecurityProtocol := SecurityProtocolType.Tls12;
+          DOSMTPSetup.Protocol::"TLS 1.3": ServicePointManager.SecurityProtocol := SecurityProtocolType.Tls13;
+        END;
+        SMTPClient.EnableSsl := DOSMTPSetup."Use SSL";
+        SMTPClient.Credentials := NetworkCredential.NetworkCredential(DOSMTPSetup."User ID", DOSMTPSetup.Password);
+      END ELSE
+        SMTPClient.UseDefaultCredentials := TRUE;
+
+      // Send Mail
+      SMTPClient.Send(MailMessage);
+
+      // Dispose
+      WHILE NoOfAttachments > 0 DO BEGIN
+        Attachment[NoOfAttachments].Dispose;
+        NoOfAttachments -= 1;
+      END;
+      MailMessage.Dispose;
+      SMTPClient.Dispose;
+    END;
+
+    PROCEDURE CreateMessage@1160040001(FromName@1001 : Text;FromAddress@1160040003 : Text;Recipients@1160040002 : Text;NewSubject@1160040000 : Text;NewMailBody@1160040001 : Text;HtmlFormatted@1000 : Boolean);
+    VAR
+      ContentType@1160040004 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.Mime.ContentType";
+    BEGIN
+      Recipients := ConvertAddrSeparator(Recipients);
+      MailMessage := MailMessage.MailMessage(FromAddress,Recipients);
+      IF FromName <> '' THEN
+        MailMessage.From := MailAddress.MailAddress(FromAddress,FromName);
+      MailMessage.Subject := NewSubject;
+      MailMessage.IsBodyHtml := HtmlFormatted;
+      IF HtmlFormatted THEN BEGIN
+        ContentType := ContentType.ContentType('text/html');
+        ContentType.CharSet('utf-8'); //('iso-8859-1');
+        AlternateView := AlternateView.CreateAlternateViewFromString(NewMailBody,ContentType);
+      END ELSE
+        MailMessage.Body := NewMailBody;
+    END;
+
+    PROCEDURE AddAttachment@1160040005(VAR DOFile@1000 : Record 6175301);
+    VAR
+      ReadStream@1001 : InStream;
+    BEGIN
+      NoOfAttachments += 1;
+
+      // Stream
+      //DOFile."File Blob".CREATEINSTREAM(ReadStream);
+      //Attachment[NoOfAttachments] := Attachment[NoOfAttachments].Attachment(ReadStream,DOFile."File type");
+
+      // File
+      DOFile.CALCFIELDS("File Blob", "File Blob Password Protected");
+      IF DOFile.IsPasswordProtected THEN
+        Attachment[NoOfAttachments] := Attachment[NoOfAttachments].Attachment(DOFile.ExportPasswordProtectedTempServerFile)
+      ELSE
+        Attachment[NoOfAttachments] := Attachment[NoOfAttachments].Attachment(DOFile.ExportTempServerFile);
+
+      Attachment[NoOfAttachments].Name := DOFile.Filename;
+      MailMessage.Attachments.Add(Attachment[NoOfAttachments]);
+    END;
+
+    PROCEDURE AddAttachmentFromTemplate@3(VAR EMailTemplateAttachment@1000 : Record 6175274);
+    VAR
+      ReadStream@1001 : InStream;
+      ServerFilename@1002 : Text;
+    BEGIN
+      NoOfAttachments += 1;
+
+      // Stream
+      //EMailTemplateAttachment.Attachment.CREATEINSTREAM(ReadStream);
+      //Attachment[NoOfAttachments] := Attachment[NoOfAttachments].Attachment(ReadStream,EMailTemplateAttachment."Content Type");
+
+      // File
+      EMailTemplateAttachment.CALCFIELDS(Attachment);
+      IF EMailTemplateAttachment.Attachment.HASVALUE THEN BEGIN
+        ServerFilename := FileMgt.ServerTempFileName(FileMgt.GetExtension(EMailTemplateAttachment."File Name"));
+        EMailTemplateAttachment.Attachment.EXPORT(ServerFilename);
+        Attachment[NoOfAttachments] := Attachment[NoOfAttachments].Attachment(ServerFilename);
+
+        Attachment[NoOfAttachments].Name := EMailTemplateAttachment."File Name";
+        MailMessage.Attachments.Add(Attachment[NoOfAttachments]);
+      END;
+    END;
+
+    PROCEDURE AddLinkedRessourceFromTemplate@1160040003(VAR CIDAttachmentTemp@1000 : Record 6175274);
+    VAR
+      ReadStream@1001 : InStream;
+      ServerFilename@1002 : Text;
+      ContentType@1003 : Text;
+    BEGIN
+      NoOfLinkedRes += 1;
+
+      // Stream
+      //CIDAttachmentTemp.Attachment.CREATEINSTREAM(ReadStream);
+      //LinkedResource[NoOfLinkedRes] := LinkedResource[NoOfLinkedRes].LinkedResource(ReadStream);
+
+      // File
+      CIDAttachmentTemp.CALCFIELDS(Attachment);
+      IF CIDAttachmentTemp.Attachment.HASVALUE THEN BEGIN
+        ServerFilename := FileMgt.ServerTempFileName(FileMgt.GetExtension(CIDAttachmentTemp."File Name"));
+        CIDAttachmentTemp.Attachment.EXPORT(ServerFilename);
+
+        LinkedResource[NoOfLinkedRes] := LinkedResource[NoOfLinkedRes].LinkedResource(ServerFilename);
+
+        LinkedResource[NoOfLinkedRes].ContentId := CIDAttachmentTemp.CID;
+        ContentType := CIDAttachmentTemp.GetContentType;
+        IF ContentType <> '' THEN
+          LinkedResource[NoOfLinkedRes].ContentType := MimeContentType.ContentType(ContentType);
+
+        AlternateView.LinkedResources.Add(LinkedResource[NoOfLinkedRes]);
+      END;
+    END;
+
+    PROCEDURE AddLinkedRessourceFromSignature@4(VAR EMailSignatureAttachment@1000 : Record 6175298);
+    VAR
+      ReadStream@1001 : InStream;
+      ServerFilename@1002 : Text;
+      ContentType@1003 : Text;
+    BEGIN
+      NoOfLinkedRes += 1;
+
+      // Stream
+      //EMailSignatureAttachment.Attachment.CREATEINSTREAM(ReadStream);
+      //LinkedResource[NoOfLinkedRes] := LinkedResource[NoOfLinkedRes].LinkedResource(ReadStream);
+
+      // File
+      EMailSignatureAttachment.CALCFIELDS(Attachment);
+      IF EMailSignatureAttachment.Attachment.HASVALUE THEN BEGIN
+        ServerFilename := FileMgt.ServerTempFileName(EMailSignatureAttachment."File Name");
+        EMailSignatureAttachment.Attachment.EXPORT(ServerFilename);
+
+        LinkedResource[NoOfLinkedRes] := LinkedResource[NoOfLinkedRes].LinkedResource(ServerFilename);
+
+        LinkedResource[NoOfLinkedRes].ContentId := EMailSignatureAttachment.CID;
+        ContentType := EMailSignatureAttachment.GetContentType;
+        IF ContentType <> '' THEN
+          LinkedResource[NoOfLinkedRes].ContentType := MimeContentType.ContentType(ContentType);
+        AlternateView.LinkedResources.Add(LinkedResource[NoOfLinkedRes]);
+      END;
+    END;
+
+    PROCEDURE AddCC@1160040006(CC@1160040001 : Text);
+    BEGIN
+      IF CC <> '' THEN BEGIN
+        CC := ConvertAddrSeparator(CC);
+        MailMessage.CC.Add(CC);
+      END;
+    END;
+
+    PROCEDURE AddBCC@1160040008(BCC@1160040000 : Text);
+    BEGIN
+      IF BCC <> '' THEN BEGIN
+        BCC := ConvertAddrSeparator(BCC);
+        MailMessage.Bcc.Add(BCC)
+      END;
+    END;
+
+    PROCEDURE ConvertAddrSeparator@1(String@1000 : Text) : Text;
+    BEGIN
+      EXIT(CONVERTSTR(String,';',','));
+    END;
+
+    PROCEDURE SetPriority@2(NewPriority@1000 : Integer);
+    BEGIN
+      CASE NewPriority OF
+        0: MailMessage.Priority := MailPriority.Low;
+        1: MailMessage.Priority := MailPriority.Normal;
+        2: MailMessage.Priority := MailPriority.High;
+      END;
+    END;
+
+    PROCEDURE SetSaveSentMailToEml@5(NewSaveSentMailToEml@1000 : Boolean);
+    BEGIN
+      SaveSentMailToEml := NewSaveSentMailToEml;
+    END;
+
+    PROCEDURE GetSentMailAsEml@10(VAR DOFile@1000 : Record 6175301);
+    BEGIN
+      IF SaveSentMailToEml THEN
+        DOFile := SentMailDOFile;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

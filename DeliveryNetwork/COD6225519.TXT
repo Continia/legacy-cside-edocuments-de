@@ -1,0 +1,44 @@
+OBJECT Codeunit 6225519 CTS-CDN EDoc. Delivery
+{
+  OBJECT-PROPERTIES
+  {
+    Date=15-03-24;
+    Time=01:00:00;
+    Version List=DNW17.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    TableNo=6086229;
+    OnRun=VAR
+            DocMgt@1002 : Codeunit 6086223;
+            XmlDoc@1000 : Codeunit 6192820;
+            ReadStream@1003 : InStream;
+            IsHandled@1001 : Boolean;
+          BEGIN
+            IF NOT (Rec.Status IN [Rec.Status::Draft,Rec.Status::Failed]) THEN
+              EXIT;
+
+            OnBeforeSendDocument(Rec,IsHandled);
+            IF IsHandled THEN
+              EXIT;
+
+            Rec.GetXmlFileAsStream(ReadStream);
+            XmlDoc.LoadFromStream(ReadStream);
+            DocMgt.SendDocument(Rec,XmlDoc);
+          END;
+
+  }
+  CODE
+  {
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSendDocument@1(NetworkDocument@1000 : Record 6086229;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

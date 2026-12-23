@@ -1,0 +1,56 @@
+OBJECT Page 6175453 CDO Aut. Doc. Upg. Subform
+{
+  OBJECT-PROPERTIES
+  {
+    Date=06-09-24;
+    Time=12:42:58;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Konfigurer automatisk dokument;
+               DEU=Automatische Dokumente einrichten;
+               ENU=Set up Automatic Document;
+               ESP=Configurar Documento autom tico;
+               FRA=Configurer les documents automatiques;
+               NLD=Automatisch document instellen];
+    ApplicationArea=#All;
+    SourceTable=Table6175325;
+    PageType=ListPart;
+    SourceTableTemporary=Yes;
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Code }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Automatic Period Statement" }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Automatic Due Date Statement" }
+
+  }
+  CODE
+  {
+
+    PROCEDURE SetSourceData@3(VAR Source@1000 : Record 6175325);
+    BEGIN
+      IF NOT Source.ISTEMPORARY() THEN
+        EXIT;
+
+      Rec.COPY(Source, TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,1175 @@
+OBJECT Page 6175276 CDO E-Mail Template Card
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-03-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email skabelonkort;
+               DEU=E-Mail-Vorlagenkarte;
+               ENU=Email template card;
+               ESP=Email template card;
+               FRA=Modäle fiche e-mail;
+               NLD=E-mailsjabloonkaart;
+               NOR=E-post mal kort;
+               SVE=E-postmallkort];
+    SourceTable=Table6175283;
+    DataCaptionExpr=GetPageCaption();
+    PageType=Card;
+    PromotedActionCategoriesML=[DAN=Administrer,Proces,Rapport,Skabelon,Certifikat;
+                                DEU=Verwalten,Verarbeiten,Bericht,Vorlagen,PDF signieren;
+                                ENU=Manage,Process,Report,Template,Sign PDF;
+                                ESP=Gestionar,Procesar,Informe,Plantilla,Firmar PDF;
+                                FRA=GÇrer,Traiter,Etat,Modäle,Signer PDF;
+                                NLD=Beheer,Verwerk,Rapporteren,Sjabloon,Ondertekende PDF;
+                                NOR=Administrere,Behandle,Rapportere,Mal,Signer PDF;
+                                SVE=Hantera, bearbeta, rapportera, mall, signera PDF];
+    OnOpenPage=BEGIN
+                 ShowSMTPTemplate := TRUE;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       SetEditableFields;
+                       ReportSelectionUsage := FORMAT("Report Selection Usage");
+                       PDFSignCertificateExists := HasPDFSignCertificate;
+                       CurrPage.EMailTemplateLines.PAGE.SetVariantCaption(GetTemplateVariantCaption);
+
+                       DefaultEMailAddressEnabled := GetDefaultEMailAddressEnabled;
+                       DefaultBillToEMailAddressEnabled := GetBillToDefaultEMailAddressEnabled;
+                       FromEMailValidateEnabled();
+
+                       ReportName := GetReportName();
+                       TemplateTableName := GetTableName("First Table in Report");
+                       TemplateVariantFieldName := GetFieldName("First Table in Report","Template Variant Field No.");
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 1000000026;  ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 14      ;1   ;Action    ;
+                      Name=ShowlTemplateMergeFied;
+                      CaptionML=[DAN=Flettefelter;
+                                 DEU=Seriendruckfelder;
+                                 ENU=Merge Fields;
+                                 ESP=Campos plantilla;
+                                 FRA=Champs fusion;
+                                 NLD=Velden samenvoegen;
+                                 NOR=Flett felt;
+                                 SVE=SlÜ samman fÑlt];
+                      RunObject=Page 6175275;
+                      RunPageLink=E-Mail Template Code=FIELD(Code);
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=SelectField;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes }
+      { 7       ;1   ;Action    ;
+                      Name=MergeTables;
+                      CaptionML=[DAN=Flette tabeller;
+                                 DEU=Tabellen zusammenfÅhren;
+                                 ENU=Merge Tables;
+                                 ESP=Merge Tables;
+                                 FRA=Fusionner les tables;
+                                 NLD=Samenvoeg Tabellen;
+                                 NOR=Flett tabeller;
+                                 SVE=SlÜ samman tabeller];
+                      RunObject=Page 6175435;
+                      RunPageLink=E-Mail Template Code=FIELD(Code);
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Table;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes }
+      { 4       ;1   ;Action    ;
+                      Name=ShowRecipientsSetup;
+                      CaptionML=[DAN=Opsëtning af modtagere;
+                                 DEU=EmpfÑngereinrichtung;
+                                 ENU=Recipients Setup;
+                                 ESP=Configuraci¢n de destinatarios;
+                                 FRA=Configuration destinataires;
+                                 NLD=Ontvangers instellingen;
+                                 NOR=Mottakere oppsett;
+                                 SVE=InstÑllning av mottagare];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=MailSetup;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes;
+                      OnAction=VAR
+                                 RecipientMgt@1000 : Codeunit 6175295;
+                               BEGIN
+                                 RecipientMgt.ShowRecipientsSetup(Rec);
+                               END;
+                                }
+      { 17      ;1   ;Action    ;
+                      Name=ShowLog;
+                      CaptionML=[DAN=Email log;
+                                 DEU=Protokoll;
+                                 ENU=Log;
+                                 ESP=Log;
+                                 FRA=Journal;
+                                 NLD=Log;
+                                 NOR=Logg;
+                                 SVE=Logg];
+                      ToolTipML=[DAN=Viser loggen for denne skabelon.;
+                                 DEU=Zeigt die ProtokolleintrÑge fÅr diese Vorlage an.;
+                                 ENU=Shows the log entries for this template.;
+                                 ESP=Muestra ver los movimientos de registro de esta plantilla.;
+                                 FRA=Affichez les Çcritures du journal pour ce modäle.;
+                                 NLD=Toont de logboekvermeldingen voor deze sjabloon.;
+                                 NOR=Viser loggpostene for denne malen.;
+                                 SVE=Visar loggposterna fîr denna mall.];
+                      RunObject=Page 6175277;
+                      RunPageView=SORTING(E-Mail Template Code,Language Code);
+                      RunPageLink=E-Mail Template Code=FIELD(Code);
+                      Promoted=Yes;
+                      Image=Journals;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes }
+      { 1000000008;1 ;Action    ;
+                      Name=CopyTemplate;
+                      CaptionML=[DAN=Kopier skabelon;
+                                 DEU=Vorlage kopieren;
+                                 ENU=Copy Template;
+                                 ESP=Copiar plantilla;
+                                 FRA=Copier modäle;
+                                 NLD=Kopieer sjabloon;
+                                 NOR=Kopier Mal;
+                                 SVE=Kopiera mall];
+                      ToolTipML=[DAN=Kopierer skabelon eller skabelonlinjer.;
+                                 DEU=Kopiert Vorlage oder Vorlagenzeilen.;
+                                 ENU=Copies template or template lines.;
+                                 ESP=Copia la plantilla o las l°neas de plantilla.;
+                                 FRA=Copie le modäle ou les lignes de modäle.;
+                                 NLD=Kopieert sjabloon of sjabloonregels.;
+                                 NOR=Kopierer mal eller mallinjer.;
+                                 SVE=Kopierar mall- eller malllinjer.];
+                      RunObject=Report 6175271;
+                      Promoted=Yes;
+                      Image=Copy;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes }
+      { 1160040024;1 ;Action    ;
+                      Name=ImportCertificate;
+                      CaptionML=[DAN=Indlës certifikat til digital underskrift;
+                                 DEU=Zertifikat fÅr digitale PDF Signatur importieren;
+                                 ENU=Import certificate for digital signing PDF;
+                                 ESP=Importar certificado firma digital PDF;
+                                 FRA=Importer certificat pour signature numÇrique PDF;
+                                 NLD=Certificaat voor digitale ondertekening PDF importeren;
+                                 NOR=Innles sertifikat for digital signatur PDF;
+                                 SVE=Importera certifikat fîr digital signering PDF];
+                      ToolTipML=[DAN=Importerer certifikatet til skabelonen, der bruges til digital signering af PDF.;
+                                 DEU=Importiert das Zertifikat in die Vorlage, die zum digitalen Signieren von PDFs verwendet wird.;
+                                 ENU=Imports the certificate to the template used to digitally sign PDFs.;
+                                 ESP=Importa a la plantilla el certificado utilizado para firmar digitalmente archivos PDF.;
+                                 FRA=Importe le certificat dans le modäle utilisÇ pour signer numÇriquement les PDF.;
+                                 NLD=Importeert het certificaat naar de sjabloon die wordt gebruikt om PDF's digitaal te ondertekenen.;
+                                 NOR=Importerer sertifikatet til malen som brukes til digitalt Ü signere PDF-er.;
+                                 SVE=Importerar certifikatet till mallen som anvÑnds fîr digital signering av PDF-filer.];
+                      Promoted=Yes;
+                      Image=Import;
+                      PromotedCategory=Category5;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                  IF "PDF Password" <> '' THEN
+                                   ERROR(ErrorPdfPasswordAndCertificate);
+                                 ImportCertificate;
+                               END;
+                                }
+      { 1160040028;1 ;Action    ;
+                      Name=DeleteCertificate;
+                      CaptionML=[DAN=Slet certifikat til digital underskrift;
+                                 DEU=Zertifikat fÅr digitale PDF Signatur lîschen;
+                                 ENU=Delete certificate for digital signing PDF;
+                                 ESP=Eliminar certificado firma digital PDF;
+                                 FRA=Supprimer le certificat pour signature numÇrique PDF;
+                                 NLD=Certificaat voor digitale ondertekening PDF verwijderen;
+                                 NOR=Slett sertifikat for digital signatur PDF;
+                                 SVE=Ta bort certifikat fîr digital signering PDF];
+                      ToolTipML=[DAN=Sletter det gemte certifikat til digital signering af PDF.;
+                                 DEU=Lîscht das gespeicherte Zertifikat zum digitalen Signieren von PDFs.;
+                                 ENU=Deletes the stored certificate for digital signing of PDFs.;
+                                 ESP=Borra el certificado almacenado para firmar digitalmente los PDFs.;
+                                 FRA=Supprime le certificat stockÇ pour la signature numÇrique des PDF.;
+                                 NLD=Verwijdert het opgeslagen certificaat voor digitale ondertekening van PDF's.;
+                                 NOR=Sletter det lagrede sertifikatet for digital signering av PDF-er.;
+                                 SVE=Tar bort det lagrade certifikatet fîr digital signering av PDF-filer.];
+                      Promoted=Yes;
+                      Image=DeleteXML;
+                      PromotedCategory=Category5;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 DeleteCertificate;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1900000001;0;Container;
+                ContainerType=ContentArea }
+
+    { 1000000000;1;Group  ;
+                CaptionML=[DAN=Generelt;
+                           DEU=Allgemein;
+                           ENU=General;
+                           ESP=General;
+                           FRA=GÇnÇral;
+                           NLD=Algemeen;
+                           NOR=Generelt;
+                           SVE=Generell] }
+
+    { 1000000001;2;Field  ;
+                ToolTipML=[DAN=Angiver den kode, der identificerer skabelonen.;
+                           DEU=Gibt den Code der E-Mail-Vorlage an.;
+                           ENU=Specifies the code that identifies the template.;
+                           ESP=Especifica el c¢digo que identifica la plantilla.;
+                           FRA=SpÇcifie le code qui identifie le modäle.;
+                           NLD=Specificeert de code die de sjabloon identificeert.;
+                           NOR=Angir koden som identifiserer malen.;
+                           SVE=Anger koden som identifierar mallen.];
+                SourceExpr=Code }
+
+    { 13  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver antallet af flettefelter.;
+                           DEU=Gibt die Anzahl der Seriendruckfelder an.;
+                           ENU=Specifies the number of merge fields.;
+                           ESP=Especifica el n£mero de campos combinados.;
+                           FRA=SpÇcifie le nombre de champs de fusion.;
+                           NLD=Specificeert het aantal samenvoegvelden.;
+                           NOR=Angir antall flettefelt.;
+                           SVE=Anger antalet sammanslagningsfÑlt.];
+                SourceExpr="Merge Fields" }
+
+    { 32  ;2   ;Group     ;
+                CaptionML=[DAN=Rapport;
+                           DEU=Bericht;
+                           ENU=Report;
+                           ESP=Informe;
+                           FRA=êtat;
+                           NLD=Rapport;
+                           NOR=Rapport;
+                           SVE=Rapport];
+                GroupType=Group }
+
+    { 16  ;3   ;Field     ;
+                CaptionML=[DAN=Rapportvalg;
+                           DEU=Berichtsauswahl Nutzung;
+                           ENU=Report Selection Usage;
+                           ESP=Uso selecci¢n informe;
+                           FRA=Utilisation sÇlection Çtat;
+                           NLD=Rapport Selectie Gebruik;
+                           NOR=Rapport valg Forbruk;
+                           SVE=Rapportval];
+                SourceExpr=ReportSelectionUsage;
+                Enabled=ReportSelectionEnabled;
+                OnValidate=BEGIN
+                             IF ReportSelectionUsage = '' THEN
+                               "Report Selection Usage" := "Report Selection Usage"::" "
+                             ELSE
+                               ReportSelectionUsage := FORMAT("Report Selection Usage");
+                             SetEditableFields;
+                           END;
+
+                OnAssistEdit=BEGIN
+                               ReportSelectionUsageLookup();
+                               ReportSelectionUsage := FORMAT("Report Selection Usage");
+                               SetEditableFields;
+                             END;
+                              }
+
+    { 1000000003;3;Field  ;
+                ToolTipML=[DAN=Angiver rapportnummeret for denne skabelon. Rapporten bruges til at oprette PDF'en der vedhëftes emailen.;
+                           DEU=Gibt die Berichtsnummer fÅr diese Vorlage an. Der Bericht wird verwendet, um das an die E-Mail angehÑngte PDF zu erstellen.;
+                           ENU=Specifies the report number for this template. The report is used to create the PDF attached to the email.;
+                           ESP=Especifica el n£mero de informe para esta plantilla. El informe se utiliza para crear el PDF adjunto al correo electr¢nico.;
+                           FRA=SpÇcifie le numÇro de l'Çtat pour ce modäle. L'Çtat est utilisÇ pour crÇer le PDF joint Ö l'e-mail.;
+                           NLD=Specificeert het rapportnummer voor deze sjabloon. Het rapport wordt gebruikt om de PDF te maken die bij de e-mail is gevoegd.;
+                           NOR=Angir rapportnummeret for denne malen. Rapporten brukes til Ü lage PDF-en vedlagt e-posten.;
+                           SVE=Anger rapportnumret fîr denna mall. Rapporten anvÑnds fîr att skapa PDF-filen som bifogas mejlet.];
+                SourceExpr="Report-ID";
+                Importance=Additional;
+                Enabled=ReportIDEnabled;
+                LookupPageID=CDO NAV Objects;
+                OnValidate=BEGIN
+                             SetEditableFields;
+                             ReportName := GetReportName();
+                           END;
+                            }
+
+    { 34  ;3   ;Field     ;
+                CaptionML=[DAN=Rapportnavn;
+                           DEU=Berichtsname;
+                           ENU=Report Name;
+                           ESP=Nombre informe;
+                           FRA=Nom Çtat;
+                           NLD=Rapportnaam;
+                           NOR=Rapport Navn;
+                           SVE=Rapportnamn];
+                SourceExpr=ReportName;
+                TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report));
+                Enabled=ReportIDEnabled;
+                LookupPageID=CDO NAV Objects;
+                OnValidate=BEGIN
+                             ReportName := ReportNameSearch(ReportName);
+                             SetEditableFields;
+                           END;
+                            }
+
+    { 1000000005;3;Field  ;
+                ToolTipML=[DAN=Angiver navnet pÜ rapporten angivet i Rapport-ID.;
+                           DEU=Gibt den Namen des in Berichts-ID angegebenen Berichts an.;
+                           ENU=Specifies the name of the report specified in Report-ID.;
+                           ESP=Indica el nombre del informe especificado en ID informe.;
+                           FRA=SpÇcifie le nom du rapport spÇcifiÇ dans ID Çtat.;
+                           NLD=Specificeert de naam van het rapport gespecificeerd in Rapport-ID.;
+                           NOR=Angir navnet pÜ rapporten spesifisert i Rapport-ID.;
+                           SVE=Anger namnet pÜ rapporten som anges i Rapport-ID.];
+                SourceExpr="Report Name";
+                Visible=FALSE }
+
+    { 6   ;3   ;Field     ;
+                SourceExpr="Merge all reports to one doc." }
+
+    { 33  ;2   ;Group     ;
+                CaptionML=[DAN=Skabelon tabel;
+                           DEU=Vorlagentabelle;
+                           ENU=Template table;
+                           ESP=Template table;
+                           FRA=Table de modäle;
+                           NLD=Sjabloontabel;
+                           NOR=Mal tabell;
+                           SVE=Malltabell];
+                GroupType=Group }
+
+    { 1000000015;3;Field  ;
+                ToolTipML=[DAN=Angiver den fõrste tabel/datapost i rapporten angivet i Rapport-ID.;
+                           DEU=Gibt das erste Tabellen-/Datenelement im Bericht an, der in Berichts-ID angegeben ist.;
+                           ENU=Specifies the first Table/Data Item in the report specified in Report-ID.;
+                           ESP=Indica el primer elemento de Tabla/Datos en el informe especificado en ID Informe.;
+                           FRA=SpÇcifie le premier ÇlÇment de table/donnÇes dans l'Çtat spÇcifiÇ dans ID Çtat.;
+                           NLD=Specificeert de eerste Tabel/Data item in het rapport gespecificeerd in Rapport-ID.;
+                           NOR=Angir den fõrste tabellen/dataelementet i rapporten spesifisert i Rapport-ID.;
+                           SVE=Anger den fîrsta tabellen/dataposten i rapporten som anges i Rapport-ID.];
+                SourceExpr="First Table in Report";
+                Importance=Additional;
+                LookupPageID=Table Objects;
+                OnValidate=BEGIN
+                             DefaultEMailAddressEnabled := GetDefaultEMailAddressEnabled;
+                             DefaultBillToEMailAddressEnabled := GetBillToDefaultEMailAddressEnabled;
+                             TemplateTableName := GetTableName("First Table in Report");
+                           END;
+                            }
+
+    { 35  ;3   ;Field     ;
+                Name=TemplateTableName;
+                CaptionML=[DAN=Skabelon tabelnavn;
+                           DEU=Vorlagentabelle Name;
+                           ENU=Template Table Name;
+                           ESP=Template Table Name;
+                           FRA=Nom table de modäle;
+                           NLD=Sjabloontabelnaam;
+                           NOR=Mal Tabell Navn;
+                           SVE=Malltabellnamn];
+                SourceExpr=TemplateTableName;
+                TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                LookupPageID=CDO NAV Objects;
+                OnValidate=BEGIN
+                             TemplateTableName := TableNameSearch(TemplateTableName);
+                             DefaultEMailAddressEnabled := GetDefaultEMailAddressEnabled;
+                             DefaultBillToEMailAddressEnabled := GetBillToDefaultEMailAddressEnabled;
+                           END;
+                            }
+
+    { 1000000017;3;Field  ;
+                ToolTipML=[DAN=Angiver det tabelnavn, der er indtastet i Fõrste tabel i rapport.;
+                           DEU=Gibt den Tabellennamen an, der im Feld "Erste Tabelle im Bericht" eingegeben wurde.;
+                           ENU=Specifies the table name entered in first table in the Report.;
+                           ESP=Indica el nombre de la tabla especificado como primera tabla en el Informe.;
+                           FRA=SpÇcifie le nom de table saisi dans la premiäre table de l'Çtat.;
+                           NLD=Specificeert de tabelnaam die is ingevoerd in de eerste tabel in het rapport.;
+                           NOR=Angir tabell navnet angitt i den fõrste tabellen i rapporten.;
+                           SVE=Anger tabellnamnet som anges i den fîrsta tabellen i rapporten.];
+                SourceExpr="First Table in Report Table N.";
+                Importance=Additional;
+                Visible=FALSE;
+                DrillDownPageID=Table Objects }
+
+    { 29  ;2   ;Group     ;
+                CaptionML=[DAN=Varianter;
+                           DEU=Varianten;
+                           ENU=Variants;
+                           ESP=Variants;
+                           FRA=Dynamiques;
+                           NLD=Varianten;
+                           NOR=Varianter;
+                           SVE=Varianter];
+                GroupType=Group }
+
+    { 1   ;3   ;Field     ;
+                ToolTipML=[DAN=Angiver feltnummeret, der bruges til forskellige skabelonvarianter. Du kan angive en email skabelon for hver vërdi i feltet.;
+                           DEU=Gibt die Feldnummer an, die fÅr verschiedene Vorlagenvarianten verwendet wird.;
+                           ENU=Specifies the field number used for different template variants.;
+                           ESP=Especifica el n£mero de campo utilizado para diferenciar variantes de plantilla.;
+                           FRA=SpÇcifie le numÇro de champ utilisÇ pour les diffÇrentes variantes de modäle.;
+                           NLD=Specificeert het veldnummer dat wordt gebruikt voor verschillende sjabloonvarianten.;
+                           NOR=Angir feltnummeret som brukes for ulike malvarianter.;
+                           SVE=Anger fÑltnumret som anvÑnds fîr olika mallvarianter.];
+                SourceExpr="Template Variant Field No.";
+                Importance=Additional;
+                Editable=TemplateVariantFieldNoEditable;
+                LookupPageID=CDO Field List;
+                OnValidate=BEGIN
+                             MODIFY(TRUE);
+                             SetEditableFields;
+                             TemplateVariantFieldName := GetFieldName("First Table in Report","Template Variant Field No.");
+                             CurrPage.EMailTemplateLines.PAGE.SetVariantCaption(GetTemplateVariantCaption);
+                           END;
+
+                OnLookup=VAR
+                           Field@1160040000 : Record 2000000041;
+                         BEGIN
+                           TESTFIELD("First Table in Report");
+                           Field.TableNo := "First Table in Report";
+                           Field."No." := "Template Variant Field No.";
+                           Field.SETRANGE(TableNo,"First Table in Report");
+                           IF PAGE.RUNMODAL(PAGE::"CDO Field List",Field) = ACTION::LookupOK THEN BEGIN
+                             VALIDATE("Template Variant Field No.",Field."No.");
+                             MODIFY(TRUE);
+                             TemplateVariantFieldName := GetFieldName("First Table in Report","Template Variant Field No.");
+                             SetEditableFields;
+                             CurrPage.EMailTemplateLines.PAGE.SetVariantCaption(GetTemplateVariantCaption);
+                           END;
+                         END;
+                          }
+
+    { 36  ;3   ;Field     ;
+                Name=TemplateVariantFieldName;
+                CaptionML=[DAN=Variant feltnavn;
+                           DEU=Variantenfeldname;
+                           ENU=Variant Field Name;
+                           ESP=Variant Field Name;
+                           FRA=Nom du champ dynamique;
+                           NLD=Variant Veldnaam;
+                           NOR=Variant feltnavn;
+                           SVE=VariantfÑltnamn];
+                SourceExpr=TemplateVariantFieldName;
+                TableRelation=Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                               Type=FILTER(Integer|Code|Boolean|Option),
+                                               Len=FILTER(..20));
+                Enabled=TemplateVariantFieldNoEditable;
+                LookupPageID=CDO Field List;
+                OnValidate=BEGIN
+                             TemplateVariantFieldName := FieldNameSearch(TemplateVariantFieldName);
+                             SetEditableFields;
+                             CurrPage.EMailTemplateLines.PAGE.SetVariantCaption(GetTemplateVariantCaption);
+                           END;
+                            }
+
+    { 1160040008;3;Field  ;
+                ToolTipML=[DAN=Angiver navnet pÜ det felt, der er angivet i Skabelon variant feltnr.;
+                           DEU=Gibt den Namen des Feldes an, dass in "Vorlagenvariante Feldnr." verwendet wurde.;
+                           ENU=Specifies the name of the field specified in Template Variant Field No.;
+                           ESP=Indica el nombre del campo especificado en Nß campo variable en plantilla.;
+                           FRA=SpÇcifie le nom du champ spÇcifiÇ dans N¯ champ dynamique modäle.;
+                           NLD=Specificeert de naam van het veld dat is opgegeven in Sjabloon variant veldnummer.;
+                           NOR=Angir navnet pÜ feltet som er spesifisert i Mal variant feltnr.;
+                           SVE=Anger namnet pÜ fÑltet som anges i Template Variant Field No.];
+                SourceExpr="Template Variant Field Caption";
+                Visible=FALSE }
+
+    { 2   ;3   ;Field     ;
+                ToolTipML=[DAN=Angiver den dimensionskode, du vil bruge som en variant pÜ skabelonlinjen. Du kan angive en email skabelon for hver dimension.;
+                           DEU=Bestimmt den Dimension-Code, den Sie als Variante in der Vorlagenzeile verwenden mîchten. Sie kînnen eine E-Mail-Vorlage fÅr jede Dimension angeben.;
+                           ENU=Specifies the dimension code you want to use as a variant on the template line. You can specify an email template for each dimension.;
+                           ESP=Especifica el c¢digo de dimensi¢n que desea utilizar como variable en la l°nea de plantilla. Puede especificar una plantilla de correo electr¢nico para cada dimensi¢n.;
+                           FRA=SpÇcifie le code de l'axe analytique que vous souhaitez utiliser comme variante sur la ligne de modäle. Vous pouvez spÇcifier un modäle e-mail pour chaque axe.;
+                           NLD=Specificeert de dimensiecode die u als variant op de sjabloonregel wilt gebruiken. U kunt voor elke dimensie een e-mailsjabloon opgeven.;
+                           NOR=Angir dimensjonskoden du vil bruke som en variant pÜ mallinjen. Du kan spesifisere en e-postmal for hver dimensjon.;
+                           SVE=Anger dimensionskoden du vill anvÑnda som en variant pÜ mallraden. Du kan ange en e-postmall fîr varje dimension.];
+                SourceExpr="Dimension Code";
+                Editable=DimCodeEditable;
+                OnValidate=BEGIN
+                             MODIFY(TRUE);
+                             SetEditableFields;
+                             CurrPage.EMailTemplateLines.PAGE.SetVariantCaption(GetTemplateVariantCaption);
+                           END;
+                            }
+
+    { 1160040000;2;Group  ;
+                CaptionML=[DAN=Modtagere;
+                           DEU=EmpfÑnger;
+                           ENU=Recipients;
+                           ESP=Destinatarios;
+                           FRA=Destinataires;
+                           NLD=Ontvangers;
+                           NOR=Mottakere;
+                           SVE=Mottagare];
+                GroupType=Group }
+
+    { 28  ;3   ;Field     ;
+                SourceExpr="Recipients Setup Lines" }
+
+    { 1000000037;3;Field  ;
+                ToolTipML=[DAN=Angiver dokumentgruppen for skabelonen. Dokumentgruppen bruges med email-modtagere og specificeres pÜ debitorer, kreditorer og kontakter. NÜr du bruger dokumentgrupper, skal du kun angive en emailadresse pr. gruppe pÜ debitor, kreditor eller kontaktp;
+                           DEU=Gibt die Vorlagengruppe dieser Vorlage an. Die Vorlagengruppe wird mit E-Mail-EmpfÑngern verwendet und fÅr Debitoren, Kreditoren und Kontakte angegeben. Wenn Sie Vorlagengruppen verwenden, mÅssen Sie nur eine E-Mail-Adresse pro Gruppe fÅr Debitor, Kr;
+                           ENU=Specifies the document group for the template. The document group is used with email recipients and specified on Customers, Vendors, and Contacts. When you use document groups, you only need to specify an email address per group on the Customer, Vendor, or Contact.;
+                           ESP="Especifica el Grupo de documentos para la plantilla. El grupo de documentos se usa con destinatarios de correo electr¢nico y se especifica en Clientes, Proveedores y Contactos. Cuando usa Grupos de documentos, s¢lo necesita especificar una direcci¢n ";
+                           FRA=SpÇcifie le Groupe document pour le modäle. Le groupe document est utilisÇ avec les destinataires des e-mails et est spÇcifiÇ sur les clients, fournisseurs et contacts. Lorsque vous utilisez des groupes documents, il vous suffit de spÇcifier une adre;
+                           NLD=Specificeert de documentgroep voor de sjabloon. De documentgroep wordt gebruikt met e-mailontvangers en gespecificeerd op Klanten, Leveranciers en Contactpersonen. Wanneer u documentgroepen gebruikt, hoeft u alleen een e-mailadres per groep op te gev;
+                           NOR=Angir dokumentgruppen for malen. Dokumentgruppen brukes med e-postmottakere og spesifisert pÜ Kunder, Leverandõrer og Kontakter. NÜr du bruker dokumentgrupper, trenger du bare Ü spesifisere en e-postadresse per gruppe pÜ Kunden, Leverandõren eller Ko;
+                           SVE=Anger dokumentgruppen fîr mallen. Dokumentgruppen anvÑnds med e-postmottagare och specificeras pÜ kunder, leverantîrer och kontakter. NÑr du anvÑnder dokumentgrupper behîver du bara ange en e-postadress per grupp pÜ Kunden, Leverantîren eller Kontakt];
+                SourceExpr="Document Group" }
+
+    { 1000000007;3;Field  ;
+                ToolTipML=[DAN=Angiver, om Til emailadressen er obligatorisk, nÜr du Übner emailen.;
+                           DEU=Gibt an, ob die EmpfÑnger E-Mail-Adresse beim ôffnen der E-Mail obligatorisch ist.;
+                           ENU=Specifies if the To email address is mandatory when you open the email.;
+                           ESP=Especifica si la direcci¢n de correo electr¢nico Para es obligatoria cuando abre el correo electr¢nico.;
+                           FRA=SpÇcifie si l'adresse e-mail du destinataire est obligatoire lorsque vous ouvrez l'e-mail.;
+                           NLD=Geeft aan of het Aan e-mailadres verplicht is wanneer u de e-mail opent.;
+                           NOR=Angir om Til-e-postadressen er obligatorisk nÜr du Üpner e-posten.;
+                           SVE=Anger om e-postadressen Till Ñr obligatorisk nÑr du îppnar e-postmeddelandet.];
+                SourceExpr="E-Mail is Mandatory";
+                Importance=Additional }
+
+    { 1160040016;3;Field  ;
+                ToolTipML=[DAN=Angiver en fast cc modtager for emails.;
+                           DEU=Gibt einen festen Cc-EmpfÑnger fÅr die E-Mails an.;
+                           ENU=Specifies a fixed Cc recipient for the emails.;
+                           ESP=Especifica un destinatario CC fijo para los correos.;
+                           FRA=SpÇcifie un destinataire CC fixe pour les e-mails.;
+                           NLD=Specificeert een vaste CC-ontvanger voor de e-mails.;
+                           NOR=Angir en fast kopi-mottaker for e-postene.;
+                           SVE=Anger en fast CC-mottagare fîr e-postmeddelandena.];
+                SourceExpr="Fixed Cc Recipient(s)";
+                Importance=Additional }
+
+    { 1160040017;3;Field  ;
+                ToolTipML=[DAN=Angiver en fast bcc modtager for emails. Dette kan bruges til en intern emailadresse, som du vil sende og gemme alle emails til.;
+                           DEU=Gibt einen festen Bcc-EmpfÑnger fÅr die E-Mails an. Dies kann fÅr eine interne E-Mail-Adresse verwendet werden, an die Sie alle E-Mails senden und speichern mîchten.;
+                           ENU=Specifies a fixed Bcc recipient for the emails. This can be used for an internal email address to which you want to send and store all emails.;
+                           ESP=Especifica un destinatario CCO fijo para los correos. Esto se puede usar para una direcci¢n de correo interna a la que quiera enviar los correos para conservarlos.;
+                           FRA=SpÇcifie un destinataire BCC fixe pour les e-mails. Cela peut àtre utilisÇ pour une adresse e-mail interne Ö laquelle vous souhaitez envoyer afin de stocker tous les e-mails.;
+                           NLD=Specificeert een vaste Bcc-ontvanger voor de e-mails. Dit kunt u gebruiken voor een intern e-mailadres waarnaar u alle e-mails wilt sturen en opslaan.;
+                           NOR=Angir en fast Blindkopi-mottaker for e-postene. Denne kan brukes til en intern e-postadresse som du õnsker Ü sende og lagre alle e-poster til.;
+                           SVE=Anger en fast BCC-mottagare fîr e-postmeddelandena. Detta kan anvÑndas fîr en intern e-postadress som du vill skicka och lagra alla e-postmeddelanden till.];
+                SourceExpr="Fixed Bcc Recipient(s)";
+                Importance=Additional }
+
+    { 1000000009;3;Field  ;
+                ToolTipML=[DAN=Angiver testmodtagerens emailadresse for denne skabelon. NÜr testmodtager bruges, vil alle emails blive sendt til denne emailadresse. Hvis du õnsker en testmodtager til alle skabeloner, kan du sëtte dette op i Document Output opsëtning.;
+                           DEU=Gibt die E-Mail-Adresse des TestempfÑngers fÅr alle Vorlagen an. Wenn der TestempfÑnger verwendet wird, werden alle E-Mails an diese E-Mail-Adresse gesendet. Wenn Sie einen TestempfÑnger fÅr alle Vorlagen wÅnschen, kînnen Sie dies in der Document Out;
+                           ENU=Specifies the email address of the test recipient for all the templates. When Test Recipient is used, all emails will be sent to this email address. If you want a test recipient for all templates you can set this up in Document Output Setup.;
+                           ESP=Especifica el eMail del destinatario de pruebas para todas las plantillas. Cuando se utiliza Destinatario de Pruebas, todos los correos electr¢nicos se enviar†n a esta direcci¢n de correo electr¢nico. Si desea un destinatario de prueba para todas las;
+                           FRA=SpÇcifie l'adresse e-mail du destinataire test pour tous les modäles. Lorsque le destinataire test est utilisÇ, tous les e-mails seront envoyÇs Ö cette adresse e-mail. Si vous souhaitez un destinataire test pour tous les modäles, vous pouvez le confi;
+                           NLD=Specificeert het e-mailadres van de testontvanger voor alle sjablonen. Wanneer Testontvanger wordt gebruikt, worden alle e-mails naar dit e-mailadres verzonden. Als u een testontvanger wilt voor alle sjablonen, kunt u dit instellen in Document Output;
+                           NOR=Angir e-postadressen til testmottakeren for alle malene. NÜr testmottaker brukes, vil alle e-poster bli sendt til denne e-postadressen. Hvis du õnsker en testmottaker for alle maler kan du sette opp dette i Document Output Oppsett.;
+                           SVE=Anger e-postadressen till testmottagaren fîr alla mallar. NÑr Testmottagare anvÑnds kommer alla e-postmeddelanden att skickas till denna e-postadress. Om du vill ha en testmottagare fîr alla mallar kan du stÑlla in detta i Document Output Setup.];
+                SourceExpr="Test Recipient";
+                Importance=Additional }
+
+    { 1160040002;2;Group  ;
+                CaptionML=[DAN=Fra email;
+                           DEU=Von E-Mail;
+                           ENU=From email;
+                           ESP=From email;
+                           FRA=De l'e-mail;
+                           NLD=Van e-mail;
+                           NOR=Fra e-post;
+                           SVE=FrÜn e-post];
+                GroupType=Group }
+
+    { 1160040004;3;Field  ;
+                ToolTipML=[DAN=Angiver, hvordan fra (afsender) emailadressen til emailen findes. Fast: Emailadressen angivet i Fra emailadresse. Brugeropsëtning: Emailadressen angivet i brugeropsëtningstabellen. Sëlger fra brugeropsëtning: Email adresse pÜ sëlger. Brug fra email-a;
+                           DEU=Gibt an, wie die Absender-E-Mail-Adresse fÅr die E-Mail gefunden wird. Fest: Die in Absender-E-Mail-Adresse angegebene E-Mail-Adresse. Benutzer Einrichtung: Die E-Mail-Adresse in der Tabelle ≥Benutzereinrichtung . VerkÑufer aus der Benutzer Einrichtu;
+                           ENU=Specifies how to find the from (sender) email address for the email. Fixed: The email address specified in From E-Mail Address. User Setup: The email address in the User Setup table. Salesperson from User Setup: The email address setup on Salesperson. Use From E-Mail Address Field: Uses the email address field specified in the From E-Mail Address Field.;
+                           ESP=Especifica c¢mo encontrar la direcci¢n de correo electr¢nico del remitente para el correo electr¢nico. Fijo: la direcci¢n de correo electr¢nico especificada en Direcci¢n de correo electr¢nico Desde. Configuraci¢n de usuario: la direcci¢n de correo el;
+                           FRA=SpÇcifie comment trouver l'adresse e-mail de l'expÇditeur pour l'e-mail. Fixe: l'adresse e-mail spÇcifiÇe dans l'adresse e-mail de l'expÇditeur. Configuration l'utilisateurˇ: l'adresse e-mail dans la table de configuration de l'utilisateur. Vendeur d;
+                           NLD=Specificeert hoe het van (afzender) e-mailadres voor de e-mail kan worden gevonden. Vast: het e-mailadres dat is opgegeven in Van e-mailadres. Gebruikersinstellingen: het e-mailadres in de tabel Gebruikersinstellingen. Verkoper vanuit gebruikersinste;
+                           NOR=Angir hvordan du finner Fra (avsender)-e-postadressen for e-posten. Fast: E-postadressen angitt i Fra e-postadresse. Brukeroppsett: E-postadressen i brukeroppsetttabellen. Selger fra brukeroppsett: E-postadresseoppsettet pÜ selger. Bruk Fra e-postadr;
+                           SVE=Anger hur du hittar frÜn (avsÑndarens) e-postadress fîr e-postmeddelandet. Fixerat: E-postadressen som anges i FrÜn e-postadress. AnvÑndarinstÑllningar: E-postadressen i tabellen AnvÑndarinstÑllningar. SÑljare frÜn anvÑndarinstÑllning: E-postadressin];
+                SourceExpr="From E-Mail";
+                OnValidate=BEGIN
+                             FromEMailValidateEnabled();
+                           END;
+                            }
+
+    { 1160040005;3;Field  ;
+                ToolTipML=[DAN=Angiver fra (afsender) email adressen for emailen, hvis feltet Fra email er indstillet til Fast.;
+                           DEU=Gibt die Absender-E-Mail-Adresse der E-Mail an, wenn das Feld Absender E-Mail-Adresse auf Fest eingestellt ist.;
+                           ENU=Specifies the from (sender) email address of the email if the From E-Mail Field is set to Fixed.;
+                           ESP=Especifica la direcci¢n de eMail del remitente del correo electr¢nico (De:) si el Campo de Correo electr¢nico del remitente est† establecido en Fijo.;
+                           FRA=SpÇcifie l'adresse e-mail de l'expÇditeur de l'e-mail si le champ E-mail expÇditeur est dÇfini sur Fixe.;
+                           NLD=Specificeert het van (afzender) e-mailadres van de e-mail als het Van e-mailveld is ingesteld op Vast.;
+                           NOR=Angir Fra (avsender) e-postadressen til e-posten hvis Fra e-postfeltet er satt til Fast.;
+                           SVE=Anger frÜn (avsÑndarens) e-postadress fîr e-postmeddelandet om fÑltet FrÜn e-post Ñr instÑllt pÜ Fast.];
+                SourceExpr="From E-Mail Address";
+                Enabled=FixedFromEnabled }
+
+    { 1160040006;3;Field  ;
+                ToolTipML=[DAN=Angiver navnet pÜ afsenderen af emailen, hvis feltet Fra email er indstillet til Fast.;
+                           DEU=Gibt den Namen des Absenders der E-Mail an, wenn das Feld Absender E-Mail-Adresse auf Fest eingestellt ist.;
+                           ENU=Specifies the name of the sender of the email if the From E-Mail Field is set to Fixed.;
+                           ESP=Especifica el nombre del remitente del correo electr¢nico (De:) si el campo de Correo electr¢nico del remitente est† establecido en Fijo.;
+                           FRA=SpÇcifie le nom de l'expÇditeur de l'e-mail si le champ E-mail expÇditeur est dÇfini sur Fixe.;
+                           NLD=Specificeert de naam van de afzender van de e-mail als het Van e-mailveld is ingesteld op Vast.;
+                           NOR=Angir navnet pÜ avsenderen av e-posten hvis Fra e-postfeltet er satt til Fast.;
+                           SVE=Anger namnet pÜ avsÑndaren av e-postmeddelandet om fÑltet FrÜn e-post Ñr instÑllt pÜ Fast.];
+                SourceExpr="From E-Mail Name";
+                Enabled=FixedFromEnabled }
+
+    { 18  ;3   ;Field     ;
+                SourceExpr="Find from address on queue";
+                Enabled=FindFromAddressOnQueueEnabled }
+
+    { 15  ;3   ;Field     ;
+                SourceExpr=DOTableFieldArray.GetTableFieldCaption("From E-Mail Address Field");
+                CaptionClass='3,' + FIELDCAPTION("From E-Mail Address Field");
+                Enabled=FromAddressFieldEnabled;
+                OnAssistEdit=VAR
+                               Field@1001 : Record 2000000041;
+                               FieldsWithRelationPage@1000 : Page 6175316;
+                             BEGIN
+                               Field.SETRANGE(TableNo,"First Table in Report");
+                               FieldsWithRelationPage.SETTABLEVIEW(Field);
+                               FieldsWithRelationPage.RUNMODAL;
+                               IF FieldsWithRelationPage.OK THEN
+                                 "From E-Mail Address Field" := FieldsWithRelationPage.GetTableFieldArray;
+                             END;
+                              }
+
+    { 12  ;3   ;Field     ;
+                ToolTipML=[DAN=Angiver, om du vil vise fra-emailadressen, nÜr du Übner emailen i Business Central.;
+                           DEU=Gibt an, ob Sie die Absender-E-Mail-Adresse anzeigen mîchten, wenn Sie die E-Mail in Business Central îffnen.;
+                           ENU=Specifies if you want to show the from email address when opening the email in Business Central.;
+                           ESP=Especifica si desea mostrar la direcci¢n de correo electr¢nico del remitente al abrir el correo electr¢nico en Business Central.;
+                           FRA=SpÇcifie si vous souhaitez afficher l'adresse e-mail de l'expÇditeur lors de l'ouverture de l'e-mail dans Business Central.;
+                           NLD=Geeft aan of u het van e-mailadres wilt weergeven bij het openen van de e-mail in Business Central.;
+                           NOR=Angir om du vil vise Fra e-postadressen nÜr du Üpner e-posten i Business Central.;
+                           SVE=Anger om du vill visa frÜn-e-postadressen nÑr du îppnar e-postmeddelandet i Business Central.];
+                SourceExpr="Show From E-Mail Address" }
+
+    { 1160040001;2;Group  ;
+                Name=Advanced;
+                CaptionML=[DAN=Avanceret;
+                           DEU=Erweitert;
+                           ENU=Advanced;
+                           ESP=Avanzado;
+                           FRA=AvancÇ;
+                           NLD=Geavanceerd;
+                           NOR=Avansert;
+                           SVE=Avancerad];
+                GroupType=Group }
+
+    { 3   ;3   ;Field     ;
+                ToolTipML=[DAN=Angiver, hvordan emailen Übnes. Outlook: Emailen Übnes i Outlook. NAV: Emailen Übnes i NAV med Document Outputs HTML-editor.;
+                           DEU=Gibt an, wie die E-Mail geîffnet wird. Outlook: Die E-Mail wird in Outlook geîffnet. NAV: Die E-Mail wird in NAV mit dem HTML-Editor fÅr Dokumentausgaben geîffnet.;
+                           ENU=Specifies how the email is opened. Outlook: The email opens in Outlook. NAV: The email opens in NAV with the Document Outputs HTML editor.;
+                           ESP=Especifica c¢mo se abre el correo electr¢nico. Outlook: el correo electr¢nico se abre en Outlook. NAV: el correo electr¢nico se abre en NAV con el editor HTML de Document Output.;
+                           FRA=SpÇcifie comment l'e-mail est ouvert. Outlookˇ: l'e-mail s'ouvre dans Outlook. NAVˇ: l'e-mail s'ouvre dans NAV avec l'Çditeur HTML de Document Output;
+                           NLD=Geeft aan hoe de e-mail wordt geopend. Outlook: de e-mail wordt geopend in Outlook. NAV: de e-mail wordt geopend in NAV met de HTML-editor voor Document Output.;
+                           NOR=Angir hvordan e-posten Üpnes. Outlook: E-posten Üpnes i Outlook. NAV: E-posten Üpnes i NAV med Document Outputs HTML-editor.;
+                           SVE=Anger hur e-postmeddelandet îppnas. Outlook: E-postmeddelandet îppnas i Outlook. NAV: E-postmeddelandet îppnas i NAV med HTML-redigeraren fîr Document Output.];
+                SourceExpr="Open E-Mail with";
+                Importance=Additional }
+
+    { 11  ;3   ;Field     ;
+                ToolTipML=[DAN=Angiver, hvilken skabelon der skal bruges, nÜr du sender en email (ikke Übner email). Outlook: Outlook-skabelonen fra skabelonlinjen. HTML: Bruger HTML-skabelonen fra skabelonlinjen.;
+                           DEU=Gibt an, welche Vorlage beim Senden einer SMTP-E-Mail verwendet werden soll. Outlook: Die Outlook-Vorlage aus der Vorlagenzeile. HTML: Verwendet die HTML-Vorlage aus der Vorlagenzeile.;
+                           ENU=Specifies which template to use when sending a SMTP email. Outlook: The Outlook template from the template line. HTML: Uses the HTML template from the template line.;
+                           ESP=Especifica quÇ plantilla usar al enviar un correo electr¢nico SMTP. Outlook: la plantilla de Outlook de la l°nea de plantilla. HTML: utiliza la plantilla HTML de la l°nea de plantilla.;
+                           FRA=SpÇcifie le modäle Ö utiliser lors de l'envoi d'un e-mail SMTP. Outlookˇ: le modäle Outlook de la ligne de modäle. HTMLˇ: utilise le modäle HTML de la ligne de modäle.;
+                           NLD=Specificeert welke sjabloon moet worden gebruikt bij het verzenden van een SMTP-e-mail. Outlook: de Outlook-sjabloon uit de sjabloonregel. HTML: Gebruikt de HTML-sjabloon uit de sjabloonregel.;
+                           NOR=Angir hvilken mal som skal brukes nÜr du sender en SMTP-e-post. Outlook: Outlook-malen fra mallinjen. HTML: Bruker HTML-malen fra mallinjen.;
+                           SVE=Anger vilken mall som ska anvÑndas nÑr du skickar ett SMTP-e-postmeddelande. Outlook: Outlook-mallen frÜn mallraden. HTML: AnvÑnder HTML-mallen frÜn mallraden.];
+                SourceExpr="SMTP E-Mail Template";
+                Importance=Additional;
+                Visible=ShowSMTPTemplate }
+
+    { 1160040011;3;Field  ;
+                ToolTipML=[DAN=Angiver om denne skabelon kun skal sendes som en email, eller om den ogsÜ skal udskrives. Indstillingerne er Email, Email og udskriv, Udskriv og Spring over.;
+                           DEU=Legt fest, ob diese Vorlage nur als E-Mail versendet oder auch ausgedruckt werden soll. Die Optionen sind E-Mail, E-Mail und Drucken, Drucken, und öberspringen.;
+                           ENU=Specifies if you want this template to only be sent as an email or if it should also be printed. The options are E-Mail, E-Mail and Print, Print, and Skip.;
+                           ESP=Especifica si desea que esta plantilla se env°e s¢lo como email o si tambiÇn debe imprimirse. Las opciones son Correo electr¢nico, Correo electr¢nico e Imprimir, Imprimir y Omitir.;
+                           FRA=Indique si vous souhaitez que ce modäle soit envoyÇ uniquement sous forme d'e-mail ou s'il doit Çgalement àtre imprimÇ. Les options sont Envoyer email,Envoyer email et imprimer,Imprimer et Ignorer.;
+                           NLD=Geeft aan of u wilt dat deze sjabloon alleen als e-mail wordt verzonden of dat deze ook moet worden afgedrukt. De opties zijn E-mail, E-mail en Afdrukken, Afdrukken en Overslaan.;
+                           NOR=Angir om du õnsker at denne malen kun skal sendes som e-post eller om den ogsÜ skal skrives ut. Alternativene er E-post, E-post og skriv ut, Skriv ut og Hopp over.;
+                           SVE=Anger om du vill att denna mall endast ska skickas som e-post eller om den ocksÜ ska skrivas ut. Alternativen Ñr E-post, E-post och Skriv ut, Skriv ut och Hoppa îver.];
+                SourceExpr="On E-Mail (SMTP)";
+                Importance=Additional }
+
+    { 1000000011;3;Field  ;
+                ToolTipML=[DAN="Angiver, hvordan PDF-filen genereres. Den anbefalede metode er NAV-PDF. NAV-PDF: Business Centrals indbyggede PDF generering. NAV-Excel: Business Centrals indbyggede Excel generering (kan ikke bruges med rapporter, der bruger Word-layout). NAV-Word: ";
+                           DEU="Gibt an, wie die PDF-Datei generiert wird. Die empfohlene Methode ist NAV-PDF. NAV-PDF: Die integrierte PDF-Engine von Business Central. NAV-Excel: Die integrierte Excel-Engine von Business Central (kann nicht bei Berichten mit Word-Layout verwendet ";
+                           ENU=Specifies how the PDF file is generated. The recommended method is NAV-PDF. NAV-PDF: The Business Central's built-in PDF writer. NAV-Excel: Business Central's built-in Excel writer (can't be used with reports using Word layout). NAV-Word: Business Central's built-in Word writer. Document Output Setup: The PDF writer specified in Document Output Setup.;
+                           ESP=Especifica c¢mo se genera el archivo PDF. El mÇtodo recomendado es NAV-PDF. NAV-PDF: el generador de PDF integrado en Business Central. NAV-Excel: el generador de Excel integrado en Business Central (no se puede usar con informes que utilizan el dise;
+                           FRA=SpÇcifie comment le fichier PDF est gÇnÇrÇ. La mÇthode recommandÇe est NAV-PDF. NAV-PDF : le rÇdacteur PDF intÇgrÇ de Business Central. NAV-Excel : rÇdacteur Excel intÇgrÇ de Business Central (ne peut pas àtre utilisÇ avec des rapports utilisant la m;
+                           NLD="Specificeert hoe het PDF-bestand wordt gegenereerd. De aanbevolen methode is NAV-PDF. NAV-PDF: de ingebouwde PDF-writer van Business Central. NAV-Excel: de ingebouwde Excel-writer van Business Central (kan niet worden gebruikt met rapporten met Word ";
+                           NOR=Angir hvordan PDF-filen genereres. Den anbefalte metoden er NAV-PDF. NAV-PDF: Business Centrals innebygde PDF-skriver. NAV-Excel: Business Centrals innebygde Excel-skriver (kan ikke brukes med rapporter som bruker Word-layout). NAV-Word: Business Cen;
+                           SVE=Anger hur PDF-filen genereras. Den rekommenderade metoden Ñr NAV-PDF. NAV-PDF: Business Centrals inbyggda PDF-skrivare. NAV-Excel: Business Centrals inbyggda Excel-skrivare (kan inte anvÑndas med rapporter som anvÑnder Word-layout). NAV-Word: Busines];
+                SourceExpr=Engine;
+                Importance=Additional }
+
+    { 1000000020;3;Field  ;
+                ToolTipML=[DAN=Angiver SMTP serveren for skabelonen. Hvis feltet ikke er angivet, brugers standard SMTP indstillinger for dokumentoutput.;
+                           DEU=Gibt den SMTP-Server fÅr die Vorlage an. Wenn das Feld nicht angegeben ist, werden die standardmÑ·igen SMTP-Einstellungen von Document Output verwendet.;
+                           ENU=Specifies the SMTP server for the template. If the field is not specified it uses the standard Document Output SMTP settings.;
+                           ESP=Especifica el servidor SMTP para la plantilla. Si el campo no se especifica, utiliza la configuraci¢n SMTP est†ndar de Document Output.;
+                           FRA=SpÇcifie le serveur SMTP pour le modäle. Si le champ n'est pas spÇcifiÇ, les paramätres SMTP standard de Document Output sont utilisÇs.;
+                           NLD=Specificeert de SMTP-server voor de sjabloon. Als het veld niet is opgegeven, worden de standaard SMTP-instellingen voor Document Output gebruikt.;
+                           NOR=Angir SMTP-serveren for malen. Hvis feltet ikke er spesifisert, bruker det standard for Document Output SMTP innstillinger.;
+                           SVE=Anger SMTP-servern fîr mallen. Om fÑltet inte anges anvÑnds standardinstÑllningarna fîr Document Output SMTP.];
+                SourceExpr="SMTP Server";
+                Importance=Additional }
+
+    { 1000000004;1;Part   ;
+                Name=EMailTemplateLines;
+                SubPageLink=E-Mail Template Code=FIELD(Code);
+                PagePartID=Page6175306;
+                PartType=Page }
+
+    { 1160040012;1;Group  ;
+                CaptionML=[DAN=Relateret til;
+                           DEU=VerknÅpft mit;
+                           ENU=Linked to;
+                           ESP=Vinculado a;
+                           FRA=LiÇ au;
+                           NLD=Gekoppeld aan;
+                           NOR=Knyttet mot;
+                           SVE=Kopplad till];
+                GroupType=Group }
+
+    { 1160040013;2;Field  ;
+                ToolTipML=[DAN=Angiver den tabel (debitor eller kreditor), som skabelonen er knyttet til.;
+                           DEU=Gibt die Tabelle (Debbitor oder Kreditor) an, mit der diese Vorlage verknÅpft ist.;
+                           ENU=Specifies the table (customer or vendor) the template is linked to.;
+                           ESP=Especifica la tabla (cliente o proveedor) a la que est† vinculada la plantilla.;
+                           FRA=SpÇcifie la table (client ou fournisseur) Ö laquelle le modäle est liÇ.;
+                           NLD=Specificeert de tabel (klant of leverancier) waaraan de sjabloon is gekoppeld.;
+                           NOR=Spesifiserer tabellen (kunde eller leverandõr) malen er knyttet til.;
+                           SVE=Anger tabellen (kund eller leverantîr) som mallen Ñr lÑnkad till.];
+                SourceExpr="Linked to";
+                Importance=Promoted;
+                OnValidate=BEGIN
+                             CurrPage.UPDATE();
+                           END;
+                            }
+
+    { 1160040014;2;Field  ;
+                ToolTipML=[DAN=Angiver debitor- eller kreditornummeret afhëngigt af vërdien i feltet Relateret til.;
+                           DEU=Gibt die Debitor- oder Kreditornummer abhÑngig vom Wert im Feld VerknÅpft mit an.;
+                           ENU=Specifies the customer or vendor number depending on the value in the Linked to field.;
+                           ESP=Especifica el n£mero de cliente o proveedor seg£n el valor del campo Vinculado a.;
+                           FRA=SpÇcifie le numÇro client ou fournisseur en fonction de la valeur champ LiÇ au.;
+                           NLD=Specificeert het klant- of leveranciernummer, afhankelijk van de waarde in het veld Gekoppeld aan.;
+                           NOR=Angir kunde- eller leverandõrnummer avhengig av verdien i feltet Koblet til felt.;
+                           SVE=Anger kund- eller leverantîrsnummer beroende pÜ vÑrdet i fÑltet LÑnkad till.];
+                SourceExpr="Linked to Field No.";
+                LookupPageID=CDO Field List;
+                OnValidate=BEGIN
+                             CurrPage.UPDATE();
+                           END;
+
+                OnLookup=VAR
+                           Field@1160040000 : Record 2000000041;
+                         BEGIN
+                           TESTFIELD("First Table in Report");
+                           TESTFIELD("Linked to");
+                           Field.TableNo := "First Table in Report";
+                           Field."No." := "Linked to Field No.";
+                           Field.SETRANGE(TableNo,"First Table in Report");
+                           CASE "Linked to" OF
+                             "Linked to"::Customer:
+                               Field.SETRANGE(RelationTableNo,DATABASE::Customer);
+                             "Linked to"::Vendor:
+                               Field.SETRANGE(RelationTableNo,DATABASE::Vendor);
+                           END;
+                           IF PAGE.RUNMODAL(PAGE::"CDO Field List",Field) = ACTION::LookupOK THEN BEGIN
+                             VALIDATE("Linked to Field No.",Field."No.");
+                             CurrPage.UPDATE();
+                           END;
+                         END;
+                          }
+
+    { 1160040015;2;Field  ;
+                ToolTipML=[DAN=Angiver feltnavn, hvis du har indtastet debitor- eller kreditornummeret i Relateret til feltnr.;
+                           DEU=Gibt die Feldbezeichnung an, wenn Sie die Debitor- oder Kreditornummer in "VerknÅpft mit Feldnr." eingegeben haben.;
+                           ENU=Specifies the field caption if you entered the customer or vendor number in Linked to Field No.;
+                           ESP=Especifica el t°tulo del campo si introdujo el n£mero de cliente o proveedor en Vinculado a No. de campo.;
+                           FRA=SpÇcifie la lÇgende du champ si vous avez saisi le numÇro client ou fournisseur dans LiÇ au n¯ champ.;
+                           NLD=Specificeert het veldbijschrift als u het klant- of leveranciernummer heeft ingevoerd in Gekoppeld aan veldnr.;
+                           NOR=Angir felt teksten hvis du oppga kunde- eller leverandõrnummeret i Koblet til feltnr.;
+                           SVE=Anger fÑlttexten om du angav kund- eller leverantîrsnumret i LÑnkat till fÑltnr.];
+                SourceExpr="Linked to Field Caption" }
+
+    { 31  ;1   ;Group     ;
+                CaptionML=[DAN=Email log;
+                           DEU=Protokoll;
+                           ENU=Log;
+                           ESP=Log;
+                           FRA=Journal;
+                           NLD=Log;
+                           NOR=Logg;
+                           SVE=Logg];
+                GroupType=Group }
+
+    { 1160040007;2;Field  ;
+                ToolTipML=[DAN=Angiver, om du vil logge emails, som Document Output udskriver, og de elektroniske dokumenter, der er sendt. Loggen gemmes i Email-log-tabellen.;
+                           DEU=Gibt an, ob Sie die von Document Output gedruckten E-Mails und die gesendeten elektronischen Dokumente protokollieren mîchten. Das Protokoll wird in der E-Mail-Protokolltabelle gespeichert.;
+                           ENU=Specifies if you want to log the emails that Document Output prints and the electronic documents sent. The log is stored in the E-Mail Log table.;
+                           ESP=Especifica si desea registrar los correos electr¢nicos que imprime Document Output y los documentos electr¢nicos enviados. El registro se almacena en la tabla Registro de correo electr¢nico.;
+                           FRA=Indique si vous souhaitez consigner les e-mails imprimÇs par Document Output et les documents Çlectroniques envoyÇs. Le journal est stockÇ dans la table Journal e-mail.;
+                           NLD=Geeft aan of u de e-mails die Document Output afdrukt en de verzonden elektronische documenten wilt loggen. Het logboek wordt opgeslagen in de tabel E-maillogboek.;
+                           NOR=Angir om du vil logge e-postene som Document Output skriver ut og de elektroniske dokumentene som sendes. Loggen lagres i e-postloggtabellen.;
+                           SVE=Anger om du vill logga de e-postmeddelanden som Document Output skriver ut och de elektroniska dokument som skickas. Loggen lagras i tabellen E-postlogg.];
+                SourceExpr="Log E-Mails";
+                Importance=Promoted }
+
+    { 1160040018;2;Field  ;
+                ToolTipML=[DAN=Angiver, hvor lënge du vil gemme loggen for denne skabelon. Eksempler: -1M (gemmer log i 1 mÜned), -6M (gemmer log i 6 mÜneder), -1Y (gemmer log i 1 Ür).;
+                           DEU=Gibt an, wie lange Sie das Protokoll fÅr diese Vorlage speichern mîchten. Beispiele: -1M (speichert Protokoll fÅr 1 Monat), -6M (speichert Protokoll fÅr 6 Monate), -1Y (speichert Protokoll fÅr 1 Jahr).;
+                           ENU=Specifies for how long you want to save the log for this template. Examples: -1M (saves log for 1 month), -6M (saves log for 6 month), -1Y (saves log for 1 year).;
+                           ESP=Especifica durante cu†nto tiempo desea guardar el registro para esta plantilla. Ejemplos: -1M (registro guardado durante 1 mes), -6M (guardado durante 6 meses), -1Y (durante 1 a§o).;
+                           FRA=SpÇcifie la durÇe durant laquelle vous souhaitez sauvegarder le journal pour ce modäle. Exemples : -1M (enregistre le journal pendant 1 mois), -6M (enregistre le journal pendant 6 mois), -1Y (enregistre le journal pendant 1 an).;
+                           NLD=Geeft aan hoe lang u het logboek voor deze sjabloon wilt bewaren. Voorbeelden: -1M (slaat logboek op voor 1 maand), -6M (slaat logboek op voor 6 maanden), -1Y (slaat logboek op voor 1 jaar).;
+                           NOR=Angir hvor lenge du vil lagre loggen for denne malen. Eksempler: -1M (lagrer logg i 1 mÜned), -6M (lagrer logg i 6 mÜneder), -1Y (lagrer logg i 1 Ür).;
+                           SVE=Anger hur lÑnge du vill spara loggen fîr denna mall. Exempel: -1M (sparar logg i 1 mÜnad), -6M (sparar logg i 6 mÜnader), -1è (sparar logg i 1 Ür).];
+                SourceExpr="Keep E-Mail log for" }
+
+    { 8   ;1   ;Group     ;
+                CaptionML=[DAN=Saml dokumenter;
+                           DEU=Dokumente zusammenfÅgen;
+                           ENU=Combine documents;
+                           ESP=Combine documents;
+                           FRA=Combiner documents;
+                           NLD=Voeg documenten samen;
+                           NOR=Kombiner dokumenter;
+                           SVE=Kombinera dokument];
+                GroupType=Group }
+
+    { 9   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, om du vil samle alle dokumenter for den samme debitor i en PDF. Angiv feltet, for eksempel Fakturer-til debitornr. eller kundenr., der giver dig mulighed for at filtrere alle dokumenter til den samme debitor.;
+                           DEU=Gibt an, ob Sie alle Dokumente fÅr denselben Kunden in einem PDF zusammenfassen mîchten. Geben Sie das Feld an (z. B. ≥Rech. an Deb.-Nr.  oder ≥Verk. an Deb.-Nr. ) mit dem Sie nach allen Dokumenten desselben Debitors filtern kînnen;
+                           ENU=Specifies if you want to combine all documents for the same customer in one PDF. Specify the field, for example, Bill-to Customer No. or Sell-to Customer No., that enables you to filter for all documents to the same customer;
+                           ESP=Especifica si desea combinar todos los documentos del mismo cliente en un PDF. Especifique el campo, por ejemplo, Facturar-a No. cliente o N£mero de cliente de venta, que le permite filtrar todos los documentos para el mismo cliente;
+                           FRA=SpÇcifie si vous voulez combiner tous les documents pour le màme client dans un PDF. SpÇcifiez dans le champ, par exemple, N¯ client facturÇ ou N¯ donneur d'ordre, qui vous permet de filtrer pour tous les documents au màme client;
+                           NLD=Geeft aan of u alle documenten voor dezelfde klant in ÇÇn PDF wilt samenvoegen. Geef het veld op, bijvoorbeeld Factuurklant of Verkoop-aan klantnummer, waarmee u kunt filteren op alle documenten naar dezelfde klant;
+                           NOR=Angir om du õnsker Ü kombinere alle dokumenter for samme kunde i Çn PDF. Spesifiser feltet, for eksempel Faktura-til-kundenr. eller Selg-til-kundenr., som lar deg filtrere for alle dokumenter til samme kunde;
+                           SVE=Anger om du vill kombinera alla dokument fîr samma kund i en PDF. Ange fÑltet, till exempel Bill-to Customer No. eller Sell-to Customer No., som gîr att du kan filtrera efter alla dokument till samma kund];
+                SourceExpr="Combine Documents to one PDF" }
+
+    { 10  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver feltnavnet for det felt, der er angivet i Saml dokumenter til en PDF.;
+                           DEU=Gibt die Feldbeschriftung fÅr das Feld an, dass in Dokumente zu einem PDF zusammenfÅgen angegeben ist.;
+                           ENU=Specifies the field caption for the field specified in Combine Documents to one PDF.;
+                           ESP=Especifica el t°tulo de campo para el campo especificado en Combinar documentos en un PDF.;
+                           FRA=SpÇcifie la lÇgende de champ pour le champ spÇcifiÇ dans Joindre les documents dans un seul PDF.;
+                           NLD=Specificeert het veldbijschrift voor het veld dat is opgegeven in Documenten samevoegen tot ÇÇn PDF.;
+                           NOR=Angir feltnavnet for feltet angitt i Kombiner dokumenter til Çn PDF.;
+                           SVE=Anger fÑlttexten fîr fÑltet som anges i Kombinera dokument till en PDF.];
+                SourceExpr="Comb.Docs.to one PDF Field Ca.";
+                Importance=Promoted }
+
+    { 30  ;1   ;Group     ;
+                CaptionML=[DAN=Dokument mappe;
+                           DEU=Dokumentenordner;
+                           ENU=Document folder;
+                           ESP=Document folder;
+                           FRA=Dossier de documents;
+                           NLD=Documentenmap;
+                           NOR=Dokument mappe;
+                           SVE=Dokumentmapp];
+                GroupType=Group }
+
+    { 1000000038;2;Field  ;
+                ToolTipML=[DAN=Angiver, hvor PDF-filer skal gemmes, hvis du vil have dem gemt. Typisk vil du bruge en netvërkssti til dette formÜl. Du kan bruge flettefelter i stien. Dette kan ogsÜ angives i Document Output opsëtning.;
+                           DEU=Gibt an, wo PDF-Dateien gespeichert werden sollen, wenn Sie sie speichern mîchten. Normalerweise wÅrden Sie zu diesem Zweck eine Netzwerkfreigabe verwenden. Sie kînnen Seriendruckfelder im Pfad verwenden. Dies kann auch in der Document Output Einrich;
+                           ENU=Specifies where to store PDF files if you want them stored. Typically, you would use a network share for this purpose. You can use merge fields in the path. This can also be specified in Document Output Setup.;
+                           ESP=Especifica d¢nde almacenar archivos PDF si desea conservarlos. Por lo general, deber°a usar un recurso compartido de red para ello. Puede fusionar campos en la ruta. Esto tambiÇn se puede especificar en Configuraci¢n de Document Output.;
+                           FRA=SpÇcifie oó stocker les fichiers PDF si vous souhaitez qu'ils soient stockÇs. En rägle gÇnÇrale, vous utiliserez un partage rÇseau Ö cette fin. Vous pouvez utiliser des champs de fusion dans le chemin. Cela peut Çgalement àtre spÇcifiÇ dans Configura;
+                           NLD=Specificeert waar PDF-bestanden moeten worden opgeslagen als u ze wilt opslaan. Meestal gebruikt u hiervoor een netwerkshare. U kunt samenvoegvelden in het pad gebruiken. Dit kan ook worden opgegeven in Document output Instellingen.;
+                           NOR=Angir hvor PDF-filer skal lagres hvis du vil at de skal lagres. Vanligvis vil du bruke en nettverksdeling til dette formÜlet. Du kan bruke flettefelt i banen. Dette kan ogsÜ spesifiseres i Document Output Oppsett.;
+                           SVE=Anger var PDF-filer ska lagras om du vill att de ska lagras. Vanligtvis skulle du anvÑnda en nÑtverksresurs fîr detta ÑndamÜl. Du kan anvÑnda sammanslagningsfÑlt i sîkvÑgen. Detta kan ocksÜ anges i Document Output instÑllningar.];
+                SourceExpr="Document Folder";
+                Importance=Promoted }
+
+    { 1160040003;2;Field  ;
+                ToolTipML=[DAN=Angiver, hvis du ikke õnsker at gemme PDF filer for denne skabelon. Dette bruges typisk, nÜr dokumentmappen er sat op i Document Output opsëtning.;
+                           DEU=Gibt an, ob Sie keine PDF-Dateien fÅr diese Vorlage speichern mîchten. Dies wird normalerweise verwendet, wenn der Dokumentenordner in der Document Output Einrichtung gesetzt ist.;
+                           ENU=Specifies if you do not want to store PDF files for this template. This is typically used when the Document Folder is set up in Document Output Setup.;
+                           ESP=Especifica si no desea almacenar archivos PDF para esta plantilla. Esto se usa normalmente cuando la carpeta de documentos est† configurada en Configuraci¢n de Document Output.;
+                           FRA=Indique si vous ne souhaitez pas stocker de fichiers PDF pour ce modäle. Ceci est gÇnÇralement utilisÇ lorsque le dossier de documents est configurÇ dans Configuration Document Output.;
+                           NLD=Geeft aan of u geen PDF-bestanden voor deze sjabloon wilt opslaan. Dit wordt meestal gebruikt wanneer de documentmap is ingesteld in Document output Instellingen.;
+                           NOR=Spesifiserer om du ikke vil lagre PDF-filer for denne malen. Dette brukes vanligvis nÜr mappen er satt opp i Document Output Oppsett.;
+                           SVE=Anger om du inte vill lagra PDF-filer fîr denna mall. Detta anvÑnds vanligtvis nÑr dokumentmappen Ñr instÑlld i Document Output instÑllningar.];
+                SourceExpr="Do Not Save to Document Folder" }
+
+    { 1160040020;1;Group  ;
+                CaptionML=[DAN=Signer PDF;
+                           DEU=PDF signieren;
+                           ENU=Sign PDF;
+                           ESP=Firmar PDF;
+                           FRA=Signature PDF;
+                           NLD=Teken PDF;
+                           NOR=Signer PDF;
+                           SVE=Underteckna PDF];
+                GroupType=Group }
+
+    { 1160040025;2;Field  ;
+                CaptionML=[DAN=Certifikat importeret;
+                           DEU=Zertifikate importiert;
+                           ENU=Certificate imported;
+                           ESP=Certificado importado;
+                           FRA=Certificat importÇ;
+                           NLD=Certificaat is geimporteerd;
+                           NOR=Sertifikat importert;
+                           SVE=Certifikat som importeras];
+                SourceExpr=PDFSignCertificateExists;
+                Importance=Promoted;
+                Editable=FALSE }
+
+    { 1160040027;2;Field  ;
+                ToolTipML=[DAN=Angiver filnavnet pÜ det certifikat, der bruges til at signere PDFen.;
+                           DEU=Gibt den Dateinamen des Zertifikats an, das zum Signieren der PDF-Datei verwendet wird.;
+                           ENU=Specifies the filename of the certificate used to sign the PDF.;
+                           ESP=Especifica el nombre de archivo del certificado utilizado para firmar el PDF.;
+                           FRA=SpÇcifie le nom de fichier du certificat utilisÇ pour signer le PDF.;
+                           NLD=Specificeert de bestandsnaam van het certificaat dat wordt gebruikt om de PDF te ondertekenen.;
+                           NOR=Angir filnavnet til sertifikatet som brukes til Ü signere PDF-en.;
+                           SVE=Anger filnamnet pÜ certifikatet som anvÑnds fîr att signera PDF-filen.];
+                SourceExpr="PDF Sign File Name" }
+
+    { 1160040021;2;Field  ;
+                ExtendedDatatype=Masked;
+                ToolTipML=[DAN=Angiver adgangskoden til certifikatfilen.;
+                           DEU=Gibt das Passwort fÅr die Zertifikatsdatei an, die unter PDF-Signaturdateiname angegeben ist.;
+                           ENU=Specifies the password for the certificate file specified in PDF Sign File Name.;
+                           ESP=Especifica la contrase§a para el archivo de certificado especificado en Nombre de archivo de firma de PDF.;
+                           FRA=SpÇcifie le mot de passe du fichier de certificat spÇcifiÇ dans Nom fichier signature PDF.;
+                           NLD=Specificeert het wachtwoord voor het certificaatbestand dat is opgegeven in PDF Sign-bestandsnaam.;
+                           NOR=Angir passordet for sertifikatfilen spesifisert i PDF Sign File Name.;
+                           SVE=Anger lîsenordet fîr certifikatfilen som anges i PDF Sign File Name.];
+                SourceExpr="PDF Sign Password" }
+
+    { 1160040022;2;Field  ;
+                ToolTipML=[DAN=Angiver Ürsagen til at signere PDFen.;
+                           DEU=Gibt den Grund fÅr das Signieren der PDF-Datei an.;
+                           ENU=Specifies the reason for signing the PDF.;
+                           ESP=Especifica el motivo para firmar el PDF.;
+                           FRA=SpÇcifie la raison de la signature du PDF.;
+                           NLD=Specificeert de reden voor het ondertekenen van de PDF.;
+                           NOR=Angir Ürsaken til at PDF-en signeres.;
+                           SVE=Anger anledningen till att PDF-filen signeras.];
+                SourceExpr="PDF Sign Reason" }
+
+    { 1160040023;2;Field  ;
+                ToolTipML=[DAN=Angiver lokation til at signere PDFen.;
+                           DEU=Gibt die Position fÅr das Signieren der PDF-Datei an.;
+                           ENU=Specifies the location for signing of the PDF.;
+                           ESP=Especifica la ubicaci¢n para la firma del PDF.;
+                           FRA=SpÇcifie l'emplacement de signature du PDF.;
+                           NLD=Specificeert de locatie voor ondertekening van de PDF.;
+                           NOR=Angir plasseringen for signering av PDF-en.;
+                           SVE=Anger platsen fîr signering av PDF:en.];
+                SourceExpr="PDF Sign Location" }
+
+    { 23  ;1   ;Group     ;
+                CaptionML=[DAN=Email vedhëftede filer;
+                           DEU=E-Mail AnhÑnge;
+                           ENU=Email attachments;
+                           ESP=Email attachments;
+                           FRA=Piäces jointes e-mail;
+                           NLD=E-mail bijlagen;
+                           NOR=E-postvedlegg;
+                           SVE=E-postbilagor];
+                GroupType=Group }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Use reports for email attachm." }
+
+    { 19  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, om du vil tilfõje vedhëftede dokumenter, sÜsom tegninger eller specifikationer, til emailen. Du kan angive, hvilke dokumenter der skal tilfõjes til emailen i feltet Dokument vedhëftninger filter pÜ skabelonlinjen.;
+                           DEU=Gibt an, ob Sie der E-Mail DokumentanhÑnge wie Zeichnungen oder Spezifikationen hinzufÅgen mîchten. Welche Dokumente der E-Mail hinzugefÅgt werden sollen, kînnen Sie im Feld Filter fÅr DokumentenanhÑnge in der Vorlagen-Zeile festlegen.;
+                           ENU=Specifies if you want to add document attachments, such as drawings or specifications, to the email. You can specify which documents should be added to the email in the Document Attachments Filter field on the template line.;
+                           ESP=Especifica si desea agregar documentos adjuntos, como diagramas o especificaciones, al correo electr¢nico. Puede especificar quÇ documentos deben agregarse al email en el campo Filtro de documentos adjuntos en la l°nea de la plantilla.;
+                           FRA=Indique si vous souhaitez ajouter des piäces jointes de document, telles que des dessins ou des spÇcifications, Ö l'e-mail. Vous pouvez spÇcifier les documents Ö ajouter Ö l'e-mail dans le champ Filtre piäces jointes document sur la ligne du modäle.;
+                           NLD=Geeft aan of u documentbijlagen, zoals tekeningen of specificaties, aan de e-mail wilt toevoegen. U kunt aangeven welke documenten aan de e-mail moeten worden toegevoegd in het veld Documentbijlagenfilter op de sjabloonregel.;
+                           NOR=Angir om du vil legge til dokumentvedlegg, som tegninger eller spesifikasjoner, i e-posten. Du kan spesifisere hvilke dokumenter som skal legges til i e-posten i feltet Dokumentvedleggs-filter pÜ mallinjen.;
+                           SVE=Anger om du vill lÑgga till dokumentbilagor, sÜsom ritningar eller specifikationer, till e-postmeddelandet. Du kan ange vilka dokument som ska lÑggas till i e-postmeddelandet i fÑltet Filter fîr dokumentbilagor pÜ mallraden.];
+                SourceExpr="Include Document Attachements" }
+
+    { 22  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, om du vil tilfõje vedhëftede dokumentlinjer, sÜsom tegninger eller specifikationer, til emailen. Du kan angive, hvilke dokumenter der skal tilfõjes til emailen i feltet Dokument vedhëftninger filter pÜ skabelonlinjen.;
+                           DEU=Gibt an, ob Sie der E-Mail DokumentenzeilenanhÑnge wie Zeichnungen oder Spezifikationen hinzufÅgen mîchten. Welche Dokumente der E-Mail hinzugefÅgt werden sollen, kînnen Sie im Feld Filter fÅr DokumentenanhÑnge in der Vorlagen-Zeile festlegen.;
+                           ENU=Specifies if you want to add document line attachments, such as drawings or specifications, to the email. You can specify which documents should be added to the email in the Document Attachments Filter field on the template line.;
+                           ESP=Especifica si desea agregar documentos adjuntosa la l°nea, como diagramas o especificaciones, al correo electr¢nico. Puede especificar quÇ documentos deben agregarse al email en el campo Filtro de documentos adjuntos en la l°nea de la plantilla.;
+                           FRA=Indique si vous souhaitez ajouter des piäces jointes de ligne de document, telles que des dessins ou des spÇcifications, Ö l'e-mail. Vous pouvez spÇcifier les documents Ö ajouter Ö l'e-mail dans le champ Filtre piäces jointes document sur la ligne du;
+                           NLD=Geeft aan of u documentregel bijlagen, zoals tekeningen of specificaties, aan de e-mail wilt toevoegen. U kunt aangeven welke documenten aan de e-mail moeten worden toegevoegd in het veld Documentbijlagenfilter op de sjabloonregel.;
+                           NOR=Angir om du vil legge til dokumentlinjevedlegg, som tegninger eller spesifikasjoner, i e-posten. Du kan spesifisere hvilke dokumenter som skal legges til i e-posten i feltet Dokumentvedleggs-filter pÜ mallinjen.;
+                           SVE=Anger om du vill lÑgga till bilagor till dokumentrader, sÜsom ritningar eller specifikationer, till e-postmeddelandet. Du kan ange vilka dokument som ska lÑggas till i e-postmeddelandet i fÑltet Filter fîr dokumentbilagor pÜ mallraden.];
+                SourceExpr="Include Doc. Line Attachments" }
+
+    { 20  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, om du vil komprimere de vedhëftede dokumenter til en ZIP fil.;
+                           DEU=Gibt an, ob Sie die angehÑngten Dokumente in eine ZIP-Datei komprimieren mîchten.;
+                           ENU=Specifies if you want to compress the attached documents into one ZIP file.;
+                           ESP=Especifica si desea comprimir los documentos adjuntos en un archivo ZIP.;
+                           FRA=Indique si vous souhaitez compresser les documents joints dans un seul fichier ZIP.;
+                           NLD=Geeft aan of u de bijgevoegde documenten in ÇÇn ZIP-bestand wilt comprimeren.;
+                           NOR=Angir om du vil komprimere de vedlagte dokumentene til Çn ZIP-fil.;
+                           SVE=Anger om du vill komprimera de bifogade dokumenten till en ZIP-fil.];
+                SourceExpr="Zip Document Attachments" }
+
+    { 21  ;2   ;Field     ;
+                ExtendedDatatype=Masked;
+                ToolTipML=[DAN=Angiver adgangskoden, der bruges til at beskytte pdf'en. Klik pÜ knappen for at vise adgangskoden.;
+                           DEU=Gibt das Kennwort an, das zum SchÅtzen der PDF-Datei verwendet wird. Verwenden Sie den Drilldown-Button, um das Passwort anzuzeigen.;
+                           ENU=Specifies the password that is used to protect the PDF. Use the drill down button to show the password.;
+                           ESP=Especifica la contrase§a que se utiliza para proteger el PDF. Utilice el bot¢n de desplegado para mostrar la contrase§a.;
+                           FRA=SpÇcifie le mot de passe utilisÇ pour protÇger le PDF. Utilisez le bouton d'exploration pour afficher le mot de passe.;
+                           NLD=Specificeert het wachtwoord dat wordt gebruikt om de PDF te beveiligen. Gebruik de drill-down-knop om het wachtwoord weer te geven.;
+                           NOR=Angir passordet som brukes til Ü beskytte PDF. Bruk drill down-knappen for Ü vise passordet.;
+                           SVE=Anger lîsenordet som anvÑnds fîr att skydda PDF-filen. AnvÑnd drill down-knappen fîr att visa lîsenordet.];
+                SourceExpr="PDF Password";
+                OnValidate=BEGIN
+                              CALCFIELDS("PDF Sign Certificate");
+                              IF "PDF Sign Certificate".HASVALUE THEN
+                               ERROR(ErrorPdfPasswordAndCertificate);
+                           END;
+
+                OnDrillDown=BEGIN
+                              IF "PDF Password" <> '' THEN
+                                MESSAGE("PDF Password");
+                            END;
+                             }
+
+    { 25  ;0   ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 24  ;1   ;Part      ;
+                SubPageLink=E-Mail Template Code=FIELD(Code);
+                PagePartID=Page6175426;
+                PartType=Page }
+
+    { 26  ;1   ;Part      ;
+                SubPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                            Language Code=FIELD(Language Code),
+                            Variant Value Code=FIELD(Template Variant Value Code);
+                PagePartID=Page6175331;
+                ProviderID=1000000004;
+                PartType=Page }
+
+    { 27  ;1   ;Part      ;
+                SubPageView=SORTING(E-Mail Template Code,Language Code,Template Variant Value Code);
+                SubPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                            Language Code=FIELD(Language Code),
+                            Template Variant Value Code=FIELD(Template Variant Value Code);
+                PagePartID=Page6175314;
+                ProviderID=1000000004;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1060000 : TextConst 'DAN=Der bliver kun sendt emails til %1 pÜ denne skabelon.;DEU=E-Mails werden mit dieser Vorlage nur an %1 gesendet.;ENU=E-Mails are only sent to %1 with this Template.;ESP=Los correos se enviar†n solo a %1 con esta plantilla.;FRA=E-mails sont envoyÇs uniquement aux %1 avec ce modäle.;NLD=E-mails worden alleen verzonden aan %1 met dit sjabloon.;NOR=E-post blir bare sendt til %1 med denne malen.;SVE=E-post skickas enadst till %1 med den hÑr mallen.';
+      DOTableFieldArray@1160040000 : Codeunit 6175294;
+      TemplateVariantFieldNoEditable@1160040001 : Boolean;
+      DimCodeEditable@1160040002 : Boolean;
+      PDFSignCertificateExists@1160040003 : Boolean;
+      DefaultEMailAddressEnabled@1000 : Boolean;
+      DefaultBillToEMailAddressEnabled@1001 : Boolean;
+      ShowSMTPTemplate@1002 : Boolean;
+      FindFromAddressOnQueueEnabled@1009 : Boolean;
+      FixedFromEnabled@1003 : Boolean;
+      FromAddressFieldEnabled@1004 : Boolean;
+      ErrorPdfPasswordAndCertificate@1005 : TextConst 'DAN=Du kan ikke anvende en digital signatur og adgangskodebeskytte Pdf''en pÜ samme tid.;DEU=Sie kînnen nicht gleichzeitig eine digitale Signatur und ein Passwort zum Schutz der PDF verwenden.;ENU=You cannot apply a digital signature and password protect the PDF at the same time.;ESP=No puede aplicar una firma digital y proteger el PDF con contrase§a al mismo tiempo.;FRA=Vous ne pouvez pas appliquer simultanÇment une signature Çlectronique et un mot de passe pour protÇger le PDF.;NLD=U kunt niet tegelijkertijd een digitale handtekening toepassen en de PDF beveiligen met een wachtwoord.;NOR=Du kan ikke bruke en digital signatur og passordbeskytte PDF-en samtidig.;SVE=Du kan inte anvÑnda en digital signatur och lîsenordsskydda PDF-filen samtidigt.';
+      ReportSelectionEnabled@1006 : Boolean;
+      ReportIDEnabled@1007 : Boolean;
+      ReportSelectionUsage@1008 : Text[100];
+      ReportName@1012 : Text;
+      TemplateTableName@1013 : Text;
+      TemplateVariantFieldName@1014 : Text;
+
+    [External]
+    PROCEDURE SetEditableFields@1160040001();
+    BEGIN
+      ReportSelectionEnabled := ("Report-ID" = 0);
+      ReportIDEnabled := ("Report Selection Usage" = "Report Selection Usage"::" ");
+      IF "Report Selection Usage" <> "Report Selection Usage"::" " THEN
+        ReportSelectionEnabled := TRUE;
+      IF "Report-ID" <> 0 THEN
+        ReportIDEnabled := TRUE;
+      TemplateVariantFieldNoEditable := ("Dimension Code" = '');
+      DimCodeEditable := ("Template Variant Field No." = 0);
+    END;
+
+    [External]
+    PROCEDURE GetDefaultEMailAddressEnabled@1() : Boolean;
+    BEGIN
+      EXIT(
+        "First Table in Report" IN[
+          DATABASE::Customer,
+          DATABASE::"Sales Header",
+          DATABASE::"Sales Shipment Header",
+          DATABASE::"Sales Invoice Header",
+          DATABASE::"Sales Cr.Memo Header",
+          DATABASE::"Issued Reminder Header",
+          DATABASE::"Issued Fin. Charge Memo Header",
+          DATABASE::"Return Receipt Header",
+          DATABASE::"Purchase Header",
+          DATABASE::"Purch. Rcpt. Header",
+          DATABASE::"Purch. Inv. Header",
+          DATABASE::"Purch. Cr. Memo Hdr.",
+          DATABASE::"Service Contract Header",
+          DATABASE::"Service Header",
+          DATABASE::"Service Item Line",
+          DATABASE::"Service Shipment Header",
+          DATABASE::"Service Invoice Header",
+          DATABASE::"Service Cr.Memo Header"]);
+    END;
+
+    [External]
+    PROCEDURE GetBillToDefaultEMailAddressEnabled@2() : Boolean;
+    BEGIN
+      EXIT(
+        "First Table in Report" IN[
+          DATABASE::"Sales Header",
+          DATABASE::"Sales Shipment Header",
+          DATABASE::"Sales Invoice Header",
+          DATABASE::"Sales Cr.Memo Header",
+          DATABASE::"Return Receipt Header",
+          DATABASE::"Purchase Header",
+          DATABASE::"Purch. Rcpt. Header",
+          DATABASE::"Purch. Inv. Header",
+          DATABASE::"Purch. Cr. Memo Hdr.",
+          DATABASE::"Service Contract Header",
+          DATABASE::"Service Header",
+          DATABASE::"Service Shipment Header",
+          DATABASE::"Service Invoice Header",
+          DATABASE::"Service Cr.Memo Header"]);
+    END;
+
+    LOCAL PROCEDURE FromEMailValidateEnabled@3();
+    BEGIN
+      FindFromAddressOnQueueEnabled := ("From E-Mail" IN["From E-Mail"::"User Setup","From E-Mail"::"Salesperson from User Setup"]);
+      FixedFromEnabled := ("From E-Mail" = "From E-Mail"::Fixed);
+      FromAddressFieldEnabled := ("From E-Mail" = "From E-Mail"::"Use From E-Mail Address Field");
+    END;
+
+    LOCAL PROCEDURE GetPageCaption@4() : Text;
+    BEGIN
+      EXIT(STRSUBSTNO('%1 - %2',Code,GetReportSelection()));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

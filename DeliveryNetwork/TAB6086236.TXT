@@ -1,0 +1,358 @@
+OBJECT Table 6086236 CTS-CDN Customer Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-01-25;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    DataCaptionFields=Customer No.,Customer Name;
+    CaptionML=[DAN=Kundeopsëtning;
+               DEU=Debitor Einrichtung;
+               ENU=Customer Setup;
+               ESP=Configuraci¢n de cliente;
+               FIN=Asiakasasetukset;
+               FRA=Configuration client;
+               NLD=Klantinstellingen;
+               NOR=Kundeoppsett;
+               PLK=Ustawienia nabywcy;
+               SVE=KundinstÑllning;
+               PTG=Configuraá∆o do Cliente];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Customer No.        ;Code20        ;TableRelation=Customer;
+                                                   CaptionML=[DAN=Kundenr.;
+                                                              DEU=Debitor Nr.;
+                                                              ENU=Customer No.;
+                                                              ESP=Nß cliente.;
+                                                              FIN=Asiakas nro.;
+                                                              FRA=N¯ client;
+                                                              NLD=Klantnr.;
+                                                              NOR=Kundenr.;
+                                                              PLK=Nr nabywcy;
+                                                              SVE=Kundnr.;
+                                                              PTG=Nß Cliente];
+                                                   NotBlank=Yes }
+    { 3   ;   ;Customer Name       ;Text100       ;CaptionML=[DAN=Kundenavn;
+                                                              DEU=Debitor Name;
+                                                              ENU=Customer Name;
+                                                              ESP=Nombre cliente;
+                                                              FIN=Asiakkaan nimi;
+                                                              FRA=Nom client;
+                                                              NLD=Klantnaam;
+                                                              NOR=Kunde navn;
+                                                              PLK=Nazwa nabywcy;
+                                                              SVE=Kundnamn;
+                                                              PTG=Nome Cliente] }
+    { 10  ;   ;Electronic Format   ;Code30        ;TableRelation="CTS-CDN Electronic Format".Code;
+                                                   CaptionML=[DAN=Elektronisk format;
+                                                              DEU=Elektronisches Format;
+                                                              ENU=Electronic Format;
+                                                              ESP=Formato electr¢nico;
+                                                              FIN=SÑhkîinen Muoto;
+                                                              FRA=Format Çlectronique;
+                                                              NLD=Elektronisch formaat;
+                                                              NOR=Elektronisk format;
+                                                              PLK=Format elektroniczny;
+                                                              SVE=Elektroniskt format;
+                                                              PTG=Formato eletr¢nico] }
+    { 100 ;   ;Participation GUID  ;GUID          ;TableRelation="CTS-CDN Network";
+                                                   CaptionML=[DAN=Deltagelse GUID;
+                                                              DEU=Teilnahme GUID;
+                                                              ENU=Participation GUID;
+                                                              ESP=GUID participaci¢n;
+                                                              FIN=Osallistuminen GUID;
+                                                              FRA=Participation GUID;
+                                                              NLD=Deelname-GUID;
+                                                              NOR=Deltakelse GUID;
+                                                              PLK=Identyfikator GUID uczestnictwa;
+                                                              SVE=Deltagande GUID;
+                                                              PTG=GUID participaá∆o] }
+    { 210 ;   ;CDN Receiver Type   ;Option        ;CaptionML=[DAN=Modtagertype;
+                                                              DEU=EmpfÑngertyp;
+                                                              ENU=Recipient Type;
+                                                              ESP=Tipo de receptor;
+                                                              FIN=Vastaanottimen tyyppi;
+                                                              FRA=Type Destinataire;
+                                                              NLD=Ontvanger type;
+                                                              NOR=Mottaker Type;
+                                                              PLK=Typ odbiorcy;
+                                                              SVE=Mottagartyp;
+                                                              PTG=Tipo de Recetor];
+                                                   OptionCaptionML=[DAN=CVR,GLN,Andet;
+                                                                    DEU=USt-IdNr.,GLN,Sonstiges;
+                                                                    ENU=VAT,GLN,Other;
+                                                                    ESP=IVA,GLN,Otro;
+                                                                    FIN=ALV,GLN,Muu;
+                                                                    FRA=TVA,GLN,Autre;
+                                                                    NLD=BTW,GLN,Overig;
+                                                                    NOR=MVA,GLN,Annet;
+                                                                    PLK=VAT,GLN,INNE;
+                                                                    SVE=Moms,GLN,Annat;
+                                                                    PTG=IVA,GLN,Outro];
+                                                   OptionString=VAT,GLN,Other }
+    { 211 ;   ;CDN Receiver ID Type;Integer       ;TableRelation="CTS-CDN Participation ID Type"."System ID";
+                                                   CaptionML=[DAN=Modtager-id-type;
+                                                              DEU=EmpfÑnger-ID Art;
+                                                              ENU=Recipient ID Type;
+                                                              ESP=Tipo de ID receptor;
+                                                              FIN=Vastaanottimen tunniste tyyppi;
+                                                              FRA=Type ID destinataire;
+                                                              NLD=Ontvanger-ID Type;
+                                                              NOR=Mottaker ID Type;
+                                                              PLK=Typ identyfikatora odbiorcy;
+                                                              SVE=Mottagar-ID typ;
+                                                              PTG=Tipo de ID do Recetor] }
+    { 212 ;   ;CDN Receiver ID Value;Text250      ;CaptionML=[DAN=Modtager-id;
+                                                              DEU=EmpfÑnger-ID;
+                                                              ENU=Recipient ID;
+                                                              ESP=ID de receptor;
+                                                              FIN=Vastaanottajan tunnus;
+                                                              FRA=ID destinataire;
+                                                              NLD=Ontvanger-ID;
+                                                              NOR=Mottaker-ID;
+                                                              PLK=Identyfikator odbiorcy;
+                                                              SVE=Mottagar-ID;
+                                                              PTG=ID do Recetor] }
+    { 213 ;   ;Export Text Lines   ;Boolean       ;InitValue=Yes;
+                                                   CaptionML=[DAN=Export tekst linjer;
+                                                              DEU=Textzeilen exportieren;
+                                                              ENU=Export Text Lines;
+                                                              ESP=Exportar l°neas de texto;
+                                                              FIN=Vie tekstirivit;
+                                                              FRA=Exporter lignes texte;
+                                                              NLD=Tekstregels exporteren;
+                                                              NOR=Eksporter tekstlinjer;
+                                                              PLK=Eksportuj wiersze tekstu;
+                                                              SVE=Exportera textrader;
+                                                              PTG=Exportar linhas de texto] }
+    { 214 ;   ;Account Code        ;Text30        ;CaptionML=[DAN=OIOUBL kontokode;
+                                                              DEU=OIOUBL-Kontocode;
+                                                              ENU=OIOUBL Account Code;
+                                                              ESP=C¢digo de cuenta OIOUBL;
+                                                              FIN=OIOUBL tilikoodi;
+                                                              FRA=Code compte OIOUBL;
+                                                              NLD=OIOUBL-accountcode;
+                                                              NOR=OIOUBL kontokode;
+                                                              PLK=Kod konta OIOUBL;
+                                                              SVE=OIOUBL kontokod;
+                                                              PTG=C¢digo da conta OIOUBL] }
+    { 215 ;   ;PEPPOL Version      ;Option        ;OptionCaptionML=[@@@={Locked};
+                                                                    ENU=PEPPOL BIS3,A-NZ PEPPOL];
+                                                   OptionString=PEPPOL BIS3,A-NZ }
+    { 220 ;   ;CII Version         ;Option        ;CaptionML=[@@@="Cross Industry Invoice is the XML format we are exporting, therefore only version should be translated. ";
+                                                              DAN=Cross Industry Invoice version;
+                                                              DEU=Cross Industry Invoice Version;
+                                                              ENU=Cross Industry Invoice Version;
+                                                              ESP=Versi¢n de Cross Industry Invoice;
+                                                              FIN=Cross Industry Invoice Versio;
+                                                              FRA=Version facture intersectorielle;
+                                                              NLD=Cross Industry Invoice versie;
+                                                              NOR=Cross Industry Invoice versjon;
+                                                              PLK=Wersja faktury mi©dzybranæowej;
+                                                              SVE=Cross Industry Fakturaversion;
+                                                              PTG=Vers∆o Fatura Inter sectorial];
+                                                   OptionCaptionML=[@@@={Locked};
+                                                                    ENU=PEPPOL,XRechnung,ZUGFeRD/Factur-X];
+                                                   OptionString=Peppol,XRechnung,Zugferd }
+    { 221 ;   ;CII ID              ;Text250       ;CaptionML=[@@@="Cross Industry Invoice is the XML format we are exporting, therefore only ID should be translated. ";
+                                                              DAN=Cross Industry Invoice id;
+                                                              DEU=Cross Industry Invoice ID;
+                                                              ENU=Cross Industry Invoice ID;
+                                                              ESP=Id. de Cross Industry Invoice;
+                                                              FIN=Cross Industry Invoice tunnus;
+                                                              FRA=ID facture intersectorielle;
+                                                              NLD=Cross Industry Invoice ID;
+                                                              NOR=Cross Industry Invoice-ID;
+                                                              PLK=Identyfikator faktury mi©dzybranæowej;
+                                                              SVE=Cross Industry Faktura ID;
+                                                              PTG=ID Fatura Inter sectorial] }
+    { 222 ;   ;OIOUBL Process ID   ;Text250       ;CaptionML=[DAN=OIOUBL proces-id;
+                                                              DEU=OIOUBL Prozess ID;
+                                                              ENU=OIOUBL Process ID;
+                                                              ESP=ID Proceso OIOUBL;
+                                                              FIN=OIOUBL Prosessin Tunnus;
+                                                              FRA=ID processus OIOUBL;
+                                                              NLD=OIOUBL Proces ID;
+                                                              NOR=OIOUBL prosess-ID;
+                                                              PLK=Identyfikator procesu OIOUBL;
+                                                              SVE=OIOUBL Process ID;
+                                                              PTG=ID do processo OIOUBL] }
+    { 223 ;   ;PEPPOL Process ID   ;Text250       ;CaptionML=[DAN=PEPPOL proces-id;
+                                                              DEU=PEPPOL Prozess ID;
+                                                              ENU=PEPPOL Process ID;
+                                                              ESP=ID Proceso PEPPOL;
+                                                              FIN=PEPPOL Prosessin Tunnus;
+                                                              FRA=ID processus PEPPOL;
+                                                              NLD=PEPPOL proces ID;
+                                                              NOR=PEPPOL prosess-ID;
+                                                              PLK=Identyfikator procesu PEPPOL;
+                                                              SVE=PEPPOL Process ID;
+                                                              PTG=ID do processo PEPPOL] }
+    { 224 ;   ;XRechnung ID        ;Text250       ;CaptionML=[DAN=XRechnung-id;
+                                                              DEU=xRechnung ID;
+                                                              ENU=XRechnung ID;
+                                                              ESP=ID XRechnung;
+                                                              FIN=XRechnung Tunnus;
+                                                              FRA=ID XRechnung;
+                                                              NLD=XRechnung ID;
+                                                              NOR=XRechnung ID;
+                                                              PLK=XRechnung ID;
+                                                              SVE=XRechnung ID;
+                                                              PTG=ID do XRechnung] }
+    { 225 ;   ;CII Process ID      ;Text250       ;CaptionML=[DAN=CII proces-id;
+                                                              DEU=CII Prozess ID;
+                                                              ENU=CII Process ID;
+                                                              ESP=ID Proceso CII;
+                                                              FIN=CII Prosessin Tunnus;
+                                                              FRA=ID processus CII;
+                                                              NLD=CII proces ID;
+                                                              NOR=CII prosess-ID;
+                                                              PLK=Identyfikator procesu CII;
+                                                              SVE=CII Process ID;
+                                                              PTG=ID do processo CII] }
+    { 230 ;   ;Use GLN for Party Legal Ident.;Boolean;
+                                                   OnValidate=VAR
+                                                                Customer@6086220 : Record 18;
+                                                                DOMgt@6086221 : Codeunit 6086225;
+                                                              BEGIN
+                                                                IF "Use GLN for Party Legal Ident." THEN BEGIN
+                                                                  Customer.GET("Customer No.");
+                                                                  IF DOMgt.GetCustomerGLN(Customer) = '' THEN
+                                                                    ERROR(STRSUBSTNO(BlankGLNErr,Customer.TABLECAPTION,FIELDCAPTION("Use GLN for Party Legal Ident."),"Use GLN for Party Legal Ident."));
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[@@@="""Party"" and ""Legal Idenficiation"" should not be translated.";
+                                                              DAN=Brug GLN til Party and Legal Identification;
+                                                              DEU=Nutzen Sie GLN fÅr "Party" und "Legal Identification";
+                                                              ENU=Use GLN for Party and Legal Identification;
+                                                              ESP=Usar GLN para la identificaci¢n legal y del partido;
+                                                              FIN=KÑytÑ GLN:ÑÑ Kumppani ja Laillinen tunniste;
+                                                              FRA=Utiliser GLN pour identification partie et lÇgale;
+                                                              NLD=Gebruik GLN voor partij- en wettelijke identificatie;
+                                                              NOR=Bruk GLN for parti- og juridisk identifikasjon;
+                                                              PLK=Uæyj GLN do identyfikacji podmiotowej i prawnej;
+                                                              SVE=AnvÑnd GLN fîr parti- och juridisk identifiering;
+                                                              PTG=Use GLN para identificaá∆o legal] }
+    { 240 ;   ;CII Embedded Filename;Text250      ;CaptionML=[@@@="""CII"" should not be translated as it is a shortcut for Cross Industry Invoice.";
+                                                              DAN=CII indlejret filnavn;
+                                                              DEU=CII Eingebetteter Dateiname;
+                                                              ENU=CII Embedded Filename;
+                                                              ESP=Nombre de archivo incrustado CII;
+                                                              FIN=CII upotetun tiedoston nimi;
+                                                              FRA=Nom fichier intÇgrÇ CII;
+                                                              NLD=CII ingesloten Bestandsnaam;
+                                                              NOR=CII innebygd filnavn;
+                                                              PLK=Nazwa osadzonego pliku CII;
+                                                              SVE=CII inbÑddat filnamn;
+                                                              PTG=Nome de ficheiro CII incorporado] }
+    { 241 ;   ;Use GLN from Document;Boolean      ;CaptionML=[DAN=Brug EAN fra dokumentet;
+                                                              DEU=GLN aus Dokument verwenden;
+                                                              ENU=Use GLN from Document;
+                                                              ESP=Usar GLN del documento;
+                                                              FIN=KÑytÑ asiakirjan GLN:ÑÑ;
+                                                              FRA=Utiliser GLN du document;
+                                                              NLD=Gebruik GLN van het document;
+                                                              NOR=Bruk GLN fra dokumentet;
+                                                              PLK=Uæyj GLN z dokumentu;
+                                                              SVE=AnvÑnd GLN frÜn Document;
+                                                              PTG=Usar GLN do documento] }
+    { 250 ;   ;Use Sell-to Information;Boolean    ;CaptionML=[DAN=Anvend sëlg til information;
+                                                              DEU=Verk. an Information nutzen;
+                                                              ENU=Use Sell-to Information;
+                                                              ESP=Utilizar Informaci¢n de venta;
+                                                              FIN=KÑytÑ Myyntitietoja;
+                                                              FRA=Utiliser informations de vente;
+                                                              NLD=Gebruik verkoop-aan-informatie;
+                                                              NOR=Bruk informasjon om salg til;
+                                                              PLK=Uæyj informacji o nabywcy;
+                                                              SVE=AnvÑnd fîrsÑljningsinformation;
+                                                              PTG=Use informaá‰es de venda] }
+    { 251 ;   ;XML Structure       ;Code30        ;TableRelation="CTS-CDN XML Structure Setup".Code;
+                                                   CaptionML=[DAN=XML-struktur;
+                                                              DEU=XML-Struktur;
+                                                              ENU=XML Structure;
+                                                              ESP=Estructura XML;
+                                                              FIN=XML-Rakenne;
+                                                              FRA=Structure XML;
+                                                              NLD=XML Structuur;
+                                                              NOR=XML-struktur;
+                                                              PLK=Struktura XML;
+                                                              SVE=XML-struktur;
+                                                              PTG=Estrutura XML] }
+    { 252 ;   ;Use Doc. Info. CustomerParty;Boolean;
+                                                   CaptionML=[DAN=Brug dokumentoplysninger som kundeparten;
+                                                              DEU=Dokumentinformationen fÅr Debitoren-Partei verwenden;
+                                                              ENU=Use Document Information for Customer Party;
+                                                              ESP=Utilizar la informaci¢n del documento para el cliente;
+                                                              FIN=KÑytÑ Asiakirjan Tietoja Asiakkaalle;
+                                                              FRA=Utiliser les informations du document pour la partie Client;
+                                                              NLD=Gebruik documentinformatie voor klantpartij;
+                                                              NOR=Bruk dokumentinformasjon for kundepart;
+                                                              PLK=Uæyj informacji o dokumencie dla strony nabywcy;
+                                                              SVE=AnvÑnd dokumentinformation fîr kundpart;
+                                                              PTG=Usar Informaá‰es do Documento para a Parte do Cliente] }
+    { 260 ;   ;Send E-Documents Automatically;Option;
+                                                   CaptionML=[DAN=Send eDokumenter automatisk;
+                                                              DEU=eDocuments automatisch versenden;
+                                                              ENU=Send eDocuments Automatically;
+                                                              ESP=Enviar eDocuments autom†ticamente;
+                                                              FIN=LÑhetÑ eDokumentteja Automaattisesti;
+                                                              FRA=Envoyer automatiquement les eDocuments;
+                                                              NLD=Automatisch eDocumenten verzenden;
+                                                              NOR=Send eDocuments automatisk;
+                                                              PLK=Wysyàaj e-dokumenty automatycznie;
+                                                              SVE=Skicka eDokument automatiskt;
+                                                              PTG=Enviar eDocumentos Automaticamente];
+                                                   OptionCaptionML=[DAN=" ,Alle,Salgsdokumenter,Servicedokumenter";
+                                                                    DEU=" ,Alle,Verkaufsdokumente,Servicedokumente";
+                                                                    ENU=" ,All,Sales Documents,Service Documents";
+                                                                    ESP=" ,Todos,Documentos de venta,Documentos de servicio";
+                                                                    FIN=" ,Kaikki,Myyntiasiakirjat,Huoltoasiakirjat";
+                                                                    FRA=" ,Tous,Documents de vente,Documents de service";
+                                                                    NLD=" ,Alle,Verkoopdocumenten,Servicedocumenten";
+                                                                    NOR=" ,Alle,Salgsdokumenter,Servicedokumenter";
+                                                                    PLK=" ,Wszystkie,Dokumenty sprzedaæy,Dokumenty serwisu";
+                                                                    SVE=" ,Alla,FîrsÑljningsdokument,Servicedokument";
+                                                                    PTG=" ,Todos,Documentos de Vendas,Documentos de Serviáo"];
+                                                   OptionString=[ ,All,Sales Documents,Service Documents] }
+  }
+  KEYS
+  {
+    {    ;Customer No.                            ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      BlankGLNErr@6086220 : TextConst 'DAN=GLN skal have en vërdi i %1. Det kan ikke vëre nul eller tomt, nÜr %2 er %3;DEU=GLN muss einen Wert in %1 haben. Es kann nicht null oder leer sein, wenn %2 gleich %3 ist;ENU=GLN must have a value in %1. It cannot be zero or empty when %2 is %3;ESP=GLN debe tener un valor en %1. No puede ser cero o vac°o cuando %2 es %3;FIN=GLN:n arvo pakollinen %1 ssa. Se ei voi olla nolla tai tyhjÑ, kun %2 on %3;FRA=GLN doit avoir une valeur en %1. Il ne peut pas àtre nul ou vide lorsque %2 est %3;NLD=GLN moet een waarde hebben in %1. Het kan niet nul of leeg zijn als %2 %3 is;NOR=GLN mÜ ha en verdi i %1. Den kan ikke vëre null eller tom nÜr %2 er %3;PLK=GLN musi mieÜ wartoòÜ r¢wn• %1. Nie moæe byÜ zerem ani byÜ pusty, gdy %2 to %3;SVE=GLN mÜste ha vÑrdet %1. Den kan inte vara noll eller tom nÑr %2 Ñr %3;PTG=GLN deve ter um valor em %1. N∆o pode ser zero ou vazio quando %2 Ç %3';
+
+    PROCEDURE GetCIIDocumentID@1() : Text;
+    BEGIN
+      CASE "CII Version" OF
+        "CII Version"::Peppol :
+          EXIT('urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100::CrossIndustryInvoice##'+
+            'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0'+
+            '::D16B');
+        "CII Version"::XRechnung :
+          EXIT('urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100::CrossIndustryInvoice##urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0::D16B');
+        ELSE BEGIN
+          IF "CII ID" = '' THEN
+            EXIT('urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100::CrossIndustryInvoice##urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0::D16B')
+          ELSE
+            EXIT("CII ID");
+        END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

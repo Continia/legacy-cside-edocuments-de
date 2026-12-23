@@ -1,0 +1,101 @@
+OBJECT Page 6175303 CDO Components
+{
+  OBJECT-PROPERTIES
+  {
+    Date=21-03-19;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=Document Output komponenter;
+               DEU=Document Output Komponenten;
+               ENU=Document Output Components;
+               ESP=Componentes Document Output;
+               FRA=Composants Document Output;
+               NLD=Document Output componenten;
+               NOR=Document Output komponenter;
+               SVE=Document Output komponenter];
+    LinksAllowed=No;
+    PageType=NavigatePage;
+    ShowFilter=No;
+    OnOpenPage=VAR
+                 OutlookApp@1160040000 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.ApplicationClass" RUNONCLIENT;
+                 WordApp@1160040001 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.ApplicationClass" RUNONCLIENT;
+               BEGIN
+                 IF CANLOADTYPE(OutlookApp) THEN BEGIN
+                   OutlookApp := OutlookApp.ApplicationClass;
+                   OutlookVer := OutlookApp.Version;
+                 END ELSE
+                   OutlookVer := Text002;
+
+                 IF CANLOADTYPE(WordApp) THEN BEGIN
+                   WordApp := WordApp.ApplicationClass;
+                   WordVer := WordApp.Application.Version;
+                 END ELSE
+                   WordVer := Text002;
+
+                 ContiniaPDFVer := ContiniaPDFMgt.GetVersion;
+                 IF ContiniaPDFVer = '' THEN
+                   ContiniaPDFVer := Text002;
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1900000001;0;Container;
+                ContainerType=ContentArea }
+
+    { 1060000;1;Field     ;
+                CaptionML=[DAN=Outlook version;
+                           DEU=Outlook-Version;
+                           ENU=Outlook version;
+                           ESP=Versi¢n de Outlook;
+                           FRA=Version Outlook;
+                           NLD=Outlookversie;
+                           NOR=Outlook versjon;
+                           SVE=Outlook Version];
+                SourceExpr=OutlookVer;
+                Editable=FALSE }
+
+    { 1060002;1;Field     ;
+                CaptionML=[DAN=Word version;
+                           DEU=Word-Version;
+                           ENU=Word version;
+                           ESP=Versi¢n Word;
+                           FRA=Version Word;
+                           NLD=Wordversie;
+                           NOR=Word versjon;
+                           SVE=Word Version];
+                SourceExpr=WordVer;
+                Editable=FALSE }
+
+    { 1060008;1;Field     ;
+                CaptionML=[DAN=Continia PDF version;
+                           DEU=Continia PDF Version;
+                           ENU=Continia PDF Version;
+                           ESP=Versi¢n PDF Continia;
+                           FRA=Version PDF Continia;
+                           NLD=bioPDF-versie;
+                           NOR=Continia PDF Versjon;
+                           SVE=Continia PDF Version];
+                SourceExpr=ContiniaPDFVer;
+                Editable=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      ContiniaPDFMgt@1000 : Codeunit 6175287;
+      OutlookVer@1060001 : Text;
+      Text001@1060002 : TextConst 'DAN=Er installeret.;DEU=Ist installiert.;ENU=Is installed.;ESP=Est  instalado.;FRA=Est install‚.;NLD=is ge‹nstalleerd;NOR=Er installert.;SVE=Žr installerad.';
+      WordVer@1060003 : Text;
+      Text002@1060007 : TextConst 'DAN=Er ikke installeret.;DEU=Ist nicht installiert.;ENU=Is not installed.;ESP=No est  instalado.;FRA=NÉest pas install‚.;NLD=is niet ge‹nstalleerd.;NOR=Er ikke installert.;SVE=Žr inte installerad.';
+      ContiniaPDFVer@1060011 : Text;
+
+    BEGIN
+    END.
+  }
+}
+

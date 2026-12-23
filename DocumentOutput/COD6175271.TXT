@@ -1,0 +1,64 @@
+OBJECT Codeunit 6175271 CDO Printer Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-10-19;
+    Time=14:00:00;
+    Version List=CDOW113.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    SingleInstance=Yes;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      PrinterName@1160940000 : Text[1024];
+      TimePrinterSet@1000 : DateTime;
+
+    [External]
+    PROCEDURE UsePrinter@1160940000() : Boolean;
+    BEGIN
+      ClearOnTimeOut;
+      EXIT(PrinterName <> '');
+    END;
+
+    [External]
+    PROCEDURE GetAndClearPrinterName@1160940001() ReturnValue : Text[1024];
+    BEGIN
+      ClearOnTimeOut;
+      ReturnValue := PrinterName;
+      PrinterName := '';
+    END;
+
+    [External]
+    PROCEDURE SetPrinterName@1160940002(NewPrinterName@1160940000 : Text[1024]);
+    BEGIN
+      PrinterName := NewPrinterName;
+      TimePrinterSet := CURRENTDATETIME;
+    END;
+
+    LOCAL PROCEDURE ClearOnTimeOut@3();
+    BEGIN
+      // 10 Sec Time Out
+      IF TimePrinterSet = 0DT THEN
+        EXIT;
+      IF CURRENTDATETIME >= (TimePrinterSet + 10000) THEN
+        PrinterName := '';
+    END;
+
+    [EventSubscriber(Codeunit,2000000005,GetPrinterName,"",Skip,Skip)]
+    LOCAL PROCEDURE OnAfterFindPrinter@1(ReportID@1000 : Integer;VAR PrinterName@1001 : Text[250]);
+    BEGIN
+      IF UsePrinter THEN
+        PrinterName := GetAndClearPrinterName;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

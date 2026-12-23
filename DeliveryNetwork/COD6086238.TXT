@@ -1,0 +1,101 @@
+OBJECT Codeunit 6086238 CTS-CDN File Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=23-02-21;
+    Time=01:00:00;
+    Version List=DNW113.00.00.1.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE GetFileNameMimeType@77(FileName@1000 : Text) : Text;
+    VAR
+      FileMgt@1002 : Codeunit 419;
+    BEGIN
+      EXIT(FileMgt.GetFileNameMimeType(FileName));
+    END;
+
+    PROCEDURE GetFilePath@161024016(FullFilename@161024012 : Text[1024]) : Text[1024];
+    BEGIN
+      IF STRPOS(FullFilename,'\') > 0 THEN
+        EXIT(COPYSTR(FullFilename,1,LastIndexOf(FullFilename,'\',TRUE) - 1));
+    END;
+
+    PROCEDURE GetFilename@161024018(FullFilename@161024012 : Text[1024]) : Text[1024];
+    BEGIN
+      EXIT(COPYSTR(FullFilename,LastIndexOf(FullFilename,'\',TRUE) + 1));
+    END;
+
+    PROCEDURE GetFilenameWithoutExt@161024019(FullFilename@161024012 : Text[1024]) : Text[1024];
+    BEGIN
+      IF STRPOS(FullFilename,'\') > 0 THEN
+        FullFilename := COPYSTR(FullFilename,LastIndexOf(FullFilename,'\',TRUE) + 1);
+
+      IF STRPOS(FullFilename,'.') <> 0 THEN
+        FullFilename := COPYSTR(FullFilename,1,LastIndexOf(FullFilename,'.',TRUE) - 1);
+
+      EXIT(FullFilename);
+    END;
+
+    PROCEDURE GetFileExtension@161024021(FullFilename@161024012 : Text[1024]) : Text[30];
+    VAR
+      Filename@6085573 : Text[250];
+      Index@6085574 : Integer;
+    BEGIN
+      IF STRPOS(FullFilename,'\') > 0 THEN
+        Filename := COPYSTR(FullFilename,LastIndexOf(FullFilename,'\',TRUE) + 1)
+      ELSE
+        Filename := FullFilename;
+
+      Index := LastIndexOf(Filename,'.',TRUE);
+      IF Index = 0 THEN
+        EXIT('');
+
+      EXIT(COPYSTR(Filename,Index + 1));
+    END;
+
+    PROCEDURE LastIndexOf@6085573(Text@161024012 : Text[1024];CharToFind@161024013 : Text[1];IgnoreCase@161024014 : Boolean) : Integer;
+    VAR
+      StartIndex@161024015 : Integer;
+    BEGIN
+      IF IgnoreCase THEN BEGIN
+        Text := UPPERCASE(Text);
+        CharToFind := UPPERCASE(CharToFind);
+      END;
+
+      StartIndex := STRLEN(Text);
+      WHILE StartIndex > 0 DO BEGIN
+        IF COPYSTR(Text,StartIndex,1) = CharToFind THEN
+          EXIT(StartIndex)
+        ELSE
+          StartIndex -= 1;
+      END;
+    END;
+
+    PROCEDURE SaveFileWithDialog@1(VAR TempBlob@1000 : TEMPORARY Record 6192868;Filename@1001 : Text[1024];WindowTitle@1002 : Text[50];FilterString@1003 : Text[1024];VAR OK@1004 : Boolean);
+    VAR
+      ReadStream@1005 : InStream;
+    BEGIN
+      TempBlob.Blob.CREATEINSTREAM(ReadStream);
+      OK := DOWNLOADFROMSTREAM(ReadStream,WindowTitle,'',FilterString,Filename);
+    END;
+
+    PROCEDURE DownloadToStream@1160040000(Url@1160040000 : Text[1024];VAR WriteStream@1160040001 : OutStream);
+    VAR
+      Http@1000 : Codeunit 6192812;
+    BEGIN
+      Http.DownloadToStream(Url,WriteStream);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

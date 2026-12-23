@@ -1,0 +1,53 @@
+OBJECT Table 6252181 CTS-CDN eCandidates
+{
+  OBJECT-PROPERTIES
+  {
+    Date=08-08-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=ENU=eCandidates;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Source Table No.    ;Integer       ;CaptionML=ENU=Source Table No. }
+    { 2   ;   ;Source Table Name   ;Text249       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=FILTER(TableData),
+                                                                                                                Object ID=FIELD(Source Table No.)));
+                                                   CaptionML=ENU=Table }
+    { 3   ;   ;Source No.          ;Code20        ;CaptionML=ENU=No. }
+    { 4   ;   ;Name                ;Text100       ;CaptionML=ENU=Name }
+    { 5   ;   ;Status              ;Option        ;CaptionML=ENU=Status;
+                                                   OptionCaptionML=ENU=New,Can Connect,Connected,Not Registered,Rejected;
+                                                   OptionString=New,Can Connect,Connected,Not Registered,Rejected }
+    { 6   ;   ;No. Of Transactions ;Integer       ;CaptionML=ENU=No. of Transactions }
+    { 7   ;   ;Last Checked        ;DateTime      ;CaptionML=ENU=Last Checked }
+    { 8   ;   ;Connected Network   ;Text250       ;CaptionML=ENU=Network Registrations }
+    { 9   ;   ;Configured In eDocuments;Boolean   ;CaptionML=ENU=Configured In eDocuments }
+    { 10  ;   ;Configured In Document Output;Boolean;
+                                                   CaptionML=ENU=Configured In Document Output }
+    { 11  ;   ;Country/Region Code ;Code10        ;CaptionML=ENU=Country/Region Code }
+    { 12  ;   ;Global Dimension 1 Code;Code20     ;CaptionML=ENU=Global Dimension 1 Code;
+                                                   CaptionClass='1,1,1' }
+    { 13  ;   ;Global Dimension 2 Code;Code20     ;CaptionML=ENU=Global Dimension 2 Code;
+                                                   CaptionClass='1,1,2' }
+    { 14  ;   ;VAT Bus. Posting Group;Code20      ;CaptionML=ENU=VAT Bus. Posting Group }
+  }
+  KEYS
+  {
+    {    ;Source Table No.,Source No.             ;Clustered=Yes }
+    {    ;No. Of Transactions                      }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

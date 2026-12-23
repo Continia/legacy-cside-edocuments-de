@@ -1,0 +1,115 @@
+OBJECT Page 6175328 CDO Sales Credit Memo Actions
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=10:21:21;
+    Version List=CDOW114.00.00.8.01.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Document Output;
+               DEU=Document Output;
+               ENU=Document Output;
+               ESP=Document Output;
+               FRA=Document Output;
+               NLD=Document Output;
+               NOR=Document Output;
+               SVE=Document Output];
+    SourceTable=Table36;
+    PageType=CardPart;
+    OnAfterGetRecord=VAR
+                       SalesCrMemoHeader@1000 : Record 114;
+                     BEGIN
+                       SalesCrMemoHeader.TRANSFERFIELDS(Rec);
+                       CrMemoRecipient := DocOutput.GetRecipientsDescription(SalesCrMemoHeader,"Language Code");
+
+                       ActionsEnabled := CrMemoRecipient <> '-';
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 2       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 3       ;1   ;ActionGroup;
+                      Name=ActionsAction;
+                      CaptionML=[DAN=Handlinger;
+                                 DEU=Aktionen;
+                                 ENU=Actions;
+                                 ESP=Acciones;
+                                 FRA=Actions;
+                                 NLD=Acties;
+                                 NOR=Handlinger;
+                                 SVE=ètgÑrd];
+                      Visible=NOT ActionsAreHidden;
+                      Image=Action }
+      { 6       ;2   ;Action    ;
+                      Name=PostAndHandleAction;
+                      CaptionML=[DAN=Bogfõr og send/udskriv;
+                                 DEU=Buchen und senden/drucken;
+                                 ENU=Post and send/print;
+                                 ESP=Registrar y enviar/imprimir;
+                                 FRA=Valider et envoyer/imprimer;
+                                 NLD=Boeken en verzenden/afdrukken;
+                                 NOR=Bokfõr og send/skriv ut;
+                                 SVE=Bokfîr och skicka/Skriv ut];
+                      ToolTipML=[DAN=Bogfõrer dokumentet og hÜndterer output for de bogfõrte dokumenter. De bogfõrte dokumenter bliver udskrevet, sendt via email eller sendt som et elektronisk dokument.;
+                                 DEU=Bucht den Beleg und verarbeitet die Ausgabe fÅr die gebuchten Belege. Die gebuchten Dokumente kînnen gedruckt, per E-Mail oder als elektronisches Dokument versendet werden.;
+                                 ENU=Posts the document, and handles the output for the posted documents. The posted documents can be printed, emailed, or sent as an electronic document.;
+                                 ESP=Registra el documento y gestiona la salida de los documentos registrados. Los documentos registrados se pueden imprimir, enviar por eMail o enviar como documento electr¢nico.;
+                                 FRA=Valide le document et gäre la sortie des documents validÇs. Les documents validÇs peuvent àtre imprimÇs, envoyÇs par e-mail ou envoyÇs sous forme de document Çlectronique.;
+                                 NLD=Boekt het document en verwerkt de uitvoer voor de geboekte documenten. De geboekte documenten kunnen worden afgedrukt, per e-mail worden verzonden of als elektronisch document worden verzonden.;
+                                 NOR=Poster dokumentet og hÜndterer utdataene for de bokfõrte dokumentene. De postede dokumentene kan skrives ut, sendes pÜ e-post eller sendes som et elektronisk dokument.;
+                                 SVE=Bokar dokumentet och hanterar utdata fîr de bokfîrda dokumenten. De postade dokumenten kan skrivas ut, e-postas eller skickas som ett elektroniskt dokument.];
+                      Enabled=ActionsEnabled;
+                      Image=PostMail;
+                      OnAction=BEGIN
+                                 CODEUNIT.RUN(CODEUNIT::"CDO Sales-Post and Handle",Rec);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 9   ;1   ;Field     ;
+                Name=CreditMemoRecipient;
+                CaptionML=[DAN=Kreditnota modtager;
+                           DEU=GutschriftempfÑnger;
+                           ENU=Credit Memo Recipient;
+                           ESP=Destinatario abono;
+                           FRA=Destinataire avoir;
+                           NLD=Creditnota ontvanger;
+                           NOR=Kreditnota mottaker;
+                           SVE=Kreditnota mottagare];
+                SourceExpr=CrMemoRecipient;
+                OnAssistEdit=VAR
+                               SalesCrMemoHeader@1000 : Record 114;
+                             BEGIN
+                               SalesCrMemoHeader.TRANSFERFIELDS(Rec);
+                               DocOutput.SetRecipients(SalesCrMemoHeader,"Language Code");
+                             END;
+                              }
+
+  }
+  CODE
+  {
+    VAR
+      DocOutput@1001 : Codeunit 6175303;
+      CrMemoRecipient@1006 : Text;
+      ActionsEnabled@1000 : Boolean;
+      ActionsAreHidden@1002 : Boolean;
+
+    [External]
+    PROCEDURE HideActions@1(NewHideActions@1000 : Boolean);
+    BEGIN
+      ActionsAreHidden := NewHideActions;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

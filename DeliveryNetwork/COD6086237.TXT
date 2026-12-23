@@ -1,0 +1,42 @@
+OBJECT Codeunit 6086237 CTS-CDN Subscriber Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=07-09-21;
+    Time=01:00:00;
+    Version List=DNW113.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    [EventSubscriber(Codeunit,80,OnBeforePostSalesDoc,"",Skip)]
+    LOCAL PROCEDURE OnBeforeSalesPost@2(VAR SalesHeader@1003 : Record 36;CommitIsSuppressed@1001 : Boolean;PreviewMode@1000 : Boolean);
+    VAR
+      LicenseMgt@6086220 : Codeunit 6086228;
+      CDNDocOutMgt@1005 : Codeunit 6086225;
+    BEGIN
+      IF LicenseMgt.HasLicenseAccessToDO THEN
+        CDNDocOutMgt.PrePostValidate(SalesHeader);
+    END;
+
+    [EventSubscriber(Codeunit,5980,OnBeforePostWithLines,"",Skip,Skip)]
+    LOCAL PROCEDURE OnBeforePostWithLines@6086220(VAR PassedServHeader@6086220 : Record 5900;VAR PassedServLine@6086221 : Record 5902;VAR PassedShip@6086222 : Boolean;VAR PassedConsume@6086223 : Boolean;VAR PassedInvoice@6086224 : Boolean);
+    VAR
+      LicenseMgt@6086228 : Codeunit 6086228;
+      CDNDocOutMgt@6086227 : Codeunit 6086225;
+    BEGIN
+      IF LicenseMgt.HasLicenseAccessToDO THEN
+        CDNDocOutMgt.PrePostValidateService(PassedServHeader);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

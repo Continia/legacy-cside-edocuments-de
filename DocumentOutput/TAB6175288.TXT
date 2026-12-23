@@ -1,0 +1,142 @@
+OBJECT Table 6175288 CDO Object Stub
+{
+  OBJECT-PROPERTIES
+  {
+    Date=26-01-18;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Object Type         ;Option        ;CaptionML=;
+                                                   OptionCaptionML=;
+                                                   OptionString=,,,,,,,,Page }
+    { 2   ;   ;Object ID           ;Integer       ;CaptionML= }
+    { 11  ;   ;ID                  ;Integer       ;CaptionML= }
+    { 12  ;   ;ENU Caption         ;Text250       ;CaptionML= }
+    { 14  ;   ;Exists              ;Boolean       ;CaptionML=;
+                                                   Editable=No }
+    { 16  ;   ;Insert After ID     ;Integer       ;CaptionML=;
+                                                   Editable=No }
+    { 17  ;   ;Insert Before ID    ;Integer       ;CaptionML=;
+                                                   Editable=No }
+    { 18  ;   ;Version             ;Text30        ;CaptionML= }
+    { 20  ;   ;Create Type         ;Option        ;CaptionML=;
+                                                   OptionCaptionML=;
+                                                   OptionString=Not analysed,Insert,Skip,Replace,Remove }
+    { 22  ;   ;Has New Stub Before ;Boolean       ;FieldClass=FlowField;
+                                                   CalcFormula=Exist("CDO Object Stub" WHERE (Object Type=FIELD(Object Type),
+                                                                                              Object ID=FIELD(Object ID),
+                                                                                              ID=FIELD(Insert After ID)));
+                                                   CaptionML=;
+                                                   Editable=No }
+    { 23  ;   ;Has New Stub After  ;Boolean       ;FieldClass=FlowField;
+                                                   CalcFormula=Exist("CDO Object Stub" WHERE (Object Type=FIELD(Object Type),
+                                                                                              Object ID=FIELD(Object ID),
+                                                                                              Insert After ID=FIELD(ID)));
+                                                   CaptionML=;
+                                                   Editable=No }
+    { 30  ;   ;Page Stub Type      ;Option        ;CaptionML=;
+                                                   OptionCaptionML=;
+                                                   OptionString=Action,Field,FactBox }
+    { 50  ;   ;Comment             ;Text250       ;CaptionML= }
+    { 60  ;   ;XML                 ;BLOB          ;CaptionML= }
+    { 80  ;   ;Original Date       ;Date          ;CaptionML= }
+    { 81  ;   ;Original Time       ;Time          ;CaptionML= }
+    { 82  ;   ;Original Modified   ;Boolean       ;CaptionML= }
+    { 83  ;   ;Original Version List;Text80       ;CaptionML= }
+    { 86  ;   ;New Date            ;Date          ;CaptionML= }
+    { 87  ;   ;New Time            ;Time          ;CaptionML= }
+    { 88  ;   ;New Modified        ;Boolean       ;CaptionML= }
+    { 89  ;   ;New Version List    ;Text80        ;CaptionML= }
+  }
+  KEYS
+  {
+    {    ;Object Type,Object ID,Page Stub Type,ID ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE SetXML@3(XMLString@1000 : Text);
+    VAR
+      WriteStream@1001 : OutStream;
+    BEGIN
+      CLEAR(XML);
+      XML.CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(XMLString);
+    END;
+
+    PROCEDURE GetXML@4() ReturnValue : Text;
+    VAR
+      ReadStream@1000 : InStream;
+      TextLine@1001 : Text;
+    BEGIN
+      CALCFIELDS(XML);
+      IF XML.HASVALUE THEN BEGIN
+        XML.CREATEINSTREAM(ReadStream);
+        WHILE NOT ReadStream.EOS DO BEGIN
+          ReadStream.READTEXT(TextLine);
+          ReturnValue += TextLine;
+        END;
+      END;
+    END;
+
+    PROCEDURE GetCaptionML@1(Language@1000 : Text[3]) : Text;
+    VAR
+      XMLStub@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      XMLMLCaption@1001 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+    BEGIN
+      IF GetXMLStubElement(XMLStub) THEN BEGIN
+        XMLMLCaption := XMLStub.SelectSingleNode('CaptionML');
+        IF NOT ISNULL(XMLMLCaption) THEN
+          EXIT(XMLMLCaption.GetAttribute(Language));
+      END;
+    END;
+
+    PROCEDURE GetPoperties@2() ReturnValue : Text;
+    VAR
+      XMLAction@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      XMLPropertyList@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeList";
+      XMLProperty@1003 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      BlankSpace@1001 : Integer;
+      i@1004 : Integer;
+    BEGIN
+      IF GetXMLStubElement(XMLAction) THEN BEGIN
+        XMLPropertyList := XMLAction.SelectNodes('Property');
+        FOR i := 0 TO XMLPropertyList.Count - 1 DO BEGIN
+          XMLProperty := XMLPropertyList.ItemOf(i);
+
+          EVALUATE(BlankSpace,XMLProperty.GetAttribute('Space'));
+          ReturnValue += PADSTR('',BlankSpace) + XMLProperty.InnerText + CrLf;
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetXMLStubElement@5(VAR XMLStub@1001 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement") : Boolean;
+    VAR
+      XMLDoc@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+    BEGIN
+      XMLDoc := XMLDoc.XmlDocument;
+      XMLDoc.LoadXml(GetXML);
+      XMLStub := XMLDoc.FirstChild;
+      EXIT(ISNULL(XMLStub) = FALSE);
+    END;
+
+    PROCEDURE CrLf@6() ReturnValue : Text[2];
+    BEGIN
+      ReturnValue[1] := 13;
+      ReturnValue[2] := 10;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

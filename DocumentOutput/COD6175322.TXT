@@ -1,0 +1,239 @@
+OBJECT Codeunit 6175322 CDO Http Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-09-24;
+    Time=10:10:10;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CanNotCreateMSXml@1000 : TextConst 'DAN=Kan ikke oprette automation - Microsoft XML, v6.0;DEU=Automation Microsoft XML, v6.0 kann nicht erstellt werden;ENU=Can not create automation - Microsoft XML, v6.0;ESP=No se puede crear automation - Microsoft XML, v6.0;FRA=Impossible de cr‚er l''automatisation - Microsoft XML, v6.0;NLD=Kan automation - Microsoft XML, v6.0 niet aanmaken.;NOR=Kan ikke opprette automasjon - Microsoft XML, v6.0;SVE=Kan inte ska automatisering - Microsoft XML, v6.0';
+      HttpClient@1001 : DotNet "'System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Net.Http.HttpClient";
+
+    PROCEDURE AddHeader@11(Key@1000 : Text;Value@1001 : Text);
+    BEGIN
+      IF ISNULL(HttpClient) THEN
+        HttpClient := HttpClient.HttpClient;
+      IF HttpClient.DefaultRequestHeaders.Contains(Key) THEN
+        HttpClient.DefaultRequestHeaders.Remove(Key);
+
+      HttpClient.DefaultRequestHeaders.Add(Key, Value);
+    END;
+
+    PROCEDURE AddAuthorizationHeader@7(Value@1000 : Text);
+    BEGIN
+      AddHeader('Authorization', Value);
+    END;
+
+    PROCEDURE UseContiniaAuthorization@12();
+    VAR
+      ContiniaCore@1000 : Codeunit 6192833;
+    BEGIN
+      AddAuthorizationHeader('Bearer  ' + ContiniaCore.RequestAccessToken(FALSE));
+    END;
+
+    PROCEDURE Get@8(Address@1004 : Text;WithContiniaAuthorization@1001 : Boolean;VAR Success@1000 : Boolean) : Text;
+    BEGIN
+      EXIT(Request(Address, 'get', '', '', WithContiniaAuthorization, Success));
+    END;
+
+    PROCEDURE Post@9(Address@1000 : Text;Content@1001 : Text;ContentType@1002 : Text;WithContiniaAuthorization@1003 : Boolean;VAR Success@1004 : Boolean) : Text;
+    BEGIN
+      EXIT(Request(Address, 'post', Content, ContentType, WithContiniaAuthorization, Success));
+    END;
+
+    PROCEDURE PostXml@5(Address@1000 : Text;Content@1001 : Text;WithContiniaAuthorization@1003 : Boolean;VAR Success@1004 : Boolean) : Text;
+    BEGIN
+      EXIT(Post(Address, Content, 'application/xml', WithContiniaAuthorization, Success));
+    END;
+
+    PROCEDURE UseTls12@6085573();
+    VAR
+      ServicePointManager@1002 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.ServicePointManager";
+      SecurityProtocol@1001 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.SecurityProtocolType";
+    BEGIN
+      ServicePointManager.SecurityProtocol := SecurityProtocol.Tls12;
+    END;
+
+    LOCAL PROCEDURE Request@10(Address@1005 : Text;Method@1002 : Text;Content@1004 : Text;ContentType@1003 : Text;WithContiniaAuth@1015 : Boolean;VAR Success@1016 : Boolean) : Text;
+    VAR
+      Encoding@1000 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Text.Encoding";
+      HttpMethod@1013 : DotNet "'System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Net.Http.HttpMethod";
+      RequestMessage@1012 : DotNet "'System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Net.Http.HttpRequestMessage";
+      RequestContent@1011 : DotNet "'System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Net.Http.StringContent";
+      Response@1009 : DotNet "'System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Net.Http.HttpResponseMessage";
+      ContentString@1010 : Text;
+    BEGIN
+      IF ISNULL(HttpClient) THEN
+      HttpClient := HttpClient.HttpClient;
+      IF WithContiniaAuth THEN
+        UseContiniaAuthorization();
+      // Default to GET request
+      RequestMessage := RequestMessage.HttpRequestMessage(HttpMethod.Get, Address);
+      CASE LOWERCASE(Method) OF
+        'post':
+            RequestMessage.Method := HttpMethod.Post;
+        'put':
+            RequestMessage.Method := HttpMethod.Put;
+        'delete':
+            RequestMessage.Method := HttpMethod.Delete;
+      END;
+
+      IF Content <> '' THEN BEGIN
+        RequestContent := RequestContent.StringContent(Content, Encoding.UTF8, ContentType);
+        RequestMessage.Content := RequestContent;
+      END;
+
+      Response := HttpClient.SendAsync(RequestMessage).Result;
+      Success := Response.IsSuccessStatusCode;
+      ContentString := Response.Content.ReadAsStringAsync().Result;
+      EXIT(ContentString);
+    END;
+
+    PROCEDURE PutRequestForMSGraph@13(UploadAddress@1005 : Text;FullArrayHelper@1013 : DotNet "'mscorlib'.System.Array";VAR Success@1016 : Boolean) : Text;
+    VAR
+      ArrayHelper@1009 : DotNet "'mscorlib'.System.Array";
+      SystemByte@1008 : DotNet "'mscorlib'.System.Byte";
+      ContentString@1003 : Text;
+      FileLength@1006 : Integer;
+      PartSize@1004 : Integer;
+      FileBytesFrom@1000 : Integer;
+      FileBytesTo@1001 : Integer;
+      ContentLength@1002 : Integer;
+    BEGIN
+      IF ISNULL(HttpClient)  THEN
+        HttpClient := HttpClient.HttpClient;
+
+      FileLength := FullArrayHelper.Length();
+
+      // Initialize before loop
+      PartSize := 3145727; // 3 MB
+      FileBytesTo := -1; // The first byte must be 0
+
+      REPEAT
+
+        // Calculate the From and To and Content Length
+        FileBytesFrom := FileBytesTo + 1;
+        FileBytesTo := FileBytesFrom + PartSize;
+        IF FileBytesTo >= FileLength THEN
+          FileBytesTo := FileLength - 1;
+        ContentLength := FileBytesTo - FileBytesFrom + 1;
+
+        // Create array with the PartSize part of file or the last part of the file
+        ArrayHelper := ArrayHelper.CreateInstance(GETDOTNETTYPE(SystemByte),ContentLength);
+        FullArrayHelper.Copy(FullArrayHelper,FileBytesFrom,ArrayHelper,0,ContentLength);
+
+        // Send Request
+        ContentString := PutRequestForMSGraphHelper(ArrayHelper,UploadAddress,FileBytesFrom,FileBytesTo,FileLength,Success);
+        IF NOT Success THEN
+          EXIT(ContentString);
+      UNTIL  FileBytesTo = FileLength - 1;
+
+      EXIT(ContentString);
+    END;
+
+    LOCAL PROCEDURE PutRequestForMSGraphHelper@77(ArrayHelper@1000 : DotNet "'mscorlib'.System.Array";UploadAddress@1004 : Text;FileBytesFrom@1002 : Integer;FileBytesTo@1001 : Integer;TotalFileLength@1003 : Integer;VAR Success@1005 : Boolean) : Text;
+    VAR
+      HttpMethod@1009 : DotNet "'System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Net.Http.HttpMethod";
+      RequestMessage@1008 : DotNet "'System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Net.Http.HttpRequestMessage";
+      ContentRange@1010 : DotNet "'System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Net.Http.Headers.ContentRangeHeaderValue";
+      Response@1011 : DotNet "'System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Net.Http.HttpResponseMessage";
+      ByteArrayContent@1007 : DotNet "'System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.System.Net.Http.ByteArrayContent";
+      ContentString@1006 : Text;
+    BEGIN
+
+      // Create Content with file bytes from array
+      ByteArrayContent := ByteArrayContent.ByteArrayContent(ArrayHelper);
+
+      // Create Request Message
+      RequestMessage := RequestMessage.HttpRequestMessage(HttpMethod.Put, UploadAddress);
+      RequestMessage.Content := ByteArrayContent;
+      RequestMessage.Content.Headers.Add('Content-Type','application/octet-stream');
+      RequestMessage.Content.Headers.Add('Content-Length', FORMAT(ArrayHelper.Length));
+      RequestMessage.Content.Headers.ContentRange := ContentRange.ContentRangeHeaderValue(FileBytesFrom,FileBytesTo,TotalFileLength);
+
+      // Send Request
+      Response := HttpClient.SendAsync(RequestMessage).Result;
+      Success := Response.IsSuccessStatusCode;
+      ContentString := Response.Content.ReadAsStringAsync().Result;
+      EXIT(ContentString);
+    END;
+
+    PROCEDURE GetTemplateAddress@4(CountryCode@1000 : Text;BCVer@1004 : Text) : Text;
+    VAR
+      XmlSettingsDoc@1002 : Codeunit 6175323;
+      XmlNode@1001 : Codeunit 6175324;
+      DOSetup@1003 : Record 6175281;
+    BEGIN
+      IF NOT DOSetup.GET THEN
+        DOSetup.INIT();
+      DownloadXmlFile(XmlSettingsDoc,GetProductSetupUrl() + '/getfile?filename=Settings5.xml');
+      IF XmlSettingsDoc.SelectSingleNode(XmlNode,'Settings/TemplateSettings/DownloadPath') THEN
+        EXIT(XmlNode.GetInnerText + 'CDO%20' + CountryCode + BCVer + '%20Templates%209.00.xml')
+    END;
+
+    PROCEDURE DownloadFile@2(VAR DOTempBlob@1000 : Record 6175296;Address@1001 : Text);
+    VAR
+      WebClient@1004 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.WebClient";
+      ReadStream@1003 : InStream;
+      WriteStream@1002 : OutStream;
+    BEGIN
+      WebClient := WebClient.WebClient;
+      ReadStream := WebClient.OpenRead(Address);
+      CLEAR(DOTempBlob.Blob);
+      DOTempBlob.Blob.CREATEOUTSTREAM(WriteStream);
+      COPYSTREAM(WriteStream,ReadStream);
+      WebClient.Dispose;
+    END;
+
+    PROCEDURE DownloadXmlFile@1(VAR XmlDocument@1004 : Codeunit 6175323;Address@1005 : Text);
+    VAR
+      XmlMgt@1001 : Codeunit 6175326;
+      WebClient@1003 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.WebClient";
+      ReadStream@1000 : InStream;
+    BEGIN
+      WebClient := WebClient.WebClient;
+      ReadStream := WebClient.OpenRead(Address);
+      XmlMgt.LoadFromInStream(XmlDocument,ReadStream);
+      WebClient.Dispose;
+    END;
+
+    [TryFunction]
+    PROCEDURE TryDownloadXmlFile@3(VAR XmlDocument@1004 : Codeunit 6175323;Address@1005 : Text);
+    VAR
+      XmlMgt@1001 : Codeunit 6175326;
+      WebClient@1003 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.WebClient";
+      ReadStream@1000 : InStream;
+    BEGIN
+      WebClient := WebClient.WebClient;
+      ReadStream := WebClient.OpenRead(Address);
+      XmlMgt.LoadFromInStream(XmlDocument,ReadStream);
+      WebClient.Dispose;
+    END;
+
+    [External]
+    PROCEDURE GetProductSetupUrl@6() : Text;
+    BEGIN
+      EXIT('https://productsetup.continiaonline.com/api');
+    END;
+
+    [External]
+    PROCEDURE GetPdfApiUrl@14() : Text;
+    BEGIN
+      //EXIT('https://devpdfapi.continiaonline.com/api/v1.0/pdf');
+      EXIT('https://pdfapi.continiaonline.com/api/v1.0/pdf');
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

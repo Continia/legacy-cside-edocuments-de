@@ -1,0 +1,594 @@
+OBJECT Codeunit 6225534 CTS-CDN Create eOrder Response
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=20:38:15;
+    Version List=DNW114.00.00.25.05x;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6225514=im,
+                TableData 6225515=i,
+                TableData 6225530=i,
+                TableData 6225531=i,
+                TableData 6225532=i;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CDNVariantDataMgt@1000 : Codeunit 6225515;
+      CodelistValueHasNotTranslationErr@1001 : TextConst '@@@="%1 =eDocument Response Type, %2 = Response type like Accepted, Changed, etc";DAN=%1 har ingen oversat kodelistevërdikode for %2.;DEU=%1 hat keinen Åbersetzten Codelistenwertcode fÅr %2.;ENU=%1 has no translated code list value code for %2.;ESP=%1 no tiene ning£n c¢digo de valor en la lista de c¢digos traducidos para %2.;FIN=%1 ei sisÑllÑ kÑÑnnettyÑ koodiluettelon arvokoodia %2.;FRA=%1 n''a pas de code de valeur traduit pour %2.;NLD=%1 heeft geen vertaalde Code Lijst Waarde Code voor %2.;NOR=%1 har ingen oversatt kodelisteverdikode for %2.;PLK=%1 nie ma przetàumaczonego kodu wartoòci listy kod¢w dla %2.;SVE=%1 har ingen îversatt kodlista vÑrdekod fîr %2.;PTG=%1 n∆o tem nenhum c¢digo de valor traduzido na lista de c¢digos para %2.';
+      PartyTypeOpt@1002 : Record 6225530;
+      eDocAlreadySentErr@1003 : TextConst 'DAN=%1 %2 er allerede sendt.;DEU=%1 %2 wurde bereits gesendet.;ENU=%1 %2 has already been sent.;ESP=%1 %2 ya se ha enviado.;FIN=%1 %2 on jo lÑhetetty.;FRA=%1 %2 a dÇjÖ ÇtÇ envoyÇ.;NLD=%1 %2 is al verzonden.;NOR=%1 %2 er allerede sendt.;PLK=%1 %2 zostaà juæ wysàany.;SVE=%1 %2 har redan skickats.;PTG=%1 %2 j† foram enviados.';
+      NetworkManagement@1004 : Codeunit 6225517;
+      LineTypeOpt@1005 : ' ,G/L Account,Item,Resource,Fixed Asset,Charge (Item)';
+
+    PROCEDURE CreateEOrderResponseRejection@12(DocHeader@1006 : Variant;eOrderHeader@1000 : Record 6225512;CustomerNo@1001 : Code[20];VAR eOrderResponseVar@1002 : Variant;ShowValidationError@1004 : Boolean) Created : Boolean;
+    VAR
+      TempEOrderLine@1003 : TEMPORARY Record 6225513;
+      CustomerSetup@1005 : Record 6086236;
+    BEGIN
+      GetCustomerSetup(CustomerNo,CustomerSetup);
+      EXIT(CreateEOrderRespHeader(DocHeader,eOrderHeader,TempEOrderLine,TRUE,eOrderResponseVar,CustomerSetup,ShowValidationError));
+    END;
+
+    PROCEDURE CreateEOrderResponseAcceptance@13(DocHeader@1004 : Variant;eOrderHeader@1003 : Record 6225512;VAR eOrderResponseVar@1000 : Variant;ShowValidationError@1002 : Boolean) Created : Boolean;
+    VAR
+      TempEOrderLine@1001 : TEMPORARY Record 6225513;
+      CustomerSetup@1005 : Record 6086236;
+    BEGIN
+      GetCustomerSetup(CDNVariantDataMgt.GetSellToCustomer(DocHeader),CustomerSetup);
+      EXIT(CreateEOrderRespHeader(DocHeader,eOrderHeader,TempEOrderLine,FALSE,eOrderResponseVar,CustomerSetup,ShowValidationError));
+    END;
+
+    LOCAL PROCEDURE CreateEOrderRespHeader@1(DocHeader@1009 : Variant;eOrderHeader@1001 : Record 6225512;VAR TempEOrderLine@1002 : TEMPORARY Record 6225513;RejectOrder@1004 : Boolean;VAR eOrderResponseVar@1006 : Variant;CustomerSetup@1011 : Record 6086236;ShowValidationError@1029 : Boolean) Created : Boolean;
+    VAR
+      NetworkDocMgt@1005 : Codeunit 6225516;
+      eOrderResponseHeader@1000 : Record 6225514;
+      Customer@1003 : Record 18;
+      DocumentStatus@1007 : Record 6225552;
+      DocStatusCondition@1008 : Record 6225553;
+      XMLStructureSetup@1012 : Record 6225504;
+      NetworkProfile@1024 : Record 6086222;
+      DocHeaderRef@1013 : RecordRef;
+      LinesChanged@1014 : Boolean;
+      eCaseMgt@1015 : Codeunit 6225521;
+      GLSetup@1016 : Record 98;
+      CreateEDocument@1017 : Codeunit 6225500;
+      TempCompanyInformation@1018 : TEMPORARY Record 79;
+      TempSalespersonPurchaser@1019 : TEMPORARY Record 13;
+      TempCustomer@1021 : TEMPORARY Record 18;
+      TempContact@1020 : TEMPORARY Record 5050;
+      ReceiverIdValue@1023 : Text[250];
+      ReceiverIdType@1022 : Record 6086224;
+      SenderIdType@1010 : Record 6086224;
+      Participation@1025 : Record 6086225;
+      IdentifierMgt@1026 : Codeunit 6225603;
+      CodeListMgt@1027 : Codeunit 6225602;
+      LinesInXmlStructureSupported@1030 : Boolean;
+      XMLStructureMgt@1031 : Codeunit 6225501;
+      Handled@1032 : Boolean;
+      SendingProfile@1033 : Codeunit 6225507;
+    BEGIN
+      IF EOrderResponseExists(eOrderHeader,eOrderResponseHeader,RejectOrder) THEN BEGIN
+        eOrderResponseVar := eOrderResponseHeader;
+        MESSAGE(eDocAlreadySentErr,eOrderResponseHeader.TABLECAPTION,eOrderResponseHeader."No.");
+        EXIT(FALSE);
+      END;
+
+      CLEAR(eOrderResponseHeader);
+      eOrderResponseHeader.INIT;
+      IF NetworkDocMgt.ShouldSellerUseAdvancedOrdering(CustomerSetup) THEN BEGIN
+        eOrderResponseHeader.Type := eOrderResponseHeader.Type::Advanced;
+        eOrderResponseHeader."XML Structure Code" := NetworkDocMgt.GetOrderRespAdvXMLStructureCodeFor(eOrderHeader);
+      END ELSE BEGIN
+        eOrderResponseHeader.Type := eOrderResponseHeader.Type::Response;
+        eOrderResponseHeader."XML Structure Code" := NetworkDocMgt.GetOrderRespXMLStructureCodeFor(eOrderHeader);
+      END;
+      eOrderResponseHeader.Direction := eOrderResponseHeader.Direction::Outgoing;
+
+      IF NOT XMLStructureSetup.GET(eOrderResponseHeader."XML Structure Code") THEN
+        EXIT(FALSE);
+
+      Handled := FALSE;
+      OnBeforeGetParticipation(Participation,CustomerSetup,DocHeader,Handled);
+      IF NOT Handled THEN BEGIN
+        Participation.SETCURRENTKEY("CDN GUID");
+        Participation.SETRANGE("CDN GUID",CustomerSetup."Participation GUID");
+      END;
+
+      IF NOT Participation.FINDFIRST THEN
+        EXIT(FALSE);
+
+      IdentifierMgt.GetCustomerParticipantInfo(CustomerSetup,CustomerSetup."CDN Receiver ID Type",CustomerSetup."CDN Receiver ID Value");
+
+      IF NOT SendingProfile.SelectNetworkProfile(NetworkProfile,CustomerSetup,XMLStructureSetup,TRUE) THEN
+        EXIT(FALSE);
+
+      eOrderResponseHeader."Network Profile" := NetworkProfile."System ID";
+      eOrderResponseHeader."Network Name" := NetworkProfile."Network Name";
+      eOrderResponseHeader."Profile ID" := NetworkProfile."Process Identifier";
+      eOrderResponseHeader."Participation GUID" := Participation."CDN GUID";
+      eOrderResponseHeader.INSERT(TRUE);
+
+      eOrderResponseHeader."Document ID" := eOrderResponseHeader."No.";
+      eOrderResponseHeader."Issue Date" := TODAY;
+
+      // General Information
+      CreateEDocument.SetParticipation(Participation);
+      eOrderResponseHeader."Document Status" := eOrderResponseHeader."Document Status"::Draft;
+
+      eOrderResponseHeader."Customer Endpoint Id" := CustomerSetup."CDN Receiver ID Value";
+      ReceiverIdType.GET(CustomerSetup."CDN Receiver ID Type");
+      eOrderResponseHeader."Customer Endpoint Id" := COPYSTR(IdentifierMgt.GetCanonicalIdValue(ReceiverIdType."System ID",CustomerSetup."CDN Receiver ID Value"),1,MAXSTRLEN(eOrderResponseHeader."Customer Endpoint Id"));
+      eOrderResponseHeader."Customer Endpoint Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(ReceiverIdType,eOrderResponseHeader,eOrderResponseHeader.FIELDNO("Customer Endpoint Scheme"));
+      eOrderResponseHeader."Cust. Network Profile ID" := ReceiverIdType."System ID";
+
+      eOrderResponseHeader."Vendor Endpoint Id" := Participation."Identifier Value";
+      SenderIdType.GET(Participation."Identifier Type ID");
+      eOrderResponseHeader."Vendor Endpoint Scheme" := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(SenderIdType,eOrderResponseHeader,eOrderResponseHeader.FIELDNO("Vendor Endpoint Scheme"));
+      eOrderResponseHeader."Vendor Network Profile ID" := SenderIdType."System ID";
+
+      DocHeaderRef.GETTABLE(DocHeader);
+      eOrderResponseHeader."Business Record ID" := DocHeaderRef.RECORDID;
+      IF NOT IsSourceDcDocument(DocHeaderRef) THEN BEGIN
+        eCaseMgt.CopyCaseRelation(DocHeader,eOrderResponseHeader);
+
+        eOrderResponseHeader."Vendor Order No." := CDNVariantDataMgt.GetDocumentNo(DocHeader);
+        eOrderResponseHeader."Promised Delivery Start Date" := CDNVariantDataMgt.GetPromisedReceiptDate(DocHeader);
+        eOrderResponseHeader."Buyer Reference" := CDNVariantDataMgt.GetExternalDocumentNo(DocHeader);
+
+        // Currency
+        IF CDNVariantDataMgt.GetCurrencyCode(DocHeader) = '' THEN BEGIN
+          GLSetup.GET;
+          eOrderResponseHeader."Currency Code" := GLSetup."LCY Code"
+        END ELSE
+          eOrderResponseHeader."Currency Code" := CDNVariantDataMgt.GetCurrencyCode(DocHeader);
+
+        // Seller Party
+        CreateEDocument.CreateTempSalesPerson(DocHeader,TempSalespersonPurchaser);
+        CreateEDocument.CreateTempCompanyInformation(TempCompanyInformation);
+        CreateEDocument.CreateSupplierParty(DATABASE::"CTS-CDN eOrder Response Header",eOrderResponseHeader.Type,eOrderResponseHeader."No.",TempSalespersonPurchaser,TempCompanyInformation);
+
+        // Buyer Party
+        CreateTempCustomer(DocHeader,TempCustomer,CustomerSetup);
+        CreateTempContact(DocHeader,TempContact,CustomerSetup);
+        CreateEDocument.CreateCustomerParty(DATABASE::"CTS-CDN eOrder Response Header",eOrderResponseHeader.Type,eOrderResponseHeader."No.",TempCustomer,TempContact,ReceiverIdType,ReceiverIdValue);
+      END ELSE BEGIN
+        eCaseMgt.CopyCaseRelation(eOrderHeader,eOrderResponseHeader);
+
+        // Currency
+        eOrderResponseHeader."Currency Code" := eOrderHeader."Currency Code";
+        IF (eOrderResponseHeader."Currency Code" = '') AND (eOrderHeader.Type = eOrderHeader.Type::Cancellation) THEN BEGIN
+          eOrderResponseHeader."Currency Code" := GetInitialEOrderHeaderCurrencyCode(eOrderHeader);
+        END;
+
+        // Seller Party
+        CreateHeaderPartyFromEOrder(eOrderHeader,eOrderResponseHeader,PartyTypeOpt.Type::SellerSupplier);
+
+        // Buyer Party
+        CreateHeaderPartyFromEOrder(eOrderHeader,eOrderResponseHeader,PartyTypeOpt.Type::BuyerCustomer);
+      END;
+
+      CASE eOrderHeader.Type OF
+        eOrderHeader.Type::Order:
+          eOrderResponseHeader."Order Reference ID" := eOrderHeader."Document ID";
+        eOrderHeader.Type::Change:
+          BEGIN
+            eOrderResponseHeader."Order Reference ID" := eOrderHeader."Order Reference ID";
+            eOrderResponseHeader."Order Change Reference ID" := eOrderHeader."Document ID";
+          END;
+        eOrderHeader.Type::Cancellation:
+          eOrderResponseHeader."Order Reference ID" := eOrderHeader."Order Reference ID";
+      END;
+
+      LinesInXmlStructureSupported := XMLStructureMgt.LinesInStructureSupported(eOrderResponseHeader."XML Structure Code");
+      // Lines (Create Fix Later)
+      IF NOT RejectOrder AND LinesInXmlStructureSupported AND (eOrderHeader.Type <> eOrderHeader.Type::Cancellation) THEN
+        CreateERespLines(DocHeader,eOrderResponseHeader,eOrderHeader,LinesChanged);
+
+      eOrderResponseHeader."Response CodeList Code" := GetOrderResponseCode(eOrderResponseHeader,RejectOrder,LinesChanged);
+      eOrderResponseHeader.Accepted := NOT RejectOrder;
+
+      eOrderResponseHeader."Response to Type" := eOrderHeader.Type;
+      eOrderResponseHeader."Response to No." := eOrderHeader."No.";
+      eOrderResponseHeader.MODIFY;
+      eOrderResponseVar := eOrderResponseHeader;
+
+      OnAfterCreateEDocument(DocHeader,eOrderHeader,eOrderResponseVar,CustomerSetup);
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateERespLines@8(DocHeader@1007 : Variant;eOrderResponseHeader@1001 : Record 6225514;eOrderHeader@1000 : Record 6225512;VAR LinesChanged@1006 : Boolean);
+    VAR
+      eOrderResponseLine@1017 : Record 6225515;
+      TempEOrderResponseLine@1002 : TEMPORARY Record 6225515;
+      eOrderLine@1003 : Record 6225513;
+      Item@1004 : Record 27;
+      SalesLine@1005 : Record 37;
+      DocLines@1008 : RecordRef;
+      LineNo@1009 : Integer;
+      LineRemoved@1010 : Boolean;
+      LineChanged@1011 : Boolean;
+      CreateLines@1018 : Boolean;
+      LineDiscountAmount@1013 : Decimal;
+      ResponseLineId@1014 : Integer;
+      PriceChangesRespond@1022 : Boolean;
+      AllowanceCharge@1023 : Record 6225533;
+      eOrderLineAllowanceChargeTotal@1024 : Decimal;
+    BEGIN
+      CDNVariantDataMgt.GetDocumentLines(DocHeader,DocLines);
+      eOrderLine.SETRANGE("Document Type",eOrderHeader.Type);
+      eOrderLine.SETRANGE("Document No.",eOrderHeader."No.");
+      IF eOrderLine.FINDSET THEN
+        REPEAT
+          LineNo += 10000;
+          ResponseLineId += 1;
+          PriceChangesRespond := FALSE;
+          LineChanged := FALSE;
+          LineRemoved := NOT CDNVariantDataMgt.GoToDocumentLine(DocLines,eOrderLine."Line No.");
+
+          // Main mandatory values
+          TempEOrderResponseLine.INIT;
+          TempEOrderResponseLine."Document Type" := eOrderResponseHeader.Type;
+          TempEOrderResponseLine."Document No." := eOrderResponseHeader."No.";
+          TempEOrderResponseLine."Line No." := LineNo;
+          TempEOrderResponseLine.ID := FORMAT(ResponseLineId);
+          TempEOrderResponseLine."Reference Line ID" := eOrderLine.ID;
+          TempEOrderResponseLine.Description := eOrderLine.Description;
+          TempEOrderResponseLine.Name := eOrderLine.Name;
+
+          IF FillItemIdentification(TempEOrderResponseLine,eOrderLine) THEN
+            CreateLines := TRUE;
+
+          IF NOT LineRemoved THEN BEGIN
+            IF FillSubstitutedItemInfo(TempEOrderResponseLine,eOrderLine,DocLines) THEN
+              LineChanged := TRUE;
+            IF AssignValueIfChanged(TempEOrderResponseLine.Quantity,eOrderLine.Quantity,CDNVariantDataMgt.GetLineQuantity(DocLines)) THEN BEGIN
+              PriceChangesRespond := TRUE;
+              LineChanged := TRUE;
+            END;
+            IF AssignValueIfChanged(TempEOrderResponseLine."Unit Price",eOrderLine."Unit Price",CDNVariantDataMgt.GetLineUnitPrice(DocLines)) THEN BEGIN
+              PriceChangesRespond := TRUE;
+              LineChanged := TRUE;
+            END;
+            AssignUnitInfo(TempEOrderResponseLine,eOrderResponseHeader,DocLines,PriceChangesRespond);
+
+            LineDiscountAmount := CDNVariantDataMgt.GetLineLineDiscountAmount(DocLines);
+            eOrderLineAllowanceChargeTotal := AllowanceCharge.GetAllowanceChargeTotalAmount(eOrderHeader.RECORDID.TABLENO,eOrderLine."Document Type",
+              eOrderLine."Document No.",eOrderLine."Line No.");
+            IF LineDiscountAmount <> eOrderLineAllowanceChargeTotal THEN BEGIN
+              // Put changed allowances if supported on format
+              // LineChanged := TRUE;
+            END;
+            TempEOrderResponseLine."Orderable Unit Factor Rate" := eOrderLine."Orderable Unit Factor Rate";
+          END;
+          TempEOrderResponseLine."Reference Line ID" := eOrderLine.ID;
+          TempEOrderResponseLine."Promised Delivery Start Date" := CDNVariantDataMgt.GetPromisedReceiptDate(DocLines);
+          TempEOrderResponseLine."Promised Delivery End Date" := CDNVariantDataMgt.GetPromisedReceiptDate(DocLines);
+
+          TempEOrderResponseLine.Status := GetOrderLineStatusCode(eOrderResponseHeader,LineRemoved,LineChanged,FALSE);
+          TempEOrderResponseLine.INSERT;
+          LinesChanged := LineRemoved OR LineChanged OR LinesChanged;
+        UNTIL eOrderLine.NEXT = 0;
+
+      IF DocLines.FINDSET THEN REPEAT
+        IF NOT eOrderLine.GET(eOrderHeader.Type,eOrderHeader."No.",CDNVariantDataMgt.GetLineLineNo(DocLines)) THEN BEGIN
+          LinesChanged := TRUE;
+          LineNo += 10000;
+          ResponseLineId += 1;
+          TempEOrderResponseLine.INIT;
+          TempEOrderResponseLine."Document Type" := eOrderResponseHeader.Type;
+          TempEOrderResponseLine."Document No." := eOrderResponseHeader."No.";
+          TempEOrderResponseLine."Line No." := LineNo;
+          TempEOrderResponseLine.ID := FORMAT(ResponseLineId);
+          TempEOrderResponseLine.Description := CDNVariantDataMgt.GetLineDesc(DocLines);
+          TempEOrderResponseLine.Name := CDNVariantDataMgt.GetLineDesc(DocLines);
+
+          // Item Information
+          TempEOrderResponseLine."Sellers Identification" := CDNVariantDataMgt.GetLineNo(DocLines);
+          IF Item.GET(CDNVariantDataMgt.GetLineNo(DocLines)) THEN
+            TempEOrderResponseLine."Standard Identification" := Item.GTIN;
+          TempEOrderResponseLine.Quantity := CDNVariantDataMgt.GetLineQuantity(DocLines);
+          AssignUnitInfo(TempEOrderResponseLine,eOrderResponseHeader,DocLines,TRUE);
+
+          TempEOrderResponseLine."Unit Price" := CDNVariantDataMgt.GetLineUnitPrice(DocLines);
+          TempEOrderResponseLine."Promised Delivery End Date" := CDNVariantDataMgt.GetPromisedReceiptDate(DocLines);
+          TempEOrderResponseLine.Status := GetOrderLineStatusCode(eOrderResponseHeader,FALSE,FALSE,TRUE);
+          TempEOrderResponseLine."Reference Line ID" := 'N/A';
+          TempEOrderResponseLine.INSERT;
+        END;
+      UNTIL DocLines.NEXT = 0;
+
+      IF NOT LinesChanged AND NOT CreateLines THEN
+        EXIT;
+      TempEOrderResponseLine.FINDSET;
+      REPEAT
+        eOrderResponseLine.INIT;
+        eOrderResponseLine.TRANSFERFIELDS(TempEOrderResponseLine);
+        eOrderResponseLine.INSERT;
+      UNTIL TempEOrderResponseLine.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetOrderResponseCode@5(eOrderResponseHeader@1004 : Record 6225514;RejectOrder@1001 : Boolean;LinesChanged@1000 : Boolean) : Text;
+    VAR
+      eDocResponseType@1002 : Record 6225518;
+      eDocTableMgt@1003 : Codeunit 6225510;
+      CodeListId@1007 : Text;
+      CodeListTranslMgmt@1006 : Codeunit 6225601;
+      CodeListValue@1005 : Record 6225601;
+    BEGIN
+      IF RejectOrder THEN
+        eDocResponseType.GET(eDocResponseType.Type::Rejected)
+      ELSE IF LinesChanged THEN
+        eDocResponseType.GET(eDocResponseType.Type::Changed)
+      ELSE
+        eDocResponseType.GET(eDocResponseType.Type::Accepted);
+
+      CodeListId := eDocTableMgt.GetResponseCodeCodeListId(DATABASE::"CTS-CDN eOrder Response Header",DATABASE::"CTS-CDN eOrder Response Header",eOrderResponseHeader.Type,eOrderResponseHeader."No.");
+      IF CodeListId = '' THEN
+        EXIT;
+      IF CodeListTranslMgmt.GetCodelistValueFromTranslatedRecord(eDocResponseType,CodeListId,CodeListValue) THEN
+        EXIT(CodeListValue.Code)
+      ELSE
+        ERROR(CodelistValueHasNotTranslationErr,eDocResponseType.TABLECAPTION,eDocResponseType."Display Name");
+    END;
+
+    LOCAL PROCEDURE GetOrderLineStatusCode@14(eOrderResponseHeader@1007 : Record 6225514;LineRemoved@1001 : Boolean;LineChanged@1000 : Boolean;LineAdded@1002 : Boolean) : Text;
+    VAR
+      eDocTableMgt@1006 : Codeunit 6225510;
+      CodeListId@1005 : Text;
+      CodeListTranslMgmt@1004 : Codeunit 6225601;
+      CodeListValue@1003 : Record 6225601;
+      eDocLineAction@1008 : Record 6225519;
+    BEGIN
+      eDocLineAction.GET(eDocLineAction.Type::Accepted);
+      IF LineRemoved THEN
+        eDocLineAction.GET(eDocLineAction.Type::NotAccepted);
+      IF LineChanged THEN
+        eDocLineAction.GET(eDocLineAction.Type::Changed);
+      IF LineAdded THEN
+        eDocLineAction.GET(eDocLineAction.Type::Added);
+
+      CodeListId := eDocTableMgt.GetLineStatusCodeListId(eDocTableMgt.GetEOrderResponseHeaderTableNo,eDocTableMgt.GetEOrderResponseLineTableNo,eOrderResponseHeader.Type,eOrderResponseHeader."No.");
+      IF CodeListTranslMgmt.GetCodelistValueFromTranslatedRecord(eDocLineAction,CodeListId,CodeListValue) THEN
+        EXIT(CodeListValue.Code)
+      ELSE
+        ERROR(CodelistValueHasNotTranslationErr,eDocLineAction.TABLECAPTION,eDocLineAction."Display Name");
+    END;
+
+    LOCAL PROCEDURE GetCustomerSetup@4(CustomerNo@1000 : Code[20];VAR CustomerSetup@1001 : Record 6086236);
+    VAR
+      Participation@1002 : Record 6086225;
+    BEGIN
+      IF CustomerNo = '' THEN
+        EXIT;
+      IF NOT CustomerSetup.GET(CustomerNo) THEN BEGIN
+        CustomerSetup.INIT;
+        CustomerSetup."Customer No." := CustomerNo;
+        CustomerSetup.INSERT;
+      END;
+    END;
+
+    LOCAL PROCEDURE FillItemIdentification@6(VAR TempEOrderResponseLine@1002 : TEMPORARY Record 6225515;eOrderLine@1001 : Record 6225513) Updated : Boolean;
+    VAR
+      Item@1000 : Record 27;
+    BEGIN
+      IF eOrderLine."Sellers Identification" = '' THEN BEGIN
+        TempEOrderResponseLine."Sellers Identification" := eOrderLine."Translate to No.";
+        Updated := TRUE;
+      END ELSE
+        TempEOrderResponseLine."Sellers Identification" := eOrderLine."Sellers Identification";
+
+      IF (Item.GET(eOrderLine."Translate to No.")) AND (eOrderLine."Standard Identification" = '') AND (Item.GTIN <> '')THEN BEGIN
+        TempEOrderResponseLine."Standard Identification" := Item.GTIN;
+        Updated := TRUE;
+      END ELSE BEGIN
+        TempEOrderResponseLine."Standard Identification" := eOrderLine."Standard Identification";
+        TempEOrderResponseLine."Standard ID Scheme" := eOrderLine."Standard ID Scheme";
+      END;
+      TempEOrderResponseLine."Buyers Identification" := eOrderLine."Buyers Identification";
+    END;
+
+    LOCAL PROCEDURE FillSubstitutedItemInfo@11(VAR TempEOrderResponseLine@1001 : TEMPORARY Record 6225515;eOrderLine@1000 : Record 6225513;VAR DocLines@1004 : RecordRef) Updated : Boolean;
+    VAR
+      Item@1002 : Record 27;
+      LineItemNo@1003 : Text;
+    BEGIN
+      LineItemNo := CDNVariantDataMgt.GetLineNo(DocLines);
+      IF ((CDNVariantDataMgt.GetLineType(DocLines) <> eOrderLine."Translate to Type") OR
+         ((LineItemNo <> eOrderLine."Translate to No."))) THEN
+      BEGIN
+        TempEOrderResponseLine."Substituted ID" := eOrderLine.ID;
+        TempEOrderResponseLine."Substituted Name" := CDNVariantDataMgt.GetLineDesc(DocLines);
+        TempEOrderResponseLine."Substituted Sellers Id":= LineItemNo;
+        IF Item.GET(LineItemNo) THEN
+          TempEOrderResponseLine."Substituted Standard Id" := Item.GTIN;
+        TempEOrderResponseLine."Tax Total" := 0;
+        TempEOrderResponseLine."VAT Category Id" := eOrderLine."VAT Category Id";
+        TempEOrderResponseLine."VAT %" := eOrderLine."VAT %";
+        TempEOrderResponseLine."VAT Scheme Id" := eOrderLine."VAT Scheme Id";
+        Updated := TRUE;
+      END;
+    END;
+
+    LOCAL PROCEDURE AssignValueIfChanged@20(VAR AssignTo@1000 : Decimal;BaseValue@1002 : Decimal;AssignFrom@1001 : Decimal) Changed : Boolean;
+    BEGIN
+      IF AssignFrom <> BaseValue THEN BEGIN
+        AssignTo := AssignFrom;
+        Changed := TRUE;
+      END;
+    END;
+
+    LOCAL PROCEDURE AssignUnitInfo@28(VAR TempEOrderResponseLine@1002 : TEMPORARY Record 6225515;eOrderResponseHeader@1006 : Record 6225514;VAR DocLines@1000 : RecordRef;AssignBaseUnitInfo@1007 : Boolean);
+    VAR
+      UoM@1003 : Record 204;
+      CodeListMgt@1004 : Codeunit 6225602;
+      CodelistUOMCode@1005 : Code[20];
+    BEGIN
+      UoM.GET(CDNVariantDataMgt.GetLineUoM(DocLines));
+
+      CodelistUOMCode := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(UoM,TempEOrderResponseLine,TempEOrderResponseLine.FIELDNO("Unit of Measure Code"));
+      IF AssignBaseUnitInfo THEN BEGIN
+        TempEOrderResponseLine."Unit of Measure" := UoM.Description;
+        TempEOrderResponseLine."Unit of Measure Code" := CodelistUOMCode;
+        // Base Unit of Measure is the same as line Unit of Measure
+        TempEOrderResponseLine."Base Unit of Measure" := UoM.Description;
+        TempEOrderResponseLine."Base Unit of Measure Code" := CodelistUOMCode;
+        TempEOrderResponseLine."Base Quantity" := CDNVariantDataMgt.GetLineQuantity(DocLines); // Used the same as "Quantity"
+        TempEOrderResponseLine."Base Quantity Price" := CDNVariantDataMgt.GetLineUnitPrice(DocLines) * TempEOrderResponseLine."Base Quantity";
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateTempCustomer@6086240(Rec@6086220 : Variant;VAR TempCustomer@6086221 : TEMPORARY Record 18;CustomerSetup@1000 : Record 6086236);
+    VAR
+      Customer@6086222 : Record 18;
+      Contact@6086223 : Record 5050;
+    BEGIN
+      IF CustomerSetup."Use Sell-to Information" THEN
+        Customer.GET(CDNVariantDataMgt.GetSellToCustomer(Rec))
+      ELSE
+        Customer.GET(CDNVariantDataMgt.GetBillToCustomer(Rec));
+
+      TempCustomer.TRANSFERFIELDS(Customer);
+
+      TempCustomer."Country/Region Code" := GetCustCountryCode(TempCustomer);
+    END;
+
+    LOCAL PROCEDURE CreateTempContact@6086242(Rec@6086220 : Variant;TempContact@6086221 : TEMPORARY Record 5050;CustomerSetup@1000 : Record 6086236);
+    VAR
+      Contact@6086222 : Record 5050;
+      Customer@6086223 : Record 18;
+    BEGIN
+      IF Contact.GET(CDNVariantDataMgt.GetSellToContactNo(Rec)) THEN BEGIN
+        TempContact.TRANSFERFIELDS(Contact);
+        EXIT;
+      END;
+
+      IF CustomerSetup."Use Sell-to Information" THEN
+        Customer.GET(CDNVariantDataMgt.GetSellToCustomer(Rec))
+      ELSE
+        Customer.GET(CDNVariantDataMgt.GetBillToCustomer(Rec));
+
+      IF Contact.GET(Customer."Primary Contact No.") THEN BEGIN
+        TempContact.TRANSFERFIELDS(Contact);
+        EXIT;
+      END;
+    END;
+
+    PROCEDURE GetCustCountryCode@18(Customer@6086220 : Record 18) CountryCode : Code[10];
+    VAR
+      CompanyInfo@6086221 : Record 79;
+    BEGIN
+      IF Customer."Country/Region Code" = '' THEN BEGIN
+        CompanyInfo.GET;
+        EXIT(CompanyInfo."Country/Region Code");
+      END ELSE
+        EXIT(Customer."Country/Region Code");
+    END;
+
+    LOCAL PROCEDURE CreateHeaderPartyFromEOrder@10(eOrderHeader@1000 : Record 6225512;eOrderResponseHeader@1001 : Record 6225514;PartyType@1002 : Option);
+    VAR
+      FromPartyInformation@1003 : Record 6225530;
+      FromPartyIdentification@1004 : Record 6225531;
+      FromPartyTaxScheme@1005 : Record 6225532;
+      ToPartyInformation@1008 : Record 6225530;
+      ToPartyIdentification@1007 : Record 6225531;
+      ToPartyTaxScheme@1006 : Record 6225532;
+    BEGIN
+      FromPartyInformation.SETRANGE("Header Table No.",eOrderHeader.RECORDID.TABLENO);
+      FromPartyInformation.SETRANGE("Header Type",eOrderHeader.Type);
+      FromPartyInformation.SETRANGE("Document No.",eOrderHeader."No.");
+      FromPartyInformation.SETRANGE("Document Line No.",0);
+      FromPartyInformation.SETRANGE(Type,PartyType);
+      IF FromPartyInformation.FINDSET THEN REPEAT
+        ToPartyInformation.INIT;
+        ToPartyInformation.TRANSFERFIELDS(FromPartyInformation);
+        ToPartyInformation."Header Table No." := eOrderResponseHeader.RECORDID.TABLENO;
+        ToPartyInformation."Header Type" := eOrderResponseHeader.Type;
+        ToPartyInformation."Document No." := eOrderResponseHeader."No.";
+        ToPartyInformation.INSERT;
+      UNTIL FromPartyInformation.NEXT = 0;
+
+      FromPartyIdentification.SETRANGE("Header Table No.",eOrderHeader.RECORDID.TABLENO);
+      FromPartyIdentification.SETRANGE("Header Type",eOrderHeader.Type);
+      FromPartyIdentification.SETRANGE("Document No.",eOrderHeader."No.");
+      FromPartyIdentification.SETRANGE("Document Line No.",0);
+      FromPartyIdentification.SETRANGE("Party Type",PartyType);
+      IF FromPartyIdentification.FINDSET THEN REPEAT
+        ToPartyIdentification.INIT;
+        ToPartyIdentification.TRANSFERFIELDS(FromPartyIdentification);
+        ToPartyIdentification."Header Table No." := eOrderResponseHeader.RECORDID.TABLENO;
+        ToPartyIdentification."Header Type" := eOrderResponseHeader.Type;
+        ToPartyIdentification."Document No." := eOrderResponseHeader."No.";
+        ToPartyIdentification.INSERT;
+      UNTIL FromPartyIdentification.NEXT = 0;
+
+      FromPartyTaxScheme.SETRANGE("Header Table No.",eOrderHeader.RECORDID.TABLENO);
+      FromPartyTaxScheme.SETRANGE("Header Type",eOrderHeader.Type);
+      FromPartyTaxScheme.SETRANGE("Document No.",eOrderHeader."No.");
+      FromPartyTaxScheme.SETRANGE("Party Type",PartyType);
+      IF FromPartyTaxScheme.FINDSET THEN REPEAT
+        ToPartyTaxScheme.INIT;
+        ToPartyTaxScheme.TRANSFERFIELDS(FromPartyTaxScheme);
+        ToPartyTaxScheme."Header Table No." := eOrderResponseHeader.RECORDID.TABLENO;
+        ToPartyTaxScheme."Header Type" := eOrderResponseHeader.Type;
+        ToPartyTaxScheme."Document No." := eOrderResponseHeader."No.";
+        ToPartyTaxScheme.INSERT;
+      UNTIL FromPartyTaxScheme.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE EOrderResponseExists@3(eOrderHeader@1007 : Record 6225512;VAR eOrderResponseHeader@1000 : Record 6225514;RejectOrder@1006 : Boolean) : Boolean;
+    VAR
+      CodeListMgt@1003 : Codeunit 6225602;
+      eDocResponseType@1004 : Record 6225518;
+      ResponseCode@1005 : Text;
+      DocHeaderRef@1002 : RecordRef;
+    BEGIN
+      IF NOT RejectOrder THEN // Currently only multiple rejections are not allowed to send
+        EXIT(FALSE);
+      eOrderResponseHeader.SETRANGE("Order Reference ID",eOrderHeader."Document ID");
+      eOrderResponseHeader.SETFILTER("Document Status",'<>%1',eOrderResponseHeader."Document Status"::Failed);
+      IF NOT eOrderResponseHeader.FINDFIRST THEN
+        EXIT(FALSE);
+      eDocResponseType.GET(eDocResponseType.Type::Rejected);
+      ResponseCode := CodeListMgt.GetCodelistCodeValueFromTranslatedRecord(eDocResponseType,eOrderResponseHeader,eOrderResponseHeader.FIELDNO("Response CodeList Code"));
+      eOrderResponseHeader.SETRANGE("Response CodeList Code",ResponseCode);
+      EXIT(eOrderResponseHeader.FINDFIRST);
+    END;
+
+    LOCAL PROCEDURE IsSourceDcDocument@15(DocHeaderRef@1000 : RecordRef) : Boolean;
+    BEGIN
+      EXIT(DocHeaderRef.NUMBER = 6085590);
+    END;
+
+    LOCAL PROCEDURE GetInitialEOrderHeaderCurrencyCode@17(eOrderHeader@1000 : Record 6225512) : Code[20];
+    VAR
+      InitialEOrderHeader@1001 : Record 6225512;
+    BEGIN
+      InitialEOrderHeader.SETRANGE("Document ID",eOrderHeader."Order Reference ID");
+      InitialEOrderHeader.SETRANGE("Document Status",InitialEOrderHeader."Document Status"::Registered);
+      IF InitialEOrderHeader.FINDFIRST THEN
+        EXIT(InitialEOrderHeader."Currency Code");
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateEDocument@7(DocHeader@1005 : Variant;eOrderHeader@1004 : Record 6225512;VAR eOrderResponseVar@1001 : Variant;CustomerSetup@1000 : Record 6086236);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetParticipation@31(VAR Participation@1000 : Record 6086225;CustomerSetup@1001 : Record 6086236;DocHeader@1003 : Variant;VAR Handled@1002 : Boolean);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

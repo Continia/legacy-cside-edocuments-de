@@ -1,0 +1,269 @@
+OBJECT Page 6175324 CDO Customer FactBox
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-08-24;
+    Time=15:29:03;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+    SourceTable=Table18;
+    PageType=CardPart;
+    OnOpenPage=VAR
+                 DOCoreEventHandler@1000 : Codeunit 6175317;
+               BEGIN
+                 IF DOSetup.GET THEN
+                   OldOutputProfileVisible := NOT DOSetup."Only Use Output Profiles";
+                 ShowNewAutomaticStatement := DOCoreEventHandler.IsFeatureEnabled('AUTSTATEMENT');
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       IF DOCustomerSetup.GET("No.") THEN
+                         DOCustomerSetup.CALCFIELDS("Template Setup")
+                       ELSE
+                         CLEAR(DOCustomerSetup);
+                       RecipientsCount := EMailRecipientsCount;
+                       LogCount := EMailLogCount;
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 1       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 4       ;1   ;Action    ;
+                      Name=OpenCDOCustomer;
+                      CaptionML=[DAN=Kunde - aktiviteter;
+                                 DEU=Debitor Aktionen;
+                                 ENU=Customer Actions;
+                                 ESP=Acciones personalizadas;
+                                 FRA=Actions client;
+                                 NLD=Klant Acties;
+                                 NOR=Kunde handlinger;
+                                 SVE=Kund†tg„rder];
+                      ToolTipML=[DAN=Udskriver eller sender kontoudtog.;
+                                 DEU=Druckt oder versendet den Auszug.;
+                                 ENU=Prints or sends the statement.;
+                                 ESP=Imprime o env¡a la declaraci¢n.;
+                                 FRA=Imprime ou envoie le relev‚.;
+                                 NLD=Drukt het Afschrift af of verzendt het.;
+                                 NOR=Skriver ut eller sender kontoutdrag.;
+                                 SVE=Skriver ut eller skickar utdrag.];
+                      RunObject=Page 6175280;
+                      RunPageLink=No.=FIELD(No.);
+                      Image=Card }
+    }
+  }
+  CONTROLS
+  {
+    { 1160040000;0;Container;
+                ContainerType=ContentArea }
+
+    { 1160040004;1;Group  ;
+                CaptionML=[DAN=Mail;
+                           DEU=E-Mail;
+                           ENU=Mail;
+                           ESP=Correo;
+                           FRA=E-mail;
+                           NLD=Mail;
+                           NOR=E-post;
+                           SVE=Mejl];
+                GroupType=Group }
+
+    { 1160040008;2;Field  ;
+                Name=EMailRecipients;
+                CaptionML=[DAN=E-Mail modtagere;
+                           DEU=E-Mail-Empf„nger;
+                           ENU=E-Mail Recipients;
+                           ESP=Destinatarios de correo electr¢nico;
+                           FRA=Destinataires e-mail;
+                           NLD=E-mailontvangers;
+                           NOR=E-post mottakere;
+                           SVE=E-Post mottagare];
+                SourceExpr=EMailRecipientsCount;
+                OnAssistEdit=VAR
+                               EMailRecipient@1160040000 : Record 6175272;
+                             BEGIN
+                               EMailRecipient.SETCURRENTKEY(Table,"No.");
+                               EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Customer);
+                               EMailRecipient.SETRANGE("No.","No.");
+                               PAGE.RUN(PAGE::"CDO E-Mail Recipients",EMailRecipient);
+                             END;
+                              }
+
+    { 1160040007;2;Field  ;
+                Name=LogCount;
+                CaptionML=[DAN=Email log;
+                           DEU=Protokoll;
+                           ENU=Log;
+                           ESP=Log;
+                           FRA=Journal;
+                           NLD=Log;
+                           NOR=Logg;
+                           SVE=Logg];
+                SourceExpr=LogCount;
+                OnAssistEdit=VAR
+                               EMailLog@1160040000 : Record 6175273;
+                             BEGIN
+                               EMailLog.SETRANGE("Linked to Table",EMailLog."Linked to Table"::Customer);
+                               EMailLog.SETRANGE("Linked to Code","No.");
+                               PAGE.RUN(PAGE::"CDO Log",EMailLog);
+                             END;
+                              }
+
+    { 3   ;2   ;Field     ;
+                Name=SendCode;
+                CaptionML=[DAN=Outputprofil;
+                           DEU=Belegversandprofil;
+                           ENU=Output Profile;
+                           ESP=Perfil de salida;
+                           FRA=Profil Output;
+                           NLD=Outputprofiel;
+                           NOR=Output profil;
+                           SVE=Outputprofil];
+                SourceExpr=DOCustomerSetup."Send Code";
+                OnAssistEdit=BEGIN
+                               ShowDOCustomerSetup;
+                             END;
+                              }
+
+    { 1160040005;2;Field  ;
+                Name=OnEMailSMTP;
+                CaptionML=[DAN=Handling ved email (SMTP);
+                           DEU=Bei E-Mail (SMTP);
+                           ENU=On E-Mail (SMTP);
+                           ESP=Al enviar correo electr¢nico (SMTP);
+                           FRA=M‚thode d'envoi;
+                           NLD=Op e-mail (SMTP);
+                           NOR=Ved e-post(SMTP);
+                           SVE=Vid E-Post (SMTP)];
+                SourceExpr=DOCustomerSetup."On E-Mail (SMTP)";
+                Visible=OldOutputProfileVisible;
+                OnAssistEdit=BEGIN
+                               ShowDOCustomerSetup;
+                             END;
+                              }
+
+    { 1160040006;2;Field  ;
+                Name=TemplateSetup;
+                CaptionML=[DAN=Skabelon ops‘tninger;
+                           DEU=Vorlage Einrichtung;
+                           ENU=Template Setup;
+                           ESP=Configuraci¢n plantilla;
+                           FRA=Configuration modŠle;
+                           NLD=Sjablooninstellingen;
+                           NOR=Mal oppsett;
+                           SVE=Mallinst„llning];
+                SourceExpr=DOCustomerSetup."Template Setup";
+                Visible=OldOutputProfileVisible;
+                OnAssistEdit=VAR
+                               DOCustTemplateSetup@1160040000 : Record 6175291;
+                             BEGIN
+                               DOCustTemplateSetup.SETRANGE("Customer No.","No.");
+                               PAGE.RUN(PAGE::"CDO Customer Template Setup",DOCustTemplateSetup);
+                             END;
+                              }
+
+    { 1160040003;1;Group  ;
+                CaptionML=[DAN=Kontoudtog;
+                           DEU=Kontoauszug;
+                           ENU=Statement;
+                           ESP=Extracto;
+                           FRA=Relev‚;
+                           NLD=Afschrift;
+                           NOR=Kontoutdrag;
+                           SVE=Kontoutdrag];
+                GroupType=Group }
+
+    { 2   ;2   ;Field     ;
+                Name=AutomaticDocuments;
+                CaptionML=[DAN=Automatiske Dokumenter;
+                           DEU=Automatische Dokumente;
+                           ENU=Automatic Documents;
+                           ESP=Documentos autom ticos;
+                           FRA=Documents automatique;
+                           NLD=Automatische documenten];
+                SourceExpr=DOCustomerSetup."Automatic Documents";
+                Visible=ShowNewAutomaticStatement }
+
+    { 1160040002;2;Field  ;
+                Name=AutomaticStatement;
+                CaptionML=[DAN=Automatisk kontoudtog;
+                           DEU=Automatischer Kontoauszug;
+                           ENU=Automatic statement;
+                           ESP=Extracto autom tico;
+                           FRA=Relev‚ automatique;
+                           NLD=Automatisch afschrift;
+                           NOR=Automatisk kontoutdrag;
+                           SVE=Automatiskt kontoutdrag];
+                SourceExpr=DOCustomerSetup."Automatic statement";
+                OnAssistEdit=BEGIN
+                               ShowDOCustomerSetup;
+                             END;
+                              }
+
+    { 1160040001;2;Field  ;
+                Name=SendSatementCode;
+                CaptionML=[DAN=Send kontoudtog kode;
+                           DEU=Kontoauszugversand Code;
+                           ENU=Send Statement Code;
+                           ESP=Enviar c¢digo extracto;
+                           FRA=Code relev‚ envoi;
+                           NLD=Verstuur afschriftcode;
+                           NOR=Send kontoutdrag kode;
+                           SVE=Skicka kontoutdragskod];
+                SourceExpr=DOCustomerSetup."Send Statement Code";
+                Visible=NOT ShowNewAutomaticStatement;
+                OnAssistEdit=BEGIN
+                               ShowDOCustomerSetup;
+                             END;
+                              }
+
+  }
+  CODE
+  {
+    VAR
+      DOSetup@1001 : Record 6175281;
+      DOCustomerSetup@1160040000 : Record 6175286;
+      RecipientsCount@1160040002 : Integer;
+      LogCount@1160040001 : Integer;
+      OldOutputProfileVisible@1000 : Boolean;
+      ShowNewAutomaticStatement@1002 : Boolean;
+
+    PROCEDURE ShowDOCustomerSetup@1160040002();
+    VAR
+      DOCustomerSetup@1160040000 : Record 6175286;
+    BEGIN
+      IF NOT DOCustomerSetup.GET("No.") THEN BEGIN
+        DOCustomerSetup.INIT;
+        DOCustomerSetup."Customer No." := "No.";
+        DOCustomerSetup.INSERT(TRUE);
+      END;
+      PAGE.RUN(PAGE::"CDO Customer Setup Card",DOCustomerSetup);
+    END;
+
+    PROCEDURE EMailRecipientsCount@1160040003() : Integer;
+    VAR
+      EMailRecipient@1160040000 : Record 6175272;
+    BEGIN
+      EMailRecipient.SETCURRENTKEY(Table,"No.");
+      EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Customer);
+      EMailRecipient.SETRANGE("No.","No.");
+      EXIT(EMailRecipient.COUNT);
+    END;
+
+    PROCEDURE EMailLogCount@1160040000() : Integer;
+    VAR
+      EMailLog@1160040000 : Record 6175273;
+    BEGIN
+      EMailLog.SETRANGE("Linked to Table",EMailLog."Linked to Table"::Customer);
+      EMailLog.SETRANGE("Linked to Code","No.");
+      EXIT(EMailLog.COUNT);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

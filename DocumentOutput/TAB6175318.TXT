@@ -1,0 +1,309 @@
+OBJECT Table 6175318 CDO Merge Table Link
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=11:00:15;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Flette tabel link;
+               DEU=Seriendrucktabelle VerknÅpfung;
+               ENU=Merge Table Link;
+               ESP=Merge Table Link;
+               FRA=Fusionner le lien de la table;
+               NLD=Samenvoeg Tabel Link;
+               NOR=Flett Tabell link;
+               SVE=SlÜ samman tabelllÑnk];
+  }
+  FIELDS
+  {
+    { 1   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modäle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 3   ;   ;Merge Table Number  ;Integer       ;CaptionML=[DAN=Flette tabel nr.;
+                                                              DEU=Seriendrucktabelle Nummer;
+                                                              ENU=Merge Table Number;
+                                                              ESP=Merge Table Number;
+                                                              FRA=Fusionner le numÇro de table;
+                                                              NLD=Samenvoeg Tabel Nummer;
+                                                              NOR=Flett Tabell nummer;
+                                                              SVE=SlÜ samman tabellnummer];
+                                                   MinValue=1;
+                                                   MaxValue=9999;
+                                                   NotBlank=Yes }
+    { 5   ;   ;Line Number         ;Integer       ;CaptionML=[DAN=Linjenummer;
+                                                              DEU=Zeilennummer;
+                                                              ENU=Line Number;
+                                                              ESP=Line Number;
+                                                              FRA=NumÇro de ligne;
+                                                              NLD=Regelnummer;
+                                                              NOR=Linjenummer;
+                                                              SVE=Radnummer];
+                                                   MinValue=1;
+                                                   MaxValue=9999;
+                                                   NotBlank=Yes }
+    { 8   ;   ;Table Type          ;Option        ;OnValidate=VAR
+                                                                EmailTemplateHeader@1000 : Record 6175283;
+                                                                EmailTemplateMergeTable@1001 : Record 6175317;
+                                                              BEGIN
+                                                                EmailTemplateHeader.GET("E-Mail Template Code");
+                                                                EmailTemplateMergeTable.GET("E-Mail Template Code","Merge Table Number");
+                                                                CASE "Table Type" OF
+                                                                  "Table Type"::"Main Table":
+                                                                    BEGIN
+                                                                      EmailTemplateMergeTable.TESTFIELD("Table No.");
+                                                                      VALIDATE("Main Table No.", EmailTemplateHeader."First Table in Report");
+                                                                      VALIDATE("Merge Table No.", EmailTemplateMergeTable."Table No.");
+                                                                    END;
+                                                                  "Table Type"::"Line/Sub Table":
+                                                                    BEGIN
+                                                                      EmailTemplateMergeTable.TESTFIELD("Line/Sub Table No.");
+                                                                      VALIDATE("Main Table No.",  EmailTemplateMergeTable."Table No.");
+                                                                      VALIDATE("Merge Table No.",EmailTemplateMergeTable."Line/Sub Table No.");
+                                                                    END;
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Tabel type;
+                                                              DEU=Tabellentyp;
+                                                              ENU=Table Type;
+                                                              ESP=Table Type;
+                                                              FRA=Type de table;
+                                                              NLD=Tabeltype;
+                                                              NOR=Tabell Type;
+                                                              SVE=Tabelltyp];
+                                                   OptionCaptionML=[DAN=Tabel,Linje/undertabel;
+                                                                    DEU=Haupttabelle,Zeile/Untertabelle;
+                                                                    ENU=Main Table,Line/Sub Table;
+                                                                    ESP=Main Table,Line/Sub Table;
+                                                                    FRA=Table principale,Ligne/sous-table;
+                                                                    NLD=Hoofdtabel,Lijn/Sub Tabel;
+                                                                    NOR=Hovedtabell,Linje/undertabell;
+                                                                    SVE=Huvudtabell, Rad/Undertabell];
+                                                   OptionString=Main Table,Line/Sub Table }
+    { 10  ;   ;Main Table No.      ;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Main Table Name","Main Table Caption");
+                                                              END;
+
+                                                   CaptionML=[DAN=Tabel nr.;
+                                                              DEU=Haupttabelle Nr.;
+                                                              ENU=Main Table No.;
+                                                              ESP=Main Table No.;
+                                                              FRA=NumÇro de table principale;
+                                                              NLD=Hoofd Tabel nr.;
+                                                              NOR=Hoved tabell nr.;
+                                                              SVE=Huvudtabellnr.] }
+    { 11  ;   ;Main Table Name     ;Text30        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Main Table No.)));
+                                                   CaptionML=[DAN=Linktabelnavn;
+                                                              DEU=Haupttabelle Name;
+                                                              ENU=Main Table Name;
+                                                              ESP=Main Table Name;
+                                                              FRA=Nom de la table principale;
+                                                              NLD=Hoofd Tabelnaam;
+                                                              NOR=Hoved tabell navn;
+                                                              SVE=Huvudtabellnamn];
+                                                   Editable=No }
+    { 12  ;   ;Main Table Caption  ;Text250       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Main Table No.)));
+                                                   CaptionML=[DAN=Tabel navn;
+                                                              DEU=Haupttabelle Bezeichnung;
+                                                              ENU=Main Table Caption;
+                                                              ESP=Main Table Caption;
+                                                              FRA=LÇgende du tableau principal;
+                                                              NLD=Hoofd tabel omschrijving;
+                                                              NOR=Hovedtabell navn;
+                                                              SVE=Huvudtabellrubrik];
+                                                   Editable=No }
+    { 20  ;   ;Merge Table No.     ;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Merge Table Name","Merge Table Caption");
+                                                              END;
+
+                                                   CaptionML=[DAN=Flette tabel nr.;
+                                                              DEU=Seriendrucktabelle Nr.;
+                                                              ENU=Merge Table No.;
+                                                              ESP=Merge Table No.;
+                                                              FRA=Fusionner le numÇro de la table;
+                                                              NLD=Samenvoeg Tabel Nr.;
+                                                              NOR=Flett Tabell Nr.;
+                                                              SVE=SlÜ samman tabellnr.] }
+    { 21  ;   ;Merge Table Name    ;Text30        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Merge Table No.)));
+                                                   CaptionML=[DAN=Flette tabel navn;
+                                                              DEU=Seriendrucktabelle Name;
+                                                              ENU=Merge Table Name;
+                                                              ESP=Merge Table Name;
+                                                              FRA=Fusionner le nom de la table;
+                                                              NLD=Samenvoeg Tabel Naam;
+                                                              NOR=Flett Tabell navn;
+                                                              SVE=SlÜ samman tabellnamn];
+                                                   Editable=No }
+    { 22  ;   ;Merge Table Caption ;Text250       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(Merge Table No.)));
+                                                   CaptionML=[DAN=Flette tabelnavn;
+                                                              DEU=Seriendrucktabelle Beschriftung;
+                                                              ENU=Merge Table Caption;
+                                                              ESP=Merge Table Caption;
+                                                              FRA=Fusionner la lÇgende de la table;
+                                                              NLD=Samenvoeg Tabel Omschrijving;
+                                                              NOR=Flett Tabell navn;
+                                                              SVE=SlÜ samman tabellrubrik];
+                                                   Editable=No }
+    { 30  ;   ;Merge Table Field No.;Integer      ;TableRelation=Field.No. WHERE (TableNo=FIELD(Merge Table No.));
+                                                   CaptionML=[DAN=Flette tabel feltnr.;
+                                                              DEU=Seriendrucktabelle Feld-Nr.;
+                                                              ENU=Merge Table Field No.;
+                                                              ESP=Merge Table Field No.;
+                                                              FRA=N¯ de champ de table de fusion;
+                                                              NLD=Samenvoeg Tabel Veld Nr.;
+                                                              NOR=Flett Tabell Feltnr.;
+                                                              SVE=SlÜ samman tabellfÑltnr.] }
+    { 31  ;   ;Merge Table Field Name;Text30      ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field.FieldName WHERE (TableNo=FIELD(Merge Table No.),
+                                                                                             No.=FIELD(Merge Table Field No.)));
+                                                   CaptionML=[DAN=Flette tabel feltnavn;
+                                                              DEU=Seriendrucktabelle Feld-Name;
+                                                              ENU=Merge Table Field Name;
+                                                              ESP=Merge Table Field Name;
+                                                              FRA=Fusionner le nom du champ de table;
+                                                              NLD=Samenvoeg Tabel Veldnaam;
+                                                              NOR=Flett Tabell feltnavn;
+                                                              SVE=SlÜ samman tabellfÑltnamn];
+                                                   Editable=No }
+    { 34  ;   ;Link Type           ;Option        ;CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FRA=Type;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              SVE=Typ];
+                                                   OptionCaptionML=[DAN=Const,Filter,Field;
+                                                                    DEU=Fest,Filter,Feld;
+                                                                    ENU=Const,Filter,Field;
+                                                                    ESP=Const,Filter,Field;
+                                                                    FRA=Const,Filtre,Champ;
+                                                                    NLD=Const,Filter,Veld;
+                                                                    NOR=Konst,Filter,Felt;
+                                                                    SVE=Const,Filter,FÑlt];
+                                                   OptionString=Const,Filter,Field }
+    { 36  ;   ;Link Filter         ;Text50        ;CaptionML=[DAN=Link filter;
+                                                              DEU=Link Filter;
+                                                              ENU=Link Filter;
+                                                              ESP=Link Filter;
+                                                              FRA=Filtre de lien;
+                                                              NLD=Link Filter;
+                                                              NOR=Link filter;
+                                                              SVE=LÑnka filter] }
+    { 38  ;   ;Main Table Field No.;Integer       ;TableRelation=Field.No. WHERE (TableNo=FIELD(Main Table No.));
+                                                   CaptionML=[DAN=Skabelon tabel feltnr.;
+                                                              DEU=Vorlagentabelle Feldnr.;
+                                                              ENU=Template Table Field No.;
+                                                              ESP=Template Table Field No.;
+                                                              FRA=N¯ de champ de la table modäle;
+                                                              NLD=Sjabloontabel Veld nr.;
+                                                              NOR=Mal Tabell Feltnr.;
+                                                              SVE=Malltabell FÑltnr.] }
+    { 39  ;   ;Main Table Field Name;Text30       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field.FieldName WHERE (TableNo=FIELD(Main Table No.),
+                                                                                             No.=FIELD(Main Table Field No.)));
+                                                   CaptionML=[DAN=Skabelon tabel feltnavn;
+                                                              DEU=Vorlagentabelle Feldname;
+                                                              ENU=Template Table Field Name;
+                                                              ESP=Template Table Field Name;
+                                                              FRA=Nom du champ de la table modäle;
+                                                              NLD=Sjabloontabel Veldnaam;
+                                                              NOR=Mal Tabell Felt navn;
+                                                              SVE=FÑltnamn fîr malltabell];
+                                                   Editable=No }
+  }
+  KEYS
+  {
+    {    ;E-Mail Template Code,Merge Table Number,Line Number;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE GetTemplateTableCaption@1() : Text;
+    BEGIN
+      CALCFIELDS("Main Table Caption");
+      EXIT(STRSUBSTNO('%1 (%2)',"Main Table Caption","Main Table No."));
+    END;
+
+    [External]
+    PROCEDURE GetMergeTableCaption@2() : Text;
+    BEGIN
+      CALCFIELDS("Merge Table Caption");
+      EXIT(STRSUBSTNO('%1 (%2)',"Merge Table Caption","Merge Table No."));
+    END;
+
+    [External]
+    PROCEDURE NewRecord@3();
+    VAR
+      EmailTemplateHeader@1001 : Record 6175283;
+      EmailTemplateMergeTable@1000 : Record 6175317;
+    BEGIN
+      EmailTemplateHeader.GET("E-Mail Template Code");
+      EmailTemplateMergeTable.GET("E-Mail Template Code","Merge Table Number");
+      VALIDATE("Main Table No.", EmailTemplateHeader."First Table in Report");
+      VALIDATE("Merge Table No.", EmailTemplateMergeTable."Table No.");
+    END;
+
+    [External]
+    PROCEDURE ExportAsXmlNode@15(VAR XmlMergeTableLinkNode@1001 : Codeunit 6175324;VAR EMailTemplateHeader@1004 : Record 6175283);
+    VAR
+      DOEvents@1003 : Codeunit 6175298;
+    BEGIN
+      XmlMergeTableLinkNode.SetAttribute('LineNumber',"Line Number");
+      XmlMergeTableLinkNode.SetAttribute('TableType',"Table Type");
+      XmlMergeTableLinkNode.SetAttribute('MainTableNo',"Main Table No.");
+      XmlMergeTableLinkNode.SetAttribute('MergeTableNo',"Merge Table No.");
+      XmlMergeTableLinkNode.SetAttribute('MergeTableFieldNo',"Merge Table Field No.");
+      XmlMergeTableLinkNode.SetAttribute('LinkType',"Link Type");
+      XmlMergeTableLinkNode.SetAttribute('LinkFilter',"Link Filter");
+      XmlMergeTableLinkNode.SetAttribute('MainTableFieldNo',"Main Table Field No.");
+
+      DOEvents.OnExportMergeTableLink(XmlMergeTableLinkNode,Rec,EMailTemplateHeader);
+    END;
+
+    [External]
+    PROCEDURE ImportFromXmlNode@4(VAR XmlMergeTableLinkNode@1001 : Codeunit 6175324;VAR EMailTemplateHeader@1000 : Record 6175283);
+    VAR
+      DOEvents@1002 : Codeunit 6175298;
+    BEGIN
+      "Line Number" := XmlMergeTableLinkNode.GetAttributeAsInteger('LineNumber');
+      "Table Type" := XmlMergeTableLinkNode.GetAttributeAsInteger('TableType');
+      "Main Table No." := XmlMergeTableLinkNode.GetAttributeAsInteger('MainTableNo');
+      "Merge Table No." := XmlMergeTableLinkNode.GetAttributeAsInteger('MergeTableNo');
+      "Merge Table Field No." := XmlMergeTableLinkNode.GetAttributeAsInteger('MergeTableFieldNo');
+      "Link Type" := XmlMergeTableLinkNode.GetAttributeAsInteger('LinkType');
+      "Link Filter" := XmlMergeTableLinkNode.GetAttribute('LinkFilter');
+      "Main Table Field No." := XmlMergeTableLinkNode.GetAttributeAsInteger('MainTableFieldNo');
+
+      DOEvents.OnImportMergeTableLink(XmlMergeTableLinkNode,Rec,EMailTemplateHeader);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

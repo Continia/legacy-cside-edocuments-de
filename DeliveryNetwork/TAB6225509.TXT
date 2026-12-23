@@ -1,0 +1,150 @@
+OBJECT Table 6225509 CTS-CDN XML Struct. Net. Prof.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-04-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=XML-struktur netv‘rksprofil;
+               DEU=XML-Struktur Netzwerkprofil;
+               ENU=XML Structure Network Profile;
+               ESP=Perfil de red de estructura XML;
+               FIN=Xml- Rakenneverkon Profiili;
+               FRA=Profil r‚seau structure XML;
+               NLD=XML Structuur Netwerkprofiel;
+               NOR=XML-struktur nettverksprofil;
+               PLK=Profil sieciowy struktury XML;
+               SVE=XML-struktur n„tverksprofil;
+               PTG=Perfil de Rede de Estrutura XML];
+  }
+  FIELDS
+  {
+    { 1   ;   ;XML Structure Code  ;Code30        ;CaptionML=[DAN=XML-strukturkode;
+                                                              DEU=XML-Strukturcode;
+                                                              ENU=XML Structure Code;
+                                                              ESP=C¢d. estructura XML;
+                                                              FIN=XML-Rakennekoodi;
+                                                              FRA=Code structure XML;
+                                                              NLD=XML Structuur Code;
+                                                              NOR=XML-strukturkode;
+                                                              PLK=Kod struktury XML;
+                                                              SVE=XML-strukturkod;
+                                                              PTG=C¢digo de estrutura XML] }
+    { 2   ;   ;Network Profile System Id;Integer  ;CaptionML=[DAN=Netv‘rksprofil system-id;
+                                                              DEU=Netzwerkprofil System ID;
+                                                              ENU=Network Profile System ID;
+                                                              ESP=ID Sistema perfil de red;
+                                                              FIN=Verkko Profiilij„rjestelm„n ID;
+                                                              FRA=ID systŠme profil r‚seau;
+                                                              NLD=Netwerkprofiel Systeem-ID;
+                                                              NOR=Nettverksprofil system-ID;
+                                                              PLK=Identyfikator systemu profilu sieciowego;
+                                                              SVE=N„tverksprofil System ID;
+                                                              PTG=ID do Sistema de Perfil de Rede] }
+    { 3   ;   ;Network Profile Description;Text250;FieldClass=FlowField;
+                                                   CalcFormula=Lookup("CTS-CDN Network Profile".Description WHERE (System ID=FIELD(Network Profile System Id)));
+                                                   CaptionML=ENU=Network Profile Description;
+                                                   Editable=No }
+    { 4   ;   ;Priority            ;Integer       ;InitValue=1;
+                                                   CaptionML=[DAN=Prioritet;
+                                                              DEU=Priorit„t;
+                                                              ENU=Priority;
+                                                              ESP=Prioridad;
+                                                              FIN=Prioriteetti;
+                                                              FRA=Priorit‚;
+                                                              NLD=Prioriteit;
+                                                              NOR=Prioritet;
+                                                              PLK=Priorytet;
+                                                              SVE=Prioritet;
+                                                              PTG=Prioridade] }
+  }
+  KEYS
+  {
+    {    ;XML Structure Code,Network Profile System Id;
+                                                   Clustered=Yes }
+    {    ;Priority                                 }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE IncreasePriority@1();
+    VAR
+      XmlStructNetProf@1000 : Record 6225509;
+    BEGIN
+      RecalculatePriorities();
+      Rec.GET(Rec.RECORDID); // Refetch the record to get the latest priority
+      XmlStructNetProf.SETCURRENTKEY(Priority);
+      XmlStructNetProf.SETRANGE("XML Structure Code",Rec."XML Structure Code");
+      XmlStructNetProf.SETFILTER(Priority,'<%1',Rec.Priority);
+      IF XmlStructNetProf.FINDLAST() THEN BEGIN
+          SwapPriorities(XmlStructNetProf,Rec);
+      END;
+    END;
+
+    PROCEDURE DecreasePriority@2();
+    VAR
+      XmlStructNetProf@1000 : Record 6225509;
+    BEGIN
+      RecalculatePriorities();
+      Rec.GET(Rec.RECORDID); // Refetch the record to get the latest priority
+      XmlStructNetProf.SETCURRENTKEY(Priority);
+      XmlStructNetProf.SETRANGE("XML Structure Code",Rec."XML Structure Code");
+      XmlStructNetProf.SETFILTER(Priority,'>%1',Rec.Priority);
+      IF XmlStructNetProf.FINDFIRST() THEN BEGIN
+          SwapPriorities(XmlStructNetProf,Rec);
+      END;
+    END;
+
+    LOCAL PROCEDURE SwapPriorities@3(FirstXmlStructNetProf@1000 : Record 6225509;VAR SecondXmlStructNetProf@1001 : Record 6225509);
+    VAR
+      XmlStructNetProfToSwap@1002 : Record 6225509;
+      TempPriority@1003 : Integer;
+    BEGIN
+      TempPriority := FirstXmlStructNetProf.Priority;
+      XmlStructNetProfToSwap.GET(FirstXmlStructNetProf.RECORDID);
+      XmlStructNetProfToSwap.Priority := SecondXmlStructNetProf.Priority;
+      XmlStructNetProfToSwap.MODIFY();
+
+      SecondXmlStructNetProf.Priority := TempPriority;
+      SecondXmlStructNetProf.MODIFY();
+    END;
+
+    PROCEDURE RecalculatePriorities@4();
+    BEGIN
+      RecalculatePriorities2(1);
+    END;
+
+    PROCEDURE RecalculatePriorities2@5(StartFrom@1000 : Integer);
+    VAR
+      XmlStructNetProf@1001 : Record 6225509;
+      TempXmlStructNetProf@1002 : TEMPORARY Record 6225509;
+      NewPriority@1003 : Integer;
+    BEGIN
+      NewPriority := StartFrom;
+      TempXmlStructNetProf.SETCURRENTKEY(Priority);
+      XmlStructNetProf.SETRANGE("XML Structure Code",Rec."XML Structure Code");
+      IF XmlStructNetProf.FINDSET() THEN
+        REPEAT
+          TempXmlStructNetProf.TRANSFERFIELDS(XmlStructNetProf);
+          TempXmlStructNetProf.INSERT();
+        UNTIL XmlStructNetProf.NEXT() = 0;
+      IF TempXmlStructNetProf.FINDSET() THEN
+      REPEAT
+        XmlStructNetProf.GET(TempXmlStructNetProf.RECORDID);
+        XmlStructNetProf.Priority := NewPriority;
+        XmlStructNetProf.MODIFY();
+        NewPriority += 1;
+      UNTIL TempXmlStructNetProf.NEXT() = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

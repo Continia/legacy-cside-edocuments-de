@@ -1,0 +1,627 @@
+OBJECT Page 6175460 CDO Auto. Period Stmt. Wizard
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-12-24;
+    Time=08:45:56;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=ENU=Automatic Period Statement Setup;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    SourceTable=Table6175326;
+    PageType=NavigatePage;
+    SourceTableTemporary=Yes;
+    OnInit=BEGIN
+             LoadTopBanners;
+           END;
+
+    OnOpenPage=BEGIN
+                 IF NOT IsSourceSet THEN BEGIN
+                   IF NOT Rec.ISEMPTY THEN
+                     Rec.DELETEALL;
+                   Rec.INIT;
+                   Rec.INSERT;
+                 END;
+                 InitializeWizard;
+               END;
+
+    OnQueryClosePage=BEGIN
+                       IF CloseAction = ACTION::OK THEN
+                         IF NOT SetupApplied THEN
+                           IF NOT CONFIRM(SetupIsNotCompleteErr) THEN
+                             EXIT(FALSE);
+                       EXIT(TRUE);
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 15      ;    ;ActionContainer;
+                      Name=Processing;
+                      ActionContainerType=ActionItems }
+      { 16      ;1   ;Action    ;
+                      Name=ActionBack;
+                      CaptionML=ENU=Back;
+                      ApplicationArea=#All;
+                      Enabled=BackEnabled;
+                      InFooterBar=Yes;
+                      Image=PreviousRecord;
+                      OnAction=BEGIN
+                                 NextStep(TRUE);
+                               END;
+                                }
+      { 17      ;1   ;Action    ;
+                      Name=ActionNext;
+                      CaptionML=ENU=Next;
+                      ApplicationArea=#All;
+                      Enabled=NextEnabled;
+                      InFooterBar=Yes;
+                      Image=NextRecord;
+                      OnAction=BEGIN
+                                 NextStep(FALSE);
+                               END;
+                                }
+      { 18      ;1   ;Action    ;
+                      Name=ActionFinish;
+                      CaptionML=ENU=Finish;
+                      ApplicationArea=#All;
+                      Enabled=FinishEnabled;
+                      InFooterBar=Yes;
+                      Image=Approve;
+                      OnAction=BEGIN
+                                 FinishAction;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=StandardBanner;
+                Visible=TopBannerVisible AND (NOT FinishEnabled);
+                Editable=False;
+                ShowCaption=No }
+
+    { 3   ;2   ;Field     ;
+                Name=MediaResourcesStandard;
+                SourceExpr=MediaResourcesStandard."Media Reference";
+                Editable=False;
+                ShowCaption=No }
+
+    { 4   ;1   ;Group     ;
+                Name=FinishedBanner;
+                Visible=TopBannerVisible AND FinishEnabled;
+                Editable=False;
+                ShowCaption=No }
+
+    { 5   ;2   ;Field     ;
+                Name=MediaResourcesDone;
+                SourceExpr=MediaResourcesDone."Media Reference";
+                Editable=False;
+                ShowCaption=No }
+
+    { 6   ;1   ;Group     ;
+                Name=Welcome;
+                Visible=Step1Visible }
+
+    { 7   ;2   ;Group     ;
+                CaptionML=ENU=Welcome to Automatic Period Statement Setup;
+                InstructionalTextML=ENU=This wizard will help you configure automatic statement sending rules. }
+
+    { 8   ;1   ;Group     ;
+                Name=BasicSetup;
+                Visible=Step2Visible }
+
+    { 9   ;2   ;Group     ;
+                CaptionML=ENU=Basic Settings;
+                InstructionalTextML=ENU=Configure the basic statement settings. }
+
+    { 10  ;2   ;Field     ;
+                Name=Output;
+                ToolTipML=ENU=Specifies how the statement should be output.;
+                SourceExpr=Rec.Output }
+
+    { 11  ;2   ;Field     ;
+                Name=CodeField;
+                ToolTipML=ENU=Specifies a unique code for this automatic statement setup.;
+                SourceExpr=Rec.Code }
+
+    { 12  ;2   ;Field     ;
+                Name=EmailTemplate;
+                ToolTipML=ENU=Specifies the email template to use when sending statements.;
+                SourceExpr=Rec."E-Mail Template Code" }
+
+    { 13  ;1   ;Group     ;
+                Name=SendStatementSetup;
+                Visible=Step2aVisible }
+
+    { 14  ;2   ;Group     ;
+                CaptionML=ENU=Statement Rules;
+                InstructionalTextML=ENU=Configure when statements should be sent. }
+
+    { 50  ;2   ;Field     ;
+                Name=SendStatementDetails;
+                ToolTipML=ENU=Shows detailed information about statement sending rules.;
+                SourceExpr=SendStatementDetailsText;
+                Editable=False;
+                MultiLine=Yes;
+                ShowCaption=No }
+
+    { 51  ;2   ;Field     ;
+                Name=SendStatementIf;
+                ToolTipML=ENU=Specifies the condition for sending statements.;
+                SourceExpr=Rec."Send statement if" }
+
+    { 52  ;1   ;Group     ;
+                Name=PeriodSetup;
+                Visible=Step3Visible }
+
+    { 53  ;2   ;Group     ;
+                CaptionML=ENU=Period Settings;
+                InstructionalTextML=ENU=Configure when the period starts and ends. }
+
+    { 19  ;2   ;Field     ;
+                Name=PeriodStartDateType;
+                ToolTipML=ENU=Specifies how to determine the period start date.;
+                SourceExpr=Rec."Period Start Date Type";
+                OnValidate=BEGIN
+                             ShowPeriodFormula := (Rec."Period Start Date Type" = Rec."Period Start Date Type"::"Date formula") AND
+                                               (Rec."Period End Date Type" = Rec."Period End Date Type"::"Date formula");
+                           END;
+                            }
+
+    { 20  ;2   ;Field     ;
+                Name=PeriodEndDateType;
+                ToolTipML=ENU=Specifies how to determine the period end date.;
+                SourceExpr=Rec."Period End Date Type";
+                OnValidate=BEGIN
+                             ShowPeriodFormula := (Rec."Period Start Date Type" = Rec."Period Start Date Type"::"Date formula") AND
+                                               (Rec."Period End Date Type" = Rec."Period End Date Type"::"Date formula");
+                           END;
+                            }
+
+    { 21  ;2   ;Group     ;
+                Name=PeriodDateDetails;
+                CaptionML=ENU=Period Date Details;
+                Visible=ShowPeriodFormula;
+                InstructionalTextML=ENU=Configure the period date details. }
+
+    { 22  ;3   ;Field     ;
+                Name=PeriodDateFormula;
+                ToolTipML=ENU=Specifies the formula for calculating the period.;
+                SourceExpr=Rec."Period Date Formula" }
+
+    { 23  ;3   ;Field     ;
+                Name=PeriodStartDayOfMonth;
+                ToolTipML=ENU="When specified (1-31), the period will start on this day of the month. Example: Start Day = 15, Formula = -1M will start the period on the 15th of the previous month.";
+                SourceExpr=Rec."Period start day of month" }
+
+    { 27  ;2   ;Group     ;
+                Name=HowItWorks;
+                CaptionML=ENU=How It Works;
+                GroupType=Group;
+                InstructionalTextML=ENU=Learn how period date settings work together. }
+
+    { 24  ;3   ;Field     ;
+                Name=PeriodDetails;
+                ToolTipML=ENU=Shows detailed information about period date types and their usage.;
+                SourceExpr=PeriodDetailsText;
+                Editable=False;
+                MultiLine=Yes;
+                ShowCaption=No }
+
+    { 25  ;1   ;Group     ;
+                Name=SendingSetup;
+                Visible=Step4Visible }
+
+    { 26  ;2   ;Group     ;
+                CaptionML=ENU=Sending Schedule;
+                InstructionalTextML=ENU=Configure when statements should be sent. }
+
+    { 28  ;2   ;Field     ;
+                Name=SendingInterval;
+                ToolTipML=ENU=Define how frequently to send statements (e.g., 1M for monthly, 1W for weekly).;
+                SourceExpr=Rec."Sending interval";
+                ShowMandatory=TRUE }
+
+    { 29  ;2   ;Field     ;
+                Name=SendingIntervalDay;
+                ToolTipML=ENU=Specify which day of the month (1-31) to send statements.;
+                SourceExpr=Rec."Sending interval start day" }
+
+    { 30  ;2   ;Field     ;
+                Name=SendingWeekday;
+                ToolTipML=ENU=Choose a specific weekday for sending statements.;
+                SourceExpr=Rec."Sending interval Weekday" }
+
+    { 31  ;2   ;Field     ;
+                Name=SendingIntervalDetailsLine2;
+                ToolTipML=ENU=Shows detailed information about sending interval settings.;
+                SourceExpr=SendingIntervalDetailsText;
+                Editable=False;
+                MultiLine=Yes;
+                ShowCaption=No }
+
+    { 32  ;1   ;Group     ;
+                Name=AdditionalSettings;
+                Visible=Step5Visible }
+
+    { 33  ;2   ;Group     ;
+                CaptionML=ENU=Additional Settings;
+                InstructionalTextML=ENU=Configure additional statement sending rules. }
+
+    { 34  ;2   ;Field     ;
+                Name=DoNotSendNegBalance;
+                ToolTipML=ENU=When enabled, statements will not be sent if the customer has a credit balance.;
+                SourceExpr=Rec."Do not send if neg. balance" }
+
+    { 35  ;2   ;Field     ;
+                Name=ChangeManualOnFinChrM;
+                ToolTipML=ENU=When enabled, automatic statement sending will be disabled if there is an outstanding finance charge memo.;
+                SourceExpr=Rec."Change to manual on Fin.Chr.M." }
+
+    { 36  ;2   ;Field     ;
+                Name=ChangeManualOnReminder;
+                ToolTipML=ENU=When enabled, automatic statement sending will be disabled if there is an outstanding reminder.;
+                SourceExpr=Rec."Change to manual on Reminder" }
+
+    { 38  ;1   ;Group     ;
+                Name=FinishStep;
+                Visible=Step6Visible }
+
+    { 39  ;2   ;Group     ;
+                CaptionML=ENU=Setup Complete;
+                InstructionalTextML=ENU=Your automatic statement setup is now complete. }
+
+    { 40  ;2   ;Field     ;
+                Name=Description;
+                CaptionML=ENU=Setup Summary;
+                ToolTipML=ENU=Shows a summary of your setup.;
+                SourceExpr=SetupDescription;
+                Editable=False;
+                MultiLine=Yes }
+
+  }
+  CODE
+  {
+    VAR
+      SetupIsNotCompleteErr@1025 : TextConst 'ENU=Setup is not complete. Do you want to quit anyway?';
+      MediaRepositoryDone@1000 : Record 9400;
+      MediaRepositoryStandard@1001 : Record 9400;
+      MediaResourcesDone@1002 : Record 2000000182;
+      MediaResourcesStandard@1003 : Record 2000000182;
+      BackEnabled@1004 : Boolean;
+      FinishEnabled@1005 : Boolean;
+      IsSourceSet@1006 : Boolean;
+      NextEnabled@1007 : Boolean;
+      SetupApplied@1008 : Boolean;
+      ShowPeriodFormula@1009 : Boolean;
+      Step1Visible@1010 : Boolean;
+      Step2aVisible@1011 : Boolean;
+      Step2Visible@1012 : Boolean;
+      Step3Visible@1013 : Boolean;
+      Step4Visible@1014 : Boolean;
+      Step5Visible@1015 : Boolean;
+      Step6Visible@1016 : Boolean;
+      TopBannerVisible@1017 : Boolean;
+      Step@1018 : 'Step1,Step2,Step2a,Step3,Step4,Step5,Step6';
+      PeriodDetailsText@1020 : Text;
+      SendingIntervalDetailsText@1022 : Text;
+      SendStatementDetailsText@1023 : Text;
+      SetupDescription@1024 : Text;
+
+    LOCAL PROCEDURE InitializeWizard@19003();
+    BEGIN
+      Step := Step::Step1;
+      UpdateSteps;
+    END;
+
+    LOCAL PROCEDURE NextStep@19004(Backwards@1000 : Boolean);
+    BEGIN
+      IF NOT Backwards THEN
+        ValidateStep;
+
+      IF Backwards THEN
+        Step -= 1
+      ELSE
+        Step += 1;
+
+      UpdateSteps;
+    END;
+
+    LOCAL PROCEDURE LoadTopBanners@19018();
+    BEGIN
+      IF MediaRepositoryStandard.GET('AssistedSetup-NoText-400px.png', FORMAT(CURRENTCLIENTTYPE()))
+      AND MediaRepositoryDone.GET('AssistedSetupDone-NoText-400px.png', FORMAT(CURRENTCLIENTTYPE())) THEN
+        IF MediaResourcesStandard.GET(MediaRepositoryStandard."Media Resources Ref")
+        AND MediaResourcesDone.GET(MediaRepositoryDone."Media Resources Ref") THEN
+          TopBannerVisible := MediaResourcesDone."Media Reference".HASVALUE();
+    END;
+
+    PROCEDURE SetSource@19002(Source@1000 : Record 6175326);
+    BEGIN
+      IF NOT Rec.ISEMPTY THEN
+        Rec.DELETEALL;
+
+      Rec.TRANSFERFIELDS(Source,TRUE);
+      Rec.INSERT;
+
+      IsSourceSet := TRUE;
+    END;
+
+    LOCAL PROCEDURE UpdateSteps@19005();
+    BEGIN
+      ResetControls;
+
+      CASE Step OF
+        Step::Step1:
+          ShowStep1;
+        Step::Step2:
+          ShowStep2;
+        Step::Step2a:
+          ShowStep2a;
+        Step::Step3:
+          ShowStep3;
+        Step::Step4:
+          ShowStep4;
+        Step::Step5:
+          ShowStep5;
+        Step::Step6:
+          ShowStep6;
+      END;
+    END;
+
+    LOCAL PROCEDURE ShowStep1@19006();
+    BEGIN
+      Step1Visible := TRUE;
+      BackEnabled := FALSE;
+    END;
+
+    LOCAL PROCEDURE ShowStep2@19007();
+    VAR
+      DOSetup@1000 : Record 6175281;
+      EmailTemplateLine@1001 : Record 6175284;
+      ReportSelection@1004 : Record 77;
+      Language@1002 : Codeunit 43;
+      RecRef@1003 : RecordRef;
+    BEGIN
+      Step2Visible := TRUE;
+
+      DOSetup.GET();
+      IF Rec."E-Mail Template Code" = '' THEN
+        IF EmailTemplateLine.FindTemplateWithReportIDOrReportSelection(
+              ReportSelection.Usage::"C.Statement", DOSetup.GetCustStatementReportNo(TRUE),
+              Language.GetLanguageCodeFromLanguageID(GLOBALLANGUAGE()), RecRef) THEN
+            Rec."E-Mail Template Code" := EmailTemplateLine."E-Mail Template Code";
+    END;
+
+    LOCAL PROCEDURE ShowStep2a@19008();
+    VAR
+      SendStatementIfDetailDescriptionHeadLbl@1001 : TextConst 'ENU=The following rules determine when statements will be sent:';
+      SendStatementIfDetailLine1Lbl@1002 : TextConst 'ENU=Entries in period - Send if there are any entries in the period';
+      SendStatementIfDetailLine2Lbl@1003 : TextConst 'ENU=Balance - Send if there is a balance at end date';
+      SendStatementIfDetailLine3Lbl@1004 : TextConst 'ENU=Balance Due - Send if there are amounts due at end date';
+      SendStatementIfDetailLine4Lbl@1005 : TextConst 'ENU=Entries in period or Balance - Send if there are entries OR a balance';
+      SendStatementIfDetailLine5Lbl@1006 : TextConst 'ENU=Entries in period or Balance Due - Send if there are entries OR amounts due';
+      StringBuilder@1007 : Text;
+    BEGIN
+      Step2aVisible := TRUE;
+
+      StringBuilder := '';
+      StringBuilder := StringBuilder + SendStatementIfDetailDescriptionHeadLbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + SendStatementIfDetailLine1Lbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + SendStatementIfDetailLine2Lbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + SendStatementIfDetailLine3Lbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + SendStatementIfDetailLine4Lbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + SendStatementIfDetailLine5Lbl;
+
+      SendStatementDetailsText := StringBuilder;
+    END;
+
+    LOCAL PROCEDURE ShowStep3@19009();
+    VAR
+      EndDateFormulaLbl@1000 : TextConst 'ENU=Date Formula - End date is calculated using a date formula';
+      EndDateLastBankLbl@1001 : TextConst 'ENU=Last Bank Posting Date - End date is the most recent bank posting date for the customer';
+      EndDateLastEntryLbl@1002 : TextConst 'ENU=Last Entry Date - End date is the posting date of the customer''s most recent entry';
+      EndDateLastOpenLbl@1003 : TextConst 'ENU=Last Open Entry Date - End date is the posting date of the customer''s most recent open entry';
+      EndDateTypesLbl@1004 : TextConst 'ENU=Period End Date Types:';
+      NoteLbl@1005 : TextConst 'ENU=Note: When using Date Formula for both Start and End dates, the Period Date Formula determines the period length.';
+      StartDateFirstOpenLbl@1009 : TextConst 'ENU=First Open Entry Date - Start date is the posting date of the customer''s first open entry';
+      StartDateFormulaLbl@1010 : TextConst 'ENU=Date Formula - Start date is calculated using a date formula from the end date';
+      StartDateTypesLbl@1011 : TextConst 'ENU=Period Start Date Types:';
+      StringBuilder@1012 : Text;
+    BEGIN
+      Step3Visible := TRUE;
+      ShowPeriodFormula := (Rec."Period Start Date Type" = Rec."Period Start Date Type"::"Date formula") AND
+                         (Rec."Period End Date Type" = Rec."Period End Date Type"::"Date formula");
+
+      StringBuilder := '';
+      StringBuilder := StringBuilder + StartDateTypesLbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + StartDateFormulaLbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + StartDateFirstOpenLbl + '\';
+      StringBuilder := StringBuilder + '\';
+      StringBuilder := StringBuilder + EndDateTypesLbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + EndDateFormulaLbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + EndDateLastEntryLbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + EndDateLastOpenLbl + '\';
+      StringBuilder := StringBuilder + 'Ì ' + EndDateLastBankLbl + '\';
+      StringBuilder := StringBuilder + '\';
+      StringBuilder := StringBuilder + NoteLbl;
+
+      PeriodDetailsText := StringBuilder;
+    END;
+
+    LOCAL PROCEDURE ShowStep4@19010();
+    VAR
+      CombinationHeadLbl@1000 : TextConst 'ENU=How these settings work together:';
+      CombinationLine1Lbl@1001 : TextConst 'ENU=If only Sending Interval is set:';
+      CombinationLine1aLbl@1010 : TextConst 'ENU=Statements will be sent based purely on the interval from the last sending date';
+      CombinationLine2Lbl@1002 : TextConst 'ENU=If Sending Interval Start Day is set:';
+      CombinationLine2aLbl@1011 : TextConst 'ENU=Statements will be sent on that specific day of the month, following the interval';
+      CombinationLine3Lbl@1003 : TextConst 'ENU=If Sending Interval Weekday is set:';
+      CombinationLine3aLbl@1012 : TextConst 'ENU=Statements will be sent on that specific weekday';
+      CombinationLine4Lbl@1004 : TextConst 'ENU=If both Day and Weekday are set:';
+      CombinationLine4aLbl@1013 : TextConst 'ENU=Statements will be sent on the first specified weekday on or after the specified day of the month';
+      ExampleHeadLbl@1008 : TextConst 'ENU=Examples:';
+      Example1Lbl@1005 : TextConst 'ENU="Monthly on the 15th: Set Interval=1M, Start Day=15"';
+      Example2Lbl@1006 : TextConst 'ENU="Every Monday: Set Interval=1W, Weekday=Monday"';
+      Example3Lbl@1007 : TextConst 'ENU="First Friday after the 10th of each month: Set Interval=1M, Start Day=10, Weekday=Friday"';
+      NoteLbl@1009 : TextConst 'ENU=Note: The system will automatically adjust dates to ensure proper scheduling while maintaining your specified preferences.';
+      StringBuilder@1014 : Text;
+    BEGIN
+      Step4Visible := TRUE;
+
+      StringBuilder := '';
+      StringBuilder := StringBuilder + '\';
+      StringBuilder := StringBuilder + CombinationHeadLbl + '\';
+      StringBuilder := StringBuilder + '\';
+      StringBuilder := StringBuilder + '  1. ' + CombinationLine1Lbl + '\';
+      StringBuilder := StringBuilder + '     ' + CombinationLine1Lbl + '\';
+      StringBuilder := StringBuilder + '\';
+      StringBuilder := StringBuilder + '  2. ' + CombinationLine2Lbl + '\';
+      StringBuilder := StringBuilder + '     ' + CombinationLine2Lbl + '\';
+      StringBuilder := StringBuilder + '\';
+      StringBuilder := StringBuilder + '  3. ' + CombinationLine3Lbl + '\';
+      StringBuilder := StringBuilder + '     ' + CombinationLine3Lbl + '\';
+      StringBuilder := StringBuilder + '\';
+      StringBuilder := StringBuilder + '  4. ' + CombinationLine4Lbl + '\';
+      StringBuilder := StringBuilder + '     ' + CombinationLine4Lbl + '\';
+      StringBuilder := StringBuilder + '\';
+      StringBuilder := StringBuilder + ExampleHeadLbl + '\';
+      StringBuilder := StringBuilder + '  Ì ' + Example1Lbl + '\';
+      StringBuilder := StringBuilder + '  Ì ' + Example2Lbl + '\';
+      StringBuilder := StringBuilder + '  Ì ' + Example3Lbl + '\';
+      StringBuilder := StringBuilder + '\';
+      StringBuilder := StringBuilder + NoteLbl;
+
+      SendingIntervalDetailsText := StringBuilder;
+    END;
+
+    LOCAL PROCEDURE ShowStep5@19011();
+    BEGIN
+      Step5Visible := TRUE;
+    END;
+
+    LOCAL PROCEDURE ShowStep6@19012();
+    BEGIN
+      Step6Visible := TRUE;
+      NextEnabled := FALSE;
+      FinishEnabled := TRUE;
+      SetupDescription := Rec.GetDescription;
+    END;
+
+    LOCAL PROCEDURE ResetControls@19013();
+    BEGIN
+      Step1Visible := FALSE;
+      Step2Visible := FALSE;
+      Step2aVisible := FALSE;
+      Step3Visible := FALSE;
+      Step4Visible := FALSE;
+      Step5Visible := FALSE;
+      Step6Visible := FALSE;
+
+      BackEnabled := TRUE;
+      NextEnabled := TRUE;
+      FinishEnabled := FALSE;
+    END;
+
+    LOCAL PROCEDURE ValidateSetup@19014();
+    VAR
+      EmailTemplateCodeErrorLbl@1000 : TextConst 'ENU=Email Template Code must be specified for Email output.\';
+      PeriodDateFormulaValidationLbl@1001 : TextConst 'ENU=Period Date Formula must be specified when using Date formula.\';
+      PeriodDateValidationLbl@1002 : TextConst 'ENU=Both Period Start and End Date Types must be Date formula when one is set to Date formula.\';
+      ErrorText@1003 : Text;
+    BEGIN
+      ErrorText := '';
+
+      IF Rec.Output = Rec.Output::"E-Mail" THEN
+        IF Rec."E-Mail Template Code" = '' THEN
+          ErrorText += EmailTemplateCodeErrorLbl;
+
+      IF (Rec."Period Start Date Type" = Rec."Period Start Date Type"::"Date formula") OR (Rec."Period End Date Type" = Rec."Period End Date Type"::"Date formula") THEN BEGIN
+        IF Rec."Period Start Date Type" <> Rec."Period Start Date Type"::"Date formula" THEN
+          ErrorText += PeriodDateValidationLbl
+        ELSE
+          IF Rec."Period End Date Type" <> Rec."Period End Date Type"::"Date formula" THEN
+            ErrorText += PeriodDateValidationLbl;
+
+        IF FORMAT(Rec."Period Date Formula") = '' THEN
+          ErrorText += PeriodDateFormulaValidationLbl;
+      END;
+
+      IF ErrorText <> '' THEN
+        ERROR(ErrorText);
+    END;
+
+    LOCAL PROCEDURE ValidateSendingInterval@19015();
+    VAR
+      DateFormula1@1000 : DateFormula;
+      DateFormula2@1001 : DateFormula;
+      EndDate1@1002 : Date;
+      EndDate2@1003 : Date;
+      StartDate@1004 : Date;
+      SendingIntervalErr@1005 : TextConst 'ENU=Sending interval (%1) must be less than or equal to the Period Date Formula (%2).';
+      SendingIntervalNotSpecifiedErr@1006 : TextConst 'ENU=Sending interval must be specified';
+    BEGIN
+      IF (Rec."Period Start Date Type" <> Rec."Period Start Date Type"::"Date formula") OR (Rec."Period End Date Type" <> Rec."Period End Date Type"::"Date formula") THEN
+        EXIT;
+
+      IF FORMAT(Rec."Period Date Formula") = '' THEN
+        EXIT;
+
+      IF FORMAT(Rec."Sending interval") = '' THEN
+        ERROR(SendingIntervalNotSpecifiedErr);
+
+      EVALUATE(DateFormula1,FORMAT(Rec."Period Date Formula"));
+      EVALUATE(DateFormula2,FORMAT(Rec."Sending interval"));
+
+      StartDate := WORKDATE;
+      EndDate1 := CALCDATE(DateFormula1,StartDate);
+      EndDate2 := CALCDATE(DateFormula2,StartDate);
+
+      IF EndDate2 > EndDate1 THEN
+        ERROR(SendingIntervalErr,Rec."Sending interval",Rec."Period Date Formula");
+    END;
+
+    LOCAL PROCEDURE FinishAction@19016();
+    VAR
+      AutoPeriodStmt@1000 : Record 6175326;
+    BEGIN
+      ValidateSetup;
+
+      IF AutoPeriodStmt.GET(Rec.Code) THEN
+        AutoPeriodStmt.DELETE(TRUE);
+
+      AutoPeriodStmt.TRANSFERFIELDS(Rec,TRUE);
+      AutoPeriodStmt.INSERT(TRUE);
+
+      SetupApplied := TRUE;
+
+      CurrPage.CLOSE;
+    END;
+
+    LOCAL PROCEDURE ValidateStep@19017();
+    VAR
+      CodeErrorLbl@1000 : TextConst 'ENU=Code must be specified';
+    BEGIN
+      CASE Step OF
+        Step::Step2:
+          IF Rec.Code = '' THEN
+            ERROR(CodeErrorLbl);
+        Step::Step3:
+          ValidateSetup;
+        Step::Step4:
+          ValidateSendingInterval();
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,598 @@
+OBJECT Page 6175291 CDO Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-03-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 110=rm,
+                TableData 112=rm,
+                TableData 114=rm,
+                TableData 297=rm,
+                TableData 304=rm,
+                TableData 5990=rm,
+                TableData 5992=rm,
+                TableData 5994=rm,
+                TableData 6660=rm;
+    CaptionML=[DAN=Document Output opsëtning;
+               DEU=Document Output Einrichtung;
+               ENU=Document Output Setup;
+               ESP=Configuraci¢n Document Output;
+               FRA=Configuration Document Output;
+               NLD=Document Outputinstellingen;
+               NOR=Document Output oppsett;
+               SVE=Document Output InstÑllningar];
+    ApplicationArea=#All;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    SourceTable=Table6175281;
+    PageType=Card;
+    UsageCategory=Administration;
+    OnOpenPage=BEGIN
+                 RESET;
+                 IF NOT GET THEN BEGIN
+                   INIT;
+                   INSERT;
+                 END;
+
+                 PerformanceMonitorActive := ContiniaPerformanceMonitor.MonitorIsActive;
+                 ShowResetNoPrinted := STRPOS(UPPERCASE(COMPANYNAME),'CRONUS') > 0;
+
+                 LogStorageTypeChangedNotification.ID := CREATEGUID();
+               END;
+
+    ActionList=ACTIONS
+    {
+      { 2       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 3       ;1   ;Action    ;
+                      Name=StartPerformanceMonitor;
+                      CaptionML=[DAN=Start ydelsesmÜler;
+                                 DEU=Performance Monitor starten;
+                                 ENU=Start Performance Monitor;
+                                 ESP=Iniciar monitor rendimiento;
+                                 FRA=DÇmarrer moniteur performances;
+                                 NLD=Start Prestatiemeter;
+                                 NOR=Start ytelsesmÜler;
+                                 SVE=Starta Prestandaîvervakaren];
+                      ToolTipML=[DAN=Starter ydelsesmÜler/logning.;
+                                 DEU=Performance Monitor starten.;
+                                 ENU=Starts the performance monitor.;
+                                 ESP=Inicia el monitor de rendimiento.;
+                                 FRA=DÇmarrez l…analyseur de performances.;
+                                 NLD=Start de Prestatiemeter.;
+                                 NOR=Starter ytelsesmÜleren.;
+                                 SVE=Startar prestandamonitorn.];
+                      Promoted=Yes;
+                      Enabled=NOT PerformanceMonitorActive;
+                      Image=Start;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 ContiniaPerformanceMonitor.StartPerformanceMonitor;
+                                 PerformanceMonitorActive := ContiniaPerformanceMonitor.MonitorIsActive;
+                               END;
+                                }
+      { 4       ;1   ;Action    ;
+                      Name=StopPerformanceMonitor;
+                      CaptionML=[DAN=Stop ydelsesmÜler;
+                                 DEU=Performance Monitor beenden;
+                                 ENU=Stop Performance Monitor;
+                                 ESP=Detener monitor rendimiento;
+                                 FRA=Arràter moniteur performances;
+                                 NLD=Stop Prestatiemeter;
+                                 NOR=Stopp ytelsesmÜler;
+                                 SVE=Stoppa Prestandaîvervakaren];
+                      ToolTipML=[DAN=Stopper ydelsesmÜler/logning.;
+                                 DEU=Performance Monitor beenden.;
+                                 ENU=Stops the performance monitor.;
+                                 ESP=Detiene el monitor de rendimiento.;
+                                 FRA=Arràter l…analyseur de performances.;
+                                 NLD=Stopt de Prestatiemeter.;
+                                 NOR=Stopper ytelsesmÜleren.;
+                                 SVE=Stoppar prestandamonitorn.];
+                      Promoted=Yes;
+                      Enabled=PerformanceMonitorActive;
+                      Image=Stop;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 ContiniaPerformanceMonitor.StopPerformanceMonitor;
+                                 PerformanceMonitorActive := ContiniaPerformanceMonitor.MonitorIsActive;
+                               END;
+                                }
+      { 27      ;1   ;Action    ;
+                      Name=ConvertToOutputProfiles;
+                      CaptionML=[DAN=Konverter opsëtning til outputprofiler;
+                                 DEU=Setup in Belegversandprofile konvertieren;
+                                 ENU=Convert setup to Output Profiles;
+                                 ESP=Convertir configuraci¢n en Perfiles de env°o;
+                                 FRA=Convertir la configuration en profils Output;
+                                 NLD=Converteer instellingen naar Output profielen;
+                                 NOR=Konverter oppsett til utdataprofiler;
+                                 SVE=Konvertera instÑllning till utdataprofiler];
+                      RunObject=Codeunit 6175339;
+                      Promoted=Yes;
+                      Image=CopyCostBudgettoCOA;
+                      PromotedCategory=Process }
+      { 9       ;1   ;Action    ;
+                      Name=ResetNoPrinted;
+                      CaptionML=[DAN=Nulstil udskrevet;
+                                 DEU=Anz. gedruckt zurÅcksetzen;
+                                 ENU=Reset No. Printed;
+                                 ESP=Restablecer nß impresiones;
+                                 FRA=RÇinit. nombre impressions;
+                                 NLD=Reset aantal afgedrukt;
+                                 NOR=Nullstill Antall skrevet ut;
+                                 SVE=èterstÑll printat nr.];
+                      ToolTipML=[DAN=Nulstiller alle Udskrevet til nul pÜ alle bogfõrte tabeller. Dette er kun muligt i demo-virksomheder.;
+                                 DEU=Setzt die Anzahl gedruckt auf allen gebuchten Tabellen auf Null zurÅck. Dies ist nur in Demo-Mandanten mîglich.;
+                                 ENU=Resets all No. Printed to zero on all posted tables. This is only possible in demo companies.;
+                                 ESP=Restablece todos los contadores de impresi¢n a cero en todas las tablas registradas. Esto s¢lo es posible en empresas de demostraci¢n.;
+                                 FRA=RÇinitialise tous les Nombres impressions Ö zÇro sur toutes les tables affichÇes. Ceci n'est possible que dans les sociÇtÇs de dÇmonstration.;
+                                 NLD=Zet alle Afgedrukt terug op nul op alle geboekte tabellen. Dit kan alleen bij demobedrijven.;
+                                 NOR=Tilbakestiller alle Antall Utskrevet til null pÜ alle postede tabeller. Dette er kun mulig i demoselskaper.;
+                                 SVE=èterstÑller alla antal Utskrivna till noll pÜ alla bokfîrda tabeller. Detta Ñr endast mîjligt i demofîretag.];
+                      Promoted=Yes;
+                      Visible=ShowResetNoPrinted;
+                      Image=DeleteQtyToHandle;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 SalesShipmentHeader@1005 : Record 110;
+                                 SalesInvoiceHeader@1004 : Record 112;
+                                 SalesCrMemoHeader@1003 : Record 114;
+                                 ReturnReceiptHeader@1002 : Record 6660;
+                                 IssuedReminderHeader@1001 : Record 297;
+                                 IssuedFinChrgMemoHeader@1000 : Record 304;
+                                 DOLog@1006 : Record 6175273;
+                                 DOLogAttachment@1007 : Record 6175302;
+                               BEGIN
+                                 IF STRPOS(UPPERCASE(COMPANYNAME),'CRONUS') > 0 THEN BEGIN
+                                   SalesShipmentHeader.MODIFYALL("No. Printed",0);
+                                   SalesInvoiceHeader.MODIFYALL("No. Printed",0);
+                                   SalesCrMemoHeader.MODIFYALL("No. Printed",0);
+                                   ReturnReceiptHeader.MODIFYALL("No. Printed",0);
+                                   IssuedReminderHeader.MODIFYALL("No. Printed",0);
+                                   IssuedFinChrgMemoHeader.MODIFYALL("No. Printed",0);
+                                   IF CONFIRM('Do you want to delete the Document Output log?',FALSE) THEN BEGIN
+                                     DOLog.DELETEALL;
+                                     DOLogAttachment.DELETEALL;
+                                   END;
+                                 END;
+                               END;
+                                }
+      { 35      ;1   ;Action    ;
+                      Name=MoveLogs;
+                      CaptionML=[DAN=Flyt log;
+                                 DEU=Protokolle verschieben;
+                                 ENU=Move logs;
+                                 ESP=Move logs;
+                                 FRA=DÇplacer les journaux;
+                                 NLD=Logboeken verplaatsen;
+                                 NOR=Flytt logger;
+                                 SVE=Flytta loggar];
+                      ToolTipML=[DAN=Viser en side, hvorfra logflytningsprocessen kan startes.;
+                                 DEU=Zeigt eine Seite, von der der Protokoll-Verschieben-Prozess gestartet werden kann.;
+                                 ENU=Shows a page from which the log movement process can be started.;
+                                 ESP=Shows a page from which the log movement process can be started.;
+                                 FRA=Affiche une page Ö partir de laquelle le processus de dÇplacement du journal peut àtre dÇmarrÇ.;
+                                 NLD=Toont een pagina waarvan het logboek verplaatsingsproces kan worden gestart.;
+                                 NOR=Viser en side som loggflyt-prosessen kan startes fra.;
+                                 SVE=Visar en sida frÜn vilken loggrîrelsen kan startas.];
+                      Promoted=Yes;
+                      Image=ChangeLog;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 LogStorageTypeChangedNotification.RECALL();
+                                 PAGE.RUN(PAGE::"CDO Move Logs");
+                               END;
+                                }
+      { 38      ;1   ;Action    ;
+                      Name=TestAzureBlobStorageConnection;
+                      CaptionML=[DAN=Test Azure Blob Storage forbindelse;
+                                 DEU=Azure Blob Storage Verbindung testen;
+                                 ENU=Test Azure Blob Storage connection;
+                                 ESP=Test Azure Blob Storage connection;
+                                 FRA=Test Azure Blob Storage connection;
+                                 NLD=Test de Azure Blob Storage-verbinding;
+                                 NOR=Test Azure Blob Storage-tilkobling;
+                                 SVE=Testa Azure Blob Storage anslutning];
+                      ToolTipML=[DAN=Tester, om de angivne Azure felter kan bruges til at etablere en forbindelse.;
+                                 DEU=Testet, ob die angegebenen Azure-Felder zum Herstellen einer Verbindung verwendet werden kînnen.;
+                                 ENU=Tests if the specified Azure fields can be used to establish a connection.;
+                                 ESP=Tests if the specified Azure fields can be used to establish a connection.;
+                                 FRA=Tests if the specified Azure fields can be used to establish a connection.;
+                                 NLD=Test of de opgegeven Azure-velden kunnen worden gebruikt om een verbinding tot stand te brengen.;
+                                 NOR=Tester om de angitte Azure-feltene kan brukes til Ü opprette en tilkobling.;
+                                 SVE=Testar om de angivna Azure-fÑlten kan anvÑndas fîr att upprÑtta en anslutning.];
+                      Promoted=Yes;
+                      Image=ApprovalSetup;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 AzureBlobStorage@1000 : Codeunit 6175352;
+                                 ConnectionSuccessText@1001 : TextConst 'DAN=Succes - konfigurationen er gyldig og kan oprette forbindelse til Azure Blob Storage.;DEU=Erfolgreich Õ die Konfiguration ist gÅltig und kann eine Verbindung mit Azure Blob Storage herstellen.;ENU=Success - the configuration is valid and can connect to Azure Blob Storage.;ESP=Success - the configuration is valid and can connect to Azure Blob Storage.;FRA=Success - the configuration is valid and can connect to Azure Blob Storage.;NLD=Geslaagd: de configuratie is geldig en kan verbinding maken met Azure Blob Storage.;NOR=Suksess Õ konfigurasjonen er gyldig og kan kobles til Azure Blob Storage.;SVE=Lyckades - konfigurationen Ñr giltig och kan ansluta till Azure Blob Storage.';
+                               BEGIN
+                                 IF AzureBlobStorage.TryConnect() THEN
+                                   MESSAGE(ConnectionSuccessText);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1000000000;0;Container;
+                ContainerType=ContentArea }
+
+    { 1000000001;1;Group  ;
+                CaptionML=[DAN=Generelt;
+                           DEU=Allgemein;
+                           ENU=General;
+                           ESP=General;
+                           FRA=GÇnÇral;
+                           NLD=Algemeen;
+                           NOR=Generelt;
+                           SVE=Generell];
+                GroupType=Group }
+
+    { 30  ;2   ;Field     ;
+                SourceExpr="E-Mail Sending Method" }
+
+    { 1000000003;2;Field  ;
+                ToolTipML=[DAN=Angiver, hvordan PDF filen skal genereres. Den anbefalede metode er NAV-PDF.;
+                           DEU=Gibt an, wie die PDF-Datei generiert wird. Die empfohlene Methode ist NAV-PDF.;
+                           ENU=Specifies how the PDF file is generated. The recommended method is NAV-PDF.;
+                           ESP=Especifica c¢mo se genera el archivo PDF. El mÇtodo recomendado es NAV-PDF.;
+                           FRA=SpÇcifie comment le fichier PDF est gÇnÇrÇ. La mÇthode recommandÇe est NAV-PDF.;
+                           NLD=Specificeert hoe het PDF-bestand wordt gegenereerd. De aanbevolen methode is NAV-PDF.;
+                           NOR=Angir hvordan PDF-filen genereres. Den anbefalte metoden er NAV-PDF.;
+                           SVE=Anger hur PDF-filen genereras. Den rekommenderade metoden Ñr NAV-PDF.];
+                SourceExpr="Default Engine" }
+
+    { 1000000004;2;Field  ;
+                ToolTipML=[DAN=Angiver navnet pÜ printeren, hvis du bruger engine Continia PDF.;
+                           DEU=Gibt den Namen des Druckers an, wenn Sie die Continia PDF Engine verwenden.;
+                           ENU=Specifies the name of the printer if you use the engine Continia PDF.;
+                           ESP=Especifica el nombre de la impresora si utiliza el motor Continia PDF.;
+                           FRA=SpÇcifie le nom de l'imprimante si vous utilisez le moteur Continia PDF.;
+                           NLD=Specificeert de naam van de printer als u de machine Continia PDF gebruikt.;
+                           NOR=Angir navnet pÜ skriveren hvis du bruker motoren Continia PDF.;
+                           SVE=Anger namnet pÜ skrivaren om du anvÑnder motorn Continia PDF.];
+                SourceExpr="Default Printer Name";
+                Visible=FALSE }
+
+    { 1000000007;2;Field  ;
+                ToolTipML=[DAN=Angiver, hvor PDF-filer skal gemmes, hvis du vil have dem gemt. Typisk vil du bruge en netvërkssti til dette formÜl. Du kan bruge flettefelter i stien. Dette kan ogsÜ angives pÜ skabeloner.;
+                           DEU=Gibt an, wo PDF-Dateien gespeichert werden sollen. Normalerweise verwenden Sie zu diesem Zweck eine Netzwerkfreigabe. Sie kînnen Seriendruckfelder im Pfad verwenden. Diese Einstellung kann auch auf je Vorlage angegeben werden.;
+                           ENU=Specifies where to store PDF files. Typically, you would use a network share for this purpose. You can use merge fields in the path. This can also be specified on templates.;
+                           ESP=Especifica d¢nde almacenar archivos PDF. Por lo general, deber°a usar un recurso compartido de red para ello. Puede fusionar campos en la ruta. Esto tambiÇn se puede especificar en plantillas.;
+                           FRA=SpÇcifie oó stocker les fichiers PDF. En rägle gÇnÇrale, vous utiliserez un partage rÇseau Ö cette fin. Vous pouvez utiliser des champs de fusion dans le chemin. Cela peut Çgalement àtre spÇcifiÇ sur les modäles.;
+                           NLD=Specificeert waar PDF-bestanden moeten worden opgeslagen. Meestal gebruikt u hiervoor een netwerkshare. U kunt samenvoegvelden in het pad gebruiken. Dit kan ook op sjablonen worden aangegeven.;
+                           NOR=Angir hvor PDF-filer skal lagres. Vanligvis vil du bruke en nettverksdeling til dette formÜlet. Du kan bruke flettefelt i banen. Dette kan ogsÜ angis pÜ malene.;
+                           SVE=Anger var PDF-filer ska lagras. Vanligtvis skulle du anvÑnda en nÑtverksresurs fîr detta ÑndamÜl. Du kan anvÑnda sammanslagningsfÑlt i sîkvÑgen. Detta kan Ñven anges pÜ mallar.];
+                SourceExpr="Document Folder" }
+
+    { 1160040002;2;Field  ;
+                ToolTipML=[DAN=Angiver navnet pÜ den skabelon, der bruges til pakkesporings email. Pakkesporing kan sendes fra den bogfõrte leverance.;
+                           DEU=Gibt den Namen der Vorlage an, die fÅr Paketverfolgungs-E-Mails verwendet wird. Paketverfolgungsnachrichten kînnten von der Seite ≥Gebuchte Verkaufslieferung  gesendet werden.;
+                           ENU=Specifies the name of the template used for package tracking email. Package tracking can be sent from the posted shipment page.;
+                           ESP=Especifica el nombre de la plantilla utilizada para el correo electr¢nico de seguimiento de paquetes. El seguimiento de paquetes se puede enviar desde la p†gina de env°os registrados.;
+                           FRA=SpÇcifie le nom du modäle utilisÇ pour l'e-mail de suivi de paquets. Le suivi des paquets peut àtre envoyÇ Ö partir de la page d'expÇdition validÇes.;
+                           NLD=Specificeert de naam van de sjabloon die wordt gebruikt voor e-mail voor het volgen van pakketten. Pakkettracering kan worden verzonden vanaf de pagina met geboekte zendingen.;
+                           NOR=Angir navnet pÜ malen som brukes for e-post med pakkesporing. Pakkesporing kan sendes fra den bokfõrte fõlgeseddelsiden.;
+                           SVE=Anger namnet pÜ mallen som anvÑnds fîr paketspÜrning av e-post. PaketspÜrning kan skickas frÜn den postade leveranssidan.];
+                SourceExpr="Package Tracking Template" }
+
+    { 1160040003;2;Field  ;
+                SourceExpr="Sales Quote E-Mail Action" }
+
+    { 1160040004;2;Field  ;
+                SourceExpr="Sales Order E-Mail Action" }
+
+    { 1160040005;2;Field  ;
+                SourceExpr="Purchase Order E-Mail Action" }
+
+    { 1   ;2   ;Field     ;
+                SourceExpr="Html edit command";
+                Importance=Additional }
+
+    { 14  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver versionen af Document Output data.;
+                           DEU=Gibt die Version der Document Output Daten an.;
+                           ENU=Specifies the version of the Document Output data.;
+                           ESP=Especifica la versi¢n de los datos de Document Output.;
+                           FRA=SpÇcifie la version des donnÇes Document Output.;
+                           NLD=Specificeert de versie van de Document Output gegevens.;
+                           NOR=Angir versjonen av Document Output data.;
+                           SVE=Anger versionen av Document Output data.];
+                SourceExpr="Data Upgrade Version";
+                Importance=Additional }
+
+    { 24  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver det antal gange, et dokument genbehandles, hvis der opstod en fejl.;
+                           DEU=Gibt an wie oft ein Dokument erneut verarbeitet wird, wenn ein Fehler aufgetreten ist.;
+                           ENU=Specifies the no. of times a document is being reprocessed if an error occured.;
+                           ESP=Especifica el n£m. de veces que se est† reprocesando un documento si ocurri¢ un error.;
+                           FRA=SpÇcifie le nombre de fois qu'un document est retraitÇ si une erreur s'est produite.;
+                           NLD=Geeft het aantal keer aandat een document opnieuw wordt verwerkt als er een fout is opgetreden.;
+                           NOR=Angir antall ganger et dokument blir behandlet pÜ nytt hvis en feil oppsto.;
+                           SVE=Anger nr. hur mÜnga gÜnger ett dokument omarbetas om ett fel uppstod.];
+                SourceExpr="Max. no. of document retries" }
+
+    { 26  ;2   ;Field     ;
+                SourceExpr="Only Use Output Profiles";
+                Importance=Additional }
+
+    { 34  ;2   ;Field     ;
+                SourceExpr="Skip Mail if no Output Profile";
+                Importance=Additional }
+
+    { 13  ;2   ;Field     ;
+                SourceExpr="Use Beta Features";
+                Importance=Additional;
+                Visible=FALSE }
+
+    { 5   ;1   ;Group     ;
+                CaptionML=[DAN=Email log;
+                           DEU=E-Mail-Protokoll;
+                           ENU=E-Mail Log;
+                           ESP=Log correo electr¢nico;
+                           FRA=Journal e-mail;
+                           NLD=E-Maillog;
+                           NOR=E-post logg;
+                           SVE=E-Post Logg];
+                GroupType=Group }
+
+    { 19  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, hvor loggen skal opbevares. Database: Loggen gemmes i SQL-databasen. Loggen sikkerhedskopieres, nÜr du sikkerhedskopierer din database. Filsystem: Loggen gemmes pÜ dit lokale filsystem. Du skal indtaste en sti i Logarkivsti.;
+                           DEU=Gibt an, wo das Protokoll gespeichert werden soll. Datenbank: Das Protokoll wird in der SQL-Datenbank gespeichert. Das Protokoll wird gesichert, wenn Sie Ihre Datenbank sichern. Dateisystem: Das Protokoll wird in Ihrem lokalen Dateisystem gespeichert;
+                           ENU=Specifies where to store the log. Database: The log is stored in the SQL database. The log is backed up when you backup your database. File System: The log is stored on your local file system. You must enter a path in Log Archive Path.;
+                           ESP=Especifica d¢nde almacenar el registro. Base de datos: el registro se almacena en la base de datos SQL. El registro se respalda cuando realiza una copia de seguridad de su base de datos. Sistema de archivos: el registro se almacena en su sistema de a;
+                           FRA=SpÇcifie oó stocker le journal. Base de donnÇesˇ: le journal est stockÇ dans la base de donnÇes SQL. Le journal est sauvegardÇ lorsque vous sauvegardez votre base de donnÇes. Systäme de fichiersˇ: le journal est stockÇ sur votre systäme de fichiers l;
+                           NLD=Geeft aan waar het logboek moet worden opgeslagen. Database: Het logboek wordt opgeslagen in de SQL-database. Er wordt een back-up gemaakt van het logboek wanneer u een back-up van uw database maakt. Bestandssysteem: het logboek wordt opgeslagen op u;
+                           NOR=Angir hvor loggen skal lagres. Database: Loggen lagres i SQL-databasen. Loggen sikkerhetskopieres nÜr du sikkerhetskopierer databasen. Filsystem: Loggen lagres pÜ ditt lokale filsystem. Du mÜ angi en bane i loggarkivbanen.;
+                           SVE=Anger var loggen ska lagras. Databas: Loggen lagras i SQL-databasen. Loggen sÑkerhetskopieras nÑr du sÑkerhetskopierar din databas. Filsystem: Loggen lagras pÜ ditt lokala filsystem. Du mÜste ange en sîkvÑg i Log Archive Path.];
+                SourceExpr="Log Storage Type";
+                Importance=Promoted;
+                OnValidate=BEGIN
+                             IF xRec."Log Storage Type" <> "Log Storage Type" THEN BEGIN
+                               LogStorageTypeChangedNotification.MESSAGE(TextLogStorageTypeChanged);
+                               LogStorageTypeChangedNotification.SEND();
+                             END;
+                           END;
+                            }
+
+    { 20  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, hvor loggen skal opbevares. Dette bruges kun, hvis Loglagringstype er angivet.;
+                           DEU=Gibt an, wo das Protokoll gespeichert werden soll. Dies wird nur verwendet, wenn der Protokollspeichertyp Dateisystem ist.;
+                           ENU=Specifies where to store the log. This is only used if the Log Storage Type is File System.;
+                           ESP=Especifica d¢nde almacenar el registro. Esto solo se usa si el Tipo de almacenamiento de registro es Sistema de archivos.;
+                           FRA=SpÇcifie oó stocker le journal. Ceci n'est utilisÇ que si le type de stockage du journal est Systäme Fichier.;
+                           NLD=Geeft aan waar het logboek moet worden opgeslagen. Dit wordt alleen gebruikt als het type logboekopslag Bestandssysteem is.;
+                           NOR=Angir hvor loggen skal lagres. Dette brukes bare hvis logglagringstypen er filsystem.;
+                           SVE=Anger var loggen ska lagras. Detta anvÑnds endast om logglagringstypen Ñr filsystem.];
+                SourceExpr="Log Archive Path" }
+
+    { 31  ;2   ;Field     ;
+                SourceExpr="Azure Storage Account Name" }
+
+    { 32  ;2   ;Field     ;
+                ExtendedDatatype=Masked;
+                SourceExpr="Azure Storage Account Key" }
+
+    { 33  ;2   ;Field     ;
+                SourceExpr="Azure Blob Container Name" }
+
+    { 25  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den protokol (http eller https), der bruges til at kommunikere med NAV/BC-webtjenesten.;
+                           DEU=Gibt das Protokoll (http oder https) an, das fÅr die Kommunikation mit dem NAV/BC-Webdienst verwendet wird.;
+                           ENU=Specifies the protocol (http or https) used to communicate with the NAV/BC web service.;
+                           ESP=Especifica el protocolo (http o https) utilizado para comunicarse con el servicio web NAV/BC.;
+                           FRA=SpÇcifie le protocole (http ou https) utilisÇ pour communiquer avec le service Web NAV/BC.;
+                           NLD=Specificeert het protocol (http of https) dat wordt gebruikt om te communiceren met de NAV/BC-webservice.;
+                           NOR=Angir protokollen (http eller https) som brukes til Ü kommunisere med NAV/BC-netttjenesten.;
+                           SVE=Anger protokollet (http eller https) som anvÑnds fîr att kommunicera med webbtjÑnsten NAV/BC.];
+                SourceExpr="E-Mail Log WS Protocol" }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver servernavnet pÜ den pc, der kõrer NAV/BC webtjenesten. Dette bruges til at oprette logposter fra Document Output monitoren.;
+                           DEU=Gibt den Servernamen an, auf dem der NAV/BC Web Service ausgefÅhrt wird. Dies wird verwendet, um ProtokolleintrÑge aus dem Document Output Monitor zu erstellen.;
+                           ENU=Specifies the server name of the PC running the NAV/BC web service. This is used to create log entries from the Document Output monitor.;
+                           ESP=Especifica el nombre del servidor que ejecuta el servicio web NAV/BC. Esto se utiliza para crear entradas de registro desde el monitor de Document Output.;
+                           FRA=SpÇcifie le nom du serveur du PC exÇcutant le service Web NAV/BC. Ceci est utilisÇ pour crÇer des Çcritures de journal Ö partir de l'analyseur Document Output.;
+                           NLD=Specificeert de servernaam van de pc waarop de NAV/BC-webservice wordt uitgevoerd. Dit wordt gebruikt om logboekvermeldingen te maken van de Document Output monitor.;
+                           NOR=Angir servernavnet til PC-en som kjõrer NAV/BC-webtjenesten. Dette brukes til Ü opprette loggoppfõringer fra Document Output monitoren.;
+                           SVE=Anger servernamnet pÜ datorn som kîr NAV/BC-webbtjÑnsten. Detta anvÑnds fîr att skapa loggposter frÜn Document Output monitorn.];
+                SourceExpr="E-Mail Log Web Service Server" }
+
+    { 7   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver forekomstnavnet (instance name) pÜ den webtjeneste, der bruges til at oprette logposter fra Document Output monitoren.;
+                           DEU=Gibt den Instanznamen des Web Service an, der zum Erstellen von ProtokolleintrÑgen aus dem Document Output Monitor verwendet wird.;
+                           ENU=Specifies the instance name of the web service used to create log entries from the Document Output monitor.;
+                           ESP=Especifica el nombre de la instancia del servicio web utilizado para crear entradas de registro desde el monitor de Document Output.;
+                           FRA=SpÇcifie le nom d'instance du service Web utilisÇ pour crÇer des Çcritures de journal Ö partir de l'analyseur Document Output.;
+                           NLD=Specificeert de instantienaam van de webservice die wordt gebruikt om logboekvermeldingen van de Document Output monitor te maken.;
+                           NOR=Angir instansnavnet til webtjenesten som brukes til Ü opprette loggoppfõringer fra Document Output monitoren.;
+                           SVE=Anger instansnamnet pÜ webbtjÑnsten som anvÑnds fîr att skapa loggposter frÜn Document Output îvervakaren.];
+                SourceExpr="E-Mail Log WS Instance Name" }
+
+    { 8   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver SOAP portnummeret for den webtjeneste, der bruges til at oprette logposter fra document Output monitoren.;
+                           DEU=Gibt die SOAP-Portnummer des Webdienstes an, der zum Erstellen von ProtokolleintrÑgen aus dem Document Output Monitor verwendet wird.;
+                           ENU=Specifies the SOAP port number of the web service used to create log entries from the Document Output monitor.;
+                           ESP=Especifica el n£mero de puerto SOAP del servicio web utilizado para crear entradas de registro desde el monitor de Document Output.;
+                           FRA=SpÇcifie le numÇro de port SOAP du service Web utilisÇ pour crÇer des Çcritures de journal Ö partir de l'analyseur Document Output.;
+                           NLD=Specificeert het SOAP-poortnummer van de webservice die wordt gebruikt om logboekvermeldingen van de Document Output monitor te maken.;
+                           NOR=Angir SOAP port nummer til webtjenesten som brukes til Ü opprette loggoppfõringer fra Document Output monitoren.;
+                           SVE=Anger SOAP-portnumret fîr webbtjÑnsten som anvÑnds fîr att skapa loggposter frÜn Document Output monitorn.];
+                SourceExpr="E-Mail Log WS Port (SOAP)" }
+
+    { 15  ;1   ;Group     ;
+                CaptionML=[DAN=Modtagere;
+                           DEU=EmpfÑnger;
+                           ENU=Recipients;
+                           ESP=Destinatarios;
+                           FRA=Destinataires;
+                           NLD=Ontvangers;
+                           NOR=Mottakere;
+                           SVE=Mottagare];
+                GroupType=Group }
+
+    { 16  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver en fast cc-modtager (carbon copy) for alle emails.;
+                           DEU=Gibt einen festen Cc (Carbon copy) EmpfÑnger fÅr alle E-Mails an.;
+                           ENU=Specifies a fixed Cc (carbon copy) recipient for all emails.;
+                           ESP=Especifica un destinatario CC (con copia) fijo para todos los correos.;
+                           FRA=SpÇcifie un destinataire CC (copie carbone) fixe pour tous les e-mails.;
+                           NLD=Specificeert een vaste CC (carbon copy) ontvanger voor alle e-mails.;
+                           NOR=Angir en fast kopi-mottaker for e-postene.;
+                           SVE=Anger en fast CC-mottagare fîr alla e-postmeddelanden.];
+                SourceExpr="Fixed Cc Recipient(s)" }
+
+    { 17  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver en fast bcc modtager (blind carbon copy) for alle emails.;
+                           DEU=Gibt einen festen Bcc (Blind carbon copy) EmpfÑnger fÅr alle E-Mails an.;
+                           ENU=Specifies a fixed Bcc (blind carbon copy) recipient for all emails.;
+                           ESP=Especifica un destinatario CCO (con copia oculta) fijo para todos los correos.;
+                           FRA=SpÇcifie un destinataire BCC (copie carbone invisible) fixe pour tous les e-mails.;
+                           NLD=Specificeert een vaste Bcc (blind carbon copy) ontvanger voor alle e-mails.;
+                           NOR=Angir en fast blindkopi-mottaker av e-postene.;
+                           SVE=Anger en fast BCC mottagare fîr alla e-postmeddelanden.];
+                SourceExpr="Fixed Bcc Recipient(s)" }
+
+    { 18  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver testmodtagerens emailadresse for alle skabelonerne. NÜr testmodtager bruges, vil alle emails blive sendt til denne emailadresse.;
+                           DEU=Gibt die E-Mail-Adresse des TestempfÑngers fÅr alle Vorlagen an. Wenn der TestempfÑnger verwendet wird, werden alle E-Mails an diese E-Mail-Adresse gesendet.;
+                           ENU=Specifies the email address of the test recipient for all the templates. When Test Recipient is used, all emails will be sent to this email address.;
+                           ESP=Especifica la direcci¢n de correo electr¢nico del destinatario de la prueba para todas las plantillas. Cuando se utiliza Destinatario de Pruebas, todos los correos electr¢nicos se enviar†n a esta direcci¢n de correo electr¢nico.;
+                           FRA=SpÇcifie l'adresse e-mail du destinataire test pour tous les modäles. Lorsque le destinataire test est utilisÇ, tous les e-mails seront envoyÇs Ö cette adresse e-mail.;
+                           NLD=Specificeert het e-mailadres van de testontvanger voor alle sjablonen. Wanneer Testontvanger wordt gebruikt, worden alle e-mails naar dit e-mailadres verzonden.;
+                           NOR=Angir e-postadressen til testmottakeren for alle malene. NÜr testmottaker brukes, vil alle e-poster bli sendt til denne e-postadressen.;
+                           SVE=Anger e-postadressen till testmottagaren fîr alla mallar. NÑr Testmottagare anvÑnds kommer alla e-postmeddelanden att skickas till denna e-postadress.];
+                SourceExpr="Test Recipient";
+                Importance=Promoted }
+
+    { 10  ;1   ;Group     ;
+                CaptionML=[DAN=Betalings advis;
+                           DEU=Zahlungsavis;
+                           ENU=Remittance;
+                           ESP=Remesa;
+                           FRA=Paiement;
+                           NLD=Overboeking;
+                           NOR=Betaling;
+                           SVE=Remittering];
+                GroupType=Group }
+
+    { 11  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver det rapport-id, der bruges til at sende en betalings advisering fra betalingskladden.;
+                           DEU=Gibt die Berichts-ID an, die zum Senden eines Zahlungsavis aus dem Zahlungsjournal verwendet wird.;
+                           ENU=Specifies the report ID used to send a remittance from the payment journal.;
+                           ESP=Especifica el Id. de informe utilizado para enviar un giro desde el diario de pagos.;
+                           FRA=SpÇcifie l'ID Çtat utilisÇ pour envoyer un paiement Ö partir de la feuille paiement.;
+                           NLD=Specificeert de rapport-ID die wordt gebruikt om een overschrijving vanuit het betalingsdagboek te verzenden.;
+                           NOR=Angir rapport-ID som brukes til Ü sende en remittering fra betalingsjournalen.;
+                           SVE=Anger rapport-ID som anvÑnds fîr att skicka en remittering frÜn betalningsjournalen.];
+                SourceExpr="Remittance Report (Journal)" }
+
+    { 12  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver det rapport-id, der bruges til at sende en betalings advisering fra kreditorposter.;
+                           DEU=Gibt die Berichts-ID an, die verwendet wird, um ein Zahlungsavis aus den Kreditorenposten zu senden.;
+                           ENU=Specifies the report ID used to send a remittance from the vendor ledger.;
+                           ESP=Especifica el Id. de informe utilizado para enviar un giro desde el diario del proveedor.;
+                           FRA=SpÇcifie l'ID Çtat utilisÇ pour envoyer un paiement Ö partir de comptabilitÇ fournisseur.;
+                           NLD=Specificeert de rapport-ID die wordt gebruikt om een overmaking uit het leveranciersboek te verzenden.;
+                           NOR=Angir rapport-ID som brukes til Ü sende en remittering fra leverandõrreskontroen.;
+                           SVE=Anger rapport-ID som anvÑnds fîr att skicka en remittering frÜn leverantîrsreskontran.];
+                SourceExpr="Remittance Report (Ledger)" }
+
+    { 21  ;1   ;Group     ;
+                CaptionML=[DAN=Lager;
+                           DEU=Lager;
+                           ENU=Warehouse;
+                           ESP=AlmacÇn;
+                           FRA=Entrepìt;
+                           NLD=Magazijn;
+                           NOR=Lager;
+                           SVE=Dist.lager];
+                GroupType=Group }
+
+    { 22  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver det rapport-id, der bruges til at sende pluklisten.;
+                           DEU=Gibt die Berichts-ID an, die zum Senden der Kommissionierliste verwendet wird.;
+                           ENU=Specifies the report ID used to send the picking list.;
+                           ESP=Especifica el ID de informe utilizado para enviar la lista de picking.;
+                           FRA=SpÇcifie l'ID Çtat utilisÇ pour envoyer la liste de prÇlävement.;
+                           NLD=Specificeert de rapport-ID die wordt gebruikt om de picklijst te verzenden.;
+                           NOR=Angir rapport-ID som brukes til Ü sende plukklisten.;
+                           SVE=Anger rapport-ID som anvÑnds fîr att skicka plocklistan.];
+                SourceExpr="Picking List Report" }
+
+    { 23  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver det rapport-id, der bruges til at sende Lëg-pÜ-lager-oversigt.;
+                           DEU=Gibt die Berichts-ID an, die zum Senden der Einlagerungsliste verwendet wird.;
+                           ENU=Specifies the report ID used to send the put-away list.;
+                           ESP=Especifica el ID de informe utilizado para enviar la lista de retiradas.;
+                           FRA=SpÇcifie l'ID Çtat utilisÇ pour envoyer la liste de rangement.;
+                           NLD=Specificeert de rapport-ID die wordt gebruikt om de magazijnverplaatsingslijst te verzenden.;
+                           NOR=Angir rapport-ID som brukes til Ü sende lagerplasseringslisten.;
+                           SVE=Anger rapport-ID som anvÑnds fîr att skicka plocklistan.];
+                SourceExpr="Put-away List Report" }
+
+    { 28  ;1   ;Group     ;
+                CaptionML=[DAN=Udskrifts service;
+                           DEU=Druckdienst;
+                           ENU=Print Service;
+                           ESP=Servicio de impresi¢n;
+                           FRA=Service impression;
+                           NLD=Afdrukservice;
+                           NOR=Utskrift service;
+                           SVE=UtskriftstjÑnst];
+                GroupType=Group }
+
+    { 29  ;2   ;Field     ;
+                SourceExpr="Print Timeout (sec.)";
+                Importance=Promoted }
+
+    { 36  ;1   ;Group     ;
+                CaptionML=[DAN=Digital bilag;
+                           DEU=Digitaler Gutschein;
+                           ENU=Digital Voucher;
+                           ESP=Digital Voucher;
+                           FRA=Bon numÇrique;
+                           NLD=Digitale Voucher;
+                           NOR=Digital bilag;
+                           SVE=Digital kupong];
+                GroupType=Group }
+
+    { 37  ;2   ;Field     ;
+                SourceExpr="Create Sales Source Documents" }
+
+    { 1000000006;0;Container;
+                ContainerType=FactBoxArea }
+
+    { 1000000005;1;Part   ;
+                Visible=FALSE;
+                PartType=System;
+                SystemPartID=RecordLinks }
+
+    { 1000000002;1;Part   ;
+                Visible=FALSE;
+                PartType=System;
+                SystemPartID=Notes }
+
+  }
+  CODE
+  {
+    VAR
+      ContiniaPerformanceMonitor@1001 : Codeunit 6175304;
+      PerformanceMonitorActive@1000 : Boolean;
+      ShowResetNoPrinted@1002 : Boolean;
+      LogStorageTypeChangedNotification@1003 : Notification;
+      TextLogStorageTypeChanged@1004 : TextConst 'DAN=Du har ëndret lagertype. For at starte flytning, skal du klikke pÜ ''''Flyt logs'''' i topmenuen.;DEU=Sie haben die Speicherart geÑndert. Um das Verschieben zu starten, mÅssen Sie im oberen MenÅ auf ≥Protokolle verschieben  klicken.;ENU=You have changed the storage type. To start the movement you must click on ''''Move logs'''' in the top menu.;ESP=You have changed the storage type. To start the movement you must click on ''''Move logs'''' in the top menu.;FRA=Vous avez modifiÇ le type de stockage. Pour dÇmarrer le mouvement vous devez cliquer sur ÆˇDÇplacer les journauxˇØ dans le menu du haut.;NLD=U heeft het opslagtype gewijzigd. Om de verplaatsing te starten, dient u op ''''Verplaats logs'''' in het hoofdmenu te klikken.;NOR=Du har endret lagringsmÜten. For Ü starte flyttingen mÜ du klikke pÜ ''Flytt logger'' i toppmenyen.;SVE=Du har Ñndrat lagringstypen. Fîr att starta rîrelsen mÜste du klicka pÜ ''''Flytta loggar'''' i toppmenyn.';
+
+    BEGIN
+    END.
+  }
+}
+

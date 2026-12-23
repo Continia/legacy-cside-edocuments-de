@@ -1,0 +1,686 @@
+OBJECT Table 6175299 CDO E-Document Send Code
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=09:37:55;
+    Version List=CDOW19.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=E-dokument ops‘tning;
+               DEU=E-Document Einrichtung;
+               ENU=E-Document Setup;
+               ESP=Configuraci¢n de documento electr¢nico;
+               FRA=Configuration documents ‚lectroniques;
+               NLD=E-document Instellingen;
+               NOR=e-Documents oppsett;
+               SVE=E-Documents Setup];
+    LookupPageID=Page6175386;
+    DrillDownPageID=Page6175386;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code20        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              SVE=Kod];
+                                                   NotBlank=Yes }
+    { 5   ;   ;Description         ;Text50        ;CaptionML=[DAN=Beskrivelse;
+                                                              DEU=Beschreibung;
+                                                              ENU=Description;
+                                                              ESP=Descripci¢n;
+                                                              FRA=Description;
+                                                              NLD=Omschrijving;
+                                                              NOR=Beskrivelse;
+                                                              SVE=Beskrivning] }
+    { 10  ;   ;Electronic Document Format;Code20  ;TableRelation="Electronic Document Format".Code;
+                                                   CaptionML=[DAN=Elektronisk dokument format;
+                                                              DEU=Elektronisches Belegformat;
+                                                              ENU=Electronic Document Format;
+                                                              ESP=Formato de documento electr¢nico;
+                                                              FRA=Format document ‚lectronique;
+                                                              NLD=Elektronisch documentformaat;
+                                                              NOR=Elektronisk dokument format;
+                                                              SVE=Elektroniskt dokumentformat] }
+    { 16  ;   ;Export Folder       ;Text250       ;OnValidate=BEGIN
+                                                                IF STRLEN("Export Folder") > 0 THEN BEGIN
+                                                                  IF "Export Folder"[STRLEN("Export Folder")] <> '\' THEN
+                                                                    "Export Folder" += '\';
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Eksport sti;
+                                                              DEU=Ordner exportieren;
+                                                              ENU=Export Folder;
+                                                              ESP=Exportar carpeta;
+                                                              FRA=Dossier exportation;
+                                                              NLD=Exportmap;
+                                                              NOR=Eksport mappe;
+                                                              SVE=Export mapp] }
+    { 20  ;   ;Sales Invoice Validation CU ID;Integer;
+                                                   TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Sales Inv. Validation CU Name");
+                                                              END;
+
+                                                   CaptionML=[DAN=Salgsfaktura validerings kodeenhed id;
+                                                              DEU=Validierungscodeunit ID Verkaufsrechnung;
+                                                              ENU=Sales Invoice Validation Codeunit ID;
+                                                              ESP=ID de codeunit de validaci¢n de factura de venta;
+                                                              FRA=ID codeunit validation facture vente;
+                                                              NLD=Verkoopfactuur validatie Codeunit ID;
+                                                              NOR=Salgsfaktura validering kodeenhet ID;
+                                                              SVE=Faktura Validering Codeunit ID];
+                                                   BlankZero=Yes }
+    { 21  ;   ;Sales Inv. Validation CU Name;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Codeunit),
+                                                                                                                Object ID=FIELD(Sales Invoice Validation CU ID)));
+                                                   CaptionML=[DAN=Salgsfaktura validering;
+                                                              DEU=Validierungscodeunit Verkaufsrechnung;
+                                                              ENU=Sales Inv. Validation Codeunit Caption;
+                                                              ESP=Caption de codeunit de validaci¢n de factura de venta;
+                                                              FRA=L‚gende codeunit validation facture vente;
+                                                              NLD=Verkoopfactuur validatie Codeunit Omschrijving;
+                                                              NOR=Salgsfaktura Validering kodeenhet navn;
+                                                              SVE=Faktura Validering Codeunit Caption];
+                                                   Editable=No }
+    { 22  ;   ;Sales Invoice Export Type;Option   ;InitValue=Codeunit;
+                                                   CaptionML=[DAN=Salgsfaktura eksport type;
+                                                              DEU=Exportart Verkaufsrechnung;
+                                                              ENU=Sales Invoice Export Type;
+                                                              ESP=Tipo de exportaci¢n de factura de venta;
+                                                              FRA=Type export facture vente;
+                                                              NLD=Verkoopfactuur Export Type;
+                                                              NOR=Salgsfaktura eksport type;
+                                                              SVE=Faktura exporttyp];
+                                                   OptionCaptionML=[DAN=,Rapport,Kodeenhed;
+                                                                    DEU=,Bericht,Codeunit;
+                                                                    ENU=,Report,Codeunit;
+                                                                    ESP=,Informe,Codeunit;
+                                                                    FRA=,Etat,Codeunit;
+                                                                    NLD=,Rapport,Codeunit;
+                                                                    NOR=,Report,Codeunit;
+                                                                    SVE=,Rapport,Codeunit];
+                                                   OptionString=,Report,Codeunit }
+    { 24  ;   ;Sales Invoice Export ID;Integer    ;TableRelation=IF (Sales Invoice Export Type=CONST(Report)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report))
+                                                                 ELSE IF (Sales Invoice Export Type=CONST(Codeunit)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Salgsfaktura eksport id;
+                                                              DEU=Exportart ID Verkaufsrechnung;
+                                                              ENU=Sales Invoice Export ID;
+                                                              ESP=ID de exportaci¢n de factura de venta;
+                                                              FRA=ID export facture vente;
+                                                              NLD=Verkoopfactuur Export ID;
+                                                              NOR=Salgsfaktura eksport ID;
+                                                              SVE=Faktura export ID];
+                                                   BlankZero=Yes }
+    { 26  ;   ;Sales Invoice Delivery CU ID;Integer;
+                                                   TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=VAR
+                                                                DOPageHelpers@1000 : Codeunit 6086239;
+                                                                EmptyGuid@1001 : GUID;
+                                                              BEGIN
+                                                                CALCFIELDS("Sales Inv. Delivery CU Caption");
+                                                                // <CDN>
+                                                                IF NOT DOPageHelpers.HasDeliveryCodeunit(Rec) THEN
+                                                                  "Participation GUID" := EmptyGuid;
+                                                                // </CDN>
+                                                              END;
+
+                                                   CaptionML=[DAN=Salgsfaktura leverings kodeenhed id;
+                                                              DEU=šbertragungscodeunit ID Verkaufsrechnung;
+                                                              ENU=Sales Invoice Delivery Codeunit ID;
+                                                              ESP=ID de codeunit de entrega de factura de venta;
+                                                              FRA=ID codeunit livraison facture vente;
+                                                              NLD=Verkoopfactuur Levering Codeunit ID;
+                                                              NOR=Salgsfaktura Levering Kodeenhet ID;
+                                                              SVE=Faktura leverans Codeunit ID];
+                                                   BlankZero=Yes }
+    { 27  ;   ;Sales Inv. Delivery CU Caption;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Codeunit),
+                                                                                                                Object ID=FIELD(Sales Invoice Delivery CU ID)));
+                                                   CaptionML=[DAN=Salgsfaktura leverings kodeenhed;
+                                                              DEU=šbertragungscodeunit Verkaufsrechnung;
+                                                              ENU=Sales Inv. Delivery Codeunit Caption;
+                                                              ESP=Caption de Codeunit de entrega de factura de venta;
+                                                              FRA=L‚gende codeunit livraison facture vente;
+                                                              NLD=Verkoopfactuur Levering Codeunit Omschrijving;
+                                                              NOR=Salgsfaktura Levering Kodeenhet;
+                                                              SVE=Faktura Leverans Codeunit Caption];
+                                                   Editable=No }
+    { 28  ;   ;Sales Invoice Status CU ID;Integer ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Sales Inv. Status CU Caption");
+                                                              END;
+
+                                                   CaptionML=[DAN=Salgsfaktura status CU-id;
+                                                              DEU=Verkaufsrechnung Status CU ID;
+                                                              ENU=Sales Invoice Status CU ID;
+                                                              ESP=ID de CU de estado de factura de venta;
+                                                              FRA=ID CU statut facture vente;
+                                                              NLD=Verkoopfactuur status CU-ID;
+                                                              NOR=Salgsfaktura Status CU ID;
+                                                              SVE=F”rs„ljningsfaktura status CU ID];
+                                                   BlankZero=Yes }
+    { 29  ;   ;Sales Inv. Status CU Caption;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Codeunit),
+                                                                                                                Object ID=FIELD(Sales Invoice Status CU ID)));
+                                                   CaptionML=[DAN=Salgsfaktura status CU navn;
+                                                              DEU=Statuscodeunit Verkaufsrechnung;
+                                                              ENU=Sales Inv. Status Codeunit Caption;
+                                                              ESP=Caption de codeunit de estado de factura de venta;
+                                                              FRA=L‚gende codeunit statut facture vente;
+                                                              NLD=Verkoopfactuur status Codeunit Omschrijving;
+                                                              NOR=Salgsfaktura Status Kodeenhet navn;
+                                                              SVE=F”rs„ljningsfaktura status Codeunit Caption];
+                                                   Editable=No }
+    { 30  ;   ;Credit Memo Validation CU ID;Integer;
+                                                   TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Credit Memo Validation CU Name");
+                                                              END;
+
+                                                   CaptionML=[DAN=Kreditnota validerings kodeenhed id;
+                                                              DEU=Validierungscodeunit ID Verkaufsgutschrift;
+                                                              ENU=Credit Memo Validation Codeunit ID;
+                                                              ESP=Codeunit ID de validaci¢n de abono;
+                                                              FRA=ID codeunit validation avoir;
+                                                              NLD=Creditnota Validatie Codeunit ID;
+                                                              NOR=Kreditnota Validering Kodeenhet ID;
+                                                              SVE=Kreditnota validerings Codeunit ID];
+                                                   BlankZero=Yes }
+    { 31  ;   ;Credit Memo Validation CU Name;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Codeunit),
+                                                                                                                Object ID=FIELD(Credit Memo Validation CU ID)));
+                                                   CaptionML=[DAN=Kreditnota validerings kodeenhed navn;
+                                                              DEU=Validierungscodeunit Verkaufsgutschrift;
+                                                              ENU=Credit Memo Validation Codeunit Caption;
+                                                              ESP=Caption de Codeunit de validaci¢n de abono;
+                                                              FRA=L‚gende codeunit validation avoir;
+                                                              NLD=Creditnota Validatie Codeunit Bijschrift;
+                                                              NOR=Kreditnota Validering Kodeenhet navn;
+                                                              SVE=Kreditnota validering Codeunit Caption];
+                                                   Editable=No }
+    { 32  ;   ;Credit Memo Export Type;Option     ;InitValue=Codeunit;
+                                                   CaptionML=[DAN=Kreditnota eksport type;
+                                                              DEU=Exportart Verkaufsgutschrift;
+                                                              ENU=Credit Memo Export Type;
+                                                              ESP=Tipo de exportaci¢n de abono;
+                                                              FRA=Type export avoir;
+                                                              NLD=Creditnota Exporttype;
+                                                              NOR=Kreditnota Export Type;
+                                                              SVE=Kreditnota exporttyp];
+                                                   OptionCaptionML=[DAN=,Rapport,Kodeenhed;
+                                                                    DEU=,Bericht,Codeunit;
+                                                                    ENU=,Report,Codeunit;
+                                                                    ESP=,Informe,Codeunit;
+                                                                    FRA=,Etat,Codeunit;
+                                                                    NLD=,Rapport,Codeunit;
+                                                                    NOR=,Report,Codeunit;
+                                                                    SVE=,Rapport,Codeunit];
+                                                   OptionString=,Report,Codeunit }
+    { 34  ;   ;Credit Memo Export ID;Integer      ;TableRelation=IF (Credit Memo Export Type=CONST(Report)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report))
+                                                                 ELSE IF (Credit Memo Export Type=CONST(Codeunit)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Kreditnota eksport id;
+                                                              DEU=Exportart ID Verkaufsgutschrift;
+                                                              ENU=Credit Memo Export ID;
+                                                              ESP=ID de exportaci¢n de abono;
+                                                              FRA=ID export avoir;
+                                                              NLD=Creditnota Export ID;
+                                                              NOR=Kreditnota Eksport ID;
+                                                              SVE=Kreditnota export ID];
+                                                   BlankZero=Yes }
+    { 36  ;   ;Credit Memo Delivery CU ID;Integer ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=VAR
+                                                                DOPageHelpers@1001 : Codeunit 6086239;
+                                                                EmptyGuid@1000 : GUID;
+                                                              BEGIN
+                                                                CALCFIELDS("Credit Memo Delivery CU Capt.");
+                                                                // <CDN>
+                                                                IF NOT DOPageHelpers.HasDeliveryCodeunit(Rec) THEN
+                                                                  "Participation GUID" := EmptyGuid;
+                                                                // </CDN>
+                                                              END;
+
+                                                   CaptionML=[DAN=Kreditnota leverings kodeenhed id;
+                                                              DEU=šbertragungscodeunit ID Verkaufsgutschrift;
+                                                              ENU=Credit Memo Delivery Codeunit ID;
+                                                              ESP=Codeunit ID de entrega de abono;
+                                                              FRA=ID Codeunit livraison avoir;
+                                                              NLD=Creditnota Levering Codeunit ID;
+                                                              NOR=Kreditnota Levering Kodeenhet ID;
+                                                              SVE=Kreditnota leverans Codeunit ID];
+                                                   BlankZero=Yes }
+    { 37  ;   ;Credit Memo Delivery CU Capt.;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Codeunit),
+                                                                                                                Object ID=FIELD(Credit Memo Delivery CU ID)));
+                                                   CaptionML=[DAN=Kreditnota leverings kodeenhed navn;
+                                                              DEU=šbertragungscodeunit Verkaufsgutschrift;
+                                                              ENU=Credit Memo Delivery Codeunit Caption;
+                                                              ESP=Caption de Codeunit de entrega de abono;
+                                                              FRA=L‚gende codeunit livraison avoir;
+                                                              NLD=Creditnota Leverings Codeunit Bijschrift;
+                                                              NOR=Kreditnota Levering Kodeenhet navn;
+                                                              SVE=Kreditnota leverans Codeunit Caption];
+                                                   Editable=No }
+    { 38  ;   ;Credit Memo Status CU ID;Integer   ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Credit Memo Status CU Caption");
+                                                              END;
+
+                                                   CaptionML=[DAN=Kreditnota status CU id;
+                                                              DEU=Gutschrift Status CU ID;
+                                                              ENU=Credit Memo Status CU ID;
+                                                              ESP=ID de CU de estado de abono;
+                                                              FRA=ID CU statut avoir;
+                                                              NLD=Creditnota-status CU ID;
+                                                              NOR=Kreditnota Status CU ID;
+                                                              SVE=Kreditnota Status CU ID];
+                                                   BlankZero=Yes }
+    { 39  ;   ;Credit Memo Status CU Caption;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Codeunit),
+                                                                                                                Object ID=FIELD(Credit Memo Status CU ID)));
+                                                   CaptionML=[DAN=Kreditnota status CU navn;
+                                                              DEU=Statuscodeunit Verkaufsgutschrift;
+                                                              ENU=Credit Memo Status Codeunit Caption;
+                                                              ESP=Caption de Codeunit de estado de abono;
+                                                              FRA=L‚gende CU statut avoir;
+                                                              NLD=Creditnota Status Codeunit Bijschrift;
+                                                              NOR=Kreditnota Status Kodeenhet navn;
+                                                              SVE=Kreditnota status Codeunit Caption];
+                                                   Editable=No }
+    { 40  ;   ;Reminder Validation CU ID;Integer  ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Reminder Validation CU Name");
+                                                              END;
+
+                                                   CaptionML=[DAN=Rykker validering kodeenhed id;
+                                                              DEU=Mahnung Validierungscodeunit ID;
+                                                              ENU=Reminder Validation Codeunit ID;
+                                                              ESP=ID codeunit Validaci¢n Recordatorio;
+                                                              FRA=ID codeunit validation relance;
+                                                              NLD=Herinnering Validatie Codeunit ID;
+                                                              NOR=Purring Status Kode ID;
+                                                              SVE=P†minnelse validering Codeunit ID];
+                                                   BlankZero=Yes }
+    { 41  ;   ;Reminder Validation CU Name;Text250;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Codeunit),
+                                                                                                                Object ID=FIELD(Sales Invoice Validation CU ID)));
+                                                   CaptionML=[DAN=Rykker validering kodeenhed navn;
+                                                              DEU=Mahnung Validierungscodeunit;
+                                                              ENU=Reminder Validation Codeunit Caption;
+                                                              ESP=Etiqueta codeunit Validaci¢n Recordatorio;
+                                                              FRA=L‚gende codeunit validation relance;
+                                                              NLD=Herinnering Validatie Codeunit Bijschrift;
+                                                              NOR=Purring Validering Kode navn;
+                                                              SVE=P†minnelse validering Codeunit Caption];
+                                                   Editable=No }
+    { 42  ;   ;Reminder Export Type;Option        ;InitValue=Codeunit;
+                                                   CaptionML=[DAN=Rykker eksport type;
+                                                              DEU=Mahnungsexporttyp;
+                                                              ENU=Reminder Export Type;
+                                                              ESP=Tipo Recordatorio Export;
+                                                              FRA=Type exportation relance;
+                                                              NLD=Herinnering export Type;
+                                                              NOR=Purring Eksport type;
+                                                              SVE=P†minnelse Exporttyp];
+                                                   OptionCaptionML=[DAN=,Rapport,Kodeenhed;
+                                                                    DEU=,Bericht,Codeunit;
+                                                                    ENU=,Report,Codeunit;
+                                                                    ESP=,Informe,Codeunit;
+                                                                    FRA=,Etat,Codeunit;
+                                                                    NLD=,Rapport,Codeunit;
+                                                                    NOR=,Report,Codeunit;
+                                                                    SVE=,Rapport,Codeunit];
+                                                   OptionString=,Report,Codeunit }
+    { 44  ;   ;Reminder Export ID  ;Integer       ;TableRelation=IF (Sales Invoice Export Type=CONST(Report)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report))
+                                                                 ELSE IF (Sales Invoice Export Type=CONST(Codeunit)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Rykker eksport id;
+                                                              DEU=Mahnungsexport ID;
+                                                              ENU=Reminder Export ID;
+                                                              ESP=ID Recordatorio Export;
+                                                              FRA=ID exportation relance;
+                                                              NLD=Herinnering export-ID;
+                                                              NOR=Purring Eksport ID;
+                                                              SVE=P†minnelse Export ID];
+                                                   BlankZero=Yes }
+    { 46  ;   ;Reminder Delivery CU ID;Integer    ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=VAR
+                                                                DOPageHelpers@1000 : Codeunit 6086239;
+                                                                EmptyGuid@1001 : GUID;
+                                                              BEGIN
+                                                                CALCFIELDS("Reminder Delivery CU Caption");
+                                                                // <CDN>
+                                                                IF NOT DOPageHelpers.HasDeliveryCodeunit(Rec) THEN
+                                                                  "Participation GUID" := EmptyGuid;
+                                                                // </CDN>
+                                                              END;
+
+                                                   CaptionML=[DAN=Rykker leverings kodeenhed id;
+                                                              DEU=šbertragungscodeunit ID Mahnung;
+                                                              ENU=Reminder Delivery Codeunit ID;
+                                                              ESP=ID codeunit Recordatorio Entrega;
+                                                              FRA=ID Codeunit relance livraison;
+                                                              NLD=Herinnering Levering Codeunit ID;
+                                                              NOR=Purring Levering Kode ID;
+                                                              SVE=Codeunit ID f”r leverans av p†minnelse];
+                                                   BlankZero=Yes }
+    { 47  ;   ;Reminder Delivery CU Caption;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Codeunit),
+                                                                                                                Object ID=FIELD(Sales Invoice Delivery CU ID)));
+                                                   CaptionML=[DAN=Rykker leverings kodeenhed navn;
+                                                              DEU=šbertragungscodeunit Mahnung;
+                                                              ENU=Reminder Delivery Codeunit Caption;
+                                                              ESP=Etiqueta codeunit Recordatorio Entrega;
+                                                              FRA=L‚gende codeunit relance livraison;
+                                                              NLD=Herinnering Levering Codeunit Bijschrift;
+                                                              NOR=Purring Levering Kode navn;
+                                                              SVE=Codeunit Beskrivning f”r leverans av p†minnelse];
+                                                   Editable=No }
+    { 48  ;   ;Reminder Status CU ID;Integer      ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Reminder Status CU Caption");
+                                                              END;
+
+                                                   CaptionML=[DAN=Rykker status kodeenhed id;
+                                                              DEU=Mahnung Statuscodeunit ID;
+                                                              ENU=Reminder Status CU ID;
+                                                              ESP=ID codeunit Estado Recordatorio;
+                                                              FRA=Statut relance ID CU;
+                                                              NLD=Herinneringsstatus CU ID;
+                                                              NOR=Purring Status Kode navn;
+                                                              SVE=P†minnelse Status CU ID];
+                                                   BlankZero=Yes }
+    { 49  ;   ;Reminder Status CU Caption;Text250 ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Codeunit),
+                                                                                                                Object ID=FIELD(Sales Invoice Status CU ID)));
+                                                   CaptionML=[DAN=Rykker status kodeenhed navn;
+                                                              DEU=Mahnung Statuscodeunit;
+                                                              ENU=Reminder Status Codeunit Caption;
+                                                              ESP=Etiqueta codeunit Estado Recordatorio;
+                                                              FRA=L‚gende statut codeunit relance;
+                                                              NLD=Herinneringsstatus Codeunit Bijschrift;
+                                                              NOR=Purring Status Kode navn;
+                                                              SVE=P†minnelse Status Codeunit Caption];
+                                                   Editable=No }
+    { 50  ;   ;Ser.SalesInv. Validation CU ID;Integer;
+                                                   TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Servicefaktura validerings kodeenhed id;
+                                                              DEU=Validierungscodeunit ID Servicerechnung;
+                                                              ENU=Ser.SalesInv. Validation Codeunit ID;
+                                                              ESP=ID de codeunit de validaci¢n de factura de servicios;
+                                                              FRA=ID codeunit validation facture vente service;
+                                                              NLD=Dienst Verkoopfactuur validatie Codeunit ID;
+                                                              NOR=Servicefaktura validering kodeenhet ID;
+                                                              SVE=Servicefakt. Validerings Codeunit ID];
+                                                   BlankZero=Yes }
+    { 52  ;   ;Service Sales Inv. Export Type;Option;
+                                                   InitValue=Codeunit;
+                                                   CaptionML=[DAN=Servicefaktura eksport type;
+                                                              DEU=Servic Verk. Rg. Export Art;
+                                                              ENU=Service Sales Invoice Export Type;
+                                                              ESP=Tipo de exportacion de factura de servicios;
+                                                              FRA=Type export facture vente service;
+                                                              NLD=Dienst Verkoopfactuur Export Type;
+                                                              NOR=Servicefaktura eksport type;
+                                                              SVE=Servicefaktura exporttyp];
+                                                   OptionCaptionML=[DAN=,Rapport,Kodeenhed;
+                                                                    DEU=,Bericht,Codeunit;
+                                                                    ENU=,Report,Codeunit;
+                                                                    ESP=,Informe,Codeunit;
+                                                                    FRA=,Etat,Codeunit;
+                                                                    NLD=,Rapport,Codeunit;
+                                                                    NOR=,Report,Codeunit;
+                                                                    SVE=,Rapport,Codeunit];
+                                                   OptionString=,Report,Codeunit }
+    { 54  ;   ;Service Sales Inv. Export ID;Integer;
+                                                   TableRelation=IF (Service Sales Inv. Export Type=CONST(Report)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report))
+                                                                 ELSE IF (Service Sales Inv. Export Type=CONST(Codeunit)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Servicefaktura eksport id;
+                                                              DEU=Exportart ID Servicerechnung;
+                                                              ENU=Service Sales Invoice Export ID;
+                                                              ESP=ID de exportacion de factura de servicios;
+                                                              FRA=ID export facture vente service;
+                                                              NLD=Dienst Verkoopfactuur Export ID;
+                                                              NOR=Servicefaktura eksport ID;
+                                                              SVE=Servicefaktura export ID];
+                                                   BlankZero=Yes }
+    { 56  ;   ;Ser. Sales Inv. Delivery CU ID;Integer;
+                                                   TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Servicefaktura leverings kodeenhed id;
+                                                              DEU=šbertragungscodeunit ID Servicerechnung;
+                                                              ENU=Service Sales Inv. Delivery Codeunit ID;
+                                                              ESP=ID de codeunit de entrega de factura de servicios;
+                                                              FRA=ID codeunit livraison facture vente service;
+                                                              NLD=Dienst Verkoopfactuur Leverings Codeunit ID;
+                                                              NOR=Servicefaktura levering kodeenhet ID;
+                                                              SVE=Servicefaktura leverans Codeunit ID];
+                                                   BlankZero=Yes }
+    { 58  ;   ;Ser. Sales Inv. Status CU ID;Integer;
+                                                   TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Servicefaktura status CU id;
+                                                              DEU=Servicerechnung Status CU ID;
+                                                              ENU=Service Sales Invoice Status CU ID;
+                                                              ESP=ID de CU de estado de factura de servicios;
+                                                              FRA=ID CU statut facture vente service;
+                                                              NLD=Diensten Verkoopfactuur status CU ID;
+                                                              NOR=Salgsfaktura (service) Status CU ID;
+                                                              SVE=Servicefaktura status CU ID];
+                                                   BlankZero=Yes }
+    { 60  ;   ;Ser. Cr. Memo Validation CU ID;Integer;
+                                                   TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Servicekreditnota validerings kodeenhed id;
+                                                              DEU=Validierungscodeunit ID Servicegutschrift;
+                                                              ENU=Service Cr. Memo Validation Codeunit ID;
+                                                              ESP=ID de codeunit de validaci¢n de abono de servicios;
+                                                              FRA=ID codeunit validation avoir service;
+                                                              NLD=Diensten Creditnota Validatie Codeunit ID;
+                                                              NOR=Salgskreditnota (service) Validering Kodeenhet ID;
+                                                              SVE=Servicekreditnota Validering Codeunit ID];
+                                                   BlankZero=Yes }
+    { 62  ;   ;Service Cr. Memo Export Type;Option;InitValue=Codeunit;
+                                                   CaptionML=[DAN=Servicekreditnota eksport type;
+                                                              DEU=Exportart Servicegutschrift;
+                                                              ENU=Service Credit Memo Export Type;
+                                                              ESP=Tipo de exportaci¢n de abono de servicios;
+                                                              FRA=Type export avoir service;
+                                                              NLD=Dienst Creditnota Export type;
+                                                              NOR=Servicekreditnota eksport type;
+                                                              SVE=Servicekreditnota exporttyp];
+                                                   OptionCaptionML=[DAN=,Rapport,Kodeenhed;
+                                                                    DEU=,Bericht,Codeunit;
+                                                                    ENU=,Report,Codeunit;
+                                                                    ESP=,Informe,Codeunit;
+                                                                    FRA=,Etat,Codeunit;
+                                                                    NLD=,Rapport,Codeunit;
+                                                                    NOR=,Report,Codeunit;
+                                                                    SVE=,Rapport,Codeunit];
+                                                   OptionString=,Report,Codeunit }
+    { 64  ;   ;Service Credit Memo Export ID;Integer;
+                                                   TableRelation=IF (Service Cr. Memo Export Type=CONST(Report)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report))
+                                                                 ELSE IF (Service Cr. Memo Export Type=CONST(Codeunit)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Servicekreditnota eksport id;
+                                                              DEU=Exportart ID Servicegutschrift;
+                                                              ENU=Service Credit Memo Export ID;
+                                                              ESP=ID de exportaci¢n de abono de servicios;
+                                                              FRA=ID export avoir service;
+                                                              NLD=Dienst Creditnota Export ID;
+                                                              NOR=Servicekreditnota eksport ID;
+                                                              SVE=Servicekreditnota export ID];
+                                                   BlankZero=Yes }
+    { 66  ;   ;Service Cr.Memo Delivery CU ID;Integer;
+                                                   TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Servicekreditnota leverings kodeenhed id;
+                                                              DEU=šbertragungscodeunit ID Servicegutschrift;
+                                                              ENU=Service Cr.Memo Delivery Codeunit ID;
+                                                              ESP=ID de codeunit de entrega de abono de servicios;
+                                                              FRA=ID codeunit livraison avoir service;
+                                                              NLD=Dienst Creditnota Levering Codeunit ID;
+                                                              NOR=Servicekreditnota levering kodeenhet ID;
+                                                              SVE=Servicekreditnota leverans Codeunit ID];
+                                                   BlankZero=Yes }
+    { 68  ;   ;Service Cr. Memo Status CU ID;Integer;
+                                                   TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Servicekreditnota status CU id;
+                                                              DEU=Servicegutschrift Status CU ID;
+                                                              ENU=Service Credit Memo Status CU ID;
+                                                              ESP=ID de CU de estado de nota de abono;
+                                                              FRA=ID CU statut avoir service;
+                                                              NLD=Diensten Creditnota status CU ID;
+                                                              NOR=Kreditnota (service) Status CU ID;
+                                                              SVE=Servicekreditnota status CU ID];
+                                                   BlankZero=Yes }
+    { 200 ;   ;CDN Sender Type     ;Option        ;CaptionML=[DAN=Afsender type;
+                                                              DEU=Absendertyp;
+                                                              ENU=Sender Type;
+                                                              ESP=Tipo remitente;
+                                                              FRA=Type exp‚diteur;
+                                                              NLD=Type afzender;
+                                                              NOR=Avsender Type;
+                                                              SVE=Avs„ndartyp];
+                                                   OptionCaptionML=[DAN=CVR,GLN,Andet;
+                                                                    DEU=USt-IdNr.,GLN,Sonstiges;
+                                                                    ENU=VAT,GLN,Other;
+                                                                    ESP=IVA, GLN, Otro;
+                                                                    FRA=TVA,GLN,Autre;
+                                                                    NLD=BTW,GLN,Overig;
+                                                                    NOR=MVA,GLN,Annet;
+                                                                    SVE=Moms,GLN,Annat];
+                                                   OptionString=VAT,GLN,Other }
+    { 201 ;   ;CDN Sender ID Type  ;Integer       ;TableRelation="CTS-CDN Participation ID Type"."System ID";
+                                                   CaptionML=[DAN=Afsender-id-type;
+                                                              DEU=Absender-ID Typ;
+                                                              ENU=Sender ID Type;
+                                                              ESP=Tipo ID remitente;
+                                                              FRA=Type ID exp‚diteur;
+                                                              NLD=Afzender-ID Type;
+                                                              NOR=Avsender ID Type;
+                                                              SVE=Avs„ndar ID typ] }
+    { 202 ;   ;CDN Sender ID Value ;Text250       ;CaptionML=[DAN=Afsender-id-type;
+                                                              DEU=Absender-ID;
+                                                              ENU=Sender ID Value;
+                                                              ESP=Valor ID remitente;
+                                                              FRA=Valeur ID exp‚diteur;
+                                                              NLD=Afzender-ID waarde;
+                                                              NOR=Avsender ID Verdi;
+                                                              SVE=Avs„ndar ID v„rde] }
+    { 203 ;   ;Participation GUID  ;GUID          ;OnValidate=VAR
+                                                                SendCode@1000 : Record 6175300;
+                                                              BEGIN
+                                                                SendCode.SETRANGE("E-Document Send Code");
+                                                                SendCode.SETFILTER(Email,'<>%1',SendCode.Email::Skip);
+                                                                IF NOT SendCode.ISEMPTY THEN
+                                                                  IF CONFIRM(ConfirmParticipationInfoText,TRUE,SendCode.FIELDCAPTION(Email),SendCode.TABLECAPTION()) THEN
+                                                                    SendCode.MODIFYALL(Email,SendCode.Email::Skip);
+                                                              END;
+
+                                                   CaptionML=[DAN=Deltagelses-GUID;
+                                                              DEU=Registrierung (GUID);
+                                                              ENU=Participation GUID;
+                                                              ESP=GUID de participaci¢n;
+                                                              FRA=GUID participation;
+                                                              NLD=Deelname GUID;
+                                                              NOR=Deltakelse GUID;
+                                                              SVE=Deltagande GUID] }
+  }
+  KEYS
+  {
+    {    ;Code                                    ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+    { 1   ;DropDown            ;Code,Description                         }
+  }
+  CODE
+  {
+    VAR
+      ConfirmParticipationInfoText@1000 : TextConst 'DAN=Vil du ‘ndre %1 til spring over p† %2?;DEU=M”chten Sie %1 „ndern und auf %2 wechseln?;ENU=Do you want to change %1 to Skip on %2?;ESP=¨Desea modificar %1 para omitir cada %2?;FRA=Voulez-vous changer %1 pour passer sur %2?;NLD=Wilt u %1 veranderen om over te slaan naar %2?;NOR=Vil du endre %1 til Hopp over %2?;SVE=Vill du „ndra %1 f”r att hoppa ”ver %2?';
+
+    [External]
+    PROCEDURE GetInvoiceExportCption@2() : Text;
+    VAR
+      AllObjWithCaption@1000 : Record 2000000058;
+    BEGIN
+      CASE "Sales Invoice Export Type" OF
+        "Sales Invoice Export Type"::Report:
+          IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Report,"Sales Invoice Export ID") THEN
+            EXIT(AllObjWithCaption."Object Caption");
+        "Sales Invoice Export Type"::Codeunit:
+          IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Codeunit,"Sales Invoice Export ID") THEN
+            EXIT(AllObjWithCaption."Object Caption");
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetCreditMemoExportCaption@3() : Text;
+    VAR
+      AllObjWithCaption@1000 : Record 2000000058;
+    BEGIN
+      CASE "Credit Memo Export Type" OF
+        "Credit Memo Export Type"::Report:
+          IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Report,"Credit Memo Export ID") THEN
+            EXIT(AllObjWithCaption."Object Caption");
+        "Credit Memo Export Type"::Codeunit:
+          IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Codeunit,"Credit Memo Export ID") THEN
+            EXIT(AllObjWithCaption."Object Caption");
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetReminderExportCaption@4() : Text;
+    VAR
+      AllObjWithCaption@1000 : Record 2000000058;
+    BEGIN
+      CASE "Reminder Export Type" OF
+        "Reminder Export Type"::Report:
+          IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Report,"Reminder Export ID") THEN
+            EXIT(AllObjWithCaption."Object Caption");
+        "Reminder Export Type"::Codeunit:
+          IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Codeunit,"Reminder Export ID") THEN
+            EXIT(AllObjWithCaption."Object Caption");
+      END;
+    END;
+
+    [External]
+    PROCEDURE ElectronicDocFormatEnabled@1() : Boolean;
+    BEGIN
+      EXIT(
+        ("Sales Invoice Validation CU ID" = 0) AND
+        ("Sales Invoice Export ID" = 0) AND
+        ("Sales Invoice Delivery CU ID" = 0) AND
+        ("Credit Memo Validation CU ID" = 0) AND
+        ("Credit Memo Export ID" = 0) AND
+        ("Credit Memo Delivery CU ID" = 0) AND
+        ("Reminder Validation CU ID" = 0) AND
+        ("Reminder Export ID" = 0) AND
+        ("Reminder Delivery CU ID" = 0) AND
+        ("Ser.SalesInv. Validation CU ID" = 0) AND
+        ("Service Sales Inv. Export ID" = 0) AND
+        ("Ser. Sales Inv. Delivery CU ID" = 0) AND
+        ("Ser. Cr. Memo Validation CU ID" = 0) AND
+        ("Service Credit Memo Export ID" = 0) AND
+        ("Service Cr.Memo Delivery CU ID" = 0));
+    END;
+
+    [External]
+    PROCEDURE IsSendElectronically@5() : Boolean;
+    BEGIN
+      EXIT(("Export Folder" <>'') OR (NOT ISNULLGUID("Participation GUID")));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

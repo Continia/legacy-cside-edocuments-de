@@ -1,0 +1,69 @@
+OBJECT Page 6225531 CTS-CDN Document Notes
+{
+  OBJECT-PROPERTIES
+  {
+    Date=03-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=eDokument noder;
+               DEU=eDokument Hinweise;
+               ENU=eDocument Notes;
+               ESP=Notas eDocumento;
+               FIN=eDokumentin Huomiot;
+               FRA=Remarques e-Document;
+               NLD=eDocument opmerkingen;
+               NOR=eDokument merknader;
+               PLK=Komentarze do e-dokumentu;
+               SVE=eDokument noteringar;
+               PTG=Nota do eDocumento];
+    SourceTable=Table6225536;
+    PageType=List;
+    CardPageID=CTS-CDN Document Note Card;
+    OnAfterGetRecord=BEGIN
+                       DocumentNote := COPYSTR(Rec.GetNoteAsText,1,50);
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=DocumentNote;
+                CaptionML=[DAN=Note;
+                           DEU=Hinweis;
+                           ENU=Note;
+                           ESP=Nota;
+                           FIN=Muistio;
+                           FRA=Note;
+                           NLD=Opmerking;
+                           NOR=Merknad;
+                           PLK=Uwaga;
+                           SVE=Notera;
+                           PTG=Nota];
+                SourceExpr=DocumentNote;
+                Editable=False }
+
+    { 4   ;2   ;Field     ;
+                Name=LanguageID;
+                SourceExpr="Language ID" }
+
+  }
+  CODE
+  {
+    VAR
+      DocumentNote@1000 : Text;
+
+    BEGIN
+    END.
+  }
+}
+

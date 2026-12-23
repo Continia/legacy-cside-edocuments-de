@@ -1,0 +1,42 @@
+OBJECT Codeunit 6086224 CTS-CDN Document Capture Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-12-21;
+    Time=01:00:00;
+    Version List=DNW13.70.00.3.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CreatingStyledXMLMsg@1001 : TextConst 'DAN=Forbereder fil ...;DEU=Datei wird vorbereitet ...;ENU=Preparing file...;ESP=Preparando archivo...;FIN=Valmistellaan tiedostoa...;FRA=Pr‚paration fichier...;NLD=Bestand voorbereiden...;NOR=Forbereder fil...;PLK=Przygotowywanie pliku...;SVE=F”rbereder fil...;PTG=A Preparar o ficheiro...';
+      ShowStyledXml@1000 : TextConst 'DAN=Vis Stylet XML;DEU=Formatiertes XML anzeigen;ENU=Show Styled XML;ESP=Mostrar XML estilizado;FIN=N„yt„ tyylitelty XML;FRA=Afficher XML stylis‚;NLD=Toon gestileerde XML;NOR=Vis stylet XML;PLK=Poka¾ styl XML;SVE=Visa stylad XML;PTG=Mostrar XML estilizado';
+
+    [External]
+    PROCEDURE GetDCTemplate@9(DocumentGUID@1000 : GUID) : Code[20];
+    VAR
+      CDNDocument@1001 : Record 6086229;
+      DCTemplProfileRel@1003 : Record 6086235;
+    BEGIN
+      // [External]
+      CDNDocument.FindDocumentByGUID(DocumentGUID);
+
+      DCTemplProfileRel.SETRANGE("Document Category",CDNDocument."Doc. Cat. Code");
+      DCTemplProfileRel.SETRANGE("Network Profile ID",CDNDocument."Network Profile ID");
+      IF DCTemplProfileRel.FINDFIRST THEN
+        EXIT(DCTemplProfileRel."XML Master Template");
+
+      EXIT('');
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,411 @@
+OBJECT Table 6175282 CDO Queue Entry
+{
+  OBJECT-PROPERTIES
+  {
+    Date=16-08-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.02;
+  }
+  PROPERTIES
+  {
+    OnInsert=VAR
+               DocOutputQueueEntry@1160040000 : Record 6175282;
+             BEGIN
+               IF DocOutputQueueEntry.FINDLAST THEN
+                 "Entry No." := DocOutputQueueEntry."Entry No." + 1
+               ELSE
+                 "Entry No." := 1;
+             END;
+
+    CaptionML=[DAN=Document Output k›;
+               DEU=Doc. Output Warteschl.-Posten;
+               ENU=Document Output Queue Entry;
+               ESP=Mov. cola Document Output;
+               FRA=Ecriture file dÉattente Document Output;
+               NLD=Document Output wachtrijpost;
+               NOR=Document Output k› post;
+               SVE=Document Output transaktionsk”];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Entry No.           ;Integer       ;CaptionML=[DAN=L›benr.;
+                                                              DEU=Eintrag Nr.;
+                                                              ENU=Entry No.;
+                                                              ESP=N§ mov.;
+                                                              FRA=Nø ‚criture;
+                                                              NLD=Volgnr.;
+                                                              NOR=L›penr.;
+                                                              SVE=Transaktionsnr.] }
+    { 2   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 3   ;   ;Language Code       ;Code10        ;TableRelation=Language;
+                                                   CaptionML=[DAN=Sprogkode;
+                                                              DEU=Sprachcode;
+                                                              ENU=Language Code;
+                                                              ESP=C¢digo idioma;
+                                                              FRA=Code langue;
+                                                              NLD=Taalcode;
+                                                              NOR=Spr†kkode;
+                                                              SVE=Spr†kkod] }
+    { 4   ;   ;User ID             ;Code50        ;CaptionML=[DAN=Bruger-id;
+                                                              DEU=Benutzer-ID;
+                                                              ENU=UserID;
+                                                              ESP=ID usuario;
+                                                              FRA=ID utilisateur;
+                                                              NLD=Gebruikers ID;
+                                                              NOR=Bruker ID;
+                                                              SVE=Anv„ndar-ID] }
+    { 5   ;   ;Date Time           ;DateTime      ;CaptionML=[DAN=Dato/tid;
+                                                              DEU=Datum Zeit;
+                                                              ENU=Date Time;
+                                                              ESP=Fecha hora;
+                                                              FRA=Date Heure;
+                                                              NLD=Datum Tijd;
+                                                              NOR=Dato/tid;
+                                                              SVE=Datum tid] }
+    { 6   ;   ;Combine Documents to one PDF;Code20;CaptionML=[DAN=Saml dokumenter til et PDF dokument;
+                                                              DEU=Dokumente zu einem PDF zusammenfgen;
+                                                              ENU=Combine Documents to one PDF;
+                                                              ESP=Combinar documentos en un PDF;
+                                                              FRA=Joindre documents dans un PDF;
+                                                              NLD=Documenten naar ‚‚n PDF combineren;
+                                                              NOR=Kombiner dokumenter til en PDF;
+                                                              SVE=Kombinera dokument till en PDF] }
+    { 7   ;   ;Record ID           ;RecordID      ;CaptionML=[DAN=Record ID;
+                                                              DEU=Datensatz-ID;
+                                                              ENU=Record ID;
+                                                              ESP=Id. registro;
+                                                              FRA=ID enregistrement;
+                                                              NLD=Record-id;
+                                                              NOR=Record ID;
+                                                              SVE=Post-ID] }
+    { 8   ;   ;Table No.           ;Integer       ;CaptionML=[DAN=Tabelnr.;
+                                                              DEU=Tabellennr.;
+                                                              ENU=Table No.;
+                                                              ESP=N§ tabla;
+                                                              FRA=Nø table;
+                                                              NLD=Tabelnr.;
+                                                              NOR=Tabell nr.;
+                                                              SVE=Tabell Nr.] }
+    { 9   ;   ;Filter              ;Text250       ;CaptionML=[DAN=Filter;
+                                                              DEU=Filter;
+                                                              ENU=Filter;
+                                                              ESP=Filtro;
+                                                              FRA=Filtre;
+                                                              NLD=Filter;
+                                                              NOR=Filter;
+                                                              SVE=Filter] }
+    { 10  ;   ;Filter BLOB         ;BLOB          ;CaptionML=[DAN=Filter BLOB;
+                                                              DEU=Filter BLOB;
+                                                              ENU=Filter BLOB;
+                                                              ESP=Filtro BLOB;
+                                                              FRA=Filtre BLOB;
+                                                              NLD=Filter BLOB;
+                                                              NOR=Filter BLOB;
+                                                              SVE=Filter BLOB] }
+    { 11  ;   ;Template Variant Value Code;Code20 ;CaptionML=[DAN=V‘rdi for skabelon variantkode;
+                                                              DEU=Vorlagenvariante Wert;
+                                                              ENU=Template Variant Value Code;
+                                                              ESP=C¢digo valor variante plantilla;
+                                                              FRA=Code valeur modŠle dynamique;
+                                                              NLD=Sjabloonvariantwaardecode;
+                                                              NOR=Mal variant Verdi kode;
+                                                              SVE=Mall variant v„rdekod] }
+    { 12  ;   ;Report Selection Usage;Integer     ;CaptionML=[DAN=Rapportvalg;
+                                                              DEU=Berichtsauswahl Nutzung;
+                                                              ENU=Report Selection Usage;
+                                                              ESP=Uso selecci¢n informe;
+                                                              FRA=Utilisation s‚lection ‚tat;
+                                                              NLD=Rapport Selectie Gebruik;
+                                                              NOR=Rapport valg Forbruk;
+                                                              SVE=Rapportval] }
+    { 14  ;   ;Print               ;Boolean       ;CaptionML=[DAN=Udskriv;
+                                                              DEU=Drucken;
+                                                              ENU=Print;
+                                                              ESP=Imprimir;
+                                                              FRA=Imprimer;
+                                                              NLD=Afdrukken;
+                                                              NOR=Skriv ut;
+                                                              SVE=Skriv ut] }
+    { 15  ;   ;E-Mail              ;Boolean       ;CaptionML=[DAN=Email;
+                                                              DEU=E-Mail;
+                                                              ENU=E-Mail;
+                                                              ESP=Correo electr¢nico;
+                                                              FRA=&E-mail;
+                                                              NLD=E-mail;
+                                                              NOR=E-post;
+                                                              SVE=E-Post] }
+    { 17  ;   ;Request Page (XML)  ;BLOB          ;CaptionML=[DAN=Anfordring (XML);
+                                                              DEU=Anforderungsseite (XML);
+                                                              ENU=Request Page (XML);
+                                                              ESP=Solicitud de p gina (XML);
+                                                              FRA=Page demande (XML);
+                                                              NLD=Opstartscherm (xml);
+                                                              NOR=Foresp›rsel side (xml);
+                                                              SVE=Sidans (xml fil)] }
+    { 18  ;   ;Batch No.           ;Integer       ;CaptionML=[DAN=K›rsel nr.;
+                                                              DEU=Batch-Nr.;
+                                                              ENU=Batch No.;
+                                                              ESP=N§ lote;
+                                                              FRA=Nø de lot;
+                                                              NLD=Batch Nr.;
+                                                              NOR=Bunke nr.;
+                                                              SVE=Batch nr.] }
+    { 20  ;   ;Error               ;Boolean       ;CaptionML=[DAN=Fejl;
+                                                              DEU=Fehler;
+                                                              ENU=Error;
+                                                              ESP=Error;
+                                                              FRA=Erreur;
+                                                              NLD=Fout;
+                                                              NOR=Feil;
+                                                              SVE=Fel];
+                                                   Editable=No }
+    { 21  ;   ;Error message       ;Text250       ;CaptionML=[DAN=Fejlmeddelelse;
+                                                              DEU=Fehlermeldung;
+                                                              ENU=Error message;
+                                                              ESP=Mensaje de error;
+                                                              FRA=Message dÉerreur;
+                                                              NLD=Foutmelding;
+                                                              NOR=Feilmelding;
+                                                              SVE=Felmeddelande] }
+    { 22  ;   ;Error message BLOB  ;BLOB          ;CaptionML=[DAN=Fejlmeddelelse BLOB;
+                                                              DEU=Fehlermeldung BLOB;
+                                                              ENU=Error message BLOB;
+                                                              ESP=Mensaje de error BLOB;
+                                                              FRA=Message dÉerreur BLOB;
+                                                              NLD=BLOB Foutmelding;
+                                                              NOR=Feilmelding BLOB;
+                                                              SVE=Felmeddelande BLOB] }
+    { 23  ;   ;Error Date Time     ;DateTime      ;CaptionML=[DAN=Fejl dato/tid;
+                                                              DEU=Fehler Datum Uhrzeit;
+                                                              ENU=Error Date Time;
+                                                              ESP=Error fecha hora;
+                                                              FRA=Erreur date heure;
+                                                              NLD=Datum/tijd fout;
+                                                              NOR=Feil dato tid;
+                                                              SVE=Fel datum tid] }
+    { 24  ;   ;No. of retries      ;Integer       ;CaptionML=[DAN=Antal fors›g;
+                                                              DEU=Wiederholungen;
+                                                              ENU=Retries;
+                                                              ESP=Reintentos;
+                                                              FRA=Nouvelles tentatives;
+                                                              NLD=Nieuwe pogingen;
+                                                              NOR=Fors›ker p† nytt;
+                                                              SVE=F”rs”ker igen];
+                                                   Editable=No }
+  }
+  KEYS
+  {
+    {    ;Entry No.                               ;Clustered=Yes }
+    {    ;Record ID                                }
+    {    ;E-Mail Template Code,Combine Documents to one PDF }
+    {    ;Batch No.                                }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=Tabelnr. %1 er ikke underst›ttet.;DEU=Die Tabelle Nr. %1 wird nicht untersttzt.;ENU=The Table No. %1 is not supported.;ESP=La tabla n§ %1 no est  soportada.;FRA=Le nø table %1 nÉest pas support‚.;NLD=Tabel nummer %1 word niet ondersteunt;NOR=Tabell Nr. %1 er ikke st›ttet.;SVE=Tabell nummer %1 „r ej supporterad.';
+
+    [External]
+    PROCEDURE SetFilterText@1160040000(NewFilter@1160040000 : Text);
+    VAR
+      WriteStream@1160040001 : OutStream;
+    BEGIN
+      Filter :=  COPYSTR(NewFilter,1,MAXSTRLEN(Filter));
+      CLEAR("Filter BLOB");
+      "Filter BLOB".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(NewFilter);
+    END;
+
+    [External]
+    PROCEDURE GetFilterText@1160040001() ReturnValue : Text;
+    VAR
+      ReadStream@1160040000 : InStream;
+    BEGIN
+      CALCFIELDS("Filter BLOB");
+      "Filter BLOB".CREATEINSTREAM(ReadStream);
+      ReadStream.READTEXT(ReturnValue);
+    END;
+
+    [External]
+    PROCEDURE SetRequestPage@3(NewRequestPage@1001 : Text);
+    VAR
+      WriteStream@1000 : OutStream;
+    BEGIN
+      CLEAR("Request Page (XML)");
+      "Request Page (XML)".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(NewRequestPage);
+    END;
+
+    [External]
+    PROCEDURE GetRequestPage@4(ReadStream@1000 : InStream) ReturnValue : Text;
+    BEGIN
+      CALCFIELDS("Request Page (XML)");
+      "Request Page (XML)".CREATEINSTREAM(ReadStream);
+      ReadStream.READTEXT(ReturnValue);
+    END;
+
+    [External]
+    PROCEDURE SetErrorMessage@1160040003(NewErrorMessage@1160040000 : Text);
+    VAR
+      WriteStream@1160040001 : OutStream;
+    BEGIN
+      "Error message" :=  COPYSTR(NewErrorMessage,1,MAXSTRLEN(Filter));
+      CLEAR("Error message BLOB");
+      "Error message BLOB".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(NewErrorMessage);
+      "Error Date Time" := CURRENTDATETIME;
+    END;
+
+    [External]
+    PROCEDURE GetErrorMessage@1160040004() ReturnValue : Text;
+    VAR
+      ReadStream@1160040000 : InStream;
+      TextLine@1000 : Text;
+    BEGIN
+      CALCFIELDS("Error message BLOB");
+      "Error message BLOB".CREATEINSTREAM(ReadStream);
+      WHILE NOT ReadStream.EOS DO BEGIN
+        ReadStream.READTEXT(TextLine);
+        IF ReturnValue = '' THEN
+          ReturnValue += TextLine
+        ELSE
+          ReturnValue += TextLine + '\';
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetPrinterName@7() : Text[250];
+    VAR
+      EMailTemplateHeader@1002 : Record 6175283;
+      PrinterSelection@1000 : Record 78;
+    BEGIN
+      // Find Printer with User ID from this record
+      IF EMailTemplateHeader.GET("E-Mail Template Code") THEN
+        IF NOT PrinterSelection.GET("User ID",EMailTemplateHeader."Report-ID") THEN
+          IF NOT PrinterSelection.GET('',EMailTemplateHeader."Report-ID") THEN
+            IF NOT PrinterSelection.GET("User ID",0) THEN
+              IF PrinterSelection.GET('',0) THEN;
+
+      EXIT(PrinterSelection."Printer Name");
+    END;
+
+    [External]
+    PROCEDURE HandleEntry@1160040002();
+    VAR
+      EMailTemplateLine@1160040011 : Record 6175284;
+      DocOutputQueueEntry@1000 : Record 6175282;
+      FilterRecord@1160040001 : RecordRef;
+      VariantRecord@1160040000 : Variant;
+      FRef2@1001 : Integer;
+      FRef@1002 : FieldRef;
+      KRef@1003 : KeyRef;
+      FilterString@1004 : ARRAY [20] OF Text;
+      i@1005 : Integer;
+    BEGIN
+      FilterRecord.OPEN("Table No.");
+      FilterRecord.LOCKTABLE(TRUE);
+
+      IF "Combine Documents to one PDF" = '' THEN BEGIN
+        FilterRecord.SETVIEW(GetFilterText);
+        FilterRecord.FINDFIRST();
+        VariantRecord := FilterRecord;
+        EMailTemplateLine.GET("E-Mail Template Code","Language Code","Template Variant Value Code");
+        EMailTemplateLine.SetPrinter(GetPrinterName);
+        EMailTemplateLine.SetUserId("User ID");
+        EMailTemplateLine.HandleDoc(FilterRecord,VariantRecord,"Report Selection Usage");
+        DELETE;
+        COMMIT;
+      END ELSE BEGIN
+        DocOutputQueueEntry.SETCURRENTKEY("E-Mail Template Code","Combine Documents to one PDF");
+        DocOutputQueueEntry.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+        DocOutputQueueEntry.SETRANGE("Combine Documents to one PDF","Combine Documents to one PDF");
+        DocOutputQueueEntry.FINDSET;
+        REPEAT
+          FilterRecord.SETVIEW(DocOutputQueueEntry.GetFilterText);
+          FilterRecord.FINDFIRST();
+          FilterRecord.SETRECFILTER;
+          KRef := FilterRecord.KEYINDEX(1);
+          IF KRef.FIELDCOUNT > 20 THEN
+            DIALOG.ERROR('Combine Documents to one PDF. Primary Key with more then 20 fields is not allowed.');
+          FOR i := 1 TO KRef.FIELDCOUNT DO BEGIN
+            FRef := KRef.FIELDINDEX(i);
+            IF FilterString[i] = '' THEN
+              FilterString[i] := FRef.GETFILTER
+            ELSE
+              IF FRef.GETFILTER <> FilterString[i] THEN
+                FilterString[i] += '|' + FRef.GETFILTER;
+          END;
+        UNTIL DocOutputQueueEntry.NEXT = 0;
+
+        KRef := FilterRecord.KEYINDEX(1);
+        FOR i := 1 TO KRef.FIELDCOUNT DO BEGIN
+          FRef := KRef.FIELDINDEX(i);
+          FRef.SETFILTER(FilterString[i]);
+        END;
+
+        IF FilterRecord.FINDFIRST THEN BEGIN
+          VariantRecord := FilterRecord;
+          EMailTemplateLine.GET("E-Mail Template Code","Language Code","Template Variant Value Code");
+          EMailTemplateLine.SetPrinter(GetPrinterName);
+          EMailTemplateLine.SetUserId("User ID");
+          EMailTemplateLine.HandleDoc(FilterRecord,VariantRecord,"Report Selection Usage");
+        END;
+        DocOutputQueueEntry.DELETEALL;
+        COMMIT;
+      END;
+      FilterRecord.CLOSE;
+    END;
+
+    [External]
+    PROCEDURE IsInQueue@1160040005(RecRef@1160040000 : RecordRef;EMailTemplateCode@1000 : Code[20]) : Boolean;
+    VAR
+      DOQueueEntry@1160040002 : Record 6175282;
+    BEGIN
+      DOQueueEntry.SETCURRENTKEY("Record ID");
+      DOQueueEntry.SETRANGE("Record ID",RecRef.RECORDID);
+      IF EMailTemplateCode <> '' THEN
+        DOQueueEntry.SETRANGE("E-Mail Template Code",EMailTemplateCode);
+      EXIT(DOQueueEntry.ISEMPTY = FALSE);
+    END;
+
+    [External]
+    PROCEDURE ShowEntry@1();
+    VAR
+      RecRef@1000 : RecordRef;
+      VarRec@1001 : Variant;
+    BEGIN
+      RecRef.OPEN("Table No.");
+      RecRef.SETVIEW(GetFilterText);
+      RecRef.FINDFIRST;
+      VarRec := RecRef;
+      PAGE.RUN(0,VarRec);
+    END;
+
+    [External]
+    PROCEDURE GetLastBatchNo@5() : Integer;
+    VAR
+      DOQueueEntry@1000 : Record 6175282;
+    BEGIN
+      DOQueueEntry.SETCURRENTKEY("Batch No.");
+      IF DOQueueEntry.FINDLAST THEN
+        EXIT(DOQueueEntry."Batch No.")
+      ELSE
+        EXIT(0);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

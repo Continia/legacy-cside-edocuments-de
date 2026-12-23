@@ -1,0 +1,61 @@
+OBJECT Codeunit 6225605 CTS-CDN eDocument UI Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=25-09-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE OpenEDocCardFromNetworkDocument@6(CDNDocument@1000 : Record 6086229) : Boolean;
+    VAR
+      eDocumentTableMgt@1003 : Codeunit 6225510;
+      eDocumentRecRef@1002 : RecordRef;
+    BEGIN
+      IF NOT eDocumentTableMgt.FindEDocHeaderRecByCDNGuid(CDNDocument."CDN GUID",eDocumentRecRef) THEN
+        EXIT(FALSE);
+      EXIT(OpenEDocCardFromVar(eDocumentRecRef));
+    END;
+
+    PROCEDURE OpenEDocCardFromVar@3(RecordVariant@1000 : Variant) : Boolean;
+    VAR
+      RecRef@1005 : RecordRef;
+      SalesHeader@1007 : Record 36;
+      PurchHeader@1008 : Record 38;
+      SalesInvHeader@1009 : Record 112;
+      eDocVariant@1012 : Variant;
+      eBillingHeader@1003 : Record 6225510;
+      eBillingRespCard@1001 : Page 6225515;
+      eOrderResponseCard@1002 : Page 6225516;
+    BEGIN
+      RecRef.GETTABLE(RecordVariant);
+      CASE RecRef.NUMBER OF
+        DATABASE::"CTS-CDN eOrder Response Header":
+          BEGIN
+            eOrderResponseCard.SETRECORD(RecordVariant);
+            eOrderResponseCard.RUN;
+          END;
+        DATABASE::"CTS-CDN eDocument Resp. Header":
+          BEGIN
+            eBillingRespCard.SETRECORD(RecordVariant);
+            eBillingRespCard.RUN;
+          END;
+        ELSE
+          EXIT(FALSE)
+      END;
+      EXIT(TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

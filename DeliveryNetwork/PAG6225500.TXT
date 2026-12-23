@@ -1,0 +1,550 @@
+OBJECT Page 6225500 CTS-CDN eDocument Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-11-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[@@@=eDocuments must not be translated.;
+               DAN=Opsëtning af Continia eDocuments;
+               DEU=Continia eDokument Einrichtung;
+               ENU=Continia eDocuments Setup;
+               ESP=Configuraci¢n eDocumentos Continia;
+               FIN=Continia eDokumentin Asetukset;
+               FRA=Configuration Continia e-Documents;
+               NLD=Continia eDocumenten instellingen;
+               NOR=Continia eDokument oppsett;
+               PLK=Konfiguracja e-Dokumenty Continia;
+               SVE=Continia eDokument instÑllning;
+               PTG=Configuraá∆o do Continia eDocumentos];
+    SourceTable=Table6225500;
+    PageType=Card;
+    UsageCategory=Administration;
+    OnInit=BEGIN
+             IF GET THEN
+               EXIT;
+
+             INIT;
+             INSERT(TRUE);
+           END;
+
+    OnAfterGetRecord=BEGIN
+                       CurrPageIsEditable := CurrPage.EDITABLE;
+                       UpdateJobFields;
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 14      ;    ;ActionContainer;
+                      ActionContainerType=RelatedInformation }
+      { 15      ;1   ;ActionGroup;
+                      Name=eDocuments;
+                      CaptionML=[DAN=eDokumenter;
+                                 DEU=eDokumente;
+                                 ENU=eDocuments;
+                                 ESP=eDocumentos;
+                                 FIN=eDokumentti;
+                                 FRA=e-Documents;
+                                 NLD=eDocumenten;
+                                 NOR=eDokumenter;
+                                 PLK=E-dokumenty;
+                                 SVE=eDokument;
+                                 PTG=eDocumentos] }
+      { 16      ;2   ;Action    ;
+                      Name=XML Structures;
+                      CaptionML=[DAN=XML-strukturer;
+                                 DEU=XML-Struktur;
+                                 ENU=XML Structures;
+                                 ESP=Estructuras XML;
+                                 FIN=XML Rakenteet;
+                                 FRA=Structures XML;
+                                 NLD=XML Structuren;
+                                 NOR=XML-strukturer;
+                                 PLK=Struktury XML;
+                                 SVE=XML-strukturer;
+                                 PTG=Estrutura XML];
+                      ToolTipML=[DAN=èbner XML-strukturerne for XML-noden og eDokumentets tabelstruktur.;
+                                 DEU=ôffnet die XML-Strukturen fÅr den XML-Knoten und die eDokument-Tabellenstruktur.;
+                                 ENU=Opens the XML structures for XML node and the eDocument table structure.;
+                                 ESP=Abre las estructuras XML para el nodo XML y la estructura de tabla eDocumentos.;
+                                 FIN=Avaa XML-rakenteen XML-solmulle ja eDokumentin taulukkorakenteen.;
+                                 FRA=Ouvre les structures XML pour le noud XML et la structure de la table eDocument.;
+                                 NLD=Opent de XML Structuren voor het XML Knooppunt en de eDocument Tabelstructuur.;
+                                 NOR=èpner XML-strukturene for XML-noden og eDokument-tabellstrukturen.;
+                                 PLK=Otwiera struktury XML dla w©zàa XML i struktury tabeli e-dokumentu.;
+                                 SVE=ôppnar XML-strukturerna fîr XML-noden och eDokument-tabellstrukturen.;
+                                 PTG=Abre as estruturas XML para o n¢ XML e a estrutura da tabela do eDocumento.];
+                      RunObject=Page 6225503;
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=XMLFile;
+                      PromotedCategory=Process }
+    }
+  }
+  CONTROLS
+  {
+    { 6225500;0;Container ;
+                ContainerType=ContentArea }
+
+    { 22  ;1   ;Group     ;
+                Name=General;
+                CaptionML=[DAN=Generelt;
+                           DEU=Allgemein;
+                           ENU=General;
+                           ESP=General;
+                           FIN=Yleinen;
+                           FRA=GÇnÇral;
+                           ITA=Generale;
+                           NLD=Algemeen;
+                           NOR=Generell;
+                           PLK=Og¢lne;
+                           SVE=AllmÑnt;
+                           PTG=Geral];
+                GroupType=Group }
+
+    { 23  ;2   ;Field     ;
+                ToolTipML=ENU=Specifies if incoming eBilling documents like Invoices, Credit Memos should be processed using the eDocuments feature.;
+                SourceExpr="Handle Incoming eBilling Docs." }
+
+    { 12  ;1   ;Group     ;
+                Name=Numbering;
+                CaptionML=[DAN=Nummerering;
+                           DEU=Nummerierung;
+                           ENU=Numbering;
+                           ESP=Numeraci¢n;
+                           FIN=Numerointi;
+                           FRA=NumÇrotation;
+                           NLD=Nummering;
+                           NOR=Nummerering;
+                           PLK=Numeracja;
+                           SVE=Numrering;
+                           PTG=Numeraáao];
+                GroupType=Group }
+
+    { 6225502;2;Field     ;
+                ToolTipML=[DAN=Angiver koden for den nummerserie, der skal bruges til at tildele numre til indlëste elektroniske dokumenter.;
+                           DEU=Gibt den Code fÅr die Nummernserie an, die bei der Zuweisung von importierten elektronischen Dokumenten verwendet wird.;
+                           ENU=Specifies the code for the number series that will be used to assign numbers to imported electronic documents.;
+                           ESP=Especifica el c¢digo para los n£meros de serie que se utilizar† para asignar n£meros a los documentos electr¢nicos importados.;
+                           FIN=MÑÑrittÑÑ koodin numerosarjalle, jota kÑytetÑÑn numeroiden mÑÑrittÑmiseen tuoduille sÑhkîisille asiakirjoille.;
+                           FRA=SpÇcifie le code de la souche de no. qui sera utilisÇ pour affecter des numÇros aux documents Çlectroniques importÇs.;
+                           NLD=Specificeert de Code voor de nummerreeks die wordt gebruikt om nummers toe te wijzen aan geãmporteerde Elektronische Documenten.;
+                           NOR=Angir koden for nummerserien som vil bli brukt til Ü tildele nummer til de importerte elektroniske dokumentene.;
+                           PLK=Okreòla kod dla serii numeracji, z kt¢rej zostan• przypisane numery do zaimportowanych dokument¢w elektronicznych.;
+                           SVE=Anger koden fîr nummerserier som ska anvÑndas fîr att tilldela nummer till importerade elektroniska dokument.;
+                           PTG=Especifica o c¢digo da sÇrie numÇrica que ser† usado para atribuir n£meros aos eDocumentos importados.];
+                SourceExpr="EBilling Document Nos." }
+
+    { 9   ;2   ;Field     ;
+                SourceExpr="EOrder Document Nos." }
+
+    { 10  ;2   ;Field     ;
+                SourceExpr="EDocument Resp. Document Nos." }
+
+    { 11  ;2   ;Field     ;
+                SourceExpr="EOrder Response Document Nos." }
+
+    { 1   ;1   ;Group     ;
+                Name=ResponseSetup;
+                CaptionML=[DAN=eDokument svar;
+                           DEU=eDokumentantwort;
+                           ENU=eDocument Response;
+                           ESP=Respuesta eDocumento;
+                           FIN=eDokumentin Vastaustyyppi;
+                           FRA=RÇponse e-Document;
+                           NLD=eDocument Respons;
+                           NOR=eDokument svar;
+                           PLK=Odpowied´ na e-dokument;
+                           SVE=eDokument svar;
+                           PTG=Respostas de eDocumentos];
+                GroupType=Group }
+
+    { 2   ;2   ;Group     ;
+                Name=OrderResp;
+                CaptionML=[DAN=eOrdre svar;
+                           DEU=eBestellantwort;
+                           ENU=eOrder Response;
+                           ESP=Respuesta ePedido;
+                           FIN=eTilauksen Vastaus;
+                           FRA=RÇponse e-Commande;
+                           NLD=eOrder Respons;
+                           NOR=eOrder svar;
+                           PLK=Odpowied´ na e-zam¢wienie;
+                           SVE=eOrder svar;
+                           PTG=Resposta da eEncomenda];
+                GroupType=Group }
+
+    { 4   ;3   ;Field     ;
+                SourceExpr="Send eOrder Response" }
+
+    { 13  ;3   ;Field     ;
+                SourceExpr="Send eOrder Rejected" }
+
+    { 3   ;2   ;Group     ;
+                Name=InvResp;
+                CaptionML=[DAN=eFakturering svar;
+                           DEU=eAbrechnungsantwort;
+                           ENU=eBilling Response;
+                           ESP=Respuesta eFacturaci¢n;
+                           FIN=eLaskutuksen Vastaus;
+                           FRA=RÇponse e-Facturation;
+                           NLD=eFacturatie Respons;
+                           NOR=eHandelssvar;
+                           PLK=Odpowied´ na e-fakturowanie;
+                           SVE=eFakturasvar;
+                           PTG=Resposta de eFaturaá∆o];
+                GroupType=Group }
+
+    { 5   ;3   ;Field     ;
+                SourceExpr="Send eBilling In Process" }
+
+    { 6   ;3   ;Field     ;
+                SourceExpr="Send eBilling Accepted" }
+
+    { 7   ;3   ;Field     ;
+                SourceExpr="Send eBilling Rejected" }
+
+    { 8   ;3   ;Field     ;
+                SourceExpr="Send eBilling Paid";
+                Visible=FALSE }
+
+    { 6085573;1;Group     ;
+                Name=Automations;
+                CaptionML=[DAN=Automatiseringer;
+                           DEU=Automatisierungen;
+                           ENU=Automations;
+                           ESP=Automatizaciones;
+                           FIN=Automaatiot;
+                           FRA=Automatismes;
+                           NLD=Automatiseringen;
+                           NOR=Automatiseringer;
+                           PLK=Automatyzacje;
+                           SVE=Automatiseringar;
+                           PTG=Automaá‰es];
+                Editable=CurrPageIsEditable AND JobQueuesCanBeUpdated;
+                GroupType=Group }
+
+    { 17  ;2   ;Group     ;
+                Name=UpdateMetadata;
+                CaptionML=[DAN=Opdater metadata;
+                           DEU=Metadaten aktualisieren;
+                           ENU=Update Metadata;
+                           ESP=Actualizar metadatos;
+                           FIN=PÑivitÑ Metatiedot;
+                           FRA=Mettre Ö jour les mÇtadonnÇes;
+                           NLD=Metagegevens bijwerken;
+                           NOR=Oppdater metadata;
+                           PLK=Aktualizuj metadane;
+                           SVE=Uppdatera metadata;
+                           PTG=Atualizar Metadados];
+                GroupType=Group }
+
+    { 6085574;3;Field     ;
+                Name=EnableMetadataJob;
+                CaptionML=[DAN=Aktiveret;
+                           DEU=Aktiviert;
+                           ENU=Enabled;
+                           ESP=Activado;
+                           FIN=KÑytîssÑ;
+                           FRA=ActivÇ;
+                           NLD=Geactiveerd;
+                           NOR=Aktivert;
+                           PLK=Wà•czone;
+                           SVE=Aktiverad;
+                           PTG=Ativo];
+                ToolTipML=[DAN=Angiver, om en jobkõ, som opdaterer eDockumentets metadata, er aktiveret.;
+                           DEU=Gibt an, ob eine Aufgabenwarteschlange aktiviert ist, die eDocuments-Metadaten aktualisiert.;
+                           ENU=Specifies whether a job queue which updates eDocuments metadata is enabled.;
+                           ESP=Especifica si est† activada una cola de proyectos que actualiza los metadatos de eDocuments.;
+                           FIN=MÑÑrittÑÑ, onko eDokumentin-metatietoja pÑivittÑvÑ tyîjono kÑytîssÑ.;
+                           FRA=SpÇcifie si une file d'attente de travaux qui met Ö jour les mÇtadonnÇes eDocuments est activÇe.;
+                           NLD=Geeft aan of een taakwachtrij die eDocuments-metagegevens bijwerkt, is ingeschakeld.;
+                           NOR=Angir om en jobbkõ som oppdaterer eDocuments metadata er aktivert.;
+                           PLK=Okreòla, czy kolejka zlece‰ aktualizuj•ca metadane e-dokument¢w jest wà•czona.;
+                           SVE=Anger om en jobbkî som uppdaterar eDokuments-metadata Ñr aktiverad.;
+                           PTG=Especifica se uma lista de tarefas que atualiza metadados de eDocumentos est† habilitada.];
+                SourceExpr=EnableMetadataJob;
+                OnValidate=VAR
+                             JobQueueEntry@6085574 : Record 472;
+                             JobQueueScheduler@6085573 : Codeunit 6086295;
+                             JobQueueAccessMgt@6085575 : Codeunit 6086292;
+                           BEGIN
+                             IF JobQueueAccessMgt.JobQueuesForEDocsCanBeCreatedUpdated THEN
+                               IF EnableMetadataJob THEN
+                                 JobQueueScheduler.EnableJobQueue(JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Metadata Update Job")
+                               ELSE
+                                 JobQueueScheduler.DisableJobQueue(JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Metadata Update Job");
+
+                             CurrPage.UPDATE(FALSE);
+                           END;
+                            }
+
+    { 6085576;3;Field     ;
+                Name=MetadataJobStatus;
+                CaptionML=[DAN=Status;
+                           DEU=Status;
+                           ENU=Status;
+                           ESP=Estado;
+                           FIN=Tila;
+                           FRA=Statut;
+                           NLD=Status;
+                           NOR=Status;
+                           PLK=Stan;
+                           SVE=Status;
+                           PTG=Estado];
+                ToolTipML=[DAN=Angiver den aktuelle jobstatus for metadataopdateringen.;
+                           DEU=Gibt den aktuellen Status der Metadatenaktualisierungsaufgabe an.;
+                           ENU=Specifies the current metadata update job status.;
+                           ESP=Especifica el estado actual de la tarea de actualizaci¢n de metadatos.;
+                           FIN=MÑÑrittÑÑ nykyisen metatietojen pÑivitystyîn tilan.;
+                           FRA=SpÇcifie l'Çtat actuel du travail de mise Ö jour des mÇtadonnÇes.;
+                           NLD=Geeft de huidige status van de metagegevensupdatetaak op.;
+                           NOR=Angir den aktuelle jobbstatus for metadataoppdateringen.;
+                           PLK=Okreòla bieæ•cy stan zlecenia aktualizacji metadanych.;
+                           SVE=Anger aktuell metadatauppdaterings-jobbstatus.;
+                           PTG=Especifica o estado atual da tarefa de atualizaá∆o de metadados.];
+                SourceExpr=MetadataJobStatus;
+                Editable=FALSE;
+                OnDrillDown=BEGIN
+                              IF JobQueuesCanBeUpdated THEN
+                                OpenJobCard(CODEUNIT::"CTS-CDN Metadata Update Job");
+                              CurrPage.UPDATE(FALSE);
+                            END;
+                             }
+
+    { 18  ;2   ;Group     ;
+                Name=UpdateDocumentStatus;
+                CaptionML=[DAN=Opdater dokumentstatus;
+                           DEU=eDokument Status aktualisieren;
+                           ENU=Update Document Status;
+                           ESP=Actualizar el estado del documento;
+                           FIN=PÑivitÑ Asiakirjan Tila;
+                           FRA=Mettre Ö jour le statut du document;
+                           NLD=Documentstatus bijwerken;
+                           NOR=Oppdater dokumentstatus;
+                           PLK=Aktualizuj stan dokumentu;
+                           SVE=Uppdatera dokumentstatus;
+                           PTG=Atualizar Estado do Documento];
+                GroupType=Group }
+
+    { 6085575;3;Field     ;
+                Name=EnableDocumentUpdateJob;
+                CaptionML=[DAN=Aktiveret;
+                           DEU=Aktiviert;
+                           ENU=Enabled;
+                           ESP=Activado;
+                           FIN=KÑytîssÑ;
+                           FRA=ActivÇ;
+                           NLD=Geactiveerd;
+                           NOR=Aktivert;
+                           PLK=Wà•czone;
+                           SVE=Aktiverad;
+                           PTG=Ativo];
+                ToolTipML=[DAN=Angiver, om en jobkõ, som opdaterer eDockumentets dokumenetr, er aktiveret.;
+                           DEU=Gibt an, ob eine Aufgabenwarteschlange aktiviert ist, die eDocuments-Dokumente aktualisiert.;
+                           ENU=Specifies whether a job queue which updates eDocuments documents is enabled.;
+                           ESP=Especifica si est† habilitada una cola de proyectos que actualiza los documentos de eDocuments.;
+                           FIN=MÑÑrittÑÑ, onko eDokumentin asiakirjoja pÑivittÑvÑ tyîjono kÑytîssÑ.;
+                           FRA=SpÇcifie si une file d'attente de travaux qui met Ö jour les documents eDocuments est activÇe.;
+                           NLD=Geeft aan of een taakwachtrij die eDocuments-documenten bijwerkt, is ingeschakeld.;
+                           NOR=Angir om en jobbkõ som oppdaterer eDocuments dokumenter er aktivert.;
+                           PLK=Okreòla, czy kolejka zlece‰ aktualizuj•ca dokumenty e-Dokumenty jest wà•czona.;
+                           SVE=Anger om en jobbkî som uppdaterar eDokuments dokument Ñr aktiverad.;
+                           PTG=Especifica se uma lista de tarefas que atualiza eDocumentos est† habilitada.];
+                SourceExpr=EnableDocumentUpdateJob;
+                OnValidate=VAR
+                             JobQueueEntry@6085574 : Record 472;
+                             JobQueueScheduler@6085573 : Codeunit 6086295;
+                             JobQueueAccessMgt@6085575 : Codeunit 6086292;
+                           BEGIN
+                             IF JobQueueAccessMgt.JobQueuesForEDocsCanBeCreatedUpdated THEN
+                               IF EnableDocumentUpdateJob THEN
+                                 JobQueueScheduler.EnableJobQueue(JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Document Update Job")
+                               ELSE
+                                 JobQueueScheduler.DisableJobQueue(JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Document Update Job");
+
+                             CurrPage.UPDATE(FALSE);
+                           END;
+                            }
+
+    { 6085577;3;Field     ;
+                Name=DocumentUpdateJobStatus;
+                CaptionML=[DAN=Status;
+                           DEU=Status;
+                           ENU=Status;
+                           ESP=Estado;
+                           FIN=Tila;
+                           FRA=Statut;
+                           NLD=Status;
+                           NOR=Status;
+                           PLK=Stan;
+                           SVE=Status;
+                           PTG=Estado];
+                ToolTipML=[DAN=Angiver den aktuelle jobstatus for dokumentopdateringen.;
+                           DEU=Gibt den aktuellen Status der Dokumentenaktualisierungsaufgabe an.;
+                           ENU=Specifies the current documents update job status.;
+                           ESP=Especifica el estado actual de la tarea de actualizaci¢n de documentos.;
+                           FIN=MÑÑrittÑÑ nykyisten asiakirjojen pÑivitystyîn tilan.;
+                           FRA=SpÇcifie l'Çtat actuel du travail de mise Ö jour des documents.;
+                           NLD=Geeft de huidige status van de documentupdatetaak op.;
+                           NOR=Angir den aktuelle jobbstatus for dokumentoppdateringen.;
+                           PLK=Okreòla bieæ•cy stan zlecenia aktualizacji dokument¢w.;
+                           SVE=Anger aktuell status fîr dokumentuppdateringsjobb.;
+                           PTG=Especifica o estado atual da tarefa de atualizaá∆o de documentos.];
+                SourceExpr=DocumentUpdateJobStatus;
+                Editable=FALSE;
+                OnDrillDown=BEGIN
+                              IF JobQueuesCanBeUpdated THEN
+                                OpenJobCard(CODEUNIT::"CTS-CDN Document Update Job");
+                              CurrPage.UPDATE(FALSE);
+                            END;
+                             }
+
+    { 21  ;2   ;Group     ;
+                Name=UpdateDocumentsReceivingCap;
+                CaptionML=[DAN=Opdater eDokument modtagelsesfunktionerne;
+                           DEU=Aktualisierung der Funktionen fÅr den Empfang von Dokumenten;
+                           ENU=Update Documents Receiving Capabilities;
+                           ESP=Actualizar las capacidades de recepci¢n de documentos;
+                           FIN=PÑivitÑ Asiakirjojen Vastaanottoominaisuudet;
+                           FRA=Mise Ö jour des capacitÇs de rÇception des documents;
+                           NLD=Mogelijkheden voor het ontvangen van documenten bijwerken;
+                           NOR=Oppdater dokument mottaksfunksjoner;
+                           PLK=Aktualizuj moæliwoòci odbioru dokument¢w;
+                           SVE=Uppdatera dokumentmottagningsfîrmÜga;
+                           PTG=Atualizar Capacidade de Recebimento de Documentos];
+                GroupType=Group }
+
+    { 20  ;3   ;Field     ;
+                Name=EnableUpdatePartCacheJob;
+                CaptionML=[DAN=Aktiveret;
+                           DEU=Aktiviert;
+                           ENU=Enabled;
+                           ESP=Activado;
+                           FIN=KÑytîssÑ;
+                           FRA=ActivÇ;
+                           NLD=Geactiveerd;
+                           NOR=Aktivert;
+                           PLK=Wà•czone;
+                           SVE=Aktiverad;
+                           PTG=Ativo];
+                ToolTipML=[DAN=Angiver, om en jobkõ, som opdaterer eDockumentets deltagelsescache, er aktiveret.;
+                           DEU=Gibt an, ob eine Aufgabenwarteschlange aktiviert ist, die den eDocuments-Teilnahme-Cache aktualisiert.;
+                           ENU=Specifies whether a job queue which updates the eDocuments Participation cache is enabled.;
+                           ESP=Especifica si est† activada una cola de proyectos que actualiza la cachÇ de participaci¢n de eDocuments.;
+                           FIN=MÑÑrittÑÑ, onko eDokumentin OsallistumisvÑlimuistia pÑivittÑvÑ tyîjono kÑytîssÑ.;
+                           FRA=SpÇcifie si une file d'attente de travaux qui met Ö jour le cache de participation eDocuments est activÇe.;
+                           NLD=Geeft aan of een taakwachtrij die de eDocuments Deelname-cache bijwerkt, is ingeschakeld.;
+                           NOR=Angir om en jobbkõ som oppdaterer eDocuments deltakelsescache er aktivert.;
+                           PLK=Okreòla, czy kolejka zlece‰ aktualizuj•ca pami©Ü podr©czn• uczestnictwa w e-Dokumenty jest wà•czona.;
+                           SVE=Anger om en jobbkî som uppdaterar eDokuments deltagandecache Ñr aktiverad.;
+                           PTG=Especifica se uma lista de tarefas que atualiza o cache de Participaá∆o de eDocumentos est† habilitada.];
+                SourceExpr=EnableUpdatePartCacheJob;
+                OnValidate=VAR
+                             JobQueueEntry@6085574 : Record 472;
+                             JobQueueScheduler@6085573 : Codeunit 6086295;
+                             JobQueueAccessMgt@6085575 : Codeunit 6086292;
+                           BEGIN
+                             IF JobQueueAccessMgt.JobQueuesForEDocsCanBeCreatedUpdated THEN
+                               IF EnableUpdatePartCacheJob THEN
+                                 JobQueueScheduler.EnableJobQueue(JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Upd. eDoc. Rec. Capab.")
+                               ELSE
+                                 JobQueueScheduler.DisableJobQueue(JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Upd. eDoc. Rec. Capab.");
+
+                             CurrPage.UPDATE(FALSE);
+                           END;
+                            }
+
+    { 19  ;3   ;Field     ;
+                Name=PartCacheUpdateJobStatus;
+                CaptionML=[DAN=Status;
+                           DEU=Status;
+                           ENU=Status;
+                           ESP=Estado;
+                           FIN=Tila;
+                           FRA=Statut;
+                           NLD=Status;
+                           NOR=Status;
+                           PLK=Stan;
+                           SVE=Status;
+                           PTG=Estado];
+                ToolTipML=[DAN=Angiver opdateringsjobstatus for det aktuelle eDokuments-deltagelsescache.;
+                           DEU=Gibt den aktuellen Status der Aufgabenwarteschlange an, die den eDocuments-Teilnahmecache aktualisiert.;
+                           ENU=Specifies the current status of the job queue which updates the eDocuments Participation cache.;
+                           ESP=Especifica el estado actual de la cola de proyectos que actualiza la cachÇ de participaci¢n de eDocuments.;
+                           FIN=MÑÑrittÑÑ eDokumentin OsallistumisvÑlimuistin pÑivittÑvÑn tyîjonon nykyisen tilan.;
+                           FRA=SpÇcifie l'Çtat actuel de la file d'attente des travaux qui met Ö jour le cache de participation eDocuments.;
+                           NLD=Geeft de huidige status van de taakwachtrij op die de eDocuments Deelname-cache bijwerkt.;
+                           NOR=Angir gjeldende status for jobbkõen som oppdaterer eDocuments deltakelsescache.;
+                           PLK=Okreòla bieæ•cy stan kolejki zlece‰, kt¢ra aktualizuje pami©Ü podr©czn• uczestnictwa w e-Dokumenty.;
+                           SVE=Anger aktuell status fîr jobbkîn som uppdaterar eDokuments deltagarcache.;
+                           PTG=Especifica o estado atual da lista de tarefas que atualiza o cache de Participaá∆o do eDocumentos.];
+                SourceExpr=PartCacheUpdateJobStatus;
+                Editable=FALSE;
+                OnDrillDown=BEGIN
+                              IF JobQueuesCanBeUpdated THEN
+                                OpenJobCard(CODEUNIT::"CTS-CDN Upd. eDoc. Rec. Capab.");
+                              CurrPage.UPDATE(FALSE);
+                            END;
+                             }
+
+  }
+  CODE
+  {
+    VAR
+      EnableMetadataJob@6085573 : Boolean;
+      EnableDocumentUpdateJob@6085574 : Boolean;
+      MetadataJobStatus@6085577 : Text;
+      DocumentUpdateJobStatus@6085578 : Text;
+      CurrPageIsEditable@6085575 : Boolean;
+      JobQueuesCanBeUpdated@6085576 : Boolean;
+      EnableUpdatePartCacheJob@1000 : Boolean;
+      PartCacheUpdateJobStatus@1001 : Text;
+
+    LOCAL PROCEDURE UpdateJobFields@6085575();
+    VAR
+      JobQueueEntry@6085575 : Record 472;
+      JobQueueMgt@6085574 : Codeunit 6086291;
+      JobQueueAccessMgt@6085573 : Codeunit 6086292;
+    BEGIN
+      JobQueuesCanBeUpdated := JobQueueAccessMgt.JobQueuesForEDocsCanBeCreatedUpdated;
+      EnableMetadataJob := JobQueueMgt.JobQueueExists(JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Metadata Update Job") AND JobQueuesCanBeUpdated;
+      EnableDocumentUpdateJob := JobQueueMgt.JobQueueExists(JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Document Update Job") AND JobQueuesCanBeUpdated;
+      EnableUpdatePartCacheJob := JobQueueMgt.JobQueueExists(JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Upd. eDoc. Rec. Capab.") AND JobQueuesCanBeUpdated;
+      MetadataJobStatus := GetJobStatus(CODEUNIT::"CTS-CDN Metadata Update Job");
+      DocumentUpdateJobStatus := GetJobStatus(CODEUNIT::"CTS-CDN Document Update Job");
+      PartCacheUpdateJobStatus := GetJobStatus(CODEUNIT::"CTS-CDN Upd. eDoc. Rec. Capab.");
+    END;
+
+    LOCAL PROCEDURE GetJobStatus@6085573(ObjectId@6085574 : Integer) : Text;
+    VAR
+      JobQueueEntry@6085575 : Record 472;
+      JobQueueMgt@6085573 : Codeunit 6086291;
+    BEGIN
+      IF NOT (ObjectId IN [CODEUNIT::"CTS-CDN Metadata Update Job",CODEUNIT::"CTS-CDN Document Update Job",CODEUNIT::"CTS-CDN Upd. eDoc. Rec. Capab."]) THEN
+        EXIT('');
+
+      EXIT(JobQueueMgt.GetJobStatus(JobQueueEntry."Object Type to Run"::Codeunit,ObjectId));
+    END;
+
+    LOCAL PROCEDURE OpenJobCard@6085576(ObjectId@6085574 : Integer);
+    VAR
+      JobQueueEntry@6085575 : Record 472;
+    BEGIN
+      JobQueueEntry.SETRANGE("Object Type to Run",JobQueueEntry."Object Type to Run"::Codeunit);
+      JobQueueEntry.SETRANGE("Object ID to Run",ObjectId);
+      JobQueueEntry.SETRANGE("Recurring Job",TRUE);
+      IF NOT JobQueueEntry.FINDFIRST THEN
+        EXIT;
+
+      PAGE.RUNMODAL(PAGE::"Job Queue Entry Card",JobQueueEntry);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

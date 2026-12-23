@@ -1,0 +1,269 @@
+OBJECT Codeunit 6225507 CTS-CDN Sending Profile
+{
+  OBJECT-PROPERTIES
+  {
+    Date=30-04-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CustomerSetup@1000 : Record 6086236;
+      VendorSetup@1001 : Record 6086239;
+      IsCustomer@1002 : Boolean;
+      IsShowError@1003 : Boolean;
+      ReceiverValueMissingErr@1004 : TextConst 'DAN=%1 skal have en vërdi i %2 for %4 %3. Det kan ikke vëre nul eller tomt.;DEU=%1 muss einen Wert in %2 haben fÅr %4 %3. Es darf nicht Null oder leer sein.;ENU=%1 must have a value in %2 for %4 %3. It can''t be zero or empty.;ESP=%1 debe tener un valor en %2 para %4 %3. No puede ser cero ni vac°o.;FIN=%1 on oltava arvo %2 %4 %3. Se ei voi olla nolla tai tyhjÑ.;FRA=%1 doit avoir une valeur dans %2 pour %4 %3. Elle ne peut pas àtre nulle ou vide.;NLD=%1 moet een waarde hebben in %2 voor %4 %3. Het kan niet nul of leeg zijn.;NOR=%1 mÜ ha en verdi i %2 for %4 %3. Det kan ikke vëre null eller tomt.;PLK=%1 musi mieÜ wartoòÜ w polu %2 dla %4 %3. Pole nie moæe zawieraÜ zero oraz byÜ puste.;SVE=%1 mÜste ha ett vÑrde i %2 fîr %4 %3. Det kan inte vara noll eller tomt.;PTG=%1 deve ter um valor em %2 para %4 %3. N∆o pode ser zero ou em branco.';
+      NoStructureParticipProfilesErr@1005 : TextConst 'DAN=Du forsõger at sende et elektronisk dokument til %4 %1, men du er ikke registreret til at sende denne type dokument.\\Din deltagelse: %2\\Elektronisk dokument: %3;DEU=Sie versuchen, ein elektronisches Dokument an %4 %1 zu senden, sind aber nicht fÅr das Senden dieses Dokumenttyps registriert.\\Ihre Teilnahme: %2\\Elektronisches Dokument: %3;ENU=You''re trying to send an electronic document to %4 %1, but you''re not registered to send this type of document.\\Your participation: %2\\Electronic document: %3;ESP=Est† intentando enviar un documento electr¢nico a %4 %1, pero usted no se ha registrado para enviar este tipo de documentos.\\Su participaci¢n: %2\\Documento electr¢nico: %3;FIN=YritÑt lÑhettÑÑ sÑhkîistÑ asiakirjaa osoitteeseen %4 %1, mutta et ole rekisterîitynyt lÑhettÑmÑÑn tÑmÑn tyyppistÑ asiakirjaa.\\Osallistuminen: %2\\SÑhkîinen asiakirja: %3;FRA=Vous essayez d''envoyer un document Çlectronique Ö %4 %1, mais vous n''àtes pas enregistrÇ pour envoyer ce type de document. \Votre participation : %2\\Document Çlectronique : %3;NLD=U probeert een elektronisch document te verzenden naar %4 %1, maar u bent niet geregistreerd om dit type document te verzenden.\\Uw deelname: %2\\Elektronisch document: %3;NOR=Du prõver Ü sende et elektronisk dokument til %4 %1, men du er ikke registrert for Ü sende denne typen dokument.\\Din deltakelse: %2\\Elektronisk dokument: %3;PLK=Pr¢bujesz wysàaÜ dokument elektroniczny do %4 %1, jednak nie jesteò zarejestrowany do wysyàki tego typu dokument¢w.\\Twoje uczestnictwo: %2\\Dokument elektroniczny: %3;SVE=Du fîrsîker skicka ett nÑtverksdokument till kund %4 %1, men du har inte registrerat dig fîr den hÑr typen av dokument.\\Ditt deltagande: %2\\Elektronisk dokument: %3;PTG=Est† a tentar enviar um documento eletr¢nico para %4 %1, mas n∆o est† registado para enviar este tipo de documento. \\A sua participaá∆o: %2 \\Documento eletr¢nico: %3';
+
+      ReceiverNetworkProfileNotRegErr@1006 : TextConst
+        'DAN=Du forsõger at sende et elektronisk dokument (%2) til %3 %1, som ikke er registreret til at modtage denne type dokument. For mere information, gÜ til Continia eDocument Setup-siden for %3.',
+        'DEU=Sie versuchen, ein elektronisches Dokument (%2) an %3 %1 zu senden, der nicht fÅr den Empfang dieser Art von Dokumenten registriert ist. Weitere Informationen finden Sie auf der Seite Continia eDokumente Einrichtung von %3.',
+        'ENU=You''re trying to send an electronic document (%2) to %3 %1, who isn''t registered to receive this type of document. For more information, go to the Continia eDocument Setup page of %3.',
+        'ESP=Est† intentando enviar un documento electr¢nico (%2) a %3 %1, quien no est† registrado para recibir este tipo de documento. Para m†s informaci¢n, vaya a la p†gina de Configuraci¢n eDocumentos de Continia de %3.',
+        'FIN=YritÑt lÑhettÑÑ sÑhkîisen asiakirjan (%2) %3 %1, joka ei ole rekisterîitynyt vastaanottamaan tÑmÑntyyppistÑ asiakirjaa. Jos haluat lisÑtietoja, mene Continia eDocument Asetukset sivulle %3.',
+        'FRA=Vous essayez d''envoyer un document Çlectronique (%2) Ö %3 %1, qui n''est pas inscrit pour recevoir ce type de document. Pour plus d''informations, consultez la page de configuration de Continia eDocument de %3.',
+        'NLD=U probeert een elektronisch document (%2) te verzenden naar %3 %1, die niet geregistreerd is om dit type document te ontvangen. Ga voor meer informatie naar de Continia eDocument Instellingen pagina van %3.',
+        'NOR=Du prõver Ü sende et elektronisk dokument (%2) til %3 %1, som ikke er registrert for Ü motta denne typen dokumenter. For mer informasjon, gÜ til Continia eDocument oppsett siden til %3.',
+        'PLK=Pr¢bujesz wysàaÜ dokument elektroniczny (%2) do %3 %1, kt¢ry nie jest zarejestrowany do przyjmowania tego typu dokument¢w. Dodatkowe informacje zamieszczono na stronie Konfiguracja e-Dokumenty Continia %3.',
+        'SVE=Du fîrsîker skicka ett elektroniskt dokument (%2) till %3 %1, som inte Ñr registrerad fîr att fÜ denna typ av dokument. Fîr mer information, gÜ till Continia eDocument Setup sidan fîr %3.',
+        'PTG=Est† a tentar enviar um documento eletr¢nico (%2) para %3 %1, que n∆o est† registado para receber este tipo de documento. Para mais informaá‰es, aceda Ö p†gina de configuraá∆o do Continia eDocument do %3.';
+      ReceiverParticipationNotRegisteredErr@1007 : TextConst 'DAN=Du forsõger at sende et elektronisk dokument (%2) til %3 %1, som ikke er registreret i netvërket. For mere information, gÜ til Continia eDocument Setup-siden for %3.;DEU=Sie versuchen, ein elektronisches Dokument (%2) an %3 %1 zu senden, der nicht im Netzwerk registriert ist. Weitere Informationen finden Sie auf der Seite Continia eDokumente Einrichtung von %3.;ENU=You''re trying to send an electronic document (%2) to %3 %1, who isn''t registered in the network. For more information, go to the Continia eDocument Setup page of %3.;ESP=Est† intentando enviar un documento electr¢nico (%2) a %3 %1, quien no est† registrado en la red. Para m†s informaci¢n, vaya a la p†gina de Configuraci¢n eDocumentos de Continia de %3.;FIN=YritÑt lÑhettÑÑ sÑhkîisen dokumentin (%2) %3 %1, joka ei ole rekisterîitynyt verkkoon. Jos haluat lisÑtietoja, mene Continia eDocument Asetukset sivulle %3.;FRA=Vous essayez d''envoyer un document Çlectronique (%2) Ö %3 %1, qui n''est pas inscrit sur le rÇseau. Pour plus d''informations, consultez la page de configuration de Continia eDocument de %3.;NLD=U probeert een elektronisch document (%2) te verzenden naar %3 %1, die niet geregistreerd is om dit type document te ontvangen. Ga voor meer informatie naar de Continia eDocument Instellingen pagina van %3.;NOR=Du prõver Ü sende et elektronisk dokument (%2) til %3 %1, som ikke er registrert i nettverket. For mer informasjon, gÜ til Continia eDocument oppsett siden til %3.;PLK=Pr¢bujesz wysàaÜ dokument elektroniczny (%2) do %3 %1, kt¢ry nie jest zarejestrowany w sieci. Dodatkowe informacje zamieszczono na stronie Konfiguracja e-Dokumenty Continia %3.;SVE=Du fîrsîker skicka ett elektroniskt dokument (%2) till %3 %1, som inte Ñr registrerad i nÑtverket. Fîr mer information, gÜ till sidan Continia eDocument Setup pÜ %3.;PTG=Est† a tentar enviar um documento eletr¢nico (%2) para %3 %1, que n∆o est† registado na rede. Para mais informaá‰es, aceda Ö p†gina de configuraá∆o do Continia eDocument do %3.';
+      OpenEDocSetupTxt@1008 : TextConst 'DAN=èbn %1 eDokuments opsëtning;DEU=ôffne %1 eDocuments Einrichtung;ENU=Open %1 eDocuments Setup;ESP=Abrir %1 Configuraci¢n eDocumentos;FIN=Avaa %1 eDokumentti Asetukset;FRA=Ouvrir %1 Configuration eDocuments;NLD=Open %1 eDocuments instellingen;NOR=èpne %1 eDocuments oppsett;PLK=Otw¢rz %1 konfiguracj© e-dokument¢w;SVE=ôppna %1 eDokuments instÑllningar;PTG=Abrir Configuraá∆o de eDocumentos %1';
+
+    PROCEDURE SelectNetworkProfile@1(VAR NetworkProfile@1000 : Record 6086222;CustomerVendorSetupVar@1001 : Variant;XMLStructureSetup@1002 : Record 6225504;ShowError@1003 : Boolean) : Boolean;
+    VAR
+      ParticipProfileRel@1004 : Record 6086226;
+      XmlStructNetProf@1005 : Record 6225509;
+      TempParticipationProfRelCache@1006 : TEMPORARY Record 6225620;
+      ReceiverProfileRegistered@1007 : Boolean;
+    BEGIN
+      IsShowError := ShowError;
+      SetCustomerOrVendorSetup(CustomerVendorSetupVar);
+      IF NOT GetSenderRegisteredNetworkProfiles(XMLStructureSetup,ParticipProfileRel) THEN
+        EXIT(FALSE);
+
+      IF NOT GetReceiverRegistrationCache(XMLStructureSetup.Description,TempParticipationProfRelCache) THEN
+        EXIT(FALSE);
+
+      IF XMLStructureSetup.GetSupportedNetworkProfiles(XmlStructNetProf) THEN BEGIN
+        XmlStructNetProf.FINDSET();
+        REPEAT
+          ParticipProfileRel.SETRANGE("Profile System ID",XmlStructNetProf."Network Profile System Id");
+          IF ParticipProfileRel.FINDFIRST() THEN BEGIN
+            NetworkProfile.GET(XmlStructNetProf."Network Profile System Id");
+            ReceiverProfileRegistered := IsReceiverProfileRegistered(TempParticipationProfRelCache,XMLStructureSetup,NetworkProfile);
+          END;
+        UNTIL (XmlStructNetProf.NEXT() = 0) OR ReceiverProfileRegistered;
+      END;
+      IF ReceiverProfileRegistered THEN
+        EXIT(TRUE);
+      IF ShowError THEN
+        ThrowReceiverProfileIsNotRegistered(XMLStructureSetup.Description)
+      ELSE
+        EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE GetSenderRegisteredNetworkProfiles@2(XMLStructureSetup@1000 : Record 6225504;VAR ParticipProfileRel@1001 : Record 6086226) : Boolean;
+    VAR
+      Participation@1002 : Record 6086225;
+      ParticipationGUID@1003 : GUID;
+    BEGIN
+      ParticipationGUID := GetParticipationID();
+      Participation.SETCURRENTKEY("CDN GUID");
+      Participation.SETRANGE("CDN GUID",ParticipationGUID);
+      IF IsShowError THEN
+        Participation.FINDFIRST()
+      ELSE
+        IF NOT Participation.FINDFIRST() THEN
+          EXIT(FALSE);
+
+      Participation.FilterProfileRelations(ParticipProfileRel);
+      ParticipProfileRel.SETRANGE(Disabled,0DT);
+      ParticipProfileRel.SETFILTER("Profile Direction",'%1|%2',ParticipProfileRel."Profile Direction"::Both,ParticipProfileRel."Profile Direction"::Outbound);
+      ParticipProfileRel.SETFILTER("Profile System ID",XMLStructureSetup.GetSupportedNetworkProfilesFilter2());
+      IF ParticipProfileRel.ISEMPTY THEN
+        IF IsShowError THEN
+          ERROR(NoStructureParticipProfilesErr,GetReceiverNo(),Participation.GetDisplayName(),XMLStructureSetup.Description,GetReceiverEntityType())
+        ELSE
+          EXIT(FALSE);
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE GetReceiverRegistrationCache@3(XmlStructureDescription@1000 : Text;VAR TempParticipationProfRelCache@1001 : TEMPORARY Record 6225620) : Boolean;
+    VAR
+      ErrorInfo@1002 : Codeunit 6225402;
+      ParticipCacheMgt@1003 : Codeunit 6225522;
+      ReceiverIdTypeSystemId@1004 : Integer;
+      ReceiverIdValue@1005 : Text[250];
+    BEGIN
+      IF NOT GetReceiverIdentification(ReceiverIdTypeSystemId,ReceiverIdValue) THEN
+        EXIT(FALSE);
+
+      ParticipCacheMgt.LookupParticipationProfileRelationsFromCache(ReceiverIdTypeSystemId,ReceiverIdValue,TempParticipationProfRelCache);
+
+      IF TempParticipationProfRelCache.ISEMPTY THEN
+        IF IsShowError THEN BEGIN
+          ErrorInfo.ErrMessage(STRSUBSTNO(ReceiverParticipationNotRegisteredErr,GetReceiverNo(),XmlStructureDescription,GetReceiverEntityType()));
+          ErrorInfo.AddAction(STRSUBSTNO(OpenEDocSetupTxt,GetReceiverEntityType()),CODEUNIT::"CTS-CDN ErrorInfo Handler",'OpenCustomerVendorEDocSetupCard','');
+          ErrorInfo.ErrRecordId(GetReceiverSetupRecordId());
+          ErrorInfo.ShowError();
+        END ELSE
+          EXIT(FALSE);
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE GetReceiverIdentification@4(VAR ReceiverIdSystemId@1000 : Integer;VAR ReceiverIdValue@1001 : Text[250]) : Boolean;
+    VAR
+      ReceiverIdType@1002 : Record 6086224;
+    BEGIN
+      SetReceiverId(ReceiverIdSystemId,ReceiverIdValue);
+      IF NOT ValidateReceiverIdValue(ReceiverIdValue) THEN
+        EXIT(FALSE);
+      IF NOT ValidateReceiverIdSystemId(ReceiverIdSystemId) THEN
+        EXIT(FALSE);
+
+      IF IsShowError THEN
+        ReceiverIdType.GET(ReceiverIdSystemId)
+      ELSE
+        IF NOT ReceiverIdType.GET(ReceiverIdSystemId) THEN
+          EXIT(FALSE);
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE IsReceiverProfileRegistered@5(VAR TempParticipationProfRelCache@1000 : TEMPORARY Record 6225620;XMLStructureSetup@1001 : Record 6225504;NetworkProfile@1002 : Record 6086222) : Boolean;
+    BEGIN
+      TempParticipationProfRelCache.SETFILTER("Network Profile ID",XMLStructureSetup.GetSupportedNetworkProfilesFilter(NetworkProfile."Process Identifier"));
+      TempParticipationProfRelCache.SETRANGE(Disabled,FALSE);
+      EXIT(NOT TempParticipationProfRelCache.ISEMPTY);
+    END;
+
+    LOCAL PROCEDURE SetCustomerOrVendorSetup@6(CustomerVendorSetupVar@1000 : Variant);
+    VAR
+      CustomerVendorSetupRecRef@1001 : RecordRef;
+    BEGIN
+      CustomerVendorSetupRecRef.GETTABLE(CustomerVendorSetupVar);
+      CASE CustomerVendorSetupRecRef.NUMBER OF
+        CustomerSetup.RECORDID.TABLENO:
+          BEGIN
+            IsCustomer := TRUE;
+            CustomerVendorSetupRecRef.SETTABLE(CustomerSetup);
+          END;
+        VendorSetup.RECORDID.TABLENO:
+          CustomerVendorSetupRecRef.SETTABLE(VendorSetup);
+      END;
+    END;
+
+    LOCAL PROCEDURE ThrowReceiverProfileIsNotRegistered@7(XmlStructureDescription@1000 : Text);
+    VAR
+      ErrorInfo@1001 : Codeunit 6225402;
+    BEGIN
+      ErrorInfo.ErrMessage(STRSUBSTNO(ReceiverNetworkProfileNotRegErr,GetReceiverNo(),XmlStructureDescription,GetReceiverEntityType()));
+      ErrorInfo.AddAction(STRSUBSTNO(OpenEDocSetupTxt,GetReceiverEntityType()),CODEUNIT::"CTS-CDN ErrorInfo Handler",'OpenCustomerVendorEDocSetupCard','');
+      ErrorInfo.ErrRecordId(GetReceiverSetupRecordId());
+      ErrorInfo.ShowError();
+    END;
+
+    LOCAL PROCEDURE GetParticipationID@8() ParticipationGUID : GUID;
+    BEGIN
+      IF IsCustomer THEN
+        ParticipationGUID := CustomerSetup."Participation GUID"
+      ELSE
+        ParticipationGUID := VendorSetup."Participation GUID";
+    END;
+
+    LOCAL PROCEDURE GetReceiverNo@9() : Text;
+    BEGIN
+      IF IsCustomer THEN
+        EXIT(CustomerSetup."Customer No.")
+      ELSE
+        EXIT(VendorSetup."Vendor No.");
+    END;
+
+    LOCAL PROCEDURE GetReceiverEntityType@10() : Text;
+    VAR
+      Customer@1000 : Record 18;
+      Vendor@1001 : Record 23;
+    BEGIN
+      IF IsCustomer THEN
+        EXIT(Customer.TABLECAPTION())
+      ELSE
+        EXIT(Vendor.TABLECAPTION());
+    END;
+
+    LOCAL PROCEDURE GetReceiverSetupTableCaption@11() : Text;
+    BEGIN
+      IF IsCustomer THEN
+        EXIT(CustomerSetup.TABLECAPTION())
+      ELSE
+        EXIT(VendorSetup.TABLECAPTION());
+    END;
+
+    LOCAL PROCEDURE GetReceiverSetupRecordId@12() : RecordID;
+    BEGIN
+      IF IsCustomer THEN
+        EXIT(CustomerSetup.RECORDID)
+      ELSE
+        EXIT(VendorSetup.RECORDID);
+    END;
+
+    LOCAL PROCEDURE GetReceiverSetupIdValueFieldCaption@13() : Text;
+    BEGIN
+      IF IsCustomer THEN
+        EXIT(CustomerSetup.FIELDCAPTION("CDN Receiver ID Value"))
+      ELSE
+        EXIT(VendorSetup.FIELDCAPTION("Vendor ID Value"));
+    END;
+
+    LOCAL PROCEDURE GetReceiverSetupIdSystemIdValueFieldCaption@14() : Text;
+    BEGIN
+      IF IsCustomer THEN
+        EXIT(CustomerSetup.FIELDCAPTION("CDN Receiver ID Type"))
+      ELSE
+        EXIT(VendorSetup.FIELDCAPTION("Vendor ID Type ID"));
+    END;
+
+    LOCAL PROCEDURE SetReceiverId@15(VAR ReceiverIdSystemId@1000 : Integer;VAR ReceiverIdValue@1001 : Text[250]);
+    BEGIN
+      IF IsCustomer THEN BEGIN
+        ReceiverIdSystemId := CustomerSetup."CDN Receiver ID Type";
+        ReceiverIdValue := CustomerSetup."CDN Receiver ID Value";
+      END ELSE BEGIN
+        ReceiverIdSystemId := VendorSetup."Vendor ID Type ID";
+        ReceiverIdValue := VendorSetup."Vendor ID Value";
+      END;
+    END;
+
+    LOCAL PROCEDURE ValidateReceiverIdValue@16(ReceiverIdValue@1000 : Text[250]) : Boolean;
+    BEGIN
+      IF ReceiverIdValue <> '' THEN
+        EXIT(TRUE);
+
+      IF IsShowError THEN
+        ERROR(ReceiverValueMissingErr,GetReceiverSetupIdValueFieldCaption(),GetReceiverSetupTableCaption(),GetReceiverNo(),GetReceiverEntityType())
+      ELSE
+        EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE ValidateReceiverIdSystemId@17(ReceiverIdSystemId@1000 : Integer) : Boolean;
+    BEGIN
+      IF ReceiverIdSystemId <> 0 THEN
+        EXIT(TRUE);
+
+      IF IsShowError THEN
+        ERROR(ReceiverValueMissingErr,GetReceiverSetupIdSystemIdValueFieldCaption(),GetReceiverSetupTableCaption(),GetReceiverNo(),GetReceiverEntityType())
+      ELSE
+        EXIT(FALSE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

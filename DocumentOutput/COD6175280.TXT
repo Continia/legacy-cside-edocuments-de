@@ -1,0 +1,550 @@
+OBJECT Codeunit 6175280 CDO E-Mail
+{
+  OBJECT-PROPERTIES
+  {
+    Date=05-09-24;
+    Time=05:58:26;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      DOFile@1010 : TEMPORARY Record 6175301;
+      CIDAttachmentTemp@1009 : TEMPORARY Record 6175274;
+      EMailTemplateHeader@1017 : Record 6175283;
+      EMailTemplateLine@1015 : Record 6175284;
+      InfoTemp@1029 : TEMPORARY Record 6192860;
+      FilterRecord@1016 : RecordRef;
+      Subject@1008 : Text;
+      MailBody@1007 : Text;
+      FromName@1019 : Text;
+      FromAddress@1006 : Text;
+      ShowFromAddress@1024 : Boolean;
+      FromAddressLookup@1023 : 'Fixed,User Setup,Salesperson';
+      ToRecipients@1005 : Text;
+      CcRecipients@1004 : Text;
+      BccRecipients@1003 : Text;
+      FixedCcRecipients@1021 : Text;
+      FixedBccRecipients@1020 : Text;
+      DOSMTPCode@1011 : Code[20];
+      StoredImportance@1002 : Integer;
+      ShowImportance@1018 : Boolean;
+      StoredIsDeliveryReceiptRequested@1027 : Boolean;
+      StoredIsReadReceiptRequested@1028 : Boolean;
+      CanShowFromAddress@1001 : Boolean;
+      MailBodyIsHtmlFormatted@1000 : Boolean;
+      UseDOSmtp@1012 : Boolean;
+      UseBCEmailAccount@1025 : Boolean;
+      UseAzureApp@1026 : Boolean;
+      LogInfoExits@1013 : Boolean;
+      UseEvents@1014 : Boolean;
+      MailIsSent@1022 : Boolean;
+
+    PROCEDURE Init@5();
+    VAR
+      Core@1001 : Codeunit 6192833;
+      DOSetup@1000 : Record 6175281;
+    BEGIN
+      Core.IsAppActiveOrAskToActivate('CDO', TRUE, TRUE);
+      DOFile.RESET;
+      DOFile.DELETEALL;
+      CIDAttachmentTemp.RESET;
+      CIDAttachmentTemp.DELETEALL;
+      Subject := '';
+      MailBody := '';
+      FromName := '';
+      FromAddress := '';
+      ToRecipients := '';
+      CcRecipients := '';
+      BccRecipients := '';
+      FixedCcRecipients := '';
+      FixedBccRecipients := '';
+      StoredImportance := 1; // Normal
+      StoredIsDeliveryReceiptRequested := FALSE;
+      StoredIsReadReceiptRequested := FALSE;
+      ShowImportance := TRUE;
+      CanShowFromAddress := FALSE;
+      MailBodyIsHtmlFormatted := TRUE;
+
+      LogInfoExits := FALSE;
+      UseEvents := FALSE;
+      MailIsSent := FALSE;
+
+      // Get the email sending method from CDO Setup
+      DOSetup.GET;
+      CASE DOSetup."E-Mail Sending Method" OF
+        DOSetup."E-Mail Sending Method"::"Document Output SMTP":
+          SetDOSMTPCode('');
+
+        DOSetup."E-Mail Sending Method"::"Azure Application":
+          SetAzureApp('', '');
+      END;
+    END;
+
+    PROCEDURE SetSubject@1(NewSubject@1000 : Text);
+    BEGIN
+      Subject := NewSubject;
+    END;
+
+    PROCEDURE GetSubject@2() : Text;
+    BEGIN
+      EXIT(Subject);
+    END;
+
+    PROCEDURE SetMailBody@3(NewMailBody@1000 : Text);
+    BEGIN
+      MailBody := NewMailBody;
+    END;
+
+    PROCEDURE GetMailBody@4() : Text;
+    BEGIN
+      EXIT(MailBody)
+    END;
+
+    PROCEDURE SetMailBodyIsHtmlFormatted@26(HtmlFormatted@1000 : Boolean);
+    BEGIN
+      MailBodyIsHtmlFormatted := HtmlFormatted;
+    END;
+
+    PROCEDURE GetMailBodyIsHtmlFormatted@27() : Boolean;
+    BEGIN
+      EXIT(MailBodyIsHtmlFormatted);
+    END;
+
+    PROCEDURE SetFromName@37(NewFromName@1000 : Text);
+    BEGIN
+      FromName := NewFromName;
+    END;
+
+    PROCEDURE GetFromName@38() : Text;
+    BEGIN
+      EXIT(FromName);
+    END;
+
+    PROCEDURE SetFromAddress@11(NewFromAddress@1000 : Text);
+    BEGIN
+      FromAddress := NewFromAddress;
+    END;
+
+    PROCEDURE SetFromAddressWithDOSMTPSetup@30(SMTPSetupCode@1001 : Code[20]);
+    VAR
+      DOSMTPSetup@1000 : Record 6175278;
+    BEGIN
+      DOSMTPSetup.GET(SMTPSetupCode);
+      FromName := DOSMTPSetup."From E-Mail Name";
+      FromAddress := DOSMTPSetup."From E-Mail Address";
+
+      SetDOSMTPCode(SMTPSetupCode);
+    END;
+
+    PROCEDURE GetFromAddress@25() : Text;
+    BEGIN
+      EXIT(FromAddress);
+    END;
+
+    PROCEDURE SetShowFromAddress@42(NewShowFromAddress@1000 : Boolean);
+    BEGIN
+      ShowFromAddress := NewShowFromAddress;
+    END;
+
+    PROCEDURE GetShowFromAddress@43() : Boolean;
+    BEGIN
+      EXIT(ShowFromAddress);
+    END;
+
+    PROCEDURE SetFromAddressLookup@46(NewFromAddressLookup@1000 : Integer);
+    BEGIN
+      FromAddressLookup := NewFromAddressLookup;
+    END;
+
+    PROCEDURE GetFromAddressLookup@41() : Integer;
+    BEGIN
+      EXIT(FromAddressLookup);
+    END;
+
+    PROCEDURE SetCanShowFromAddress@29(CanShow@1000 : Boolean);
+    BEGIN
+      CanShowFromAddress := CanShow;
+    END;
+
+    PROCEDURE GetCanShowFromAddress@28() : Boolean;
+    BEGIN
+      EXIT(CanShowFromAddress);
+    END;
+
+    PROCEDURE SetSendingMethodAndFromAddress@56(FromName@1003 : Text;FromAddress@1004 : Text;SMTPServer@1005 : Code[20]);
+    VAR
+      DOSetup@1000 : Record 6175281;
+      DOAzureApp@1001 : Record 6175308;
+      FromAddressFound@1002 : Boolean;
+    BEGIN
+      IF FromAddress <> '' THEN BEGIN
+        FromAddressFound := TRUE;
+        SetFromName(FromName);
+        SetFromAddress(FromAddress);
+      END;
+
+      DOSetup.GET();
+      CASE DOSetup."E-Mail Sending Method" OF
+        DOSetup."E-Mail Sending Method"::"Document Output SMTP":
+          BEGIN
+            IF NOT FromAddressFound THEN
+                SetFromAddressWithDOSMTPSetup(SMTPServer)
+            ELSE
+                SetDOSMTPCode(SMTPServer);
+          END;
+        DOSetup."E-Mail Sending Method"::"Azure Application":
+          BEGIN
+            IF NOT FromAddressFound AND DOAzureApp.GET() THEN BEGIN
+                FromName := DOAzureApp."From E-Mail Name";
+                FromAddress := DOAzureApp."From E-Mail Address";
+            END;
+            SetAzureApp(FromName, FromAddress);
+          END;
+      END;
+
+      SetCanShowFromAddress(GetFromAddress <> '');
+    END;
+
+    PROCEDURE SetToRecipients@16(Recipients@1000 : Text);
+    BEGIN
+      ToRecipients := Recipients;
+    END;
+
+    PROCEDURE AddToRecipient@7(Recipient@1000 : Text);
+    BEGIN
+      ToRecipients := AddMailAddress(ToRecipients,Recipient);
+    END;
+
+    PROCEDURE GetToRecipients@17() : Text;
+    BEGIN
+      EXIT(ToRecipients);
+    END;
+
+    PROCEDURE SetCcRecipients@22(Recipients@1000 : Text);
+    BEGIN
+      CcRecipients := Recipients;
+    END;
+
+    PROCEDURE AddCcRecipient@8(Recipient@1000 : Text);
+    BEGIN
+      CcRecipients := AddMailAddress(CcRecipients,Recipient);
+    END;
+
+    PROCEDURE GetCcRecipients@18() : Text;
+    BEGIN
+      EXIT(CcRecipients);
+    END;
+
+    PROCEDURE SetBccRecipients@23(Recipients@1000 : Text);
+    BEGIN
+      BccRecipients := Recipients;
+    END;
+
+    PROCEDURE AddBccRecipient@9(Recipient@1000 : Text);
+    BEGIN
+      BccRecipients := AddMailAddress(BccRecipients,Recipient);
+    END;
+
+    PROCEDURE GetBccRecipients@19() : Text;
+    BEGIN
+      EXIT(BccRecipients);
+    END;
+
+    PROCEDURE SetFixedCcRecipients@31(Recipients@1000 : Text);
+    BEGIN
+      FixedCcRecipients := Recipients;
+    END;
+
+    PROCEDURE GetFixedCcRecipients@54() : Text;
+    BEGIN
+      EXIT(FixedCcRecipients);
+    END;
+
+    PROCEDURE SetFixedBccRecipients@36(Recipients@1000 : Text);
+    BEGIN
+      FixedBccRecipients := Recipients;
+    END;
+
+    PROCEDURE GetFixedBccRecipients@55() : Text;
+    BEGIN
+      EXIT(FixedBccRecipients);
+    END;
+
+    PROCEDURE SetImportance@21(Importance@1000 : Integer);
+    BEGIN
+      StoredImportance := Importance;
+    END;
+
+    PROCEDURE GetImportance@24() : Integer;
+    BEGIN
+      EXIT(StoredImportance);
+    END;
+
+    PROCEDURE SetShowImportance@34(NewShowImportance@1000 : Boolean);
+    BEGIN
+      ShowImportance := NewShowImportance;
+    END;
+
+    PROCEDURE GetShowImportance@35() : Boolean;
+    BEGIN
+      EXIT(ShowImportance);
+    END;
+
+    PROCEDURE SetIsDeliveryReceiptRequested@48(IsDeliveryReceiptRequested@1000 : Boolean);
+    BEGIN
+      StoredIsDeliveryReceiptRequested := IsDeliveryReceiptRequested;
+    END;
+
+    PROCEDURE GetIsDeliveryReceiptRequested@49() : Boolean;
+    BEGIN
+      EXIT(StoredIsDeliveryReceiptRequested);
+    END;
+
+    PROCEDURE SetIsReadReceiptRequested@47(IsReadReceiptRequested@1000 : Boolean);
+    BEGIN
+      StoredIsReadReceiptRequested := IsReadReceiptRequested;
+    END;
+
+    PROCEDURE GetIsReadReceiptRequested@50() : Boolean;
+    BEGIN
+      EXIT(StoredIsReadReceiptRequested);
+    END;
+
+    PROCEDURE SetAttachmentsCopy@14(VAR NewDOFile@1000 : Record 6175301);
+    BEGIN
+      IF NewDOFile.FINDSET THEN
+        REPEAT
+          NewDOFile.CALCFIELDS("File Blob", "File Blob Password Protected");
+          IF NewDOFile."File Blob".HASVALUE THEN BEGIN
+            DOFile := NewDOFile;
+            DOFile.INSERT(TRUE);
+          END;
+        UNTIL NewDOFile.NEXT = 0;
+      NewDOFile.COPY(DOFile,TRUE);
+    END;
+
+    PROCEDURE SetCIDAttachments@15(VAR CIDAttachments@1000 : Record 6175274);
+    BEGIN
+      CIDAttachmentTemp.COPY(CIDAttachments,TRUE);
+    END;
+
+    PROCEDURE SetDOSMTPCode@32(SMTPCode@1000 : Code[20]);
+    BEGIN
+      DOSMTPCode := SMTPCode;
+      ShowImportance := TRUE;
+
+      SetSendingMethod(1); // DO SMTP
+    END;
+
+    PROCEDURE GetUseDOSmtp@52() : Boolean;
+    BEGIN
+      EXIT(UseDOSmtp);
+    END;
+
+    PROCEDURE SetBCEmailAccount@44(NewFromName@1001 : Text;NewFromAddress@1000 : Text);
+    BEGIN
+      FromName := NewFromName;
+      FromAddress := NewFromAddress;
+
+      ShowImportance := FALSE;
+
+      SetSendingMethod(2); // BC Email Accounts
+    END;
+
+    PROCEDURE GetUseBCEmailAccount@53() : Boolean;
+    BEGIN
+      EXIT(UseBCEmailAccount);
+    END;
+
+    PROCEDURE SetAzureApp@45(NewFromName@1001 : Text;NewFromAddress@1000 : Text);
+    BEGIN
+      FromName := NewFromName;
+      FromAddress := NewFromAddress;
+
+      ShowImportance := TRUE;
+
+      SetSendingMethod(3); // Azure App
+    END;
+
+    PROCEDURE GetAzureApp@51() : Boolean;
+    BEGIN
+      EXIT(UseAzureApp);
+    END;
+
+    PROCEDURE SetUseEvents@40(NewUseEVents@1000 : Boolean);
+    BEGIN
+      UseEvents := NewUseEVents;
+    END;
+
+    PROCEDURE SetLogInfo@33(NewEMailTemplateHeader@1002 : Record 6175283;NewEMailTemplateLine@1000 : Record 6175284;VAR NewFilterRecord@1001 : RecordRef);
+    BEGIN
+      EMailTemplateHeader := NewEMailTemplateHeader;
+      EMailTemplateLine := NewEMailTemplateLine;
+      FilterRecord := NewFilterRecord.DUPLICATE;
+      LogInfoExits := TRUE;
+    END;
+
+    PROCEDURE SetInfo@58(VAR NewInfoTemp@1000 : Record 6192860);
+    BEGIN
+      IF NOT NewInfoTemp.ISTEMPORARY THEN
+        ERROR('Temporary record error in CU 6175280.');
+      InfoTemp.DELETEALL;
+      IF NewInfoTemp.FINDSET() THEN
+        REPEAT
+          InfoTemp := NewInfoTemp;
+          InfoTemp.INSERT();
+        UNTIL NewInfoTemp.NEXT() = 0
+    END;
+
+    PROCEDURE Send@6();
+    VAR
+      SendMailMgt@1000 : Codeunit 6175335;
+    BEGIN
+      IF UseDOSmtp THEN
+        SendMailMgt.SetSendUsingDOSMTP(DOSMTPCode);
+
+      IF UseBCEmailAccount THEN
+        SendMailMgt.SetSendUsingBCEmailAccount();
+
+      IF UseAzureApp THEN
+        SendMailMgt.SetSendUsingAzureApp();
+
+      SendMailMgt.SendMail(
+        EMailTemplateLine,
+        DOFile,
+        CIDAttachmentTemp,
+        FilterRecord,
+        FromName,
+        FromAddress,
+        ToRecipients,
+        AddMailAddress(CcRecipients, FixedCcRecipients),
+        AddMailAddress(BccRecipients, FixedBccRecipients),
+        Subject,
+        MailBody,
+        MailBodyIsHtmlFormatted,
+        StoredImportance,
+        StoredIsDeliveryReceiptRequested,
+        StoredIsReadReceiptRequested,
+        UseEvents,
+        LogInfoExits,
+        EMailTemplateHeader."Log E-Mails",
+        EMailTemplateHeader."Skip E-Mail in log",
+        InfoTemp);
+
+      MailIsSent := TRUE;
+    END;
+
+    PROCEDURE IsSent@39() : Boolean;
+    BEGIN
+      EXIT(MailIsSent);
+    END;
+
+    PROCEDURE UseXml@20() : Boolean;
+    BEGIN
+      EXIT(NOT CIDAttachmentTemp.ISEMPTY);
+    END;
+
+    PROCEDURE GetMailBodyAndCIDAttachemntsAsXmlDocument@12() : Text;
+    VAR
+      SendMailManagement@1007 : Codeunit 6175335;
+    BEGIN
+      EXIT(SendMailManagement.GetMailBodyAndCIDAttachemntsAsXmlDocument(CIDAttachmentTemp,MailBody));
+    END;
+
+    PROCEDURE SetMailBodyAndCIDAttachemntsWithXml@13(XmlString@1001 : Text);
+    VAR
+      DOTempBlob@1003 : Record 6175296;
+      DOXmlManagement@1002 : Codeunit 6175326;
+      DOXmlDocument@1000 : Codeunit 6175323;
+      XmlTemplate@1010 : Codeunit 6175324;
+      XmlAttachmentsList@1009 : Codeunit 6175325;
+      XmlAttachment@1008 : Codeunit 6175324;
+      XmlAttachmentName@1007 : Codeunit 6175324;
+      XmlAttachmentCID@1006 : Codeunit 6175324;
+      XmlAttachmentType@1005 : Codeunit 6175324;
+      XmlAttachmentData@1004 : Codeunit 6175324;
+      i@1011 : Integer;
+    BEGIN
+      CIDAttachmentTemp.DELETEALL;
+      DOXmlManagement.LoadXml(DOXmlDocument,XmlString);
+      IF DOXmlDocument.SelectSingleNode(XmlTemplate,'root/template') THEN BEGIN
+        DOTempBlob.FromBase64String(XmlTemplate.GetInnerText);
+        MailBody := DOTempBlob.ReadAsText;
+        MailBodyIsHtmlFormatted := TRUE;
+      END;
+
+      IF DOXmlDocument.SelectNodes(XmlAttachmentsList,'root/attachments/attachment') THEN BEGIN
+        IF XmlAttachmentsList.Count > 0 THEN
+          FOR i := 1 TO XmlAttachmentsList.Count DO BEGIN
+            IF XmlAttachmentsList.ItemOf(XmlAttachment,i) THEN BEGIN
+              XmlAttachment.SelectSingleNode(XmlAttachmentName,'name');
+              XmlAttachment.SelectSingleNode(XmlAttachmentCID,'cid');
+              XmlAttachment.SelectSingleNode(XmlAttachmentType,'type');
+              IF XmlAttachment.SelectSingleNode(XmlAttachmentData,'data') THEN BEGIN
+                DOTempBlob.FromBase64String(XmlAttachmentData.GetInnerText);
+                CIDAttachmentTemp."Entry No." := i;
+                CIDAttachmentTemp.Attachment := DOTempBlob.Blob;
+                CIDAttachmentTemp."File Name" := XmlAttachmentName.GetInnerText;
+                CIDAttachmentTemp.CID := XmlAttachmentCID.GetInnerText;
+                CIDAttachmentTemp."Content Type" := XmlAttachmentType.GetInnerText;
+                CIDAttachmentTemp.INSERT;
+              END;
+            END;
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE AddMailAddress@10(MailAddress1@1000 : Text;MailAddress2@1001 : Text) : Text;
+    BEGIN
+      IF MailAddress2 = '' THEN
+        EXIT(MailAddress1)
+      ELSE
+        IF MailAddress1 = '' THEN
+          EXIT(MailAddress2)
+        ELSE
+          EXIT(MailAddress1 + ';' + MailAddress2);
+    END;
+
+    LOCAL PROCEDURE SetSendingMethod@62(SendingMethod@1000 : Integer);
+    BEGIN
+      // 1 = SMTP
+      // 2 = BC Email Accounts
+      // 3 = Azure App
+
+      CASE SendingMethod OF
+        1: BEGIN
+          UseDOSmtp := TRUE;
+          UseBCEmailAccount := FALSE;
+          UseAzureApp := FALSE;
+        END;
+        2: BEGIN
+          UseDOSmtp := FALSE;
+          UseBCEmailAccount := TRUE;
+          UseAzureApp := FALSE;
+        END;
+        3: BEGIN
+          UseDOSmtp := FALSE;
+          UseBCEmailAccount := FALSE;
+          UseAzureApp := TRUE;
+        END;
+      END;
+    END;
+
+    BEGIN
+    {
+      Mail Importance:
+        0: Low;
+        1: Normal;
+        2: High;
+    }
+    END.
+  }
+}
+

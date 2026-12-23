@@ -1,0 +1,287 @@
+OBJECT Codeunit 6225590 CTS-CDN Find Entries Mgmt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      BillingDocTypeTxt@1000 : TextConst 'DAN=Fakturering;DEU=Abrechnung;ENU=Billing;ESP=Facturaci¢n;FIN=Laskutus;FRA=Facturation;NLD=Facturering;NOR=Fakturering;PLK=Fakturowanie;SVE=Fakturering;PTG=Fatura‡Æo';
+      BillingRespDocTypeTxt@1001 : TextConst 'DAN=Faktureringssvar;DEU=Abrechnungsantwort;ENU=Billing Response;ESP=Respuesta facturaci¢n;FIN=Laskutusvastaus;FRA=R‚ponse Facturation;NLD=Facturering Respons;NOR=Faktureringssvar;PLK=Odpowied« na fakturowanie;SVE=Faktureringssvar;PTG=Resposta de Fatura‡Æo';
+      OrderDocTypeTxt@1002 : TextConst 'DAN=Ordre;DEU=Bestellung;ENU=Order;ESP=Pedido;FIN=Tilaus;FRA=Commande;NLD=Order;NOR=Bestilling;PLK=Zam¢wienie;SVE=Order;PTG=Encomenda';
+      OrderRespDocTypeTxt@1003 : TextConst 'DAN=Ordresvar;DEU=Bestellantwort;ENU=Order Response;ESP=Respuesta pedido;FIN=Tilausvastaus;FRA=R‚ponse Commande;NLD=Order Respons;NOR=Ordresvar;PLK=Odpowied« na zam¢wienie;SVE=Best„llningssvar;PTG=Resposta da Encomenda';
+      eBillingDocumentsTxt@1007 : TextConst 'DAN=eFakturering dokumenter;DEU=eAbrechnungsdokumente;ENU=eBilling Documents;ESP=Documentos eFacturaci¢n;FIN=eLaskutusasiakirjat;FRA=Documents e-Facturation;NLD=eFacturatie Documenten;NOR=eHandel dokumenter;PLK=Dokumenty e-fakturowania;SVE=eFakturadokument;PTG=Documentos de eFatura‡Æo';
+      eBillingResponsesTxt@1006 : TextConst 'DAN=eFakturering svar;DEU=eAbrechnungsantworten;ENU=eBilling Responses;ESP=Respuestas eFacturaci¢n;FIN=eLaskutuksen Vastaukset;FRA=R‚ponses e-Facturation;NLD=eFacturatie Responses;NOR=e-Handelssvar;PLK=Odpowiedzi na e-fakturowanie;SVE=eFakturasvar;PTG=Resposta de eFatura‡Æo';
+      eOrderDocumentsTxt@1005 : TextConst 'DAN=eOrdre dokumenter;DEU=eBestelldokumente;ENU=eOrder Documents;ESP=Documentos ePedidos;FIN=eTilaus Asiakirjat;FRA=Documents e-Commande;NLD=eOrder Documenten;NOR=eOrdre dokumenter;PLK=Dokumenty e-zam¢wienia;SVE=eOrder dokument;PTG=Documentos de eEncomenda';
+      eOrderResponsesTxt@1004 : TextConst 'DAN=eOrdre svar;DEU=eBestellantworten;ENU=eOrder Responses;ESP=Respuestas ePedidos;FIN=eTilauksen Vastaukset;FRA=R‚ponses e-Commande;NLD=eOrder Responses;NOR=eOrdre svar;PLK=Odpowiedzi na e-zam¢wienie;SVE=eOrder svar;PTG=Resposta de eEncomendas';
+      SalesTxt@1008 : TextConst 'DAN=Salg;DEU=Verkauf;ENU=Sales;ESP=Ventas;FIN=Myynti;FRA=Ventes;NLD=Verkoop;NOR=Salg;PLK=Sprzeda¾;SVE=F”rs„ljning;PTG=Vendas';
+      PurchaseTxt@1009 : TextConst 'DAN=K›b;DEU=Einkauf;ENU=Purchase;ESP=Compra;FIN=Osto;FRA=Achat;NLD=Inkoop;NOR=Kj›p;PLK=Zakupy;SVE=Ink”p;PTG=Compra';
+      PostedSalesInvoiceTxt@1010 : TextConst 'DAN=Bogf›rt salgsfaktura;DEU=Geb. Verkaufsrechnung;ENU=Posted Sales Invoice;ESP=Hist¢rico factura ventas;FIN=Kirjattu Myyntilasku;FRA=Facture vente valid‚e;NLD=Geboekte verkoopfactuur;NOR=Bokf›rt salgsfaktura;PLK=Zaksi©gowana faktura sprzeda¾y;SVE=Bokf”rd f”rs„ljningsfaktura;PTG=Fatura de Vendas Postada';
+      PostedSalesCrMemoTxt@1011 : TextConst 'DAN=Bogf›rt salgskreditnota;DEU=Geb. Verkaufsgutschrift;ENU=Posted Sales Credit Memo;ESP=Hist¢rico abono ventas;FIN=Kirjattu Myyntihyvityslasku;FRA=Note de cr‚dit de ventes valid‚e;NLD=Geboekte verkoopcreditnota;NOR=Bokf›rt salgskreditnota;PLK=Zaks. faktura kor. sprzeda¾y;SVE=Bokf”rd f”rs„ljningskreditnota;PTG=Nota de Cr‚dito de Venda Postada';
+      PostedPurchaseInvoiceTxt@1012 : TextConst 'DAN=Bogf›rt k›bsfaktura;DEU=Geb. Einkaufsrechnung;ENU=Posted Purchase Invoice;ESP=Hist¢rico factura compra;FIN=Kirjattu Ostolasku;FRA=Facture achat valid‚e;NLD=Geboekte inkoopfactuur;NOR=Bokf›rt kj›psfaktura;PLK=Zaksi©gowana faktura zakupu;SVE=Bokf”rd ink”psfaktura;PTG=Fatura de Compra Postada';
+      PostedPurchaseCrMemoTxt@1013 : TextConst 'DAN=Bogf›rt k›bskreditnota;DEU=Geb. Einkaufsgutschrift;ENU=Posted Purchase Credit Memo;ESP=Hist¢rico abono compra;FIN=Kirjattu Ostohyvityslasku;FRA=Avoir achat valid‚;NLD=Geboekte inkoopcreditnota;NOR=Bokf›rt kj›pskreditnota;PLK=Zaksi©gowana faktura koryguj¥ca zakupu;SVE=Bokf”rd ink”pskreditnota;PTG=Nota de Cr‚dito de Compra Postada';
+
+    PROCEDURE FindRecords@2(VAR TempDocumentEntry@1000 : TEMPORARY Record 265;VAR TempDocumentEntryExt@1006 : TEMPORARY Record 6225590;DocNoFilter@1002 : Text;VAR eDocType@1007 : Text;VAR DocType@1008 : Text);
+    VAR
+      eBillingHeader@1001 : Record 6225510;
+      eBillingRespHeader@1004 : Record 6225516;
+      eOrderHeader@1003 : Record 6225512;
+      eOrderResponseHeader@1005 : Record 6225514;
+      SourceIdentified@1009 : Boolean;
+    BEGIN
+      TempDocumentEntry.RESET;
+      TempDocumentEntry.DELETEALL;
+      TempDocumentEntryExt.RESET;
+      TempDocumentEntryExt.DELETEALL;
+      eDocType := '';
+      DocType := '';
+
+      TempDocumentEntry."Entry No." := 0;
+      IF eBillingHeader.READPERMISSION THEN BEGIN
+        eBillingHeader.RESET;
+        eBillingHeader.SETFILTER("No.",DocNoFilter);
+        InsertIntoDocEntry(TempDocumentEntry,TempDocumentEntryExt,DATABASE::"CTS-CDN eBilling Header",0,eBillingHeader.COUNT,eBillingHeader.GETVIEW);
+        IF eBillingHeader.COUNT = 1 THEN BEGIN
+          eBillingHeader.FINDFIRST;
+          SetSource(eDocType,DocType,SourceIdentified,eBillingHeader);
+          FindOrderRecords(TempDocumentEntry,TempDocumentEntryExt,eBillingHeader."Customer Order No.");
+        END;
+      END;
+      IF eBillingRespHeader.READPERMISSION THEN BEGIN
+        eBillingRespHeader.RESET;
+        eBillingRespHeader.SETFILTER("No.",DocNoFilter);
+        InsertIntoDocEntry(TempDocumentEntry,TempDocumentEntryExt,DATABASE::"CTS-CDN eDocument Resp. Header",0,eBillingRespHeader.COUNT,eBillingRespHeader.GETVIEW);
+        IF eBillingRespHeader.COUNT = 1 THEN BEGIN
+          eBillingRespHeader.FINDFIRST;
+          SetSource(eDocType,DocType,SourceIdentified,eBillingRespHeader);
+          FindBillingRecords(TempDocumentEntry,TempDocumentEntryExt,eBillingRespHeader."Response Reference ID");
+        END;
+      END;
+      IF eOrderHeader.READPERMISSION THEN BEGIN
+        eOrderHeader.RESET;
+        eOrderHeader.SETFILTER("No.",DocNoFilter);
+        InsertIntoDocEntry(TempDocumentEntry,TempDocumentEntryExt,DATABASE::"CTS-CDN eOrder Header",0,eOrderHeader.COUNT,eOrderHeader.GETVIEW);
+        IF eOrderHeader.COUNT = 1 THEN BEGIN
+          eOrderHeader.FINDFIRST;
+          SetSource(eDocType,DocType,SourceIdentified,eOrderHeader);
+          FindBillingByOrderReference(TempDocumentEntry,TempDocumentEntryExt,eOrderHeader."Document ID");
+          FindOrderResponseByOrderReference(TempDocumentEntry,TempDocumentEntryExt,eOrderHeader."Document ID");
+        END;
+      END;
+      IF eOrderResponseHeader.READPERMISSION THEN BEGIN
+        eOrderResponseHeader.RESET;
+        eOrderResponseHeader.SETFILTER("No.",DocNoFilter);
+        InsertIntoDocEntry(TempDocumentEntry,TempDocumentEntryExt,DATABASE::"CTS-CDN eOrder Response Header",0,eOrderResponseHeader.COUNT,eOrderResponseHeader.GETVIEW);
+        IF eOrderResponseHeader.COUNT = 1 THEN BEGIN
+          eOrderResponseHeader.FINDFIRST;
+          SetSource(eDocType,DocType,SourceIdentified,eOrderResponseHeader);
+          FindOrderRecords(TempDocumentEntry,TempDocumentEntryExt,eOrderResponseHeader."Order Reference ID");
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE FindOrderRecords@1(VAR TempDocumentEntry@1001 : TEMPORARY Record 265;VAR TempDocumentEntryExt@1003 : TEMPORARY Record 6225590;DocumentId@1000 : Text);
+    VAR
+      eOrderHeader@1002 : Record 6225512;
+    BEGIN
+      IF eOrderHeader.READPERMISSION THEN BEGIN
+        eOrderHeader.RESET;
+        eOrderHeader.SETFILTER("Document ID",DocumentId);
+        InsertIntoDocEntry(TempDocumentEntry,TempDocumentEntryExt,DATABASE::"CTS-CDN eOrder Header",0,eOrderHeader.COUNT,eOrderHeader.GETVIEW);
+      END;
+    END;
+
+    LOCAL PROCEDURE FindBillingRecords@7(VAR TempDocumentEntry@1001 : TEMPORARY Record 265;VAR TempDocumentEntryExt@1002 : TEMPORARY Record 6225590;DocumentId@1000 : Text);
+    VAR
+      eBillingHeader@1003 : Record 6225510;
+    BEGIN
+      IF eBillingHeader.READPERMISSION THEN BEGIN
+        eBillingHeader.RESET;
+        eBillingHeader.SETFILTER("Document ID",DocumentId);
+        InsertIntoDocEntry(TempDocumentEntry,TempDocumentEntryExt,DATABASE::"CTS-CDN eBilling Header",0,eBillingHeader.COUNT,eBillingHeader.GETVIEW);
+      END;
+    END;
+
+    LOCAL PROCEDURE FindBillingByOrderReference@5(VAR TempDocumentEntry@1001 : TEMPORARY Record 265;VAR TempDocumentEntryExt@1003 : TEMPORARY Record 6225590;OrderReferenceId@1000 : Text);
+    VAR
+      eBillingHeader@1002 : Record 6225510;
+    BEGIN
+      IF eBillingHeader.READPERMISSION THEN BEGIN
+        eBillingHeader.RESET;
+        eBillingHeader.SETFILTER("Customer Order No.",OrderReferenceId);
+        InsertIntoDocEntry(TempDocumentEntry,TempDocumentEntryExt,DATABASE::"CTS-CDN eBilling Header",0,eBillingHeader.COUNT,eBillingHeader.GETVIEW);
+      END;
+    END;
+
+    LOCAL PROCEDURE FindOrderResponseByOrderReference@10(VAR TempDocumentEntry@1001 : TEMPORARY Record 265;VAR TempDocumentEntryExt@1003 : TEMPORARY Record 6225590;OrderReferenceId@1000 : Text);
+    VAR
+      eOrderResponseHeader@1002 : Record 6225514;
+    BEGIN
+      IF eOrderResponseHeader.READPERMISSION THEN BEGIN
+        eOrderResponseHeader.RESET;
+        eOrderResponseHeader.SETFILTER("Order Reference ID",OrderReferenceId);
+        InsertIntoDocEntry(TempDocumentEntry,TempDocumentEntryExt,DATABASE::"CTS-CDN eOrder Response Header",0,eOrderResponseHeader.COUNT,eOrderResponseHeader.GETVIEW);
+      END;
+    END;
+
+    [External]
+    PROCEDURE InsertIntoDocEntry@3(VAR TempDocumentEntry@1004 : TEMPORARY Record 265;VAR TempDocumentEntryExt@1005 : TEMPORARY Record 6225590;DocTableID@1000 : Integer;DocType@1003 : Option;DocNoOfRecords@1002 : Integer;DocTableView@1006 : Text);
+    BEGIN
+      IF DocNoOfRecords = 0 THEN
+        EXIT;
+
+      TempDocumentEntry.INIT;
+      TempDocumentEntry."Entry No." := TempDocumentEntry."Entry No." + 1;
+      TempDocumentEntry."Table ID" := DocTableID;
+      TempDocumentEntry."Document Type" := DocType;
+      TempDocumentEntry."Table Name" := COPYSTR(RetrieveUserFriendlyRelatedTableName(DocTableID),1,MAXSTRLEN(TempDocumentEntry."Table Name"));
+      TempDocumentEntry."No. of Records" := DocNoOfRecords;
+      TempDocumentEntry.INSERT;
+
+      TempDocumentEntryExt.INIT;
+      TempDocumentEntryExt."Entry No." := TempDocumentEntry."Entry No.";
+      TempDocumentEntryExt."Table View" := DocTableView;
+      TempDocumentEntryExt.INSERT;
+    END;
+
+    LOCAL PROCEDURE RetrieveUserFriendlyRelatedTableName@4(TableNo@1000 : Integer) : Text;
+    BEGIN
+      CASE TableNo OF
+        DATABASE::"CTS-CDN eBilling Header":
+            EXIT(eBillingDocumentsTxt);
+        DATABASE::"CTS-CDN eDocument Resp. Header":
+            EXIT(eBillingResponsesTxt);
+        DATABASE::"CTS-CDN eOrder Header":
+            EXIT(eOrderDocumentsTxt);
+        DATABASE::"CTS-CDN eOrder Response Header":
+            EXIT(eOrderResponsesTxt);
+      END;
+    END;
+
+    LOCAL PROCEDURE SetSource@6(VAR ToEDocType@1001 : Text;VAR ToDocType@1000 : Text;VAR SourceIdentified@1002 : Boolean;SourceRecVariant@1003 : Variant);
+    VAR
+      SourceRecRef@1004 : RecordRef;
+      TypeFieldRef@1005 : FieldRef;
+    BEGIN
+      IF SourceIdentified THEN BEGIN
+        // If multiple source records then cleanup
+        ToEDocType := '';
+        ToDocType := '';
+        EXIT;
+      END;
+      SourceRecRef.GETTABLE(SourceRecVariant);
+
+      CASE SourceRecRef.NUMBER OF
+        DATABASE::"CTS-CDN eBilling Header":
+          BEGIN
+            ToEDocType := BillingDocTypeTxt
+          END;
+        DATABASE::"CTS-CDN eDocument Resp. Header":
+          BEGIN
+            ToEDocType := BillingRespDocTypeTxt
+          END;
+        DATABASE::"CTS-CDN eOrder Header":
+          BEGIN
+            ToEDocType := OrderDocTypeTxt
+          END;
+        DATABASE::"CTS-CDN eOrder Response Header":
+          BEGIN
+            ToEDocType :=OrderRespDocTypeTxt;
+          END;
+      END;
+
+      IF SourceRecRef.FIELDEXIST(1) THEN BEGIN// Type field
+        TypeFieldRef := SourceRecRef.FIELD(1);
+        ToDocType := FORMAT(TypeFieldRef.VALUE);
+      END;
+
+      SourceIdentified := TRUE;
+    END;
+
+    PROCEDURE BusinessRecordRunPageModal@8(BusinessRecordID@1000 : RecordID);
+    VAR
+      BusinessRecVariant@1003 : Variant;
+      BusinessRecRecRef@1002 : RecordRef;
+      PageManagement@1001 : Codeunit 700;
+    BEGIN
+      BusinessRecRecRef.GET(BusinessRecordID);
+      BusinessRecVariant := BusinessRecRecRef;
+      PageManagement.PageRunModal(BusinessRecVariant);
+    END;
+
+    PROCEDURE GetBusinessRecordDescription@11(BusinessRecordID@1000 : RecordID) Description : Text[200];
+    VAR
+      SalesHeader@1006 : Record 36;
+      PurchaseHeader@1005 : Record 38;
+      SalesInvoiceHeader@1007 : Record 112;
+      SalesCrMemoHeader@1008 : Record 114;
+      PurchInvHeader@1009 : Record 122;
+      PurchCrMemoHdr@1010 : Record 124;
+      Handled@1001 : Boolean;
+      RecordDescPatternWithoutType@1002 : Text;
+      RecordDescPatternWithType@1003 : Text;
+      TempRecRef@1004 : RecordRef;
+    BEGIN
+      OnBeforeGetBusinessRecordDescription(BusinessRecordID,Description,Handled);
+      IF Handled THEN
+        EXIT;
+      IF FORMAT(BusinessRecordID) = '' THEN
+        EXIT;
+      RecordDescPatternWithType := '%1 %2: %3';
+      RecordDescPatternWithoutType := '%1: %2';
+      TempRecRef := BusinessRecordID.GETRECORD;
+      CASE BusinessRecordID.TABLENO OF
+        DATABASE::"Sales Header":
+          BEGIN
+            TempRecRef.SETTABLE(SalesHeader);
+            Description := STRSUBSTNO(RecordDescPatternWithType,SalesTxt,SalesHeader."Document Type",SalesHeader."No.");
+          END;
+        DATABASE::"Purchase Header":
+          BEGIN
+            TempRecRef.SETTABLE(PurchaseHeader);
+            Description := STRSUBSTNO(RecordDescPatternWithType,PurchaseTxt,PurchaseHeader."Document Type",PurchaseHeader."No.");
+          END;
+        DATABASE::"Sales Invoice Header":
+          BEGIN
+            TempRecRef.SETTABLE(SalesInvoiceHeader);
+            Description := STRSUBSTNO(RecordDescPatternWithoutType,PostedSalesInvoiceTxt,SalesInvoiceHeader."No.");
+          END;
+        DATABASE::"Sales Cr.Memo Header":
+          BEGIN
+            TempRecRef.SETTABLE(SalesCrMemoHeader);
+            Description := STRSUBSTNO(RecordDescPatternWithoutType,PostedSalesCrMemoTxt,SalesCrMemoHeader."No.");
+          END;
+        DATABASE::"Purch. Inv. Header":
+          BEGIN
+            TempRecRef.SETTABLE(PurchInvHeader);
+            Description := STRSUBSTNO(RecordDescPatternWithoutType,PostedPurchaseInvoiceTxt,PurchInvHeader."No.");
+          END;
+        DATABASE::"Purch. Cr. Memo Hdr.":
+          BEGIN
+            TempRecRef.SETTABLE(PurchCrMemoHdr);
+            Description := STRSUBSTNO(RecordDescPatternWithoutType,PostedPurchaseCrMemoTxt,PurchCrMemoHdr."No.");
+          END;
+        ELSE
+          Description := FORMAT(BusinessRecordID);
+      END;
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetBusinessRecordDescription@9(BusinessRecordID@1000 : RecordID;VAR Description@1001 : Text;VAR Handled@1002 : Boolean);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

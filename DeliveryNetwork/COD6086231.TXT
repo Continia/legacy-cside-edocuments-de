@@ -1,0 +1,290 @@
+OBJECT Codeunit 6086231 CTS-CDN XML Library
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-02-25;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      XmlDoc@1001 : Codeunit 6192820;
+      XmlLibrary@1000 : Codeunit 6192819;
+      Namespaces@1002 : TEMPORARY Record 6086230;
+      RootNode@1003 : Codeunit 6192821;
+
+    PROCEDURE Initialize@3(VAR XmlDocParam@1003 : Codeunit 6192820;RootNodeName@1002 : Text[1024];VAR XmlFormatNamespaces@1001 : TEMPORARY Record 6086230);
+    BEGIN
+      XmlDoc.CreateAndAppendXmlDeclaration('1.0','utf-8','no');
+      XmlFormatNamespaces.GET('xmlns');
+      XmlDoc.CreateElementWithNs(RootNode,RootNodeName,XmlFormatNamespaces.URL);
+      XmlDoc.AppendChild(RootNode);
+
+      IF XmlFormatNamespaces.FINDSET THEN
+        REPEAT
+          Namespaces.TRANSFERFIELDS(XmlFormatNamespaces);
+          Namespaces.INSERT;
+        UNTIL XmlFormatNamespaces.NEXT = 0;
+
+      CreateNamespaceManager();
+      XmlDocParam := XmlDoc;
+    END;
+
+    PROCEDURE InitializeWithXmlText@7(VAR XmlDocParam@1003 : Codeunit 6192820;RootNodeName@1002 : Text[1024];VAR XmlFormatNamespaces@1001 : TEMPORARY Record 6086230);
+    VAR
+      DeclarationNode@1000 : Codeunit 6192821;
+      RootNode@1004 : Codeunit 6192821;
+      XmlDocText@1005 : Text;
+    BEGIN
+      XmlDocText := STRSUBSTNO('<%1',RootNodeName);
+      IF XmlFormatNamespaces.FINDSET THEN
+        REPEAT
+          XmlDocText += STRSUBSTNO(' %1="%2"',XmlFormatNamespaces.Name,XmlFormatNamespaces.URL);
+          Namespaces.TRANSFERFIELDS(XmlFormatNamespaces);
+          Namespaces.INSERT;
+        UNTIL XmlFormatNamespaces.NEXT = 0;
+
+      XmlDocText += STRSUBSTNO('></%1>',RootNodeName);
+      XmlDoc.LoadXml(XmlDocText);
+      XmlDocParam := XmlDoc;
+    END;
+
+    PROCEDURE InitializeWithXmlTextWithNS@9(VAR XmlDocParam@1003 : Codeunit 6192820;RootNodeName@1002 : Text[1024];VAR XmlFormatNamespaces@1001 : TEMPORARY Record 6086230;MainNamespace@1006 : Text[1024]);
+    VAR
+      DeclarationNode@1000 : Codeunit 6192821;
+      RootNode@1004 : Codeunit 6192821;
+      XmlDocText@1005 : Text;
+    BEGIN
+      XmlDocText := STRSUBSTNO('<%1:%2',MainNamespace,RootNodeName);
+      IF XmlFormatNamespaces.FINDSET THEN
+        REPEAT
+          XmlDocText += STRSUBSTNO(' %1="%2"',XmlFormatNamespaces.Name,XmlFormatNamespaces.URL);
+          Namespaces.TRANSFERFIELDS(XmlFormatNamespaces);
+          Namespaces.INSERT;
+        UNTIL XmlFormatNamespaces.NEXT = 0;
+
+      XmlDocText += STRSUBSTNO('></%1:%2>',MainNamespace,RootNodeName);
+      XmlDoc.LoadXml(XmlDocText);
+      XmlDocParam := XmlDoc;
+    END;
+
+    LOCAL PROCEDURE CreateNamespaceManager@34();
+    BEGIN
+      IF Namespaces.FINDSET THEN
+        REPEAT
+          RootNode.SetXmlNodeNsAttr(LOWERCASE(Namespaces.Name),Namespaces.URL);
+        UNTIL Namespaces.NEXT = 0;
+
+      XmlDoc.CreateNamespaceManager;
+    END;
+
+    [External]
+    PROCEDURE CreateChildNode@10(VAR CreatedElement@1004 : Codeunit 6192821;Namespace@1003 : Text[1024];NodeName@1002 : Text[1024];InnerTextVariant@1001 : Variant;CreateIfBlank@1000 : Boolean) : Boolean;
+    VAR
+      InnerText@1005 : Text;
+    BEGIN
+      // [External]
+      InnerText := FormatVariant(InnerTextVariant);
+
+      IF NOT CreateIfBlank AND (InnerText = '') THEN
+        EXIT(FALSE);
+
+      Namespaces.SETFILTER(Name,STRSUBSTNO('*%1',Namespace));
+      IF NOT Namespaces.FINDFIRST THEN
+        Namespaces.URL := '';
+
+      IF Namespace = '' THEN
+        XmlDoc.CreateNode(CreatedElement,'element',NodeName,Namespaces.URL)
+      ELSE
+        XmlDoc.CreateNode(CreatedElement,'element',STRSUBSTNO('%1:%2',LOWERCASE(Namespace),NodeName),Namespaces.URL);
+
+      IF ContainsXmlChars(InnerText) THEN
+        CreatedElement.AppendTextAsCData(InnerText)
+      ELSE
+        CreatedElement.SetInnerText(InnerText);
+
+      EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE AppendChildNodeTo@119(VAR ParentElement@1004 : Codeunit 6192821;VAR CreatedElement@1007 : Codeunit 6192821;Namespace@1002 : Text[1024];NodeName@1001 : Text[1024];InnerTextVariant@1003 : Variant;CreateIfBlank@1006 : Boolean) Created : Boolean;
+    VAR
+      Handled@1008 : Boolean;
+      HandledUnderNodes@1000 : Boolean;
+      InnerText@6085573 : Text;
+    BEGIN
+      // [External]
+      InnerText := FormatVariant(InnerTextVariant);
+
+      IF NOT CreateIfBlank AND (InnerText = '') THEN
+        EXIT(FALSE);
+
+      Namespaces.SETFILTER(Name,STRSUBSTNO('*%1',Namespace));
+      IF NOT Namespaces.FINDFIRST THEN
+        Namespaces.URL := '';
+
+      IF Namespace = '' THEN
+        XmlDoc.CreateNode(CreatedElement,'element',NodeName,Namespaces.URL)
+      ELSE
+        XmlDoc.CreateNode(CreatedElement,'element',STRSUBSTNO('%1:%2',LOWERCASE(Namespace),NodeName),Namespaces.URL);
+
+      IF ContainsXmlChars(InnerText) THEN
+        CreatedElement.AppendTextAsCData(InnerText)
+      ELSE
+        CreatedElement.SetInnerText(InnerText);
+
+      ParentElement.AppendChild(CreatedElement);
+
+      EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE AppendChildNoteFromStream@4(VAR ParentElement@1004 : Codeunit 6192821;Namespace@1003 : Text[1024];NodeName@1002 : Text[1024];VAR ReadStream@1001 : InStream) : Boolean;
+    VAR
+      Node@1005 : Codeunit 6192821;
+      CDATAText@1000 : Text;
+      Buffer@1006 : Text;
+    BEGIN
+      // [External]
+      Namespaces.SETFILTER(Name,STRSUBSTNO('*%1',Namespace));
+      IF NOT Namespaces.FINDFIRST THEN
+        Namespaces.URL := '';
+
+      IF Namespace = '' THEN
+        XmlDoc.CreateNode(Node,'element',STRSUBSTNO('%1:%2',LOWERCASE(Namespace),NodeName),Namespaces.URL)
+      ELSE
+        XmlDoc.CreateNode(Node,'element',STRSUBSTNO('%1:%2',LOWERCASE(Namespace),NodeName),Namespaces.URL);
+
+      WHILE NOT ReadStream.EOS DO BEGIN
+        ReadStream.READTEXT(Buffer);
+        CDATAText := CDATAText + Buffer;
+      END;
+
+      Node.AppendTextAsCData(CDATAText);
+
+      ParentElement.AppendChild(Node);
+
+      EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE AppendAttributeTo@36(VAR NodeElement@1007 : Codeunit 6192821;AttributeName@1004 : Text[1024];AttributeValueVariant@1003 : Variant;CreateIfBlank@1001 : Boolean) : Boolean;
+    VAR
+      Handled@1000 : Boolean;
+      AttributeValue@6085573 : Text;
+    BEGIN
+      // [External]
+      AttributeValue := FormatVariant(AttributeValueVariant);
+
+      IF NOT CreateIfBlank AND (AttributeValue = '') THEN
+        EXIT(FALSE);
+
+      NodeElement.SetXmlNodeAttr(AttributeName,AttributeValue);
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE FormatVariant@6085576(Variant@6085573 : Variant) : Text;
+    BEGIN
+      CASE TRUE OF
+        Variant.ISDECIMAL: EXIT(FORMAT(ROUND(Variant,0.01,'='),0,9));
+        ELSE
+          EXIT(FORMAT(Variant,0,9));
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetXmlDoc@1(VAR FromXmlDoc@1000 : Codeunit 6192820);
+    BEGIN
+      // [External]
+      XmlDoc := FromXmlDoc;
+    END;
+
+    [External]
+    PROCEDURE GetXmlDoc@2(VAR ToXmlDoc@1000 : Codeunit 6192820);
+    BEGIN
+      // [External]
+      ToXmlDoc := XmlDoc;
+    END;
+
+    PROCEDURE ContainsXmlChars@6085573(Text@6085573 : Text) : Boolean;
+    VAR
+      i@6085574 : Integer;
+    BEGIN
+      FOR i := 1 TO STRLEN(Text) DO
+        IF (COPYSTR(Text,i,1) IN ['"','''','<','>','&']) THEN
+          EXIT(TRUE);
+    END;
+
+    PROCEDURE SaveToClientFilename@5(FilePath@1000 : Text[1024]);
+    VAR
+      WriteStream@1001 : OutStream;
+    BEGIN
+      XmlDoc.SaveFileToClient(FilePath);
+    END;
+
+    [External]
+    PROCEDURE CreateNSRecordsFromXmlDoc@6();
+    VAR
+      XmlAttrList@1000 : Codeunit 6192824;
+      XmlAttr@1001 : Codeunit 6192823;
+      i@1002 : Integer;
+    BEGIN
+      // [External]
+      Namespaces.DELETEALL();
+
+      XmlDoc.GetDocumentElement(RootNode);
+      RootNode.GetAttributes(XmlAttrList);
+      IF RootNode.GetNamespaceURI() <> '' THEN
+        Namespaces.AddNamespace('',RootNode.GetNamespaceURI());
+
+      FOR i := 0 TO XmlAttrList.Count() - 1 DO BEGIN
+        XmlAttrList.Item(XmlAttr,i);
+        IF STRPOS(XmlAttr.GetName(),'xmlns:') = 1 THEN
+          Namespaces.AddNamespace(DELSTR(XmlAttr.GetName(),1,6),XmlAttr.GetValue());
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetNamespaceRecord@8(VAR XmlFormatNamespaces@1000 : TEMPORARY Record 6086230);
+    BEGIN
+      // [External]
+      Namespaces.DELETEALL();
+
+      IF XmlFormatNamespaces.FINDSET THEN
+        REPEAT
+          Namespaces.TRANSFERFIELDS(XmlFormatNamespaces);
+          Namespaces.INSERT;
+        UNTIL XmlFormatNamespaces.NEXT = 0;
+    END;
+
+    PROCEDURE CreateNSManagerFromStructure@11(VAR XMLDoc@1000 : Codeunit 6192820;VAR NSManager@1001 : Codeunit 6225400;VAR TempCombinedXMLStructure@1002 : TEMPORARY Record 6225501);
+    BEGIN
+      NSManager.InitNamespaceManager(XMLDoc);
+      TempCombinedXMLStructure.SETCURRENTKEY(Sequence);
+      TempCombinedXMLStructure.SETASCENDING(Sequence,TRUE);
+      TempCombinedXMLStructure.SETRANGE(Type,TempCombinedXMLStructure.Type::NS);
+      IF TempCombinedXMLStructure.FINDSET THEN
+        REPEAT
+          NSManager.AddNamespace(TempCombinedXMLStructure."Node Name",TempCombinedXMLStructure."Default Value",FALSE);
+        UNTIL TempCombinedXMLStructure.NEXT = 0;
+
+      TempCombinedXMLStructure.SETRANGE(Type);
+    END;
+
+    PROCEDURE GetXMLNodeName@12(XMLNode@1000 : Codeunit 6192821) : Text;
+    BEGIN
+      EXIT(DELCHR(XMLNode.Name,'<>',':'));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

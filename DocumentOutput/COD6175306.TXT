@@ -1,0 +1,219 @@
+OBJECT Codeunit 6175306 CDO Mail Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=05-09-24;
+    Time=06:17:03;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6175273=rimd;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1000 : TextConst 'DAN=%1 %2 har ingen HTML skabelon.;DEU=FÅr %1 %2 gibt es keine HTML Vorlage.;ENU=%1 %2 has no HTML template.;ESP=%1 %2 no tiene ninguna plantilla HTML.;FRA=%1 %2 n…a aucun modäle HTML.;NLD=%1 %2 heeft geen HTML sjabloon;NOR=%1 %2 har ingen HTML mal.;SVE=%1 %2 saknar HTML mall.';
+      DOEMail@1001 : Codeunit 6175280;
+      DOEvents@1002 : Codeunit 6175298;
+
+    PROCEDURE NewDOMail@1160040004(Recipients@1160040004 : Text;CC@1160040003 : Text;BCC@1160040002 : Text;VAR DOFile@1003 : Record 6175301;FirstToContactNo@1007 : Code[20];VAR EMailTemplateHeader@1002 : Record 6175283;VAR EMailTemplateLine@1060001 : Record 6175284;VAR FilterRecord@1160040000 : RecordRef);
+    VAR
+      InfoTemp@1000 : TEMPORARY Record 6192860;
+    BEGIN
+      NewDOMailWithInfo(Recipients,CC,BCC,DOFile,FirstToContactNo,EMailTemplateHeader,EMailTemplateLine,FilterRecord,InfoTemp);
+    END;
+
+    PROCEDURE NewDOMailWithInfo@4(Recipients@1160040004 : Text;CC@1160040003 : Text;BCC@1160040002 : Text;VAR DOFile@1003 : Record 6175301;FirstToContactNo@1007 : Code[20];VAR EMailTemplateHeader@1002 : Record 6175283;VAR EMailTemplateLine@1060001 : Record 6175284;VAR FilterRecord@1160040000 : RecordRef;VAR InfoTemp@1006 : Record 6192860);
+    VAR
+      EMailTemplateAttachment@1000 : Record 6175274;
+      CIDAttachmentTemp@1001 : TEMPORARY Record 6175274;
+      MailBody@1160040005 : Text;
+      Subject@1160040007 : Text;
+      FromName@1005 : Text;
+      FromAddress@1004 : Text;
+    BEGIN
+      DOEMail.Init;
+      DOEMail.SetUseEvents(TRUE);
+      DOEMail.SetLogInfo(EMailTemplateHeader,EMailTemplateLine,FilterRecord);
+      DOEMail.SetInfo(InfoTemp);
+
+      DOEMail.SetShowFromAddress(EMailTemplateHeader."Show From E-Mail Address");
+      DOEMail.SetFromAddressLookup(EMailTemplateHeader."From E-Mail");
+      EMailTemplateLine.GetFromNameAddress(FromName, FromAddress, FilterRecord);
+      DOEMail.SetSendingMethodAndFromAddress(FromName,FromAddress,EMailTemplateHeader."SMTP Server");
+
+      DOEMail.SetImportance(EMailTemplateLine."Mail Importance");
+      DOEMail.SetIsDeliveryReceiptRequested(EMailTemplateLine."Request Delivery Receipt");
+      DOEMail.SetIsReadReceiptRequested(EMailTemplateLine."Request Read Receipt");
+
+      // Subject and body
+      Subject := GetSubject(FirstToContactNo,FilterRecord,EMailTemplateLine);
+      MailBody := GetBodyAndCID(CIDAttachmentTemp, FirstToContactNo, FilterRecord, EMailTemplateHeader, EMailTemplateLine);
+      IF EMailTemplateLine."Mail Format" = EMailTemplateLine."Mail Format"::"Plain Text" THEN
+          DOEMail.SetMailBodyIsHtmlFormatted(FALSE);
+
+      DOEvents.OnPrepareMail(EMailTemplateLine, DOFile, FilterRecord, Recipients, CC, BCC, Subject, MailBody);
+
+      // Recipients
+      DOEMail.SetToRecipients(Recipients);
+      DOEMail.SetCcRecipients(CC);
+      DOEMail.SetBccRecipients(BCC);
+
+      DOEMail.SetFixedCcRecipients(EMailTemplateLine.GetFixedCcRecipients(FilterRecord));
+      DOEMail.SetFixedBccRecipients(EMailTemplateLine.GetFixedBccRecipients(FilterRecord));
+
+      // Attachments
+      DOEMail.SetAttachmentsCopy(DOFile);
+      DOEMail.SetCIDAttachments(CIDAttachmentTemp);
+
+      // Set subject and body
+      DOEMail.SetSubject(Subject);
+      DOEMail.SetMailBody(MailBody);
+
+      // Add E-Mail Template Attachments
+      CASE EMailTemplateHeader."SMTP E-Mail Template" OF
+        EMailTemplateHeader."SMTP E-Mail Template"::Outlook:
+          EMailTemplateAttachment.SETRANGE("Template Type",EMailTemplateAttachment."Template Type"::Outlook);
+        EMailTemplateHeader."SMTP E-Mail Template"::HTML:
+          EMailTemplateAttachment.SETRANGE("Template Type",EMailTemplateAttachment."Template Type"::HTML);
+      END;
+
+      EMailTemplateAttachment.SetTemplateFilter(EMailTemplateLine);
+      EMailTemplateAttachment.SETRANGE(CID,'');
+      IF EMailTemplateAttachment.FINDSET THEN
+        REPEAT
+          EMailTemplateAttachment.CALCFIELDS(Attachment);
+          IF EMailTemplateAttachment.Attachment.HASVALUE THEN BEGIN
+            DOFile.SetFilename(EMailTemplateAttachment."File Name");
+            DOFile."File Blob" := EMailTemplateAttachment.Attachment;
+            DOFile.INSERT(TRUE);
+          END;
+        UNTIL EMailTemplateAttachment.NEXT = 0;
+    END;
+
+    PROCEDURE OpenDOMail@1(Modal@1001 : Boolean);
+    VAR
+      DOEMailPage@1000 : Page 6175343;
+    BEGIN
+      DOEMailPage.SetEMailCU(DOEMail);
+      IF Modal THEN BEGIN
+        COMMIT;
+        DOEMailPage.RUNMODAL
+      END ELSE
+        DOEMailPage.RUN;
+    END;
+
+    PROCEDURE DOMailIsSent@5() : Boolean;
+    BEGIN
+      EXIT(DOEMail.IsSent);
+    END;
+
+    PROCEDURE SendDOMail@2();
+    BEGIN
+      DOEMail.Send;
+    END;
+
+    LOCAL PROCEDURE GetSubject@14(FirstToContactNo@1003 : Code[20];VAR FilterRecord@1002 : RecordRef;EMailTemplateLine@1000 : Record 6175284) : Text;
+    VAR
+      MergeFieldCIDAttachment@1001 : TEMPORARY Record 6175274;
+    BEGIN
+      EXIT(EMailTemplateLine.InsertMergeFields(EMailTemplateLine.GetSubject,FirstToContactNo,FilterRecord,EMailTemplateLine.MailFormatIsHtml,FALSE,MergeFieldCIDAttachment));
+    END;
+
+    LOCAL PROCEDURE GetBodyAndCID@3(VAR CIDAttachmentTemp@1003 : Record 6175274;FirstToContactNo@1001 : Code[20];VAR FilterRecord@1000 : RecordRef;EMailTemplateHeader@1002 : Record 6175283;EMailTemplateLine@1004 : Record 6175284) MailBody : Text;
+    VAR
+      EMailTemplateAttachment@1005 : Record 6175274;
+      TempEmailSignature@1009 : TEMPORARY Record 6175297;
+      EMailSignatureAttachment@1006 : Record 6175298;
+      MergeFieldCIDAttachment@1010 : TEMPORARY Record 6175274;
+      DOEvents@1011 : Codeunit 6175298;
+      ReadStream@1007 : InStream;
+      TextLine@1008 : Text;
+    BEGIN
+
+      // Mail Body
+      CASE EMailTemplateHeader."SMTP E-Mail Template" OF
+        EMailTemplateHeader."SMTP E-Mail Template"::Outlook:
+          BEGIN
+            EMailTemplateAttachment.SETRANGE("Template Type",EMailTemplateAttachment."Template Type"::Outlook);
+            EMailTemplateLine.CALCFIELDS("SMTP E-Mail Template");
+            IF EMailTemplateLine."SMTP E-Mail Template".HASVALUE THEN BEGIN
+              EMailTemplateLine."SMTP E-Mail Template".CREATEINSTREAM(ReadStream);
+              WHILE NOT ReadStream.EOS DO BEGIN
+                ReadStream.READTEXT(TextLine);
+                MailBody += TextLine;
+              END;
+              MailBody := EMailTemplateLine.InsertMergeFields(MailBody,FirstToContactNo,FilterRecord,EMailTemplateLine.MailFormatIsHtml,FALSE,MergeFieldCIDAttachment);
+            END ELSE
+              ERROR(Text001,EMailTemplateLine."E-Mail Template Code",EMailTemplateLine."Language Code");
+          END;
+        EMailTemplateHeader."SMTP E-Mail Template"::HTML:
+          BEGIN
+            EMailTemplateAttachment.SETRANGE("Template Type",EMailTemplateAttachment."Template Type"::HTML);
+
+            IF EMailTemplateLine."Mail Format" = EMailTemplateLine."Mail Format"::"Plain Text" THEN
+              MailBody := EMailTemplateLine.GetPlainTextEmailBody()
+            ELSE
+              MailBody := EMailTemplateLine.GetHTMLTemplate();
+
+            IF MailBody <> '' THEN BEGIN
+              DOEvents.OnBeforeInsertSignature(EMailTemplateLine,MailBody,FirstToContactNo,FilterRecord,EMailTemplateLine.MailFormatIsHtml,MergeFieldCIDAttachment);
+              MailBody := EMailTemplateLine.InsertAndGetSignatures(MailBody, TempEmailSignature);
+              MailBody := EMailTemplateLine.InsertMergeFields(MailBody,FirstToContactNo,FilterRecord,EMailTemplateLine.MailFormatIsHtml,FALSE,MergeFieldCIDAttachment)
+            END ELSE
+              ERROR(Text001,EMailTemplateLine."E-Mail Template Code",EMailTemplateLine."Language Code");
+          END;
+      END;
+
+      IF EMailTemplateLine."Mail Format" = EMailTemplateLine."Mail Format"::"Plain Text" THEN
+        EXIT;
+
+      // CID Attachemnts from Merge Fields
+      IF MergeFieldCIDAttachment.FINDSET THEN
+        REPEAT
+          MergeFieldCIDAttachment.CALCFIELDS(Attachment);
+          IF MergeFieldCIDAttachment.Attachment.HASVALUE THEN BEGIN
+            CIDAttachmentTemp := MergeFieldCIDAttachment;
+            CIDAttachmentTemp.INSERT;
+          END;
+        UNTIL MergeFieldCIDAttachment.NEXT = 0;
+
+      // CID Attachments from template
+      EMailTemplateAttachment.SetTemplateFilter(EMailTemplateLine);
+      EMailTemplateAttachment.SETFILTER(CID,'<>%1','');
+      IF EMailTemplateAttachment.FINDSET THEN
+        REPEAT
+          EMailTemplateAttachment.CALCFIELDS(Attachment);
+          IF EMailTemplateAttachment.Attachment.HASVALUE THEN BEGIN
+            CIDAttachmentTemp := EMailTemplateAttachment;
+            CIDAttachmentTemp.INSERT;
+          END;
+        UNTIL EMailTemplateAttachment.NEXT = 0;
+
+      // CID Attachments from signatures
+      IF TempEmailSignature.FINDSET THEN
+        REPEAT
+          TempEmailSignature.GetAttachments(EMailSignatureAttachment);
+          IF EMailSignatureAttachment.FINDSET THEN
+            REPEAT
+              EMailSignatureAttachment.CALCFIELDS(Attachment);
+              IF EMailSignatureAttachment.Attachment.HASVALUE THEN BEGIN
+                CIDAttachmentTemp.Attachment := EMailSignatureAttachment.Attachment;
+                CIDAttachmentTemp."File Name" := EMailSignatureAttachment."File Name";
+                CIDAttachmentTemp."Content Type" := EMailSignatureAttachment.GetContentType;
+                CIDAttachmentTemp.CID := EMailSignatureAttachment.CID;
+                CIDAttachmentTemp.INSERT(TRUE);
+              END;
+            UNTIL EMailSignatureAttachment.NEXT = 0;
+        UNTIL TempEmailSignature.NEXT = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

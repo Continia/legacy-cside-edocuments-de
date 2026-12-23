@@ -1,0 +1,519 @@
+OBJECT Codeunit 6225504 CTS-CDN XML Structure XSD Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-04-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      XsdDependencyXmlNSManagers@1003 : ARRAY [20] OF Codeunit 6225400;
+      XsdDependencyXMLs@1001 : ARRAY [20] OF Codeunit 6192820;
+      XsdPrefixIndexMappingBuffer@1002 : TEMPORARY Record 823;
+      DocumentNodeMissingErr@1000 : TextConst 'DAN=Prim‘r XML-strukturnode blev ikke fundet.;DEU=Der Hauptknoten der XML-Struktur wurde nicht gefunden.;ENU=Main XML structure node was not found.;ESP=No se encontr¢ el nodo de estructura XML principal.;FIN=XML-rakenteen p„„solmukohtaa ei l”ytynyt.;FRA=Le noud de structure XML principal est introuvable.;NLD=Hoofdknooppunt XML-structuur is niet gevonden.;NOR=Hovednoden for XML-struktur ble ikke funnet.;PLK=Nie znaleziono gˆ¢wnego w©zˆa struktury XML.;SVE=Huvudnoden f”r XML-struktur hittades inte.;PTG=O n¢ da estrutura XML principal nÆo foi encontrado.';
+      EmptyGuid@1004 : GUID;
+      TargetNamespaceName@1005 : Text;
+
+    PROCEDURE ImportXMLStructureFromXSD@2(StructureCode@6225500 : Code[20];StructureURL@6225501 : Text);
+    VAR
+      XmlStructureMgt@1010 : Codeunit 6225501;
+      MainXmlNSManager@1008 : Codeunit 6225400;
+      MainStructureXML@6225504 : Codeunit 6192820;
+      MainSchemaNode@1000 : Codeunit 6192821;
+      I@6225508 : Integer;
+      NameSpacesBuffer@1001 : TEMPORARY Record 823;
+      NameSpaces@1006 : Codeunit 6192824;
+      NSAttribute@1005 : Codeunit 6192823;
+      DocumentNode@1004 : Codeunit 6192821;
+      XMLStructure@1003 : Record 6225501;
+      StructureRefs@1002 : Record 6225502;
+      XMLStructureSetup@1007 : Record 6225504;
+      XsdComlexTypesUsedBuffer@1009 : TEMPORARY Record 823;
+      SequenceNo@1011 : Integer;
+      TargetNamespaceValue@1012 : Text;
+    BEGIN
+      IF NOT XMLStructureSetup.GET(StructureCode) THEN BEGIN
+        XMLStructureSetup.INIT;
+        XMLStructureSetup.Code := StructureCode;
+        XMLStructureSetup.INSERT;
+      END;
+      XMLStructure.SETRANGE(Code,StructureCode);
+      XMLStructure.DELETEALL;
+      StructureRefs.SETRANGE("XML Structure Code",StructureCode);
+      StructureRefs.DELETEALL;
+
+      XmlStructureMgt.DownloadStructureXML(MainStructureXML,StructureURL);
+
+      // First we read the Namespaces
+      MainXmlNSManager.CreateNamespaceManager(MainStructureXML);
+      MainStructureXML.CreateNamespaceManager();
+      MainStructureXML.SelectSingleNode(MainSchemaNode, '/xsd:schema');
+      MainSchemaNode.GetAttributes(NameSpaces);
+      FOR I := 0 TO NameSpaces.Count - 1 DO BEGIN
+        NameSpaces.Item(NSAttribute,I);
+        IF STRPOS(NSAttribute.GetName(),'xmlns:') = 1 THEN BEGIN // Stores only namespaces with prefixes
+          NameSpacesBuffer.AddNewEntry(COPYSTR(NSAttribute.GetName,7),NSAttribute.GetValue); // removing first 6 characters from namespace name to extract only prefix
+          XMLStructure.AddNewNSStructure(StructureCode,COPYSTR(NSAttribute.GetName,7),NSAttribute.GetValue,SequenceNo);
+        END;
+        IF NSAttribute.GetName() = 'targetNamespace' THEN
+          TargetNamespaceValue := NSAttribute.GetValue();
+      END;
+      IF XMLStructure.GetNSStructureEntryByValue(StructureCode,TargetNamespaceValue) THEN BEGIN
+        TargetNamespaceName := XMLStructure."Node Name";
+      END ELSE BEGIN
+        TargetNamespaceName := 'ubl';
+        XMLStructure.AddNewNSStructure(StructureCode,TargetNamespaceName,NSAttribute.GetValue,SequenceNo);
+      END;
+      XMLStructure."Document Namespace" := TRUE;
+      XMLStructure.MODIFY;
+
+      // Load XSD dependencies
+      LoadXsdDependency(StructureURL,TargetNamespaceName);
+
+      // Read Document
+      MainStructureXML.SelectSingleNode(DocumentNode,'/xsd:schema/xsd:element');
+
+      IF DocumentNode.IsClear THEN
+        ERROR(DocumentNodeMissingErr);
+
+      ReadXsdElement(MainXmlNSManager,MainStructureXML,StructureCode,EmptyGuid,DocumentNode,'',-1,TargetNamespaceName,XsdComlexTypesUsedBuffer,SequenceNo);
+    END;
+
+    PROCEDURE LoadXsdWithDependencies@58(XsdStructureURL@1000 : Text);
+    BEGIN
+      LoadXsdDependency(XsdStructureURL,'');
+    END;
+
+    LOCAL PROCEDURE LoadXsdDependencies@12(VAR XsdXmlDocument@1000 : Codeunit 6192820;VAR NameSpacesBuffer@1001 : TEMPORARY Record 823;XmlDocUrl@1009 : Text);
+    VAR
+      ImportNodeList@1002 : Codeunit 6192822;
+      ImportNode@1003 : Codeunit 6192821;
+      I@1004 : Integer;
+      ImportNamespace@1005 : Text;
+      ImportSchemaLocation@1006 : Text;
+      FileManagement@1007 : Codeunit 419;
+      DependencyURL@1008 : Text;
+    BEGIN
+      XsdXmlDocument.SelectNodes(ImportNodeList,'/xsd:schema/xsd:import');
+      FOR I := 0 TO ImportNodeList.Count - 1 DO BEGIN
+        ImportNodeList.GetItem(ImportNode,I);
+        ImportNamespace := ImportNode.GetNodeAttribAsText('namespace');
+        ImportSchemaLocation := ImportNode.GetNodeAttribAsText('schemaLocation');
+        NameSpacesBuffer.SETFILTER(Value,ImportNamespace);
+        IF NameSpacesBuffer.FINDFIRST THEN BEGIN
+          IF GetXsdDependencyDocIndex(NameSpacesBuffer.Name) = 0 THEN BEGIN
+            DependencyURL := ResolveUrlPath(XmlDocUrl,ImportSchemaLocation);
+            LoadXsdDependency(DependencyURL,NameSpacesBuffer.Name);
+          END;
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE LoadXsdDependency@44(XmlDocUrl@1000 : Text;NameSpacePrefix@1007 : Text);
+    VAR
+      XmlStructureMgt@1008 : Codeunit 6225501;
+      MainSchemaNode@1004 : Codeunit 6192821;
+      NameSpaces@1002 : Codeunit 6192824;
+      i@1003 : Integer;
+      NSAttribute@1005 : Codeunit 6192823;
+      NameSpacesBuffer@1006 : TEMPORARY Record 823;
+      XsdDependencyDocIndex@1001 : Integer;
+    BEGIN
+      XsdPrefixIndexMappingBuffer.AddNewEntry(NameSpacePrefix,''); // Index is the ID of buffer record which is auto-generated
+      XsdDependencyDocIndex := GetXsdDependencyDocIndex(NameSpacePrefix);
+      XmlStructureMgt.DownloadStructureXML(XsdDependencyXMLs[XsdDependencyDocIndex],XmlDocUrl);
+
+      // Read Namespaces
+      XsdDependencyXmlNSManagers[XsdDependencyDocIndex].CreateNamespaceManager(XsdDependencyXMLs[XsdDependencyDocIndex]);
+      XsdDependencyXMLs[XsdDependencyDocIndex].CreateNamespaceManager();
+      XsdDependencyXMLs[XsdDependencyDocIndex].SelectSingleNode(MainSchemaNode, '/xsd:schema');
+      MainSchemaNode.GetAttributes(NameSpaces);
+      FOR i := 0 TO NameSpaces.Count - 1 DO BEGIN
+        NameSpaces.Item(NSAttribute,i);
+        IF STRPOS(NSAttribute.GetName(),'xmlns:') = 1 THEN  // Stores only namespaces with prefixes
+          NameSpacesBuffer.AddNewEntry(COPYSTR(NSAttribute.GetName,7),NSAttribute.GetValue); // removing first 6 characters from namespace name to extract only prefix
+      END;
+
+      // Load XSD dependencies
+      LoadXsdDependencies(XsdDependencyXMLs[XsdDependencyDocIndex],NameSpacesBuffer,XmlDocUrl);
+    END;
+
+    LOCAL PROCEDURE ReadXsdElement@14(VAR XmlNSManager@1020 : Codeunit 6225400;StructureXML@1019 : Codeunit 6192820;StructureCode@1007 : Code[20];ParentEntryId@1001 : GUID;VAR ElementNode@1002 : Codeunit 6192821;ParentXMLPath@1013 : Text;Depth@1016 : Integer;NameSpacePrefix@1006 : Text;VAR ParentXsdComlexTypesUsedBuffer@1025 : TEMPORARY Record 823;VAR SequenceNo@1000 : Integer);
+    VAR
+      ChildElementNodeList@1003 : Codeunit 6192822;
+      ChildElementNode@1023 : Codeunit 6192821;
+      ChildElementRefNode@1012 : Codeunit 6192821;
+      TempNode@1009 : Codeunit 6192821;
+      IncludeElementNode@1015 : Codeunit 6192821;
+      IncludeStructureXML@1014 : Codeunit 6192820;
+      CurrentStructure@6225500 : Record 6225501;
+      StructureRefs@6225501 : Record 6225502;
+      I@1004 : Integer;
+      Cardinality@1010 : Text;
+      Saved@1011 : Boolean;
+      ElementName@1008 : Text;
+      XsdComplexType@1005 : Text;
+      ElementComplexTypeNode@1018 : Codeunit 6192821;
+      ChildElementRef@1017 : Text;
+      ChildElementPrefix@1021 : Text;
+      ChildElementName@1022 : Text;
+      XsdComlexTypesUsedBuffer@1026 : TEMPORARY Record 823;
+      XsdElementAttributesNodeList@1024 : Codeunit 6192822;
+      XsdElementAttribute@1027 : Codeunit 6192821;
+      HasAttributes@1028 : Boolean;
+    BEGIN
+      CopyBuffer(ParentXsdComlexTypesUsedBuffer,XsdComlexTypesUsedBuffer);
+      XsdComplexType := ElementNode.GetNodeAttribAsText('type');
+      IF (XsdComplexType <> '') AND NOT AddUsedXsdType(XsdComlexTypesUsedBuffer,XsdComplexType) THEN
+        EXIT;
+
+      SequenceNo += 1;
+      CurrentStructure.INIT;
+
+      CurrentStructure.Code := StructureCode;
+      CurrentStructure."Entry ID" := CREATEGUID();
+      CurrentStructure.Sequence := SequenceNo;
+      CurrentStructure.INSERT;
+
+      CurrentStructure.Type := CurrentStructure.Type::Node;
+      CurrentStructure."Parent Entry ID" := ParentEntryId;
+      IF ParentEntryId <> EmptyGuid THEN
+        CurrentStructure."Line Child Node" := CurrentStructure.IsLineChild;
+
+      ParentEntryId := CurrentStructure."Entry ID";
+      Depth += 1;
+      CurrentStructure.Depth := Depth;
+      CurrentStructure."Node Name" := ElementNode.GetNodeAttribAsText('name');
+
+      ElementName := JoinNameWithPrefix(NameSpacePrefix,ElementNode.GetNodeAttribAsText('name'));
+      CurrentStructure."XML Path" := STRSUBSTNO('%1/%2',ParentXMLPath,ElementName);
+      ParentXMLPath := CurrentStructure."XML Path";
+
+      CurrentStructure.SetCardinality('');
+      IF ElementNode.HasAttribute('minOccurs') THEN
+        CurrentStructure."Minimum Occurrence" := ElementNode.GetNodeAttribAsInteger('minOccurs');
+      IF ElementNode.HasAttribute('maxOccurs') THEN
+        IF ElementNode.GetNodeAttribAsText('maxOccurs') <> 'unbounded' THEN
+          CurrentStructure."Maximum Occurrence" := ElementNode.GetNodeAttribAsInteger('maxOccurs');
+      IF (CurrentStructure."Maximum Occurrence" > 1) OR (CurrentStructure."Maximum Occurrence" = 0) THEN
+        CurrentStructure.Type := CurrentStructure.Type::NodeList;
+
+      CurrentStructure."Format Identifier" := CurrentStructure.IsFormatIdentifier(ElementName);
+      IF CurrentStructure."Format Identifier" THEN
+        CurrentStructure."Identification Points" := 100;
+
+      IF CurrentStructure.Type = CurrentStructure.Type::NodeList THEN
+        CurrentStructure."Line Node" := CurrentStructure.IsLineNode(ElementName);
+
+      StructureXML.SelectSingleNode(ElementComplexTypeNode,STRSUBSTNO('/xsd:schema/xsd:complexType[@name=''%1'']',GetElementNameWithoutNsPrefix(XsdComplexType)));
+      IF NOT ElementComplexTypeNode.IsClear THEN BEGIN
+        // When described in separate ComplexType
+      END ELSE BEGIN
+        // When described in child node
+        ElementNode.SetNameSpaceManager(XmlNSManager);
+        ElementNode.SelectSingleNode(ElementComplexTypeNode,'xsd:complexType');
+      END;
+      ElementComplexTypeNode.SetNameSpaceManager(XmlNSManager);
+      //ElementComplexTypeNode.SelectSingleNode(TempNode, 'xsd:annotation/xsd:documentation/ccts:Component/ccts:Definition');
+      //IF NOT TempNode.IsClear THEN
+      //  CurrentStructure.SetDescription(TempNode.InnerText);
+      CurrentStructure.MODIFY;
+
+      HasAttributes := GetAttributeListFromXsd(XsdElementAttributesNodeList,ElementName);
+      IF NOT HasAttributes THEN
+        HasAttributes := GetAttributeListFromCurrentElement(XmlNSManager,XsdElementAttributesNodeList,ElementComplexTypeNode);
+      IF HasAttributes THEN
+        FOR I := 0 TO XsdElementAttributesNodeList.Count - 1 DO BEGIN
+          XsdElementAttributesNodeList.GetItem(XsdElementAttribute,I);
+          ReadXsdAttribute(StructureXML,StructureCode,ParentEntryId,XsdElementAttribute,ParentXMLPath,Depth,ChildElementPrefix,SequenceNo);
+        END;
+
+      ElementComplexTypeNode.SelectSingleNode(TempNode, 'xsd:sequence');
+      IF NOT TempNode.IsClear THEN BEGIN
+        ElementComplexTypeNode.SelectNodes(ChildElementNodeList,'xsd:sequence/xsd:element|xsd:sequence/xsd:choice/xsd:element|xsd:sequence/xsd:sequence/xsd:element');
+        FOR I := 0 TO ChildElementNodeList.Count - 1 DO BEGIN
+          ChildElementNodeList.GetItem(ChildElementNode,I);
+          ChildElementRef := ChildElementNode.GetNodeAttribAsText('ref');
+          ParseNodeNameAndPrefixFromRef(ChildElementRef,ChildElementPrefix,ChildElementName,NameSpacePrefix);
+          IF ChildElementPrefix <> TargetNamespaceName THEN BEGIN
+            XsdDependencyXMLs[GetXsdDependencyDocIndex(ChildElementPrefix)].SelectSingleNode(ChildElementRefNode,STRSUBSTNO('/xsd:schema/xsd:element[@name=''%1'']',ChildElementName));
+            ReadXsdElement(XmlNSManager,XsdDependencyXMLs[GetXsdDependencyDocIndex(ChildElementPrefix)],StructureCode,ParentEntryId,ChildElementRefNode,ParentXMLPath,Depth,ChildElementPrefix,XsdComlexTypesUsedBuffer,SequenceNo);
+          END ELSE BEGIN
+            ChildElementRefNode := ChildElementNode;
+            ReadXsdElement(XmlNSManager,StructureXML,StructureCode,ParentEntryId,ChildElementRefNode,ParentXMLPath,Depth,ChildElementPrefix,XsdComlexTypesUsedBuffer,SequenceNo);
+          END;
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE ReadXsdAttribute@27(StructureXML@1019 : Codeunit 6192820;StructureCode@1007 : Code[20];ParentEntryId@1001 : GUID;VAR XsdElementAttribute@1002 : Codeunit 6192821;ParentXMLPath@1013 : Text;Depth@1016 : Integer;NameSpacePrefix@1006 : Text;VAR SequenceNo@1000 : Integer);
+    VAR
+      CurrentStructure@1004 : Record 6225501;
+    BEGIN
+      SequenceNo += 1;
+      CurrentStructure.INIT;
+
+      CurrentStructure.Code := StructureCode;
+      CurrentStructure."Entry ID" := CREATEGUID();
+      CurrentStructure.Sequence := SequenceNo;
+      CurrentStructure.INSERT;
+
+      CurrentStructure.Type := CurrentStructure.Type::Attribute;
+      CurrentStructure."Parent Entry ID" := ParentEntryId;
+      IF ParentEntryId <> EmptyGuid THEN
+        CurrentStructure."Line Child Node" := CurrentStructure.IsLineChild;
+
+      ParentEntryId := CurrentStructure."Entry ID";
+      Depth += 1;
+      CurrentStructure.Depth := Depth;
+      CurrentStructure."Node Name" := XsdElementAttribute.GetNodeAttribAsText('name');
+
+      CurrentStructure."XML Path" := STRSUBSTNO('%1/%2',ParentXMLPath,XsdElementAttribute.GetNodeAttribAsText('name'));
+      ParentXMLPath := CurrentStructure."XML Path";
+
+      CurrentStructure.SetCardinality('');
+      CASE XsdElementAttribute.GetNodeAttribAsText('use') OF
+        'required':
+          CurrentStructure."Minimum Occurrence" := 1;
+        'optional':
+          CurrentStructure."Minimum Occurrence" := 0;
+      END;
+      CurrentStructure."Maximum Occurrence" := 1;
+      CurrentStructure.MODIFY;
+    END;
+
+    LOCAL PROCEDURE GetXsdDependencyDocIndex@48(Prefix@1000 : Text) Index : Integer;
+    BEGIN
+      XsdPrefixIndexMappingBuffer.SETRANGE(Name,Prefix);
+      IF XsdPrefixIndexMappingBuffer.FINDFIRST THEN
+        Index := XsdPrefixIndexMappingBuffer.ID
+      ELSE
+        Index := 0;
+      XsdPrefixIndexMappingBuffer.SETRANGE(Name);
+    END;
+
+    LOCAL PROCEDURE AddUsedXsdType@21(VAR XsdComlexTypesUsedBuffer@1000 : TEMPORARY Record 823;XsdComplexType@1001 : Text) : Boolean;
+    BEGIN
+      XsdComlexTypesUsedBuffer.SETRANGE(Name,XsdComplexType);
+      IF XsdComlexTypesUsedBuffer.FINDFIRST THEN
+        EXIT(FALSE);
+      XsdComlexTypesUsedBuffer.SETRANGE(Name);
+      XsdComlexTypesUsedBuffer.AddNewEntry(XsdComplexType,'');
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE GetElementFromXsd@8(VAR XsdElementNode@1000 : Codeunit 6192821;ParentElementName@1001 : Text;CurrentElementName@1002 : Text);
+    VAR
+      ParentXsdElementNode@1003 : Codeunit 6192821;
+      ParentXsdElementType@1004 : Text;
+    BEGIN
+      IF ParentElementName = '' THEN
+        EXIT;
+
+      // Get Parent XSD element
+      XsdDependencyXMLs[GetXsdDependencyDocIndex(GetNsPrefix(ParentElementName))].SelectSingleNode(ParentXsdElementNode,STRSUBSTNO('/xsd:schema/xsd:element[@name=''%1'']',GetElementNameWithoutNsPrefix(ParentElementName)));
+      ParentXsdElementType := ParentXsdElementNode.GetNodeAttribAsText('type');
+
+      XsdDependencyXMLs[GetXsdDependencyDocIndex(GetNsPrefix(ParentElementName))].SelectSingleNode(XsdElementNode,STRSUBSTNO('/xsd:schema/xsd:complexType[@name=''%1'']/xsd:sequence/xsd:element[@ref=''%2'']',ParentXsdElementType,CurrentElementName));
+    END;
+
+    PROCEDURE GetElementListFromXsd@95(VAR XsdElementNodeList@1000 : Codeunit 6192822;ParentElementName@1001 : Text);
+    VAR
+      ParentXsdElementNode@1003 : Codeunit 6192821;
+      ParentXsdElementType@1004 : Text;
+    BEGIN
+      IF ParentElementName = '' THEN
+        EXIT;
+
+      // Get Parent XSD element
+      XsdDependencyXMLs[GetXsdDependencyDocIndex(GetNsPrefix(ParentElementName))].SelectSingleNode(ParentXsdElementNode,STRSUBSTNO('/xsd:schema/xsd:element[@name=''%1'']',GetElementNameWithoutNsPrefix(ParentElementName)));
+      ParentXsdElementType := ParentXsdElementNode.GetNodeAttribAsText('type');
+
+      XsdDependencyXMLs[GetXsdDependencyDocIndex(GetNsPrefix(ParentElementName))].SelectNodes(XsdElementNodeList,STRSUBSTNO('/xsd:schema/xsd:complexType[@name=''%1'']/xsd:sequence/xsd:element',ParentXsdElementType));
+    END;
+
+    PROCEDURE GetAttributeListFromCurrentElement@25(VAR XmlNSManager@1001 : Codeunit 6225400;VAR XsdElementAttributesNodeList@1000 : Codeunit 6192822;CurrentElementComplexTypeNode@1003 : Codeunit 6192821) : Boolean;
+    VAR
+      ParentXsdElementType@1004 : Text;
+      ExtensionXsdNode@1002 : Codeunit 6192821;
+      temptext@1005 : Text;
+    BEGIN
+      // Get XSD element
+      CurrentElementComplexTypeNode.SelectSingleNode(ExtensionXsdNode,'xsd:simpleContent/xsd:extension');
+      IF NOT ExtensionXsdNode.IsClear THEN BEGIN
+        ExtensionXsdNode.SetNameSpaceManager(XmlNSManager);
+        ExtensionXsdNode.SelectNodes(XsdElementAttributesNodeList,'xsd:attribute');
+        IF XsdElementAttributesNodeList.Count = 0 THEN
+          EXIT(GetAttributeListFromDependencyBaseType(XsdElementAttributesNodeList,ExtensionXsdNode.GetNodeAttribAsText('base')))
+        ELSE
+          EXIT(TRUE);
+      END;
+    END;
+
+    PROCEDURE GetAttributeFromXsd@3(VAR XsdElementAttributeNode@1000 : Codeunit 6192821;ElementName@1001 : Text;AttributeName@1005 : Text);
+    VAR
+      XsdElementAttributesNodeList@1006 : Codeunit 6192822;
+      I@1002 : Integer;
+    BEGIN
+      GetAttributeListFromXsd(XsdElementAttributesNodeList,ElementName);
+      FOR I := 0 TO XsdElementAttributesNodeList.Count - 1 DO BEGIN
+        XsdElementAttributesNodeList.GetItem(XsdElementAttributeNode,I);
+        IF XsdElementAttributeNode.GetNodeAttribAsText('name') = AttributeName THEN
+          EXIT;
+        END;
+      CLEAR(XsdElementAttributeNode);
+    END;
+
+    PROCEDURE GetAttributeListFromXsd@121(VAR XsdElementAttributesNodeList@1000 : Codeunit 6192822;ElementName@1001 : Text) : Boolean;
+    VAR
+      ParentXsdElementNode@1003 : Codeunit 6192821;
+      ParentXsdElementType@1004 : Text;
+      ExtensionXsdNode@1002 : Codeunit 6192821;
+    BEGIN
+      IF ElementName = '' THEN
+        EXIT;
+
+      // Get XSD element
+      XsdDependencyXMLs[GetXsdDependencyDocIndex(GetNsPrefix(ElementName))].SelectSingleNode(ParentXsdElementNode,STRSUBSTNO('/xsd:schema/xsd:element[@name=''%1'']',GetElementNameWithoutNsPrefix(ElementName)));
+      IF ParentXsdElementNode.IsClear() THEN
+        EXIT(FALSE);
+      IF NOT ParentXsdElementNode.HasAttribute('type') THEN
+        EXIT(FALSE);
+      ParentXsdElementType := ParentXsdElementNode.GetNodeAttribAsText('type');
+
+      XsdDependencyXMLs[GetXsdDependencyDocIndex(GetNsPrefix(ElementName))].SelectSingleNode(ExtensionXsdNode,STRSUBSTNO('/xsd:schema/xsd:complexType[@name=''%1'']/xsd:simpleContent/xsd:extension',ParentXsdElementType));
+      ExtensionXsdNode.SetNameSpaceManager(XsdDependencyXmlNSManagers[GetXsdDependencyDocIndex(GetNsPrefix(ElementName))]);
+      ExtensionXsdNode.SelectNodes(XsdElementAttributesNodeList,'xsd:attribute');
+      IF XsdElementAttributesNodeList.Count = 0 THEN
+        GetAttributeListFromDependencyBaseType(XsdElementAttributesNodeList,ExtensionXsdNode.GetNodeAttribAsText('base'));
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE GetAttributeListFromDependencyBaseType@13(VAR XsdElementAttributesNodeList@1001 : Codeunit 6192822;BaseType@1000 : Text) : Boolean;
+    VAR
+      ExtensiontRestrictionXsdNode@1002 : Codeunit 6192821;
+    BEGIN
+      IF BaseType = '' THEN
+        EXIT;
+
+      IF NOT GetExtensionRestrictionFromDependency(ExtensiontRestrictionXsdNode,BaseType) THEN
+        EXIT;
+      ExtensiontRestrictionXsdNode.SelectNodes(XsdElementAttributesNodeList,'xsd:attribute');
+      IF XsdElementAttributesNodeList.Count = 0 THEN
+        EXIT(GetAttributeListFromDependencyBaseType(XsdElementAttributesNodeList,ExtensiontRestrictionXsdNode.GetNodeAttribAsText('base')))
+      ELSE
+        EXIT(TRUE)
+    END;
+
+    PROCEDURE GetElementDataTypeFromXsd@1(ElementName@1001 : Text) : Text;
+    VAR
+      ElementType@1000 : Text;
+      ElementNode@1002 : Codeunit 6192821;
+    BEGIN
+      IF ElementName = '' THEN
+        EXIT;
+
+      XsdDependencyXMLs[GetXsdDependencyDocIndex(GetNsPrefix(ElementName))].SelectSingleNode(ElementNode,STRSUBSTNO('/xsd:schema/xsd:element[@name=''%1'']',GetElementNameWithoutNsPrefix(ElementName)));
+      ElementType := ElementNode.GetNodeAttribAsText('type');
+
+      EXIT(GetElementDataTypeFromBase(JoinNameWithPrefix(GetNsPrefix(ElementName),ElementType)));
+    END;
+
+    LOCAL PROCEDURE GetElementDataTypeFromBase@15(BaseType@1000 : Text) : Text;
+    VAR
+      ExtensiontRestrictionXsdNode@1001 : Codeunit 6192821;
+      DependencyBaseType@1002 : Text;
+    BEGIN
+      IF NOT GetExtensionRestrictionFromDependency(ExtensiontRestrictionXsdNode,BaseType) THEN
+        EXIT('');
+      DependencyBaseType := ExtensiontRestrictionXsdNode.GetNodeAttribAsText('base');
+      IF (DependencyBaseType = '') OR (STRPOS(DependencyBaseType,'udt:') <> 0) THEN
+        EXIT(GetElementNameWithoutNsPrefix(DependencyBaseType));
+      EXIT(GetElementDataTypeFromBase(DependencyBaseType));
+    END;
+
+    LOCAL PROCEDURE GetExtensionRestrictionFromDependency@7(VAR ExtensiontRestrictionXsdNode@1000 : Codeunit 6192821;BaseType@1001 : Text) : Boolean;
+    BEGIN
+      XsdDependencyXMLs[GetXsdDependencyDocIndex(GetNsPrefix(BaseType))].SelectSingleNode(ExtensiontRestrictionXsdNode,STRSUBSTNO('/xsd:schema/xsd:complexType[@name=''%1'']/xsd:simpleContent/xsd:extension',GetElementNameWithoutNsPrefix(BaseType)));
+      IF NOT ExtensiontRestrictionXsdNode.IsClear() THEN BEGIN
+        ExtensiontRestrictionXsdNode.SetNameSpaceManager(XsdDependencyXmlNSManagers[GetXsdDependencyDocIndex(GetNsPrefix(BaseType))]);
+      END ELSE BEGIN
+        XsdDependencyXMLs[GetXsdDependencyDocIndex(GetNsPrefix(BaseType))].SelectSingleNode(ExtensiontRestrictionXsdNode,STRSUBSTNO('/xsd:schema/xsd:complexType[@name=''%1'']/xsd:simpleContent/xsd:restriction',GetElementNameWithoutNsPrefix(BaseType)));
+        IF NOT ExtensiontRestrictionXsdNode.IsClear THEN BEGIN
+          ExtensiontRestrictionXsdNode.SetNameSpaceManager(XsdDependencyXmlNSManagers[GetXsdDependencyDocIndex(GetNsPrefix(BaseType))]);
+        END;
+      END;
+      EXIT(NOT ExtensiontRestrictionXsdNode.IsClear);
+    END;
+
+    LOCAL PROCEDURE ResolveUrlPath@37(CurrentDocUrl@1000 : Text;RelativePath@1001 : Text) : Text;
+    VAR
+      XmlStructureMgt@1003 : Codeunit 6225501;
+      BaseUrl@1002 : Text;
+    BEGIN
+      IF STRPOS(RelativePath,'http') = 1 THEN
+        EXIT(RelativePath);
+      BaseUrl := COPYSTR(CurrentDocUrl,1,XmlStructureMgt.LastIndexOf(CurrentDocUrl,'/',TRUE)-1);
+      WHILE (STRPOS(RelativePath,'../') = 1) DO BEGIN
+        RelativePath := COPYSTR(RelativePath,4);
+        BaseUrl := COPYSTR(BaseUrl,1,XmlStructureMgt.LastIndexOf(BaseUrl,'/',TRUE)-1);
+      END;
+      EXIT(STRSUBSTNO('%1/%2',BaseUrl,RelativePath));
+    END;
+
+    LOCAL PROCEDURE CopyBuffer@30(VAR FromBuffer@1000 : TEMPORARY Record 823;VAR ToBuffer@1001 : TEMPORARY Record 823);
+    BEGIN
+      IF NOT FromBuffer.FINDSET THEN
+        EXIT;
+      REPEAT
+        ToBuffer.INIT;
+        ToBuffer.TRANSFERFIELDS(FromBuffer);
+        ToBuffer.INSERT;
+      UNTIL FromBuffer.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE ParseNodeNameAndPrefixFromRef@23(ElementRef@1000 : Text;VAR Prefix@1001 : Text;VAR Name@1002 : Text;ParentPrefix@1003 : Text);
+    BEGIN
+      IF STRPOS(ElementRef,':') > 0 THEN BEGIN
+        Prefix := COPYSTR(ElementRef,1,STRPOS(ElementRef,':')-1);
+        Name := COPYSTR(ElementRef,STRPOS(ElementRef,':')+1);
+      END ELSE BEGIN
+        Prefix := ParentPrefix;
+        Name := ElementRef;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetNsPrefix@63(ElementName@1000 : Text) : Text;
+    BEGIN
+      IF STRPOS(ElementName,':') > 0 THEN
+        EXIT(COPYSTR(ElementName,1,STRPOS(ElementName,':')-1));
+    END;
+
+    LOCAL PROCEDURE GetElementNameWithoutNsPrefix@64(ElementName@1000 : Text) : Text;
+    BEGIN
+      IF STRPOS(ElementName,':') > 0 THEN
+        EXIT(COPYSTR(ElementName,STRPOS(ElementName,':')+1))
+      ELSE
+        EXIT(ElementName);
+    END;
+
+    LOCAL PROCEDURE JoinNameWithPrefix@4(Prefix@1000 : Text;Name@1001 : Text) : Text;
+    BEGIN
+      IF Prefix <> '' THEN
+        EXIT(STRSUBSTNO('%1:%2',Prefix,Name));
+      EXIT(Name);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

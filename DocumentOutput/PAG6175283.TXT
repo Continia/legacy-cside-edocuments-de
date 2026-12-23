@@ -1,0 +1,342 @@
+OBJECT Page 6175283 CDO Recipient Setup Wizard
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=11:24:18;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Opsëtning af modtagere;
+               DEU=EmpfÑngereinrichtung;
+               ENU=Recipient Setup;
+               ESP=Recipient Setup;
+               FRA=Configuration destinataire;
+               NLD=Ontvangers instellingen;
+               NOR=Mottaker oppsett;
+               SVE=MottagareinstÑllningar];
+    SourceTable=Table6175315;
+    PageType=NavigatePage;
+    SourceTableTemporary=Yes;
+    OnOpenPage=BEGIN
+                 CurrStepNo := 0;
+                 NextEnable  := TRUE;
+                 ShowStep(TRUE);
+
+                 IF "E-Mail Address Field" = '' THEN
+                   UseRecipientTable := TRUE
+                 ELSE
+                   UseTableField := TRUE;
+               END;
+
+    ActionList=ACTIONS
+    {
+      { 8       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 11      ;1   ;Action    ;
+                      Name=BackActionAction;
+                      CaptionML=[DAN=&Tilbage;
+                                 DEU=&ZurÅck;
+                                 ENU=&Back;
+                                 ESP=&Atr†s;
+                                 FRA=&Retourner;
+                                 NLD=Terug;
+                                 NOR=&Tilbake;
+                                 SVE=&Tillbaka];
+                      Enabled=BackEnable;
+                      InFooterBar=Yes;
+                      Image=PreviousRecord;
+                      OnAction=BEGIN
+                                 BackAction();
+                               END;
+                                }
+      { 10      ;1   ;Action    ;
+                      Name=NextActionAction;
+                      CaptionML=[DAN=&Nëste;
+                                 DEU=&NÑchster;
+                                 ENU=&Next;
+                                 ESP=&Siguiente;
+                                 FRA=&Suivant;
+                                 NLD=Volgende;
+                                 NOR=&Neste;
+                                 SVE=NÑsta];
+                      Enabled=NextEnable;
+                      InFooterBar=Yes;
+                      Image=NextRecord;
+                      OnAction=BEGIN
+                                 NextAction();
+                               END;
+                                }
+      { 9       ;1   ;Action    ;
+                      Name=FinishActionAction;
+                      CaptionML=[DAN=&Udfõr;
+                                 DEU=&Ende;
+                                 ENU=&Finish;
+                                 ESP=Finalizar;
+                                 FRA=&Terminer;
+                                 NLD=Sluiten;
+                                 NOR=&Slutt;
+                                 SVE=Slutfîr];
+                      Enabled=FinishEnable;
+                      InFooterBar=Yes;
+                      Image=Approve;
+                      OnAction=VAR
+                                 EMailTemplImpWorkshtL@1002 : TEMPORARY Record 6175289;
+                                 EMailTemplateImportWorkshPage@1000 : Page 6175321;
+                                 Window@1001 : Dialog;
+                               BEGIN
+                                 FinishAction();
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;    ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Step1;
+                Visible=Step0Visible;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Find email adresser i tabellen email modtager i Document Output, eller vëlg et eksisterende email adressefelt i en hvilken som helst tabel, du kan relatere til fra email skabelon tabellen.;
+                                     DEU=Suchen Sie nach E-Mail-Adressen in der Tabelle ≥E-Mail-EmpfÑnger-Setup  in Document Output oder wÑhlen Sie ein vorhandenes E-Mail-Adressfeld in einer beliebigen Tabelle aus, auf die Sie auf die E-Mail-Vorlagentabelle beziehen.;
+                                     ENU=Find email addresses in the Email Recipient Setup table in Document Output, or select an existing email address field in any table you can relate to from the email template table.;
+                                     ESP=Find email addresses in the Email Recipient Setup table in Document Output, or select an existing email address field in any table you can relate to from the email template table.;
+                                     FRA=Recherchez les adresses e-mail dans la table de configuration destinataire e-mail de Document Output, ou sÇlectionnez un champ d'adresse e-mail existant dans n'importe quelle table auquel vous pouvez vous rapporter Ö partir de la table du modäle e-ma;
+                                     NLD=Zoek e-mailadressen in de tabel E-mailontvanger instellingen in Document Output, of selecteer een bestaand e-mailadresveld in een tabel met een relatie naar de e-mailsjabloontabel.;
+                                     NOR=Finn e-postadresser i tabellen E-post Mottaker i Dokument Output eller velg et eksisterende e-postadresse felt i en hvilken som helst tabell man kan relatere til fra e-post mal tabellen.;
+                                     SVE=Hitta e-postadresser i tabellen E-postmottagare i Document Output, eller vÑlj ett befintligt e-postadressfÑlt i valfri tabell som du kan relatera till frÜn tabellen fîr e-postmall.] }
+
+    { 3   ;2   ;Field     ;
+                Name=UseemailsfromRecipientTable;
+                CaptionML=[DAN=Brug emails fra modtagertabel;
+                           DEU=E-Mails aus EmpfÑngertabelle verwenden;
+                           ENU=Use emails from Recipient Table;
+                           ESP=Use emails from Recipient Table;
+                           FRA=Utiliser les e-mails de la table des destinataires;
+                           NLD=Gebruik e-mails uit de ontvangerstabel;
+                           NOR=Bruk e-post fra mottakertabell;
+                           SVE=AnvÑnd e-postmeddelanden frÜn Mottagartabellen];
+                SourceExpr=UseRecipientTable;
+                OnValidate=BEGIN
+                             UseTableField := NOT UseRecipientTable;
+                           END;
+                            }
+
+    { 4   ;2   ;Field     ;
+                Name=Findemailfromtablefield;
+                CaptionML=[DAN=Find email fra tabelfelt;
+                           DEU=Suchen Sie nach E-Mails im Tabellenfeld;
+                           ENU=Find email from table field;
+                           ESP=Find email from table field;
+                           FRA=Rechercher un e-mail depuis le champ de la table;
+                           NLD=Zoek e-mail uit het tabelveld;
+                           NOR=Finn e-post fra tabellfelt;
+                           SVE=Hitta e-post frÜn tabellfÑltet];
+                SourceExpr=UseTableField;
+                OnValidate=BEGIN
+                             UseRecipientTable := NOT UseTableField;
+                           END;
+                            }
+
+    { 5   ;1   ;Group     ;
+                Name=RecipientsTable;
+                Visible=RecipientsTableVisible;
+                GroupType=Group;
+                InstructionalTextML=[DAN="Brug tabellen email modtager til at finde email adresser. Du skal vëlge et felt, der indeholder et kunde-, leverandõr- eller kontaktnummer. Dette nummer vil blive brugt til at finde email adresser, der tilhõrer den pÜgëldende kunde, leverandõr eller ";
+                                     DEU=Verwenden Sie die Tabelle ≥E-Mail-EmpfÑnger-Setup , um E-Mail-Adressen zu finden. Sie mÅssen ein Feld auswÑhlen, das eine Kunden-, Lieferanten- oder Kontaktnummer enthÑlt. Diese Nummer wird verwendet, um E-Mail-Adressen dieses Kunden, Lieferanten ode;
+                                     ENU=Use the Email Recipient Setup table to find email addresses. You must select a field containing a customer, vendor or contact number. This number will be used to find email addresses belonging to that customer, vendor or contact in the recipient table.;
+                                     ESP=Use the Email Recipient Setup table to find email addresses. You must select a field containing a customer, vendor or contact number. This number will be used to find email addresses belonging to that customer, vendor or contact in the recipient tabl;
+                                     FRA=Utilisez la table de configuration des destinataires e-mail pour trouver des adresses e-mail. Vous devez sÇlectionner un champ contenant un client, un fournisseur ou un numÇro de contact. Ce numÇro sera utilisÇ pour trouver les adresses e-mail appart;
+                                     NLD=Gebruik de tabel E-mailontvanger instellingen om e-mailadressen te vinden. U dient een veld te selecteren dat een klant-, leveranciers- of contactnummer bevat. Dit nummer wordt gebruikt om e-mailadressen van die klant, leverancier of contactpersoon t;
+                                     NOR=Bruk e-post mottaker oppsettstabellen for Ü finne e-postadresser. Du mÜ velge et felt som inneholder en kunde, leverandõr eller kontaktnummer. Dette nummeret vil bli brukt til Ü finne e-postadresser som tilhõrer kunden, leverandõren eller kontakten i;
+                                     SVE="AnvÑnd tabellen instÑllningar fîr E-postmottagare fîr att hitta e-postadresser. Du mÜste vÑlja ett fÑlt som innehÜller ett kund-, leverantîrs- eller kontaktnummer. Detta nummer kommer att anvÑndas fîr att hitta e-postadresser som tillhîr den kunden, "] }
+
+    { 14  ;2   ;Field     ;
+                Name=14;
+                SourceExpr="E-Mail Recipients Field" }
+
+    { 13  ;2   ;Field     ;
+                Name=13;
+                SourceExpr="E-Mail Recipients Field Capt." }
+
+    { 6   ;1   ;Group     ;
+                Name=TableField;
+                Visible=TableFieldVisible;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Vëlg et email adresse felt fra enhver tabel, du kan relatere til fra email skabelon tabellen.;
+                                     DEU=WÑhlen Sie in der Tabelle ≥E-Mail-Vorlage  ein beliebiges E-Mail-Adressfeld aus einer beliebigen Tabelle aus, auf die Sie sich beziehen kînnen.;
+                                     ENU=Select any email address field from any table you can relate to from the Email Template table.;
+                                     ESP=Select any email address field from any table you can relate to from the Email Template table.;
+                                     FRA=SÇlectionnez n…importe quel champ d…adresse e-mail dans n…importe quelle table Ö laquelle vous pouvez crÇer un lien depuis la table Modäle e-mail.;
+                                     NLD=Selecteer een e-mailadresveld uit een tabel die een relatie heeft met de tabel E-mailsjabloon.;
+                                     NOR=Velg hvilken som helst e-postadressefelt fra en tabell som man kan relatere til fra tabellen E-post designmal.;
+                                     SVE=VÑlj valfritt e-postadressfÑlt frÜn vilken tabell du kan relatera till frÜn tabellen E-postmall.] }
+
+    { 17  ;2   ;Field     ;
+                Name=Templatetable;
+                CaptionML=[DAN=Skabelon tabel;
+                           DEU=Vorlagentabelle;
+                           ENU=Template table;
+                           ESP=Template table;
+                           FRA=Table de modäle;
+                           NLD=Sjabloontabel;
+                           NOR=Mal tabell;
+                           SVE=Malltabell];
+                SourceExpr=TemplateTableName;
+                Editable=FALSE }
+
+    { 12  ;2   ;Field     ;
+                Name=12;
+                SourceExpr=DOTableFieldArray.GetTableFieldCaption("E-Mail Address Field");
+                CaptionClass='3,' + FIELDCAPTION("E-Mail Address Field");
+                OnAssistEdit=VAR
+                               EMailTemplateHeader@1002 : Record 6175283;
+                               Field@1001 : Record 2000000041;
+                               FieldsWithRelationPage@1000 : Page 6175316;
+                             BEGIN
+                               EMailTemplateHeader.GET("E-Mail Template Code");
+                               Field.SETRANGE(TableNo,EMailTemplateHeader."First Table in Report");
+                               FieldsWithRelationPage.SETTABLEVIEW(Field);
+                               FieldsWithRelationPage.RUNMODAL;
+                               IF FieldsWithRelationPage.OK THEN
+                                 "E-Mail Address Field" := FieldsWithRelationPage.GetTableFieldArray;
+                             END;
+                              }
+
+    { 7   ;1   ;Group     ;
+                Name=LastStep;
+                Visible=LastStepVisible;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Gem den valgte email modtager opsëtning.;
+                                     DEU=Speichern Sie die ausgewÑhlten E-Mail-EmpfÑngereinstellungen.;
+                                     ENU=Save the selected email recipient setup.;
+                                     ESP=Save the selected email recipient setup.;
+                                     FRA=Enregistrez la configuration du destinataire e-mail sÇlectionnÇ.;
+                                     NLD=Sla de geselecteerde e-mailontvanger instellingen op.;
+                                     NOR=Lagre det valgte e-postmottakeroppsettet.;
+                                     SVE=Spara den valda e-postmottagarens instÑllning.];
+                ShowCaption=No }
+
+    { 15  ;2   ;Field     ;
+                Name=Description;
+                CaptionML=[DAN=Beskrivelse;
+                           DEU=Beschreibung;
+                           ENU=Description;
+                           ESP=Descripci¢n;
+                           FRA=Description;
+                           NLD=Omschrijving;
+                           NOR=Beskrivelse;
+                           SVE=Beskrivning];
+                SourceExpr=GetDescription() }
+
+  }
+  CODE
+  {
+    VAR
+      DOTableFieldArray@1009 : Codeunit 6175294;
+      CurrStepNo@1002 : Integer;
+      Step0Visible@1000 : Boolean;
+      RecipientsTableVisible@1001 : Boolean;
+      TableFieldVisible@1006 : Boolean;
+      LastStepVisible@1010 : Boolean;
+      BackEnable@1003 : Boolean;
+      NextEnable@1004 : Boolean;
+      FinishEnable@1005 : Boolean;
+      UseRecipientTable@1007 : Boolean;
+      UseTableField@1008 : Boolean;
+      TemplateTableName@1012 : Text;
+      SavedEMailRecipientsField@1011 : Integer;
+      SavedEMailAddressField@1013 : Text;
+
+    [External]
+    PROCEDURE SetRecipientRecord@6(VAR TemplateRecipientSetup@1000 : Record 6175315);
+    VAR
+      EMailTemplateHeader@1002 : Record 6175283;
+    BEGIN
+      Rec := TemplateRecipientSetup;
+      INSERT();
+      IF EMailTemplateHeader.GET("E-Mail Template Code") THEN
+        TemplateTableName := EMailTemplateHeader.GetTableName(EMailTemplateHeader."First Table in Report");
+    END;
+
+    LOCAL PROCEDURE BackAction@3();
+    BEGIN
+      MoveStep(-1);
+    END;
+
+    LOCAL PROCEDURE NextAction@1();
+    BEGIN
+      MoveStep(1);
+    END;
+
+    LOCAL PROCEDURE FinishAction@4();
+    VAR
+      TemplateRecipientSetup@1000 : Record 6175315;
+      Void@1001 : Boolean;
+    BEGIN
+      IF TemplateRecipientSetup.GET("E-Mail Template Code",Priority) THEN BEGIN
+        TemplateRecipientSetup  := Rec;
+        TemplateRecipientSetup.MODIFY();
+      END ELSE BEGIN
+        TemplateRecipientSetup  := Rec;
+        Void := TemplateRecipientSetup.INSERT();
+      END;
+
+      CurrPage.CLOSE;
+    END;
+
+    LOCAL PROCEDURE MoveStep@5(Step@1000 : Integer);
+    BEGIN
+      ShowStep(FALSE);
+      CurrStepNo += Step;
+      ShowStep(TRUE);
+      CurrPage.UPDATE(TRUE);
+    END;
+
+    LOCAL PROCEDURE ShowStep@2(Visible@1001 : Boolean);
+    BEGIN
+      CASE CurrStepNo OF
+        0:
+          BEGIN
+            Step0Visible := Visible;
+            BackEnable := NOT Visible;
+          END;
+        1:
+          IF Visible THEN BEGIN
+            IF UseRecipientTable THEN BEGIN
+              RecipientsTableVisible := TRUE;
+              IF "E-Mail Address Field" <> '' THEN
+                SavedEMailAddressField := "E-Mail Address Field";
+              "E-Mail Address Field" := '';
+              IF "E-Mail Recipients Field" = 0 THEN
+                "E-Mail Recipients Field" := SavedEMailRecipientsField;
+            END;
+            IF UseTableField THEN BEGIN
+              TableFieldVisible := TRUE;
+              IF "E-Mail Recipients Field" > 0 THEN
+                SavedEMailRecipientsField := "E-Mail Recipients Field";
+              "E-Mail Recipients Field" := 0;
+              IF "E-Mail Address Field" = '' THEN
+                "E-Mail Address Field" := SavedEMailAddressField;
+            END;
+          END ELSE BEGIN
+            RecipientsTableVisible := FALSE;
+            TableFieldVisible := FALSE;
+          END;
+        2:
+          BEGIN
+            LastStepVisible := Visible;
+            NextEnable := NOT Visible;
+            FinishEnable := Visible;
+          END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,427 @@
+OBJECT Page 6175386 CDO E-Document Send Codes
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-06-24;
+    Time=12:59:12;
+    Version List=CDOW113.00.00.6.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=E-dokument opsëtning;
+               DEU=E-Document Einrichtung;
+               ENU=E-Document Setup;
+               ESP=Configuraci¢n de documento electr¢nico;
+               FRA=Configuration documents Çlectroniques;
+               NLD=E-document Instellingen;
+               NOR=e-Documents oppsett;
+               SVE=E-Documents Setup];
+    ApplicationArea=#All;
+    SourceTable=Table6175299;
+    PageType=List;
+    UsageCategory=Lists;
+    CardPageID=CDO E-Document Send Code Card;
+    OnAfterGetCurrRecord=BEGIN
+                           EDocFormatEnabled := ElectronicDocFormatEnabled;
+                         END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater;
+                FreezeColumnID=30 }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                ToolTipML=[DAN=Angiver en unik kode for denne e-dokument sendekode.;
+                           DEU=Gibt einen eindeutigen Code fÅr diese E-Document Einrichtung an.;
+                           ENU=Specifies a unique code for this e-document send code.;
+                           ESP=Especifica un c¢digo £nico para este c¢digo de env°o de documentos electr¢nicos.;
+                           FRA=SpÇcifie un code unique pour ce Code Envoi Document Electronique.;
+                           NLD=Specificeert een unieke code voor deze verzendcode van het e-document.;
+                           NOR=Angir en unik kode for denne e-dokument sendekode.;
+                           SVE=Anger en unik kod fîr denna e-dokument sÑndningskod.];
+                SourceExpr=Code }
+
+    { 20  ;2   ;Field     ;
+                Name=20;
+                ToolTipML=[DAN=Angiver beskrivelsen af denne e-dokument sendekode.;
+                           DEU=Gibt die Beschreibung fÅr diesen E-Dokument-Sendecode an.;
+                           ENU=Specifies the description for this e-document send code.;
+                           ESP=Especifica la descripci¢n de este c¢digo de env°o de documento electr¢nico.;
+                           FRA=SpÇcifie la description de ce code envoi document Çlectronique.;
+                           NLD=Specificeert de beschrijving voor de verzendcode van dit e-document.;
+                           NOR=Angir beskrivelsen for denne e-dokument sendekoden.;
+                           SVE=Anger beskrivningen fîr denna e-dokument sÑndningskod.];
+                SourceExpr=Description }
+
+    { 27  ;2   ;Field     ;
+                Name=27;
+                ToolTipML=[DAN=Angiver en mappe, hvor du vil gemme XML-filer. Dette bruges normalt kun, hvis du har brug for et tredjepartsprogram til at sende dokumentet.;
+                           DEU=Gibt einen Ordner an, in dem XML-Dateien gespeichert werden sollen. Dieser wird normalerweise nur verwendet, wenn Sie eine Drittanwendung zum Senden des Dokuments benîtigen.;
+                           ENU=Specifies a folder where you want to store XML files. This is normally only used if you need a third-party application to send the document.;
+                           ESP=Especifica una carpeta donde desea almacenar archivos XML. Esto normalmente solo se usa si necesita una aplicaci¢n de terceros para enviar el documento.;
+                           FRA=SpÇcifie un dossier dans lequel vous souhaitez stocker les fichiers XML. Ceci n'est normalement utilisÇ que si vous avez besoin d'une application tierce pour envoyer le document.;
+                           NLD=Specificeert een map waarin u XML-bestanden wilt opslaan. Dit wordt normaal gesproken alleen gebruikt als u een toepassing van derden nodig heeft om het document te verzenden.;
+                           NOR=Angir en mappe der du vil lagre XML-filer. Dette brukes normalt bare hvis du trenger et tredjepartsprogram for Ü sende dokumentet.;
+                           SVE=Anger en mapp dÑr du vill lagra XML-filer. Detta anvÑnds normalt bara om du behîver ett tredjepartsprogram fîr att skicka dokumentet.];
+                SourceExpr="Export Folder" }
+
+    { 30  ;2   ;Field     ;
+                Name=30;
+                SourceExpr="Electronic Document Format";
+                Enabled=EDocFormatEnabled }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                ToolTipML=[DAN=Angiver kodeenheds id til validering af en salgsfaktura.;
+                           DEU=Bestimmt die Codeunit ID fÅr die Validierung einer Verkaufsrechnung.;
+                           ENU=Specifies the codeunit ID for validating a sales invoice.;
+                           ESP=Especifica el ID de la codeunit para validar una factura de venta.;
+                           FRA=SpÇcifie le codeunit  pour la validation d'une facture de vente.;
+                           NLD=Specificeert de codeunit-ID voor het valideren van een verkoopfactuur.;
+                           NOR=Angir kodeenhet ID for Ü validere en salgsfaktura.;
+                           SVE=Anger kodenhets-ID fîr validering av en fîrsÑljningsfaktura.];
+                SourceExpr="Sales Invoice Validation CU ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 21  ;2   ;Field     ;
+                Name=21;
+                ToolTipML=[DAN=Angiver kodeenhedens navn til validering af en salgsfaktura.;
+                           DEU=Bestimmt den Namen der Codeunit fÅr die Validierung einer Verkaufsrechnung.;
+                           ENU=Specifies the codeunit name for validating a sales invoice.;
+                           ESP=Especifica el nombre de la codeunit para validar una factura de venta.;
+                           FRA=SpÇcifie le nom du codeunti pour valider une facture de vente.;
+                           NLD=Specificeert de naam van de codeunit voor het valideren van een verkoopfactuur.;
+                           NOR=Angir kodeenhet navn for Ü validere en salgsfaktura.;
+                           SVE=Anger kodenhetens namn fîr validering av en fîrsÑljningsfaktura.];
+                SourceExpr="Sales Inv. Validation CU Name" }
+
+    { 5   ;2   ;Field     ;
+                Name=5;
+                ToolTipML=[DAN=Angiver, om du vil bruge en rapport eller kodeenhed til at eksportere salgsfakturaen.;
+                           DEU=Gibt an, ob Sie einen Bericht oder eine Codeunit fÅr den Export der Verkaufsrechnung verwenden mîchten.;
+                           ENU=Specifies if you want to use a report or codeunit to export the sales invoice.;
+                           ESP=Especifica si desea utilizar un informe o una codeunit para exportar la factura de venta.;
+                           FRA=Indique si vous souhaitez utiliser un Çtat ou un codunit pour exporter la facture de vente.;
+                           NLD=Geeft aan of u een rapport of codeunit wilt gebruiken om de verkoopfactuur te exporteren.;
+                           NOR=Angir om du vil bruke en rapport eller kodeenhet for Ü eksportere salgsfaktura.;
+                           SVE=Anger om du vill anvÑnda en rapport eller kodenhet fîr att exportera fîrsÑljningsfakturan.];
+                SourceExpr="Sales Invoice Export Type" }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                ToolTipML=[DAN=Angiver rapport- eller kodeenheds id til eksport af salgsfaktura.;
+                           DEU=Bestimmt die Berichts- oder Codunit ID fÅr den Export einer Verkaufsrechnung.;
+                           ENU=Specifies the report or codeunit ID for exporting a sales invoice.;
+                           ESP=Especifica el ID del report o codeunit para exportar una factura de venta.;
+                           FRA=SpÇcifie l'Çtat ou le codeunit ID pour l'exportation d'une facture de vente.;
+                           NLD=Specificeert de rapport- of codeunit-ID voor het exporteren van een verkoopfactuur.;
+                           NOR=Angir rapport eller kodeenhet ID for eksport av en salgsfaktura.;
+                           SVE=Anger rapport- eller kodenhets-ID fîr export av en fîrsÑljningsfaktura.];
+                SourceExpr="Sales Invoice Export ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 25  ;2   ;Field     ;
+                Name=SalesInvoiceExportCaption;
+                CaptionML=[DAN=Salgsfaktura eksport navn;
+                           DEU=Exportcodeunit Verkaufsrechnung;
+                           ENU=Sales Invoice Export Caption;
+                           ESP=Caption de exportacion de factura de venta;
+                           FRA=LÇgende export facture vente;
+                           NLD=Verkoopfactuur Export omschrijving;
+                           NOR=Salgsfaktura eksport navn;
+                           SVE=Faktura export Caption];
+                SourceExpr=GetInvoiceExportCption }
+
+    { 7   ;2   ;Field     ;
+                Name=7;
+                ToolTipML=[DAN=Angiver kodeenheds id for levering af en salgsfaktura.;
+                           DEU=Bestimmt die Codeunit ID fÅr die öbermittlung einer Verkaufsrechnung.;
+                           ENU=Specifies the codeunit ID for delivering a sales invoice.;
+                           ESP=Especifica el ID de la codeunit para enviar una factura de venta.;
+                           FRA=SpÇcifie le codeunit pour la livraison d'une facture vente.;
+                           NLD=Specificeert de codeunit-ID voor het afleveren van een verkoopfactuur.;
+                           NOR=Angir kodeenhet ID for Ü levere en salgsfaktura.;
+                           SVE=Anger kodenhets-ID fîr leverans av en fîrsÑljningsfaktura.];
+                SourceExpr="Sales Invoice Delivery CU ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 22  ;2   ;Field     ;
+                Name=22;
+                ToolTipML=[DAN=Angiver kodeenhedens navn for levering af en salgsfaktura.;
+                           DEU=Bestimmt den Namen der Codeunit fÅr die öbermittlung einer Verkaufsrechnung.;
+                           ENU=Specifies the codeunit name for delivering a sales invoice.;
+                           ESP=Especifica el nombre de la codeunit para enviar una factura de venta.;
+                           FRA=SpÇcifie le nom du codeunit pour la livraison d'une facture de vente.;
+                           NLD=Specificeert de codeunitnaam voor het afleveren van een verkoopfactuur.;
+                           NOR=Angir kodeenhet navn for Ü levere en salgsfaktura.;
+                           SVE=Anger kodenhetens namn fîr leverans av en fîrsÑljningsfaktura.];
+                SourceExpr="Sales Inv. Delivery CU Caption" }
+
+    { 8   ;2   ;Field     ;
+                Name=8;
+                ToolTipML=[DAN=Angiver kodeenheds id til validering af en kreditnota.;
+                           DEU=Bestimmt die Codeunit ID fÅr die Validierung einer Gutschrift.;
+                           ENU=Specifies the codeunit ID for validating a credit memo.;
+                           ESP=Especifica el ID de la codeunit para validar una nota de abono.;
+                           FRA=SpÇcifie le codeunit pour la validation d'un avoir.;
+                           NLD=Specificeert de codeunit-ID voor het valideren van een creditnota.;
+                           NOR=Angir kodeenhet ID for validering av kreditnota.;
+                           SVE=Anger kodenhets-ID fîr validering av en kreditnota.];
+                SourceExpr="Credit Memo Validation CU ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 23  ;2   ;Field     ;
+                Name=23;
+                ToolTipML=[DAN=Angiver kodeenhedens navn til validering af en kreditnota.;
+                           DEU=Bestimmt den Namen der Codeunit fÅr die Validierung einer Gutschrift.;
+                           ENU=Specifies the codeunit name for validating a credit memo.;
+                           ESP=Especifica el nombre de la codeunit para validar una nota de abono.;
+                           FRA=SpÇcifie le codeunit pour la validation d'un avoir.;
+                           NLD=Specificeert de codeunitnaam voor het valideren van een creditnota.;
+                           NOR=Angir kodeenhet navn for Ü validere en kreditnota.;
+                           SVE=Anger kodenhetens namn fîr validering av en kreditnota.];
+                SourceExpr="Credit Memo Validation CU Name" }
+
+    { 9   ;2   ;Field     ;
+                Name=9;
+                ToolTipML=[DAN=Angiver, om du vil bruge en rapport eller kodeenhed til at eksportere kreditnotaen.;
+                           DEU=Gibt an, ob Sie einen Bericht oder eine Codeunit fÅr den Export der Gutschrift verwenden mîchten.;
+                           ENU=Specifies if you want to use a report or codeunit to export the credit memo.;
+                           ESP=Especifica si desea utilizar un informe o una codeunit para exportar la nota de abono.;
+                           FRA=Indique si vous souhaitez utiliser un Çtat ou un codeunit pour exporter un avoir.;
+                           NLD=Geeft aan of u een rapport of codeunit wilt gebruiken om de creditnota te exporteren.;
+                           NOR=Angir om du vil bruke en rapport eller kodeenhet for Ü eksportere kreditnotaen.;
+                           SVE=Anger om du vill anvÑnda en rapport eller kodenhet fîr att exportera kreditnotan.];
+                SourceExpr="Credit Memo Export Type";
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 10  ;2   ;Field     ;
+                Name=10;
+                ToolTipML=[DAN=Angiver rapport- eller kodeenheds id til eksport af en kreditnota.;
+                           DEU=Bestimmt die Berichts- oder Codunit ID fÅr den Export einer Gutschrift.;
+                           ENU=Specifies the report or codeunit ID for exporting a credit memo.;
+                           ESP=Especifica el ID del report o codeunit para exportar un abono.;
+                           FRA=SpÇcifie le rapport ou l'ID codeunit pour l'exportation d'un avoir.;
+                           NLD=Specificeert het rapport of codeunit-ID voor het exporteren van een creditnota.;
+                           NOR=Angir rapport eller kodeenhet ID for eksport av en kreditnota.;
+                           SVE=Anger rapport- eller kodenhets-ID fîr export av en kreditnota.];
+                SourceExpr="Credit Memo Export ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 26  ;2   ;Field     ;
+                Name=CreditMemoExportCaption;
+                CaptionML=[DAN=Kreditnota eksport navn;
+                           DEU=Exportcodeunit Verkaufsgutschrift;
+                           ENU=Credit Memo Export Caption;
+                           ESP=Caption de exportaci¢n de abono;
+                           FRA=LÇgende export avoir;
+                           NLD=Creditnota Export Bijschrift;
+                           NOR=Kreditnota Export navn;
+                           SVE=Kredinota Export Caption];
+                SourceExpr=GetCreditMemoExportCaption }
+
+    { 11  ;2   ;Field     ;
+                Name=11;
+                ToolTipML=[DAN=Angiver kodeenheds id til levering af kreditnota.;
+                           DEU=Bestimmt die Codeunit ID fÅr die öbermittlung einer Gutschrift.;
+                           ENU=Specifies the codeunit ID for delivering a credit memo.;
+                           ESP=Especifica el ID de la codeunit para distribuir una nota de abono.;
+                           FRA=SpÇcifie le codeunit pour la validation d'un avoir.;
+                           NLD=Specificeert de codeunit-ID voor het afleveren van een creditnota.;
+                           NOR=Angir kodeenhet ID for levering av kreditnota.;
+                           SVE=Anger kodenhets-ID fîr leverans av en kreditnota.];
+                SourceExpr="Credit Memo Delivery CU ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 24  ;2   ;Field     ;
+                Name=24;
+                ToolTipML=[DAN=Angiver kodeenhedens navn til levering af en kreditnota.;
+                           DEU=Bestimmt den Namen der Codeunit fÅr die öbermittlung einer Gutschrift.;
+                           ENU=Specifies the codeunit name for delivering a credit memo.;
+                           ESP=Especifica el nombre de la codeunit para distribuir una nota de abono.;
+                           FRA=SpÇcifie le nom du codeunit pour la livraison d'un avoir.;
+                           NLD=Specificeert de naam van de codeunit voor het afleveren van een creditnota.;
+                           NOR=Angir kodeenhet navn for Ü levering av kreditnota.;
+                           SVE=Anger kodenhetens namn fîr leverans av en kreditnota.];
+                SourceExpr="Credit Memo Delivery CU Capt." }
+
+    { 12  ;2   ;Field     ;
+                Name=12;
+                ToolTipML=[DAN=Angiver kodeenheds id til validering af en servicefaktura.;
+                           DEU=Bestimmt die Codeunit ID fÅr die Validierung einer Servicerechnung.;
+                           ENU=Specifies the codeunit ID for validating a service invoice.;
+                           ESP=Especifica el ID de la codeunit para validar una factura de servicio.;
+                           FRA=SpÇcifie le codeunit pour la validation d'une facture service.;
+                           NLD=Specificeert de codeunit-ID voor het valideren van een servicefactuur.;
+                           NOR=Angir kodeenhet ID for Ü validere en servicefaktura.;
+                           SVE=Anger kodenhets-ID fîr validering av en servicefaktura.];
+                SourceExpr="Ser.SalesInv. Validation CU ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 13  ;2   ;Field     ;
+                Name=13;
+                ToolTipML=[DAN=Angiver, om du vil bruge en rapport eller kodeenhed til at eksportere servicefakturaen.;
+                           DEU=Gibt an, ob Sie einen Bericht oder eine Codeunit fÅr den Export der Servicerechnung verwenden mîchten.;
+                           ENU=Specifies if you want to use a report or codeunit to export the service invoice.;
+                           ESP=Especifica si desea utilizar un informe o una codeunit para exportar la factura de servicio.;
+                           FRA=SpÇcifie si vous souhaitez utiliser un Çtat ou un codeunit pour exporter la facture service.;
+                           NLD=Geeft aan of u een rapport of codeunit wilt gebruiken om de servicefactuur te exporteren.;
+                           NOR=Angir om du vil bruke en rapport eller kodeenhet for Ü eksportere servicefaktura.;
+                           SVE=Anger om du vill anvÑnda en rapport eller kodenhet fîr att exportera servicefakturan.];
+                SourceExpr="Service Sales Inv. Export Type" }
+
+    { 14  ;2   ;Field     ;
+                Name=14;
+                ToolTipML=[DAN=Angiver rapport- eller kodeenheds id for eksport af en servicefaktura.;
+                           DEU=Bestimmt die Berichts- oder Codunit ID fÅr den Export einer Servicerechnung.;
+                           ENU=Specifies the report or codeunit ID for exporting a service invoice.;
+                           ESP=Especifica el ID del report o codeunit para exportar una factura de servicio.;
+                           FRA=SpÇcifie l'Çtat ou l'ID codeunit pour l'exportation d'une facture service.;
+                           NLD=Specificeert de rapport- of codeunit-ID voor het exporteren van een servicefactuur.;
+                           NOR=Angir rapport eller kodeenhet ID for eksport av en servicefaktura.;
+                           SVE=Anger rapport- eller kodenhets-ID fîr export av en servicefaktura.];
+                SourceExpr="Service Sales Inv. Export ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 15  ;2   ;Field     ;
+                Name=15;
+                ToolTipML=[DAN=Angiver kodeenheds id for levering af en servicefaktura.;
+                           DEU=Bestimmt die Codeunit ID fÅr die öbermittlung einer Servicerechnung.;
+                           ENU=Specifies the codeunit ID for delivering a service invoice.;
+                           ESP=Especifica el ID de la codeunit para enviar una factura de servicio.;
+                           FRA=SpÇcifie le codeunit pour la validation d'une facture service.;
+                           NLD=Specificeert de codeunit-ID voor het afleveren van een servicefactuur.;
+                           NOR=Angir kodeenhet ID for Ü levere en servicefaktura.;
+                           SVE=Anger kodenhets-ID fîr leverans av en servicefaktura.];
+                SourceExpr="Ser. Sales Inv. Delivery CU ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 16  ;2   ;Field     ;
+                Name=16;
+                ToolTipML=[DAN=Angiver kodeenheds id til validering af en servicekreditnota.;
+                           DEU=Bestimmt die Codeunit ID fÅr die Validierung einer Servicegutschrift.;
+                           ENU=Specifies the codeunit ID for validating a service credit memo.;
+                           ESP=Especifica el ID de la codeunit para validar una nota de abono de servicio.;
+                           FRA=SpÇcifie le codeunit pour la validation d'un avoir service.;
+                           NLD=Specificeert de codeunit-ID voor het valideren van een servicecreditnota.;
+                           NOR=Angir kodeenhet ID for validering av Servicekreditnota.;
+                           SVE=Anger kodenhets-ID fîr validering av en servicekreditnota.];
+                SourceExpr="Ser. Cr. Memo Validation CU ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 17  ;2   ;Field     ;
+                Name=17;
+                ToolTipML=[DAN=Angiver, om du vil bruge en rapport eller kodeenhed til at eksportere en servicekreditnota.;
+                           DEU=Gibt an, ob Sie einen Bericht oder eine Codeunit fÅr den Export der Servicegutschrift verwenden mîchten.;
+                           ENU=Specifies if you want to use a report or codeunit to export the service credit memo.;
+                           ESP=Especifica si desea utilizar un informe o una codeunit para exportar la nota de abono de servicio.;
+                           FRA=Indique si vous souhaitez utiliser un Çtat ou un codeunit pour exporter l'avoir service.;
+                           NLD=Geeft aan of u een rapport of codeunit wilt gebruiken om de servicecreditnota te exporteren.;
+                           NOR=Angir om du vil bruke en rapport eller kodeenhet for Ü eksportere Servicekreditnota.;
+                           SVE=Anger om du vill anvÑnda en rapport eller kodenhet fîr att exportera servicekreditnota.];
+                SourceExpr="Service Cr. Memo Export Type";
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 18  ;2   ;Field     ;
+                Name=18;
+                ToolTipML=[DAN=Angiver rapport- eller kodeenheds id for eksport af en servicekreditnota.;
+                           DEU=Bestimmt die Berichts- oder Codunit ID fÅr den Export einer Servicegutschrift.;
+                           ENU=Specifies the report or codeunit ID for exporting a service credit memo.;
+                           ESP=Especifica el ID del report o codeunit para exportar un abono de servicio.;
+                           FRA=SpÇcifie le rapport ou l'ID codeunit pour l'exportation d'un avoir service.;
+                           NLD=Specificeert de rapport- of codeunit-ID voor het exporteren van een servicecreditnota.;
+                           NOR=Angir rapport eller kodeenhet ID for eksport av en Servicekreditnota.;
+                           SVE=Anger rapport- eller kodenhets-ID fîr export av en servicekreditnota.];
+                SourceExpr="Service Credit Memo Export ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+    { 19  ;2   ;Field     ;
+                Name=19;
+                ToolTipML=[DAN=Angiver kodeenheds id for levering af en servicekreditnota.;
+                           DEU=Bestimmt die Codeunit ID fÅr die öbermittlung einer Servicegutschrift.;
+                           ENU=Specifies the codeunit ID for delivering a service credit memo.;
+                           ESP=Especifica el ID de la codeunit para distribuir una nota de abono de servicio.;
+                           FRA=SpÇcifie l'ID codeunit pour la livraison d'un avoir service.;
+                           NLD=Specificeert de codeunit-ID voor het afleveren van een servicecreditnota.;
+                           NOR=Angir kodeenhet ID for levering av Servicekreditnota.;
+                           SVE=Anger kodenhets-ID fîr leverans av en servicekreditnota.];
+                SourceExpr="Service Cr.Memo Delivery CU ID";
+                Enabled="Electronic Document Format" = '';
+                OnValidate=BEGIN
+                             UpdateEnabled;
+                           END;
+                            }
+
+  }
+  CODE
+  {
+    VAR
+      EDocFormatEnabled@1000 : Boolean;
+
+    LOCAL PROCEDURE UpdateEnabled@2();
+    BEGIN
+      EDocFormatEnabled := ElectronicDocFormatEnabled;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

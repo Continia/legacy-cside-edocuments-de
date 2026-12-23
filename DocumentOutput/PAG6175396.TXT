@@ -1,0 +1,225 @@
+OBJECT Page 6175396 CDO CDN E-Doc Send Code part
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-06-24;
+    Time=13:07:24;
+    Version List=CDOW114.00.00.8.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Continia Delivery Network;
+               DEU=Continia Delivery Network;
+               ENU=Continia Delivery Network;
+               ESP=Continia Delivery Network;
+               FRA=Continia Delivery Network;
+               NLD=Continia Delivery Network;
+               NOR=Continia Delivery Network;
+               SVE=Continia Delivery Network];
+    SourceTable=Table6175299;
+    PageType=CardPart;
+    ShowFilter=No;
+    OnAfterGetRecord=BEGIN
+                       // <CDN>
+                       CDNPageHelper.GetNetworkNameFrom("Sales Invoice Export ID",TRUE);
+                       CDNGetParticipInfo(FALSE);
+                       // </CDN>
+                     END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           // <CDN>
+                           CDNGetParticipInfo(FALSE);
+                           // </CDN>
+                         END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 7   ;1   ;Group     ;
+                Name=CDNParticipation;
+                CaptionML=[ENU="";
+                           FRA=""];
+                GroupType=Group }
+
+    { 6   ;2   ;Field     ;
+                Name=CDNParticipationInfo;
+                Lookup=Yes;
+                CaptionML=[DAN=Deltagelse;
+                           DEU=Registrierung;
+                           ENU=Participation;
+                           ESP=Participaci¢n;
+                           FRA=Participation;
+                           NLD=Deelname;
+                           NOR=Deltakelse;
+                           SVE=Deltagande];
+                ToolTipML=[DAN=Angiver den deltagelse i Continia Delivery Network, der vil blive brugt ved afsendelse af elektroniske dokumenter til kunden.;
+                           DEU=Gibt die Teilnahmeregistrierung des Continia Delivery Networks an, die beim Senden elektronischer Dokumente verwendet wird.;
+                           ENU=Specifies the Continia Delivery Network registered participation that will be used when sending electronic documents to the customer.;
+                           ESP=Especifica la participaci¢n registrada de Continia Delivery Network que se utilizar  al enviar documentos electr¢nicos al cliente.;
+                           FRA=Sp‚cifie la participation enregistr‚e au Continia Delivery Network qui sera utilis‚e lors de l'envoi de documents ‚lectroniques au client.;
+                           NLD=Specificeert de geregistreerde deelname aan het Continia Delivery Network die zal worden gebruikt bij het verzenden van elektronische documenten naar de klant.;
+                           NOR=Angir den deltagelse i Continia Delivery Network, som skal brukes ved avsendelse av elektroniske dokumenter til kunden.;
+                           SVE=Anger det Continia Delivery Network-registrerade deltagande som kommer att anv„ndas n„r du skickar elektroniska dokument till kunden.];
+                SourceExpr=ParticipationDisplayName;
+                Enabled=CDNParticipationEnabled;
+                OnValidate=BEGIN
+                             // <CDN>
+                             IF ParticipationDisplayName = '' THEN
+                               CLEAR("Participation GUID");
+                             // </CDN>
+                           END;
+
+                OnLookup=BEGIN
+                           // <CDN>
+                           IF NOT CDNParticipationEnabled THEN
+                             EXIT(FALSE);
+
+                           EXIT(CDNPageHelper.CDNParticipationLookup2(Text,ParticipationDisplayName,"Participation GUID"));
+                           // </CDN>
+                         END;
+                          }
+
+    { 5   ;1   ;Group     ;
+                Name=SenderInformation;
+                GroupType=Group }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                ToolTipML=[DAN=Angiver afsendertypen for leveringsnetv‘rket.;
+                           DEU=Gibt den Absendertyp im Continia Delivery Netzwerk an.;
+                           ENU=Specifies the delivery network sender type.;
+                           ESP=Especifica el tipo de remitente de la red de entrega (Delivery Network).;
+                           FRA=Sp‚cifie le type d'exp‚diteur du delivery network.;
+                           NLD=Specificeert het type afzender van het Delivery netwerk.;
+                           NOR=Angir avsendertypen for leveringsnettverket.;
+                           SVE=Anger avs„ndartypen f”r leveransn„tverket.];
+                SourceExpr="CDN Sender Type";
+                OnValidate=BEGIN
+                             // <CDN>
+                             CDNValidateType;
+                             // </CDN>
+                           END;
+                            }
+
+    { 3   ;2   ;Field     ;
+                Name=CDNSenderIdType;
+                Lookup=Yes;
+                CaptionML=[DAN=Afsender-id-type;
+                           DEU=Absender-ID Typ;
+                           ENU=Sender ID Type;
+                           ESP=Tipo ID remitente;
+                           FRA=Type ID exp‚diteur;
+                           NLD=Afzender-ID Type;
+                           NOR=Avsender ID Type;
+                           SVE=Avs„ndar ID typ];
+                SourceExpr=SenderIdType;
+                Editable=SenderTypeIdEditable;
+                OnValidate=BEGIN
+                             // <CDN>
+                             CDNValidateTypeIDAndValue;
+                             // </CDN>
+                           END;
+
+                OnLookup=BEGIN
+                           // <CDN>
+                           IF SenderTypeIdEditable THEN
+                             CDNTypeIdLookup(Text);
+                           // </CDN>
+                         END;
+                          }
+
+    { 2   ;2   ;Field     ;
+                Name=CDNSenderIdValue;
+                CaptionML=[DAN=Afsender-id-type;
+                           DEU=Absender-ID;
+                           ENU=Sender ID Value;
+                           ESP=Valor ID remitente;
+                           FRA=Valeur ID exp‚diteur;
+                           NLD=Afzender-ID waarde;
+                           NOR=Avsender ID Verdi;
+                           SVE=Avs„ndar ID v„rde];
+                ToolTipML=[DAN=Angiver netv‘rks-ID-v‘rdien for modtageren af det elektroniske dokument.;
+                           DEU=Gibt die Netzwerk-ID des Empf„ngers des elektronischen Dokuments an.;
+                           ENU=Specifies the network ID value of the receiver of the electronic document.;
+                           ESP=Especifica el valor de ID de red del receptor del documento electr¢nico.;
+                           FRA=Sp‚cifie la valeur de l'ID r‚seau du destinataire du document ‚lectronique.;
+                           NLD=Specificeert de netwerk ID-waarde van de ontvanger van het elektronische document.;
+                           NOR=Angir nettverks-ID'en for mottakeren av det elektroniske dokumentet.;
+                           SVE=Anger n„tverks-ID-v„rdet f”r mottagaren av det elektroniska dokumentet.];
+                SourceExpr=SenderIdValue;
+                Editable=SenderValueEditable;
+                OnValidate=BEGIN
+                             // <CDN>
+                             CDNValidateTypeIDAndValue;
+                             // </CDN>
+                           END;
+                            }
+
+  }
+  CODE
+  {
+    VAR
+      SenderIdType@1007 : Text[1024];
+      SenderIdTypeId@1006 : Integer;
+      SenderIdValue@1005 : Text[1024];
+      SenderValueEditable@1004 : Boolean;
+      SenderTypeIdEditable@1003 : Boolean;
+      ParticipationDisplayName@1002 : Text[1024];
+      CDNParticipationEnabled@1001 : Boolean;
+      CDNPageHelper@1008 : Codeunit 6086239;
+
+    LOCAL PROCEDURE CDNGetParticipInfo@13(UpdatePage@1000 : Boolean);
+    BEGIN
+      // <CDN>
+      CDNPageHelper.UpdateParticipInfo(Rec,SenderIdTypeId,SenderIdType,SenderIdValue,ParticipationDisplayName,SenderValueEditable,SenderTypeIdEditable);
+      CDNParticipationEnabled := CDNPageHelper.HasDeliveryCodeunit(Rec);
+      IF UpdatePage THEN
+        CurrPage.UPDATE(TRUE);
+      // </CDN>
+    END;
+
+    LOCAL PROCEDURE CDNTypeIdLookup@9(VAR Text@1000 : Text);
+    VAR
+      EmptyGUID@1001 : GUID;
+    BEGIN
+      // <CDN>
+      //IF "Participation GUID" <> EmptyGUID THEN
+        CDNPageHelper.IdTypeLookup(Text,SenderIdTypeId,SenderIdType);
+      //ELSE
+      //  CDNPageHelper.IdTypeLookupSender(Text,SenderIdTypeId,SenderIdType);
+      CDNValidateTypeIDAndValue;
+      // </CDN>
+    END;
+
+    LOCAL PROCEDURE CDNValidateType@3();
+    BEGIN
+      // <CDN>
+      IF xRec."CDN Sender Type" <> Rec."CDN Sender Type" THEN BEGIN
+        SenderIdTypeId := 0;
+        SenderIdValue := '';
+        SenderIdType := '';
+        CDNValidateTypeIDAndValue;
+      END;
+      CDNGetParticipInfo(TRUE);
+      // </CDN>
+    END;
+
+    LOCAL PROCEDURE CDNValidateTypeIDAndValue@4();
+    VAR
+      RecVariant@1000 : Variant;
+    BEGIN
+      // <CDN>
+      RecVariant := Rec;
+      CDNPageHelper.ValidateParticipInfoVariant(RecVariant,SenderIdType,SenderIdTypeId,SenderIdValue);
+      Rec := RecVariant;
+      // </CDN>
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

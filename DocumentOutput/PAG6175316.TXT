@@ -1,0 +1,400 @@
+OBJECT Page 6175316 CDO Fields (With Relation)
+{
+  OBJECT-PROPERTIES
+  {
+    Date=28-02-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Felter (med relation);
+               DEU=Felder (mit Beziehung);
+               ENU=Fields (With Relation);
+               ESP=Fields (With Relation);
+               FRA=Champs (avec relation);
+               NLD=Velden (met relatie);
+               NOR=Felt (med relasjon);
+               SVE=F„lt (med relation)];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table2000000041;
+    PageType=NavigatePage;
+    OnOpenPage=BEGIN
+                 CurrArrayPos := 1;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       IF FieldTemp.GET(TableNo,"No.") THEN
+                         NewRelationTableNo := FieldTemp.RelationTableNo
+                       ELSE BEGIN
+                         NewRelationTableNo := GetRelationTableNo;
+                         FieldTemp := Rec;
+                         FieldTemp.RelationTableNo := NewRelationTableNo;
+                         FieldTemp.INSERT;
+                       END;
+
+                       BackEnabled := (CurrArrayPos > 1);
+                       NextEnabled := (NewRelationTableNo > 0);
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 13      ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 1160040002;1 ;Action    ;
+                      Name=Clear;
+                      CaptionML=[DAN=&Nulstil;
+                                 DEU=&Leeren;
+                                 ENU=&Clear;
+                                 ESP=&Limpiar;
+                                 FRA=&Effacer;
+                                 NLD=Verwijder;
+                                 NOR=&Nullstill;
+                                 SVE=&Nollst„ll];
+                      ToolTipML=[DAN=Lukker siden og nulstiler feltet.;
+                                 DEU=Schlieát die Seite und l”scht das Feld.;
+                                 ENU=Closes the page and clears the field.;
+                                 ESP=Cierra la p gina y limpia el campo.;
+                                 FRA=Ferme la page et efface le champ.;
+                                 NLD=Sluit de pagina en wist het veld.;
+                                 NOR=Lukker siden og t›mmer feltet.;
+                                 SVE=St„nger sidan och rensar f„ltet.];
+                      InFooterBar=Yes;
+                      Image=Delete;
+                      OnAction=BEGIN
+                                 CLEAR(TableFieldArray);
+                                 FieldChoosen := TRUE;
+                                 CurrPage.CLOSE;
+                               END;
+                                }
+      { 11      ;1   ;Action    ;
+                      Name=Back;
+                      CaptionML=[DAN=&Tilbage;
+                                 DEU=&Zurck;
+                                 ENU=&Back;
+                                 ESP=&Atr s;
+                                 FRA=&Retourner;
+                                 NLD=Terug;
+                                 NOR=&Tilbake;
+                                 SVE=&Tillbaka];
+                      Enabled=BackEnabled;
+                      InFooterBar=Yes;
+                      Image=PreviousRecord;
+                      OnAction=BEGIN
+                                 ClearSearchFilter();
+                                 CurrArrayPos -= 2;
+                                 SETRANGE(TableNo,TableFieldArray[CurrArrayPos]);
+                                 TableNo := TableFieldArray[CurrArrayPos];
+                                 "No." := TableFieldArray[CurrArrayPos + 1];
+                                 TableFieldArray[CurrArrayPos] := 0;
+                                 TableFieldArray[CurrArrayPos + 1] := 0;
+                                 CurrPage.UPDATE(FALSE);
+                               END;
+                                }
+      { 10      ;1   ;Action    ;
+                      Name=Next;
+                      CaptionML=[DAN=&N‘ste;
+                                 DEU=&N„chster;
+                                 ENU=&Next;
+                                 ESP=&Siguiente;
+                                 FRA=&Suivant;
+                                 NLD=Volgende;
+                                 NOR=&Neste;
+                                 SVE=N„sta];
+                      Enabled=NextEnabled;
+                      InFooterBar=Yes;
+                      Image=NextRecord;
+                      OnAction=BEGIN
+                                 ClearSearchFilter();
+                                 AddTableField(TableNo,"No.");
+                                 SETRANGE(TableNo,NewRelationTableNo);
+                                 IF FINDFIRST THEN ;
+                                 CurrPage.UPDATE(FALSE);
+                               END;
+                                }
+      { 9       ;1   ;Action    ;
+                      Name=Finish;
+                      CaptionML=[DAN=&Udf›r;
+                                 DEU=&Ende;
+                                 ENU=&Finish;
+                                 ESP=Finalizar;
+                                 FRA=&Terminer;
+                                 NLD=Sluiten;
+                                 NOR=&Slutt;
+                                 SVE=Slutf”r];
+                      InFooterBar=Yes;
+                      Image=Approve;
+                      OnAction=VAR
+                                 Window@1160040000 : Dialog;
+                               BEGIN
+                                 AddTableField(TableNo,"No.");
+                                 FieldChoosen := TRUE;
+                                 CurrPage.CLOSE;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 12  ;1   ;Group     ;
+                GroupType=Group }
+
+    { 14  ;2   ;Field     ;
+                Name=Seach;
+                CaptionML=[DAN=S›g;
+                           DEU=Suchen;
+                           ENU=Search;
+                           ESP=Search;
+                           FRA=Recherche;
+                           NLD=Zoeken;
+                           NOR=S›k;
+                           SVE=S”k];
+                SourceExpr=SearchText;
+                OnValidate=BEGIN
+                             SETRANGE("No.");
+                             SETRANGE(FieldName);
+                             SETRANGE("Type Name");
+
+                             SETFILTER("Field Caption",GetSearchFilter());
+                             IF ISEMPTY() THEN BEGIN
+                               SETRANGE("Field Caption");
+                               SETFILTER(FieldName,GetSearchFilter());
+                             END;
+                             IF ISEMPTY() THEN BEGIN
+                               SETRANGE(FieldName);
+                               SETFILTER("Type Name",GetSearchFilter());
+                             END;
+                             IF ISEMPTY() THEN BEGIN
+
+                             END;
+                             CurrPage.UPDATE();
+                           END;
+                            }
+
+    { 15  ;2   ;Field     ;
+                CaptionML=[DAN=Tabelnavn;
+                           DEU=Tabellenname;
+                           ENU=Table Name;
+                           ESP=Nombre tabla;
+                           FRA=Nom table;
+                           NLD=Tabelnaam;
+                           NOR=Tabellnavn;
+                           SVE=Tabellnamn];
+                SourceExpr=TableName }
+
+    { 7   ;2   ;Field     ;
+                CaptionML=[DAN=Valgt;
+                           DEU=Ausgew„hlt;
+                           ENU=Selected;
+                           ESP=Seleccionado(s);
+                           FRA=S‚lectionn‚;
+                           NLD=Geselecteerd;
+                           NOR=Valgt;
+                           SVE=Vald];
+                SourceExpr=GetTableFieldArrayCaption;
+                Editable=FALSE }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                CaptionML=[DAN=Tabelnr.;
+                           DEU=Tabellennr.;
+                           ENU=Table No.;
+                           ESP=N§ tabla;
+                           FRA=Nø table;
+                           NLD=Tabelnr.;
+                           NOR=Tabell nr.;
+                           SVE=Tabell Nr.];
+                SourceExpr=TableNo;
+                Visible=FALSE;
+                Editable=FALSE }
+
+    { 4   ;2   ;Field     ;
+                CaptionML=[DAN=Feltnr.;
+                           DEU=Feld Nr.;
+                           ENU=Field No.;
+                           ESP=N§ campo;
+                           FRA=Nø champ;
+                           NLD=Veldnr.;
+                           NOR=Felt nr.;
+                           SVE=F„ltnr];
+                SourceExpr="No.";
+                Editable=FALSE }
+
+    { 8   ;2   ;Field     ;
+                CaptionML=[DAN=Feltbeskrivelse;
+                           DEU=Vorhandene Einrichtung anpassen;
+                           ENU=Field Caption;
+                           ESP=T¡tulo campo;
+                           FRA=L‚gende champ;
+                           NLD=Wijzig bestaande instellingen;
+                           NOR=Endre eksisterende oppsett;
+                           SVE=Žndra existerande inst„llningar];
+                SourceExpr="Field Caption";
+                Editable=FALSE }
+
+    { 5   ;2   ;Field     ;
+                CaptionML=[DAN=Feltnavn;
+                           DEU=Feldname;
+                           ENU=Field Name;
+                           ESP=Nombre de campo;
+                           FRA=Nom champ;
+                           NLD=Veldnaam;
+                           NOR=Feltnavn;
+                           SVE=F„ltnamn];
+                SourceExpr=FieldName;
+                Visible=FALSE;
+                Editable=FALSE }
+
+    { 1160040003;2;Field  ;
+                CaptionML=[DAN=Type navn;
+                           DEU=Typ Name;
+                           ENU=Type Name;
+                           ESP=Escribe un nombre;
+                           FRA=Nom type;
+                           NLD=Type naam;
+                           NOR=Type navn;
+                           SVE=Typ Namn];
+                SourceExpr="Type Name";
+                Editable=FALSE }
+
+    { 6   ;2   ;Field     ;
+                CaptionML=[DAN=Relation til tabel nr.;
+                           DEU=Nr. verknpfter Tabelle;
+                           ENU=Relation Table No.;
+                           ESP=N§ relaci¢n tabla;
+                           FRA=Nø table relation;
+                           NLD=Tabelnr. relatie;
+                           NOR=Relasjonstabell nr.;
+                           SVE=Relationstabellnr];
+                BlankZero=Yes;
+                SourceExpr=NewRelationTableNo;
+                TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                LookupPageID=CDO NAV Objects;
+                OnValidate=BEGIN
+                             FieldTemp.GET(TableNo,"No.");
+                             FieldTemp.RelationTableNo := NewRelationTableNo;
+                             FieldTemp.MODIFY;
+
+                             NextEnabled := (NewRelationTableNo > 0);
+                           END;
+                            }
+
+    { 1160040000;2;Field  ;
+                CaptionML=[DAN=Relation;
+                           DEU=Relation;
+                           ENU=Relation;
+                           ESP=Relaci¢n;
+                           FRA=Relation;
+                           NLD=Relatie;
+                           NOR=Relasjon;
+                           SVE=Relation];
+                SourceExpr=DOTableFieldArray.GetTableCaption(NewRelationTableNo);
+                Editable=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      FieldTemp@1005 : TEMPORARY Record 2000000041;
+      DOTableFieldArray@1001 : Codeunit 6175294;
+      SearchText@1006 : Text;
+      TableFieldArray@1002 : ARRAY [20] OF Integer;
+      CurrArrayPos@1003 : Integer;
+      NewRelationTableNo@1004 : Integer;
+      FieldChoosen@1000 : Boolean;
+      BackEnabled@1160040000 : Boolean;
+      NextEnabled@1160040001 : Boolean;
+
+    PROCEDURE OK@7() : Boolean;
+    BEGIN
+      EXIT(FieldChoosen);
+    END;
+
+    PROCEDURE GetTableFieldArray@1() : Text[1024];
+    BEGIN
+      EXIT(DOTableFieldArray.ArrayToText(TableFieldArray));
+    END;
+
+    LOCAL PROCEDURE GetTableFieldArrayCaption@2() ReturnValue : Text[1024];
+    VAR
+      i@1000 : Integer;
+    BEGIN
+      FOR i := 1 TO ARRAYLEN(TableFieldArray) DO BEGIN
+        IF TableFieldArray[i] = 0 THEN
+          EXIT;
+
+        IF ReturnValue = '' THEN
+          ReturnValue := GetTableAndFieldCaption(TableFieldArray[i],TableFieldArray[i+1])
+        ELSE
+          ReturnValue += ' -> ' + GetTableAndFieldCaption(TableFieldArray[i],TableFieldArray[i+1]);
+        i += 1;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetTableAndFieldCaption@3(TableNo@1000 : Integer;FieldNo@1001 : Integer) : Text[1024];
+    VAR
+      Field@1002 : Record 2000000041;
+    BEGIN
+      IF (TableNo > 0) AND (FieldNo > 0) THEN
+        IF Field.GET(TableNo,FieldNo) THEN
+          EXIT(STRSUBSTNO('Table: %1 - %2',Field.TableName,Field.FieldName));
+    END;
+
+    LOCAL PROCEDURE GetTableCaption@4();
+    BEGIN
+    END;
+
+    LOCAL PROCEDURE AddTableField@5(TableNo@1000 : Integer;FieldNo@1001 : Integer);
+    BEGIN
+      IF CurrArrayPos = 0 THEN
+        CurrArrayPos := 1;
+
+      TableFieldArray[CurrArrayPos] := TableNo;
+      TableFieldArray[CurrArrayPos + 1] := FieldNo;
+
+      CurrArrayPos += 2;
+    END;
+
+    PROCEDURE GetRelationTableNo@6() : Integer;
+    VAR
+      SalesHeader@1000 : Record 36;
+      PurchaseHeader@1001 : Record 38;
+    BEGIN
+      IF RelationTableNo <> 0 THEN
+        EXIT(RelationTableNo);
+      CASE TableNo OF
+        DATABASE::"Sales Header",DATABASE::"Sales Shipment Header",DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",DATABASE::"Return Receipt Header":
+          IF "No." = SalesHeader.FIELDNO("Ship-to Code") THEN
+            EXIT(DATABASE::"Ship-to Address");
+        DATABASE::"Purchase Header",DATABASE::"Purch. Rcpt. Header",DATABASE::"Purch. Inv. Header",DATABASE::"Purch. Cr. Memo Hdr.",DATABASE::"Return Shipment Header":
+          IF "No." = PurchaseHeader.FIELDNO("Ship-to Code") THEN
+            EXIT(DATABASE::"Ship-to Address");
+      END;
+    END;
+
+    LOCAL PROCEDURE GetSearchFilter@10() : Text;
+    BEGIN
+      EXIT('@*' + CONVERTSTR(SearchText,' ,.;:_-/','********') + '*');
+    END;
+
+    LOCAL PROCEDURE ClearSearchFilter@9();
+    BEGIN
+      SearchText := '';
+      SETRANGE(FieldName);
+      SETRANGE("Field Caption");
+      SETRANGE("Type Name");
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

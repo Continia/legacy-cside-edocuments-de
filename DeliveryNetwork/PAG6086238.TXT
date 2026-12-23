@@ -1,0 +1,461 @@
+OBJECT Page 6086238 CTS-CDN Customer Setup Card
+{
+  OBJECT-PROPERTIES
+  {
+    Date=24-01-25;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=CDN Kundeopsëtning;
+               DEU=CDN Debitor Einrichtung;
+               ENU=CDN Customer Setup;
+               ESP=Configuraci¢n de cliente CDN;
+               FIN=CDN-asiakasasetukset;
+               FRA=Configuration client CDN;
+               NLD=CDN-klantconfiguratie;
+               NOR=CDN kundeoppsett;
+               PLK=Ustawienia nabywcy CDN;
+               SVE=CDN KundinstÑllning;
+               PTG=Configuraá∆o CDN do Cliente];
+    SourceTable=Table6086236;
+    DataCaptionFields=Customer No.,Customer Name;
+    PageType=Card;
+    ShowFilter=No;
+    OnAfterGetRecord=VAR
+                       DOMgt@6086220 : Codeunit 6086225;
+                     BEGIN
+                       DOPageHelper.SetNetworkName(DOMgt.GetNetworkNameForCustomer("Customer No."));
+                       CDNGetParticipInfo;
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                CaptionML=[DAN=Generelt;
+                           DEU=Allgemein;
+                           ENU=General;
+                           ESP=General;
+                           FIN=Yleinen;
+                           FRA=GÇnÇral;
+                           ITA=Generale;
+                           NLD=Algemeen;
+                           NOR=Generell;
+                           PLK=Og¢lne;
+                           SVE=AllmÑnt;
+                           PTG=Geral];
+                GroupType=Group }
+
+    { 7   ;2   ;Field     ;
+                Name=CDN Receiver Type;
+                ToolTipML=[DAN=Angiver typen af modtagers ID i PEPPOL eDelivery Network, som bruges til at modtage elektroniske dokumenter. Det vil typisk vëre virksomhedens momsnummer, GLN eller anden juridisk identifikator. Du bõr bekrëfte dette id med din kunde for at sikre, at du fÜr det rigtige.;
+                           DEU=Gibt die ID-Art innerhalb des PEPPOL eDelivery-Netzwerks an, Åber die der EmpfÑnger elektronische Dokumente empfangen kann. In der Regel handelt es sich dabei um die Umsatzsteuer-Identifikationsnummer, die GLN oder eine andere rechtliche Kennung des Unternehmens. Sie sollten diese ID von Ihrem Kunden bestÑtigen lassen, um sicherzustellen, dass Sie sie korrekt erhalten haben.;
+                           ENU=Specifies the type of ID within the PEPPOL eDelivery Network which the recipient can receive electronic documents. Typically, it will be VAT number, GLN, or another identifier of the company. You should confirm this and the ID with your customer, to ensure you get it correct.;
+                           ESP=Especifica el tipo de identificaci¢n dentro de la red de entrega electr¢nica PEPPOL que el receptor puede recibir documentos electr¢nicos. Normalmente, ser† el n£mero de IVA, GLN u otro identificador legal de la empresa. Debe confirmar esta identificaci¢n con su cliente, para asegurarse de que sea correcta.;
+                           FIN=MÑÑrittÑÑ tunnuksen tyypin PEPPOL eDelivery Networkissa, jonka vastaanottaja voi vastaanottaa sÑhkîisiÑ asiakirjoja. YleensÑ se on ALV-numero, GLN tai muu yrityksen tunniste. Sinun tulee vahvistaa tÑmÑ ja tunnus asiakkaasi kanssa varmistaaksesi, ettÑ saat sen oikein.;
+                           FRA=SpÇcifie l'ID au sein du PEPPOL eDelivery Network pour lequel le destinataire peut recevoir des documents Çlectroniques. En rägle gÇnÇrale, ce sera le NumÇro d'identification TVA, GLN ou tout autre identifiant lÇgal de l'entreprise. Vous devez confirmer ceci et cet identifiant avec votre client pour vous assurer qu'il est correct.;
+                           NLD=Specificeert het type ID binnen het PEPPOL eDelivery Netwerk waarmee de ontvanger elektronische documenten kan ontvangen. Meestal is dit het btw-nummer, GLN of een andere identificatie van het bedrijf. U dient deze en het ID bij uw klant te bevestigen om ervoor te zorgen dat deze juist is.;
+                           NOR=Angir hvilken type ID i PEPPOL eDelivery Network som mottakeren kan motta elektroniske dokumenter. Vanligvis vil det vëre mvanummer, GLN eller en annen identifikator for selskapet. Du bõr bekrefte dette og ID-en med kunden din for Ü sikre at du fÜr det riktig.;
+                           PLK=Okreòla typ identyfikatora w usàudze PEPPOL eDelivery Network, za pomoc• kt¢rego odbiorca moæe otrzymywaÜ dokumenty elektroniczne. Zazwyczaj b©dzie to NIP lub GLN lub inny identyfikator firmy. Typ i identyfikator naleæy potwierdziÜ z nabywc•, aby upewniÜ si©, æe s• prawidàowe.;
+                           SVE=Anger vilken typ av ID inom PEPPOL eDelivery Network som mottagaren kan ta emot elektroniska dokument. Vanligtvis Ñr det momsnummer, GLN eller en annan identifierare fîr fîretaget. Du bîr bekrÑfta detta och ID med din kund fîr att sÑkerstÑlla att du fÜr det rÑtt.;
+                           PTG=Especifica o tipo de ID dentro da PEPPOL eDelivery Network que o receptor pode receber documentos eletrìnicos. Normalmente, ser† o n£mero de IVA, GLN ou outro identificador legal da empresa. Deve confirmar esta identificaá∆o e o ID com seu cliente, para garantir que est† correto.];
+                SourceExpr="CDN Receiver Type";
+                OnValidate=BEGIN
+                             CDNValidateType;
+                           END;
+                            }
+
+    { 6   ;2   ;Field     ;
+                Name=CDNReceiverIdType;
+                Lookup=Yes;
+                CaptionML=[DAN=Modtager-id-type;
+                           DEU=EmpfÑnger-ID Art;
+                           ENU=Receiver ID Type;
+                           ESP=Tipo de ID receptor;
+                           FIN=Vastaanottimen tunniste tyyppi;
+                           FRA=Type d'ID du destinataire;
+                           NLD=Ontvanger-ID Type;
+                           NOR=Mottaker ID Type;
+                           PLK=Typ identyfikatora odbiorcy;
+                           SVE=Mottagar-ID typ;
+                           PTG=Tipo de ID do Recetor];
+                ToolTipML=[DAN=Angiver typen af modtagers ID i PEPPOL eDelivery Network, som bruges til at modtage elektroniske dokumenter. Det vil typisk vëre virksomhedens momsnummer, GLN eller anden juridisk identifikator. Du bõr bekrëfte dette id med din kunde for at sikre, at du fÜr det rigtige.;
+                           DEU=Gibt die ID-Art innerhalb des PEPPOL eDelivery-Netzwerks an, Åber die der EmpfÑnger elektronische Dokumente empfangen kann. In der Regel handelt es sich dabei um die Umsatzsteuer-Identifikationsnummer, die GLN oder eine andere rechtliche Kennung des Unternehmens. Sie sollten diese ID von Ihrem Kunden bestÑtigen lassen, um sicherzustellen, dass Sie sie korrekt erhalten haben.;
+                           ENU=Specifies the type of ID within the PEPPOL eDelivery Network which the recipient can receive electronic documents. Typically, it will be VAT number, GLN, or other legal identifier of the company. You should confirm this and the ID with your customer, to ensure you get it correct.;
+                           ESP=Especifica el tipo de identificaci¢n dentro de la red de entrega electr¢nica PEPPOL que el receptor puede recibir documentos electr¢nicos. Normalmente, ser† el n£mero de IVA, GLN u otro identificador legal de la empresa. Debe confirmar esta identificaci¢n con su cliente, para asegurarse de que sea correcta.;
+                           FIN=MÑÑrittÑÑ tunnuksen tyypin PEPPOL eDelivery Networkissa, jonka vastaanottaja voi vastaanottaa sÑhkîisiÑ asiakirjoja. YleensÑ se on ALV-numero, GLN tai muu yrityksen laillinen tunniste. Sinun tulee vahvistaa tÑmÑ ja tunnus asiakkaasi kanssa varmistaaksesi, ettÑ saat sen oikein.;
+                           FRA=SpÇcifie l'ID au sein du PEPPOL eDelivery Network pour lequel le destinataire peut recevoir des documents Çlectroniques. En rägle gÇnÇrale, ce sera le NumÇro d'identification TVA, GLN ou tout autre identifiant lÇgal de l'entreprise. Vous devez confirmer ceci et cet identifiant avec votre client pour vous assurer qu'il est correct.;
+                           NLD=Specificeert het type ID binnen het PEPPOL eDelivery Netwerk waarmee de ontvanger elektronische documenten kan ontvangen. Meestal is dit het btw-nummer, GLN of een andere juridische identificatie van het bedrijf. U dient deze en het ID bij uw klant te bevestigen om ervoor te zorgen dat deze juist is.;
+                           NOR=Angir hvilken type ID i PEPPOL eDelivery Network som mottakeren kan motta elektroniske dokumenter. Vanligvis vil det vëre mvanummer, GLN eller annen juridisk identifikator for selskapet. Du bõr bekrefte dette og ID-en med kunden din for Ü sikre at du fÜr det riktig.;
+                           PLK=Okreòla typ identyfikatora w usàudze PEPPOL eDelivery Network, za pomoc• kt¢rego odbiorca moæe otrzymywaÜ dokumenty elektroniczne. Zazwyczaj b©dzie to NIP, GLN lub inny prawny identyfikator firmy. Typ i identyfikator naleæy potwierdziÜ z nabywc•, aby upewniÜ si©, æe s• prawidàowe.;
+                           SVE=Anger vilken typ av ID inom PEPPOL eDelivery Network som mottagaren kan ta emot elektroniska dokument. Vanligtvis Ñr det momsnummer, GLN eller annan juridisk identifierare fîr fîretaget. Du bîr bekrÑfta detta och ID med din kund fîr att sÑkerstÑlla att du fÜr det rÑtt.;
+                           PTG=Especifica o tipo de ID dentro da PEPPOL eDelivery Network que o receptor pode receber documentos eletrìnicos. Normalmente, ser† o n£mero de IVA, GLN ou outro identificador legal da empresa. Deve confirmar esta identificaá∆o e o ID com seu cliente, para garantir que est† correto.];
+                SourceExpr=ReceiverIdType;
+                Editable=ReceiverTypeIdEditable;
+                OnValidate=BEGIN
+                             CDNValidateTypeIDAndValue;
+                           END;
+
+                OnLookup=VAR
+                           DOMgt@6086001 : Codeunit 6086225;
+                         BEGIN
+                           IF NOT ReceiverTypeIdEditable THEN
+                             EXIT(FALSE);
+                           DOPageHelper.SetNetworkName(DOMgt.GetNetworkNameForCustomer("Customer No."));
+                           CDNTypeIdLookup(Text);
+                         END;
+                          }
+
+    { 5   ;2   ;Field     ;
+                Name=ReceiverIdValue;
+                CaptionML=[DAN=Modtager-id;
+                           DEU=EmpfÑnger-ID;
+                           ENU=Receiver ID;
+                           ESP=ID de receptor;
+                           FIN=Vastaanottajan tunnus;
+                           FRA=ID du destinataire;
+                           NLD=Ontvanger-ID;
+                           NOR=Mottaker-ID;
+                           PLK=Identyfikator odbiorcy;
+                           SVE=Mottagar-ID;
+                           PTG=ID do Recetor];
+                ToolTipML=[DAN=Angiver modtagers ID i PEPPOL eDelivery Network, som bruges til at modtage elektroniske dokumenter. Det vil typisk vëre virksomhedens momsnummer, GLN eller anden juridisk identifikator. Du bõr bekrëfte dette id med din kunde for at sikre, at du fÜr det rigtige.;
+                           DEU=Gibt die ID innerhalb des PEPPOL eDelivery-Netzwerks an, Åber die der EmpfÑnger elektronische Dokumente empfangen kann. In der Regel handelt es sich dabei um die Umsatzsteuer-Identifikationsnummer, die GLN oder eine andere rechtliche Kennung des Unternehmens. Sie sollten diese ID von Ihrem Kunden bestÑtigen lassen, um sicherzustellen, dass Sie sie korrekt erhalten haben.;
+                           ENU=Specifies the ID within the PEPPOL eDelivery Network which the recipient can receive electronic documents. Typically, it will be the VAT number, GLN, or other legal identifier of the company. You should confirm this ID with your customer, to ensure you get it correct.;
+                           ESP=Especifica la identificaci¢n dentro de la red de entrega electr¢nica PEPPOL en la que el receptor puede recibir documentos electr¢nicos. Normalmente, ser† el n£mero de IVA, GLN u otro identificador legal de la empresa. Debe confirmar esta identificaci¢n con su cliente para asegurarse de que es correcta.;
+                           FIN=MÑÑrittÑÑ tunnuksen PEPPOL eDelivery Networkissa, jonka vastaanottaja voi vastaanottaa sÑhkîisiÑ asiakirjoja. YleensÑ se on yrityksen ALV-numero, GLN tai muu laillinen tunniste. Sinun tulee vahvistaa tÑmÑ tunnus asiakkaasi kanssa varmistaaksesi, ettÑ saat sen oikein.;
+                           FRA=SpÇcifie l'ID au sein du PEPPOL eDelivery Network pour lequel le destinataire peut recevoir des documents Çlectroniques. En rägle gÇnÇrale, ce sera le NumÇro d'identification TVA, GLN ou tout autre identifiant lÇgal de l'entreprise. Vous devez confirmer cet identifiant avec votre client pour vous assurer qu'il est correct.;
+                           NLD=Specificeert de ID binnen het PEPPOL eDelivery Netwerk waarmee de ontvanger elektronische documenten kan ontvangen. Meestal is dit het btw-nummer, GLN of een andere juridische identificatie van het bedrijf. U dient deze ID bij uw klant te bevestigen om ervoor te zorgen dat deze juist is.;
+                           NOR=Angir mottakerens ID i PEPPOL eDelivery Network som benyttes til Ü motta elektroniske dokumenter. Vanligvis vil det vëre momsnummeret, GLN eller annen juridisk identifikator for selskapet. Du bõr bekrefte denne ID-en med kunden din for Ü sikre at du fÜr den riktig.;
+                           PLK=Okreòla identyfikator w usàudze PEPPOL eDelivery Network, za pomoc• kt¢rego odbiorca moæe otrzymywaÜ dokumenty elektroniczne. Zazwyczaj b©dzie to NIP, GLN lub inny prawny identyfikator firmy. Naleæy potwierdziÜ go z nabywc•, aby upewniÜ si©, æe jest prawidàowy.;
+                           SVE=Anger ID inom PEPPOL eDelivery Network som mottagaren kan ta emot elektroniska dokument. Vanligtvis Ñr det momsnummer, GLN eller annan juridisk identifierare fîr fîretaget. Du bîr bekrÑfta detta ID med din kund fîr att sÑkerstÑlla att du fÜr det rÑtt.;
+                           PTG=Especifica o ID da PEPPOL eDelivery Network que o receptor pode receber documentos eletrìnicos. Normalmente, ser† o n£mero de IVA, GLN ou outro identificador legal da empresa. Deve confirmar o ID com seu cliente, para garantir que est† correto.];
+                SourceExpr=ReceiverIdValue;
+                Editable=ReceiverValueEditable;
+                OnValidate=BEGIN
+                             CDNValidateTypeIDAndValue;
+                           END;
+                            }
+
+    { 6086001;1;Group     ;
+                Name=Export Opsëtning;
+                CaptionML=[DAN=Export Opsëtning;
+                           DEU=Exporteinrichtung;
+                           ENU=Export Setup;
+                           ESP=Exportar configuraci¢n;
+                           FIN=Vie asetukset;
+                           FRA=ParamÇtrage exportation;
+                           NLD=Instellingen exporteren;
+                           NOR=Eksporter oppsett;
+                           PLK=Ustawienia eksportu;
+                           SVE=Exportera instÑllningar;
+                           PTG=Configuraá∆o de Exportaá∆o];
+                GroupType=Group }
+
+    { 6086000;2;Field     ;
+                Name=Export Text Lines;
+                ToolTipML=[DAN=Angiver om man vil have tekst linjer i dokumenterne. Denne funktion bliver brugt i dokumenterne PEPPOL, XRechnung, OIOUBL og CII.;
+                           DEU=Gibt an, ob Sie Textzeilen in den Dokumenten wÅnschen. Diese Funktion wird in den Dokumenten PEPPOL, XRechnung, OIOUBL und CII verwendet.;
+                           ENU=Indicates whether you want text lines in the documents. This function is used in the documents PEPPOL, XRechnung, OIOUBL and CII.;
+                           ESP=Indica si desea l°neas de texto en los documentos. Esta funci¢n se utiliza en los documentos PEPPOL, XRechnung, OIOUBL y CII.;
+                           FIN=Ilmaisee, haluatko tekstirivejÑ asiakirjoihin. TÑtÑ toimintoa kÑytetÑÑn dokumenteissa PEPPOL, XRechnung, OIOUBL ja CII.;
+                           FRA=Indique si vous voulez des lignes de texte dans les documents. Cette fonction est utilisÇe dans les documents PEPPOL, XRechnung, OIOUBL et CII.;
+                           NLD=Geeft aan of u tekstregels in de documenten wilt. Deze functie wordt gebruikt in de documenten PEPPOL, XRechnung, OIOUBL en CII.;
+                           NOR=Angir om du õnsker tekstlinjer i dokumentene. Denne funksjonen brukes i dokumentene PEPPOL, XRechnung, OIOUBL og CII.;
+                           PLK=Wskazuje, czy w dokumentach maj• znajdowaÜ si© wiersze tekstu. Ta funkcja jest uæywana w dokumentach PEPPOL, XRechnung, OIOUBL i CII.;
+                           SVE=Anger om du vill ha textrader i dokumenten. Denna funktion anvÑnds i dokumenten PEPPOL, XRechnung, OIOUBL och CII.;
+                           PTG=Indica se deseja linhas de texto nos documentos. Esta funá∆o Ç utilizada nos documentos PEPPOL, XRechnung, OIOUBL e CII.];
+                SourceExpr="Export Text Lines" }
+
+    { 6086226;2;Field     ;
+                Name=Use GLN for Party Legal Ident.;
+                ToolTipML=[@@@="""Party Identification""  and ""Party Legal Identification"" should not be translated as they are elements in the XML File. ";
+                           DAN=Ved eksport af et dokument vil GLN-nummeret blive prioriteret, hvis det er til stede for kunde Party Identification og kunde Party Legal Identification;
+                           DEU=Beim Exportieren eines Dokuments wird die GLN Nummer, falls vorhanden, fÅr die Kunden "Party Identification" und "Party Legal Identification" priorisiert;
+                           ENU=When exporting a document, the GLN number will be prioritized if present for Customer Party Identification and Customer Party Legal Identification;
+                           ESP=Al exportar un documento, se priorizar† el n£mero GLN si est† presente para la identificaci¢n del partido del cliente y la identificaci¢n legal del partido del cliente;
+                           FIN=Asiakirjaa vietÑessÑ GLN-numero priorisoidaan, jos se on olemassa asiakkaan osapuolen tunnistetietojen ja asiakkaan laillisen tunnuksen yhteydessÑ;
+                           FRA=Lors de l'exportation d'un document, le numÇro GLN sera prioritaire s'il est prÇsent pour l'identification de la partie client et l'identification lÇgale de la partie client;
+                           NLD=Bij het exporteren van een document krijgt het GLN-nummer voorrang, indien aanwezig, voor Customer Party Identification en Customer Party Legal Identification;
+                           NOR=Ved eksport av et dokument vil GLN-nummeret bli prioritert hvis det er tilstede for Customer Party Identification og Customer Party Legal Identification;
+                           PLK=Podczas eksportu dokumentu numer GLN b©dzie traktowany priorytetowo, jeòli jest obecny w celu identyfikacji strony nabywcy i identyfikacji prawnej strony nabywcy;
+                           SVE=Vid export av ett dokument kommer GLN-numret att prioriteras om det finns tillgÑngligt fîr Customer Party Identification och Customer Party Legal Identification;
+                           PTG=Ao exportar um documento, o n£mero GLN ser† priorizado se presente para Identificaá∆o da parte do cliente e Identificaá∆o legal da parte do cliente];
+                SourceExpr="Use GLN for Party Legal Ident." }
+
+    { 6086229;2;Field     ;
+                Name=Use GLN from Document;
+                ToolTipML=[DAN=Angiver, om Modtager-id skal vëre GLN fra dokumentet.;
+                           DEU=Gibt an, ob die EmpfÑnger-ID die GLN aus dem Dokument sein soll.;
+                           ENU=Specifies if the Recipient ID should be the GLN from the document.;
+                           ESP=Especifica si el ID del receptor debe ser el GLN del documento.;
+                           FIN=MÑÑrittÑÑ, pitÑisikî vastaanottajan tunnus olla asiakirjan GLN.;
+                           FRA=SpÇcifie si l'ID destinataire doit àtre le GLN du document.;
+                           NLD=Geeft aan of de ontvanger-ID de GLN van het document moet zijn.;
+                           NOR=Angir om mottaker-ID skal vëre GLN fra dokumentet.;
+                           PLK=Okreòla, czy identyfikatorem odbiorcy powinien byÜ GLN z dokumentu.;
+                           SVE=Anger om mottagarens ID ska vara GLN frÜn dokumentet.;
+                           PTG=Especifica se o ID do recetor deve ser o GLN do documento.];
+                SourceExpr="Use GLN from Document" }
+
+    { 6086227;2;Field     ;
+                Name=Use Sell-to Customer;
+                CaptionML=[DAN=Anvend sëlg til kunde;
+                           DEU=Verk. an Debitor verwenden;
+                           ENU=Use Sell-to Customer;
+                           ESP=Uilizar Cliente de venta;
+                           FIN=KÑytÑ Myy Asiakkaalle;
+                           FRA=Utiliser client de vente;
+                           NLD=Gebruik Factuurklant;
+                           NOR=Bruk Selg til kunde;
+                           PLK=Uæyj nabywcy;
+                           SVE=AnvÑnd fîrsÑljningskund;
+                           PTG=Usar cliente de venda];
+                ToolTipML=[DAN=Specificerer, om AccountingCustomerParty-noden vil vëre udfyldt med oplysninger fra Sëlg-til-kunden i stedet for fakturer-til-kunden.;
+                           DEU=Gibt an, ob der AccountingCustomerParty-Knoten mit Informationen vom Verk. an Debitor statt vom Rech. an Debitor gefÅllt wird.;
+                           ENU=Specifies if the AccountingCustomerParty node will be filled with information from the Sell-to customer instead of the Bill-to customer.;
+                           ESP=Especifica si el nodo PartidoClienteContabilidad se completar† con informaci¢n del cliente de venta en lugar del cliente de facturaci¢n.;
+                           FIN=MÑÑrittÑÑ, tÑytetÑÑnkî Kirjanpidonasiakas MyyjÑasiakkaan tiedoilla Laskutusasiakkaan sijaan.;
+                           FRA=SpÇcifie si le noud AccountingCustomerParty sera rempli avec les informations du client vendeur au lieu du client facturÇ.;
+                           NLD=Geeft aan of het Boekhoudingsklantparij-knooppunt wordt gevuld met informatie van de Verkoopklant in plaats van de Factuurklant.;
+                           NOR=Spesifiserer om AccountingCustomerParty-noden skal fylles med informasjon fra Salg-til-kunden i stedet for Betal-til-kunden.;
+                           PLK=Okreòla, czy w©zeà AccountingCustomerParty zostanie wypeàniony informacjami od nabywcy z pola Nabywca zamiast nabywcy z pola Odbiorca faktury.;
+                           SVE=Anger om RedovisningsKundsPart-noden kommer att fyllas med information frÜn fîrsÑljningskunden istÑllet fîr faktureringskunden.;
+                           PTG=Especifica se o n¢ AccountingCustomerParty ser† preenchido com informaá‰es do cliente de venda em vez do cliente de cobranáa.];
+                SourceExpr="Use Sell-to Information";
+                Visible=FALSE }
+
+    { 60862281;2;Field    ;
+                SourceExpr="Use Doc. Info. CustomerParty" }
+
+    { 8   ;1   ;Group     ;
+                Name=PEPPOL;
+                CaptionML=[@@@=PEPPOL Should not be translated;
+                           DAN=PEPPOL;
+                           DEU=PEPPOL;
+                           ENU=PEPPOL;
+                           ESP=PEPPOL;
+                           FIN=PEPPOL;
+                           FRA=PEPPOL;
+                           NLD=PEPPOL;
+                           NOR=PEPPOL;
+                           PLK=PEPPOL;
+                           SVE=PEPPOL;
+                           PTG=PEPPOL];
+                GroupType=Group }
+
+    { 6086225;2;Field     ;
+                Name=PEPPOL Process ID;
+                ToolTipML=[DAN=Angiver hvilken profil der skal bruges i eksporten af PEPPOL.;
+                           DEU=Gibt an, welches Profil beim Export von PEPPOL verwendet werden soll.;
+                           ENU=Specifies which profile to use in the export of PEPPOL.;
+                           ESP=Especifica quÇ perfil usar en la exportaci¢n de PEPPOL.;
+                           FIN=MÑÑrittÑÑ, mitÑ profiilia kÑytetÑÑn PEPPOL viennissÑ.;
+                           FRA=SpÇcifie le profil Ö utiliser dans l'exportation de PEPPOL.;
+                           NLD=Specificeert welk profiel moet worden gebruikt bij het exporteren van PEPPOL.;
+                           NOR=Angir hvilken profil som skal brukes i eksporten av PEPPOL.;
+                           PLK=Okreòla profil, kt¢ry ma byÜ uæywany podczas eksportu PEPPOL.;
+                           SVE=Anger vilken profil som ska anvÑndas vid export av PEPPOL.;
+                           PTG=Especifica qual perfil a utilizar na exportaá∆o de PEPPOL.];
+                SourceExpr="PEPPOL Process ID";
+                OnLookup=BEGIN
+                           NetworkProfile.FILTERGROUP(2);
+                           NetworkProfile.SETRANGE("Network Name",'peppol');
+                           IF PAGE.RUNMODAL(0,NetworkProfile) = ACTION::LookupOK THEN BEGIN
+                             Text := NetworkProfile."Process Identifier";
+                             EXIT(TRUE);
+                           END;
+                         END;
+                          }
+
+    { 6086228;2;Field     ;
+                Name=XRechnung ID;
+                SourceExpr="XRechnung ID" }
+
+    { 6086221;2;Field     ;
+                Name=PEPPOL Version;
+                ToolTipML=[DAN=Angiver hvilken PEPPOL version der skal eksporteres, BIS3 eller A-NZ. BIS3 er den mest brugte. A-NZ bliver brugt i Australia og New Zealand.;
+                           DEU=Gibt an, welche PEPPOL-Version exportiert werden soll, BIS3 oder A-NZ. BIS3 wird am hÑufigsten verwendet. A-NZ wird in Australien und Neuseeland verwendet.;
+                           ENU=Specifies which PEPPOL version to export, BIS3 or A-NZ. BIS3 is the most used. A-NZ is used in Australia and New Zealand.;
+                           ESP=Especifica quÇ versi¢n de PEPPOL exportar, BIS3 o A-NZ. BIS3 es el m†s utilizado. A-NZ se utiliza en Australia y Nueva Zelanda.;
+                           FIN=MÑÑrittÑÑ, mikÑ PEPPOL-versio viedÑÑn, BIS3 vai A-NZ. BIS3 on eniten kÑytetty. A-NZ on kÑytîssÑ Australiassa ja Uudessa-Seelannissa.;
+                           FRA=SpÇcifie la version de PEPPOL Ö exporter, BIS3 ou A-NZ. BIS3 est le plus utilisÇ. A-NZ est utilisÇ en Australie et en Nouvelle-ZÇlande.;
+                           NLD=Specificeert welke PEPPOL-versie moet worden geâxporteerd, BIS3 of A-NZ. BIS3 wordt het meest gebruikt. A-NZ wordt gebruikt in Australiâ en Nieuw-Zeeland.;
+                           NOR=Angir hvilken PEPPOL-versjon som skal eksporteres, BIS3 eller A-NZ. BIS3 er den mest brukte. A-NZ brukes i Australia og New Zealand.;
+                           PLK=Okreòla wersj© PEPPOL do wyeksportowania, BIS3 lub A-NZ. BIS3 jest najcz©òciej uæywany. A-NZ jest uæywany w Australii i Nowej Zelandii.;
+                           SVE=Anger vilken PEPPOL-version som ska exporteras, BIS3 eller A-NZ. BIS3 Ñr den mest anvÑnda. A-NZ anvÑnds i Australien och Nya Zeeland.;
+                           PTG=Especifica qual a vers∆o PEPPOL para exportar, BIS3 ou A-NZ. BIS3 Ç a mais utilizada. A-NZ Ç utilizada na Austr†lia e Nova ZelÉndia.];
+                SourceExpr="PEPPOL Version" }
+
+    { 4   ;1   ;Group     ;
+                Name=OIOUBL;
+                CaptionML=[@@@=OIOUBL Should not be translated;
+                           DAN=OIOUBL;
+                           DEU=OIOUBL;
+                           ENU=OIOUBL;
+                           ESP=OIOUBL;
+                           FIN=OIOUBL;
+                           FRA=OIOUBL;
+                           NLD=OIOUBL;
+                           NOR=OIOUBL;
+                           PLK=OIOUBL;
+                           SVE=OIOUBL;
+                           PTG=OIOUBL];
+                GroupType=Group }
+
+    { 6086224;2;Field     ;
+                Name=OIOUBL Process ID;
+                ToolTipML=[DAN=Angiver hvilken profil der skal bruges i eksporten af OIOUBL.;
+                           DEU=Gibt an, welches Profil beim Export von OIOUBL verwendet werden soll.;
+                           ENU=Specifies which profile to use in the export of OIOUBL.;
+                           ESP=Especifica quÇ perfil usar en la exportaci¢n de OIOUBL.;
+                           FIN=MÑÑrittÑÑ, mitÑ profiilia kÑytetÑÑn OIOUBL viennissÑ.;
+                           FRA=SpÇcifie le profil Ö utiliser dans l'exportation de OIOUBL.;
+                           NLD=Specificeert welk profiel moet worden gebruikt bij het exporteren van OIOUBL.;
+                           NOR=Angir hvilken profil som skal brukes ved eksport av OIOUBL.;
+                           PLK=Okreòla profil, kt¢ry ma byÜ uæywany podczas eksportu OIOUBL.;
+                           SVE=Anger vilken profil som ska anvÑndas vid export av OIOUBL.;
+                           PTG=Especifica qual perfil a utilizar na exportaá∆o de OIOUBL.];
+                SourceExpr="OIOUBL Process ID";
+                OnLookup=BEGIN
+                           NetworkProfile.FILTERGROUP(2);
+                           NetworkProfile.SETRANGE("Network Name",'nemhandel');
+                           IF PAGE.RUNMODAL(0,NetworkProfile) = ACTION::LookupOK THEN BEGIN
+                             Text := NetworkProfile."Process Identifier";
+                             EXIT(TRUE);
+                           END;
+                         END;
+                          }
+
+    { 6086220;2;Field     ;
+                Name=Account Code;
+                ToolTipML=[DAN=Kundens finanskonto anvendt i rykkeren. Noderne AccountingCost vil blive udfyldt med denne vërdi.;
+                           DEU=Das Finanzkonto des Kunden, dass in der Mahnung verwendet wird. Die Knoten AccountingCost werden mit diesem Wert gefÅllt.;
+                           ENU=The customer's financial account used in the reminder. The nodes AccountingCost will be populated with this value.;
+                           ESP=La cuenta financiera del cliente utilizada en el recordatorio. Los nodos AccountingCost se completar†n con este valor.;
+                           FIN=Muistutuksessa kÑytetty asiakkaan rahoitustili. YhtymÑkohta Kirjanpidon Kuluun tÑytetÑÑn tÑllÑ arvolla.;
+                           FRA=Le compte financier du client utilisÇ dans la relance. Les nouds AccountingCost seront remplis avec cette valeur.;
+                           NLD=De financiâle rekening van de klant die in de aanmaning is gebruikt. De knooppunten AccountingCost worden gevuld met deze waarde.;
+                           NOR=Kundens finanskonto brukt i purringen. Nodene AccountingCost vil fylles ut med denne verdien.;
+                           PLK=Konto finansowe nabywcy uæyte w monicie. W©zày AccountingCost zostan• wypeànione t• wartoòci•.;
+                           SVE=Kundens finanskonto som anvÑnds i pÜminnelsen. Noderna AccountingCost kommer att fyllas i med detta vÑrde.;
+                           PTG=A conta financeira do cliente utilizada no lembrete. Os n¢s AccountingCost ser∆o preenchidos com este valor.];
+                SourceExpr="Account Code" }
+
+    { 9   ;1   ;Group     ;
+                Name=CII;
+                CaptionML=[@@@=Cross Industry Invoice Should not be translated;
+                           DAN=Cross Industry Invoice;
+                           DEU=Cross Industry Invoice;
+                           ENU=Cross Industry Invoice;
+                           ESP=Cross Industry Invoice;
+                           FIN=Cross Industry Invoice;
+                           FRA=Cross Industry Invoice;
+                           NLD=Cross Industry Invoice;
+                           NOR=Cross Industry Invoice;
+                           PLK=Cross Industry Invoice;
+                           SVE=Cross Industry Invoice;
+                           PTG=Cross Industry Invoice];
+                GroupType=Group }
+
+    { 6086222;2;Field     ;
+                Name=CII Version;
+                ToolTipML=[DAN=Angiver hvilken CII version der skal eksporteres, PEPPOL,XRechnung, ZUGFeRD/Factur-X.;
+                           DEU=Gibt an, welche CII-Version exportiert werden soll, PEPPOL, XRechnung, ZUGFeRD/Factur-X.;
+                           ENU=Specifies which CII version to export, PEPPOL,XRechnung, ZUGFeRD/Factur-X.;
+                           ESP=Especifica quÇ versi¢n de CII exportar, PEPPOL, XRechnung, ZUGFeRD/Factur-X.;
+                           FIN=MÑÑrittÑÑ, mikÑ CII-versio viedÑÑn, PEPPOL,XRechnung, ZUGFeRD/Factur-X.;
+                           FRA=SpÇcifie la version CII Ö exporter, PEPPOL,XRechnung, ZUGFeRD/Factur-X.;
+                           NLD=Specificeert welke CII-versie moet worden geâxporteerd, PEPPOL,XRechnung, ZUGFeRD/Factur-X.;
+                           NOR=Spesifiserer hvilken CII-versjon som skal eksporteres, PEPPOL,XRechnung, ZUGFeRD/Factur-X.;
+                           PLK=Okreòla wersj© CII do wyeksportowania, PEPPOL,XRechnung, ZUGFeRD/Factur-X.;
+                           SVE=Anger vilken CII-version som ska exporteras, PEPPOL,XRechnung, ZUGFeRD/Factur-X.;
+                           PTG=Especifica qual vers∆o CII para exportar, PEPPOL,XRechnung, ZUGFeRD/Factur-X.];
+                SourceExpr="CII Version" }
+
+    { 6086223;2;Field     ;
+                Name=CII ID;
+                SourceExpr="CII ID";
+                Visible=FALSE }
+
+    { 6186229;2;Field     ;
+                Name=CII Process ID;
+                SourceExpr="CII Process ID" }
+
+    { 3   ;2   ;Field     ;
+                Name=CII Embedded Filename;
+                SourceExpr="CII Embedded Filename";
+                Visible=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      LocalizationManagement@1005 : Codeunit 6192827;
+      DOPageHelper@6086220 : Codeunit 6086239;
+      ReceiverIdType@1004 : Text[1024];
+      ReceiverIdTypeId@1003 : Integer;
+      ReceiverIdValue@1002 : Text[1024];
+      ReceiverValueEditable@1001 : Boolean;
+      ReceiverTypeIdEditable@1000 : Boolean;
+      NetworkProfilesList@1006 : Page 6086221;
+      NetworkProfile@1007 : Record 6086222;
+
+    [External]
+    PROCEDURE InitRecord@1(CustomerNo@1000 : Code[20]);
+    BEGIN
+      // [External]
+      IF NOT GET(CustomerNo) THEN BEGIN
+        INIT;
+        "Customer No." := CustomerNo;
+        DOPageHelper.SetCustomValues(Rec);
+        INSERT;
+      END;
+    END;
+
+    PROCEDURE CDNGetParticipInfo@13();
+    VAR
+      TempTxt@1001 : Text[1024];
+    BEGIN
+      DOPageHelper.UpdateParticipInfo(Rec,ReceiverIdTypeId,ReceiverIdType,ReceiverIdValue,TempTxt,ReceiverValueEditable,ReceiverTypeIdEditable);
+      CurrPage.UPDATE(TRUE);
+    END;
+
+    LOCAL PROCEDURE CDNValidateType@3();
+    BEGIN
+      IF xRec."CDN Receiver Type" <> Rec."CDN Receiver Type" THEN BEGIN
+        ReceiverIdTypeId := 0;
+        ReceiverIdValue := '';
+        ReceiverIdType := '';
+        "CDN Receiver ID Type" := 0;
+        "CDN Receiver ID Value" := '';
+      END;
+      CDNGetParticipInfo;
+    END;
+
+    LOCAL PROCEDURE CDNValidateTypeIDAndValue@4();
+    VAR
+      RecVariant@1000 : Variant;
+    BEGIN
+      RecVariant := Rec;
+      DOPageHelper.ValidateParticipInfoVariant(RecVariant,ReceiverIdType,ReceiverIdTypeId,ReceiverIdValue);
+      Rec := RecVariant;
+    END;
+
+    LOCAL PROCEDURE CDNTypeIdLookup@9(VAR Text@1000 : Text);
+    BEGIN
+      DOPageHelper.IdTypeLookup(Text,ReceiverIdTypeId,ReceiverIdType);
+      CDNValidateTypeIDAndValue;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

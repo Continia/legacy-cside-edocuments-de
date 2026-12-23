@@ -1,0 +1,256 @@
+OBJECT Table 6225535 CTS-CDN VAT Sub Total
+{
+  OBJECT-PROPERTIES
+  {
+    Date=30-05-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnInsert=BEGIN
+               IF "VAT Category Id" = '' THEN
+                 "VAT Category Id" := GetVatCategory("VAT Category Id (ISO)","VAT %");
+             END;
+
+    CaptionML=[DAN=Momssubtotal;
+               DEU=MwSt.-Zwischensumme;
+               ENU=VAT Sub Total;
+               ESP=Subtotal IVA;
+               FIN=ALV VÑlisumma;
+               FRA=Sous-total TVA;
+               NLD=BTW Sub Totaal;
+               NOR=MVA subtotal;
+               PLK=Suma cz©òciowa VAT;
+               SVE=Momssubtotal;
+               PTG=Subtotal do IVA];
+    Description=Obsolete('Replaced by CTS-CDN VAT Specification',Pending,'25.0');
+  }
+  FIELDS
+  {
+    { 1   ;   ;Header Type         ;Integer       ;CaptionML=[DAN=Hovedtype;
+                                                              DEU=Kopftyp;
+                                                              ENU=Header Type;
+                                                              ESP=Tipo cabecera;
+                                                              FIN=Otsikkotyyppi;
+                                                              FRA=Type en-tàte;
+                                                              NLD=Type Koptekst;
+                                                              NOR=Hode type;
+                                                              PLK=Typ nagà¢wka;
+                                                              SVE=Huvud Typ;
+                                                              PTG=Tipo Cabeáalho];
+                                                   Description=Option on Header Table. Mandatory for all undersection tables. }
+    { 2   ;   ;Document No.        ;Code30        ;CaptionML=[DAN=Dokumentnr.;
+                                                              DEU=Belegnr.;
+                                                              ENU=Document No.;
+                                                              ESP=Nß documento;
+                                                              FIN=Asiakirjan nro;
+                                                              FRA=N¯ document;
+                                                              NLD=Documentnr.;
+                                                              NOR=Bilagsnr.;
+                                                              PLK=Nr dokumentu;
+                                                              SVE=Dokumentnr.;
+                                                              PTG=Nß Documento];
+                                                   Description=Mandatory for all undersection tables. }
+    { 3   ;   ;Document Line No.   ;Integer       ;CaptionML=[DAN=Dokumentlinjenr.;
+                                                              DEU=Belegzeilennr.;
+                                                              ENU=Document Line No.;
+                                                              ESP=Nß l°n. documento;
+                                                              FIN=Asiakirjan rivinro;
+                                                              FRA=N¯ ligne de document;
+                                                              NLD=Documentregelnr.;
+                                                              NOR=Bilagslinjenr.;
+                                                              PLK=Nr wiersza dokumentu;
+                                                              SVE=Dokumentradnr;
+                                                              PTG=Nß linha documento];
+                                                   Description=Mandatory for all undersection tables. }
+    { 4   ;   ;Header Table No.    ;Integer       ;CaptionML=[DAN=Hovedtabelnr.;
+                                                              DEU=Nr. der Kopftabelle;
+                                                              ENU=Header Table No.;
+                                                              ESP=Nß tabla cabecera;
+                                                              FIN=Otsikkotaulun Nro.;
+                                                              FRA=N¯ table en-tàte.;
+                                                              NLD=Koptabel Nr.;
+                                                              NOR=Hodetabell nr.;
+                                                              PLK=Nr tabeli nagà¢wka;
+                                                              SVE=Huvud tabell nr.;
+                                                              PTG=N.ß Cabeáalho da Tabela];
+                                                   Description=Mandatory for all undersection tables. }
+    { 10  ;   ;VAT Category Id     ;Text30        ;CaptionML=[DAN=Momskategori-id;
+                                                              DEU=MwSt.-Kategorie-ID;
+                                                              ENU=VAT Category Id;
+                                                              ESP=Id. categor°a IVA;
+                                                              FIN=ALV Luokan Tunnus;
+                                                              FRA=ID catÇgorie TVA;
+                                                              NLD=BTW Categorie ID;
+                                                              NOR=MVA kategori-ID;
+                                                              PLK=Identyfikator kategorii VAT;
+                                                              SVE=Momskategori-ID;
+                                                              PTG=ID da categoria de IVA] }
+    { 11  ;   ;VAT Base Amount     ;Decimal       ;CaptionML=[DAN=Momsgrundlag (belõb);
+                                                              DEU=MwSt.-Bemessungsgrundlage;
+                                                              ENU=VAT Base Amount;
+                                                              ESP=Importe base IVA;
+                                                              FIN=ALV-perusteen summa;
+                                                              FRA=Montant base TVA;
+                                                              NLD=Basisbedrag btw;
+                                                              NOR=Mva-grunnlagsbelõp;
+                                                              PLK=Kwota podstawy VAT;
+                                                              SVE=Underlag fîr momsberÑkning (belopp);
+                                                              PTG=Valor Base IVA] }
+    { 12  ;   ;VAT Amount          ;Decimal       ;CaptionML=[DAN=Momsbelõb;
+                                                              DEU=MwSt.-Betrag;
+                                                              ENU=VAT Amount;
+                                                              ESP=Importe IVA;
+                                                              FIN=ALV-summa;
+                                                              FRA=Montant TVA;
+                                                              NLD=Btw-bedrag;
+                                                              NOR=Mva-belõp;
+                                                              PLK=Kwota VAT;
+                                                              SVE=Momsbelopp;
+                                                              PTG=Valor IVA] }
+    { 19  ;   ;VAT Category Id (ISO);Text30       ;CaptionML=[DAN=Momskategori-id;
+                                                              DEU=MwSt.-Kategorie-ID;
+                                                              ENU=VAT Category Id;
+                                                              ESP=Id. categor°a IVA;
+                                                              FIN=ALV Luokan Tunnus;
+                                                              FRA=ID catÇgorie TVA;
+                                                              NLD=BTW Categorie ID;
+                                                              NOR=MVA kategori-ID;
+                                                              PLK=Identyfikator kategorii VAT;
+                                                              SVE=Momskategori-ID;
+                                                              PTG=ID da categoria de IVA] }
+    { 20  ;   ;VAT %               ;Decimal       ;CaptionML=[DAN=Momspct.;
+                                                              DEU=MwSt. %;
+                                                              ENU=VAT %;
+                                                              ESP=% IVA;
+                                                              FIN=ALV-%;
+                                                              FRA=% TVA;
+                                                              NLD=Btw %;
+                                                              NOR=Mva-%;
+                                                              PLK=VAT (%);
+                                                              SVE=Momssats %;
+                                                              PTG=% IVA] }
+    { 21  ;   ;VAT Exemption Reason Code;Text30   ;CaptionML=[DAN=Momsfritagelse Ürsagskode;
+                                                              DEU=MwSt.-Freistellungsgrund-Code;
+                                                              ENU=VAT Exemption Reason Code;
+                                                              ESP=C¢d. motivo exenci¢n IVA;
+                                                              FIN=ALV Vapautuksen Syykoodi;
+                                                              FRA=Code motif d'exonÇration de TVA;
+                                                              NLD=Redencode voor btw-vrijstelling;
+                                                              NOR=èrsakskode for momsfritak;
+                                                              PLK=Kod przyczyny zwolnienia z podatku VAT;
+                                                              SVE=Momsbefrielse orsakskod;
+                                                              PTG=C¢digo de motivo de isená∆o de IVA] }
+    { 22  ;   ;VAT Exemption Reason;Text100       ;CaptionML=[DAN=MomsfritagelsesÜrsag;
+                                                              DEU=MwSt.-Freistellungsgrund;
+                                                              ENU=VAT Exemption Reason;
+                                                              ESP=Motivo exenci¢n IVA;
+                                                              FIN=ALV Vapautuksen Syy;
+                                                              FRA=Raison exonÇration TVA;
+                                                              NLD=Reden van BTW-vrijstelling;
+                                                              NOR=èrsak til momsfritak;
+                                                              PLK=Przyczyna zwolnienia z podatku VAT;
+                                                              SVE=Momsbefrielse skÑl;
+                                                              PTG=Motivo de isená∆o de IVA] }
+    { 23  ;   ;VAT Scheme Id       ;Text30        ;CaptionML=[DAN=Momsskema-id;
+                                                              DEU=MwSt.-Schema-ID;
+                                                              ENU=VAT Scheme ID;
+                                                              ESP=Id. esquema IVA;
+                                                              FIN=ALV JÑrjestelmÑn Tunnus;
+                                                              FRA=Identifiant rÇgime TVA;
+                                                              NLD=Btw-Schema-ID;
+                                                              NOR=MVA skjema-ID;
+                                                              PLK=Identyfikator systemu podatku VAT;
+                                                              SVE=Moms Schema Id;
+                                                              PTG=ID do esquema de IVA] }
+    { 24  ;   ;Rounding Amount     ;Decimal       ;CaptionML=[DAN=Afrundingsbelõb;
+                                                              DEU=Rundungsbetrag;
+                                                              ENU=Rounding Amount;
+                                                              ESP=Importe redondeo;
+                                                              FIN=Pyîristyssumma;
+                                                              FRA=Montant arrondi;
+                                                              NLD=Afrondingsbedrag;
+                                                              NOR=ùreavrundingsbelõp;
+                                                              PLK=Kwota zaokr•glenia;
+                                                              SVE=Avrundningsbelopp;
+                                                              PTG=Valor Arredondamento] }
+    { 40  ;   ;VAT Category Id Scheme;Text50      ;CaptionML=[DAN=Momskategori ID-skema;
+                                                              DEU=MwSt.-Kategorie-ID Schema;
+                                                              ENU=VAT Category ID Scheme;
+                                                              ESP=Esquema Id. categor°a IVA;
+                                                              FIN=ALV-luokan TunnusjÑrjestelmÑ;
+                                                              FRA=ID modäle de donnÇes de catÇgories TVA;
+                                                              NLD=BTW Categorie ID Schema;
+                                                              NOR=MVA kategori ID-skjema;
+                                                              PLK=Schemat identyfikacji kategorii podatku VAT;
+                                                              SVE=Momskategori schema-ID;
+                                                              PTG=Esquema de identificaá∆o de categoria de IVA] }
+    { 41  ;   ;VAT Category Id Sch. CodeList;Text30;
+                                                   CaptionML=[DAN=Momskategori ID-skemas kodeliste;
+                                                              DEU=MwSt.-Kategorie-ID Schemacode-Liste;
+                                                              ENU=VAT Category ID Scheme Code List;
+                                                              ESP=Lista c¢digos esquema Id. categor°a IVA;
+                                                              FIN=ALV-luokan TunnusjÑrjestelmÑn Koodilista;
+                                                              FRA=Liste des codes ID modäle de donnÇes des catÇgories TVA;
+                                                              NLD=BTW Categorie ID Schema Code Lijst;
+                                                              NOR=MVA kategori ID skjema kodeliste;
+                                                              PLK=Lista kod¢w schematu identyfikacji kategorii podatku VAT;
+                                                              SVE=Momskategori ID schemakodlista;
+                                                              PTG=Lista de c¢digos do esquema de identificaá∆o de categoria de IVA] }
+    { 50  ;   ;VAT Scheme Id Scheme;Text50        ;CaptionML=[DAN=Momsskema ID-skema;
+                                                              DEU=MwSt.-Schema-ID Schema;
+                                                              ENU=VAT Scheme ID Scheme;
+                                                              ESP=Esquema Id. rÇgimen IVA;
+                                                              FIN=ALV JÑrjestelmÑn tunnusjÑrjestelmÑ;
+                                                              FRA=ID modäle de donnÇes TVA;
+                                                              NLD=BTW Schema ID Schema;
+                                                              NOR=Mva skjema ID-skjema;
+                                                              PLK=Schemat identyfikacji systemu podatku VAT;
+                                                              SVE=Momsschema Schema ID;
+                                                              PTG=Esquema de ID do Esquema de IVA] }
+    { 51  ;   ;VAT Scheme Id Scheme CodeList;Text30;
+                                                   CaptionML=[DAN=Momskema ID-skemas kodeliste;
+                                                              DEU=MwSt.-Schema-ID Schemacode-Liste;
+                                                              ENU=VAT Scheme ID Scheme Code List;
+                                                              ESP=C¢digo lista esquema Id. rÇgimen IVA;
+                                                              FIN=ALV JÑrjestelmÑn TunnusjÑrejstelmÑn Koodilista;
+                                                              FRA=Liste des codes ID modäle de donnÇes TVA;
+                                                              NLD=BTW Schema ID Schema Code Lijst;
+                                                              NOR=Momskjema ID-skjemas kodeliste;
+                                                              PLK=Lista kod¢w schematu identyfikacji systemu podatku VAT;
+                                                              SVE=Momsschema ID schemakodlista;
+                                                              PTG=Lista de c¢digos do esquema de identificaá∆o de esquema de IVA] }
+    { 55  ;   ;VAT Scheme Name     ;Text30        ;CaptionML=[DAN=Momsskema navn;
+                                                              DEU=MwSt.-Schema-Name;
+                                                              ENU=VAT Scheme Name;
+                                                              ESP=Nombre esquema IVA;
+                                                              FIN=ALV JÑrjestelmÑn Nimi;
+                                                              FRA=Nom modäle de donnÇes TVA;
+                                                              NLD=BTW Schema Naam;
+                                                              NOR=Moms skjema navn;
+                                                              PLK=Nazwa systemu podatku VAT;
+                                                              SVE=Moms Schemanamn;
+                                                              PTG=Nome do esquema de IVA] }
+  }
+  KEYS
+  {
+    {    ;Header Table No.,Header Type,Document No.,Document Line No.,VAT Category Id;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE GetVatCategory@23(VatCategoryId@1000 : Text[30];VatPercent@1001 : Integer) : Text;
+    BEGIN
+      EXIT(STRSUBSTNO('%1%2',VatCategoryId,VatPercent));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

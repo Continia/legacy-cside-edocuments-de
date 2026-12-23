@@ -1,0 +1,441 @@
+OBJECT Codeunit 6086222 CTS-CDN Participation Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=20:29:47;
+    Version List=DNW13.70.00.25.05x;
+  }
+  PROPERTIES
+  {
+    OnRun=VAR
+            CDNAPIInterface@6086220 : Codeunit 6086221;
+          BEGIN
+            CDNAPIInterface.SetShowError(TRUE);
+            CDNAPIInterface.GETAllNetworks;
+            CDNAPIInterface.GETAllNetworkIdTypes;
+            CDNAPIInterface.GETAllNetworkProfiles;
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      InvalidEmailAddressErr@1000 : TextConst 'DAN=E-mail adressen ''%1'' er ikke gyldig.;DEU=Die E-Mail-Adresse ''%1'' ist ungÅltig.;ENU=The email address ''%1'' is not valid.;ESP=La direcci¢n de correo electr¢nico ''%1'' no es v†lida.;FIN=SÑhkîpostiosoite ''%1'' ei kelpaa.;FRA=L''adresse email ''%1'' n''est pas valide.;NLD=Het e-mailadres ''%1'' is niet geldig.;NOR=E-postadressen ''%1'' er ikke gyldig.;PLK=Adres email ''%1'' nie jest prawidàowy.;SVE=E-postadressen ''%1'' Ñr inte giltig.;PTG=O endereáo de e-mail ''%1'' nao Ç v†lido.';
+      SuppressError@1001 : Boolean;
+      CanonicalIdValue@1002 : Text;
+
+    PROCEDURE ParticipationLookup@6085574(VAR Participation@6085573 : Record 6086225;VAR APNetworkProfiles@6085576 : TEMPORARY Record 6086228;EditMode@1000 : Boolean) AlreadyRegistered : Boolean;
+    VAR
+      ParticipantIDType@6085574 : Record 6086224;
+      XmlDoc@6085575 : Codeunit 6192820;
+      CDNAPIInterface@6086220 : Codeunit 6086221;
+      IdentifierValue@1001 : Text[50];
+    BEGIN
+      CanonicalIdValue := '';
+      Participation.TESTFIELD("Identifier Value");
+      ParticipantIDType.GET(Participation."Identifier Type ID");
+      IdentifierValue := Participation."Identifier Value";
+      HandleIdValueForNH(Participation."Network Name",ParticipantIDType."Identifier Type ID",IdentifierValue);
+
+      CDNAPIInterface.GETParticipationLookups(XmlDoc,Participation."Network Name",ParticipantIDType."Identifier Type ID",
+        IdentifierValue);
+
+      APNetworkProfiles.RESET;
+      APNetworkProfiles.DELETEALL;
+      AlreadyRegistered := HandleParticipationLookupResul(XmlDoc,APNetworkProfiles,TRUE);
+      AlreadyRegistered := HandlePreregistration(APNetworkProfiles);
+
+      IF NOT EditMode THEN
+        AlreadyRegistered := HandleParticipationLookupResul(XmlDoc,APNetworkProfiles,FALSE);
+    END;
+
+    PROCEDURE ParticipationLookup2@6085573(NetworkName@6085579 : Text[30];IdType@6085578 : Text[4];IdValue@6085577 : Text[50];VAR APNetworkProfiles@6085576 : TEMPORARY Record 6086228) AlreadyRegistered : Boolean;
+    VAR
+      XmlDoc@6085575 : Codeunit 6192820;
+      CDNAPIInterface@6086220 : Codeunit 6086221;
+    BEGIN
+      HandleIdValueForNH(NetworkName,IdType,IdValue);
+
+      CDNAPIInterface.SetShowError(NOT SuppressError);
+      CDNAPIInterface.GETParticipationLookups(XmlDoc,NetworkName,IdType,IdValue);
+
+      APNetworkProfiles.RESET;
+      APNetworkProfiles.DELETEALL;
+      AlreadyRegistered := HandleParticipationLookupResul(XmlDoc,APNetworkProfiles,TRUE);
+      AlreadyRegistered := HandleParticipationLookupResul(XmlDoc,APNetworkProfiles,FALSE);
+    END;
+
+    PROCEDURE HandleParticipationLookupResul@6085578(VAR XmlDoc@6085574 : Codeunit 6192820;VAR APNetworkProfiles@6085578 : TEMPORARY Record 6086228;External@1003 : Boolean) AlreadyRegistered : Boolean;
+    VAR
+      APsNodeList@6085575 : Codeunit 6192822;
+      APProfilesNodeList@6085577 : Codeunit 6192822;
+      AcessPointNode@6085579 : Codeunit 6192821;
+      ProfileNode@6085584 : Codeunit 6192821;
+      Node@6085585 : Codeunit 6192821;
+      CDNNetworkProfiles@6085586 : Record 6086222;
+      APIInterface@1005 : Codeunit 6086221;
+      APName@1002 : Text[250];
+      APEmail@1001 : Text[100];
+      APUrl@1000 : Text[250];
+      PreregistrationSupported@6086221 : Boolean;
+      i@6085576 : Integer;
+      j@6085580 : Integer;
+      CountID@6085588 : Integer;
+      DisabledDate@1006 : DateTime;
+    BEGIN
+      XmlDoc.SelectSingleNode(Node,'/participation_lookups/participation_lookup/network_id_value');
+        IF NOT Node.IsClear() THEN
+          CanonicalIdValue := COPYSTR(Node.InnerText(),1,MAXSTRLEN(CanonicalIdValue));
+
+      IF External THEN
+        XmlDoc.SelectNodes(APsNodeList,
+          '/participation_lookups/participation_lookup/external_access_points/access_point')
+      ELSE
+        XmlDoc.SelectNodes(APsNodeList,
+          '/participation_lookups/participation_lookup/continia_access_points/access_point');
+
+      APNetworkProfiles.RESET;
+      CountID := APNetworkProfiles.COUNT;
+
+      FOR i := 0 TO APsNodeList.Count - 1 DO BEGIN
+        APsNodeList.GetItem(AcessPointNode,i);
+
+        AcessPointNode.SelectSingleNode(Node,'email');
+        IF NOT Node.IsClear THEN
+          APEmail := Node.InnerText;
+        AcessPointNode.SelectSingleNode(Node,'name');
+        IF NOT Node.IsClear THEN
+          APName := Node.InnerText;
+        AcessPointNode.SelectSingleNode(Node,'url');
+        IF NOT Node.IsClear THEN
+          APUrl := Node.InnerText;
+        AcessPointNode.SelectSingleNode(Node,'preRegistrationSupported');
+        IF NOT Node.IsClear THEN
+          IF LOWERCASE(Node.InnerText) = 'true' THEN
+            PreregistrationSupported := TRUE
+          ELSE
+            PreregistrationSupported := FALSE;
+
+        AcessPointNode.SelectNodes(APProfilesNodeList,'supported_profiles/network_profile');
+        FOR j := 0 TO APProfilesNodeList.Count - 1 DO BEGIN
+          APProfilesNodeList.GetItem(ProfileNode,j);
+          IF NOT ProfileNode.IsClear THEN BEGIN
+            IF ProfileNode.SelectSingleNode(Node,'disabled_date') THEN
+              IF NOT Node.IsClear() THEN
+                EVALUATE(DisabledDate,Node.InnerText,9);
+            ProfileNode.SelectSingleNode(Node,'network_profile_id');
+            IF NOT Node.IsClear THEN BEGIN
+              CDNNetworkProfiles.SETRANGE("CDN GUID",Node.InnerText);
+              IF NOT CDNNetworkProfiles.FINDFIRST THEN BEGIN
+                APIInterface.SetShowError(TRUE);
+                APIInterface.GETAllNetworkProfiles;
+                CDNNetworkProfiles.FINDFIRST;
+              END;
+              CountID += 1;
+              APNetworkProfiles.SETRANGE("Network Profile ID",CDNNetworkProfiles."System ID");
+              IF APNetworkProfiles.ISEMPTY THEN BEGIN
+                APNetworkProfiles.INIT;
+                APNetworkProfiles."Entry No." := CountID;
+                APNetworkProfiles."Access Point Email" := APEmail;
+                APNetworkProfiles."Access Point Name" := APName;
+                APNetworkProfiles."Access Point URL" := APUrl;
+                APNetworkProfiles."Preregistration Supported" := PreregistrationSupported;
+                APNetworkProfiles."Network Profile ID" := CDNNetworkProfiles."System ID";
+                APNetworkProfiles."Disabled Date" := DisabledDate;
+                APNetworkProfiles."Canonical Id Value" := CanonicalIdValue;
+                APNetworkProfiles.INSERT;
+              END;
+            END;
+          END;
+        END;
+      END;
+
+       APNetworkProfiles.RESET;
+       IF NOT APNetworkProfiles.ISEMPTY THEN BEGIN
+         AlreadyRegistered := TRUE;
+       END;
+    END;
+
+    PROCEDURE CheckValidEmailAddress@12(EmailAddress@1000 : Text[1024]);
+    VAR
+      i@1001 : Integer;
+      NoOfAtSigns@1002 : Integer;
+    BEGIN
+      EmailAddress := DELCHR(EmailAddress,'<>');
+
+      IF EmailAddress = '' THEN
+        ERROR(InvalidEmailAddressErr,EmailAddress);
+
+      IF (EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@') THEN
+        ERROR(InvalidEmailAddressErr,EmailAddress);
+
+      FOR i := 1 TO STRLEN(EmailAddress) DO BEGIN
+        IF EmailAddress[i] = '@' THEN
+          NoOfAtSigns := NoOfAtSigns + 1
+        ELSE
+          IF EmailAddress[i] = ' ' THEN
+            ERROR(InvalidEmailAddressErr,EmailAddress);
+      END;
+
+      IF NoOfAtSigns <> 1 THEN
+        ERROR(InvalidEmailAddressErr,EmailAddress);
+    END;
+
+    PROCEDURE GetParticipationDisplayName@8(IDTypeID@1000 : Integer;IDValue@1001 : Text[250]) : Text[1024];
+    VAR
+      CDNParticipation@1002 : Record 6086225;
+      IDType@1003 : Record 6086224;
+    BEGIN
+      IF NOT IDType.GET(IDTypeID) THEN
+        EXIT;
+
+      IF NOT CDNParticipation.GET(IDType."Network Name",IDType."System ID",IDValue) THEN
+        EXIT;
+
+      EXIT(CDNParticipation.GetDisplayName);
+    END;
+
+    PROCEDURE EvaluateGuid@1160040000(GuidTxt@1160040000 : Text[1024]) SystemGUID : GUID;
+    BEGIN
+      SystemGUID := STRSUBSTNO('{%1}',GuidTxt);
+    END;
+
+    PROCEDURE UpdateParticipationData@1(Participation@1000 : Record 6086225);
+    VAR
+      CDNAPIInterface@6086220 : Codeunit 6086221;
+    BEGIN
+      CDNAPIInterface.GETSpecificParticipation(Participation."Network Name",Participation);
+      CDNAPIInterface.GETParticipationProfiles(Participation."Network Name",Participation."CDN GUID");
+      CDNAPIInterface.GETKYCDocumentation(Participation);
+
+      COMMIT;
+      IF CODEUNIT.RUN(CODEUNIT::"CTS-CDN Fill Registration No.", Participation) THEN;
+    END;
+
+    [External]
+    PROCEDURE ValidateIdentifierValue@15(IdType@1000 : Record 6086224;VAR IdValue@1001 : Text[50]);
+    BEGIN
+      // [External]
+      CASE IdType."Identifier Type ID" OF
+        '0184':
+          BEGIN
+            NormalizePeppolDkDigstIdValue(IdValue);
+          END;
+        '0208':
+          BEGIN
+            IdValue := TrimVATNo(IdValue);
+            IF IdValue = '' THEN
+              IdValue := '0'
+            ELSE
+              IF (STRLEN(IdValue) = 8) THEN
+                IdValue := '0' + IdValue;
+          END;
+        '9930':
+          BEGIN
+            IF IdValue = '' THEN
+              IdValue := 'DE'
+            ELSE
+              IF UPPERCASE(COPYSTR(IdValue,1,2)) <> 'DE' THEN
+                IdValue := STRSUBSTNO('DE%1',IdValue);
+          END;
+        '0002':
+          BEGIN
+            IF (IdType."Network Name" = 'nemhandel') AND (UPPERCASE(COPYSTR(IdValue,1,2)) = 'DK') THEN
+              IdValue := COPYSTR(IdValue,3);
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ValidateIdentifierValue2@6086220(IdType@1000 : Record 6086224;VAR IdValue@1001 : Text[50];NetworkName@6086220 : Text[30]);
+    BEGIN
+      // [External]
+      IF NetworkName IN ['peppol',''] THEN BEGIN
+        CASE IdType."Identifier Type ID" OF
+          '0184':
+            BEGIN
+              NormalizePeppolDkDigstIdValue(IdValue);
+            END;
+          '0208':
+            BEGIN
+              IdValue := TrimVATNo(IdValue);
+              IF IdValue = '' THEN
+                IdValue := '0'
+              ELSE
+                IF (STRLEN(IdValue) = 8) THEN
+                  IdValue := '0' + IdValue;
+            END;
+          '9930':
+            BEGIN
+              IF IdValue = '' THEN
+                IdValue := 'DE'
+              ELSE
+                IF UPPERCASE(COPYSTR(IdValue,1,2)) <> 'DE' THEN
+                  IdValue := STRSUBSTNO('DE%1',IdValue);
+            END;
+        END;
+      END ELSE BEGIN
+        CASE IdType."Identifier Type ID" OF
+          '0002':
+            BEGIN
+              IF IdValue = '' THEN
+                IdValue := 'DK'
+              ELSE
+                IF UPPERCASE(COPYSTR(IdValue,1,2)) <> 'DK' THEN
+                  IdValue := STRSUBSTNO('DK%1',IdValue);
+            END;
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE HandleIdValueForNH@6(NetworkName@1001 : Text[30];IdType@1002 : Text[4];VAR IdentifierValue@1000 : Text[50]);
+    BEGIN
+      IF NetworkName <> 'nemhandel' THEN
+        EXIT;
+
+      CASE IdType OF
+        '0002':
+          BEGIN
+            IF (UPPERCASE(COPYSTR(IdentifierValue,1,2)) = 'DK') THEN
+              IdentifierValue := COPYSTR(IdentifierValue,3);
+          END;
+      END;
+    END;
+
+    PROCEDURE FindMandatoryProfiles@6086200(VAR TempParticipation@1001 : TEMPORARY Record 6086225;VAR TempProfileSelection@1000 : TEMPORARY Record 6086227) ProfilesFound : Boolean;
+    VAR
+      NetworkProfile@1007 : Record 6086222;
+      LicenseMgt@1008 : Codeunit 6086228;
+      NetworkProfileGroup@1005 : Record 6086223;
+      NoOfProfilesInGr@1004 : Integer;
+      ShouldAdd@1006 : Boolean;
+    BEGIN
+      // Check first if part of a group
+      NetworkProfile.SETRANGE("Network Name",TempParticipation."Network Name");
+      NetworkProfile.SETRANGE(Mandatory,TRUE);
+      NetworkProfile.SETFILTER("Mandatory for Country",'%1|%2','',TempParticipation."Country/Region Code");
+      NetworkProfile.SETRANGE(Enabled,TRUE);
+      NetworkProfile.FilterOutDisabled();
+
+      IF NetworkProfileGroup.FINDSET THEN
+        REPEAT
+          NetworkProfileGroup.CALCFIELDS("No. of Profiles");
+          NoOfProfilesInGr := NetworkProfileGroup."No. of Profiles";
+
+          NetworkProfile.SETRANGE("Network Profile Group Code",NetworkProfileGroup.Code);
+
+          IF (NoOfProfilesInGr = NetworkProfile.COUNT) AND (NoOfProfilesInGr > 0) THEN BEGIN
+            TempProfileSelection.RESET;
+            TempProfileSelection.SETRANGE(Type,TempProfileSelection.Type::Group);
+            TempProfileSelection.SETRANGE(Code,NetworkProfileGroup.Code);
+            IF TempProfileSelection.ISEMPTY THEN BEGIN
+              TempProfileSelection.INIT;
+              TempProfileSelection."Network Name" := TempParticipation."Network Name";
+              TempProfileSelection."Participation Identifier Type" := TempParticipation."Identifier Type ID";
+              TempProfileSelection."Participation Identifier Value" := TempParticipation."Identifier Value";
+              TempProfileSelection.Type := TempProfileSelection.Type::Group;
+              TempProfileSelection.VALIDATE(Code,NetworkProfileGroup.Code);
+              TempProfileSelection.SetProfileDirFromLicense;
+              TempProfileSelection.INSERT;
+              ProfilesFound := TRUE;
+            END;
+          END;
+        UNTIL NetworkProfileGroup.NEXT = 0;
+
+      NetworkProfile.SETRANGE("Network Profile Group Code");
+      NetworkProfile.SETRANGE(Enabled,TRUE);
+      NetworkProfile.FilterOutDisabled();
+      IF NetworkProfile.FINDSET THEN
+        REPEAT
+          // RESET needed in classic to clear the inserted value.
+          TempProfileSelection.RESET;
+          ShouldAdd := TRUE;
+
+          IF NetworkProfile."Network Profile Group Code" <> '' THEN BEGIN
+            TempProfileSelection.SETRANGE(Type,TempProfileSelection.Type::Group);
+            TempProfileSelection.SETRANGE(Code,NetworkProfile."Network Profile Group Code");
+            IF NOT TempProfileSelection.ISEMPTY THEN
+              ShouldAdd := FALSE;
+          END;
+
+          IF ShouldAdd THEN BEGIN
+            TempProfileSelection.SETRANGE(Type,TempProfileSelection.Type::Profile);
+            TempProfileSelection.SETRANGE(Code,NetworkProfile."Filter Code");
+            IF NOT TempProfileSelection.ISEMPTY THEN
+              ShouldAdd := FALSE;
+          END;
+
+          TempProfileSelection.SETRANGE(Type);
+          TempProfileSelection.SETRANGE(Code);
+
+          IF ShouldAdd THEN BEGIN
+            TempProfileSelection.INIT;
+            TempProfileSelection."Network Name" := TempParticipation."Network Name";
+            TempProfileSelection."Participation Identifier Type" := TempParticipation."Identifier Type ID";
+            TempProfileSelection."Participation Identifier Value" := TempParticipation."Identifier Value";
+            TempProfileSelection.Type := TempProfileSelection.Type::Profile;
+            TempProfileSelection.VALIDATE(Code,FORMAT(NetworkProfile."System ID"));
+            TempProfileSelection.SetProfileDirFromLicense;
+            TempProfileSelection.INSERT;
+            ProfilesFound := TRUE;
+          END;
+        UNTIL NetworkProfile.NEXT = 0;
+    END;
+
+    PROCEDURE TrimVATNo@13(ToTrim@1000 : Text[250]) : Text[1024];
+    VAR
+      TempNo@1001 : Text[1024];
+    BEGIN
+      TempNo := ToTrim;
+      TempNo := DELCHR(TempNo,'=',DELCHR(TempNo,'=','0123456789'));
+      EXIT(DELCHR(TempNo,'=',' '));
+    END;
+
+    LOCAL PROCEDURE HandlePreregistration@6086226(VAR APNetworkProfiles@6086220 : TEMPORARY Record 6086228) AlreadyRegistered : Boolean;
+    BEGIN
+      APNetworkProfiles.SETRANGE("Preregistration Supported",TRUE);
+      APNetworkProfiles.DELETEALL;
+
+      APNetworkProfiles.RESET;
+       IF NOT APNetworkProfiles.ISEMPTY THEN BEGIN
+         AlreadyRegistered := TRUE;
+       END;
+    END;
+
+    [External]
+    PROCEDURE HasPEPPOLParticipation@2() : Boolean;
+    VAR
+      Participation@1000 : Record 6086225;
+    BEGIN
+      // [External]
+      Participation.SETRANGE("Network Name",'peppol');
+      EXIT(NOT Participation.ISEMPTY);
+    END;
+
+    [External]
+    PROCEDURE HasNemHandelParticipation@5() : Boolean;
+    VAR
+      Participation@1000 : Record 6086225;
+    BEGIN
+      // [External]
+      Participation.SETRANGE("Network Name",'nemhandel');
+      EXIT(NOT Participation.ISEMPTY);
+    END;
+
+    LOCAL PROCEDURE NormalizePeppolDkDigstIdValue@4(VAR IdValue@1000 : Text);
+    BEGIN
+      IF UPPERCASE(COPYSTR(IdValue,1,2)) = 'DK' THEN
+        IdValue := COPYSTR(IdValue,3);
+    END;
+
+    PROCEDURE SetSuppressError@3(ParamSuppressError@1000 : Boolean);
+    BEGIN
+      SuppressError := ParamSuppressError;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

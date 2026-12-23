@@ -1,0 +1,331 @@
+OBJECT Page 6252183 CTS-CDN Connect eCandidates
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-08-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    CaptionML=ENU=Connect eCandidates;
+    SourceTable=Table2000000026;
+    DataCaptionExpr='';
+    SourceTableView=WHERE(Number=FILTER(1..1));
+    PageType=StandardDialog;
+    OnOpenPage=BEGIN
+                 PopulateRequestPageFields;
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 7   ;1   ;Group     ;
+                Name=EmptyGroup;
+                CaptionML=ENU=EmptyGroup;
+                Visible=true;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 13  ;2   ;Group     ;
+                Name=Product;
+                Visible=ShowProductSelctor;
+                GroupType=Group }
+
+    { 14  ;3   ;Field     ;
+                Name=ConnectUsingeDocuments;
+                CaptionML=ENU=Continia eDocuments;
+                ToolTipML=ENU=Specifies if eCandidates should be configured in Continia eDocuments;
+                SourceExpr=ConnectUsingeDocuments;
+                OnValidate=BEGIN
+                             IF NOT ConnectUsingeDocuments THEN
+                               ConnectUsingDocumentOutput := TRUE;
+
+                             IF ConnectUsingeDocuments THEN
+                               ConnectUsingDocumentOutput := FALSE;
+                           END;
+                            }
+
+    { 15  ;3   ;Field     ;
+                Name=ConnectUsingDocumentOutput;
+                CaptionML=ENU=Continia Document Output;
+                ToolTipML=ENU=Specifies if eCandidates should be configured in Continia Document Output;
+                SourceExpr=ConnectUsingDocumentOutput;
+                OnValidate=BEGIN
+                             IF NOT ConnectUsingDocumentOutput THEN
+                               ConnectUsingeDocuments := TRUE;
+
+                             IF ConnectUsingDocumentOutput THEN
+                               ConnectUsingeDocuments := FALSE;
+                           END;
+                            }
+
+    { 8   ;2   ;Group     ;
+                Name=eCandidate Filter;
+                CaptionML=ENU=eCandidates;
+                Visible=NOT IsSingleConnect;
+                GroupType=Group }
+
+    { 5   ;3   ;Field     ;
+                Name=FilterString;
+                CaptionML=ENU=eCandidate Filters;
+                ToolTipML=ENU=Shows the filters applied to the eCandidate list. Only eCandidates included in this filter will be connected.;
+                SourceExpr=FilterString;
+                Enabled=false;
+                Editable=false }
+
+    { 16  ;2   ;Group     ;
+                Name=DocumentOutput;
+                CaptionML=ENU=Document Output;
+                Visible=ConnectUsingDocumentOutput;
+                GroupType=Group }
+
+    { 17  ;3   ;Field     ;
+                Name=OutputProfileCode;
+                CaptionML=ENU=Output Profile;
+                ToolTipML=ENU=Specifies the Output Profile used when connecting an eCandidate through Continia Document Output.;
+                SourceExpr=OutputProfileCode;
+                OnLookup=BEGIN
+                           IF PAGE.RUNMODAL(PAGE::"CTS-CDN eCand. Output Profiles",TempOutputProfiles) = ACTION::LookupOK THEN
+                             OutputProfileCode := TempOutputProfiles.Code;
+                         END;
+                          }
+
+    { 18  ;2   ;Group     ;
+                Name=eDocuments;
+                CaptionML=ENU=eDocuments;
+                Visible=ConnectUsingeDocuments;
+                GroupType=Group }
+
+    { 3   ;3   ;Field     ;
+                Name=FromParticipationDisplayName;
+                CaptionML=ENU=From Participation;
+                ToolTipML=ENU=Specifies what participation that will be used for sending documents.;
+                SourceExpr=FromParticipationDisplayName;
+                OnLookup=VAR
+                           Participation@1000 : Record 6086225;
+                           IdentifierMgt@1003 : Codeunit 6225603;
+                         BEGIN
+                           IF PAGE.RUNMODAL(PAGE::"CTS-CDN Particip. Status List",Participation) = ACTION::LookupOK THEN BEGIN
+                             FromParticipationGUID := Participation."CDN GUID";
+                             FromParticipationDisplayName := IdentifierMgt.GetParticipationDisplayName(FromParticipationGUID);
+                           END ELSE BEGIN
+                             FromParticipationGUID := NullGuid;
+                             FromParticipationDisplayName := '';
+                           END;
+                         END;
+                          }
+
+    { 2   ;3   ;Field     ;
+                Name=ElectronicFormat;
+                Lookup=Yes;
+                CaptionML=ENU=Electronic Format;
+                ToolTipML=ENU=Specifies the electronic document format that will be used.;
+                SourceExpr=ElectronicFormat;
+                Enabled=FromParticipationDisplayName <> '';
+                OnLookup=VAR
+                           Participation@1001 : Record 6086225;
+                           eCandidatesMgt@1002 : Codeunit 6252181;
+                         BEGIN
+                           Participation.SETRANGE("CDN GUID",FromParticipationGUID);
+                           Participation.FINDFIRST;
+                           ElectronicFormatRec.SETRANGE("Network Name",Participation."Network Name");
+                           IF PAGE.RUNMODAL(PAGE::"CTS-CDN Electronic Formats",ElectronicFormatRec) = ACTION::LookupOK THEN BEGIN
+                             ElectronicFormat := ElectronicFormatRec.Code;
+                             IF IsSingleConnect AND (NOT eCandidatesMgt.eCandidateSupportElectronicFormat(eCandidatesFiltered,FromParticipationGUID, ElectronicFormat)) THEN
+                               IF NOT CONFIRM(STRSUBSTNO(ConfirmUnsupportElectronicFormatQst,ElectronicFormat),FALSE) THEN
+                                 ElectronicFormat := '';
+                           END ELSE
+                             ElectronicFormat := '';
+                         END;
+                          }
+
+    { 9   ;2   ;Group     ;
+                Name=SendAutomatic;
+                CaptionML=ENU=Send eDocuments Automatically;
+                Visible=ConnectUsingeDocuments;
+                GroupType=Group }
+
+    { 4   ;3   ;Field     ;
+                Name=CustomerSendAutomatically;
+                CaptionML=ENU=Customer;
+                ToolTipML=ENU=Specifies if the customer will be configured to send electronic documents automatically.;
+                OptionCaptionML=ENU=" ,All,Sales Documents,Service Documents";
+                SourceExpr=CustomerSendAutomatically;
+                Visible=IsCustomer }
+
+    { 10  ;3   ;Field     ;
+                Name=VendorSendAutomatically;
+                CaptionML=ENU=Vendor;
+                ToolTipML=ENU=Specifies if the vendor will be configured to send electronic documents automatically.;
+                OptionCaptionML=ENU=" ,Purchase Orders";
+                SourceExpr=VendorSendAutomatically;
+                Visible=IsVendor }
+
+    { 12  ;2   ;Group     ;
+                Name=IDTypeToConnect;
+                CaptionML=[DAN=Kundeidentifikation;
+                           DEU=Debitoridentifikation;
+                           ENU=Connect Using:;
+                           ESP=Identificaci¢n cliente;
+                           FIN=Asiakkaan Tunnistus;
+                           FRA=Identification client;
+                           NLD=Klant ID;
+                           NOR=Kundeidentifikasjon;
+                           PLK=Identyfikator nabywcy;
+                           SVE=Kundidentifikation;
+                           PTG=Identifica‡Æo do Cliente];
+                GroupType=Group }
+
+    { 11  ;3   ;Field     ;
+                Name=Type;
+                CaptionML=[DAN=Modtagertype;
+                           DEU=Empf„ngertyp;
+                           ENU=Identification Type;
+                           ESP=Tipo de receptor;
+                           FIN=Vastaanottimen tyyppi;
+                           FRA=Type Destinataire;
+                           ITA=Tipo;
+                           NLD=Ontvanger type;
+                           NOR=Mottaker Type;
+                           PLK=Typ odbiorcy;
+                           SVE=Mottagartyp;
+                           PTG=Tipo de Recetor];
+                ToolTipML=ENU=Specifies the type of ID that identifies the customer or vendor in the network. When choosing the automatic option, the eCandidate will be connected if a single ID type (VAT or GLN) is registered. The eCandidate will not be connected if multiple ID types are registered.;
+                OptionCaptionML=ENU="VAT,GLN,Automatic, ";
+                SourceExpr=ReceiverType;
+                Editable=IsSingleConnect;
+                OnValidate=VAR
+                             eCandidatesMgt@1000 : Codeunit 6252181;
+                           BEGIN
+                             IF IsSingleConnect AND (ReceiverType = ReceiverType::Automatic) THEN
+                               IF eCandidatesMgt.SuggestIDType(eCandidatesFiltered) = '' THEN
+                                 ERROR(ReceiverTypeAutomaticErr);
+                           END;
+                            }
+
+  }
+  CODE
+  {
+    VAR
+      eCandidatesFiltered@1005 : Record 6252181;
+      ElectronicFormatRec@1015 : Record 6086250;
+      TempConnectUsingApp@1025 : TEMPORARY Record 6192818;
+      TempOutputProfiles@1024 : TEMPORARY Record 6252183;
+      IdentifierMgt@1010 : Codeunit 6225603;
+      CustomerSendAutomatically@1002 : ' ,All,Sales Documents,Service Documents';
+      VendorSendAutomatically@1018 : ' ,Purchase Orders';
+      ReceiverType@1009 : 'VAT,GLN,Automatic, ';
+      FromParticipationDisplayName@1003 : Text;
+      FilterString@1004 : Text;
+      FromParticipationGUID@1000 : GUID;
+      NullGuid@1011 : GUID;
+      EmptyGUID@1022 : GUID;
+      AlwaysUseSelectedIDType@1006 : Boolean;
+      IsSingleConnect@1019 : Boolean;
+      IsCustomer@1020 : Boolean;
+      IsVendor@1021 : Boolean;
+      ConnectUsingeDocuments@1026 : Boolean;
+      ConnectUsingDocumentOutput@1027 : Boolean;
+      ShowProductSelctor@1023 : Boolean;
+      OutputProfileCode@1028 : Code[20];
+      ElectronicFormat@1001 : Code[30];
+      ChooseReceiverTypeErr@1007 : TextConst 'ENU=Please choose a valid Identification Type.';
+      ReceiverTypeAutomaticErr@1008 : TextConst 'ENU=Identification Type can not be Automatic when multiple identification types are registered on the eCandidate.';
+      ConfirmUnsupportElectronicFormatQst@1012 : TextConst 'ENU=The electronic format %1 is currently not supported by the eCandidate. Connect anyway?';
+
+    PROCEDURE SeteCandidateFilter@1(VAR eCandidatesFilteredParameter@1000 : Record 6252181);
+    BEGIN
+      FilterString := eCandidatesFilteredParameter.GETFILTERS;
+      eCandidatesFiltered.COPYFILTERS(eCandidatesFilteredParameter);
+    END;
+
+    PROCEDURE GetParameters@4(VAR ConnectCandidateParameters@1003 : Codeunit 6252182);
+    BEGIN
+      IF ReceiverType = ReceiverType::" " THEN
+        ERROR(ChooseReceiverTypeErr);
+      ConnectCandidateParameters.SetElectronicFormat(ElectronicFormat);
+      ConnectCandidateParameters.SetFromParticipationGuid(FromParticipationGUID);
+      ConnectCandidateParameters.SetReceiverType(ReceiverType);
+      ConnectCandidateParameters.SetCustomerSendAutomatically(CustomerSendAutomatically);
+      IF IsSingleConnect THEN
+        ConnectCandidateParameters.SetAlwaysUseSelectedIDType(TRUE)
+      ELSE
+        ConnectCandidateParameters.SetAlwaysUseSelectedIDType(AlwaysUseSelectedIDType);
+
+      IF ConnectUsingeDocuments THEN
+        ConnectCandidateParameters.SetProductCode('EDOCS')
+      ELSE
+        IF ConnectUsingDocumentOutput THEN BEGIN
+          ConnectCandidateParameters.SetProductCode('CDO');
+          TempOutputProfiles.SETRANGE(Code, OutputProfileCode);
+          TempOutputProfiles.FINDFIRST();
+
+          ConnectCandidateParameters.SetFromParticipationGuid(TempOutputProfiles."Participation CDN Guid");
+        END ELSE
+          ConnectCandidateParameters.SetProductCode('');
+
+      ConnectCandidateParameters.SetOutputProfile(OutputProfileCode);
+    END;
+
+    LOCAL PROCEDURE PopulateRequestPageFields@3();
+    VAR
+      TempParticipation@1001 : TEMPORARY Record 6086225;
+      eCandidatesMgt@1000 : Codeunit 6252181;
+    BEGIN
+      CustomerSendAutomatically := CustomerSendAutomatically::All;
+      VendorSendAutomatically := VendorSendAutomatically::"Purchase Orders";
+
+      IsSingleConnect := (eCandidatesFiltered.COUNT = 1);
+
+      eCandidatesMgt.GetConnectUsingProduct(TempConnectUsingApp);
+      IF (TempConnectUsingApp.COUNT = 1) AND (TempConnectUsingApp.FINDSET) THEN BEGIN
+        CASE TempConnectUsingApp.Code OF
+          'EDOCS': ConnectUsingeDocuments := TRUE;
+          'CDO': ConnectUsingDocumentOutput := TRUE;
+        END;
+        ShowProductSelctor := FALSE;
+      END ELSE BEGIN
+        ConnectUsingeDocuments := TRUE;
+        ConnectUsingDocumentOutput := FALSE;
+        ShowProductSelctor := TRUE;
+      END;
+
+      IF IsSingleConnect THEN BEGIN
+        eCandidatesFiltered.FINDFIRST;
+        IsCustomer := eCandidatesFiltered."Source Table No." = DATABASE::Customer;
+        IsVendor := eCandidatesFiltered."Source Table No." = DATABASE::Vendor;
+      END ELSE BEGIN
+        IsCustomer := TRUE;
+        IsVendor := TRUE;
+      END;
+
+      FromParticipationGUID := eCandidatesMgt.SuggestSendFromParticipation(eCandidatesFiltered,IsSingleConnect,TempParticipation);
+      IF FromParticipationGUID <> EmptyGUID THEN BEGIN
+        FromParticipationDisplayName := IdentifierMgt.GetParticipationDisplayName(FromParticipationGUID);
+        ElectronicFormat := eCandidatesMgt.SuggestDocumentFormat(IsSingleConnect,FromParticipationGUID,eCandidatesFiltered);
+      END;
+
+      IF IsSingleConnect THEN BEGIN
+        CASE eCandidatesMgt.SuggestIDType(eCandidatesFiltered) OF
+          'GLN': ReceiverType := ReceiverType::GLN;
+          'VAT': ReceiverType := ReceiverType::VAT;
+        ELSE
+          ReceiverType := ReceiverType::" ";
+        END;
+      END ELSE
+        ReceiverType := ReceiverType::Automatic;
+
+      eCandidatesMgt.GetOutputProfiles(TempOutputProfiles);
+      IF (TempOutputProfiles.COUNT = 1) AND TempOutputProfiles.FINDFIRST THEN
+        OutputProfileCode := TempOutputProfiles.Code;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

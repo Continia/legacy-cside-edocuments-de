@@ -1,0 +1,212 @@
+OBJECT Page 6175403 CDO Report Selection Usage
+{
+  OBJECT-PROPERTIES
+  {
+    Date=02-11-22;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.7.10;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Rapportvalg;
+               DEU=Berichtsauswahl Nutzung;
+               ENU=Report Selection Usage;
+               ESP=Uso selecci¢n informe;
+               FRA=Utilisation sÇlection Çtat;
+               NLD=Rapport Selectie Gebruik;
+               NOR=Rapport valg Forbruk;
+               SVE=Rapportval];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    LinksAllowed=No;
+    SourceTable=Table7;
+    DataCaptionExpr='';
+    SourceTableTemporary=Yes;
+    ShowFilter=No;
+    OnOpenPage=BEGIN
+                 IF ISEMPTY THEN BEGIN
+                   UsageGroup := UsageGroup::Sales;
+                   SetGroup();
+                 END;
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;    ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Field     ;
+                Name=UsageGroup;
+                CaptionML=[DAN=Rapportvalg gruppe;
+                           DEU=Berichtsauswahl Nutzungsgruppe;
+                           ENU=Report Selection Usage Group;
+                           ESP=Grupo uso selecci¢n informe;
+                           FRA=Groupe utilisation sÇlection rapport;
+                           NLD=Rapport Selectie Gebruikgroep;
+                           NOR=Rapport valg Forbruk gruppe;
+                           SVE=Rapportval anvÑndargrupp];
+                SourceExpr=UsageGroup;
+                OnValidate=BEGIN
+                             SetGroup();
+                             CurrPage.UPDATE(FALSE);
+                           END;
+                            }
+
+    { 3   ;1   ;Group     ;
+                GroupType=Repeater }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr=Description }
+
+  }
+  CODE
+  {
+    VAR
+      UsageGroup@1000 : 'Sales,,,Purchase,,,Financial,,,,Service';
+      GlobalUsageValue@1001 : ARRAY [50] OF Integer;
+      SalesQuoteText@1002 : TextConst 'DAN=Salgstilbud;DEU=Verkaufsangebot;ENU=Sales quote;ESP=Oferta venta;FRA=Devis;NLD=Verkoopofferte;NOR=Tilbud;SVE=FîrsÑljningsoffert';
+      SalesOrderText@1003 : TextConst 'DAN=Salgsordre;DEU=Verkaufsauftrag;ENU=Sales order;ESP=Pedido venta;FRA=Commande vente;NLD=Verkooporder;NOR=Salgsordrer;SVE=FîrsÑljningsorder';
+      SalesBlanketOrderText@1023 : TextConst 'DAN=Salgsrammeordre;DEU=Rahmenauftrag;ENU=Sales blanket order;ESP=Pedido abierto venta;FRA=Commande ouverte vente;NLD=Verkoopraamcontract;NOR=Rammeordre;SVE=Avropsorder';
+      SalesDraftInvoiceText@1004 : TextConst 'DAN=Salgskladdefaktura;DEU=Verkaufsrechnungsentwurf;ENU=Sales draft invoice;ESP=Borrador factura de venta;FRA=Facture vente provisoire;NLD=Verkoop concept factuur;NOR=Salgsfaktura utkast;SVE=Faktura utkast';
+      SalesProFormaInvoiceText@1029 : TextConst 'DAN=Proformafaktura;DEU=Proformarechnung;ENU=Pro Forma Invoice;ESP=Factura proforma;FRA=Facture pro forma;NLD=Pro Forma Factuur;NOR=Proformafaktura;SVE=Proforma faktura';
+      SalesReturnText@1005 : TextConst 'DAN=Salgsreturvareordre;DEU=Verkaufsreklamation;ENU=Sales return order;ESP=Pedido devoluci¢n venta;FRA=Commande retour vente;NLD=Verkoopretourorder;NOR=Ordreretur;SVE=Fîrs. returorder';
+      PostedSalesShipmentText@1006 : TextConst 'DAN=Bogfõrt salgsleverance;DEU=Geb. Verkaufslieferung;ENU=Posted sales shipment;ESP=Hist¢rico albaranes venta;FRA=ExpÇdition vente enregistrÇe;NLD=Geboekte verkoopzending;NOR=Bokfõrt fõlgeseddel;SVE=Bokfîrd utleverans';
+      PostedSalesInvoiceText@1007 : TextConst 'DAN=Bogfõrt salgsfaktura;DEU=Geb. Verkaufsrechnung;ENU=Posted sales invoice;ESP=Hist¢rico facturas venta;FRA=Facture vente enregistrÇe;NLD=Geboekte verkoopfactuur;NOR=Bokfõrt salgsfaktura;SVE=Bokfîrd fîrsÑljningsfaktura';
+      PostedSalesCreditMemoText@1008 : TextConst 'DAN=Bogfõrt salgskreditnota;DEU=Geb. Verkaufsgutschrift;ENU=Posted sales credit memo;ESP=Hist¢rico abonos venta;FRA=Avoir vente enregistrÇ;NLD=Geboekte verkoopcreditnota;NOR=Bokfõrt salgskreditnota;SVE=Bokfîrd fîrsÑljningskreditnota';
+      SalesReturnRecieptText@1009 : TextConst 'DAN=Salgsreturvarekvittering;DEU=RÅcksendung;ENU=Sales return reciept;ESP=Recibo Devoluci¢n ventas;FRA=RÇception retour vente;NLD=Verkoopretourontvangst;NOR=Salgsreturseddel;SVE=Returorder kvitto';
+      PurchaseQuoteText@1010 : TextConst 'DAN=Kõbsrekvisition;DEU=Einkaufsanfrage;ENU=Purchase quote;ESP=Oferta compra;FRA=Devis d''achat;NLD=Inkoop Offerte;NOR=Forespõrsel;SVE=Inkîpsoffert';
+      PurchaseOrderText@1011 : TextConst 'DAN=Indkõbsordre;DEU=Einkaufsbestellung;ENU=Purchase order;ESP=Pedido de compra;FRA=Commande d''achat;NLD=Inkooporder;NOR=Bestillinger;SVE=Inkîpsorder';
+      PurchaseBlanketOrderText@1022 : TextConst 'DAN=Kõbsrammeordre;DEU=Rahmenbestellung;ENU=Purchase blanket order;ESP=Pedido abierto de compra;FRA=Commande ouverte achat;NLD=Inkoop raamcontract;NOR=Rammebestilling;SVE=Inkîpsavropsorder';
+      PurchaseReturnText@1021 : TextConst 'DAN=Kõbsreturvareordre;DEU=Einkaufsreklamation;ENU=Purchase return order;ESP=Devoluci¢n compra;FRA=Commande de retour achat;NLD=Inkoopretourorder;NOR=Bestillingsreturer;SVE=Inkîpsreturorder';
+      PostedPurchaseReceiptText@1024 : TextConst 'DAN=Bogfõrt kõbsleverance;DEU=Geb. Einkaufslieferung;ENU=Posted purchase receipt;ESP=Hist¢rico albaranes compra;FRA=RÇception achat enregistrÇe;NLD=Geboekte inkoopontvangst;NOR=Bokfõrt mottak;SVE=Bokfîrd inleverans';
+      PostedPurchaseInvoiceText@1025 : TextConst 'DAN=Bogfõrt kõbsfaktura;DEU=Geb. Einkaufsrechnung;ENU=Posted purchase invoice;ESP=Hist¢rico facturas compra;FRA=Facture achat enregistrÇe;NLD=Geboekte inkoopfactuur;NOR=Bokfõrt kjõpsfaktura;SVE=Bokfîrd inkîpsfaktura';
+      PostedPurchaseCreditMemoText@1026 : TextConst 'DAN=Bogfõrt kõbskreditnota;DEU=Geb. Einkaufsgutschrift;ENU=Posted purchase credit memo;ESP=Hist¢rico abonos compra;FRA=Avoir achat enregistrÇ;NLD=Geboekte inkoopcreditnota;NOR=Bokfõrt kjõpskreditnota;SVE=Bokfîrd inkîpskreditnota';
+      PostedPurchaseReturnShipmentText@1027 : TextConst 'DAN=Kõbsreturvareleverance;DEU=Gebuchte EinkaufsrÅcklieferungen;ENU=Posted purchase return shipment;ESP=Hist¢rico env°os devoluci¢n;FRA=ExpÇditions retour achat enregistrÇes;NLD=Geboekte inkoopretourverzending;NOR=Bokfõrte bestillingsreturforsendelser;SVE=Bokfîrda inkîpsreturutleveranser';
+      VendorRemittanceEntriesText@1030 : TextConst 'DAN=Leverandõrremittering - posteringer;DEU=Kreditor Zahlungsavis - Posten;ENU=Vendor Remittance - Entries;ESP=Remesas de proveedores - Entradas;FRA=Paiement fournisseur - Ecritures;NLD=Leveranciers overboekings - posten;NOR=Leverandõr remittering - poster;SVE=Leverantîrsremittering - poster';
+      VendorRemittanceJournalText@1031 : TextConst 'DAN=Leverandõrremittering - kladde;DEU=Kreditor Zahlungsavis - Journal;ENU=Vendor Remittance - Journal;ESP=Remesas de proveedores - Diario;FRA=Paiement fournisseur - Journal;NLD=Leveranciers overboekings - Dagboek;NOR=Leverandõr remittering - journal;SVE=Leverantîrsremittering - Journal';
+      CustomerStatementText@1012 : TextConst 'DAN=Debitorkontoudtog;DEU=Kontoauszug;ENU=Customer statement;ESP=Extracto de cliente;FRA=RelevÇ client;NLD=Klantenverklaring;NOR=Kunde Kontoutdrag;SVE=Kundkontoutdrag';
+      ReminderText@1013 : TextConst 'DAN=Rykker;DEU=Mahnung;ENU=Reminder;ESP=Recordatorio;FRA=Relance;NLD=Herinnering;NOR=Purring;SVE=PÜminelse';
+      FinanceChargeText@1014 : TextConst 'DAN=Rentenota;DEU=Zinsrechnung;ENU=Finance charge;ESP=Cargo financiero;FRA=Charge financiäre;NLD=Financiâle toeslag;NOR=Rentenota;SVE=RÑntefaktura';
+      ServiceContractText@1015 : TextConst 'DAN=Servicekontrakt;DEU=Servicevertrag;ENU=Service contract;ESP=Contrato de servicio;FRA=Contrat service;NLD=Diensten contract;NOR=Servicekontrakt;SVE=Servicekontrakt';
+      ServiceContractQuoteText@1028 : TextConst 'DAN=Servicekontrakttilbud;DEU=Servicevertragsangebot;ENU=Service contract quote;ESP=Oferta contrato servicio;FRA=Devis contrat service;NLD=Diensten contractofferte;NOR=Servicekontrakttilbud;SVE=Servicekontraktsoffert';
+      ServiceQuoteText@1016 : TextConst 'DAN=Servicetilbud;DEU=Serviceangebot;ENU=Service quote;ESP=Oferta servicio;FRA=Devis service;NLD=Diensten Offerte;NOR=Servicetilbud;SVE=Serviceoffert';
+      ServiceOrderText@1017 : TextConst 'DAN=Serviceordre;DEU=Serviceauftrag;ENU=Service order;ESP=Pedido servicio;FRA=Commande service;NLD=Diensten Order;NOR=Serviceordre;SVE=Serviceorder';
+      ServiceInvoiceText@1018 : TextConst 'DAN=Servicefaktura;DEU=Servicerechnung;ENU=Service invoice;ESP=Factura del servicio;FRA=Facture service;NLD=Diensten Factuur;NOR=Servicefaktura;SVE=Servicefaktura';
+      ServiceCreditMemoText@1019 : TextConst 'DAN=Servicekreditnota;DEU=Servicegutschrift;ENU=Service credit memo;ESP=Abono servicio;FRA=Avoir service;NLD=Diensten Credit Nota;NOR=Servicekreditnota;SVE=Servicekreditnota';
+      ServiceShipmentText@1020 : TextConst 'DAN=Serviceleverance;DEU=Servicelieferung;ENU=Service shipment;ESP=Env°o servicio;FRA=ExpÇdition service;NLD=Diensten verzending;NOR=Service fõlgeseddel;SVE=Serviceutleverans';
+
+    PROCEDURE GetSelectedUsage@7() : Integer;
+    BEGIN
+      EXIT(GlobalUsageValue[GetInteger(Code)]);
+    END;
+
+    PROCEDURE SetSelectedUsage@1(UsageValue@1000 : Integer);
+    BEGIN
+      IF UsageValue = 0 THEN BEGIN
+        UsageGroup := UsageGroup::Sales;
+        SetGroup();
+        EXIT;
+      END;
+
+      IF NOT TestGroup(UsageGroup::Sales,UsageValue) THEN
+        IF NOT TestGroup(UsageGroup::Purchase,UsageValue) THEN
+          IF NOT TestGroup(UsageGroup::Financial,UsageValue) THEN
+            IF NOT TestGroup(UsageGroup::Service,UsageValue) THEN BEGIN
+              UsageGroup := UsageGroup::Sales;
+              SetGroup();
+            END;
+    END;
+
+    LOCAL PROCEDURE TestGroup@9(UsageGroupValue@1000 : Integer;UsageValue@1003 : Integer) : Boolean;
+    VAR
+      Void@1002 : Boolean;
+      i@1001 : Integer;
+    BEGIN
+      UsageGroup := UsageGroupValue;
+      SetGroup();
+
+      FOR i := 1 TO 20 DO
+        IF GlobalUsageValue[i] = UsageValue THEN BEGIN
+          Void := GET(CONVERTSTR(FORMAT(i,2,'<Integer>'),' ','0'));
+          EXIT(TRUE);
+        END;
+    END;
+
+    LOCAL PROCEDURE SetGroup@3();
+    VAR
+      EMailTemplateHeader@1000 : Record 6175283;
+    BEGIN
+      RESET;
+      DELETEALL;
+      CLEAR(GlobalUsageValue);
+      CASE UsageGroup OF
+        UsageGroup::Sales:
+          BEGIN
+            InsertRec('01',SalesQuoteText,EMailTemplateHeader."Report Selection Usage"::"S.Quote");
+            InsertRec('02',SalesOrderText,EMailTemplateHeader."Report Selection Usage"::"S.Order");
+            InsertRec('03',SalesDraftInvoiceText,EMailTemplateHeader."Report Selection Usage"::"S.Invoice Draft");
+            InsertRec('04',SalesProFormaInvoiceText,EMailTemplateHeader."Report Selection Usage"::"Pro Forma S. Invoice");
+            InsertRec('05',SalesReturnText,EMailTemplateHeader."Report Selection Usage"::"S.Return");
+            InsertRec('06',SalesBlanketOrderText,EMailTemplateHeader."Report Selection Usage"::"S.Blanket");
+
+            InsertRec('07',PostedSalesShipmentText,EMailTemplateHeader."Report Selection Usage"::"S.Shipment");
+            InsertRec('08',PostedSalesInvoiceText,EMailTemplateHeader."Report Selection Usage"::"S.Invoice");
+            InsertRec('09',PostedSalesCreditMemoText,EMailTemplateHeader."Report Selection Usage"::"S.Cr.Memo");
+            InsertRec('10',SalesReturnRecieptText,EMailTemplateHeader."Report Selection Usage"::"S.Ret.Rcpt.");
+          END;
+        UsageGroup::Purchase:
+          BEGIN
+            InsertRec('01',PurchaseQuoteText,EMailTemplateHeader."Report Selection Usage"::"P.Quote");
+            InsertRec('02',PurchaseOrderText,EMailTemplateHeader."Report Selection Usage"::"P.Order");
+            InsertRec('03',PurchaseReturnText,EMailTemplateHeader."Report Selection Usage"::"P.Return");
+            InsertRec('04',PurchaseBlanketOrderText,EMailTemplateHeader."Report Selection Usage"::"P.Blanket");
+
+            InsertRec('05',PostedPurchaseReceiptText,EMailTemplateHeader."Report Selection Usage"::"P.Receipt");
+            InsertRec('06',PostedPurchaseInvoiceText,EMailTemplateHeader."Report Selection Usage"::"P.Invoice");
+            InsertRec('07',PostedPurchaseCreditMemoText,EMailTemplateHeader."Report Selection Usage"::"P.Cr.Memo");
+            InsertRec('08',PostedPurchaseReturnShipmentText,EMailTemplateHeader."Report Selection Usage"::"P.Ret.Shpt.");
+
+
+            InsertRec('09',VendorRemittanceEntriesText,EMailTemplateHeader."Report Selection Usage"::"P.V.Remit.");
+            InsertRec('10',VendorRemittanceJournalText,EMailTemplateHeader."Report Selection Usage"::"V.Remittance");
+          END;
+        UsageGroup::Financial:
+          BEGIN
+            InsertRec('01',CustomerStatementText,EMailTemplateHeader."Report Selection Usage"::"C.Statement");
+            InsertRec('02',ReminderText,EMailTemplateHeader."Report Selection Usage"::Reminder);
+            InsertRec('03',FinanceChargeText,EMailTemplateHeader."Report Selection Usage"::"Fin.Charge");
+          END;
+        UsageGroup::Service:
+          BEGIN
+            InsertRec('01',ServiceContractText,EMailTemplateHeader."Report Selection Usage"::"SM.Contract");
+            InsertRec('02',ServiceContractQuoteText,EMailTemplateHeader."Report Selection Usage"::"SM.Contract Quote");
+            InsertRec('03',ServiceQuoteText,EMailTemplateHeader."Report Selection Usage"::"SM.Quote");
+            InsertRec('04',ServiceOrderText,EMailTemplateHeader."Report Selection Usage"::"SM.Order");
+            InsertRec('05',ServiceInvoiceText,EMailTemplateHeader."Report Selection Usage"::"SM.Invoice");
+            InsertRec('06',ServiceCreditMemoText,EMailTemplateHeader."Report Selection Usage"::"SM.Credit Memo");
+            InsertRec('07',ServiceShipmentText,EMailTemplateHeader."Report Selection Usage"::"SM.Shipment");
+          END;
+      END;
+      FINDFIRST();
+    END;
+
+    LOCAL PROCEDURE InsertRec@4(NewCode@1000 : Code[10];NewDescription@1001 : Text;UsageValue@1002 : Integer);
+    BEGIN
+      Code := NewCode;
+      Description := NewDescription;
+      GlobalUsageValue[GetInteger(NewCode)] := UsageValue;
+      INSERT();
+    END;
+
+    LOCAL PROCEDURE GetInteger@2(Code@1000 : Code[10]) ReturnValue : Integer;
+    BEGIN
+      EVALUATE(ReturnValue,Code);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

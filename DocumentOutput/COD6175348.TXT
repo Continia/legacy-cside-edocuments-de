@@ -1,0 +1,148 @@
+OBJECT Codeunit 6175348 CDO Json Writer
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-12-22;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.7.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      StringBuilder@1003 : DotNet "'mscorlib'.System.Text.StringBuilder";
+      StringWriter@1002 : DotNet "'mscorlib'.System.IO.StringWriter";
+      JsonTextWriter@1001 : DotNet "'Newtonsoft.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed'.Newtonsoft.Json.JsonTextWriter";
+      DoNotFormat@1000 : Boolean;
+
+    LOCAL PROCEDURE InitializeWriter@1();
+    VAR
+      Formatting@1000 : DotNet "'Newtonsoft.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed'.Newtonsoft.Json.Formatting";
+    BEGIN
+      IF NOT ISNULL(StringBuilder) THEN
+        EXIT;
+      StringBuilder := StringBuilder.StringBuilder;
+      StringWriter := StringWriter.StringWriter(StringBuilder);
+      JsonTextWriter := JsonTextWriter.JsonTextWriter(StringWriter);
+      IF DoNotFormat THEN
+        JsonTextWriter.Formatting := Formatting.None
+      ELSE
+        JsonTextWriter.Formatting := Formatting.Indented;
+    END;
+
+    PROCEDURE SetDoNotFormat@16();
+    BEGIN
+      DoNotFormat := TRUE;
+    END;
+
+    PROCEDURE WriteStartObject@4(ObjectName@1000 : Text);
+    BEGIN
+      InitializeWriter;
+
+      IF ObjectName <> '' THEN
+        JsonTextWriter.WritePropertyName(ObjectName);
+      JsonTextWriter.WriteStartObject;
+    END;
+
+    PROCEDURE WriteEndObject@5();
+    BEGIN
+      JsonTextWriter.WriteEndObject;
+    END;
+
+    PROCEDURE WriteStartArray@6(ArrayName@1000 : Text);
+    BEGIN
+      InitializeWriter;
+
+      IF ArrayName <> '' THEN
+        JsonTextWriter.WritePropertyName(ArrayName);
+      JsonTextWriter.WriteStartArray;
+    END;
+
+    PROCEDURE WriteEndArray@7();
+    BEGIN
+      JsonTextWriter.WriteEndArray;
+    END;
+
+    PROCEDURE WriteStringProperty@8(VariableName@1000 : Text;Variable@1001 : Variant);
+    BEGIN
+      JsonTextWriter.WritePropertyName(VariableName);
+      JsonTextWriter.WriteValue(FORMAT(Variable,0,9));
+    END;
+
+    PROCEDURE WriteNumberProperty@9(VariableName@1000 : Text;Variable@1001 : Variant);
+    VAR
+      Decimal@1002 : Decimal;
+    BEGIN
+      CASE TRUE OF
+        Variable.ISINTEGER,Variable.ISDECIMAL:
+          Decimal := Variable;
+        ELSE
+          EVALUATE(Decimal,Variable);
+      END;
+      JsonTextWriter.WritePropertyName(VariableName);
+      JsonTextWriter.WriteValue(Decimal);
+    END;
+
+    PROCEDURE WriteBooleanProperty@10(VariableName@1000 : Text;Variable@1001 : Variant);
+    VAR
+      Bool@1002 : Boolean;
+    BEGIN
+      CASE TRUE OF
+        Variable.ISBOOLEAN:
+          Bool := Variable;
+        ELSE
+          EVALUATE(Bool,Variable);
+      END;
+      JsonTextWriter.WritePropertyName(VariableName);
+      JsonTextWriter.WriteValue(Bool);
+    END;
+
+    PROCEDURE WriteNullProperty@11(VariableName@1001 : Text);
+    BEGIN
+      JsonTextWriter.WritePropertyName(VariableName);
+      JsonTextWriter.WriteNull;
+    END;
+
+    PROCEDURE WriteBytesProperty@12(VariableName@1001 : Text;TempBlob@1002 : Record 99008535);
+    VAR
+      MemoryStream@1003 : DotNet "'mscorlib'.System.IO.MemoryStream";
+      InStr@1004 : InStream;
+    BEGIN
+      TempBlob.Blob.CREATEINSTREAM(InStr);
+      MemoryStream := MemoryStream.MemoryStream;
+      COPYSTREAM(MemoryStream,InStr);
+      JsonTextWriter.WritePropertyName(VariableName);
+      JsonTextWriter.WriteValue(MemoryStream.ToArray);
+    END;
+
+    PROCEDURE WriteRawProperty@13(VariableName@1000 : Text;Variable@1001 : Variant);
+    BEGIN
+      JsonTextWriter.WritePropertyName(VariableName);
+      JsonTextWriter.WriteValue(Variable);
+    END;
+
+    PROCEDURE GetJSonAsText@14() JSon : Text;
+    BEGIN
+      JSon := StringBuilder.ToString;
+    END;
+
+    PROCEDURE WriteValue@17(Variable@1000 : Variant);
+    BEGIN
+      JsonTextWriter.WriteValue(Variable);
+    END;
+
+    PROCEDURE WriteProperty@18(VariableName@1000 : Text);
+    BEGIN
+      JsonTextWriter.WritePropertyName(VariableName);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

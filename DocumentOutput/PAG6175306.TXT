@@ -1,0 +1,1084 @@
+OBJECT Page 6175306 CDO E-Mail Template Lines
+{
+  OBJECT-PROPERTIES
+  {
+    Date=10-09-24;
+    Time=14:24:16;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Skabelonlinjer;
+               DEU=Vorlagenzeilen;
+               ENU=Template lines;
+               ESP=Template lines;
+               FRA=Lignes de modäle;
+               NLD=Sjabloonregels;
+               NOR=Mal linjer;
+               SVE=Mallrader];
+    SourceTable=Table6175284;
+    PageType=ListPart;
+    OnOpenPage=BEGIN
+                 ShowOutlook := FileMgt.IsWindowsClient;
+                 ShowHTMLEdit := TRUE;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       BackgroundPDFHasValue := HasBackgroundPDF();
+                       FPBackgroundPDFHasValue := HasFPBackgroundPDF();
+                       LPBackgroundPDFHasValue := HasLPBackgroundPDF();
+                       MergePDFHasValue := HasMergePDF();
+                     END;
+
+    OnNewRecord=VAR
+                  EMailTemplateHeader@1160040000 : Record 6175283;
+                BEGIN
+                  IF EMailTemplateHeader.GET("E-Mail Template Code") THEN BEGIN
+                    "Template Variant Field No." := EMailTemplateHeader."Template Variant Field No.";
+                    "Dimension Code" := EMailTemplateHeader."Dimension Code";
+                  END;
+                END;
+
+    OnAfterGetCurrRecord=VAR
+                           EMailTemplateHeader@1000 : Record 6175283;
+                         BEGIN
+                           IF EMailTemplateHeader.GET("E-Mail Template Code") THEN
+                             OpenDocumentsEnabled := (EMailTemplateHeader."Linked to" = EMailTemplateHeader."Linked to"::Customer) AND (EMailTemplateHeader."Linked to Field No." > 0);
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 13      ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 51      ;1   ;Action    ;
+                      Name=CopyLineAction;
+                      CaptionML=[DAN=KopiÇr linje;
+                                 DEU=Zeile kopieren;
+                                 ENU=Copy Line;
+                                 ESP=Copiar l°nea;
+                                 FRA=Copier ligne;
+                                 NLD=Regel kopiâren];
+                      ToolTipML=[DAN=Laver en kopi af denne skabelonlinje.;
+                                 DEU=Erstellt eine Kopie dieser Vorlagezeile.;
+                                 ENU=Makes a copy of this template line.;
+                                 ESP=Hace una copia de esta l°nea de plantilla.;
+                                 FRA=Fait une copie de cette ligne de modäle.;
+                                 NLD=Maakt een kopie van deze sjabloonregel.];
+                      Image=Copy;
+                      OnAction=BEGIN
+                                 Rec.CopyTemplateLine(VariantCaption);
+                               END;
+                                }
+      { 26      ;1   ;ActionGroup;
+                      Name=<Action1160040007>;
+                      CaptionML=[DAN=Email skabelon;
+                                 DEU=E-Mail-Vorlage;
+                                 ENU=E-Mail Template;
+                                 ESP=Plantilla correo electr¢nico;
+                                 FRA=Modäle e-mail;
+                                 NLD=E-mailsjabloon;
+                                 NOR=E-post mal;
+                                 SVE=E-Post mall];
+                      Image=DocumentEdit }
+      { 25      ;2   ;Action    ;
+                      Name=EditEMailTemplate;
+                      CaptionML=[DAN=Rediger Outlook email skabelon;
+                                 DEU=Outlook E-Mail-Vorlage bearbeiten;
+                                 ENU=Edit Oulook E-Mail Template;
+                                 ESP=Plantilla correo electr¢nico Outlook;
+                                 FRA=Modifier modäle e-mail Outlook;
+                                 NLD=Oulook e-mailsjabloon bewerken;
+                                 NOR=Rediger Outlook e-post mal;
+                                 SVE=Redigera Outlook e-postmall];
+                      ToolTipML=[DAN=èbner email-skabelonen i Outlook. Rediger skabelonen i Outlook og luk/gem i Outlook nÜr du er fërdig.;
+                                 DEU=ôffnet die E-Mail-Vorlage in Outlook. Bearbeiten Sie die Vorlage in Outlook und schlie·en/speichern Sie Outlook, wenn Sie fertig sind.;
+                                 ENU=Opens the email template in Outlook. Edit the template in Outlook and close/save Outlook when done.;
+                                 ESP=Abre la plantilla de eMail en Outlook. Edite la plantilla en Outlook y cierre/guarde Outlook cuando termine.;
+                                 FRA=Ouvre le modäle e-mail dans Outlook. Modifiez le modäle dans Outlook et fermez/enregistrez Outlook lorsque vous avez terminÇ.;
+                                 NLD=Opent de e-mailsjabloon in Outlook. Bewerk de sjabloon in Outlook en sluit/bewaar Outlook als u klaar bent.;
+                                 NOR=èpner e-postmalen i Outlook. Rediger malen i Outlook og lukk/lagre i Outlook nÜr du er ferdig.;
+                                 SVE=ôppnar e-postmallen i Outlook. Redigera mallen i Outlook och stÑng/spara Outlook nÑr du Ñr klar.];
+                      Visible=ShowOutlook;
+                      Image=DocumentEdit;
+                      OnAction=BEGIN
+                                 EditEMailTemplate;
+                               END;
+                                }
+      { 34      ;2   ;Action    ;
+                      Name=EditHTMLTemplate;
+                      CaptionML=[DAN=Rediger HTML skabelon;
+                                 DEU=HTML-Vorlage bearbeiten;
+                                 ENU=Edit HTML Template;
+                                 ESP=Editar plantilla HTML;
+                                 FRA=Modifier modäle HTML;
+                                 NLD=Bewerken van HTML-sjabloon;
+                                 NOR=Rediger HTML mal;
+                                 SVE=Redigera HTML-mall];
+                      ToolTipML=[DAN=èbner email-skabelonen i html editoren.;
+                                 DEU=ôffnet die E-Mail-Vorlage im HTML-Editor.;
+                                 ENU=Opens the email template in html editor.;
+                                 ESP=Abre la plantilla de eMail en el editor HTML.;
+                                 FRA=Ouvre le modäle e-mail dans l'Çditeur HTML.;
+                                 NLD=Opent de e-mailsjabloon in html-editor.;
+                                 NOR=èpner e-postmalen i html editor.;
+                                 SVE=ôppnar e-postmallen i HTML-redigeraren.];
+                      RunObject=Page 6175373;
+                      RunPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                                  Language Code=FIELD(Language Code),
+                                  Template Variant Value Code=FIELD(Template Variant Value Code);
+                      Visible=ShowHTMLEdit;
+                      Image=DocumentEdit }
+      { 24      ;2   ;Action    ;
+                      Name=DeleteEMailTemplate;
+                      CaptionML=[DAN=Slet Outlook email skabelon;
+                                 DEU=Outlook E-Mail Vorlage lîschen;
+                                 ENU=Delete Outlook E-Mail Template;
+                                 ESP=Eliminar plantilla correo electr¢nico Outlook;
+                                 FRA=Supprimer modäle e-mail Outlook;
+                                 NLD=Verwijder Outlook e-mailsjabloon;
+                                 NOR=Slett Outlook E-post mal;
+                                 SVE=Ta bort Outlook e-postmall];
+                      ToolTipML=[DAN=Sletter Outlook email skabelonen for denne linje.;
+                                 DEU=Lîscht die Outlook-E-Mail-Vorlage fÅr diese Zeile.;
+                                 ENU=Deletes the Outlook email template for this line.;
+                                 ESP=Borra la plantilla de correo de Outlook para esta l°nea.;
+                                 FRA=Supprime le modäle d'e-mail Outlook pour cette ligne.;
+                                 NLD=Verwijdert de Outlook-e-mailsjabloon voor deze regel.;
+                                 NOR=Sletter Outlook e-post malen for denne linjen.;
+                                 SVE=Tar bort Outlook-e-postmallen fîr den hÑr raden.];
+                      Visible=ShowOutlook;
+                      Image=DeleteXML;
+                      OnAction=BEGIN
+                                 DeleteEMailTemplate;
+                               END;
+                                }
+      { 35      ;2   ;Action    ;
+                      Name=DeleteHTMLEMailTemplate;
+                      CaptionML=[DAN=Slet HTML email skabelon;
+                                 DEU=HTML E-Mail Vorlage lîschen;
+                                 ENU=Delete HTML E-Mail Template;
+                                 ESP=Eliminar plantilla correo electr¢nico HTML;
+                                 FRA=Supprimer modäle e-mail HTML;
+                                 NLD=HTML-e-mailsjabloon verwijderen;
+                                 NOR=Slett HTML e-post mal;
+                                 SVE=Ta bort HTML e-mail mall];
+                      ToolTipML=[DAN=Sletter HTML email skabelonen for denne linje.;
+                                 DEU=Lîscht die HTML-E-Mail-Vorlage fÅr diese Zeile.;
+                                 ENU=Deletes the HTML email template for this line.;
+                                 ESP=Borra la plantilla de correo HTML para esta l°nea.;
+                                 FRA=Supprime le modäle e-mail HTML pour cette ligne.;
+                                 NLD=Verwijdert de HTML e-mailsjabloon voor deze regel.;
+                                 NOR=Sletter HTML e-post malen for denne linjen.;
+                                 SVE=Tar bort HTML-e-postmallen fîr den hÑr raden.];
+                      Visible=ShowHTMLEdit;
+                      Image=DeleteXML;
+                      OnAction=BEGIN
+                                 DeleteHTMLTemplate;
+                               END;
+                                }
+      { 38      ;2   ;Action    ;
+                      Name=ShowAttachment;
+                      CaptionML=[DAN=Vedhëftede filer;
+                                 DEU=AnhÑnge;
+                                 ENU=Attachments;
+                                 ESP=Archivos adjuntos;
+                                 FRA=Piäces jointes;
+                                 NLD=Bijlagen;
+                                 NOR=Vedlegg;
+                                 SVE=Bilagor];
+                      ToolTipML=[DAN=èbner vedhëftede filer for denne skabelonlinje.;
+                                 DEU=ôffnet die AnhÑnge fÅr diese Vorlagenzeile.;
+                                 ENU=Opens the attachments for this template line.;
+                                 ESP=Abre los adjuntos de esta l°nea de plantilla.;
+                                 FRA=Ouvre les piäces jointes pour cette ligne de modäle.;
+                                 NLD=Opent de bijlagen voor deze sjabloonregel.;
+                                 NOR=èpner vedleggene for denne mallinjen.;
+                                 SVE=ôppnar bilagorna fîr den hÑr mallraden.];
+                      Image=MailAttachment;
+                      OnAction=BEGIN
+                                 ShowAttachments;
+                               END;
+                                }
+      { 29      ;2   ;Action    ;
+                      Name=EditHtml;
+                      CaptionML=[DAN=Rediger Html;
+                                 DEU=Html bearbeiten;
+                                 ENU=Edit Html;
+                                 ESP=Editar Html;
+                                 FRA=Modifier HTML;
+                                 NLD=Html bewerken;
+                                 NOR=Rediger Html;
+                                 SVE=Redigera Html];
+                      RunObject=Page 6175330;
+                      RunPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                                  Language Code=FIELD(Language Code),
+                                  Template Variant Value Code=FIELD(Template Variant Value Code);
+                      Visible=FALSE;
+                      Image=DocumentEdit }
+      { 40      ;1   ;Action    ;
+                      Name=ShowReports;
+                      CaptionML=[DAN=Rapporter;
+                                 DEU=Berichte;
+                                 ENU=Reports;
+                                 ESP=Informes;
+                                 FRA=êtats;
+                                 NLD=Rapporten;
+                                 NOR=Rapporter;
+                                 SVE=Rapporter];
+                      RunObject=Page 6175409;
+                      RunPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                                  Language Code=FIELD(Language Code),
+                                  Template Variant Value Code=FIELD(Template Variant Value Code);
+                      Image=Report }
+      { 23      ;1   ;ActionGroup;
+                      Name=<Action1160040015>;
+                      CaptionML=[DAN=Baggrund PDF;
+                                 DEU=Hintergrund-PDF;
+                                 ENU=Background PDF;
+                                 ESP=PDF fondo;
+                                 FRA=PDF Fond;
+                                 NLD=Achtergrond PDF;
+                                 NOR=Background PDF;
+                                 SVE=PDF schablon];
+                      Image=SendEmailPDFNoAttach }
+      { 22      ;2   ;Action    ;
+                      Name=SetBackgroundPDF;
+                      CaptionML=[DAN=Indsët baggrund PDF;
+                                 DEU=Hintergrund PDF importieren;
+                                 ENU=Set Background PDF;
+                                 ESP=Configurar PDF fondo;
+                                 FRA=SÇlectionner PDF fond;
+                                 NLD=Stel achtergrond-PDF in;
+                                 NOR=Angi bakgrunn PDF;
+                                 SVE=SÑtt bakgrunds-PDF];
+                      ToolTipML=[DAN=Indstiller baggrunds PDF. Dette kan f.eks. bruges til brevpapir.;
+                                 DEU=Legt das Hintergrund-PDF fest. Dies wird normalerweise fÅr einen Briefkopf verwendet.;
+                                 ENU=Sets the background PDF. This is typically used for a letterhead.;
+                                 ESP=Establece el PDF de fondo. Esto se usa normalmente para un membrete.;
+                                 FRA=DÇfinit le PDF de fond. Ceci est gÇnÇralement utilisÇ pour un papier Ö en-tàte.;
+                                 NLD=Stelt de achtergrond-PDF in. Dit wordt meestal gebruikt voor een briefhoofd.;
+                                 NOR=Angir bakgrunn PDF. Dette brukes vanligvis til brevpapir.;
+                                 SVE=StÑller in bakgrunds-PDF. Detta anvÑnds vanligtvis fîr brevpapper.];
+                      Image=Attachments;
+                      OnAction=BEGIN
+                                 SetBackgroundPDF;
+                               END;
+                                }
+      { 21      ;2   ;Action    ;
+                      Name=ShowBackgroundPDF;
+                      CaptionML=[DAN=Vis baggrund PDF;
+                                 DEU=Hintergrund PDF anzeigen;
+                                 ENU=Show Background PDF;
+                                 ESP=Mostrar PDF fondo;
+                                 FRA=Afficher PDF fond;
+                                 NLD=Toon achergrond-PDF;
+                                 NOR=Vis bakgrunn PDF;
+                                 SVE=Visa bakgrunds-PDF];
+                      ToolTipML=[DAN=Viser baggrunds PDF.;
+                                 DEU=Zeigt das Hintergrund-PDF an.;
+                                 ENU=Shows the background PDF.;
+                                 ESP=Ver el PDF de fondo.;
+                                 FRA=Affiche le PDF de fond.;
+                                 NLD=Toont de achtergrond PDF.;
+                                 NOR=Viser bakgrunn PDF.;
+                                 SVE=Visa bakgrunds-PDF.];
+                      Image=ExportAttachment;
+                      OnAction=BEGIN
+                                 ShowBackgroundPDF;
+                               END;
+                                }
+      { 20      ;2   ;Action    ;
+                      Name=DeleteBackgroundPDF;
+                      CaptionML=[DAN=Slet baggrund PDF;
+                                 DEU=Hintergrund PDF lîschen;
+                                 ENU=Delete Background PDF;
+                                 ESP=Eliminar PDF fondo;
+                                 FRA=Supprimer le PDF de Fond;
+                                 NLD=Verwijder achtergrond-PDF;
+                                 NOR=Slett bakgrunn PDF;
+                                 SVE=Ta bort bakgrunds-PDF];
+                      ToolTipML=[DAN=Sletter baggrunds PDF pÜ denne skabelonlinje.;
+                                 DEU=Lîscht das Hintergrund-PDF auf dieser Vorlagenzeile.;
+                                 ENU=Deletes the background PDF on this template line.;
+                                 ESP=Borra el PDF de fondo en esta l°nea de plantilla.;
+                                 FRA=Supprime le PDF de fond sur cette ligne de modäle.;
+                                 NLD=Verwijdert de achtergrond-PDF op deze sjabloonregel.;
+                                 NOR=Sletter bakgrunns PDF pÜ denne mallinjen.;
+                                 SVE=Tar bort bakgrunds-PDF-filen pÜ den hÑr mallraden.];
+                      Image=CancelAttachment;
+                      OnAction=BEGIN
+                                 DeleteBackgroundPDF;
+                               END;
+                                }
+      { 49      ;1   ;ActionGroup;
+                      CaptionML=[DAN=Fõrste sides baggrund pdf;
+                                 DEU=Hintergrund-PDF der ersten Seite;
+                                 ENU=First Page Background PDF;
+                                 ESP=PDF de fondo de la primera p†gina;
+                                 FRA=Premiäre page de fond PDF;
+                                 NLD=Eerste pagina achtergrond PDF;
+                                 NOR=Fõrste side bakgrunn PDF;
+                                 SVE=Fîrsta sidans bakgrund i PDF];
+                      Image=SendEmailPDFNoAttach }
+      { 48      ;2   ;Action    ;
+                      Name=SetFPBackgroundPDF;
+                      CaptionML=[DAN=Indsët baggrund PDF;
+                                 DEU=Hintergrund PDF importieren;
+                                 ENU=Set Background PDF;
+                                 ESP=Configurar PDF fondo;
+                                 FRA=SÇlectionner PDF fond;
+                                 NLD=Stel achtergrond-PDF in;
+                                 NOR=Angi bakgrunn PDF;
+                                 SVE=SÑtt bakgrunds-PDF];
+                      ToolTipML=[DAN=Indstiller baggrunds PDF. Dette kan f.eks. bruges til brevpapir.;
+                                 DEU=Legt das Hintergrund-PDF fest. Dies wird normalerweise fÅr einen Briefkopf verwendet.;
+                                 ENU=Sets the background PDF. This is typically used for a letterhead.;
+                                 ESP=Establece el PDF de fondo. Esto se usa normalmente para un membrete.;
+                                 FRA=DÇfinit le PDF de fond. Ceci est gÇnÇralement utilisÇ pour un papier Ö en-tàte.;
+                                 NLD=Stelt de achtergrond-PDF in. Dit wordt meestal gebruikt voor een briefhoofd.;
+                                 NOR=Angir bakgrunn PDF. Dette brukes vanligvis til brevpapir.;
+                                 SVE=StÑller in bakgrunds-PDF. Detta anvÑnds vanligtvis fîr brevpapper.];
+                      Promoted=Yes;
+                      Image=Attachments;
+                      PromotedCategory=Category5;
+                      OnAction=BEGIN
+                                 SetFPBackgroundPDF;
+                               END;
+                                }
+      { 47      ;2   ;Action    ;
+                      Name=ShowFPBackgroundPDF;
+                      CaptionML=[DAN=Vis baggrund PDF;
+                                 DEU=Hintergrund PDF anzeigen;
+                                 ENU=Show Background PDF;
+                                 ESP=Mostrar PDF fondo;
+                                 FRA=Afficher PDF fond;
+                                 NLD=Toon achergrond-PDF;
+                                 NOR=Vis bakgrunn PDF;
+                                 SVE=Visa bakgrunds-PDF];
+                      ToolTipML=[DAN=Viser baggrunds PDF.;
+                                 DEU=Zeigt das Hintergrund-PDF an.;
+                                 ENU=Shows the background PDF.;
+                                 ESP=Ver el PDF de fondo.;
+                                 FRA=Affiche le PDF de fond.;
+                                 NLD=Toont de achtergrond PDF.;
+                                 NOR=Viser bakgrunn PDF.;
+                                 SVE=Visa bakgrunds-PDF.];
+                      Promoted=Yes;
+                      Image=ExportAttachment;
+                      PromotedCategory=Category5;
+                      OnAction=BEGIN
+                                 ShowFPBackgroundPDF;
+                               END;
+                                }
+      { 46      ;2   ;Action    ;
+                      Name=DeleteFPBackgroundPDF;
+                      CaptionML=[DAN=Slet baggrund PDF;
+                                 DEU=Hintergrund PDF lîschen;
+                                 ENU=Delete Background PDF;
+                                 ESP=Eliminar PDF fondo;
+                                 FRA=Supprimer le PDF de Fond;
+                                 NLD=Verwijder achtergrond-PDF;
+                                 NOR=Slett bakgrunn PDF;
+                                 SVE=Ta bort bakgrunds-PDF];
+                      ToolTipML=[DAN=Sletter baggrunds PDF pÜ denne skabelonlinje.;
+                                 DEU=Lîscht das Hintergrund-PDF auf dieser Vorlagenzeile.;
+                                 ENU=Deletes the background PDF on this template line.;
+                                 ESP=Borra el PDF de fondo en esta l°nea de plantilla.;
+                                 FRA=Supprime le PDF de fond sur cette ligne de modäle.;
+                                 NLD=Verwijdert de achtergrond-PDF op deze sjabloonregel.;
+                                 NOR=Sletter bakgrunns PDF pÜ denne mallinjen.;
+                                 SVE=Tar bort bakgrunds-PDF-filen pÜ den hÑr mallraden.];
+                      Promoted=Yes;
+                      Image=CancelAttachment;
+                      PromotedCategory=Category5;
+                      OnAction=BEGIN
+                                 DeleteFPBackgroundPDF;
+                               END;
+                                }
+      { 45      ;1   ;ActionGroup;
+                      CaptionML=[DAN=Sidste sides baggrunds pdf;
+                                 DEU=Hintergrund-PDF der letzten Seite;
+                                 ENU=Last Page Background PDF;
+                                 ESP=PDF de fondo de la £ltima p†gina;
+                                 FRA=Derniäre page de fond PDF;
+                                 NLD=Laatste pagina Achtergrond PDF;
+                                 NOR=Siste side bakgrunn PDF;
+                                 SVE=PDF fîr sista sidan];
+                      Image=SendEmailPDFNoAttach }
+      { 44      ;2   ;Action    ;
+                      Name=SetLPBackgroundPDF;
+                      CaptionML=[DAN=Indsët baggrund PDF;
+                                 DEU=Hintergrund PDF importieren;
+                                 ENU=Set Background PDF;
+                                 ESP=Configurar PDF fondo;
+                                 FRA=SÇlectionner PDF fond;
+                                 NLD=Stel achtergrond-PDF in;
+                                 NOR=Angi bakgrunn PDF;
+                                 SVE=SÑtt bakgrunds-PDF];
+                      ToolTipML=[DAN=Indstiller baggrunds PDF. Dette kan f.eks. bruges til brevpapir.;
+                                 DEU=Legt das Hintergrund-PDF fest. Dies wird normalerweise fÅr einen Briefkopf verwendet.;
+                                 ENU=Sets the background PDF. This is typically used for a letterhead.;
+                                 ESP=Establece el PDF de fondo. Esto se usa normalmente para un membrete.;
+                                 FRA=DÇfinit le PDF de fond. Ceci est gÇnÇralement utilisÇ pour un papier Ö en-tàte.;
+                                 NLD=Stelt de achtergrond-PDF in. Dit wordt meestal gebruikt voor een briefhoofd.;
+                                 NOR=Angir bakgrunn PDF. Dette brukes vanligvis til brevpapir.;
+                                 SVE=StÑller in bakgrunds-PDF. Detta anvÑnds vanligtvis fîr brevpapper.];
+                      Promoted=Yes;
+                      Image=Attachments;
+                      PromotedCategory=Category6;
+                      OnAction=BEGIN
+                                 SetLPBackgroundPDF;
+                               END;
+                                }
+      { 43      ;2   ;Action    ;
+                      Name=ShowLPBackgroundPDF;
+                      CaptionML=[DAN=Vis baggrund PDF;
+                                 DEU=Hintergrund PDF anzeigen;
+                                 ENU=Show Background PDF;
+                                 ESP=Mostrar PDF fondo;
+                                 FRA=Afficher PDF fond;
+                                 NLD=Toon achergrond-PDF;
+                                 NOR=Vis bakgrunn PDF;
+                                 SVE=Visa bakgrunds-PDF];
+                      ToolTipML=[DAN=Viser baggrunds PDF.;
+                                 DEU=Zeigt das Hintergrund-PDF an.;
+                                 ENU=Shows the background PDF.;
+                                 ESP=Ver el PDF de fondo.;
+                                 FRA=Affiche le PDF de fond.;
+                                 NLD=Toont de achtergrond PDF.;
+                                 NOR=Viser bakgrunn PDF.;
+                                 SVE=Visa bakgrunds-PDF.];
+                      Promoted=Yes;
+                      Image=ExportAttachment;
+                      PromotedCategory=Category6;
+                      OnAction=BEGIN
+                                 ShowLPBackgroundPDF;
+                               END;
+                                }
+      { 42      ;2   ;Action    ;
+                      Name=DeleteLPBackgroundPDF;
+                      CaptionML=[DAN=Slet baggrund PDF;
+                                 DEU=Hintergrund PDF lîschen;
+                                 ENU=Delete Background PDF;
+                                 ESP=Eliminar PDF fondo;
+                                 FRA=Supprimer le PDF de Fond;
+                                 NLD=Verwijder achtergrond-PDF;
+                                 NOR=Slett bakgrunn PDF;
+                                 SVE=Ta bort bakgrunds-PDF];
+                      ToolTipML=[DAN=Sletter baggrunds PDF pÜ denne skabelonlinje.;
+                                 DEU=Lîscht das Hintergrund-PDF auf dieser Vorlagenzeile.;
+                                 ENU=Deletes the background PDF on this template line.;
+                                 ESP=Borra el PDF de fondo en esta l°nea de plantilla.;
+                                 FRA=Supprime le PDF de fond sur cette ligne de modäle.;
+                                 NLD=Verwijdert de achtergrond-PDF op deze sjabloonregel.;
+                                 NOR=Sletter bakgrunns PDF pÜ denne mallinjen.;
+                                 SVE=Tar bort bakgrunds-PDF-filen pÜ den hÑr mallraden.];
+                      Promoted=Yes;
+                      Image=CancelAttachment;
+                      PromotedCategory=Category6;
+                      OnAction=BEGIN
+                                 DeleteLPBackgroundPDF;
+                               END;
+                                }
+      { 19      ;1   ;ActionGroup;
+                      Name=<Action1160040014>;
+                      CaptionML=[DAN=Flette PDF;
+                                 DEU=ZusammengefÅgte PDF-Datei;
+                                 ENU=Merge PDF;
+                                 ESP=Combinar PDF;
+                                 FRA=Fusionner PDF;
+                                 NLD=PDF samenvoegen;
+                                 NOR=Flett PDF;
+                                 SVE=SlÜ samman PDF];
+                      Image=SendEmailPDFNoAttach }
+      { 28      ;2   ;Action    ;
+                      Name=SetMergePDFFile;
+                      CaptionML=[DAN=Indsët flette PDF;
+                                 DEU=PDF importieren;
+                                 ENU=Set Merge PDF File;
+                                 ESP=Importar archivo PDF a combinar;
+                                 FRA=SÇlectionner fichier PDF Ö fusionner;
+                                 NLD=Stel Merge PDF bestand in;
+                                 NOR=Angi PDF fil til fletting;
+                                 SVE=Sammanfoga PDF-fil];
+                      ToolTipML=[DAN=Indstiller flette PDF. Siderne i flette PDF tilfõjes efter den sidste side i den genererede PDF.;
+                                 DEU=Legt die ZusammenfÅhrungs-PDF fest. Die Seiten im Seriendruck-PDF werden nach der letzten Seite im generierten PDF hinzugefÅgt.;
+                                 ENU=Sets the merge PDF. The pages in merge PDF is added after the last page in the generated PDF.;
+                                 ESP=Establece el PDF combinado. Las p†ginas de PDFs combinados se agregan despuÇs de la £ltima p†gina en el PDF generado.;
+                                 FRA=DÇfinit le PDF Ö fusionner. Les pages du PDF fusionnÇ sont ajoutÇes apräs la derniäre page du PDF gÇnÇrÇ.;
+                                 NLD=Stelt de samenvoeg-pdf in. De pagina's in de samengevoegde PDF worden toegevoegd na de laatste pagina in de gegenereerde PDF.;
+                                 NOR=Angir flette PDF. Sidene i flette PDF tilfõyes etter siste side i generert PDF.;
+                                 SVE=StÑller samman PDF-filen. Sidorna i merge PDF lÑggs till efter den sista sidan i den genererade PDF:en.];
+                      Image=Attachments;
+                      OnAction=BEGIN
+                                 SetMergePDF;
+                               END;
+                                }
+      { 17      ;2   ;Action    ;
+                      Name=ShowMergePDFFile;
+                      CaptionML=[DAN=Vis flette PDF;
+                                 DEU=PDF anzeigen;
+                                 ENU=Show Merge PDF File;
+                                 ESP=Mostrar archivo PDF a combinar;
+                                 FRA=Afficher fichier PDF Ö fusionner;
+                                 NLD=Toon samenvoeg-PDF-bestand;
+                                 NOR=Vis PDF fil til fletting;
+                                 SVE=Visa SlÜ samman PDF-fil];
+                      ToolTipML=[DAN=Viser flette PDF.;
+                                 DEU=Zeigt die zusammengefÅgte PDF-Datei an.;
+                                 ENU=Shows the merge PDF.;
+                                 ESP=Muestra el PDF para combinar.;
+                                 FRA=Affiche le PDF fusionnÇ.;
+                                 NLD=Toont de samengevoegde PDF.;
+                                 NOR=Viser flette PDF.;
+                                 SVE=Visar sammanslagnings-PDF.];
+                      Image=ExportAttachment;
+                      OnAction=BEGIN
+                                 ShowMergePDF;
+                               END;
+                                }
+      { 16      ;2   ;Action    ;
+                      Name=DeleteMergePDFFile;
+                      CaptionML=[DAN=Slet flette PDF;
+                                 DEU=PDF Datei lîschen;
+                                 ENU=Delete Merge PDF File;
+                                 ESP=Eliminar archivo PDF a combinar;
+                                 FRA=Supprimer fichier PDF fusionnÇ.;
+                                 NLD=Verwijder Merge PDF bestand;
+                                 NOR=Slett PDF fil til fletting;
+                                 SVE=Ta bort sammanslagen PDF fil];
+                      ToolTipML=[DAN=Sletter flette PDF pÜ denne skabelonlinje.;
+                                 DEU=Lîscht die zusammengefÅgte PDF-Datei fÅr diese Vorlagenzeile.;
+                                 ENU=Deletes the merge PDF for this template line.;
+                                 ESP=Borra el PDF combinado para esta l°nea de plantilla.;
+                                 FRA=Supprime le PDF de fusion pour cette ligne de modäle.;
+                                 NLD=Verwijdert de samenvoeg-PDF voor deze sjabloonregel.;
+                                 NOR=Sletter flette PDF pÜ denne mallinjen.;
+                                 SVE=Tar bort sammanslagnings-PDF-filen fîr den hÑr mallraden.];
+                      Image=CancelAttachment;
+                      OnAction=BEGIN
+                                 DeleteMergePDF;
+                               END;
+                                }
+      { 27      ;1   ;ActionGroup;
+                      CaptionML=[DAN=Anfordring;
+                                 DEU=Request Page;
+                                 ENU=Request Page;
+                                 ESP=Solicitud de p†gina;
+                                 FRA=Page demande;
+                                 NLD=Opstartscherm;
+                                 NOR=Forespõrsel side;
+                                 SVE=SidfîrfrÜga] }
+      { 14      ;2   ;Action    ;
+                      Name=SetRequestPage;
+                      CaptionML=[DAN=Indstil anfordring;
+                                 DEU=Request Page einrichten;
+                                 ENU=Set Request Page;
+                                 ESP=Activar solicitud de p†gina;
+                                 FRA=Installer page demande;
+                                 NLD=Stel opstartscherm in;
+                                 NOR=Angi forespõrselsside;
+                                 SVE=StÑll in sidfîrfrÜga];
+                      Image=Setup;
+                      OnAction=VAR
+                                 EMailTemplateHeader@1000 : Record 6175283;
+                                 ReportParameters@1001 : Text;
+                                 ReportId@1002 : Integer;
+                               BEGIN
+                                 EMailTemplateHeader.GET("E-Mail Template Code");
+                                 ReportId := EMailTemplateHeader.GetFirstReportId();
+                                 IF ReportId = 0 THEN
+                                   EMailTemplateHeader.TESTFIELD("Report-ID");
+                                 ReportParameters := REPORT.RUNREQUESTPAGE(ReportId,GetRequestPage);
+                                 IF ReportParameters <> '' THEN
+                                   SetRequestPage(ReportParameters);
+                               END;
+                                }
+      { 15      ;2   ;Action    ;
+                      Name=DeleteRequestPage;
+                      CaptionML=[DAN=Slet anfordrings side;
+                                 DEU=Request Page lîschen;
+                                 ENU=Delete Request Page;
+                                 ESP=Eliminar solicitud de p†gina;
+                                 FRA=Supprimer page demande;
+                                 NLD=Verwijder opstartpagina;
+                                 NOR=Slett forespõrselssiden;
+                                 SVE=Ta bort sidfîrfrÜgan];
+                      Image=Delete;
+                      OnAction=BEGIN
+                                 DeleteRequestPage;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den kode, der identificerer skabelonen.;
+                           DEU=Gibt den Code der E-Mail-Vorlage an.;
+                           ENU=Specifies the code that identifies the template.;
+                           ESP=Especifica el c¢digo que identifica la plantilla.;
+                           FRA=SpÇcifie le code qui identifie le modäle.;
+                           NLD=Specificeert de code die de sjabloon identificeert.;
+                           NOR=Angir koden som identifiserer malen.;
+                           SVE=Anger koden som identifierar mallen.];
+                SourceExpr="E-Mail Template Code";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, om skabelonlinjen er aktiveret.;
+                           DEU=Gibt an, ob die Vorlagenzeile aktiviert ist.;
+                           ENU=Specifies if the template line is enabled.;
+                           ESP=Especifica si la l°nea de plantilla est† habilitada.;
+                           FRA=SpÇcifie si la ligne modäle est activÇe.;
+                           NLD=Geeft aan of de sjabloonregel is ingeschakeld.;
+                           NOR=Angir om mallinjen er aktivert.;
+                           SVE=Anger om mallraden Ñr aktiverad.];
+                SourceExpr=Enabled }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver det sprog, der skal bruges i emails for denne skabelonlinje.;
+                           DEU=Gibt die Sprache an, die in E-Mails fÅr diese Vorlagenzeile verwendet werden soll.;
+                           ENU=Specifies the language to be used in emails for this template line.;
+                           ESP=Especifica el idioma que se utilizar† en los correos electr¢nicos para esta l°nea de plantilla.;
+                           FRA=SpÇcifie la langue Ö utiliser dans les e-mails pour cette ligne de modäle.;
+                           NLD=Specificeert de taal die moet worden gebruikt in e-mails voor deze sjabloonregel.;
+                           NOR=Angir sprÜket som skal brukes i e-poster for denne mallinjen.;
+                           SVE=Anger sprÜket som ska anvÑndas i e-postmeddelanden fîr den hÑr mallraden.];
+                SourceExpr="Language Code" }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den dimensionsvërdi, der er angivet i Dimensionskode, eller koden for tabellen, der er angivet i Skabelon variant felt nr.;
+                           DEU=Gibt den im Dimensionscode angegebenen Dimensionswert oder den Code der Tabelle, der im Vorlagenvariante Wert Feld angegeben ist, an.;
+                           ENU=Specifies the dimension value specified in Dimension Code, or the code of the table specified in Template Variant Field No.;
+                           ESP=Especifica el valor de dimensi¢n especificado en C¢digo de dimensi¢n, o el c¢digo de la tabla especificada en No. de campo de variante de plantilla.;
+                           FRA=SpÇcifie la valeur de l'axe analytique spÇcifiÇe dans Code Axe analytique, ou le code de la table spÇcifiÇ dans le champ N¯ champ dynamique modäle.;
+                           NLD=Specificeert de dimensiewaarde die is opgegeven in Dimensiecode, of de code van de tabel die is opgegeven in Sjabloonvariantveldnr.;
+                           NOR=Angir dimensjonsverdien som er spesifisert i Dimensjonskode, eller koden til tabellen spesifisert i Mal Variant Feltnr.;
+                           SVE=Anger dimensionsvÑrdet som anges i Dimension Code, eller koden fîr tabellen som anges i Template Variant Field No.];
+                SourceExpr="Template Variant Value Code";
+                CaptionClass='3,' + VariantCaption;
+                OnLookup=VAR
+                           DimensionValue@1006 : Record 349;
+                           Field@1002 : Record 2000000041;
+                           VariantRec@1001 : Variant;
+                           RecRef@1000 : RecordRef;
+                           FRef@1004 : FieldRef;
+                           KRef@1005 : KeyRef;
+                         BEGIN
+                           IF "Dimension Code" <> '' THEN BEGIN
+                             DimensionValue."Dimension Code" := "Dimension Code";
+                             DimensionValue.Code := "Template Variant Value Code";
+                             DimensionValue.SETRANGE("Dimension Code","Dimension Code");
+                             IF PAGE.RUNMODAL(0,DimensionValue) = ACTION::LookupOK THEN
+                               VALIDATE("Template Variant Value Code",DimensionValue.Code)
+                           END ELSE
+                             IF "Template Variant Field No." > 0 THEN BEGIN
+                               CALCFIELDS("First Table in Report");
+                               IF Field.GET("First Table in Report","Template Variant Field No.") THEN
+                                 IF Field.RelationTableNo > 0 THEN BEGIN
+                                   RecRef.OPEN(Field.RelationTableNo);
+                                   VariantRec := RecRef;
+                                   IF PAGE.RUNMODAL(0,VariantRec) = ACTION::LookupOK THEN BEGIN
+                                     RecRef := VariantRec;
+                                     IF Field.RelationFieldNo > 0 THEN
+                                       FRef := RecRef.FIELD(Field.RelationFieldNo)
+                                     ELSE BEGIN
+                                       KRef := RecRef.KEYINDEX(1);
+                                       FRef := KRef.FIELDINDEX(1);
+                                     END;
+                                     VALIDATE("Template Variant Value Code",FORMAT(FRef.VALUE));
+                                   END;
+                                 END;
+                             END;
+                         END;
+                          }
+
+    { 41  ;2   ;Field     ;
+                SourceExpr=Reports }
+
+    { 33  ;2   ;Field     ;
+                DrillDown=Yes;
+                ToolTipML=[DAN=Angiver en brugerdefineret rapportlayout beskrivelse.;
+                           DEU=Gibt ein benutzerdefiniertes Berichtslayout an.;
+                           ENU=Specifies a custom report layout description.;
+                           ESP=Especifica una descripci¢n de dise§o de informe personalizado.;
+                           FRA=SpÇcifie une description de prÇsentation de l'Çtat personnalisÇe.;
+                           NLD=Specificeert een beschrijving van een aangepaste rapport lay-out.;
+                           NOR=Angir en egendefinert rapportlayout beskrivelse.;
+                           SVE=Anger en beskrivning av anpassad rapportlayout.];
+                SourceExpr="Report Layout Description";
+                OnDrillDown=BEGIN
+                              LookupReportLayout;
+                            END;
+                             }
+
+    { 7   ;2   ;Field     ;
+                ToolTipML=[DAN="""Angiver filnavnet pÜ pdf der skal genereres. Du kan bruge %x til at bruge flettefelter i Filnavn. (x = flettefeltnummer) Eksempel: Salgsordre %1.pdf""";
+                           DEU="""Gibt den Dateinamen der PDF-Datei an. Sie kînnen %x verwenden, um Seriendruckfelder im Dateinamen zu verwenden. (x = Platzhalternummer) Beispiel: Verkaufsauftrag %1.pdf""";
+                           ENU="Specifies the filename of the PDF. You can use %x to use merge fields in File Name. (x = merge field number) Example: Sales Order %1.pdf";
+                           ESP="""Especifica el nombre de archivo del PDF. Puede usar %x para usar campos de fusi¢n en el nombre de archivo. (x = n£mero de campo de fusi¢n). Ejemplo: Pedido %1.pdf"".";
+                           FRA="""SpÇcifie le nom de fichier du PDF. Vous pouvez utiliser %x pour utiliser des champs de fusion dans Nom de fichier. (x = numÇro de champ de fusion) Exempleˇ: Commande client %1.pdf""";
+                           NLD="""Specificeert de bestandsnaam van de PDF. U kunt %x gebruiken om samenvoegvelden in Bestandsnaam te gebruiken. (x = samenvoegveldnummer) Voorbeeld: Verkooporder %1.pdf""";
+                           NOR="""Angir filnavnet til PDF-filen. Du kan bruke %x for Ü bruke flettefelt i Filnavn. (x = flettefeltnummer) Eksempel: Salgsordre %1.pdf""";
+                           SVE="""Anger filnamnet fîr PDF-filen. Du kan anvÑnda %x fîr att anvÑnda sammanslagningsfÑlt i Filnamn. (x = sammanslagningsfÑltsnummer) Exempel: FîrsÑljningsorder %1.pdf"""];
+                SourceExpr="File Name" }
+
+    { 32  ;2   ;Field     ;
+                ToolTipML=[DAN="""Angiver filnavnet pÜ dokumenterne samlet i en pdf. Du kan bruge %x til at bruge flettefelter i filnavnet. (x = flettefeltnummer) Eksempel: %10 salgsfakturaer.pdf.""";
+                           DEU="""Gibt den Dateinamen der in einem PDF zusammengefassten Dokumente an. Sie kînnen %x verwenden, um Seriendruckfelder im Dateinamen zu verwenden. (x = Platzhalternummer) Beispiel: %10 Verkaufsrechnungen.pdf.""";
+                           ENU="Specifies the filename of the documents combined in one PDF. You can use %x to use merge fields in the filename. (x = merge field number) Example: %10 Sales Invoices.pdf.";
+                           ESP="""Especifica el nombre de archivo que agrupa los documentos en un PDF. Puede usar %x para usar campos de fusi¢n en el nombre de archivo. (x = n£mero de campo de fusi¢n). Ejemplo: %10 Facturas de ventas.pdf"".";
+                           FRA="""SpÇcifie le nom de fichier des documents combinÇs dans un PDF. Vous pouvez utiliser %x pour utiliser des champs de fusion dans le nom de fichier. (x = numÇro de champ de fusion) Exemple : %10 Factures vente.pdf.""";
+                           NLD="""Specificeert de bestandsnaam van de documenten gecombineerd in ÇÇn PDF. U kunt %x gebruiken om samenvoegvelden in de bestandsnaam te gebruiken. (x = samenvoegveldnummer) Voorbeeld: %10 Verkoopfacturen.pdf.""";
+                           NOR="""Angir filnavnet pÜ dokumentene kombinert i Çn PDF. Du kan bruke %x for Ü bruke flettefelt i filnavnet. (x = flettefeltnummer) Eksempel: %10 Salgsfakturaer.pdf.""";
+                           SVE="""Anger filnamnet fîr dokumenten kombinerade i en PDF. Du kan anvÑnda %x fîr att anvÑnda sammanslagningsfÑlt i filnamnet. (x = sammanslagningsfÑltsnummer) Exempel: %10 fîrsÑljningsfakturor.pdf."""];
+                SourceExpr="Combined Docs. File Name" }
+
+    { 39  ;2   ;Field     ;
+                SourceExpr="Combine Documents" }
+
+    { 36  ;2   ;Field     ;
+                ToolTipML=[DAN="""Angiver filnavnet pÜ det oprettede elektroniske dokument. Du kan bruge %x til at bruge flettefelter i filnavnet. (x = flettefeltnummer) Eksempel: Faktura %1.xml""";
+                           DEU="""Gibt den Dateinamen der erstellten XML Datei an. Sie kînnen %x verwenden, um Seriendruckfelder im Dateinamen zu verwenden. (x = Platzhalternummer) Beispiel: Rechnung %1.xml""";
+                           ENU="Specifies the filename of the created electronic document. You can use %x to use merge fields in the filename. (x = merge field number) Example: Invoice %1.xml";
+                           ESP="""Especifica el nombre del documento electr¢nico creado. Puede usar %x para usar campos de fusi¢n en el nombre de archivo. (x = n£mero de campo de fusi¢n). Ejemplo: Factura %1.xml"".";
+                           FRA="""SpÇcifie le nom de fichier du document Çlectronique crÇÇ. Vous pouvez utiliser %x pour utiliser des champs de fusion dans le nom de fichier. (x = numÇro de champ de fusion) Exemple : Facture %1.xml""";
+                           NLD="""Specificeert de bestandsnaam van het aangemaakte elektronische document. U kunt %x gebruiken om samenvoegvelden in de bestandsnaam te gebruiken. (x = samenvoegveldnummer) Voorbeeld: Factuur %1.xml""";
+                           NOR="""Angir filnavnet til det opprettede elektroniske dokumentet. Du kan bruke %x for Ü bruke flettefelt i filnavnet. (x = flettefeltnummer) Eksempel: Faktura %1.xml""";
+                           SVE="""Anger filnamnet fîr det skapade elektroniska dokumentet. Du kan anvÑnda %x fîr att anvÑnda sammanslagningsfÑlt i filnamnet. (x = sammanslagningsfÑltsnummer) Exempel: Faktura %1.xml"""];
+                SourceExpr="E-Document File Name" }
+
+    { 8   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver fra (afsender) emailadresse.;
+                           DEU=Gibt die E-Mail-Adresse des Absenders an.;
+                           ENU=Specifies the from (sender) email address.;
+                           ESP=Especifica la direcci¢n de eMail del remitente (De:).;
+                           FRA=SpÇcifie l'adresse e-mail de l'expÇditeur.;
+                           NLD=Specificeert het Van (afzender) e-mailadres.;
+                           NOR=Angir Fra (avsender) e-postadresse.;
+                           SVE=Anger frÜn (avsÑndarens) e-postadress.];
+                SourceExpr="From E-Mail Address" }
+
+    { 1160040011;2;Field  ;
+                ToolTipML=[DAN=Angiver navnet pÜ afsenderen af emailen.;
+                           DEU=Gibt den Namen des Absenders der E-Mail an.;
+                           ENU=Specifies the name of the sender of the email.;
+                           ESP=Especifica el nombre del remitente del mensaje de correo electr¢nico.;
+                           FRA=SpÇcifie le nom de l'expÇditeur de l'e-mail.;
+                           NLD=Specificeert de naam van de afzender van de e-mail.;
+                           NOR=Angir navnet pÜ avsenderen av e-posten.;
+                           SVE=Anger namnet pÜ avsÑndaren av e-postmeddelandet.];
+                SourceExpr="From E-Mail Name" }
+
+    { 60  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, om du vil vise anfordrings siden for rapporten angivet i Rapport-ID, hver gang du Übner en email med denne skabelon.;
+                           DEU=Gibt an, ob Sie die Anforderungsseite fÅr den in Berichts-ID angegebenen Bericht jedes Mal anzeigen mîchten, wenn Sie eine E-Mail mit dieser Vorlage îffnen.;
+                           ENU=Specifies if you want to show the Request Page for the report specified in Report-ID every time you open an email with this template.;
+                           ESP=Especifica si desea mostrar la p†gina de Solicitud del informe especificado en Report-ID cada vez que abre un correo electr¢nico con esta plantilla.;
+                           FRA=Indique si vous souhaitez afficher la page de demande pour l'Çtat spÇcifiÇ dans ID Çtat chaque fois que vous ouvrez un e-mail avec ce modäle.;
+                           NLD=Geeft aan of u elke keer dat u een e-mail opent met deze sjabloon, de opstartpagina voor het rapport wilt weergeven dat is opgegeven in Rapport-ID.;
+                           NOR=Angir om du vil vise Forespõrselssiden for rapporten angitt i Rapport-ID hver gang du Üpner en e-post med denne malen.;
+                           SVE=Anger om du vill visa instÑllningssidan fîr rapporten som anges i Rapport-ID varje gÜng du îppnar ett e-postmeddelande med denna mall.];
+                SourceExpr="Show Request Page" }
+
+    { 12  ;2   ;Field     ;
+                CaptionML=[DAN=Anfordring gemt;
+                           DEU=Gespeicherte Request Page;
+                           ENU=Saved Request Page;
+                           ESP=P†gina de solicitud guardada;
+                           FRA=Page demande enregistrÇe;
+                           NLD=Opgeslagen opstartscherm;
+                           NOR=Lagret forespõrselsside;
+                           SVE=Sparad sidfîrfrÜga];
+                SourceExpr=Rec."Request Page (xml)".HASVALUE }
+
+    { 9   ;2   ;Field     ;
+                SourceExpr="One Page Document Background" }
+
+    { 10  ;2   ;Field     ;
+                CaptionML=[DAN=Baggrund PDF;
+                           DEU=Hintergrund-PDF;
+                           ENU=Background PDF;
+                           ESP=PDF fondo;
+                           FRA=PDF Fond;
+                           NLD=Achtergrond PDF;
+                           NOR=Background PDF;
+                           SVE=PDF schablon];
+                SourceExpr=BackgroundPDFHasValue;
+                CaptionClass='3,' + FIELDCAPTION("Background PDF");
+                Editable=FALSE }
+
+    { 90  ;2   ;Field     ;
+                CaptionML=[DAN=Fõrste sides baggrund pdf;
+                           DEU=Hintergrund-PDF der ersten Seite;
+                           ENU=First Page Background PDF;
+                           ESP=PDF de fondo de la primera p†gina;
+                           FRA=Premiäre page de fond PDF;
+                           NLD=Eerste pagina achtergrond PDF;
+                           NOR=Fõrste side bakgrunn PDF;
+                           SVE=Fîrsta sidans bakgrund i PDF];
+                SourceExpr=FPBackgroundPDFHasValue;
+                Editable=FALSE }
+
+    { 91  ;2   ;Field     ;
+                CaptionML=[DAN=Sidste sides baggrunds pdf;
+                           DEU=Hintergrund-PDF der letzten Seite;
+                           ENU=Last Page Background PDF;
+                           ESP=PDF de fondo de la £ltima p†gina;
+                           FRA=Derniäre page de fond PDF;
+                           NLD=Laatste pagina Achtergrond PDF;
+                           NOR=Siste side bakgrunn PDF;
+                           SVE=PDF fîr sista sidan];
+                SourceExpr=LPBackgroundPDFHasValue;
+                Editable=FALSE }
+
+    { 18  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, at du õnsker at bevare links i pdf'en, nÜr du bruger baggrunds pdf. Hvis du bruger dette, placeres baggrunds pdf'en foran teksten.;
+                           DEU=Gibt an, dass Sie die Links in der PDF-Datei beibehalten mîchten, wenn Sie eine Hintergrund-PDF-Datei verwenden. Wenn Sie dies verwenden, wird das Hintergrund-PDF vor dem Text platziert.;
+                           ENU=Specifies that you want to preserve the links in the pdf when you use background pdf. If you use this the background pdf is placed in front of the text.;
+                           ESP=Especifica que desea conservar los enlaces en el pdf cuando usa el pdf de fondo. Si utiliza esto, el pdf de fondo se colocar† delante del texto.;
+                           FRA=Indique que vous souhaitez conserver les liens dans le pdf lorsque vous utilisez le pdf d'arriäre-plan. Si vous l'utilisez, le pdf d'arriäre-plan est placÇ devant le texte.;
+                           NLD=Geeft aan dat u de koppelingen in de pdf wilt behouden wanneer u achtergrond-pdf gebruikt. Als je dit gebruikt wordt de achtergrond pdf voor de tekst geplaatst.;
+                           NOR=Spesifiserer at du õnsker Ü bevare koblingene i pdf nÜr du bruker bakgrunns-pdf. Hvis du bruker dette, legges bakgrunns-pdf foran teksten.;
+                           SVE=Anger att du vill bevara lÑnkarna i pdf. en nÑr du anvÑnder bakgrunds pdf. Om du anvÑnder detta placeras bakgrunds-pdf framfîr texten.];
+                SourceExpr="Preserve Links";
+                Visible=FALSE }
+
+    { 11  ;2   ;Field     ;
+                CaptionML=[DAN=Flette PDF;
+                           DEU=ZusammengefÅgte PDF-Datei;
+                           ENU=Merge PDF;
+                           ESP=Combinar PDF;
+                           FRA=Fusionner PDF;
+                           NLD=PDF samenvoegen;
+                           NOR=Flett PDF;
+                           SVE=SlÜ samman PDF];
+                SourceExpr=MergePDFHasValue;
+                CaptionClass='3,' + FIELDCAPTION("Merge PDF");
+                Editable=FALSE }
+
+    { 1160040000;2;Field  ;
+                ToolTipML=[DAN=Angiver om du vil vedhëfte Übne dokumenter fra debitor.;
+                           DEU=Gibt an, ob Sie die offenen Posten des Debitors anhÑngen mîchten.;
+                           ENU=Specifies if you want to attach open documents from the customer.;
+                           ESP=Especifica si desea adjuntar los documentos abiertos del cliente.;
+                           FRA=Indique si vous souhaitez joindre des documents ouverts du client.;
+                           NLD=Geeft aan of u geopende documenten van de klant wilt bijvoegen.;
+                           NOR=Angir om du vil legge ved Üpne dokumenter fra kunden.;
+                           SVE=Anger om du vill bifoga îppna dokument frÜn kunden.];
+                SourceExpr="Attach/Merge Open Documents";
+                Enabled=OpenDocumentsEnabled }
+
+    { 1160040001;2;Field  ;
+                ToolTipML=[DAN=Angiver filnavnet for Übne dokumenter. Dette bruges kun, nÜr Vedhëft Übne dokumenter er valgt. Du kan bruge .zip eller .pdf som filtypenavnet. Eksempel: èbne dokumenter.pdf.;
+                           DEU=Gibt den Dateinamen fÅr offene Posten an. Dies wird nur verwendet, wenn Offene Posten anhÑngen ausgewÑhlt ist. Als Dateierweiterung kînnen Sie .zip oder .pdf verwenden. Beispiel: Offene Posten.pdf.;
+                           ENU=Specifies the filename for open documents. This is only used when Attach Open Documents is selected. You can use .zip or .pdf as the file extension. Example: Open Documents.pdf.;
+                           ESP=Especifica el nombre de archivo para los documentos abiertos. Esto solo se usa cuando se selecciona Adjuntar documentos abiertos. Puede usar .zip o .pdf como extensi¢n de archivo. Ejemplo: Documentos Abiertos.pdf.;
+                           FRA=SpÇcifie le nom de fichier des documents ouverts. Ceci n'est utilisÇ que lorsque Joindre documents ouverts est sÇlectionnÇ. Vous pouvez utiliser .zip ou .pdf comme extension de fichier. Exemple : Documents ouverts.pdf.;
+                           NLD=Specificeert de bestandsnaam voor geopende documenten. Dit wordt alleen gebruikt wanneer Open documenten bijvoegen is geselecteerd. U kunt .zip of .pdf gebruiken als bestandsextensie. Voorbeeld: Open Documenten.pdf.;
+                           NOR=Angir filnavnet for Üpne dokumenter. Dette brukes kun nÜr Legg ved Üpne dokumenter er valgt. Du kan bruke .zip eller .pdf som filtype. Eksempel: OpenDocuments.pdf.;
+                           SVE=Anger filnamnet fîr îppna dokument. Detta anvÑnds endast nÑr Bifoga îppna dokument Ñr valt. Du kan anvÑnda .zip eller .pdf som filtillÑgg. Exempel: ôppna Documents.pdf.];
+                SourceExpr="Attach Open Doc. File Name";
+                Enabled=OpenDocumentsEnabled }
+
+    { 31  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, hvilke Übne dokumenter der skal inkluderes i den Übne dokumentfil. èbne dokumenter i periode: èbne dokumenter i perioden vil blive vedhëftet. Alle Übne dokumenter: Alle Übne dokumenter vil blive vedhëftet. Forfaldne dokumenter: Kun forfaldne;
+                           DEU=Bestimmt, welche offenen Posten in die Datei aufgenommen werden sollen. Offene Posten im Zeitraum: Offene Posten im Zeitraum werden angehÑngt. Alle offenen Posten: Alle offenen Posten werden angehÑngt. öberfÑllige Posten: Nur ÅberfÑllige Posten werde;
+                           ENU=Specifies which open documents should be included in the open documents file. Open documents in period: Open documents in the period will be attached. All open documents: All open documents will be attached. Overdue documents: Only overdue documents will be attached.;
+                           ESP=Especifica quÇ documentos abiertos deben incluirse en el archivo de documentos abiertos. Documentos abiertos en periodo: Se adjuntar†n documentos abiertos en periodo. Todos los documentos abiertos: Se adjuntar†n todos los documentos abiertos. Documen;
+                           FRA=SpÇcifie quels documents ouverts doivent àtre inclus dans le fichier de documents ouverts. Documents ouverts dans pÇriode : Les documents ouverts dans la pÇriode seront joints. Tous les documents ouverts : Tous les documents ouverts seront joints. Do;
+                           NLD=Specificeert welke geopende documenten in het geopende documentenbestand moeten worden opgenomen. Open documenten in periode: Open documenten in de periode worden bijgevoegd. Alle geopende documenten: Alle geopende documenten worden bijgevoegd. Achte;
+                           NOR=Angir hvilke Üpne dokumenter som skal inkluderes i den Üpne dokumentfilen. èpne dokumenter i periode: èpne dokumenter i perioden vil vedlegges. Alle Üpne dokumenter: Alle Üpne dokumenter vil bli vedlagt. Forfalte dokumenter: Kun forfalte dokumenter v;
+                           SVE=Anger vilka îppna dokument som ska inkluderas i filen med îppna dokument. ôppna handlingar i period: ôppna handlingar i perioden bifogas. Alla îppna dokument: Alla îppna dokument bifogas. Fîrfallna dokument: Endast fîrsenade dokument bifogas.];
+                SourceExpr="Attach Open Documents Filter";
+                Enabled=OpenDocumentsEnabled }
+
+    { 50  ;2   ;Field     ;
+                ExtendedDatatype=Masked;
+                ToolTipML=[DAN=Angiver adgangskoden, der bruges til at beskytte pdf'en. Klik pÜ knappen for at vise adgangskoden.;
+                           DEU=Gibt das Kennwort an, das zum SchÅtzen der PDF-Datei verwendet wird. Verwenden Sie den Drilldown-Button, um das Passwort anzuzeigen.;
+                           ENU=Specifies the password that is used to protect the PDF. Use the drill down button to show the password.;
+                           ESP=Especifica la contrase§a que se utiliza para proteger el PDF. Utilice el bot¢n de desplegado para mostrar la contrase§a.;
+                           FRA=SpÇcifie le mot de passe utilisÇ pour protÇger le PDF. Utilisez le bouton d'exploration pour afficher le mot de passe.;
+                           NLD=Specificeert het wachtwoord dat wordt gebruikt om de PDF te beveiligen. Gebruik de drill-down-knop om het wachtwoord weer te geven.;
+                           NOR=Angir passordet som brukes til Ü beskytte PDF. Bruk drill down-knappen for Ü vise passordet.;
+                           SVE=Anger lîsenordet som anvÑnds fîr att skydda PDF-filen. AnvÑnd drill down-knappen fîr att visa lîsenordet.];
+                SourceExpr="PDF Password";
+                OnDrillDown=BEGIN
+                              IF "PDF Password" <> '' THEN
+                                MESSAGE("PDF Password");
+                            END;
+                             }
+
+    { 1160040002;2;Field  ;
+                ToolTipML=[DAN=Angiver, hvor PDF-filer skal gemmes, hvis du vil have dem gemt. Typisk vil du bruge en netvërkssti til dette formÜl. Du kan bruge flettefelter i stien. Dette kan ogsÜ angives i Document Output opsëtning.;
+                           DEU=Gibt an, wo PDF-Dateien gespeichert werden sollen, wenn Sie sie speichern mîchten. Normalerweise wÅrden Sie zu diesem Zweck eine Netzwerkfreigabe verwenden. Sie kînnen Seriendruckfelder im Pfad verwenden. Dies kann auch in der Document Output Einrich;
+                           ENU=Specifies where to store PDF files if you want them stored. Typically, you would use a network share. You can merge fields in the path. This can also be specified in Document Output Setup.;
+                           ESP=Especifica d¢nde almacenar archivos PDF si desea conservarlos. Por lo general, deber°a usar un recurso compartido de red. Puede fusionar campos en la ruta. Esto tambiÇn se puede especificar en Configuraci¢n de Document Output.;
+                           FRA=SpÇcifie oó stocker les fichiers PDF si vous souhaitez qu'ils soient stockÇs. En rägle gÇnÇrale, vous utiliserez un partage rÇseau. Vous pouvez fusionner des champs dans le chemin. Cela peut Çgalement àtre spÇcifiÇ dans Configuration Document Output.;
+                           NLD=Specificeert waar PDF-bestanden moeten worden opgeslagen als u ze wilt opslaan. Meestal gebruikt u hiervoor een netwerkshare. U kunt velden in het pad samenvoegen. Dit kan ook worden opgegeven in Document Output Instellingen.;
+                           NOR=Angir hvor PDF-filer skal lagres hvis du vil at de skal lagres. Vanligvis vil du bruke en nettverksdeling. Du kan slÜ sammen felt i banen. Dette kan ogsÜ spesifiseres i Document Output Oppsett.;
+                           SVE=Anger var PDF-filer ska lagras om du vill att de ska lagras. Vanligtvis skulle du anvÑnda en nÑtverksresurs. Du kan slÜ samman fÑlt i sîkvÑgen. Detta kan ocksÜ anges i Document Output instÑllningar.];
+                SourceExpr="Document Folder";
+                Visible=FALSE }
+
+    { 1160040003;2;Field  ;
+                ToolTipML=[DAN=Angiver, hvis du ikke õnsker at gemme PDF filer for denne skabelon. Dette bruges typisk, nÜr dokumentmappen er sat op i Document Output opsëtning.;
+                           DEU=Gibt an, ob Sie keine PDF-Dateien fÅr diese Vorlage speichern mîchten. Dies wird normalerweise verwendet, wenn der Dokumentenordner in der Document Output Einrichtung gesetzt ist.;
+                           ENU=Specifies is you do not want to store PDF files for this template. This is typically used when the folder is set up in Document Output Setup.;
+                           ESP=Especifica si no desea almacenar archivos PDF para esta plantilla. Esto se usa normalmente cuando la carpeta est† configurada en Configuraci¢n de Document Output.;
+                           FRA=Indique si vous ne souhaitez pas stocker de fichiers PDF pour ce modäle. Ceci est gÇnÇralement utilisÇ lorsque le dossier est configurÇ dans Configuration Document Output.;
+                           NLD=Geeft aan dat u geen PDF-bestanden voor deze sjabloon wilt opslaan. Dit wordt meestal gebruikt wanneer de map is ingesteld in Document output Instellingen.;
+                           NOR=Spesifiserer om du ikke vil lagre PDF-filer for denne malen. Dette brukes vanligvis nÜr mappen er satt opp i Document Output Oppsett.;
+                           SVE=Anger om du inte vill lagra PDF-filer fîr denna mall. Detta anvÑnds vanligtvis nÑr mappen Ñr instÑlld i Document Output instÑllningar.];
+                SourceExpr="Do Not Save to Document Folder";
+                Visible=FALSE }
+
+    { 37  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver et filter for dokumenter, der skal vedhëftes fra dokument- eller dokumentlinjen. Eksempel: *.pdf for at inkludere alle PDF-filer.;
+                           DEU=Bestimmt einen Filter fÅr DokumentenanhÑnge an, die aus dem Beleg oder der Belegzeile hinzugefÅgt werden sollen. Beispiel: Geben Sie *.pdf ein, um alle PDF-Dateien anzuhÑngen.;
+                           ENU=Specifies a filter for documents that should be attached from the document or document line. Example: Enter *.pdf to include all PDF files.;
+                           ESP=Especifica un filtro para los documentos que deben adjuntarse desde el documento o l°nea de documento. Ejemplo: Introduzca *.pdf para incluir todos los archivos PDF.;
+                           FRA=SpÇcifie un filtre pour les documents qui doivent àtre joints Ö partir du document ou de la ligne de document. Exemple : Saisir *.pdf pour inclure tous les fichiers PDF.;
+                           NLD=Specificeert een filter voor documenten die moeten worden bijgevoegd vanaf het document of de documentregel. Voorbeeld: Voer *.pdf in om alle PDF-bestanden op te nemen.;
+                           NOR=Angir et filter for dokumenter som skal legges ved fra dokumentet eller dokumentlinjen. Eksempel: Skriv inn *.pdf for Ü inkludere alle PDF-filer.;
+                           SVE=Anger ett filter fîr dokument som ska bifogas frÜn dokumentet eller dokumentraden. Exempel: Ange *.pdf fîr att inkludera alla PDF-filer.];
+                SourceExpr="Document Attachments Filter" }
+
+    { 30  ;2   ;Field     ;
+                ToolTipML=[DAN="Angiver, hvordan der udskrives fra Document Output. Rapport: Udskriver PDF'en fra rapporten direkte (inkluderer ikke baggrunds og flette PDF). PDF (fra klient): Udskriver PDF'en fra klient-pc'en (inkluderer baggrunds og flette PDF). PDF (Fra Service ";
+                           DEU=Gibt an, wie aus Document Output gedruckt wird. Bericht: Druckt das PDF direkt aus dem Bericht (ohne Hintergrund- und ZusammengefÅgte PDF-Datei). PDF (auf Client): Druckt das PDF vom Client-PC (einschlie·lich Hintergrund- und ZusammengefÅgte PDF-Date;
+                           ENU=Specifies how to print from Document Output. Report: Prints the PDF from the report directly (does not include background and merge PDF). PDF (From Client): Prints the PDF from the client PC (includes background and merge PDF). PDF (From Service Tier): Prints the PDF from the service tier PC (includes background and merge PDF). You must install printers on the service tier PC with the user running the NAV/BC service.;
+                           ESP="Especifica c¢mo imprimir desde Document Output. Informe: Imprime el PDF desde el informe directamente (no incluye el fondo ni el PDF combinado). PDF (Desde el cliente): Imprime el PDF desde el PC del cliente (incluye fondo y PDF combinado). PDF (del ";
+                           FRA=SpÇcifie comment imprimer Ö partir de Document Output. Rapport: imprime directement le PDF Ö partir du rapport (n'inclut pas le PDF de fond et de fusion). PDF (du Client)ˇ: imprime le PDF Ö partir du PC client (y compris le PDF de fond et de fusion).;
+                           NLD=Specificeert hoe er moet worden afgedrukt vanuit Document Output. Rapport: drukt de PDF rechtstreeks uit het rapport af (exclusief achtergrond- en samenvoeg-PDF). PDF (Van Client): Drukt de PDF af vanaf de client-pc (inclusief achtergrond en samenvoe;
+                           NOR=Angir, hvordan det utskrives fra Document Output. Rapport: Utskriver PDF'en fra rapporten direkte (inkluderer ikke bakgrunn og flette PDF). PDF (fra klient): Utskriver PDF'en fra klient-pc'en (inkluderer bakgrunn og flette PDF). PDF (Fra Service Tier;
+                           SVE=Anger hur man skriver ut frÜn Document Output. Rapport: Skriver ut PDF:en frÜn rapporten direkt (inkluderar inte bakgrund och sammanfogad PDF). PDF (frÜn klient): Skriver ut PDF-filen frÜn klientdatorn (inkluderar bakgrund och sammanfogad PDF). PDF (];
+                SourceExpr="Print uses" }
+
+    { 1160040004;2;Field  ;
+                ToolTipML=[DAN=Angiver en fast cc modtager for emails.;
+                           DEU=Gibt einen festen Cc-EmpfÑnger fÅr die E-Mails an.;
+                           ENU=Specifies a fixed Cc recipient for the emails.;
+                           ESP=Especifica un destinatario CC fijo para los correos.;
+                           FRA=SpÇcifie un destinataire CC fixe pour les e-mails.;
+                           NLD=Specificeert een vaste CC-ontvanger voor de e-mails.;
+                           NOR=Angir en fast kopi-mottaker for e-postene.;
+                           SVE=Anger en fast CC-mottagare fîr e-postmeddelandena.];
+                SourceExpr="Fixed Cc Recipient(s)";
+                Visible=FALSE }
+
+    { 1160040005;2;Field  ;
+                ToolTipML=[DAN=Angiver en fast bcc modtager for emails. Dette kan bruges til en intern emailadresse, som du vil sende og gemme alle emails til.;
+                           DEU=Gibt einen festen Bcc-EmpfÑnger fÅr die E-Mails an. Dies kann fÅr eine interne E-Mail-Adresse verwendet werden, an die Sie alle E-Mails senden und speichern mîchten.;
+                           ENU=Specifies a fixed Bcc recipient for the emails. This can be used for an internal email address to which you want to send and store all emails.;
+                           ESP=Especifica un destinatario CCO fijo para los correos. Esto se puede usar para una direcci¢n de correo interna a la que quiera enviar los correos para conservarlos.;
+                           FRA=SpÇcifie un destinataire BCC fixe pour les e-mails. Cela peut àtre utilisÇ pour une adresse e-mail interne Ö laquelle vous souhaitez envoyer afin de stocker tous les e-mails.;
+                           NLD=Specificeert een vaste Bcc-ontvanger voor de e-mails. Dit kunt u gebruiken voor een intern e-mailadres waarnaar u alle e-mails wilt sturen en opslaan.;
+                           NOR=Angir en fast Blindkopi-mottaker for e-postene. Denne kan brukes til en intern e-postadresse som du õnsker Ü sende og lagre alle e-poster til.;
+                           SVE=Anger en fast BCC-mottagare fîr e-postmeddelandena. Detta kan anvÑndas fîr en intern e-postadress som du vill skicka och lagra alla e-postmeddelanden till.];
+                SourceExpr="Fixed Bcc Recipient(s)";
+                Visible=FALSE }
+
+    { 1160040008;2;Field  ;
+                ToolTipML=[DAN=Angiver tekst formatet pÜ emailen (HTML, almindelig tekst eller RTF).;
+                           DEU=Legt das Format der E-Mail fest (HTML, Klartext, RTF).;
+                           ENU=Specifies the format of the email (HTML, Plain text, RTF).;
+                           ESP=Especifica el formato del correo electr¢nico (HTML, texto sin formato, RTF).;
+                           FRA=SpÇcifie le format de l'e-mail (HTML, Texte brut, RTF).;
+                           NLD=Specificeert het formaat van de e-mail (HTML, Platte tekst, RTF).;
+                           NOR=Angir formatet pÜ e-posten (HTML, Ren tekst, RTF).;
+                           SVE=Anger formatet fîr e-postmeddelandet (HTML, Oformaterad text, RTF).];
+                SourceExpr="Mail Format";
+                Visible=FALSE }
+
+    { 1160040009;2;Field  ;
+                ToolTipML=[DAN=Angiver om du vil bruge standardsignaturen i Outlook. Dette kan kun bruges, hvis denne skabelon aldrig bruges til at sende emails med SMTP. Hvis du bruger SMTP til at sende skabelonen, skal du bruge flettefelter til at oprette signaturen.;
+                           DEU=Gibt an, ob Sie die Standardsignatur von Outlook verwenden mîchten. Dies kann nur verwendet werden, wenn diese Vorlage nie zum Versenden von E-Mails mit SMTP verwendet wird. Wenn Sie SMTP zum Senden der Vorlage verwenden, sollten Sie Seriendruckfelde;
+                           ENU=Specifies if you want to use the standard signature in Outlook. This can only be used if this template is never used for sending emails with SMTP. If you use SMTP to send the template, you should use merge fields to create the signature.;
+                           ESP=Especifica si desea utilizar la firma est†ndar en Outlook. Esto solo se puede usar si esta plantilla no se usa nunca para enviar correos electr¢nicos con SMTP. Si usa SMTP para enviar la plantilla, debe usar campos de combinaci¢n para crear la firma.;
+                           FRA=SpÇcifie si vous souhaitez utiliser la signature standard dans Outlook. Cela ne peut àtre utilisÇ que si ce modäle n'est jamais utilisÇ pour envoyer des e-mails avec SMTP. Si vous utilisez SMTP pour envoyer le modäle, vous devez utiliser des champs d;
+                           NLD="Geeft aan of u de standaardhandtekening in Outlook wilt gebruiken. Dit kan alleen worden gebruikt als dit sjabloon nooit wordt gebruikt voor het verzenden van e-mails met SMTP. Als u SMTP gebruikt om de sjabloon te verzenden, dient u samenvoegvelden ";
+                           NOR=Angir om du vil bruke standardsignaturen i Outlook. Denne kan kun brukes hvis denne malen aldri brukes til Ü sende e-post med SMTP. Hvis du bruker SMTP til Ü sende malen, bõr du bruke flettefelt for Ü lage signaturen.;
+                           SVE=Anger om du vill anvÑnda standardsignaturen i Outlook. Detta kan endast anvÑndas om denna mall aldrig anvÑnds fîr att skicka e-post med SMTP. Om du anvÑnder SMTP fîr att skicka mallen bîr du anvÑnda sammanslagningsfÑlt fîr att skapa signaturen.];
+                SourceExpr="Use Outlook Signature";
+                Visible=FALSE }
+
+    { 1160040010;2;Field  ;
+                ToolTipML=[DAN=Angiver, om emailen er markeret med hõj vigtighed.;
+                           DEU=Gibt an, ob die E-Mail mit hoher Wichtigkeit gekennzeichnet ist;
+                           ENU=Specifies if the email is marked with high importance;
+                           ESP=Especifica si el correo electr¢nico est† marcado como importancia alta;
+                           FRA=SpÇcifie si l'e-mail est marquÇ avec une importance ÇlevÇe;
+                           NLD=Geeft aan of de e-mail is gemarkeerd met een hoge prioriteit;
+                           NOR=Angir om e-posten er merket med Hõy viktighet;
+                           SVE=Anger om e-postmeddelandet Ñr markerat med hîg vikt];
+                SourceExpr="Mail Importance";
+                Visible=FALSE }
+
+    { 62  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver at emailen anmoder om en lësekvittering;
+                           DEU=Gibt an, dass die E-Mail eine LesebestÑtigung anfordert;
+                           ENU=Specifies that the email request a read receipt;
+                           ESP=Especifica que el correo electr¢nico pida un recibo de lectura;
+                           FRA=SpÇcifie que l'e-mail demande un acusÇ de lecture;
+                           NLD=Geeft aan dat in de e-mail om een leesbevestiging wordt gevraagd;
+                           NOR=Angir at e-posten ber om en lesebekreftelse;
+                           SVE=Anger att e-postmeddelandet begÑr ett lÑskvitto];
+                SourceExpr="Request Read Receipt";
+                Visible=FALSE }
+
+    { 64  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver at email anmoder om en leveringskvittering;
+                           DEU=Gibt an, dass die E-Mail eine ZustellungsbestÑtigung anfordert;
+                           ENU=Specifies that the email request a delivery receipt;
+                           ESP=Especifica que el correo electr¢nico pida un recibo de entrega;
+                           FRA=PrÇcise que l'email demande un accusÇ de rÇception;
+                           NLD=Geeft aan dat in de e-mail om een ontvangstbevestiging wordt gevraagd;
+                           NOR=Angir at e-posten ber om en leveringskvittering;
+                           SVE=Anger att e-postmeddelandet begÑr ett leveranskvitto];
+                SourceExpr="Request Delivery Receipt";
+                Visible=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      FileMgt@1003 : Codeunit 419;
+      VariantCaption@1000 : Text[1024];
+      BackgroundPDFHasValue@1160040000 : Boolean;
+      FPBackgroundPDFHasValue@1004 : Boolean;
+      LPBackgroundPDFHasValue@1005 : Boolean;
+      MergePDFHasValue@1160040001 : Boolean;
+      ShowHTMLEdit@1001 : Boolean;
+      ShowOutlook@1002 : Boolean;
+      OpenDocumentsEnabled@1006 : Boolean;
+
+    [External]
+    PROCEDURE SetVariantCaption@1(NewVariantCaption@1000 : Text[1024]);
+    BEGIN
+      VariantCaption := NewVariantCaption;
+    END;
+
+    [External]
+    PROCEDURE ShowAttachments@11();
+    VAR
+      EMailTemplateAttachment@1000 : Record 6175274;
+    BEGIN
+      EMailTemplateAttachment.SetTemplateFilter(Rec);
+      PAGE.RUNMODAL(0,EMailTemplateAttachment);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

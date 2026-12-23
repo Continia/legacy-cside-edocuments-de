@@ -1,0 +1,337 @@
+OBJECT Page 6175394 CDO Print queue
+{
+  OBJECT-PROPERTIES
+  {
+    Date=22-09-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.00;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=Udskriftskõ;
+               DEU=Druckwarteschlange;
+               ENU=Print Queue;
+               ESP=Cola de impresi¢n;
+               FRA=File d'attente impression;
+               NLD=Afdrukwachtrij;
+               NOR=Utskriftskõ;
+               SVE=Utskriftskî];
+    ApplicationArea=#All;
+    LinksAllowed=No;
+    SourceTable=Table6175305;
+    PageType=List;
+    UsageCategory=Lists;
+    OnOpenPage=BEGIN
+                 RefreshVisible := FALSE;
+               END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           ShowErrorEnabled := "Error message" <> '';
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 9       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 17      ;1   ;Action    ;
+                      Name=ShowDocument;
+                      CaptionML=[DAN=Vis dokument;
+                                 DEU=Dokument anzeigen;
+                                 ENU=Show Document;
+                                 ESP=Mostrar documento;
+                                 FRA=Afficher document;
+                                 NLD=Toon document;
+                                 NOR=Vis dokument;
+                                 SVE=Visa dokument];
+                      ToolTipML=[DAN=Viser PDF dokumentet, der skal udskrives.;
+                                 DEU=Zeigt das zu druckende PDF-Dokument an.;
+                                 ENU=Shows the PDF document to be printed.;
+                                 ESP=Muestra el documento PDF que se imprimir†.;
+                                 FRA=Affiche le document PDF Ö imprimer.;
+                                 NLD=Toont het PDF-document dat moet worden afgedrukt.;
+                                 NOR=Viser PDF-dokumentet som skal skrives ut.;
+                                 SVE=Visar PDF-dokumentet som ska skrivas ut.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=View;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 ShowDocument;
+                               END;
+                                }
+      { 14      ;1   ;Action    ;
+                      Name=DeleteDocument;
+                      CaptionML=[DAN=Slet dokument;
+                                 DEU=Dokument lîschen;
+                                 ENU=Delete Document;
+                                 ESP=Eliminar Documento;
+                                 FRA=Supprimer document;
+                                 NLD=Document verwijderen;
+                                 NOR=Slett dokument;
+                                 SVE=Radera dokument];
+                      ToolTipML=[DAN=Sletter dette dokument i udskriftskõen.;
+                                 DEU=Lîscht diese Zeile in der Druckwarteschlange.;
+                                 ENU=Deletes this line in the print queue.;
+                                 ESP=Borra esta l°nea en la cola de impresi¢n.;
+                                 FRA=Supprime cette ligne de la file d'attente d'impression.;
+                                 NLD=Verwijdert deze regel in de afdrukwachtrij.;
+                                 NOR=Sletter denne linjen i utskrifts kõen.;
+                                 SVE=Tar bort denna rad i utskriftskîn.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Delete;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 IF "Entry no." <> 0 THEN
+                                   DELETE(TRUE);
+                               END;
+                                }
+      { 15      ;1   ;Action    ;
+                      Name=DeleteAllDocuments;
+                      CaptionML=[DAN=Slet alle dokumenter;
+                                 DEU=Alle Dokumente lîschen;
+                                 ENU=Delete All Documents;
+                                 ESP=Eliminar todos los documentos;
+                                 FRA=Supprimer tous les documents;
+                                 NLD=Verwijder alle documenten;
+                                 NOR=Slett alle dokumenter;
+                                 SVE=Ta bort alla dokument];
+                      ToolTipML=[DAN=Sletter alle dokumenter i udskriftskõen.;
+                                 DEU=Lîscht alle EintrÑge in der Druckwarteschlange.;
+                                 ENU=Deletes all the entries in the print queue.;
+                                 ESP=Borra todas las entradas de la cola de impresi¢n.;
+                                 FRA=Supprime toutes les Çcritures de la file d'attente d'impression.;
+                                 NLD=Verwijdert alle regels in de afdrukwachtrij.;
+                                 NOR=Sletter alle postene i utskrifts kõen.;
+                                 SVE=Tar bort alla poster i utskriftskîn.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=DeleteQtyToHandle;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 DeleteAllText@1000 : TextConst 'DAN=Er du sikker pÜ, at du vil slette alle dokumenter til udskrift?;DEU=Mîchten Sie wirklich alle Druckdokumente lîschen?;ENU=Are you sure you want to delete all print documents?;ESP=®Est† seguro de que desea eliminar todos los documentos de impresi¢n?;FRA=Voulez-vous vraiment supprimer tous les documents imprimÇs?;NLD=Weet u zeker dat u alle afdrukdocumenten wilt verwijderen?;NOR=Er du sikker pÜ, at du vil slette alle dokumenter til utskrift?;SVE=ér du sÑker pÜ att du vill ta bort alla utskrivna dokument?';
+                               BEGIN
+                                 IF CONFIRM(DeleteAllText,FALSE) THEN
+                                   DELETEALL(TRUE);
+                               END;
+                                }
+      { 16      ;1   ;Action    ;
+                      Name=ShowError;
+                      CaptionML=[DAN=Vis fejlmeddelelse;
+                                 DEU=Fehlermeldung anzeigen;
+                                 ENU=Show Error Message;
+                                 ESP=Mostrar mensaje de error;
+                                 FRA=Afficher message d'erreur;
+                                 NLD=Toon foutmelding;
+                                 NOR=Vis feilmelding;
+                                 SVE=Visa felmeddelande];
+                      ToolTipML=[DAN=Viser fejlmeddelelsen for denne linje.;
+                                 DEU=Zeigt die Fehlermeldung fÅr diese Zeile an.;
+                                 ENU=Shows the error message for this line.;
+                                 ESP=Muestra el mensaje de error para esta l°nea.;
+                                 FRA=Affiche le message d'erreur pour cette ligne.;
+                                 NLD=Toont de foutmelding voor deze regel.;
+                                 NOR=Viser feilmeldingen for denne linjen.;
+                                 SVE=Visar felmeddelandet fîr den hÑr raden.];
+                      Promoted=Yes;
+                      Enabled=ShowErrorEnabled;
+                      PromotedIsBig=Yes;
+                      Image=Error;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 MESSAGE("Error message");
+                               END;
+                                }
+      { 18      ;1   ;Action    ;
+                      Name=Restart;
+                      CaptionML=[DAN=Genstart;
+                                 DEU=Neustart;
+                                 ENU=Restart;
+                                 ESP=Reiniciar;
+                                 FRA=RedÇmarrer;
+                                 NLD=Herstarten;
+                                 NOR=Start pÜ nytt;
+                                 SVE=Starta om];
+                      ToolTipML=[DAN=Genstarter udskrivning af dette dokument.;
+                                 DEU=Startet den erneuten Druck des Dokuments.;
+                                 ENU=Restarts this print document.;
+                                 ESP=Reinicia este documento de impresi¢n.;
+                                 FRA=RedÇmarre l'impression de ce document.;
+                                 NLD=Start dit afdrukdocument opnieuw.;
+                                 NOR=Starter dette utskriftsdokumentet pÜ nytt.;
+                                 SVE=Startar om detta utskriftsdokument.];
+                      Promoted=Yes;
+                      Enabled=ShowErrorEnabled;
+                      PromotedIsBig=Yes;
+                      Image=Debug;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 RestartPrint;
+                               END;
+                                }
+      { 19      ;1   ;Action    ;
+                      Name=Refresh;
+                      CaptionML=[DAN=OpdatÇr;
+                                 DEU=Aktualisieren;
+                                 ENU=Refresh;
+                                 ESP=Actualizar;
+                                 FRA=Raffraichir;
+                                 NLD=Vernieuwen;
+                                 NOR=Forny;
+                                 SVE=Uppdatera];
+                      ToolTipML=[DAN=Opdaterer siden.;
+                                 DEU=Aktualisiert die Seite.;
+                                 ENU=Refreshes the page.;
+                                 ESP=Actualiza la p†gina.;
+                                 FRA=Actualise la page.;
+                                 NLD=Vernieuwt de pagina.;
+                                 NOR=Oppdaterer siden.;
+                                 SVE=Uppdaterar sidan.];
+                      Promoted=Yes;
+                      Visible=RefreshVisible;
+                      PromotedIsBig=Yes;
+                      Image=Refresh;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 CurrPage.UPDATE(FALSE);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver linjens unikke lõbenummer.;
+                           DEU=Gibt die eindeutige Nummer des Datensatzes an.;
+                           ENU=Specifies the unique number of the record.;
+                           ESP=Especifica el n£mero un°voco del registro.;
+                           FRA=SpÇcifie le numÇro unique de l'enregistrement.;
+                           NLD=Specificeert het unieke nummer van het record.;
+                           NOR=Angir det unike nummeret pÜ posten.;
+                           SVE=Anger postens unika nummer.];
+                SourceExpr="Entry no.";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver bruger id, pÜ den der oprettede udskrifts dokumentet.;
+                           DEU=Gibt die ID des Benutzers an, der das Druckdokument erstellt hat.;
+                           ENU=Specifies the ID of the user who created the print document.;
+                           ESP=Especifica el ID del usuario que cre¢ el documento a imprimir.;
+                           FRA=SpÇcifie l'ID utilisateur qui a crÇÇ le document d'impression.;
+                           NLD=Specificeert de ID van de gebruiker die het afdrukdocument heeft gemaakt.;
+                           NOR=Angir ID-en til brukeren som opprettet utskriftsdokumentet.;
+                           SVE=Anger ID fîr anvÑndaren som skapade utskriftsdokumentet.];
+                SourceExpr="User ID" }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, pÜ hvilken computer dette dokument skal udskrives.;
+                           DEU=Gibt an, auf welchem Computer dieses Dokument gedruckt werden soll.;
+                           ENU=Specifies on which computer this document should be printed.;
+                           ESP=Especifica en quÇ computadora se debe imprimir este documento.;
+                           FRA=SpÇcifie sur quel ordinateur ce document doit àtre imprimÇ.;
+                           NLD=Geeft aan op welke computer dit document moet worden afgedrukt.;
+                           NOR=Angir hvilken datamaskin dette dokumentet skal skrives ut pÜ.;
+                           SVE=Anger pÜ vilken dator detta dokument ska skrivas ut.];
+                SourceExpr="Print on computername" }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver navnet pÜ den printer, du vil bruge til dette dokument.;
+                           DEU=Gibt den Namen des Druckers an, den Sie fÅr dieses Dokument verwenden mîchten.;
+                           ENU=Specifies the name of the printer you want to use for this document.;
+                           ESP=Especifica el nombre de la impresora que desea utilizar para este documento.;
+                           FRA=SpÇcifie le nom de l'imprimante que vous souhaitez utiliser pour ce document.;
+                           NLD=Specificeert de naam van de printer die u voor dit document wilt gebruiken.;
+                           NOR=Angir navnet pÜ skriveren du vil bruke for dette dokumentet.;
+                           SVE=Anger namnet pÜ skrivaren du vill anvÑnda fîr detta dokument.];
+                SourceExpr=Printername }
+
+    { 7   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver filnavnet for det PDF dokument, der skal udskrives.;
+                           DEU=Gibt den Dateinamen fÅr das zu druckende PDF-Dokument an.;
+                           ENU=Specifies the filename for PDF document to be printed.;
+                           ESP=Especifica el nombre de archivo del PDF que se va a imprimir.;
+                           FRA=SpÇcifie le nom de fichier du document PDF Ö imprimer.;
+                           NLD=Specificeert de bestandsnaam voor het af te drukken PDF-document.;
+                           NOR=Angir filnavnet for PDF-dokument som skal skrives ut.;
+                           SVE=Anger filnamnet fîr PDF-dokumentet som ska skrivas ut.];
+                SourceExpr=Filename }
+
+    { 8   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver filtypen for udskrifts dokumentet.;
+                           DEU=Gibt den Dateityp des Druckdokuments an.;
+                           ENU=Specifies the filetype of the print document.;
+                           ESP=Especifica el tipo de fichero del documento a imprimir.;
+                           FRA=SpÇcifie le type de fichier du document Ö imprimer.;
+                           NLD=Specificeert het bestandstype van het afdrukdocument.;
+                           NOR=Angir filtypen til utskriftsdokumentet.;
+                           SVE=Anger filtypen fîr utskriftsdokumentet.];
+                SourceExpr=Filetype;
+                Visible=FALSE }
+
+    { 10  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver lõbenummeret fra logtabellen.;
+                           DEU=Gibt die Postennummer aus der Protokolltabelle an.;
+                           ENU=Specifies the entry number from the log table.;
+                           ESP=Especifica el n£mero de entrada de la tabla de registro.;
+                           FRA=SpÇcifie le numÇro d'Çcriture de la table du journal.;
+                           NLD=Specificeert het invoernummer uit de logtabel.;
+                           NOR=Angir postens lõpenummer fra loggtabellen.;
+                           SVE=Anger postnumret frÜn loggtabellen.];
+                SourceExpr="Log entry no.";
+                Visible=FALSE }
+
+    { 11  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver dato/klokkeslët for, hvornÜr dette dokument startede udskrivning.;
+                           DEU=Gibt das Datum/die Uhrzeit an, wann dieses Dokument gedruckt wurde.;
+                           ENU=Specifies the date/time for when this document started printing.;
+                           ESP=Especifica la fecha/hora en que comenz¢ a imprimirse este documento.;
+                           FRA=SpÇcifie la date/heure de dÇbut d'impression de ce document.;
+                           NLD=Specificeert de datum/tijd waarop dit document is begonnen met afdrukken.;
+                           NOR=Angir dato/klokkeslett for nÜr dette dokumentet startet utskrift.;
+                           SVE=Anger datum/tid fîr nÑr detta dokument bîrjade skrivas ut.];
+                SourceExpr="Print started" }
+
+    { 12  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver fejlmeddelelsen, hvis dokumentet ikke kunne udskrives.;
+                           DEU=Gibt die Fehlermeldung an, wenn das Dokument nicht gedruckt werden konnte.;
+                           ENU=Specifies the error message if the document failed to print.;
+                           ESP=Especifica el mensaje de error si el documento no se pudo imprimir.;
+                           FRA=SpÇcifie le message d'erreur si le document n'a pas pu àtre imprimÇ.;
+                           NLD=Specificeert het foutbericht als het document niet kan worden afgedrukt.;
+                           NOR=Angir feilmeldingen hvis dokumentet ikke ble skrevet ut.;
+                           SVE=Anger felmeddelandet om dokumentet inte kunde skrivas ut.];
+                SourceExpr="Error message";
+                Visible=FALSE }
+
+    { 13  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver det antal gange, dokumentet ikke kunne udskrives.;
+                           DEU=Gibt an, wie oft das Dokument nicht gedruckt werden konnte.;
+                           ENU=Specifies the number of times the document failed to print.;
+                           ESP=Especifica el n£mero de veces que el documento no se pudo imprimir.;
+                           FRA=SpÇcifie le nombre de fois que le document n'a pas pu àtre imprimÇ.;
+                           NLD=Specificeert het aantal keren dat het document niet kon worden afgedrukt.;
+                           NOR=Angir det antall ganger dokumentet ikke kunne skrives ut.;
+                           SVE=Anger hur mÜnga gÜnger dokumentet misslyckades att skrivas ut.];
+                SourceExpr="No. of errors";
+                Visible=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      ShowErrorEnabled@1000 : Boolean;
+      RefreshVisible@1001 : Boolean;
+
+    BEGIN
+    END.
+  }
+}
+

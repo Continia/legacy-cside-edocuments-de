@@ -1,0 +1,245 @@
+OBJECT Table 6175322 CDO Html Table Style
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=11:04:53;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Tabel design;
+               DEU=Tabellenstil;
+               ENU=Table Style;
+               ESP=Table Style;
+               FRA=Style de table;
+               NLD=Tabelstijl;
+               NOR=Tabellstil;
+               SVE=Tabellstil];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Type                ;Option        ;DataClassification=CustomerContent;
+                                                   CaptionML=;
+                                                   OptionCaptionML=;
+                                                   OptionString=Style Template,E-Mail Template }
+    { 2   ;   ;Code                ;Code20        ;TableRelation=IF (Type=CONST(E-Mail Template)) "CDO E-Mail Template Header";
+                                                   DataClassification=CustomerContent;
+                                                   CaptionML= }
+    { 3   ;   ;Merge Table No.     ;Integer       ;DataClassification=CustomerContent;
+                                                   CaptionML= }
+    { 5   ;   ;Description         ;Text100       ;DataClassification=CustomerContent;
+                                                   CaptionML= }
+    { 110 ;   ;Table border color  ;Code20        ;TableRelation="CDO Html Color";
+                                                   DataClassification=CustomerContent;
+                                                   CaptionML= }
+    { 111 ;   ;Table border width  ;Integer       ;DataClassification=CustomerContent;
+                                                   CaptionML=;
+                                                   MinValue=0;
+                                                   MaxValue=20 }
+  }
+  KEYS
+  {
+    {    ;Type,Code,Merge Table No.               ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE GetHtmlSample@1() HtmlText : Text;
+    VAR
+      MergeTableField@1000 : Record 6175320;
+      MergeTableTopBottom@1001 : Record 6175321;
+    BEGIN
+      MergeTableTopBottom.SetTableStyleCode(Type,Code,"Merge Table No.");
+      MergeTableField.SetTableStyleCode(Type,Code,"Merge Table No.");
+      HtmlText += '<head>';
+      HtmlText += '<style>';
+      HtmlText += GetDefaultCssStyle();
+      HtmlText += '</style>';
+      HtmlText += '</head>';
+      HtmlText += '<body>';
+      HtmlText += STRSUBSTNO('<table class="table1" style="width:90%; %1">',GetTableStyleAsCss());
+
+      HtmlText += '<tr>';
+      MergeTableTopBottom."Text allignment" := MergeTableTopBottom."Text allignment"::Left;
+      HtmlText += STRSUBSTNO('  <th style="%1">Description</th>',MergeTableTopBottom.GetCssStyle(TRUE,TRUE,TRUE,TRUE,FALSE));
+      MergeTableTopBottom."Text allignment" := MergeTableTopBottom."Text allignment"::Right;
+      HtmlText += STRSUBSTNO('  <th style="%1">Unit Amount</th>',MergeTableTopBottom.GetCssStyle(TRUE,TRUE,TRUE,FALSE,FALSE));
+      HtmlText += STRSUBSTNO('  <th style="%1">Quantity</th>',MergeTableTopBottom.GetCssStyle(TRUE,TRUE,TRUE,FALSE,FALSE));
+      HtmlText += STRSUBSTNO('  <th style="%1">Amount</th>',MergeTableTopBottom.GetCssStyle(TRUE,TRUE,TRUE,FALSE,TRUE));
+      HtmlText += '</tr>';
+
+      HtmlText += '<tr>';
+      MergeTableField."Column Width" := '250px';
+      MergeTableField."Text allignment" := MergeTableField."Text allignment"::Left;
+      HtmlText += STRSUBSTNO('  <td style="%1">ATHENS Desk</td>',MergeTableField.GetCssStyle(TRUE,FALSE,TRUE,FALSE,1));
+      MergeTableField."Column Width" := '150px';
+      MergeTableField."Text allignment" := MergeTableField."Text allignment"::Right;
+      HtmlText += STRSUBSTNO('  <td style="%1">1.005,75</td>',MergeTableField.GetCssStyle(TRUE,FALSE,FALSE,FALSE,1));
+      HtmlText += STRSUBSTNO('  <td style="%1">1</td>',MergeTableField.GetCssStyle(TRUE,FALSE,FALSE,FALSE,1));
+      HtmlText += STRSUBSTNO('  <td style="%1">1.005,75</td>',MergeTableField.GetCssStyle(TRUE,FALSE,FALSE,TRUE,1));
+      HtmlText += '</tr>';
+
+      HtmlText += '<tr>';
+      MergeTableField."Column Width" := '250px';
+      MergeTableField."Text allignment" := MergeTableField."Text allignment"::Left;
+      HtmlText += STRSUBSTNO('  <td style="%1">ATHENS Mobile Pedestal</td>',MergeTableField.GetCssStyle(FALSE,FALSE,TRUE,FALSE,2));
+      MergeTableField."Column Width" := '150px';
+      MergeTableField."Text allignment" := MergeTableField."Text allignment"::Right;
+      HtmlText += STRSUBSTNO('  <td style="%1">435,50</td>',MergeTableField.GetCssStyle(FALSE,FALSE,FALSE,FALSE,2));
+      HtmlText += STRSUBSTNO('  <td style="%1">1</td>',MergeTableField.GetCssStyle(FALSE,FALSE,FALSE,FALSE,2));
+      HtmlText += STRSUBSTNO('  <td style="%1">435,50</td>',MergeTableField.GetCssStyle(FALSE,FALSE,FALSE,TRUE,2));
+      HtmlText += '</tr>';
+
+      HtmlText += '<tr>';
+      MergeTableField."Column Width" := '250px';
+      MergeTableField."Text allignment" := MergeTableField."Text allignment"::Left;
+      HtmlText += STRSUBSTNO('  <td style="%1">MEXICO Swivel Chair, black</td>',MergeTableField.GetCssStyle(FALSE,TRUE,TRUE,FALSE,3));
+      MergeTableField."Column Width" := '150px';
+      MergeTableField."Text allignment" := MergeTableField."Text allignment"::Right;
+      HtmlText += STRSUBSTNO('  <td style="%1">190,95</td>',MergeTableField.GetCssStyle(FALSE,TRUE,FALSE,FALSE,3));
+      HtmlText += STRSUBSTNO('  <td style="%1">4</td>',MergeTableField.GetCssStyle(FALSE,TRUE,FALSE,FALSE,3));
+      HtmlText += STRSUBSTNO('  <td style="%1">763,80</td>',MergeTableField.GetCssStyle(FALSE,TRUE,FALSE,TRUE,3));
+      HtmlText += '</tr>';
+
+      HtmlText += '<tr>';
+      MergeTableField."Column Width" := '250px';
+      MergeTableField."Text allignment" := MergeTableField."Text allignment"::Left;
+      HtmlText += STRSUBSTNO('  <td style="%1">MEXICO Swivel Chair, blue</td>',MergeTableField.GetCssStyle(FALSE,TRUE,TRUE,FALSE,4));
+      MergeTableField."Column Width" := '150px';
+      MergeTableField."Text allignment" := MergeTableField."Text allignment"::Right;
+      HtmlText += STRSUBSTNO('  <td style="%1">190,95</td>',MergeTableField.GetCssStyle(FALSE,TRUE,FALSE,FALSE,4));
+      HtmlText += STRSUBSTNO('  <td style="%1">4</td>',MergeTableField.GetCssStyle(FALSE,TRUE,FALSE,FALSE,4));
+      HtmlText += STRSUBSTNO('  <td style="%1">763,80</td>',MergeTableField.GetCssStyle(FALSE,TRUE,FALSE,TRUE,4));
+      HtmlText += '</tr>';
+
+
+      HtmlText += '<tr>';
+      MergeTableTopBottom."Text allignment" := MergeTableTopBottom."Text allignment"::Left;
+      HtmlText += STRSUBSTNO('  <th style="%1" colspan="2"></td>',MergeTableTopBottom.GetCssStyle(FALSE,TRUE,FALSE,FALSE,FALSE));
+      MergeTableTopBottom."Text allignment" := MergeTableTopBottom."Text allignment"::Right;
+      HtmlText += STRSUBSTNO('  <th style="%1">Total excl. vat</td>',MergeTableTopBottom.GetCssStyle(FALSE,TRUE,FALSE,FALSE,FALSE));
+      HtmlText += STRSUBSTNO('  <th style="%1">2.205,05</td>',MergeTableTopBottom.GetCssStyle(FALSE,TRUE,FALSE,FALSE,FALSE));
+      HtmlText += '</tr>';
+
+      HtmlText += '<tr>';
+      MergeTableTopBottom."Text allignment" := MergeTableTopBottom."Text allignment"::Left;
+      HtmlText += STRSUBSTNO('  <th style="%1" colspan="2"></td>',MergeTableTopBottom.GetCssStyle(FALSE,FALSE,FALSE,TRUE,FALSE));
+      MergeTableTopBottom."Text allignment" := MergeTableTopBottom."Text allignment"::Right;
+      HtmlText += STRSUBSTNO('  <th style="%1">Vat amount</td>',MergeTableTopBottom.GetCssStyle(FALSE,FALSE,FALSE,FALSE,FALSE));
+      HtmlText += STRSUBSTNO('  <th style="%1">220,50</td>',MergeTableTopBottom.GetCssStyle(FALSE,FALSE,FALSE,FALSE,TRUE));
+      HtmlText += '</tr>';
+
+      HtmlText += '<tr>';
+      MergeTableTopBottom."Text allignment" := MergeTableTopBottom."Text allignment"::Left;
+      HtmlText += STRSUBSTNO('  <th style="%1" colspan="2"></td>',MergeTableTopBottom.GetCssStyle(FALSE,FALSE,TRUE,TRUE,FALSE));
+      MergeTableTopBottom."Text allignment" := MergeTableTopBottom."Text allignment"::Right;
+      HtmlText += STRSUBSTNO('  <th style="%1">Total amount</td>',MergeTableTopBottom.GetCssStyle(FALSE,FALSE,TRUE,FALSE,FALSE));
+      HtmlText += STRSUBSTNO('  <th style="%1">2.425,55</td>',MergeTableTopBottom.GetCssStyle(FALSE,FALSE,TRUE,FALSE,TRUE));
+      HtmlText += '</tr>';
+
+      HtmlText += '</table>';
+      HtmlText += '</body>';
+    END;
+
+    [External]
+    PROCEDURE GetTableStyleAsCss@44() CssStyle : Text;
+    BEGIN
+      CssStyle += STRSUBSTNO('border: %1px solid %2;',"Table border width",GetColor("Table border color"));
+    END;
+
+    LOCAL PROCEDURE GetDefaultCssStyle@2() CSStext : Text;
+    BEGIN
+      CSStext += 'table {';
+      CSStext += '  border-collapse: collapse;';
+      CSStext += '  border-spacing: 0;';
+      CSStext += '  table-layout: fixed;';
+      CSStext += '}';
+
+      CSStext += 'table th,';
+      CSStext += 'table td {';
+      CSStext += '  padding: 10px;';
+      CSStext += '  text-align: left;';
+      CSStext += '  box-sizing: border-box;';
+      CSStext += '  border: 1px solid #000;';
+      CSStext += '  word-wrap: break-word;';
+      CSStext += '  min-width: 30px;';
+      CSStext += '}';
+    END;
+
+    LOCAL PROCEDURE GetColor@45(ColorCode@1000 : Code[20]) : Text;
+    VAR
+      HtmlColor@1001 : Record 6175323;
+    BEGIN
+      IF HtmlColor.GET(ColorCode) THEN
+        IF HtmlColor.Color <> '' THEN
+          EXIT(HtmlColor.Color)
+        ELSE
+          EXIT(HtmlColor.Name);
+    END;
+
+    [External]
+    PROCEDURE SetMergeTableFilter@4(EmailTemplateMergeTable@1000 : Record 6175317);
+    BEGIN
+      SETRANGE(Type,Type::"E-Mail Template");
+      SETRANGE(Code,EmailTemplateMergeTable."E-Mail Template Code");
+      SETRANGE("Merge Table No.",EmailTemplateMergeTable.Number);
+    END;
+
+    [External]
+    PROCEDURE ExportTableStyleAsXmlNode@3(VAR XmlTableStyleNode@1001 : Codeunit 6175324;VAR EMailTemplateHeader@1004 : Record 6175283);
+    VAR
+      HtmlTableStyleLine@1000 : Record 6175324;
+      XmlTableStyleLineNode@1002 : Codeunit 6175324;
+      DOEvents@1003 : Codeunit 6175298;
+    BEGIN
+      XmlTableStyleNode.SetAttribute('Description',Description);
+      XmlTableStyleNode.SetAttribute('TableBorderColor',"Table border color");
+      XmlTableStyleNode.SetAttribute('TableBorderWidth',"Table border width");
+
+      DOEvents.OnExportHtmlTableStyle(XmlTableStyleNode,Rec,EMailTemplateHeader);
+
+      HtmlTableStyleLine.SetTableStyleFilter(Rec);
+      IF HtmlTableStyleLine.FINDSET() THEN
+        REPEAT
+          XmlTableStyleNode.AddNode(XmlTableStyleLineNode,'MergeTableStyleLine');
+          HtmlTableStyleLine.ExportAsXmlNode(XmlTableStyleLineNode,EMailTemplateHeader);
+        UNTIL HtmlTableStyleLine.NEXT() = 0;
+    END;
+
+    [External]
+    PROCEDURE ImportTableStyleFromXmlNode@5(VAR XmlTableStyleNode@1001 : Codeunit 6175324;VAR HtmlTableStyleLine@1003 : Record 6175324;VAR EMailTemplateHeader@1000 : Record 6175283);
+    VAR
+      XmlTableStyleLineNodeList@1004 : Codeunit 6175325;
+      XmlTableStyleLineNode@1005 : Codeunit 6175324;
+      DOEvents@1002 : Codeunit 6175298;
+      i@1006 : Integer;
+    BEGIN
+      Description := XmlTableStyleNode.GetAttribute('Description');
+      "Table border color" := XmlTableStyleNode.GetAttribute('TableBorderColor');
+      "Table border width" := XmlTableStyleNode.GetAttributeAsInteger('TableBorderWidth');
+
+      DOEvents.OnImportHtmlTableStyle(XmlTableStyleNode,Rec,EMailTemplateHeader);
+
+      IF XmlTableStyleNode.SelectNodes(XmlTableStyleLineNodeList,'MergeTableStyleLine') THEN BEGIN
+        FOR i := 1 TO XmlTableStyleLineNodeList.Count() DO BEGIN
+          IF XmlTableStyleLineNodeList.ItemOf(XmlTableStyleLineNode,i) THEN BEGIN
+            HtmlTableStyleLine.Type := Type;
+            HtmlTableStyleLine.Code := Code;
+            HtmlTableStyleLine."Merge Table No." := "Merge Table No.";
+            HtmlTableStyleLine.ImportFromXmlNode(XmlTableStyleLineNode,EMailTemplateHeader);
+            HtmlTableStyleLine.INSERT();
+          END;
+        END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

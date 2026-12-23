@@ -1,0 +1,131 @@
+OBJECT Page 6086221 CTS-CDN Network Profiles List
+{
+  OBJECT-PROPERTIES
+  {
+    Date=25-11-24;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=Netv‘rksprofiler;
+               DEU=Netzwerkprofile;
+               ENU=Network Profiles;
+               ESP=Perfiles de red;
+               FIN=Verkkoprofiilit;
+               FRA=Profils r‚seau;
+               NLD=Netwerkprofielen;
+               NOR=Nettverksprofiler;
+               PLK=Profile sieciowe;
+               SVE=N„tverksprofiler;
+               PTG=Perfis Rede];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    LinksAllowed=No;
+    SourceTable=Table6086222;
+    PageType=List;
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=[DAN=Beskrivelsen af netv‘rksprofilen.;
+                           DEU=Die Beschreibung des Netzwerkprofils.;
+                           ENU=The description of the network profile.;
+                           ESP=La descripci¢n del perfil de red.;
+                           FIN=Verkkoprofiilin kuvaus.;
+                           FRA=La description du profil r‚seau.;
+                           NLD=De beschrijving van het netwerkprofiel.;
+                           NOR=Beskrivelsen av nettverksprofilen.;
+                           PLK=Opis profilu sieci.;
+                           SVE=Beskrivningen av n„tverksprofilen.;
+                           PTG=A descri‡Æo do perfil de rede.];
+                SourceExpr=Description }
+
+    { 6085573;2;Field     ;
+                ToolTipML=[DAN=Angiver gruppekoden, som profilen er en del af.;
+                           DEU=Gibt den Gruppencode an, zu dem das Profil geh”rt.;
+                           ENU=Specifies the group code the profile is part of.;
+                           ESP=Especifique el c¢digo de grupo del que forma parte el perfil.;
+                           FIN=M„„ritt„„ ryhm„koodin, johon profiili kuuluu.;
+                           FRA=Sp‚cifie le code de groupe dont le profil fait partie.;
+                           NLD=Specificeert de Groep Code waarvan het profiel deel uitmaakt.;
+                           NOR=Angir gruppekoden profilen er en del av.;
+                           PLK=Okre˜la kod grupy, do kt¢rej nale¾y profil.;
+                           SVE=Anger gruppkoden som profilen „r en del av.;
+                           PTG=Especifica o c¢digo de grupo do qual o perfil faz parte.];
+                SourceExpr="Network Profile Group Code" }
+
+    { 6085574;2;Field     ;
+                ToolTipML=[DAN=Angiver procesidentifikationens v‘rdi for profilen.;
+                           DEU=Gibt den Wert der Prozesskennung des Profils an.;
+                           ENU=Specifies the process identifier value of the profile.;
+                           ESP=Especifique el valor identificador de proceso del perfil.;
+                           FIN=M„„ritt„„ profiilin prosessitunnisteen arvon.;
+                           FRA=Sp‚cifie la valeur d'identificateur de processus du profil.;
+                           NLD=Specificeert de proces-ID-waarde van het profiel.;
+                           NOR=Angir prosessidentifikatorverdien til profilen.;
+                           PLK=Okre˜la warto˜† identyfikatora procesu dla profilu.;
+                           SVE=Anger processidentifieringsv„rdet f”r profilen.;
+                           PTG=Especifica o valor do identificador de processo do perfil.];
+                SourceExpr="Process Identifier" }
+
+    { 6085575;2;Field     ;
+                ToolTipML=[DAN=Angiver dokumentets id-v‘rdi for profilen.;
+                           DEU=Gibt den Wert der Dokumentkennung des Profils an.;
+                           ENU=Specifies the document identifier value of the profile.;
+                           ESP=Especifique el valor identificador de documento del perfil.;
+                           FIN=M„„ritt„„ profiilin asiakirjan tunnisteen arvon.;
+                           FRA=Sp‚cifie la valeur d'identificateur de document du profil.;
+                           NLD=Specificeert de document-ID-waarde van het profiel.;
+                           NOR=Angir dokumentidentifikasjonsverdien til profilen.;
+                           PLK=Okre˜la warto˜† identyfikatora dokumentu dla profilu.;
+                           SVE=Anger dokumentets identitetsv„rde f”r profilen.;
+                           PTG=Especifica o valor identificador de documento do perfil.];
+                SourceExpr="Document Identifier" }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="Filter Code";
+                Visible=false }
+
+  }
+  CODE
+  {
+
+    PROCEDURE SetParticipationProfiles@3(VAR Profiles@1002 : TEMPORARY Record 6086222);
+    VAR
+      CDNProfile@1000 : Record 6086222;
+    BEGIN
+      DELETEALL;
+      IF Profiles.FINDSET THEN
+        REPEAT
+          INIT;
+          TRANSFERFIELDS(Profiles);
+          INSERT;
+        UNTIL Profiles.NEXT = 0;
+
+      CurrPage.UPDATE(FALSE);
+    END;
+
+    PROCEDURE GetParticipationProfiles@1(VAR Profiles@1000 : TEMPORARY Record 6086222);
+    BEGIN
+      IF FINDSET THEN
+        REPEAT
+          Profiles := Rec;
+          Profiles.INSERT;
+        UNTIL NEXT = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

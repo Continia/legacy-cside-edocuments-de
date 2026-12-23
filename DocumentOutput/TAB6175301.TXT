@@ -1,0 +1,845 @@
+OBJECT Table 6175301 CDO File
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-12-24;
+    Time=13:23:48;
+    Version List=CDOW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    OnInsert=BEGIN
+               IF NOT ISTEMPORARY THEN
+                 ERROR('CDO File must be temporary.');
+               "Entry No." := GetNextEntryNo;
+             END;
+
+    CaptionML=;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Entry No.           ;Integer       ;InitValue=1;
+                                                   CaptionML=[DAN=Lõbenr.;
+                                                              DEU=Eintrag Nr.;
+                                                              ENU=Entry No.;
+                                                              ESP=Nß mov.;
+                                                              FRA=N¯ Çcriture;
+                                                              NLD=Volgnr.;
+                                                              NOR=Lõpenr.;
+                                                              SVE=Transaktionsnr.] }
+    { 10  ;   ;Filename            ;Text250       ;CaptionML=[DAN=Filnavn;
+                                                              DEU=Dateiname;
+                                                              ENU=Filename;
+                                                              ESP=Nombre archivo;
+                                                              FRA=Nom fichier;
+                                                              NLD=Bestandsnaam;
+                                                              NOR=Filnavn;
+                                                              SVE=Filnamn] }
+    { 12  ;   ;File type           ;Text100       ;CaptionML=[DAN=Filtype;
+                                                              DEU=Dateityp;
+                                                              ENU=File type;
+                                                              ESP=Tipo de archivo;
+                                                              FRA=Type fichier;
+                                                              NLD=Bestandstype;
+                                                              NOR=Filtype;
+                                                              SVE=Filtyp] }
+    { 20  ;   ;File Blob           ;BLOB          ;CaptionML=[DAN=Fil Blob;
+                                                              DEU=Datei Blob;
+                                                              ENU=File Blob;
+                                                              ESP=Archivo Blob;
+                                                              FRA=Fichier Blob;
+                                                              NLD=Blob bestand;
+                                                              NOR=Fil Blob;
+                                                              SVE=File Blob] }
+    { 30  ;   ;PDF Password        ;Text100       ;CaptionML=[DAN=Pdf adgangskode;
+                                                              DEU=PDF-Passwort;
+                                                              ENU=PDF Password;
+                                                              ESP=Contrase§a PDF;
+                                                              FRA=Mot de passe PDF;
+                                                              NLD=PDF-wachtwoord;
+                                                              NOR=PDF passord;
+                                                              SVE=PDF-lîsenord] }
+    { 31  ;   ;File Blob Password Protected;BLOB  ;CaptionML=[DAN=File Blob Adgangskodebeskyttet;
+                                                              DEU=File Blob Passwort geschÅtzt;
+                                                              ENU=File Blob Password Protected;
+                                                              ESP=Fichero Blob protegido con contrase§a;
+                                                              FRA=Fichier blob protÇgÇ par mot de passe;
+                                                              NLD=Bestandsblob met wachtwoord beveiligd;
+                                                              NOR=Fil Blob Passord Beskyttet;
+                                                              SVE=Fil Blob Lîsenordsskyddad] }
+  }
+  KEYS
+  {
+    {    ;Entry No.                               ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      PdfFilter@1001 : TextConst 'DAN=PDF Filer (*.pdf)|*.pdf;DEU=PDF-Dateien (*.pdf)|*.pdf;ENU=PDF Files (*.pdf)|*.pdf;ESP=Archivos PDF (*.pdf)|*.pdf;FRA=Fichiers PDF (*.pdf)|*.pdf;NLD=PDF-bestanden (*.pdf)|*.pdf;NOR=PDF filer (*.pdf)|*.pdf;SVE=PDF-filer (*.pdf)|*.pdf';
+      CertificateFilter@1000 : TextConst 'DAN=Pfx certifikatfiler (*.pfx)|*.pfx;DEU=Pfx-Zertifikatdateien (*.pfx)|*.pfx;ENU=Pfx Certificate Files (*.pfx)|*.pfx;ESP=Pfx Certificate Files (*.pfx)|*.pfx;FRA=Pfx Certificate Files (*.pfx)|*.pfx;NLD=Pfx-certificaatbestanden (*.pfx)|*.pfx;NOR=Pfx-sertifikatfiler (*.pfx)|*.pfx;SVE=Pfx-certifikatfiler (*.pfx)|*.pfx';
+      PerformanceMgt@1003 : Codeunit 6175304;
+      DocumentFolder@1002 : Text;
+      DocumentErr@1004 : TextConst 'DAN=Rapporten kunne ikke oprettes som et %1 dokument.\%2;DEU=Der Bericht konnte nicht als ein %1-Dokument erstellt werden.\%2;ENU=The report could not be created as a %1 document.\%2;ESP=El informe no se pudo crear como un documento %1.\%2;FRA=Le rapport n''a pas pu àtre crÇÇ en tant que document %1 \%2;NLD=Het rapport kan niet worden gemaakt als een %1 document.\%2;NOR=Rapporten kunne ikke opprettes som et %1 dokument.\%2;SVE=Rapporten kunde inte skapas som ett %1 -dokument.\%2';
+
+    PROCEDURE GetNextEntryNo@16() : Integer;
+    VAR
+      RecRef@1000 : RecordRef;
+      FRef@1001 : FieldRef;
+      IntValue@1002 : Integer;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      RecRef.RESET;
+      IF RecRef.FINDLAST THEN BEGIN
+        FRef := RecRef.FIELD(FIELDNO("Entry No."));
+        IntValue := FRef.VALUE;
+        EXIT(IntValue + 1);
+      END ELSE
+        EXIT(1);
+    END;
+
+    PROCEDURE SetFilename@4(NewFilename@1001 : Text);
+    VAR
+      FileManagement@1000 : Codeunit 419;
+    BEGIN
+      Filename := COPYSTR(FileManagement.GetFileName(NewFilename),1,MAXSTRLEN(Filename));
+      "File type" := COPYSTR(FileManagement.GetExtension(NewFilename),1,MAXSTRLEN("File type"));
+    END;
+
+    PROCEDURE ShowSaveFile@5(CalcBlob@1001 : Boolean);
+    VAR
+      ReadStream@1000 : InStream;
+    BEGIN
+      IF CalcBlob THEN
+        CALCFIELDS("File Blob");
+      IF "File Blob".HASVALUE THEN BEGIN
+      "File Blob".CREATEINSTREAM(ReadStream);
+      DOWNLOADFROMSTREAM(ReadStream,'','','',Filename);
+      END;
+    END;
+
+    LOCAL PROCEDURE CalcSalesDisc@40(VAR RecRef@1000 : RecordRef);
+    VAR
+      SalesHeader@1001 : Record 36;
+      SalesLine@1002 : Record 37;
+      SalesSetup@1003 : Record 311;
+    BEGIN
+      IF RecRef.NUMBER <> DATABASE::"Sales Header" THEN
+        EXIT;
+      RecRef.SETTABLE(SalesHeader);
+      SalesSetup.GET();
+      IF SalesSetup."Calc. Inv. Discount" THEN BEGIN
+          SalesLine.RESET();
+          SalesLine.SETRANGE("Document Type", SalesHeader."Document Type");
+          SalesLine.SETRANGE("Document No.", SalesHeader."No.");
+          SalesLine.FINDFIRST();
+          CODEUNIT.RUN(CODEUNIT::"Sales-Calc. Discount", SalesLine);
+          SalesHeader.GET(SalesHeader."Document Type", SalesHeader."No.");
+          RecRef.GETTABLE(SalesHeader);
+          COMMIT();
+      END;
+    END;
+
+    PROCEDURE CreateDocumentFromReport@11(DocumentType@1005 : Integer;ReportID@1000 : Integer;ReportLayout@1002 : Code[20];Parameters@1006 : Text;NewFilename@1008 : Text;VAR RecordFilter@1001 : RecordRef) DocumentCreated : Boolean;
+    VAR
+      ReportLayoutSelection@1004 : Record 9651;
+      WriteStream@1010 : OutStream;
+      ResetLayout@1015 : Boolean;
+      ReportCreated@1014 : Boolean;
+      DocType@1003 : Text;
+    BEGIN
+      IF ReportLayout = '' THEN
+        ReportLayoutSelection.SetTempLayoutSelected('')
+      ELSE BEGIN
+        ResetLayout := TRUE;
+        ReportLayoutSelection.SetTempLayoutSelected(ReportLayout);
+      END;
+
+      "File Blob".CREATEOUTSTREAM(WriteStream);
+      CalcSalesDisc(RecordFilter);
+      CLEARLASTERROR;
+
+      PerformanceMgt.TaskBegin();
+      PerformanceMgt.EventBegin('CDO File - CreateDocumentFromReport Report.SaveAs');
+      CASE DocumentType OF
+        0: ReportCreated := REPORT.SAVEAS(ReportID,Parameters,REPORTFORMAT::Pdf,WriteStream,RecordFilter);
+        1: ReportCreated := REPORT.SAVEAS(ReportID,Parameters,REPORTFORMAT::Excel,WriteStream,RecordFilter);
+        2: ReportCreated := REPORT.SAVEAS(ReportID,Parameters,REPORTFORMAT::Word,WriteStream,RecordFilter);
+      END;
+      PerformanceMgt.EventEnd();
+
+      PerformanceMgt.EventBegin('CDO File - CreateDocumentFromReport Error Handling');
+      DocumentCreated := "File Blob".HASVALUE;
+
+      IF NOT ReportCreated THEN BEGIN
+        CASE DocumentType OF
+          0: DocType := 'Pdf';
+          1: DocType := 'Excel';
+          2: DocType := 'Word';
+        END;
+
+        IF GETLASTERRORCODE <> '' THEN BEGIN
+          IF GETLASTERRORCODE = 'NotSupported' THEN
+            ERROR(DocumentErr,DocType,RecordFilter.RECORDID)
+          ELSE
+            IF (GETLASTERRORCODE = 'Dialog') AND (GETLASTERRORTEXT = '') THEN // error('') can be used to cancel a report.
+              DocumentCreated := FALSE
+            ELSE
+              ERROR(DocumentErr + '\Error Code: %3\Error Text: %4',DocType,RecordFilter.RECORDID,GETLASTERRORCODE,GETLASTERRORTEXT);
+        END;
+      END;
+
+      IF ResetLayout THEN
+        ReportLayoutSelection.SetTempLayoutSelected('');
+
+      IF DocumentCreated THEN BEGIN
+        RecordFilter.FIND();
+        Filename := NewFilename;
+        CASE DocumentType OF
+          0: "File type" := 'pdf';
+          1: "File type" := 'xlsx';
+          2: "File type" := 'docx';
+        END;
+
+      END;
+      PerformanceMgt.EventEnd();
+      PerformanceMgt.TaskEnd();
+    END;
+
+    PROCEDURE SetBackgroundPDF@8(VAR PDFDocument@1000 : Record 6175301;PreserveLinks@1009 : Boolean);
+    VAR
+      DOTempBlob@1008 : Record 6175296;
+      DOEvents@1003 : Codeunit 6175298;
+      ContiniaPDF@1002 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      PDFReadStream@1005 : InStream;
+      PDFBackGroundReadStream@1006 : InStream;
+      NewPDFWriteStream@1007 : OutStream;
+      ErrorText@1001 : Text;
+      SetBackgroundHandled@1004 : Boolean;
+    BEGIN
+      IF NOT IsPdf THEN
+        EXIT;
+
+      IF NOT ("File Blob".HASVALUE AND PDFDocument."File Blob".HASVALUE) THEN
+        EXIT;
+
+      "File Blob".CREATEINSTREAM(PDFReadStream);
+      PDFDocument."File Blob".CREATEINSTREAM(PDFBackGroundReadStream);
+      DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+
+      DOEvents.OnPDFSetBackground(PDFReadStream,PDFBackGroundReadStream,NewPDFWriteStream,PreserveLinks,SetBackgroundHandled);
+      IF SetBackgroundHandled THEN BEGIN
+        "File Blob" := DOTempBlob.Blob;
+        EXIT;
+      END;
+
+      ContiniaPDF := ContiniaPDF.PDF;
+      ContiniaPDF.Register;
+      IF PreserveLinks THEN
+        ErrorText := ContiniaPDF.setPDFBackgroundPreserveLinks(PDFReadStream, PDFBackGroundReadStream, NewPDFWriteStream)
+      ELSE
+      ErrorText := ContiniaPDF.setPDFBackground(NewPDFWriteStream,PDFReadStream,PDFBackGroundReadStream);
+      IF ErrorText <> '' THEN
+        ERROR(ErrorText);
+      "File Blob" := DOTempBlob.Blob;
+    END;
+
+    PROCEDURE SetBackgroundPDFWithFP@32(VAR PDFDocument@1000 : Record 6175301;VAR FirstPageBackgroundPDF@1012 : Record 6175301;PreserveLinks@1009 : Boolean);
+    VAR
+      DOTempBlob@1008 : Record 6175296;
+      DOEvents@1003 : Codeunit 6175298;
+      ContiniaPDF@1002 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      PDFReadStream@1005 : InStream;
+      PDFBackGroundReadStream@1006 : InStream;
+      FPBackGroundPDFReadStream@1010 : InStream;
+      NewPDFWriteStream@1007 : OutStream;
+      ErrorText@1001 : Text;
+      SetBackgroundHandled@1004 : Boolean;
+    BEGIN
+      IF NOT IsPdf THEN
+        EXIT;
+      IF NOT ("File Blob".HASVALUE AND FirstPageBackgroundPDF."File Blob".HASVALUE) THEN
+        EXIT;
+      "File Blob".CREATEINSTREAM(PDFReadStream);
+      PDFDocument."File Blob".CREATEINSTREAM(PDFBackGroundReadStream);
+      FirstPageBackgroundPDF."File Blob".CREATEINSTREAM(FPBackGroundPDFReadStream);
+      DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+      DOEvents.OnPDFSetBackgroundWithFP(PDFReadStream,PDFBackGroundReadStream,FPBackGroundPDFReadStream,NewPDFWriteStream,SetBackgroundHandled);
+      IF SetBackgroundHandled THEN BEGIN
+        "File Blob" := DOTempBlob.Blob;
+        EXIT;
+      END;
+      ContiniaPDF := ContiniaPDF.PDF;
+      ContiniaPDF.Register;
+      IF PreserveLinks THEN
+        ErrorText := ContiniaPDF.setPDFBackgroundPreserveLinks(PDFReadStream, PDFBackGroundReadStream, NewPDFWriteStream)
+      ELSE
+        IF PDFDocument."File Blob".HASVALUE THEN
+          ErrorText := ContiniaPDF.setPDFBackgroundWithFP(NewPDFWriteStream,PDFReadStream,PDFBackGroundReadStream,FPBackGroundPDFReadStream)
+        ELSE
+          ErrorText := ContiniaPDF.setPDFBackgroundWithFPOnly(NewPDFWriteStream,PDFReadStream,FPBackGroundPDFReadStream);
+      IF ErrorText <> '' THEN
+        ERROR(ErrorText);
+      "File Blob" := DOTempBlob.Blob;
+    END;
+
+    PROCEDURE SetBackgroundPDFWithLP@35(VAR PDFDocument@1000 : Record 6175301;VAR LastPageBackgroundPDF@1012 : Record 6175301;PreserveLinks@1009 : Boolean);
+    VAR
+      DOTempBlob@1008 : Record 6175296;
+      DOEvents@1003 : Codeunit 6175298;
+      ContiniaPDF@1002 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      PDFReadStream@1005 : InStream;
+      PDFBackGroundReadStream@1006 : InStream;
+      LPBackGroundPDFReadStream@1011 : InStream;
+      NewPDFWriteStream@1007 : OutStream;
+      ErrorText@1001 : Text;
+      SetBackgroundHandled@1004 : Boolean;
+    BEGIN
+      IF NOT IsPdf THEN
+        EXIT;
+      IF NOT ("File Blob".HASVALUE AND LastPageBackgroundPDF."File Blob".HASVALUE) THEN
+        EXIT;
+      "File Blob".CREATEINSTREAM(PDFReadStream);
+      PDFDocument."File Blob".CREATEINSTREAM(PDFBackGroundReadStream);
+      LastPageBackgroundPDF."File Blob".CREATEINSTREAM(LPBackGroundPDFReadStream);
+      DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+      DOEvents.OnPDFSetBackgroundWithLP(PDFReadStream,PDFBackGroundReadStream,LPBackGroundPDFReadStream,NewPDFWriteStream,SetBackgroundHandled);
+      IF SetBackgroundHandled THEN BEGIN
+        "File Blob" := DOTempBlob.Blob;
+        EXIT;
+      END;
+      ContiniaPDF := ContiniaPDF.PDF;
+      ContiniaPDF.Register;
+      IF PreserveLinks THEN
+        ErrorText := ContiniaPDF.setPDFBackgroundPreserveLinks(PDFReadStream, PDFBackGroundReadStream, NewPDFWriteStream)
+      ELSE
+        IF PDFDocument."File Blob".HASVALUE THEN
+          ErrorText := ContiniaPDF.setPDFBackgroundWithLP(NewPDFWriteStream,PDFReadStream,PDFBackGroundReadStream,LPBackGroundPDFReadStream)
+        ELSE
+          ErrorText := ContiniaPDF.setPDFBackgroundWithLPOnly(NewPDFWriteStream,PDFReadStream,LPBackGroundPDFReadStream);
+      IF ErrorText <> '' THEN
+        ERROR(ErrorText);
+      "File Blob" := DOTempBlob.Blob;
+    END;
+
+    PROCEDURE SetBackgroundPDFWithFPAndLP@34(VAR PDFDocument@1000 : Record 6175301;VAR FirstPageBackgroundPDF@1012 : Record 6175301;VAR LastPageBackgroundPDF@1013 : Record 6175301;OnePageUseFirstPage@1014 : Boolean;PreserveLinks@1009 : Boolean);
+    VAR
+      DOTempBlob@1008 : Record 6175296;
+      DOEvents@1003 : Codeunit 6175298;
+      ContiniaPDF@1002 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      PDFReadStream@1005 : InStream;
+      PDFBackGroundReadStream@1006 : InStream;
+      FPBackGroundPDFReadStream@1010 : InStream;
+      LPBackGroundPDFReadStream@1011 : InStream;
+      NewPDFWriteStream@1007 : OutStream;
+      ErrorText@1001 : Text;
+      SetBackgroundHandled@1004 : Boolean;
+    BEGIN
+      IF NOT IsPdf THEN
+        EXIT;
+      IF NOT ("File Blob".HASVALUE AND PDFDocument."File Blob".HASVALUE) THEN
+        EXIT;
+      "File Blob".CREATEINSTREAM(PDFReadStream);
+      PDFDocument."File Blob".CREATEINSTREAM(PDFBackGroundReadStream);
+      FirstPageBackgroundPDF."File Blob".CREATEINSTREAM(FPBackGroundPDFReadStream);
+      LastPageBackgroundPDF."File Blob".CREATEINSTREAM(LPBackGroundPDFReadStream);
+      DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+      DOEvents.OnPDFSetBackgroundWithFPandLP(PDFReadStream,PDFBackGroundReadStream,FPBackGroundPDFReadStream,LPBackGroundPDFReadStream,OnePageUseFirstPage,NewPDFWriteStream,SetBackgroundHandled);
+      IF SetBackgroundHandled THEN BEGIN
+        "File Blob" := DOTempBlob.Blob;
+        EXIT;
+      END;
+      ContiniaPDF := ContiniaPDF.PDF;
+      ContiniaPDF.Register;
+      IF PreserveLinks THEN
+        ErrorText := ContiniaPDF.setPDFBackgroundPreserveLinks(PDFReadStream, PDFBackGroundReadStream, NewPDFWriteStream)
+      ELSE
+        IF (ContiniaPDF.GetNoOfPages(PDFReadStream) = 1) AND OnePageUseFirstPage THEN
+          ErrorText := ContiniaPDF.setPDFBackgroundWithFP(NewPDFWriteStream,PDFReadStream,PDFBackGroundReadStream,FPBackGroundPDFReadStream)
+        ELSE
+          ErrorText := ContiniaPDF.setPDFBackgroundWithFPAndLP(NewPDFWriteStream,PDFReadStream,PDFBackGroundReadStream,FPBackGroundPDFReadStream,LPBackGroundPDFReadStream);
+      IF ErrorText <> '' THEN
+        ERROR(ErrorText);
+      "File Blob" := DOTempBlob.Blob;
+    END;
+
+    PROCEDURE MergeWithPDF@9(VAR PDFDocument@1000 : Record 6175301);
+    VAR
+      FileToMerge@1009 : TEMPORARY Record 6175301;
+      DOTempBlob@1006 : Record 6175296;
+      DOEvents@1007 : Codeunit 6175298;
+      ContiniaPDF@1005 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      PDFReadStream@1004 : InStream;
+      PDFMergeReadStream@1003 : InStream;
+      NewPDFWriteStream@1002 : OutStream;
+      ErrorText@1001 : Text;
+      MergeHandled@1008 : Boolean;
+    BEGIN
+      IF NOT IsPdf OR NOT "File Blob".HASVALUE THEN
+          EXIT;
+
+      // Insert 'this' record as the first document to be merged
+      FileToMerge := Rec;
+      FileToMerge."File Blob" := Rec."File Blob";
+      FileToMerge.INSERT(TRUE);
+
+      // Check if anything has been inserted in PDFDocument
+      // If that is the case, then we need to call FindSet to ensure that we can loop through all records
+      IF NOT PDFDocument.ISEMPTY() THEN
+          PDFDocument.FINDSET();
+
+      // Add files to merge
+      REPEAT
+          IF PDFDocument.IsPdf() AND PDFDocument."File Blob".HASVALUE THEN BEGIN
+              // Ensure the file blob is calculated if records has been inserted in the table (see previous comment as well)
+              IF NOT PDFDocument.ISEMPTY() THEN
+                  PDFDocument.CALCFIELDS("File Blob");
+
+              FileToMerge := PDFDocument;
+              FileToMerge.INSERT(TRUE);
+          END;
+      UNTIL PDFDocument.NEXT = 0;
+
+      MergeAndReplacePDF(FileToMerge, Filename);
+    END;
+
+    PROCEDURE MergeAndReplacePDF@36(VAR PDFDocument@1010 : Record 6175301;NewFileName@1009 : Text);
+    VAR
+      DOEvents@1007 : Codeunit 6175298;
+      ContiniaPDF@1005 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      DOTempBlob@1006 : Record 6175296;
+      DOTempBlobResult@1000 : Record 6175296;
+      PDFReadStream@1004 : InStream;
+      PDFMergeReadStream@1003 : InStream;
+      NewPDFWriteStream@1002 : OutStream;
+      ErrorText@1001 : Text;
+      MergeHandled@1008 : Boolean;
+    BEGIN
+      IF PDFDocument.ISEMPTY THEN
+          EXIT;
+
+      // Ensure that the filename is not empty
+      IF NewFileName = '' THEN
+          NewFileName := Filename;
+
+      IF (PDFDocument.COUNT < 2) THEN BEGIN
+          // Only one file to be merged, so we just copy it to the current record
+          IF PDFDocument.IsPdf() AND PDFDocument."File Blob".HASVALUE THEN BEGIN
+              PDFDocument.CALCFIELDS("File Blob");
+              "File Blob" := PDFDocument."File Blob";
+              PDFDocument.DELETE(); // Important to call delete as this function might be called with the same record as the current record
+              SetFilename(NewFileName);
+          END;
+          EXIT;
+      END;
+
+      DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+
+      DOEvents.OnPDFMergeV2(PDFDocument, NewPDFWriteStream, MergeHandled);
+      IF MergeHandled THEN BEGIN
+          "File Blob" := DOTempBlob.Blob;
+          SetFilename(NewFileName);
+          EXIT;
+      END;
+
+      ContiniaPDF := ContiniaPDF.PDF;
+      ContiniaPDF.Register;
+
+      // Load the first file into DOTempBlob to prepare the merge
+      PDFDocument.FINDSET();
+      PDFDocument.CALCFIELDS("File Blob");
+      DOTempBlobResult.Blob := PDFDocument."File Blob";
+      PDFDocument.DELETE();
+      PDFDocument.NEXT();
+
+      // Iterate though all files (first file is already in the blob field of DOTempBlob)
+      REPEAT
+        IF PDFDocument.IsPdf() AND PDFDocument."File Blob".HASVALUE THEN BEGIN
+          DOTempBlobResult.Blob.CREATEINSTREAM(PDFReadStream);
+          PDFDocument.CALCFIELDS("File Blob");
+          PDFDocument."File Blob".CREATEINSTREAM(PDFMergeReadStream);
+          DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+
+          DOEvents.OnPDFMerge(PDFReadStream, PDFMergeReadStream, NewPDFWriteStream, MergeHandled);
+          IF NOT MergeHandled THEN BEGIN
+            // Merge using our PDF DLL
+            ErrorText := ContiniaPDF.addPages(NewPDFWriteStream,PDFReadStream,PDFMergeReadStream);
+
+            IF ErrorText <> '' THEN
+              ERROR(ErrorText);
+          END;
+
+          DOTempBlobResult.Blob := DOTempBlob.Blob;
+          PDFDocument.DELETE();
+        END;
+      UNTIL PDFDocument.NEXT = 0;
+
+      "File Blob" := DOTempBlobResult.Blob;
+      SetFilename(NewFileName);
+    END;
+
+    PROCEDURE AppendToPDF@21(VAR FileToAppend@1000 : Record 6175301);
+    VAR
+      DOTempBlob@1007 : Record 6175296;
+      DOEvents@1005 : Codeunit 6175298;
+      ContiniaPDF@1001 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      PDFReadStream@1006 : InStream;
+      NewPDFWriteStream@1008 : OutStream;
+      PDFFileName@1003 : Text;
+      AppendToFileName@1002 : Text;
+      AppendToFileNameTemp@1012 : Text;
+      ErrorText@1004 : Text;
+      EmbedHandled@1009 : Boolean;
+      FileMgt@1010 : Codeunit 419;
+      PathHelper@1011 : DotNet "'mscorlib'.System.IO.Path";
+    BEGIN
+      IF NOT IsPdf THEN
+        EXIT;
+      IF NOT ("File Blob".HASVALUE AND FileToAppend."File Blob".HASVALUE) THEN
+        EXIT;
+
+      "File Blob".CREATEINSTREAM(PDFReadStream);
+      DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+      DOEvents.OnPDFEmbed(PDFReadStream, FileToAppend, NewPDFWriteStream, EmbedHandled);
+      IF EmbedHandled THEN BEGIN
+        "File Blob" := DOTempBlob.Blob;
+        EXIT;
+      END;
+      ContiniaPDF := ContiniaPDF.PDF;
+      ContiniaPDF.Register;
+
+      PDFFileName := ExportTempServerFile();
+      AppendToFileName := FileToAppend.ExportTempServerFile();
+      IF FileToAppend.Filename <> '' THEN BEGIN
+        AppendToFileNameTemp := AppendToFileName;
+        AppendToFileName := PathHelper.GetTempPath + FileToAppend.Filename;
+        FileMgt.CopyServerFile(AppendToFileNameTemp,AppendToFileName,TRUE);
+      END;
+
+      ErrorText := ContiniaPDF.Embedfile(PDFFileName,AppendToFileName,FileToAppend.Filename);
+      IF ErrorText <> '' THEN
+        ERROR(ErrorText);
+      "File Blob".IMPORT(PDFFileName);
+      MODIFY;
+      ERASE(PDFFileName);
+      ERASE(AppendToFileName);
+    END;
+
+    PROCEDURE DigitalSignPDF@3(VAR Certificate@1000 : Record 6175296;Password@1006 : Text;Reason@1007 : Text;Location@1008 : Text;ContactInfo@1011 : Text;SignerName@1009 : Text);
+    VAR
+      DOTempBlob@1010 : Record 6175296;
+      DOEvents@1012 : Codeunit 6175298;
+      ContiniaPDF@1001 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      PDFReadStream@1005 : InStream;
+      CertificateStream@1004 : InStream;
+      NewPDFWriteStream@1003 : OutStream;
+      ErrorText@1002 : Text;
+      DigitalSignHandled@1013 : Boolean;
+    BEGIN
+      IF NOT IsPdf THEN
+        EXIT;
+
+      IF NOT ("File Blob".HASVALUE AND Certificate.Blob.HASVALUE) THEN
+        EXIT;
+
+      "File Blob".CREATEINSTREAM(PDFReadStream);
+      Certificate.Blob.CREATEINSTREAM(CertificateStream);
+      DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+
+      DOEvents.OnPDFDigitalSign(PDFReadStream,CertificateStream,NewPDFWriteStream,Password,Reason,Location,ContactInfo,SignerName,DigitalSignHandled);
+      IF DigitalSignHandled THEN BEGIN
+        "File Blob" := DOTempBlob.Blob;
+        EXIT;
+      END;
+      ContiniaPDF := ContiniaPDF.PDF;
+      ContiniaPDF.Register;
+      ErrorText := ContiniaPDF.DigitalSign(PDFReadStream,NewPDFWriteStream,CertificateStream,Password,Reason,Location,ContactInfo,SignerName);
+      IF ErrorText <> '' THEN
+        ERROR(ErrorText);
+      "File Blob" := DOTempBlob.Blob;
+    END;
+
+    PROCEDURE ConvertToPDFA@27();
+    VAR
+      DOTempBlob@1007 : Record 6175296;
+      DOEvents@1006 : Codeunit 6175298;
+      PDFReadStream@1004 : InStream;
+      NewPDFWriteStream@1002 : OutStream;
+      ErrorText@1001 : Text;
+      PDFOnline@1003 : Codeunit 6175274;
+    BEGIN
+      IF NOT IsPdf THEN
+        EXIT;
+      IF NOT ("File Blob".HASVALUE) THEN
+        EXIT;
+      "File Blob".CREATEINSTREAM(PDFReadStream);
+      DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+      PDFOnline.ConvertToPdfA(PDFReadStream, NewPDFWriteStream);
+      "File Blob" := DOTempBlob.Blob;
+    END;
+
+    PROCEDURE ConvertToZUGFeRDPDFA@33(Conformance@1009 : Text;Filename@1008 : Text;DocType@1005 : Text;DocVersion@1000 : Text);
+    VAR
+      DOTempBlob@1007 : Record 6175296;
+      DOEvents@1006 : Codeunit 6175298;
+      PDFReadStream@1004 : InStream;
+      NewPDFWriteStream@1002 : OutStream;
+      ErrorText@1001 : Text;
+      PDFOnline@1003 : Codeunit 6175274;
+    BEGIN
+      IF NOT IsPdf THEN
+        EXIT;
+      IF NOT ("File Blob".HASVALUE) THEN
+        EXIT;
+      "File Blob".CREATEINSTREAM(PDFReadStream);
+      DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+      PDFOnline.ConvertToZUGFeRDPdfA(PDFReadStream, NewPDFWriteStream,Conformance,Filename,DocType,DocVersion);
+      "File Blob" := DOTempBlob.Blob;
+    END;
+
+    PROCEDURE PasswordProtectPDF@26();
+    VAR
+      DOTempBlob@1006 : Record 6175296;
+      DOEvents@1005 : Codeunit 6175298;
+      PasswordProtectionHandled@1000 : Boolean;
+      ContiniaPDF@1004 : DotNet "'Continia.DocumentOutput.PDF, Version=1.0.0.0, Culture=neutral, PublicKeyToken=74bbaf7e634a262f'.Continia.DocumentOutput.PDF.PDF";
+      PDFReadStream@1003 : InStream;
+      NewPDFWriteStream@1002 : OutStream;
+      ErrorText@1001 : Text;
+    BEGIN
+      IF NOT IsPdf THEN
+        EXIT;
+      IF NOT ("File Blob".HASVALUE) THEN
+        EXIT;
+      IF "PDF Password" = '' THEN
+        EXIT;
+      "File Blob".CREATEINSTREAM(PDFReadStream);
+      DOTempBlob.Blob.CREATEOUTSTREAM(NewPDFWriteStream);
+      DOEvents.OnPasswordProtectPDF(PDFReadStream, "PDF Password", NewPDFWriteStream, PasswordProtectionHandled);
+      IF PasswordProtectionHandled THEN BEGIN
+        "File Blob Password Protected" := DOTempBlob.Blob;
+        EXIT;
+      END;
+      ContiniaPDF := ContiniaPDF.PDF;
+      ContiniaPDF.Register;
+      ErrorText := ContiniaPDF.AddPasswordProtection(PDFReadStream, "PDF Password", NewPDFWriteStream);
+      IF ErrorText <> '' THEN
+        ERROR(ErrorText);
+      "File Blob Password Protected" := DOTempBlob.Blob;
+    END;
+
+    PROCEDURE CreateZip@17(PathInArchive@1003 : Text);
+    VAR
+      DOFile@1000 : Record 6175301;
+      ReadStream@1001 : InStream;
+    BEGIN
+      DOFile."File Blob" := "File Blob";
+      DOFile."File Blob".CREATEINSTREAM(ReadStream);
+      DOFile.CALCFIELDS("File Blob");
+      CLEAR("File Blob");
+      AddStreamToZip(ReadStream,PathInArchive);
+      "File type" := 'zip';
+    END;
+
+    PROCEDURE AddDOFileToZip@22(VAR DOFile@1000 : Record 6175301;PathInArchive@1003 : Text);
+    VAR
+      ReadStream@1002 : InStream;
+    BEGIN
+      DOFile."File Blob".CREATEINSTREAM(ReadStream);
+      AddStreamToZip(ReadStream,PathInArchive);
+    END;
+
+    PROCEDURE AddStreamToZip@71(StreamToAdd@1001 : InStream;PathInArchive@1002 : Text);
+    VAR
+      ZipArchiveLocal@1004 : DotNet "'System.IO.Compression, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.Compression.ZipArchive";
+      ZipArchiveEntry@1003 : DotNet "'System.IO.Compression, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.Compression.ZipArchiveEntry";
+      ZipArchiveMode@1008 : DotNet "'System.IO.Compression, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.Compression.ZipArchiveMode";
+      StreamReader@1005 : DotNet "'mscorlib'.System.IO.StreamReader";
+      StreamWriter@1006 : DotNet "'mscorlib'.System.IO.StreamWriter";
+      Encoding@1007 : DotNet "'mscorlib'.System.Text.Encoding";
+      WriteStream@1000 : OutStream;
+    BEGIN
+      "File Blob".CREATEOUTSTREAM(WriteStream);
+      ZipArchiveLocal := ZipArchiveLocal.ZipArchive(WriteStream,ZipArchiveMode.Update,TRUE);
+      ZipArchiveEntry := ZipArchiveLocal.CreateEntry(PathInArchive);
+      StreamReader := StreamReader.StreamReader(StreamToAdd,Encoding.Default);
+      StreamWriter := StreamWriter.StreamWriter(ZipArchiveEntry.Open,StreamReader.CurrentEncoding);
+      StreamWriter.Write(StreamReader.ReadToEnd);
+      StreamWriter.Close;
+      StreamReader.Close;
+    END;
+
+    PROCEDURE ImportClientFileWithDialog@15() : Boolean;
+    VAR
+      ReadStream@1003 : InStream;
+      ClientFilename@1002 : Text;
+    BEGIN
+      IF UPLOADINTOSTREAM('','','',ClientFilename,ReadStream) THEN BEGIN
+        SetFileWithInStream(ReadStream);
+        SetFilename(ClientFilename);
+        EXIT(TRUE);
+      END;
+    END;
+
+    PROCEDURE ImportClientPdfFileWithDialog@19() : Boolean;
+    VAR
+      ReadStream@1001 : InStream;
+      ClientFilename@1002 : Text;
+    BEGIN
+      IF UPLOADINTOSTREAM('','',PdfFilter,ClientFilename,ReadStream) THEN BEGIN
+        SetFileWithInStream(ReadStream);
+        SetFilename(ClientFilename);
+        EXIT(TRUE);
+      END;
+    END;
+
+    PROCEDURE ImportClientCertificateFileWithDialog@24() : Boolean;
+    VAR
+      ReadStream@1001 : InStream;
+      ClientFilename@1002 : Text;
+    BEGIN
+      IF UPLOADINTOSTREAM('','',CertificateFilter,ClientFilename,ReadStream) THEN BEGIN
+        SetFileWithInStream(ReadStream);
+        SetFilename(ClientFilename);
+        EXIT(TRUE);
+      END;
+    END;
+
+    PROCEDURE ImportClientFile@14(ClientFilename@1000 : Text);
+    VAR
+      FileMgt@1003 : Codeunit 419;
+      ServerFilename@1001 : Text;
+    BEGIN
+      ServerFilename := FileMgt.UploadFileSilent(ClientFilename);
+      "File Blob".IMPORT(ServerFilename);
+      ERASE(ServerFilename);
+      SetFilename(FileMgt.GetFileName(ClientFilename));
+    END;
+
+    PROCEDURE ExportTempClientFile@6() : Text;
+    BEGIN
+      EXIT(LocalExportTempClientFile(FALSE));
+    END;
+
+    PROCEDURE ExportPasswordProtectedTempClientFile@29() : Text;
+    BEGIN
+      EXIT(LocalExportTempClientFile(TRUE));
+    END;
+
+    LOCAL PROCEDURE LocalExportTempClientFile@30(ExportPasswordProtectedFile@1000 : Boolean) : Text;
+    VAR
+      FileMgt@1001 : Codeunit 419;
+      ReadStream@1002 : InStream;
+      ToFilename@1003 : Text;
+    BEGIN
+      IF ExportPasswordProtectedFile AND IsPasswordProtected THEN
+        "File Blob Password Protected".CREATEINSTREAM(ReadStream)
+      ELSE
+      "File Blob".CREATEINSTREAM(ReadStream);
+      ToFilename := FileMgt.GetDirectoryName(FileMgt.ClientTempFileName('')) + '\' + Filename;
+      IF FileMgt.ClientFileExists(ToFilename) THEN
+        FileMgt.DeleteClientFile(ToFilename);
+      IF DOWNLOADFROMSTREAM(ReadStream,'',FileMgt.Magicpath,'',ToFilename) THEN
+        EXIT(ToFilename);
+    END;
+
+    PROCEDURE ImportServerFile@7(ServerFilename@1000 : Text);
+    VAR
+      FileMgt@1001 : Codeunit 419;
+    BEGIN
+      "File Blob".IMPORT(ServerFilename);
+      SetFilename(FileMgt.GetFileName(ServerFilename));
+    END;
+
+    PROCEDURE ExportServerFile@10(ServerFilename@1000 : Text);
+    BEGIN
+      "File Blob".EXPORT(ServerFilename);
+    END;
+
+    PROCEDURE ExportTempServerFile@18() : Text;
+    BEGIN
+      EXIT(LocalExportTempServerFile(FALSE));
+    END;
+
+    PROCEDURE ExportPasswordProtectedTempServerFile@28() : Text;
+    BEGIN
+      EXIT(LocalExportTempServerFile(TRUE));
+    END;
+
+    LOCAL PROCEDURE LocalExportTempServerFile@31(ExportPasswordProtectedFile@1000 : Boolean) : Text;
+    VAR
+      FileMgt@1002 : Codeunit 419;
+      ServerFilename@1001 : Text;
+    BEGIN
+      ServerFilename := FileMgt.ServerTempFileName("File type");
+      IF ExportPasswordProtectedFile AND IsPasswordProtected THEN
+        "File Blob Password Protected".EXPORT(ServerFilename)
+      ELSE
+      "File Blob".EXPORT(ServerFilename);
+      EXIT(ServerFilename);
+    END;
+
+    PROCEDURE SetFileWithInStream@2(VAR ReadStream@1000 : InStream);
+    VAR
+      WriteStream@1001 : OutStream;
+    BEGIN
+      CLEAR("File Blob");
+      "File Blob".CREATEOUTSTREAM(WriteStream);
+      COPYSTREAM(WriteStream,ReadStream);
+    END;
+
+    PROCEDURE GetFileWithOutStream@1(VAR WriteStream@1001 : OutStream);
+    VAR
+      ReadStream@1000 : InStream;
+    BEGIN
+      "File Blob".CREATEINSTREAM(ReadStream);
+      COPYSTREAM(WriteStream,ReadStream);
+    END;
+
+    PROCEDURE SetDocumentFolder@20(NewDocumentFolder@1000 : Text);
+    BEGIN
+      DocumentFolder := NewDocumentFolder;
+    END;
+
+    PROCEDURE SaveToDocumentFolder@23();
+    BEGIN
+      IF DocumentFolder <> '' THEN
+        ExportServerFile(DocumentFolder + Filename);
+    END;
+
+    PROCEDURE IsPdf@12() : Boolean;
+    BEGIN
+      EXIT(LOWERCASE(DELCHR("File type",'<','.')) = 'pdf');
+    END;
+
+    PROCEDURE IsZip@13() : Boolean;
+    BEGIN
+      EXIT(LOWERCASE(DELCHR("File type",'<','.')) = 'zip');
+    END;
+
+    PROCEDURE IsPasswordProtected@25() : Boolean;
+    BEGIN
+      IF NOT IsPdf() THEN
+        EXIT;
+      IF "PDF Password" = '' THEN
+        EXIT;
+      EXIT("File Blob Password Protected".HASVALUE);
+    END;
+
+    PROCEDURE Append@37(VAR FromFile@1000 : Record 6175301);
+    BEGIN
+      IF FromFile.FINDFIRST() THEN
+        REPEAT
+          FromFile.CALCFIELDS("File Blob", "File Blob Password Protected");
+          Rec := FromFile;
+          Rec.INSERT(TRUE);
+        UNTIL FromFile.NEXT() = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

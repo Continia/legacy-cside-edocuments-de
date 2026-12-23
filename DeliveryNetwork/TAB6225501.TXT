@@ -1,0 +1,627 @@
+OBJECT Table 6225501 CTS-CDN XML Structure
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnDelete=VAR
+               AdvancedMapping@1000 : Record 6225503;
+             BEGIN
+               AdvancedMapping.SETRANGE("Related Entry ID","Entry ID");
+               IF NOT AdvancedMapping.ISEMPTY THEN
+                 AdvancedMapping.DELETEALL;
+             END;
+
+    CaptionML=[DAN=XML-struktur;
+               DEU=XML-Struktur;
+               ENU=XML Structure;
+               ESP=Estructura XML;
+               FIN=XML-Rakenne;
+               FRA=Structure XML;
+               NLD=XML Structuur;
+               NOR=XML-struktur;
+               PLK=Struktura XML;
+               SVE=XML-struktur;
+               PTG=Estrutura XML];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Entry ID            ;GUID          ;CaptionML=[DAN=Lõbenr;
+                                                              DEU=Eintrag ID;
+                                                              ENU=Entry ID;
+                                                              ESP=Id. de movimiento;
+                                                              FIN=Tapahtuman tunnus;
+                                                              FRA=ID Çcriture;
+                                                              NLD=Ingave Nr;
+                                                              NOR=Lõpenr;
+                                                              PLK=Identyfikator zapisu;
+                                                              SVE=Transaktions-ID;
+                                                              PTG=ID Movimento] }
+    { 2   ;   ;Code                ;Code20        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FIN=Koodi;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              PLK=Kod;
+                                                              SVE=Kod;
+                                                              PTG=C¢digo] }
+    { 3   ;   ;Parent Entry ID     ;GUID          ;CaptionML=[DAN=Overordnet lõbenr;
+                                                              DEU=öbergeordneter Eintrag ID;
+                                                              ENU=Parent Entry ID;
+                                                              ESP=Id. mov. padre;
+                                                              FIN=PÑÑmerkinnÑn Kirjaus Numero;
+                                                              FRA=ID Çcriture parent;
+                                                              NLD=ID van bovenliggende vermelding;
+                                                              NOR=Overordnet lõpenr;
+                                                              PLK=Identyfikator zapisu nadrz©dnego;
+                                                              SVE=ôverordnat transaktions-ID;
+                                                              PTG=ID Movimento Pai] }
+    { 4   ;   ;Depth               ;Integer       ;CaptionML=[DAN=Dybde;
+                                                              DEU=Tiefe;
+                                                              ENU=Depth;
+                                                              ESP=Profundidad;
+                                                              FIN=Syvyys;
+                                                              FRA=Profondeur;
+                                                              NLD=Diepte;
+                                                              NOR=Dybde;
+                                                              PLK=Gà©bokoòÜ;
+                                                              SVE=Djup;
+                                                              PTG=Profundidade] }
+    { 5   ;   ;Type                ;Option        ;CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FIN=Tyyppi;
+                                                              FRA=Type;
+                                                              ITA=Tipo;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              PLK=Typ;
+                                                              SVE=Typ;
+                                                              PTG=Tipo];
+                                                   OptionString=NS,Node,NodeList,Attribute }
+    { 6   ;   ;Direction           ;Option        ;CaptionML=[DAN=Retning;
+                                                              DEU=Richtung;
+                                                              ENU=Direction;
+                                                              ESP=Direcci¢n;
+                                                              FIN=Suunta;
+                                                              FRA=Direction;
+                                                              NLD=Richting;
+                                                              NOR=Retning;
+                                                              PLK=Kierunek;
+                                                              SVE=Riktning;
+                                                              PTG=Direá∆o];
+                                                   OptionString=Both,Inbound,Outbound }
+    { 9   ;   ;Node Name           ;Text100       ;CaptionML=[DAN=Nodenavn;
+                                                              DEU=Knotenname;
+                                                              ENU=Node Name;
+                                                              ESP=Nombre de nodo;
+                                                              FIN=Solmun Nimi;
+                                                              FRA=Nom noeud;
+                                                              NLD=Knooppuntnaam;
+                                                              NOR=Nodenavn;
+                                                              PLK=Nazwa w©zàa;
+                                                              SVE=Nodnamn;
+                                                              PTG=Nome N¢] }
+    { 10  ;   ;XML Path            ;Text250       ;CaptionML=[DAN=XML-sti;
+                                                              DEU=XML-Pfad;
+                                                              ENU=XML Path;
+                                                              ESP=Ruta XML;
+                                                              FIN=XML-polku;
+                                                              FRA=Chemin XML;
+                                                              NLD=XML pad;
+                                                              NOR=XML-sti;
+                                                              PLK=ócieæka XML;
+                                                              SVE=XML-sîkvÑg;
+                                                              PTG=Caminho XML] }
+    { 11  ;   ;Data Type           ;Option        ;CaptionML=[DAN=Datatype;
+                                                              DEU=Datentyp;
+                                                              ENU=Data Type;
+                                                              ESP=Tipo dato;
+                                                              FIN=Tietotyyppi;
+                                                              FRA=Type de donnÇes;
+                                                              NLD=Gegevenssoort;
+                                                              NOR=Datatype;
+                                                              PLK=Typ danych;
+                                                              SVE=Datatyp;
+                                                              PTG=Tipo Dados];
+                                                   OptionCaptionML=[DAN=" ,Identifier,Tekst,Kode,Dok.Ref.,Dato,Tid,Belõb,Binër,Indikator,DatoTid,MÜl,Numerisk,Vërdi,Procent,Rate,Mëngde";
+                                                                    DEU=" ,Bezeichner,Text,Code,DocRef,Datum,Uhrzeit,Betrag,BinÑr,Indikator,DatumUhrzeit,Einheit,Numerisch,Wert,Prozent,Rate,Menge";
+                                                                    ENU=" ,Identifier,Text,Code,DocRef,Date,Time,Amount,Binary,Indicator,DateTime,Measure,Numeric,Value,Percent,Rate,Quantity";
+                                                                    ESP=" ,Identificador,Texto,C¢digo,RefDoc,Fecha,Hora,Importe,Binario,Indicador,FechaHora,Medida,NumÇrico,Valor,Porcentaje,Tarifa,Cantidad";
+                                                                    FIN=" ,Tunniste,Teksti,Koodi,Tosite Viite,PÑivÑmÑÑrÑ,Aika,Summa,Binaari,Osoitin,PÑivÑys Aika,Mitta,Numeerinen,Arvo,Prosentti,Korko,MÑÑrÑ";
+                                                                    FRA=" , Identifiant, Texte, Code, RefDoc, Date, Heure, Montant, Binaire, Indicateur, DateHeure, Mesure, NumÇrique, Valeur, Pourcentage, Taux, QuantitÇ";
+                                                                    NLD=" ,Identificatie,Tekst,Code,DocRef,Datum,Tijd,Bedrag,Binair,Indicator,DatumTijd,Meting,Numeriek,Waarde,Procent,Tarief,Aantal";
+                                                                    NOR=" ,Identifikator,Tekst,Kode,DokRef,Dato,Tid,Belõp,Binër,Indikator,DatoTid,MÜl,Numerisk,Verdi,Prosent,Rate,Antall";
+                                                                    PLK=" ,Identyfikator,Tekst,Kod,Odw. do dok.,Data,Godzina,Kwota,Binarne,Wska´nik,Data/Godzina,Miara,Numeryczne,WartoòÜ,Procent,Stawka,IloòÜ";
+                                                                    SVE=" ,Identifierare,Text,Kod,DokRef,Datum,Tid,Belopp,BinÑr,Indikator,DatumTid,MÑt,Numeriskt,VÑrde,Procent,Rate,Antal";
+                                                                    PTG=" ,Identificador,Texto,C¢digo,RefDoc,Data,Hora,ValorTotal,Bin†rio,Indicador,DataHora,Medida,NumÇrico,Valor,Percentagem,Taxa,Quantidade"];
+                                                   OptionString=[ ,Identifier,Text,Code,DocRef,Date,Time,Amount,Binary,Indicator,DateTime,Measure,Numeric,Value,Percent,Rate,Quantity] }
+    { 12  ;   ;Minimum Occurrence  ;Integer       ;CaptionML=[DAN=Mindste antal forekomster;
+                                                              DEU=Mindestvorkommen;
+                                                              ENU=Minimum Occurrence;
+                                                              ESP=Ocurrencia m°nima;
+                                                              FIN=Pienin Esiintyminen;
+                                                              FRA=Occurrence minimale;
+                                                              NLD=Minimaal Voorkomen;
+                                                              NOR=Minimum forekomst;
+                                                              PLK=Min. liczba wyst•pie‰;
+                                                              SVE=Minsta fîrekomst;
+                                                              PTG=Ocorrància M°nima] }
+    { 13  ;   ;Maximum Occurrence  ;Integer       ;CaptionML=[DAN=Maksimale antal forekomster;
+                                                              DEU=Maximalvorkommen;
+                                                              ENU=Maximum Occurrence;
+                                                              ESP=Ocurrencia m†xima;
+                                                              FIN=Suurin Esiintyminen;
+                                                              FRA=Occurrence maximale;
+                                                              NLD=Maximaal Voorkomen;
+                                                              NOR=Maksimal forekomst;
+                                                              PLK=Maks. liczba wyst•pie‰;
+                                                              SVE=Maximal fîrekomst;
+                                                              PTG=Ocorrància M†xima] }
+    { 14  ;   ;Line Node           ;Boolean       ;CaptionML=[DAN=Linjenode;
+                                                              DEU=Zeilenknoten;
+                                                              ENU=Line Node;
+                                                              ESP=Nodo de l°nea;
+                                                              FIN=Linjan Solmukohta;
+                                                              FRA=Noud de ligne;
+                                                              NLD=Lijn Knooppunt;
+                                                              NOR=Linje node;
+                                                              PLK=W©zeà wiersza;
+                                                              SVE=Linjenod;
+                                                              PTG=N¢ de linha] }
+    { 15  ;   ;Line Child Node     ;Boolean       ;CaptionML=[DAN=Underordnet linjenode;
+                                                              DEU=Zeilen Kindknoten;
+                                                              ENU=Line Child Node;
+                                                              ESP=Nodo secundario de l°nea;
+                                                              FIN=Rivin Ali solmukohta;
+                                                              FRA=Sous-Noud de ligne;
+                                                              NLD=Lijnonderliggend Knooppunt;
+                                                              NOR=Underordnet linjenode;
+                                                              PLK=W©zeà podrz©dny wiersza;
+                                                              SVE=Linje underordnad nod;
+                                                              PTG=N¢ filho de linha] }
+    { 16  ;   ;Format Identifier   ;Boolean       ;CaptionML=[DAN=Formatidentifikator;
+                                                              DEU=Formatbezeichner;
+                                                              ENU=Format Identifier;
+                                                              ESP=Identificador formato;
+                                                              FIN=Muototunniste;
+                                                              FRA=Identificateur format;
+                                                              NLD=Format-ID;
+                                                              NOR=Formatidentifikator;
+                                                              PLK=Identyfikator formatu;
+                                                              SVE=Formatidentifierare;
+                                                              PTG=Identificador de formato] }
+    { 17  ;   ;Subline Node        ;Boolean       ;CaptionML=[DAN=Underlinjenode;
+                                                              DEU=Unterzeilenknoten;
+                                                              ENU=Subline Node;
+                                                              ESP=Nodo subl°nea;
+                                                              FIN=Alilinja Solmu;
+                                                              FRA=Noud sous-ligne;
+                                                              NLD=Sublijn knooppunt;
+                                                              NOR=Underlinjenode;
+                                                              PLK=W©zeà podwiersza;
+                                                              SVE=Subline Node;
+                                                              PTG=N¢ de sublinha] }
+    { 20  ;   ;Business Term       ;Code30        ;CaptionML=[DAN=Forretningsterminologi;
+                                                              DEU=GeschÑftsbegriff;
+                                                              ENU=Business Term;
+                                                              ESP=TÇrmino comercial;
+                                                              FIN=Liiketoimintakausi;
+                                                              FRA=Condition commerciale;
+                                                              NLD=Zakelijke Termijn;
+                                                              NOR=Selskapsperiode;
+                                                              PLK=Warunki dziaàalnoòci;
+                                                              SVE=AffÑrsperiod;
+                                                              PTG=Prazo Comercial] }
+    { 21  ;   ;Default Value       ;Text250       ;CaptionML=[DAN=Standardvërdi;
+                                                              DEU=Standardwert;
+                                                              ENU=Default Value;
+                                                              ESP=Valor predeterminado;
+                                                              FIN=Oletusarvo;
+                                                              FRA=Valeur par dÇfaut;
+                                                              NLD=Standaard Waarde;
+                                                              NOR=Standardverdi;
+                                                              PLK=WartoòÜ domyòlna;
+                                                              SVE=StandardvÑrde;
+                                                              PTG=Valor Defeito] }
+    { 30  ;   ;Table No.           ;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                                                   CaptionML=[DAN=Tabelnr.;
+                                                              DEU=Tabellennr.;
+                                                              ENU=Table No.;
+                                                              ESP=Nß tabla;
+                                                              FIN=Taulukon nro;
+                                                              FRA=N¯ table;
+                                                              NLD=Tabelnr.;
+                                                              NOR=Tabellnr.;
+                                                              PLK=Nr tabeli;
+                                                              SVE=Tabellnr;
+                                                              PTG=Nß Tabela] }
+    { 31  ;   ;Field No.           ;Integer       ;TableRelation=Field.No. WHERE (TableNo=FIELD(Table No.));
+                                                   CaptionML=[DAN=Feltnr.;
+                                                              DEU=Feldnr.;
+                                                              ENU=Field No.;
+                                                              ESP=Nß campo;
+                                                              FIN=KentÑn nro;
+                                                              FRA=N¯ champ;
+                                                              NLD=Veldnr.;
+                                                              NOR=Feltnr.;
+                                                              PLK=Nr pola;
+                                                              SVE=FÑltnr;
+                                                              PTG=Nß Campo] }
+    { 32  ;   ;Table Name          ;Text250       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Table),
+                                                                                                                Object ID=FIELD(Table No.)));
+                                                   CaptionML=[DAN=Tabelnavn;
+                                                              DEU=Tabellenname;
+                                                              ENU=Table Name;
+                                                              ESP=Nombre de tabla;
+                                                              FIN=Taulukon nimi;
+                                                              FRA=Nom table;
+                                                              NLD=Tabelnaam;
+                                                              NOR=Tabellnavn;
+                                                              PLK=Nazwa tabeli;
+                                                              SVE=Tabellnamn;
+                                                              PTG=Nome da Tabela];
+                                                   Editable=No }
+    { 33  ;   ;Field Name          ;Text250       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field."Field Caption" WHERE (TableNo=FIELD(Table No.),
+                                                                                                   No.=FIELD(Field No.)));
+                                                   CaptionML=[DAN=Feltnavn;
+                                                              DEU=Feldname;
+                                                              ENU=Field Name;
+                                                              ESP=Nombre de campo;
+                                                              FIN=KentÑn nimi;
+                                                              FRA=Nom champ;
+                                                              NLD=Veldnaam;
+                                                              NOR=Feltnavn;
+                                                              PLK=Nazwa pola;
+                                                              SVE=FÑltnamn;
+                                                              PTG=Nome do Campo];
+                                                   Editable=No }
+    { 40  ;   ;Document Namespace  ;Boolean       ;CaptionML=[DAN=Dokument XML-navneomrÜde;
+                                                              DEU=Dokument-XML-Namespace;
+                                                              ENU=Document XML Namespace;
+                                                              ESP=Espacio de nombres XML del documento;
+                                                              FIN=Asiakirjan XML-nimitila;
+                                                              FRA=Espace de noms document XML;
+                                                              NLD=Document XML Naamruimte;
+                                                              NOR=Dokument XML-navneomrÜde;
+                                                              PLK=Obszar nazwy dokumentu XML;
+                                                              SVE=Dokument XML-namnutrymme;
+                                                              PTG=Namespace do documento XML] }
+    { 50  ;   ;Identification Points;Integer      ;CaptionML=[DAN=Identifikationspoint;
+                                                              DEU=Identifikationspunkte;
+                                                              ENU=Identification Points;
+                                                              ESP=Puntos identificaci¢n;
+                                                              FIN=Xml-Tunnistuspiste;
+                                                              FRA=Points d'identification;
+                                                              NLD=Identificatie Punten;
+                                                              NOR=Identifikasjonspunkter;
+                                                              PLK=Punkty identyfikacji;
+                                                              SVE=Identifieringspunkter;
+                                                              PTG=Pontos de identificaá∆o] }
+    { 60  ;   ;Sequence            ;Integer       ;CaptionML=[DAN=Rëkkefõlge;
+                                                              DEU=Reihenfolge;
+                                                              ENU=Sequence;
+                                                              ESP=Secuencia;
+                                                              FIN=JÑrjestys;
+                                                              FRA=SÇquence;
+                                                              NLD=Volgorde;
+                                                              NOR=Rekkefõlge;
+                                                              PLK=Sekwencja;
+                                                              SVE=Sekvens;
+                                                              PTG=Sequància] }
+    { 70  ;   ;Minimum Decimals    ;Integer       ;CaptionML=[DAN=Minimum antal decimaler;
+                                                              DEU=Minimale Dezimalstellen;
+                                                              ENU=Minimum Decimals;
+                                                              ESP=Nß m°nimo decimales;
+                                                              FIN=Pienin Desimaali;
+                                                              FRA=DÇcimales minimum;
+                                                              NLD=Minimale decimalen;
+                                                              NOR=Minimum desimaler;
+                                                              PLK=Min. wartoòÜ dziesi©tna;
+                                                              SVE=Minsta decimaltal;
+                                                              PTG=N.ß Minimo de Decimais];
+                                                   MinValue=0;
+                                                   MaxValue=10 }
+    { 71  ;   ;Maximum Decimals    ;Integer       ;InitValue=2;
+                                                   CaptionML=[DAN=Maksimalt antal decimaler;
+                                                              DEU=Minimale Dezimalstellen;
+                                                              ENU=Maximum Decimals;
+                                                              ESP=Nß m†ximo decimales;
+                                                              FIN=Desimaalien EnimmÑismÑÑrÑ;
+                                                              FRA=DÇcimales maximum;
+                                                              NLD=Maximale decimalen;
+                                                              NOR=Maksimalt antall desimaler;
+                                                              PLK=Maks. wartoòÜ dziesi©tna;
+                                                              SVE=Maximalt antal decimaler;
+                                                              PTG=N.ß M†ximo de Decimais];
+                                                   MinValue=0;
+                                                   MaxValue=10 }
+    { 72  ;   ;Empty Value is Valid;Boolean       ;CaptionML=[DAN=Behõver ikke at blive udfyldt;
+                                                              DEU=Leerer Wert ist gÅltig;
+                                                              ENU=Empty Value is Valid;
+                                                              ESP=El valor vac°o es v†lido;
+                                                              FIN=TyhjÑ Arvo on Voimassa;
+                                                              FRA=La valeur vide est valide;
+                                                              NLD=Lege waarde is geldig;
+                                                              NOR=Tom verdi er gyldig;
+                                                              PLK=Pusta wartoòÜ jest prawidàowa;
+                                                              SVE=Tomt vÑrde Ñr giltigt;
+                                                              PTG=Valor Vazio Ç V†lido] }
+  }
+  KEYS
+  {
+    {    ;Entry ID                                ;Clustered=Yes }
+    {    ;Code,Sequence                            }
+    {    ;Sequence                                 }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE AddNewStructure@6225500(StructureCode@6225506 : Code[20];ParentEntryId@6225505 : GUID;NewName@6225504 : Text;NewDescription@6225503 : Text;NewDataType@6225502 : Text;NewXMLPath@6225501 : Text;NewCardinality@6225500 : Text);
+    VAR
+      XMLStructureMetadata@1000 : Record 6225508;
+    BEGIN
+      INIT;
+      Code := StructureCode;
+      "Entry ID" := CREATEGUID();
+      "Parent Entry ID" := ParentEntryId;
+      ValidateDataType(NewDataType);
+      "XML Path" := NewXMLPath;
+      SetCardinality(NewCardinality);
+      INSERT;
+
+      GetOrInsertStructureMetadata(XMLStructureMetadata,StructureCode,"Entry ID",GetCurrentLanguageId());
+      XMLStructureMetadata.Name := NewName;
+      XMLStructureMetadata.Description := NewDescription;
+    END;
+
+    PROCEDURE AddNewNSStructure@6225501(StructureCode@6225502 : Code[20];Prefix@6225501 : Text;NewValue@6225500 : Text;VAR SequenceNo@1001 : Integer);
+    VAR
+      XMLStructureMetadata@1000 : Record 6225508;
+    BEGIN
+      SequenceNo += 1;
+      INIT;
+      Code := StructureCode;
+      "Entry ID" := CREATEGUID();
+      Type := Type::NS;
+      "Node Name" := Prefix;
+      "XML Path" := STRSUBSTNO('@%1',Prefix);
+      "Default Value" := NewValue;
+      CASE Prefix OF
+        'ubl': "Document Namespace" := TRUE;
+      END;
+      Sequence := SequenceNo;
+      INSERT;
+
+      XMLStructureMetadata.INIT;
+      XMLStructureMetadata.Code := StructureCode;
+      XMLStructureMetadata."Entry ID" := "Entry ID";
+      XMLStructureMetadata."Language ID" := GetCurrentLanguageId();
+      XMLStructureMetadata.Name := Prefix;
+      XMLStructureMetadata.INSERT;
+    END;
+
+    PROCEDURE GetNSStructureEntryByValue@11(StructureCode@6225502 : Code[20];Value@6225500 : Text) : Boolean;
+    VAR
+      XMLStructure@1000 : Record 6225501;
+    BEGIN
+      XMLStructure.SETRANGE(Code,StructureCode);
+      XMLStructure.SETRANGE(Type,XMLStructure.Type::NS);
+      XMLStructure.SETRANGE("Default Value",Value);
+      IF NOT XMLStructure.FINDFIRST THEN
+        EXIT(FALSE);
+      EXIT(GET(XMLStructure.RECORDID));
+    END;
+
+    PROCEDURE ValidateDataType@6225502(DataTypeText@6225500 : Text);
+    BEGIN
+      CASE DataTypeText OF
+        '': "Data Type" := "Data Type"::" ";
+        'Amount','AmountType': "Data Type" := "Data Type"::Amount;
+        'Binary object','BinaryObjectType','GraphicType','PictureType','SoundType','VideoType': "Data Type" := "Data Type"::Binary;
+        'Code','CodeType': "Data Type" := "Data Type"::Code;
+        'Date','DateType': "Data Type" := "Data Type"::Date;
+        'Document Reference': "Data Type" := "Data Type"::DocRef;
+        'Identifier','IdentifierType': "Data Type" := "Data Type"::Identifier;
+        'Text','TextType','NameType': "Data Type" := "Data Type"::Text;
+        'Time','TimeType': "Data Type" := "Data Type"::Time;
+        'IndicatorType': "Data Type" := "Data Type"::Indicator;
+        'DateTimeType': "Data Type" := "Data Type"::DateTime;
+        'MeasureType': "Data Type" := "Data Type"::Measure;
+        'NumericType': "Data Type" := "Data Type"::Numeric;
+        'ValueType': "Data Type" := "Data Type"::Value;
+        'PercentType': "Data Type" := "Data Type"::Percent;
+        'RateType': "Data Type" := "Data Type"::Rate;
+        'QuantityType': "Data Type" := "Data Type"::Quantity;
+      END;
+    END;
+
+    PROCEDURE SetName@3(Name@6225500 : Text);
+    VAR
+      XMLStructureMetadata@1000 : Record 6225508;
+    BEGIN
+      GetOrInsertStructureMetadata(XMLStructureMetadata,Code,"Entry ID",GetCurrentLanguageId());
+      XMLStructureMetadata.Name := COPYSTR(Name,1,MAXSTRLEN(XMLStructureMetadata.Name));
+      XMLStructureMetadata.MODIFY;
+    END;
+
+    PROCEDURE SetExampleValue@4(ExampleValue@6225500 : Text);
+    VAR
+      XMLStructureMetadata@1000 : Record 6225508;
+    BEGIN
+      GetOrInsertStructureMetadata(XMLStructureMetadata,Code,"Entry ID",GetCurrentLanguageId());
+      XMLStructureMetadata."Example Value" := COPYSTR(ExampleValue,1,MAXSTRLEN(XMLStructureMetadata.Description));
+      XMLStructureMetadata.MODIFY;
+    END;
+
+    PROCEDURE SetDescription@6225504(Description@6225500 : Text);
+    VAR
+      XMLStructureMetadata@1000 : Record 6225508;
+    BEGIN
+      GetOrInsertStructureMetadata(XMLStructureMetadata,Code,"Entry ID",GetCurrentLanguageId());
+      XMLStructureMetadata.Description := COPYSTR(Description,1,MAXSTRLEN(XMLStructureMetadata.Description));
+      XMLStructureMetadata.MODIFY;
+    END;
+
+    PROCEDURE GetName@5() : Text;
+    VAR
+      XMLStructureMetadata@1000 : Record 6225508;
+    BEGIN
+      IF XMLStructureMetadata.GET("Entry ID",GetCurrentLanguageId()) THEN
+        EXIT(XMLStructureMetadata.Name);
+    END;
+
+    PROCEDURE GetExampleValue@8() : Text;
+    VAR
+      XMLStructureMetadata@1000 : Record 6225508;
+    BEGIN
+      IF XMLStructureMetadata.GET("Entry ID",GetCurrentLanguageId()) THEN
+        EXIT(XMLStructureMetadata."Example Value");
+    END;
+
+    PROCEDURE GetDescription@7() : Text;
+    VAR
+      XMLStructureMetadata@1000 : Record 6225508;
+    BEGIN
+      IF XMLStructureMetadata.GET("Entry ID",GetCurrentLanguageId()) THEN
+        EXIT(XMLStructureMetadata.Description);
+    END;
+
+    PROCEDURE SetCardinality@6225503(Cardinality@6225500 : Text);
+    VAR
+      MinCode@6225502 : Text;
+      MaxCode@6225501 : Text;
+    BEGIN
+      IF Cardinality = '' THEN BEGIN
+        "Minimum Occurrence" := 1;
+        "Maximum Occurrence" := 1;
+        EXIT;
+      END;
+
+      MinCode := COPYSTR(Cardinality,1,1);
+      MaxCode := COPYSTR(Cardinality,4);
+
+      EVALUATE("Minimum Occurrence",MinCode);
+      IF (MaxCode = 'n') OR (MaxCode = 'unbounded') THEN BEGIN
+        "Maximum Occurrence" := 0; // no limit
+        EXIT;
+      END;
+
+      EVALUATE("Maximum Occurrence",MaxCode);
+    END;
+
+    PROCEDURE FindLineStructure@2() : Boolean;
+    BEGIN
+      RESET;
+      SETCURRENTKEY(Sequence);
+      SETRANGE("Line Node",TRUE);
+      EXIT(FINDFIRST);
+    END;
+
+    PROCEDURE IsLineNode@1(NodeName@6225500 : Text) : Boolean;
+    BEGIN
+      CASE NodeName OF
+        'cac:InvoiceLine' : EXIT(TRUE);
+        'cac:CreditNoteLine' : EXIT(TRUE);
+      END;
+    END;
+
+    PROCEDURE IsLineChild@6225505() : Boolean;
+    VAR
+      XMLStructure@6225500 : Record 6225501;
+    BEGIN
+      TESTFIELD(Code);
+      TESTFIELD("Parent Entry ID");
+
+      XMLStructure.SETRANGE(Code,Rec.Code);
+
+      XMLStructure.SETRANGE("Line Node",TRUE);
+      XMLStructure.SETRANGE("Entry ID",Rec."Parent Entry ID");
+      IF NOT XMLStructure.ISEMPTY THEN
+        EXIT(TRUE);
+
+      XMLStructure.SETRANGE("Entry ID");
+      XMLStructure.SETRANGE("Line Node",TRUE);
+      IF XMLStructure.ISEMPTY THEN
+        EXIT(FALSE);
+
+      XMLStructure.SETRANGE("Line Node");
+      XMLStructure.SETRANGE("Entry ID",Rec."Parent Entry ID");
+      IF XMLStructure.ISEMPTY THEN
+        EXIT(FALSE);
+
+      WHILE XMLStructure.FINDFIRST DO BEGIN
+        IF XMLStructure."Line Node" THEN
+          EXIT(TRUE);
+        XMLStructure.SETRANGE("Entry ID",XMLStructure."Parent Entry ID");
+      END;
+    END;
+
+    PROCEDURE IsFormatIdentifier@6225506(NodeName@6225500 : Text) : Boolean;
+    BEGIN
+      IF NodeName IN ['cbc:CustomizationID','cbc:ProfileID','cbc:UBLVersionID'] THEN
+        EXIT(TRUE);
+    END;
+
+    PROCEDURE FindRootStructure@6225507() : Boolean;
+    VAR
+      EmptyGuid@1000 : GUID;
+    BEGIN
+      RESET;
+      SETCURRENTKEY(Sequence);
+      SETRANGE("Parent Entry ID",EmptyGuid);
+      SETRANGE(Type,Type::Node);
+      EXIT(FINDFIRST);
+    END;
+
+    PROCEDURE GetRelatedNetworkProfile@6225509(VAR NetworkProfile@6225500 : Record 6086222) : Boolean;
+    BEGIN
+      NetworkProfile.SETRANGE("XML Structure Code",Code);
+      EXIT(NetworkProfile.FINDFIRST);
+    END;
+
+    PROCEDURE GetCurrentLanguageId@6() : Integer;
+    BEGIN
+      EXIT(9225); // Used 9225 as a default. Will be used from setup when multilanguage support will be enabled
+    END;
+
+    LOCAL PROCEDURE GetOrInsertStructureMetadata@9(VAR XMLStructureMetadata@1003 : Record 6225508;StructureCode@1000 : Code[20];EntryId@1001 : GUID;LanguageId@1002 : Integer);
+    BEGIN
+      IF NOT XMLStructureMetadata.GET(EntryId,LanguageId) THEN BEGIN
+        XMLStructureMetadata.INIT;
+        XMLStructureMetadata.Code := StructureCode;
+        XMLStructureMetadata."Entry ID" := EntryId;
+        XMLStructureMetadata."Language ID" := LanguageId;
+        XMLStructureMetadata.INSERT;
+      END;
+    END;
+
+    PROCEDURE GetCodeListId@10() : Text;
+    VAR
+      XMLStructureRefs@1000 : Record 6225502;
+    BEGIN
+      XMLStructureRefs.SETRANGE("XML Structure Code",Code);
+      XMLStructureRefs.SETRANGE(Type,XMLStructureRefs.Type::CodeList);
+      XMLStructureRefs.SETRANGE("Related Entry ID","Entry ID");
+      IF XMLStructureRefs.FINDFIRST THEN
+        EXIT(XMLStructureRefs.ID);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

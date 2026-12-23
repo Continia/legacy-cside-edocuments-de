@@ -1,0 +1,400 @@
+OBJECT Page 6086239 CTS-CDN Vendor Setup Card
+{
+  OBJECT-PROPERTIES
+  {
+    Date=28-05-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Continia eDokumenter leverandõropsëtning;
+               DEU=Continia eDokument Kreditoreinrichtung;
+               ENU=Continia eDocuments Vendor Setup;
+               ESP=Configuraci¢n porveedor eDocumentos Continia;
+               FIN=Continia eAsiakirjan Toimittaja Asetukset;
+               FRA=Configuration fournisseur pour Continia e-Documents;
+               NLD=Continia eDocumenten Leveranciers Instellingen;
+               NOR=Continia eDokument leverandõroppsett;
+               PLK=Konfiguracja dostawcy w e-Dokumenty Continia;
+               SVE=Continia eDokuments leverantîrsinstÑllning;
+               PTG=Configuraá∆o Fatura Eletr¢nica do Fornecedor];
+    SourceTable=Table6086239;
+    PageType=Card;
+    OnOpenPage=BEGIN
+                 InitRecord(GETFILTER("Vendor No."));
+                 UpdateFactbox();
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       ActivateFields;
+                       GetParticipantInfo;
+                       UpdateFactbox();
+                     END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           IdentifierMgt.GetParticipationDisplayName("Participation GUID");
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 12      ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 13      ;1   ;Action    ;
+                      Name=CheckEDocReceivingCapabilities;
+                      CaptionML=[DAN=Tjek eDokument modtagelsesfunktionerne igen;
+                                 DEU=eDocuments Empfangsmîglichkeiten erneut prÅfen;
+                                 ENU=Recheck eDocuments Receiving Capabilities;
+                                 ESP=Vuelva a comprobar las capacidades de recepci¢n de eDocuments;
+                                 FIN=Tarkista eDocumentin Vastaanottoominaisuudet Uudelleen;
+                                 FRA=RevÇrifier les capacitÇs de rÇception des eDocuments;
+                                 NLD=Controleer de ontvangstmogelijkheden van eDocumenten opnieuw;
+                                 NOR=Sjekk eDocuments Receiving Capabilities;
+                                 PLK=Sprawd´ ponownie moæliwoòci odbioru e-dokument¢w;
+                                 SVE=Kontrollera eDokumentmottagningsfîrmÜgan;
+                                 PTG=Reverificar Capacidade de Recebimento de eDocumentos];
+                      ToolTipML=[DAN=Gentjekker leverandõrens muligheder for at modtage eDokumenter online.;
+                                 DEU=öberprÅft erneut die Mîglichkeiten des Kreditors, eDokuments online zu empfangen.;
+                                 ENU=Rechecks the vendor's capabilities for receiving eDocuments online.;
+                                 ESP=Vuelva a comprobar las capacidades del proveedor para recibir eDocuments en l°nea.;
+                                 FIN=Uudelleen tarkista toimittajan vastaanottoominaisuudet eDokumentti onlinesta.;
+                                 FRA=RevÇrifie les capacitÇs du fournisseur Ö recevoir des eDocuments en ligne.;
+                                 NLD=Controleert opnieuw de mogelijkheden van de leverancier om eDocumenten online te ontvangen.;
+                                 NOR=Kontrollerer pÜ nytt leverandõrens muligheter for Ü motta eDocuments online.;
+                                 PLK=Ponownie sprawdza moæliwoòci dostawcy w zakresie odbioru e-dokument¢w online.;
+                                 SVE=Kontrollerar leverantîrens fîrmÜga att ta emot eDokument online.;
+                                 PTG=Reverifica a capacidade do fornecedor de receber eDocumentos.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=ReviewWorksheet;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 UpdateEDocReceivingCapabilities();
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                GroupType=Group }
+
+    { 5   ;2   ;Field     ;
+                CaptionML=[DAN=Send i elektronisk format;
+                           DEU=Im elektronischen Format senden;
+                           ENU=Send In Electronic Format;
+                           ESP=Enviar en formato electr¢nico;
+                           FIN=LÑhetÑ SÑhkîisessÑ Muodossa;
+                           FRA=Envoyer au format Çlectronique;
+                           NLD=In Elektronisch formaat verzenden;
+                           NOR=Send i elektronisk format;
+                           PLK=Wyòlij w formacie elektronicznym;
+                           SVE=Skicka i elektroniskt format;
+                           PTG=Enviar em formato eletr¢nico];
+                ToolTipML=[DAN=Angiver koden for det elektroniske format, der skal bruges ved afsendelse af elektroniske dokumenter til denne kunde. Hvis et alternativt elektronisk format er angivet i XML-strukturopsëtningen, vil det blive brugt, hvis det aktuelle elektroniske format ikke understõttes for dokumenttypen.;
+                           DEU=Gibt den Code des elektronischen Formats an, das beim Senden elektronischer Dokumente an diesen Debitoren verwendet werden soll. Wenn in der XML-Struktur-Einrichtung ein alternatives elektronisches Format festgelegt ist, wird dieses verwendet, wenn das aktuelle elektronische Format fÅr die Belegart nicht unterstÅtzt wird.;
+                           ENU=Specifies the code of the electronic format to be used when electronic documents are sent to this customer. If an alternative electronic format is set in the XML Structure Setup, it will be used if the current electronic format is not supported for the document type.;
+                           ESP=Especifica el c¢digo del formato electr¢nico que se utilizar† cuando se env°en documentos electr¢nicos a este cliente. Si se establece un formato electr¢nico alternativo en la Configuraci¢n estructura XML, se utilizar† si el formato actual no es compatible con el tipo de documento.;
+                           FIN=MÑÑrittÑÑ sÑhkîisen muodon koodin, jota kÑytetÑÑn, kun sÑhkîisiÑ asiakirjoja lÑhetetÑÑn tÑlle asiakkaalle. Jos vaihtoehtoinen sÑhkîinen muoto on asetettu XML-rakenneasetuksissa, sitÑ kÑytetÑÑn, jos asiakirjatyyppi ei tue nykyistÑ sÑhkîistÑ muotoa.;
+                           FRA=SpÇcifie le code du format Çlectronique Ö utiliser lors de l'envoi de documents Çlectroniques Ö ce client. Si un format Çlectronique alternatif est dÇfini dans la configuration de la structure XML, il sera utilisÇ si le format Çlectronique actuel n'est pas pris en charge pour le type de document.;
+                           NLD=Geeft de code van het elektronische formaat op dat moet worden gebruikt wanneer elektronische documenten naar deze klant worden verzonden. Als een alternatief elektronisch formaat is ingesteld in de XML-structuurinstelling, wordt dit gebruikt als het huidige elektronische formaat niet wordt ondersteund voor het documenttype.;
+                           NOR=Angir koden for det elektroniske formatet som skal brukes nÜr elektroniske dokumenter sendes til denne kunden. Hvis et alternativt elektronisk format er satt i XML strukturoppsettet, vil det bli brukt dersom det gjeldende elektroniske formatet ikke stõttes for dokumenttypen.;
+                           PLK=Okreòla kod formatu elektronicznego, kt¢ry ma byÜ uæywany, gdy dokumenty elektroniczne s• wysyàane do tego nabywcy. Jeòli alternatywny format elektroniczny zostaà ustawiony w konfiguracji struktury XML, zostanie on uæyty, jeòli bieæ•cy format elektroniczny nie jest obsàugiwany dla typu dokumentu.;
+                           SVE=Anger koden fîr det elektroniska formatet som ska anvÑndas nÑr elektroniska dokument skickas till denna kund. Om ett alternativt elektroniskt format stÑlls in i XML Structure Setup kommer det att anvÑndas om det aktuella elektroniska formatet inte stîds fîr dokumenttypen.;
+                           PTG=Especifica o c¢digo do formato eletr¢nico a ser usado quando documentos eletr¢nicos s∆o enviados a este cliente. Se um formato eletr¢nico alternativo for definido na Configuraá∆o da Estrutura XML, ele ser† usado se o formato eletr¢nico atual n∆o for suportado para o tipo de documento.];
+                SourceExpr="Electronic Format";
+                OnValidate=VAR
+                             EmptyGuid@1000 : GUID;
+                           BEGIN
+                             IF Rec."Electronic Format" <> xRec."Electronic Format" THEN BEGIN
+                               "Participation GUID" := EmptyGuid;
+                               ParticipationDisplayName := '';
+                             END;
+                             ActivateFields;
+                           END;
+                            }
+
+    { 3   ;2   ;Field     ;
+                Name=Participation;
+                Lookup=Yes;
+                CaptionML=[@@@="Participation was earlier translated to DAN=Deltagelse;DEU=Teilnahme;ENU=Participation;ESP=Participaci¢n;FIN=Osallistuminen;FRA=Participation;NLD=Participation;NOR=Deltakelse;PLK=Uczestnictwo;SVE=Deltagande;PTG=Participaá∆o";
+                           DAN=Deltagelse;
+                           ENU=Send From Participation];
+                ToolTipML=[DAN=Angiver den deltagelse i Continia Delivery Network, der vil blive brugt ved afsendelse af elektroniske dokumenter til leverandõren.;
+                           DEU=Gibt die registrierte Teilnahme im Continia Delivery Network an, die beim Senden elektronischer Dokumente an den Kreditor verwendet wird.;
+                           ENU=Specifies the Continia Delivery Network registered participation that will be used when sending electronic documents to the vendor.;
+                           ESP=Especifica la participaci¢n registrada de Continia Delivery Network que se utilizar† al enviar documentos electr¢nicos al vendedor.;
+                           FIN=MÑÑrittÑÑ Continia Delivery Networkin rekisterîidyn osallistumisen, jota kÑytetÑÑn lÑhetettÑessÑ sÑhkîisiÑ asiakirjoja toimittajalle.;
+                           FRA=SpÇcifie la participation enregistrÇe Ö Continia Delivery Network qui sera utilisÇe lors de l'envoi de documents Çlectroniques au fournisseur.;
+                           NLD=Specificeert de geregistreerde deelname aan het Continia Delivery Network die zal worden gebruikt bij het verzenden van elektronische documenten naar de leverancier.;
+                           NOR=Angir den registrerte deltakelsen i Continia Delivery Network som skal brukes ved sending av elektroniske dokumenter til leverandõren.;
+                           PLK=Okreòla zarejestrowane uczestnictwo w Continia Delivery Network, kt¢re b©dzie uæywane podczas wysyàania dokument¢w elektronicznych do dostawcy.;
+                           SVE=Anger det registrerade deltagandet i Continia Delivery Network som kommer att anvÑndas nÑr elektroniska dokument skickas till leverantîren.;
+                           PTG=Especifica a participaá∆o registada no Continia Delivery Network que ser† usada para o envio dos eDocumentos para o fornecedor.];
+                SourceExpr=ParticipationDisplayName;
+                Editable=FieldsEditable;
+                OnValidate=BEGIN
+                             IF ParticipationDisplayName = '' THEN
+                               CLEAR("Participation GUID");
+                           END;
+
+                OnLookup=BEGIN
+                           EXIT(IdentifierMgt.ParticipationLookup(ElectronicFormat."Network Name",Text,ParticipationDisplayName,"Participation GUID"));
+                         END;
+                          }
+
+    { 9   ;2   ;Field     ;
+                Name=SendPurchOrdersAuto;
+                ToolTipML=[DAN=Angiver, om indkõbsordrer skal sendes automatisk, nÜr de frigives.;
+                           DEU=Gibt an, ob Einkaufsbestellungen automatisch versendet werden sollen, wenn sie freigegeben werden.;
+                           ENU=Specifies if purchase orders should be automatically sent when released.;
+                           ESP=Especifica si los pedidos de compra deben enviarse autom†ticamente cuando est†n lanzados.;
+                           FIN=MÑÑrittÑÑ, lÑhetetÑÑnkî ostotilaukset automaattisesti, kun ne vapautetaan.;
+                           FRA=SpÇcifie si les commandes de vente doivent àtre envoyÇs automatiquement lors de leur lancement.;
+                           NLD=Geeft aan of inkooporders automatisch moeten worden verzonden wanneer ze worden vrijgegeven.;
+                           NOR=Angir om bestillinger skal sendes automatisk nÜr de frigis.;
+                           PLK=Okreòla, czy zam¢wienia zakupu maj• byÜ automatycznie wysyàane po zwolnieniu.;
+                           SVE=Anger om inkîpsorder ska skickas automatiskt nÑr de slÑpps.;
+                           PTG=Especifica se os pedidos de compra devem ser enviados automaticamente quando liberados.];
+                SourceExpr="Send Purch. Orders Automat.";
+                Editable=FieldsEditable }
+
+    { 4   ;2   ;Group     ;
+                Name=VendorIdentification;
+                CaptionML=[DAN=Leverandõridentifikation;
+                           DEU=Kreditoridentifikation;
+                           ENU=Vendor Identification;
+                           ESP=Identificaci¢n proveedor;
+                           FIN=Toimittajan Tunnistus;
+                           FRA=Identification fournisseur;
+                           NLD=Identificatie van de Leverancier;
+                           NOR=Leverandõridentifikasjon;
+                           PLK=Identyfikator dostawcy;
+                           SVE=Leverantîrsidentifikation;
+                           PTG=Identificaá∆o do Fornecedor];
+                GroupType=Group }
+
+    { 6   ;3   ;Field     ;
+                Name=Type;
+                CaptionML=[DAN=Modtagertype;
+                           DEU=EmpfÑngertyp;
+                           ENU=Type;
+                           ESP=Tipo de receptor;
+                           FIN=Vastaanottimen tyyppi;
+                           FRA=Type Destinataire;
+                           ITA=Tipo;
+                           NLD=Ontvanger type;
+                           NOR=Mottaker Type;
+                           PLK=Typ odbiorcy;
+                           SVE=Mottagartyp;
+                           PTG=Tipo de Recetor];
+                SourceExpr="Vendor ID Type";
+                Editable=FieldsEditable;
+                OnValidate=BEGIN
+                             ValidateType;
+                           END;
+                            }
+
+    { 7   ;3   ;Field     ;
+                Name=VendorIdType;
+                CaptionML=[DAN=Modtager-id-type;
+                           DEU=EmpfÑnger-ID Art;
+                           ENU=Scheme ID;
+                           ESP=Tipo de ID receptor;
+                           FIN=Vastaanottimen tunniste tyyppi;
+                           FRA=Type ID destinataire;
+                           NLD=Ontvanger-ID Type;
+                           NOR=Mottaker ID Type;
+                           PLK=Typ identyfikatora odbiorcy;
+                           SVE=Mottagar-ID typ;
+                           PTG=Tipo de ID do Recetor];
+                SourceExpr=VendorIdType;
+                Editable=FieldsEditable AND VendorTypeIdEditable;
+                OnLookup=BEGIN
+                           IF NOT VendorTypeIdEditable THEN
+                             EXIT(FALSE);
+
+                           TypeIdLookup(Text);
+                         END;
+                          }
+
+    { 8   ;3   ;Field     ;
+                Name=VendorIdValue;
+                SourceExpr=VendorIdValue;
+                CaptionClass=FIELDCAPTION("Vendor ID Value");
+                Enabled=FieldsEditable AND VendorValueEditable;
+                OnValidate=BEGIN
+                             "Vendor ID Value" := '';
+                             IF "Vendor ID Type" = "Vendor ID Type"::Other THEN
+                               "Vendor ID Value" := VendorIdValue;
+                             MODIFY;
+                           END;
+                            }
+
+    { 6086220;1;Group     ;
+                CaptionML=[DAN=Export Opsëtning;
+                           DEU=Exporteinrichtung;
+                           ENU=Export Setup;
+                           ESP=Exportar configuraci¢n;
+                           FIN=Vie asetukset;
+                           FRA=ParamÇtrage exportation;
+                           NLD=Instellingen exporteren;
+                           NOR=Eksporter oppsett;
+                           PLK=Ustawienia eksportu;
+                           SVE=Exportera instÑllningar;
+                           PTG=Configuraá∆o de Exportaá∆o];
+                GroupType=Group }
+
+    { 6086221;2;Field     ;
+                SourceExpr="Use Doc. Info. SellerSupplier" }
+
+    { 10  ;    ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 11  ;1   ;Part      ;
+                Name=eDocumentsReceivingCapabilities;
+                PagePartID=Page6225620;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      ElectronicFormat@1008 : Record 6086250;
+      IdentifierMgt@1001 : Codeunit 6225603;
+      ParticipationDisplayName@1000 : Text[1024];
+      VendorIdType@1007 : Text[1024];
+      VendorIdValue@1002 : Text[1024];
+      VendorIdTypeId@1005 : Integer;
+      FieldsEditable@1010 : Boolean;
+      VendorValueEditable@1011 : Boolean;
+      VendorTypeIdEditable@1012 : Boolean;
+
+    PROCEDURE InitRecord@1(VendorNo@1000 : Code[20]);
+    VAR
+      Vendor@1001 : Record 23;
+    BEGIN
+      IF VendorNo = '' THEN
+        EXIT;
+
+      IF GET(VendorNo) THEN
+        EXIT;
+
+      INIT;
+      IF Vendor.GET(VendorNo) THEN
+        "Vendor Name" := COPYSTR(Vendor.Name,1,MAXSTRLEN("Vendor Name"));
+      INSERT;
+    END;
+
+    LOCAL PROCEDURE ValidateType@3();
+    VAR
+      Vendor@1000 : Record 23;
+      IdType@1001 : Record 6086224;
+      LocalizationMgt@1002 : Codeunit 6086235;
+      DOMgt@1003 : Codeunit 6086225;
+    BEGIN
+      IF "Vendor ID Type" <> xRec."Vendor ID Type" THEN BEGIN
+        VendorIdType := '';
+        "Vendor ID Type ID" := 0;
+        "Vendor ID Value" := '';
+
+        GetParticipantInfo;
+      END;
+
+      SetVendorFieldsEditable;
+    END;
+
+    LOCAL PROCEDURE TypeIdLookup@9(VAR Text@1000 : Text);
+    BEGIN
+      IdentifierMgt.IdTypeLookup(ElectronicFormat."Network Name",Text,"Vendor ID Type ID",VendorIdType);
+      IF "Vendor ID Type ID" <> xRec."Vendor ID Type ID" THEN BEGIN
+        "Vendor ID Value" := '';
+        VendorIdValue := '';
+      END;
+    END;
+
+    LOCAL PROCEDURE ActivateFields@11();
+    VAR
+      IdType@1000 : Record 6086224;
+    BEGIN
+      FieldsEditable := FALSE;
+      IF GetElectronicFormat THEN BEGIN
+        FieldsEditable := TRUE;
+        ParticipationDisplayName := IdentifierMgt.GetParticipationDisplayName("Participation GUID");
+      END;
+
+      IF "Vendor ID Type ID" <> 0 THEN
+        IdType.GET("Vendor ID Type ID");
+
+      VendorIdType := IdType."Scheme ID";
+
+      SetVendorFieldsEditable;
+    END;
+
+    LOCAL PROCEDURE GetElectronicFormat@15() : Boolean;
+    BEGIN
+      IF (ElectronicFormat.Code <> "Electronic Format") THEN
+        IF ElectronicFormat.GET("Electronic Format") THEN
+          EXIT(TRUE)
+        ELSE
+          EXIT(FALSE);
+
+      EXIT(ElectronicFormat.Code <> '');
+    END;
+
+    LOCAL PROCEDURE GetParticipantInfo@6();
+    VAR
+      IDType@1000 : Record 6086224;
+    BEGIN
+      IF NOT GetElectronicFormat THEN
+        EXIT;
+
+      IdentifierMgt.GetVendorParticipantInfo(Rec,VendorIdTypeId,VendorIdValue);
+      IF IDType.GET(VendorIdTypeId) THEN
+        VendorIdType := IDType."Scheme ID";
+    END;
+
+    LOCAL PROCEDURE SetVendorFieldsEditable@8();
+    BEGIN
+      VendorTypeIdEditable := "Vendor ID Type" = "Vendor ID Type"::Other;
+      VendorValueEditable := "Vendor ID Type" = "Vendor ID Type"::Other;
+    END;
+
+    LOCAL PROCEDURE UpdateFactbox@4();
+    VAR
+      TempPartProfRelCache@1000 : TEMPORARY Record 6225620;
+      ReceiverIdType@1002 : Record 6086224;
+      ParticipCacheMgt@1001 : Codeunit 6225522;
+      ReceiverIdTypeSystemId@1004 : Integer;
+      ReceiverIdValue@1003 : Text;
+    BEGIN
+      TempPartProfRelCache.RESET;
+      TempPartProfRelCache.DELETEALL;
+      IdentifierMgt.GetVendorParticipantInfo(Rec,ReceiverIdTypeSystemId,ReceiverIdValue);
+      IF ReceiverIdType.GET(ReceiverIdTypeSystemId) THEN
+        ParticipCacheMgt.LookupParticipationProfileRelationsFromCache(ReceiverIdType."System ID",ReceiverIdValue,TempPartProfRelCache);
+      CurrPage.eDocumentsReceivingCapabilities.PAGE.SetCacheSelection(TempPartProfRelCache);
+    END;
+
+    LOCAL PROCEDURE UpdateEDocReceivingCapabilities@5();
+    VAR
+      ReceiverIdType@1004 : Record 6086224;
+      ParticipCacheMgt@1003 : Codeunit 6225522;
+      ReceiverIdTypeSystemId@1002 : Integer;
+      ReceiverIdValue@1000 : Text;
+    BEGIN
+      IdentifierMgt.GetVendorParticipantInfo(Rec,ReceiverIdTypeSystemId,ReceiverIdValue);
+      IF ReceiverIdType.GET(ReceiverIdTypeSystemId) THEN
+        ParticipCacheMgt.UpdateSingleParticipationCache(ReceiverIdType."System ID",ReceiverIdValue);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,229 @@
+OBJECT Table 6175302 CDO Log Attachment
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-11-24;
+    Time=16:06:41;
+    Version List=CDOW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    OnInsert=VAR
+               DOSetup@1000 : Record 6175281;
+               DOLog@1001 : Record 6175273;
+             BEGIN
+               DOSetup.GET;
+               CASE DOSetup."Log Storage Type" OF
+                 DOSetup."Log Storage Type"::"File System":
+                   MoveToFilesystem(DOLog,DOSetup."Log Archive Path",TRUE); // DOLog is required but not used OnInsert in 'MoveToFilesystem'
+                 DOSetup."Log Storage Type"::"Azure Blob Storage":
+                   MoveToAzureBlob(DOLog,TRUE); // DOLog is required but not used OnInsert in 'MoveToAzureBlob'
+               END;
+             END;
+
+    CaptionML=;
+    LookupPageID=Page6175433;
+    DrillDownPageID=Page6175433;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Log Entry No.       ;Integer       ;TableRelation="CDO E-Mail Log";
+                                                   CaptionML=[DAN=Log l›benr.;
+                                                              DEU=Protokoll Posten Nr.;
+                                                              ENU=Log Entry No.;
+                                                              ESP=N£mero de entrada de registro.;
+                                                              FRA=Journal nø s‚quence;
+                                                              NLD=Logboekinvoer nr.;
+                                                              NOR=Logg l›penr.;
+                                                              SVE=Loggpost nr.] }
+    { 2   ;   ;Entry No.           ;Integer       ;CaptionML=[DAN=L›benr.;
+                                                              DEU=Eintrag Nr.;
+                                                              ENU=Entry No.;
+                                                              ESP=N§ mov.;
+                                                              FRA=Nø ‚criture;
+                                                              NLD=Volgnr.;
+                                                              NOR=L›penr.;
+                                                              SVE=Transaktionsnr.] }
+    { 10  ;   ;File Name           ;Text250       ;CaptionML=[DAN=Filnavn;
+                                                              DEU=Dateiname;
+                                                              ENU=File Name;
+                                                              ESP=Nombre archivo;
+                                                              FRA=Nom fichier;
+                                                              NLD=Bestandsnaam;
+                                                              NOR=Fil navn;
+                                                              SVE=Filnamn] }
+    { 12  ;   ;Attachment          ;BLOB          ;CaptionML=[DAN=Vedh‘fted fil;
+                                                              DEU=Anhang;
+                                                              ENU=Attachment;
+                                                              ESP=Archivo adjunto;
+                                                              FRA=PiŠce jointe;
+                                                              NLD=Bijlage;
+                                                              NOR=Vedlegg;
+                                                              SVE=Bilaga] }
+  }
+  KEYS
+  {
+    {    ;Log Entry No.,Entry No.                 ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      FileExists@1000 : TextConst 'DAN=Fil %1 findes allerede.;DEU=Datei %1 existiert bereits.;ENU=File %1 already exists.;ESP=Ya existe el archivo %1.;FRA=Fichier %1 existe d‚j….;NLD=Bestand %1 bestaat al.;NOR=Fil %1 finnes allerede.;SVE=Filen %1 finns redan.';
+      AzureBlobStorage@1001 : Codeunit 6175352;
+      SaveFileText@1003 : TextConst 'DAN=Gem vedh‘ftet fil.;DEU=Anhang speichern.;ENU=Save attachment.;ESP=Save attachment.;FRA=Enregistrer la piŠce jointe.;NLD=Bijlage opslaan.;NOR=Lagre vedlegg.;SVE=Spara bilaga.';
+      AllFilesDescriptionTxt@1004 : TextConst '@@@="{Split=r''\|''}{Locked=s''1''}";DAN=Alle Filer (*.*)|*.*;DEU=Alle Dateien (*.*)|*.*;ENU=All Files (*.*)|*.*;ESP=All Files (*.*)|*.*;FRA=Tous les fichiers (*.*)|*.*;NLD=Alle bestanden (*.*)|*.*;NOR=Alle filer (*.*)|*.*;SVE=Alla filer (*.*)|*.*';
+
+    [External]
+    PROCEDURE GetLogFileName@1(FilePath@1000 : Text) ReturnValue : Text;
+    VAR
+      FileMgt@1001 : Codeunit 419;
+      FileExtension@1002 : Text;
+    BEGIN
+      FileExtension := FileMgt.GetExtension("File Name");
+      IF (FileExtension = '') THEN
+        FileExtension := 'pdf';
+
+      ReturnValue := STRSUBSTNO('%1-%2.%3',"Log Entry No.","Entry No.",FileExtension);
+
+      IF FilePath <> '' THEN
+        ReturnValue := STRSUBSTNO('%1%2',FilePath,ReturnValue); // Prefix with the specified filepath
+    END;
+
+    [External]
+    PROCEDURE MoveToDatabase@3(DOLogToLoadFrom@1000 : Record 6175273);
+    BEGIN
+      TESTFIELD("Log Entry No.", DOLogToLoadFrom."Entry No.");
+
+      // Check if the attachment is already stored in Azure Blob Storage
+      IF DOLogToLoadFrom."Stored At" = DOLogToLoadFrom."Stored At"::Database THEN
+          EXIT; // Log is already stored in the database
+
+      LoadAttachementData(DOLogToLoadFrom);
+
+      IF NOT Attachment.HASVALUE THEN
+          EXIT;
+
+      MODIFY();
+    END;
+
+    [External]
+    PROCEDURE MoveToFilesystem@8(DOLogToLoadFrom@1003 : Record 6175273;FilePath@1001 : Text;OnInsert@1002 : Boolean);
+    VAR
+      Filename@1000 : Text;
+    BEGIN
+      IF NOT OnInsert THEN BEGIN
+        TESTFIELD("Log Entry No.", DOLogToLoadFrom."Entry No.");
+
+        // Check if the attachment is already stored in Filesystem
+        IF DOLogToLoadFrom."Stored At" = DOLogToLoadFrom."Stored At"::"File System" THEN
+          EXIT; // Log is already stored in Azure Blob Storage
+
+        LoadAttachementData(DOLogToLoadFrom);
+      END;
+
+      IF NOT Attachment.HASVALUE THEN
+        EXIT;
+
+      Attachment.EXPORT(GetLogFileName(FilePath));
+      CLEAR(Attachment);
+
+      IF NOT OnInsert THEN
+        MODIFY;
+    END;
+
+    [External]
+    PROCEDURE MoveToAzureBlob@7(DOLogToLoadFrom@1000 : Record 6175273;OnInsert@1001 : Boolean);
+    BEGIN
+      IF NOT OnInsert THEN BEGIN
+        TESTFIELD("Log Entry No.", DOLogToLoadFrom."Entry No.");
+
+        // Check if the attachment is already stored in Azure Blob Storage
+        IF DOLogToLoadFrom."Stored At" = DOLogToLoadFrom."Stored At"::"Azure Blob Storage" THEN
+          EXIT; //  Log is already stored in Azure Blob Storage
+
+        LoadAttachementData(DOLogToLoadFrom);
+      END;
+
+      IF NOT Attachment.HASVALUE THEN
+        EXIT;
+
+      AzureBlobStorage.SaveFile(GetLogFileName(''), Attachment);
+      CLEAR(Attachment);
+
+      IF NOT OnInsert THEN
+        MODIFY;
+    END;
+
+    [External]
+    PROCEDURE LoadAttachementData@5(DOLog@1002 : Record 6175273);
+    VAR
+      DOTempBlob@1000 : TEMPORARY Record 6175296;
+      DOFile@1001 : Record 6175301;
+      Filename@1003 : Text;
+    BEGIN
+      TESTFIELD("Log Entry No.", DOLog."Entry No.");
+
+      CASE DOLog."Stored At" OF
+        DOLog."Stored At"::Database:
+          CALCFIELDS(Attachment);
+        DOLog."Stored At"::"Azure Blob Storage":
+          BEGIN
+            IF AzureBlobStorage.FileExists(GetLogFileName('')) THEN BEGIN
+                AzureBlobStorage.LoadFile(GetLogFileName(''), DOTempBlob);
+                Attachment := DOTempBlob.Blob;
+            END ELSE
+                CLEAR(Attachment);
+          END;
+        DOLog."Stored At"::"File System":
+          BEGIN
+            Filename := GetLogFileName(DOLog."File Path");
+            IF EXISTS(Filename) THEN
+               Attachment.IMPORT(Filename)
+            ELSE
+              CLEAR(Attachment);
+          END;
+        ELSE
+          CALCFIELDS(Attachment);
+      END;
+    END;
+
+    [External]
+    PROCEDURE DeleteAttachmentData@6(DOLog@1000 : Record 6175273);
+    VAR
+      Filename@1001 : Text;
+    BEGIN
+      TESTFIELD("Log Entry No.", DOLog."Entry No.");
+
+      CASE DOLog."Stored At" OF
+        DOLog."Stored At"::Database:
+          CLEAR(Attachment);
+        DOLog."Stored At"::"Azure Blob Storage":
+          AzureBlobStorage.DeleteFile(GetLogFileName(''));
+        ELSE BEGIN // File System
+          Filename := GetLogFileName(DOLog."File Path");
+          IF EXISTS(Filename) THEN BEGIN
+            ERASE(Filename);
+          END;
+        END;
+      END;
+    END;
+
+    PROCEDURE SaveAttachment@2();
+    VAR
+      DOLog@1001 : Record 6175273;
+      ReadStream@1000 : InStream;
+    BEGIN
+      DOLog.GET("Log Entry No.");
+      LoadAttachementData(DOLog);
+      Attachment.CREATEINSTREAM(ReadStream);
+      DOWNLOADFROMSTREAM(ReadStream,SaveFileText,'',AllFilesDescriptionTxt,"File Name");
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

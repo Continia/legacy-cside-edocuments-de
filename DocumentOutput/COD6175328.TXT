@@ -1,0 +1,75 @@
+OBJECT Codeunit 6175328 CDO Conversion
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=15:33:42;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      GlobalErrorMessage@1000 : Text;
+      ErrorTextToInteger@1001 : TextConst 'DAN=%1 kan ikke konverteres til et heltal.;DEU=Text ''%1'' kann nicht in eine Ganzzahl konvertiert werden.;ENU=Can''t convert text ''%1'' to an integer.;ESP=No se puede convertir el texto "%1" en un n£mero entero.;FRA=Impossible de convertir ''%1'' en nombre entier.;NLD=Kan tekst ''%1'' niet converteren naar een integer.;NOR=Kan ikke konvertere tekst ''%1'' til heltall.;SVE=Det g†r inte att konvertera %1till ett datum.';
+      ErrorTextToDate@1002 : TextConst 'DAN=%1 kan ikke konverteres til en dato.;DEU=''%1'' kann nicht in ein Datum konvertiert werden.;ENU=Can''t convert ''%1'' to a date.;ESP=No se puede convertir "%1" en una fecha.;FRA=Impossible de convertir ''%1'' en date.;NLD=Kan ''%1'' niet converteren naar een datum.;NOR=Kan ikke konvertere %1 til en dato.;SVE=Det g†r inte att konvertera%1till ett datum.';
+
+    [External]
+    PROCEDURE TextToInteger@3(InputText@1000 : Text) ReturnValue : Integer;
+    BEGIN
+      IF NOT EVALUATE(ReturnValue, InputText) THEN
+        ShowError(STRSUBSTNO(ErrorTextToInteger, InputText));
+    END;
+
+    [External]
+    PROCEDURE TextToDate@4(DateString@1000 : Text) : Date;
+    VAR
+      Day@1001 : Integer;
+      Month@1002 : Integer;
+      Year@1003 : Integer;
+    BEGIN
+      IF DateString = '' THEN
+        EXIT(0D);
+
+      SetError(STRSUBSTNO(ErrorTextToDate, DateString));
+
+      Day := TextToInteger(COPYSTR(DateString,9,2));
+      Month := TextToInteger(COPYSTR(DateString,6,2));
+      Year := TextToInteger(COPYSTR(DateString,1,4));
+
+      ClearError();
+
+      EXIT(DMY2DATE(Day, Month, Year));
+    END;
+
+    [External]
+    PROCEDURE SetError@1(ErrorText@1000 : Text);
+    BEGIN
+      GlobalErrorMessage := ErrorText;
+    END;
+
+    [External]
+    PROCEDURE ClearError@6();
+    BEGIN
+      GlobalErrorMessage := '';
+    END;
+
+    LOCAL PROCEDURE ShowError@2(ErrorMessage@1000 : Text);
+    BEGIN
+      IF GlobalErrorMessage <> '' THEN
+        ErrorMessage := GlobalErrorMessage;
+
+      ClearError();
+      ERROR(ErrorMessage);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

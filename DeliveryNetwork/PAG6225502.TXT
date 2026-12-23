@@ -1,0 +1,1326 @@
+OBJECT Page 6225502 CTS-CDN XML Struct. Temp. View
+{
+  OBJECT-PROPERTIES
+  {
+    Date=23-08-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=XML-strukturoversigt;
+               DEU=XML-Strukturansicht;
+               ENU=XML Structure View;
+               ESP=Vista estructura XML;
+               FIN=XML RakennenÑkymÑ;
+               FRA=Vue structure XML;
+               NLD=XML Structuur Weergave;
+               NOR=XML-strukturoversikt;
+               PLK=Widok struktury XML;
+               SVE=XML-strukturvy;
+               PTG=Vista da estrutura XML];
+    SaveValues=Yes;
+    SourceTable=Table6225501;
+    DelayedInsert=Yes;
+    SourceTableView=SORTING(Sequence)
+                    ORDER(Ascending);
+    PageType=Worksheet;
+    UsageCategory=Administration;
+    SourceTableTemporary=Yes;
+    PromotedActionCategoriesML=[@@@=Please only translate "Indentation" as the first three values are standard values of the Promoted Action Categories.;
+                                DAN=Ny,Proces,Rapport,Indrykning;
+                                DEU=Neu,Verarbeiten,Bericht,EinrÅckung;
+                                ENU=New,Process,Report,Indentation;
+                                ESP=Nuevo,Procesar,Informe,Sangr°a;
+                                FIN=Uusi,Prosessi,Raportti,Sisennys;
+                                FRA=Nouveau,Traiter,êtat,êchancrure;
+                                NLD=Nieuw,Verwerken,Rapport,Inspringen;
+                                NOR=Ny, Prosess, Rapport, Innrykk;
+                                PLK=Nowy,Przetwarzanie,Raport,Wci©cie;
+                                SVE=Ny,Bearbeta,Rapport,Indrag;
+                                PTG=Novo, Processo, Relat¢rio, Recuo];
+    OnOpenPage=BEGIN
+                 UpdateView();
+               END;
+
+    OnAfterGetRecord=VAR
+                       LineBold@1001 : Boolean;
+                       LineRed@1000 : Boolean;
+                     BEGIN
+                       LineBold := Type = Type::NodeList;
+                       LineRed := NodeIsNotMapped();
+                       FieldStyleExpr := GetStyleExpr(LineBold,LineRed);
+                       NodeFriendlyName := GetName();
+                       NodeExampleValue := GetExampleValue();
+                       NodeDescription := GetDescription();
+                       StructureEntryIsDependency := StructureCode <> Rec.Code;
+                     END;
+
+    OnModifyRecord=BEGIN
+                     HandleModify()
+                   END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           UpdateView();
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 8       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 27      ;1   ;Action    ;
+                      Name=AdvancedMapping;
+                      CaptionML=[DAN=Avancerede mapninger;
+                                 DEU=Erweiterte Zuordnungen;
+                                 ENU=Advanced Mappings;
+                                 ESP=Asignaci¢n avanzada;
+                                 FIN=Kehitetty Kohdistus;
+                                 FRA=Correspondance avancÇe;
+                                 NLD=Geavanceerde Mapping;
+                                 NOR=Avansert mappinger;
+                                 PLK=Zaawansowane mapowania;
+                                 SVE=Avancerade mappningar;
+                                 PTG=Mapeamento Avanáado];
+                      ToolTipML=[DAN=èbner de avancerede koblingsregler for XML-noden og eDokument tabelstruktur.;
+                                 DEU=ôffnet die erweiterten Zuordnungsregeln fÅr den XML-Knoten und die eDocument-Tabellenstruktur.;
+                                 ENU=Opens the advanced mapping rules for the XML node and the eDocument table structure.;
+                                 ESP=Abre reglas de asignaci¢n avanzadas para la estructura de tablas de nodos XML y eDocumentos.;
+                                 FIN=Avaa XML-solmun ja eDokumentti Taulukkorakenteen edistyneet kohdistussÑÑnnît.;
+                                 FRA=Ouvre les rägles de correspondance avancÇes pour la structure du noud XML et de la table e-Document.;
+                                 NLD=Opent geavanceerde Mappingsregels voor het XML Knooppunt- en de eDocument Tabel Structuur.;
+                                 NOR=èpner avanserte kartleggingsregler for XML-node og eDokument tabellstruktur.;
+                                 PLK=Otwiera reguày zaawansowanych mapowa‰ dla w©zàa XML i struktury tabeli e-dokumentu.;
+                                 SVE=ôppnar avancerade mappningsregler fîr XML-nod och eDokument-tabellstruktur.;
+                                 PTG=Abre as regras de mapeamento avanáadas para o n¢ XML e a estrutura da tabela do eDocumento.];
+                      RunObject=Page 6225506;
+                      RunPageLink=Related Entry ID=FIELD(Entry ID);
+                      Promoted=Yes;
+                      Image=MapAccounts;
+                      PromotedCategory=Process }
+      { 26      ;1   ;Action    ;
+                      Name=StructureRules;
+                      CaptionML=[DAN=Valideringsregler;
+                                 DEU=Validierungsregeln;
+                                 ENU=Validation Rules;
+                                 ESP=Reglas de validaci¢n;
+                                 FIN=ValidointisÑÑnnît;
+                                 FRA=Rägles de validation;
+                                 NLD=Validatieregels;
+                                 NOR=Valideringsregler;
+                                 PLK=Reguày poprawnoòci;
+                                 SVE=Valideringsregler;
+                                 PTG=Regra de validaá∆o];
+                      ToolTipML=[DAN=èbner liste med eDokument valideringsregler for XML-strukturen.;
+                                 DEU=ôffnet eine Liste mit eDokument-Validierungsregeln fÅr den XML-Struktureintrag.;
+                                 ENU=Opens a list of eDocument validation rules for the XML structure entry.;
+                                 ESP=Abre una lista de reglas de validaci¢n de eDocumentos para la entrada de estructura XML.;
+                                 FIN=Avaa luettelon eDokumentin vahvistussÑÑnnîistÑ XML-rakennemerkinnÑlle.;
+                                 FRA=Ouvre une liste de rägles de validation e-Document pour l'entrÇe de structure XML.;
+                                 NLD=Opent een lijst met eDocument validatieregels voor de XML Structuurinvoer.;
+                                 NOR=èpner en liste over eDokument valideringsregler for XML-struktur posten.;
+                                 PLK=Otwiera list© reguà poprawnoòci e-dokumentu dla zapisu struktury XML.;
+                                 SVE=ôppnar en lista med eDokument-valideringsregler fîr XML-strukturposten.;
+                                 PTG=Abre uma lista de regras de validaá∆o de eDocumentos para a entrada da estrutura XML.];
+                      RunObject=Page 6225505;
+                      RunPageView=WHERE(Type=CONST(Rule));
+                      RunPageLink=Related Entry ID=FIELD(Entry ID);
+                      Promoted=Yes;
+                      Image=ViewCheck;
+                      PromotedCategory=Process }
+      { 25      ;1   ;Action    ;
+                      Name=CodeLists;
+                      CaptionML=[DAN=Kodelister;
+                                 DEU=Codelisten;
+                                 ENU=Code Lists;
+                                 ESP=Listas c¢digos;
+                                 FIN=Koodiluettelot;
+                                 FRA=Listes codes;
+                                 NLD=Codelijsten;
+                                 NOR=Kodelister;
+                                 PLK=Listy kod¢w;
+                                 SVE=Kodlistor;
+                                 PTG=Lista de c¢digos];
+                      ToolTipML=[DAN=èbner liste med kodelister for XML-strukturen.;
+                                 DEU=ôffnet eine Liste von Codelisten fÅr den XML-Struktureintrag.;
+                                 ENU=Opens a list of codelists for the XML structure entry.;
+                                 ESP=Abre una lista de listas de c¢digos para la entrada de estructura XML.;
+                                 FIN=Avaa luettelon koodiluetteloista XML-rakennemerkinnÑlle.;
+                                 FRA=Ouvre une liste de code pour l'entrÇe de structure XML.;
+                                 NLD=Opent een lijst met Codelijsten voor de XML Structuuringaves.;
+                                 NOR=èpner en liste over kodelister for XML-struktur posten.;
+                                 PLK=Otwiera list© kod¢w dla zapisu struktury XML.;
+                                 SVE=ôppnar en lista med kodlistor fîr XML-strukturposten.;
+                                 PTG=Abre uma lista de listas de c¢digos para o movimento da estrutura XML.];
+                      RunObject=Page 6225505;
+                      RunPageView=WHERE(Type=FILTER(CodeList));
+                      RunPageLink=Related Entry ID=FIELD(Entry ID);
+                      Promoted=Yes;
+                      Image=CodesList;
+                      PromotedCategory=Process }
+      { 24      ;1   ;Action    ;
+                      Name=Examples;
+                      CaptionML=[DAN=Vërdieksempler;
+                                 DEU=Wertbeispiele;
+                                 ENU=Value Examples;
+                                 ESP=Ejemplos de valores;
+                                 FIN=ArvoesimerkkejÑ;
+                                 FRA=Exemples de valeurs;
+                                 NLD=Waarde voorbeelden;
+                                 NOR=Verdieksempler;
+                                 PLK=Przykàady wartoòci;
+                                 SVE=VÑrdeexempel;
+                                 PTG=Exemplos de valores];
+                      ToolTipML=[DAN=èbner liste med eksempler for vërdierne for den aktuelle XML-strukturnode.;
+                                 DEU=ôffnet eine Liste mit Beispielen fÅr die Werte des aktuellen XML-Strukturknotens.;
+                                 ENU=Opens a list of examples for the values of the current the XML structure node.;
+                                 ESP=Abre una lista de ejemplos para los valores del nodo de estructura XML actual.;
+                                 FIN=Avaa luettelon esimerkkejÑ nykyisen XML-rakennesolmun arvoista.;
+                                 FRA=Ouvre une liste d'exemples pour les valeurs du noud de structure XML actuel.;
+                                 NLD=Opent een lijst met voorbeelden voor de waarden van het huidige XML Structuur Knooppunt.;
+                                 NOR=èpner en liste med eksempler for verdiene til den gjeldende XML-strukturnoden.;
+                                 PLK=Otwiera list© przykàad¢w wartoòci bieæ•cego w©zàa struktury XML.;
+                                 SVE=ôppnar en lista med exempel fîr vÑrdena fîr den aktuella XML-strukturnoden.;
+                                 PTG=Abre uma lista de exemplos para os valores do n¢ atual da estrutura XML.];
+                      RunObject=Page 6225505;
+                      RunPageView=WHERE(Type=CONST(Example));
+                      RunPageLink=Related Entry ID=FIELD(Entry ID);
+                      Promoted=Yes;
+                      Image=SerialNo;
+                      PromotedCategory=Process }
+      { 21      ;1   ;Action    ;
+                      Name=eTable Field Configuration;
+                      CaptionML=[DAN=eDocument feltkonfiguration;
+                                 DEU=eDokument Feldkonfiguration;
+                                 ENU=eDocument Field Configuration;
+                                 ESP=Configuraci¢n campo eDocumento;
+                                 FIN=eDokumentin KentÑn MÑÑritys;
+                                 FRA=Configuration champ e-Document;
+                                 NLD=eDocument Veld Configuratie;
+                                 NOR=eDokument feltkonfigurasjon;
+                                 PLK=Konfiguracja pola e-dokumentu;
+                                 SVE=eDokument fÑltkonfiguration;
+                                 PTG=Configuraá∆o do campo do Documento eletr¢nico];
+                      ToolTipML=[DAN=èbner konfiguration af eDokument tabelfelter. Denne konfiguration bruges til at forbedre brugeroplevelsen.;
+                                 DEU=ôffnet die Konfiguration des eDokument-Tabellenfelds. Diese Konfiguration wird verwendet, um die Benutzererfahrung zu verbessern.;
+                                 ENU=Opens eDocument Table Field configuration. This configuration is used to enhance user experience.;
+                                 ESP=Abre la configuraci¢n de campos de tabla de eDocumento. Esta configuraci¢n se utiliza para mejorar la experiencia de usuario.;
+                                 FIN=Avaa eDokumentin Taulu KentÑn mÑÑritykset. TÑtÑ kokoonpanoa kÑytetÑÑn kÑyttîkokemuksen parantamiseen.;
+                                 FRA=Ouvre la configuration du champ de table e-Document. Cette configuration est utilisÇe pour amÇliorer l'expÇrience utilisateur.;
+                                 NLD=Opent de eDocument Tabel Veldconfiguratie. Deze configuratie wordt gebruikt om de gebruikerservaring te verbeteren.;
+                                 NOR=èpner konfigurasjon av eDokument tabellfelter. Denne konfiguration brukes til Ü forbedre brukeropplevelsen.;
+                                 PLK=Otwiera konfiguracj© pola tabeli e-dokumentu. Konfiguracja umoæliwia popraw© komfortu pracy uæytkownika.;
+                                 SVE=ôppnar fÑltkonfiguration fîr eDokumenttabell. Denna konfiguration anvÑnds fîr att fîrbÑttra anvÑndarupplevelsen.;
+                                 PTG=Abre a configuraá∆o do campo da tabela do eDocumento. Esta configuraá∆o Ç usada para aprimorar a experiància do utilizador.];
+                      RunObject=Page 6225507;
+                      Image=Setup }
+      { 9       ;1   ;ActionGroup;
+                      Name=Functions;
+                      CaptionML=[DAN=Funktioner;
+                                 DEU=Funktionen;
+                                 ENU=Functions;
+                                 ESP=Funciones;
+                                 FIN=Toiminnot;
+                                 FRA=Fonctions;
+                                 NLD=Functies;
+                                 NOR=Funksjoner;
+                                 PLK=Funkcje;
+                                 SVE=Funktioner;
+                                 PTG=Funá‰es] }
+      { 10      ;2   ;Action    ;
+                      Name=MoveLeft;
+                      CaptionML=[DAN=Flyt til venstre;
+                                 DEU=Nach Links bewegen;
+                                 ENU=Move Left;
+                                 ESP=Mover a la izquierda;
+                                 FIN=Siirry Vasemmalle;
+                                 FRA=Se dÇplacer Ö gauche;
+                                 NLD=Naar Links;
+                                 NOR=GÜ til venstre;
+                                 PLK=Przesu‰ w lewo;
+                                 SVE=Flytta vÑnster;
+                                 PTG=Mova para a esquerda];
+                      ToolTipML=[DAN=Flytter XML-noden uden for dens aktuelle position i XML-hierarkiet.;
+                                 DEU=Verschiebt den XML-Knoten au·erhalb seiner aktuellen Position in der XML-Hierarchie.;
+                                 ENU=Moves the XML node outside of its current position in the XML hierarchy.;
+                                 ESP=Mueve el nodo XML fuera de su posici¢n actual en la jerarqu°a XML.;
+                                 FIN=SiirtÑÑ XML-solmun sen nykyisen sijainnin ulkopuolelle XML-hierarkiassa.;
+                                 FRA=DÇplace le noud XML en dehors de sa position actuelle dans la hiÇrarchie XML.;
+                                 NLD=Verplaatst het XML Knooppunt buiten zijn huidige positie in de XML hiârarchie.;
+                                 NOR=Flytter XML-noden utenfor gjeldende posisjon i XML-hierarkiet.;
+                                 PLK=Przenosi w©zeà XML poza jego bieæ•c• pozycj© w hierarchii XML.;
+                                 SVE=Flyttar XML-noden utanfîr dess nuvarande position i XML-hierarkin.;
+                                 PTG=Move o n¢ XML para fora de sua posiá∆o atual na hierarquia XML.];
+                      Promoted=Yes;
+                      Enabled=NOT StructureEntryIsDependency;
+                      Image=PreviousRecord;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 MoveTreeBranch(FALSE);
+                               END;
+                                }
+      { 11      ;2   ;Action    ;
+                      Name=MoveRight;
+                      CaptionML=[DAN=Flyt til hõjre;
+                                 DEU=Nach Rechts bewegen;
+                                 ENU=Move Right;
+                                 ESP=Mover a la derecha;
+                                 FIN=Siirry Oikealle;
+                                 FRA=DÇplacer Ö droite;
+                                 NLD=Naar Rechts;
+                                 NOR=Flytt til hõyre;
+                                 PLK=Przesu‰ w prawo;
+                                 SVE=Flytta hîger;
+                                 PTG=Mover para a direita];
+                      ToolTipML=[DAN=Flytter XML-noden ind i noden ovenfor og ëndrer dermed dens plads i XML-hierarkiet.;
+                                 DEU=Verschiebt den XML-Knoten innerhalb des darÅber liegenden Knotens und Ñndert dadurch seine Position in der XML-Hierarchie.;
+                                 ENU=Moves the XML node inside the node above, and by this changing its place in the XML hierarchy.;
+                                 ESP=Mueve el nodo XML dentro del nodo anterior y, al hacerlo, cambia su lugar en la jerarqu°a XML.;
+                                 FIN=SiirtÑÑ XML-solmun yllÑ olevan solmun sisÑllÑ ja muuttaa siten sen paikkaa XML-hierarkiassa.;
+                                 FRA=DÇplace le noud XML Ö l'intÇrieur du noud qui prÇcäde et change ainsi sa place dans la hiÇrarchie XML.;
+                                 NLD=Verplaatst het XML Knooppunt binnen het Knooppunt erboven en verandert hierdoor zijn plaats in de XML hiârarchie.;
+                                 NOR=Flytter XML-noden inne i noden ovenfor, og endrer ved dette sin plass i XML-hierarkiet.;
+                                 PLK=Przenosi w©zeà XML wewn•trz w©zàa powyæej, zmieniaj•c tym samym jego miejsce w hierarchii XML.;
+                                 SVE=Flyttar XML-noden inuti noden ovan och Ñndrar dÑrmed sin plats i XML-hierarkin.;
+                                 PTG=Move o n¢ XML para dentro do n¢ acima, alterando assim seu lugar na hierarquia XML.];
+                      Promoted=Yes;
+                      Enabled=NOT StructureEntryIsDependency;
+                      Image=NextRecord;
+                      PromotedCategory=Category4;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 MoveTreeBranch(TRUE);
+                               END;
+                                }
+      { 14      ;2   ;Action    ;
+                      Name=CloneEntry;
+                      CaptionML=[DAN=Kopier;
+                                 DEU=Kopieren;
+                                 ENU=Copy;
+                                 ESP=Copiar;
+                                 FIN=Kopioi;
+                                 FRA=Copier;
+                                 NLD=Kopiâren;
+                                 NOR=Kopi;
+                                 PLK=Kopia;
+                                 SVE=Kopiera;
+                                 PTG=Copiar];
+                      ToolTipML=[DAN=Kopierer posten og tilfõjer den efter den aktuelle.;
+                                 DEU=Kopiert den Eintrag und fÅgt ihn hinter dem aktuellen ein.;
+                                 ENU=Copies the entry and adds it after the current one.;
+                                 ESP=Copia la entrada y la agrega despuÇs de la actual.;
+                                 FIN=Kopioi merkinnÑn ja lisÑÑ sen nykyisen jÑlkeen.;
+                                 FRA=Copie l'entrÇe et l'ajoute apräs l'entrÇe actuelle.;
+                                 NLD=Kopieert de ingave en voegt het toe na de huidige ingave.;
+                                 NOR=Kopierer posten og legger den til etter den aktuelle.;
+                                 PLK=Kopiuje zapis i dodaje go po bieæ•cym.;
+                                 SVE=Kopierar posten och lÑgger till den efter den aktuella.;
+                                 PTG=Copia o movimento e adiciona-o ap¢s o atual.];
+                      Enabled=NOT StructureEntryIsDependency;
+                      Image=Copy;
+                      OnAction=BEGIN
+                                 CloneXmlStructureEntry();
+                               END;
+                                }
+      { 23      ;2   ;Action    ;
+                      Name=MapToEBillingTables;
+                      CaptionML=[DAN=Kopling til eDokument tabeller;
+                                 DEU=eDokumenttabellen zuordnen;
+                                 ENU=Map to eDocument Tables;
+                                 ESP=Asignar a tablas de eDocumentos;
+                                 FIN=Kohdistus eDokumentti Taulukoihin;
+                                 FRA=Mapper vers des tables e-Document;
+                                 NLD=Toewijzen aan eDocument Tabellen;
+                                 NOR=Kobling til eDokument tabeller;
+                                 PLK=Mapuj do tabel e-dokument¢w;
+                                 SVE=Mappa till eDokumenttabeller;
+                                 PTG=Mapear para tabelas de eDocumentos];
+                      ToolTipML=[DAN=Tilknytter automatisk alle aktuelle XML-strukturnoder til eDokument tabeller ved hjëlp af standardkonfigurationen.;
+                                 DEU=Ordnet mithilfe der Standardkonfiguration automatisch alle aktuellen XML-Strukturknoten den eDokument-Tabellen zu.;
+                                 ENU=Automatically maps all current XML structure nodes to eDocument tables using the default configuration.;
+                                 ESP=Asigna autom†ticamente todos los nodos de la estructura XML actual a tablas de eDocumentos utilizando la configuraci¢n predeterminada.;
+                                 FIN=Kohdista automaattisestii kaikki nykyiset XML-rakenteen solmut eDokumentit Taulukoihin oletuskokoonpanon avulla.;
+                                 FRA=Mappe automatiquement tous les nouds de structure XML actuels aux tables e-Document en utilisant la configuration par dÇfaut.;
+                                 NLD=Wijst automatisch alle huidige XML Structuur Knooppunten toe aan eDocument Tabellen met behulp van de standaardconfiguratie.;
+                                 NOR=Tilordner automatisk alle gjeldende XML-strukturnoder til eDokument tabeller ved Ü bruke standardkonfigurasjonen.;
+                                 PLK=Automatycznie mapuje wszystkie bieæ•ce w©zày struktury XML na tabele e-Dokument przy uæyciu konfiguracji domyòlnej.;
+                                 SVE=Mappar automatiskt alla aktuella XML-strukturnoder till eDokument-tabeller med standardkonfigurationen.;
+                                 PTG=Mapeia automaticamente todos os n¢s da estrutura XML atuais para tabelas de eDocumentos usando a configuraá∆o padr∆o.];
+                      Enabled=NOT StructureEntryIsDependency;
+                      Image=Map;
+                      OnAction=VAR
+                                 XmlStructMapMgmt@1000 : Codeunit 6225505;
+                               BEGIN
+                                 XmlStructMapMgmt.MapETablesAndFieldsToXmlStructure(StructureCode);
+                                 UpdateView;
+                               END;
+                                }
+      { 28      ;2   ;Action    ;
+                      Name=CreateNotExistingMappingKeywords;
+                      CaptionML=[DAN=Opret ikke-eksisterende koplingssõgeord;
+                                 DEU=Erstellen Sie nicht vorhandene ZuordnungsschlÅsselwîrter;
+                                 ENU=Create not Existing Mapping Keywords;
+                                 ESP=Crear palabras clave de mapeo que no existan;
+                                 FIN=Luo Kohdistusavainsanoja, joita ei ole olemassa;
+                                 FRA=CrÇer des mots-clÇs de correspondance qui n'existent pas;
+                                 NLD=Maak niet-bestaande Mappings zoekwoorden;
+                                 NOR=Opprett ikke-eksisterende mappingsnõkkelord;
+                                 PLK=Utw¢rz nieistniej•ce sàowa kluczowe mapowania;
+                                 SVE=Skapa inte befintliga mappningsnyckelord;
+                                 PTG=Criar palavras-chave de mapeamento n∆o existentes];
+                      ToolTipML=[DAN=Opretter en standard koplingskonfiguration til eDokument tabeller efter manuel kortlëgning. Dette bruges til at muliggõre yderligere koplinger med standard koplingsregler.;
+                                 DEU=Erstellt nach der manuellen Zuordnung eine Standardzuordnungskonfiguration fÅr eDokument-Tabellen. Dies wird verwendet, um zusÑtzliche Zuordnungen mit Standard-Zuordnungsregeln bereitzustellen.;
+                                 ENU=Creates a default mapping configuration to eDocument tables after manual mapping. This is used to provide additional mappings with default mapping rules.;
+                                 ESP=Crea una configuraci¢n de asignaci¢n predeterminada a tablas de eDocumentos despuÇs de la asignaci¢n manual. Esto se utiliza para proporcionar asignaciones adicionales con reglas de asignaci¢n predeterminadas.;
+                                 FIN=Luo oletuskohdistus mÑÑrityksen eDokumentin Taulukoihin manuaalisen kohdistuksen jÑlkeen. TÑtÑ kÑytetÑÑn lisÑkohdistusten tarjoamiseen oletuskohdistussÑÑnnîillÑ.;
+                                 FRA=CrÇe une configuration de correspondance par dÇfaut vers les tables e-Document apräs une correspondance manuelle. Ceci est utilisÇ pour fournir des correspondances supplÇmentaires avec des rägles de correspondance par dÇfaut.;
+                                 NLD=Creâert een standaardMappingsconfiguratie voor eDocument Tabellen na handmatige toewijzing. Dit wordt gebruikt om aanvullende mappings te bieden met standaard Mappingsregels.;
+                                 NOR=Oppretter en standard mappingskonfigurasjon til eDokument tabeller etter manuell mapping. Dette brukes til Ü gi ekstra mappinger med standard mappingsregler.;
+                                 PLK=Tworzy domyòln• konfiguracj© mapowania do tabel e-dokumentu po r©cznym mapowaniu. Pozwala zapewniÜ dodatkowe mapowania z domyòlnymi reguàami mapowania.;
+                                 SVE=Skapar en standardmappningskonfiguration till eDokumenttabeller efter manuell mappning. Detta anvÑnds fîr att tillhandahÜlla ytterligare mappningar med standardmappningsregler.;
+                                 PTG=Cria uma configuraá∆o de mapeamento padr∆o para tabelas dos eDocumentos ap¢s o mapeamento manual. Isso Ç usado para fornecer mapeamentos adicionais com regras de mapeamento padr∆o.];
+                      Image=CreateXMLFile;
+                      OnAction=VAR
+                                 XmlStructMapMgmt@1000 : Codeunit 6225505;
+                                 TempCombinedExtStructure@1001 : TEMPORARY Record 6225501;
+                               BEGIN
+                                 TempCombinedExtStructure.COPY(Rec,TRUE);
+                                 XmlStructMapMgmt.CreateNotExistingMappingKeywordsFromXmlStructure(TempCombinedExtStructure);
+                               END;
+                                }
+      { 33      ;1   ;ActionGroup;
+                      Name=ExtensionFunctions;
+                      CaptionML=[DAN=Udvidelsesfunktioner;
+                                 DEU=Erweiterungsfunktionen;
+                                 ENU=Extension Functions;
+                                 ESP=Funciones de extensi¢n;
+                                 FIN=Laajennustoiminnot;
+                                 FRA=Fonctions Extension;
+                                 NLD=Extensie Functies;
+                                 NOR=Utvidelsesfunksjoner;
+                                 PLK=Funkcje rozszerzenia;
+                                 SVE=TillÑggsfunktioner;
+                                 PTG=Funá‰es de extens∆o] }
+      { 34      ;2   ;Action    ;
+                      Name=Replace;
+                      CaptionML=[DAN=Erstatte;
+                                 DEU=Ersetzen;
+                                 ENU=Replace;
+                                 ESP=Reemplazar;
+                                 FIN=Korvata;
+                                 FRA=Remplacer;
+                                 NLD=Vervangen;
+                                 NOR=Erstatte;
+                                 PLK=Zast•p;
+                                 SVE=Byta ut;
+                                 PTG=Substituir];
+                      ToolTipML=[DAN=Erstatter den aktuelle struktur med den samme struktur i udvidelsesniveau. Det giver dig mulighed for at tilpasse strukturen til udvidelsen.;
+                                 DEU=Ersetzt den aktuellen Struktureintrag durch denselben Eintrag in der Erweiterungsebene. Hier kînnen Sie den Eintrag fÅr die Erweiterung anpassen.;
+                                 ENU=Replaces the current structure entry with the same entry in the extension level. It allows you to customize the entry for the extension.;
+                                 ESP=Reemplaza la entrada de la estructura actual con la misma entrada en el nivel de extensi¢n. Le permite personalizar la entrada de la extensi¢n.;
+                                 FIN=Korvaa nykyisen rakennemerkinnÑn samalla laajennustason tiedolla. Sen avulla voit mukauttaa laajennuksen merkintÑÑ.;
+                                 FRA=Remplace l'entrÇe de structure actuelle par la màme entrÇe au niveau d'extension. Il vous permet de personnaliser l'entrÇe de l'extension.;
+                                 NLD=Vervangt de huidige structuurinvoer door dezelfde ingave op extensie niveau. Hiermee kunt u de ingave voor de extensie aanpassen.;
+                                 NOR=Erstatter gjeldende struktur med samme struktur pÜ utvidelsesnivÜ. Den lar deg tilpasse strukturen for utvidelsen.;
+                                 PLK=Zast©puje bieæ•cy zapis struktury tym samym zapisem na poziomie rozszerzenia. Umoæliwia dostosowanie zapisu dla rozszerzenia.;
+                                 SVE=ErsÑtter den nuvarande strukturposten med samma post pÜ tillÑggsnivÜ. Det lÜter dig anpassa posten fîr tillÑgget.;
+                                 PTG=Substitui o movimento da estrutura atual pela mesmo movimento no n°vel de extens∆o. Permite que personalize o movimento para a extens∆o.];
+                      Enabled=StructureEntryIsDependency;
+                      Image=Copy;
+                      OnAction=BEGIN
+                                 ReplaceXmlStructureEntryAsExtension();
+                               END;
+                                }
+      { 30      ;2   ;Action    ;
+                      Name=CopyToExtension;
+                      CaptionML=[DAN=KopiÇr til udvidelse;
+                                 DEU=In Erweiterung kopieren;
+                                 ENU=Copy to Extension;
+                                 ESP=Copiar a la extensi¢n;
+                                 FIN=Kopioi Laajennukseen;
+                                 FRA=Copier vers Extension;
+                                 NLD=Kopiâren naar extensie;
+                                 NOR=Kopier til utvidelse;
+                                 PLK=Skopiuj do rozszerzenia;
+                                 SVE=Kopiera till tillÑgg;
+                                 PTG=Copiar para extens∆o];
+                      ToolTipML=[DAN=Kopierer posten og tilfõjer den fõr eller efter den aktuelle i udvidelsesniveauet.;
+                                 DEU=Kopiert den Eintrag und fÅgt ihn vor oder nach dem aktuellen in der Erweiterungsebene ein;
+                                 ENU=Copies the entry and adds it before or after the current one in the extension level;
+                                 ESP=Copia la entrada y la agrega antes o despuÇs de la actual en el nivel de extensi¢n;
+                                 FIN=Kopioi merkinnÑn ja lisÑÑ sen ennen tai jÑlkeen nykyisen laajennustason;
+                                 FRA=Copie l'entrÇe et l'ajoute avant ou apräs l'entrÇe actuelle dans le niveau d'extension;
+                                 NLD=Kopieert de ingave en voegt deze toe v¢¢r of na de huidige in het extensie niveau;
+                                 NOR=Kopierer posten og legger den til fõr eller etter den aktuelle pÜ utvidelsesnivÜet;
+                                 PLK=Kopiuje zapis i dodaje go przed lub po bieæ•cym zapisie na poziomie rozszerzenia;
+                                 SVE=Kopierar posten och lÑgger till den fîre eller efter den aktuella i tillÑggsnivÜn;
+                                 PTG=Copia o movimento e adiciona-o antes ou depois do atual no n°vel de extens∆o];
+                      Enabled=StructureEntryIsDependency;
+                      Image=Copy;
+                      OnAction=BEGIN
+                                 CloneXmlStructureEntryToExtension();
+                               END;
+                                }
+      { 35      ;2   ;Action    ;
+                      Name=DeleteInExtension;
+                      CaptionML=[DAN=Slet i udvidelsen;
+                                 DEU=In Erweiterung lîschen;
+                                 ENU=Delete in Extension;
+                                 ESP=Borrar en Extensi¢n;
+                                 FIN=Poista laajennuksesta;
+                                 FRA=Supprimer dans Extension;
+                                 NLD=Verwijderen in extensie;
+                                 NOR=Slett i utvidelsen;
+                                 PLK=Usu‰ w rozszerzeniu;
+                                 SVE=Ta bort i tillÑgg;
+                                 PTG=Eliminar na extens∆o];
+                      ToolTipML=[DAN=Sletter posten i udvidelsesniveauet.;
+                                 DEU=Lîscht den Eintrag in der Erweiterungsebene.;
+                                 ENU=Deletes the entry in the extension level.;
+                                 ESP=Elimina la entrada en el nivel de extensi¢n.;
+                                 FIN=Poistaa laajennustason merkinnÑn.;
+                                 FRA=Supprime l'entrÇe au niveau Extension.;
+                                 NLD=Verwijdert de ingave in het extensie niveau.;
+                                 NOR=Sletter posten i utvidelsesnivÜet.;
+                                 PLK=Usuwa zapis na poziomie rozszerzenia.;
+                                 SVE=Tar bort posten i anknytningsnivÜn.;
+                                 PTG=Exclui o movimento no n°vel de extens∆o.];
+                      Enabled=StructureEntryIsDependency;
+                      Image=Delete;
+                      OnAction=BEGIN
+                                 DeleteXmlStructureEntryInExtension();
+                               END;
+                                }
+      { 15      ;1   ;ActionGroup;
+                      Name=eBillingConfiguration;
+                      CaptionML=[@@@=eDocument must not be translated.;
+                                 DAN=eDocument konfiguration;
+                                 DEU=eDokument Konfiguration;
+                                 ENU=eDocument Configuration;
+                                 ESP=Configuraci¢n eDocumentos;
+                                 FIN=eDokumentin MÑÑritykset;
+                                 FRA=Configuration e-Document;
+                                 NLD=eDocument Configuratie;
+                                 NOR=eDokument konfigurasjon;
+                                 PLK=Konfiguracja e-dokumentu;
+                                 SVE=eDokument konfiguration;
+                                 PTG=Configuraá∆o eDocumento] }
+      { 16      ;2   ;Action    ;
+                      Name=Export;
+                      CaptionML=[DAN=Udlës;
+                                 DEU=Export;
+                                 ENU=Export;
+                                 ESP=Exportar;
+                                 FIN=Vie;
+                                 FRA=Exporter;
+                                 NLD=Exporteren;
+                                 NOR=Eksporter;
+                                 PLK=Eksport;
+                                 SVE=Exportera;
+                                 PTG=Exportar];
+                      ToolTipML=[DAN=Eksporterer al konfiguration relateret til eDokumentet til en XML-fil.;
+                                 DEU=Exportiert alle eDokument Konfigurationen in eine XML-Datei.;
+                                 ENU=Exports all eDocument related configuration to an XML file.;
+                                 ESP=Exporta toda la configuraci¢n relacionada con eDocumentos a un archivo XML.;
+                                 FIN=Vie kaikki eDokumenttiin liittyvÑt asetukset XML-tiedostoon.;
+                                 FRA=Exporte toute la configuration e-Document vers un fichier XML.;
+                                 NLD=Exporteert alle eDocument gerelateerde configuraties naar een XML bestand.;
+                                 NOR=Eksporterer alle eDokument relatert konfigurasjon til en XML-fil.;
+                                 PLK=Eksportuje caà• konfiguracj© powi•zan• z e-dokumentem do pliku XML.;
+                                 SVE=Exporterar alla eDokumentrelaterade konfigurationer till en XML-fil.;
+                                 PTG=Exporta todas as configuraá‰es relacionadas com o eDocumento para um ficheiro XML.];
+                      Image=Import;
+                      OnAction=VAR
+                                 ExportEBillingConfig@1000 : Codeunit 6225512;
+                               BEGIN
+                                 ExportEBillingConfig.ExportEBillingConfiguration();
+                               END;
+                                }
+      { 17      ;2   ;Action    ;
+                      Name=Import;
+                      CaptionML=[DAN=Indlës;
+                                 DEU=Importieren;
+                                 ENU=Import;
+                                 ESP=Importar;
+                                 FIN=Tuo;
+                                 FRA=Importer;
+                                 NLD=Importeer;
+                                 NOR=Importer;
+                                 PLK=Importuj;
+                                 SVE=Importera;
+                                 PTG=Importar];
+                      ToolTipML=[DAN=Importerer al konfiguration relateret til eDokumentet fra en XML-fil.;
+                                 DEU=Importiert alle eDokument Konfigurationen aus einer XML-Datei.;
+                                 ENU=Imports all eDocument related configuration from an XML file.;
+                                 ESP=Importa toda la configuraci¢n relacionada con eDocumentos desde un archivo XML.;
+                                 FIN=Tuo kaikki eDokumenttiin liittyvÑt asetukset XML-tiedostosta.;
+                                 FRA=Importe toute la configuration e-Document Ö partir d'un fichier XML.;
+                                 NLD=Importeert alle eDocument gerelateerde configuraties uit een XML bestand.;
+                                 NOR=Importerer all eDokument relatert konfigurasjon fra en XML-fil.;
+                                 PLK=Importuje caà• konfiguracj© powi•zan• z e-dokumentem z pliku XML.;
+                                 SVE=Importerar alla eDokumentrelaterade konfigurationer till en XML-fil.;
+                                 PTG=Importa todas as configuraá‰es relacionadas com o eDocumento de um ficheiro XML.];
+                      Image=Export;
+                      OnAction=VAR
+                                 ImportEBillingConfig@1000 : Codeunit 6225513;
+                                 eDocumentsConfigMgt@1001 : Codeunit 6225514;
+                               BEGIN
+                                 ImportEBillingConfig.ImportEDocumentConfig();
+                                 eDocumentsConfigMgt.CreateDefaultEDocSetup();
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 20  ;1   ;Field     ;
+                Name=StructureCode;
+                CaptionML=[DAN=Strukturkode;
+                           DEU=Strukturcode;
+                           ENU=Structure Code;
+                           ESP=C¢d. estructura;
+                           FIN=Rakennekoodi;
+                           FRA=Code structure;
+                           NLD=Structuur Code;
+                           NOR=Strukturkode;
+                           PLK=Kod struktury;
+                           SVE=Strukturkod;
+                           PTG=C¢digo de Estrutura];
+                ToolTipML=[DAN=Angiver XML-strukturkoden. Vëlg en eksisterende struktur, der skal vises som et trë.;
+                           DEU=Gibt den XML-Strukturcode an. WÑhlen Sie eine vorhandene Struktur zur Anzeige als Baum aus.;
+                           ENU=Specifies the XML structure code. Choose an existing structure to display as a tree.;
+                           ESP=Especifica el c¢digo de estructura XML. Elija una estructura existente para mostrarla como un †rbol.;
+                           FIN=MÑÑrittÑÑ XML-rakennekoodin. Valitse olemassa oleva rakenne nÑytettÑvÑksi puuna.;
+                           FRA=SpÇcifie le code de structure XML. Choisissez une structure existante Ö afficher sous forme d'arborescence.;
+                           NLD=Specificeert de XML Structuur Code. Kies een bestaande structuur om als boomweergave te zien.;
+                           NOR=Angir XML-strukturkoden. Velg en eksisterende struktur som skal vises som et tre.;
+                           PLK=Okreòla kod struktury XML. Wybierz istniej•c• struktur© do wyòwietlenia w formie drzewa.;
+                           SVE=Anger XML-strukturkoden. VÑlj en befintlig struktur att visa som ett trÑd.;
+                           PTG=Especifica o c¢digo da estrutura XML. Escolha uma estrutura existente para exibir como uma †rvore.];
+                SourceExpr=StructureCode;
+                TableRelation="CTS-CDN XML Structure Setup".Code;
+                OnValidate=BEGIN
+                             UpdateView();
+                           END;
+                            }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                Editable=NOT StructureEntryIsDependency;
+                IndentationColumnName=Depth;
+                ShowAsTree=Yes;
+                GroupType=Repeater }
+
+    { 6   ;2   ;Field     ;
+                Name=Type;
+                ToolTipML=[DAN=Angiver typen af XML-node for at hjëlpe brugerne med at forstÜ, hvordan vërdien er lagret i XMLen.;
+                           DEU=Gibt den Typ des XML-Knotens an, um Benutzern zu helfen, zu verstehen, wie der Wert in XML gespeichert wird.;
+                           ENU=Specifies the type of XML node to help users understand how the value is stored in XML.;
+                           ESP=Especifica el tipo de nodo XML para ayudar a los usuarios a entender c¢mo se almacena el valor en el XML.;
+                           FIN=MÑÑrittÑÑ XML-solmun tyypin, jotta kÑyttÑjÑt ymmÑrtÑvÑt, kuinka arvo tallennetaan XML:ÑÑn.;
+                           FRA=SpÇcifie le type de noud XML pour aider les utilisateurs Ö comprendre comment la valeur est stockÇe dans le fichier XML.;
+                           NLD=Specificeert het type XML Knooppunt om gebruikers te helpen begrijpen hoe de waarde in XML wordt opgeslagen.;
+                           NOR=Angir typen XML-node for Ü hjelpe brukere med Ü forstÜ hvordan verdien er lagret i XML.;
+                           PLK=Okreòla typ w©zàa XML, aby pom¢c uæytkownikom zrozumieÜ, w jaki spos¢b wartoòÜ jest przechowywana w formacie XML.;
+                           SVE=Anger typen av XML-nod fîr att hjÑlpa anvÑndare att fîrstÜ hur vÑrdet lagras i XML.;
+                           PTG=Especifica o tipo de n¢ XML para ajudar os utilizadores a entender como o valor Ç armazenado em XML.];
+                SourceExpr=Type;
+                StyleExpr=FieldStyleExpr }
+
+    { 3   ;2   ;Field     ;
+                Name=Code;
+                ToolTipML=[DAN=Angiver strukturkoden for den originale XML-struktur. XML-strukturer kan udvides, hvilket resulterer i forskellige koder, herunder udvidede koder og nedarvede koder.;
+                           DEU=Gibt den Strukturcode der ursprÅnglichen XML-Struktur an. XML-Strukturen kînnen erweitert werden, was zu unterschiedlichen Codes fÅhrt, einschlie·lich erweiterter Codes und geerbter Codes.;
+                           ENU=Specifies the structure code of the original XML structure. XML structures may be extended, resulting in different codes, including extended codes and inherited codes.;
+                           ESP=Especifica el c¢digo de estructura de la estructura XML original. Las estructuras XML pueden ampliarse, lo que da como resultado c¢digos diferentes, incluidos c¢digos extendidos y c¢digos heredados.;
+                           FIN=MÑÑrittÑÑ alkuperÑisen XML-rakenteen rakennekoodin. XML-rakenteita voidaan laajentaa, mikÑ johtaa erilaisiin koodeihin, mukaan lukien laajennetut koodit ja perityt koodit.;
+                           FRA=SpÇcifie le code de la structure XML d'origine. Les structures XML peuvent àtre Çtendues, ce qui donne lieu Ö diffÇrents codes, notamment des codes Çtendus et des codes hÇritÇs.;
+                           NLD=Specificeert de structuurcode van de originele XML Structuur. XML Structuren kunnen worden uitgebreid, wat resulteert in verschillende codes, waaronder Uitgebreide codes en Erfelijke codes.;
+                           NOR=Angir strukturkoden til den opprinnelige XML-strukturen. XML-strukturer kan utvides, noe som resulterer i forskjellige koder, inkludert utvidede koder og arvede koder.;
+                           PLK=Okreòla kod struktury oryginalnej struktury XML. Struktury XML moæna rozszerzaÜ, co skutkuje r¢ænymi kodami, w tym kodami rozszerzonymi i kodami dziedziczonymi.;
+                           SVE=Anger strukturkoden fîr den ursprungliga XML-strukturen. XML-strukturer kan utîkas, vilket resulterar i olika koder, inklusive utîkade koder och Ñrvda koder.;
+                           PTG=Especifica a estrutura do c¢digo da estrutura XML original. As estruturas XML podem ser estendidas, resultando em c¢digos diferentes, incluindo c¢digos estendidos e c¢digos herdados.];
+                SourceExpr=Code;
+                Editable=FALSE;
+                StyleExpr=FieldStyleExpr }
+
+    { 37  ;2   ;Field     ;
+                Name=ParentEntryId;
+                ToolTipML=[DAN=Angiver relation den overordnede post. Et nummer pÜ en overordnet post er pÜkrëvet for at have en hierarkisk struktur.;
+                           DEU=Gibt eine Beziehung zum Åbergeordnete Eintrag an. Zur UnterstÅtzung einer hierarchischen Struktur ist eine Åbergeordnete Eintragsnummer erforderlich.;
+                           ENU=Specifies the relation to the parent entry. A parent entry number is required to support a hierarchical structure.;
+                           ESP=Especifica una relaci¢n con una entrada padre. Se requiere un n£mero de entrada padre para mantener una estructura jer†rquica.;
+                           FIN=MÑÑrittÑÑ suhteen merkintÑÑn, joka on ylÑtason merkintÑ. PÑÑmerkintÑnumero vaaditaan tukemaan hierarkkista rakennetta.;
+                           FRA=SpÇcifie une relation avec une entrÇe qui est le parent. Un numÇro d'entrÇe parent est requis pour prendre en charge une structure hiÇrarchique.;
+                           NLD=Specificeert een relatie met een ingave dat de bovenliggende ingave is. Een bovenliggend ingavenummer is vereist om een hiârarchische structuur te ondersteunen.;
+                           NOR=Angir relasjon til den overordnede post. Et nummer pÜ en overordnet post er pÜkrevet for Ü ha en hierarkisk struktur.;
+                           PLK=Okreòla relacj© do zapisu b©d•cego elementem nadrz©dnym. Do obsàugi struktury hierarchicznej wymagany jest numer zapisu nadrz©dnego.;
+                           SVE=Anger en relation till en post som Ñr den îverordnade. Ett îverordnat postnummer krÑvs fîr att stîdja en hierarkisk struktur.;
+                           PTG=Especifica a relaá∆o com o movimento pai. Um n£mero de movimento pai Ç necess†rio para dar suporte a uma estrutura hier†rquica.];
+                SourceExpr="Parent Entry ID";
+                StyleExpr=FieldStyleExpr }
+
+    { 36  ;2   ;Field     ;
+                Name=EntryId;
+                ToolTipML=[DAN=Angiver ID for strukturposten. Dette nummer er identifikatoren for posten i strukturen.;
+                           DEU=Gibt die ID des Struktureintrags an. Diese Nummer ist der Identifikator des Eintrags in der Struktur.;
+                           ENU=Specifies the ID of the structure entry. This number is the identifier of the entry in the structure.;
+                           ESP=Especifica el Id. de la entrada de estructura. Este n£mero es el identificador de la entrada en la estructura.;
+                           FIN=MÑÑrittÑÑ rakennemerkinnÑn tunnuksen. TÑmÑ numero on rakenteen merkinnÑn tunniste.;
+                           FRA=SpÇcifie l'ID de l'entrÇe de structure. Ce numÇro est l'identifiant de l'entrÇe dans la structure.;
+                           NLD=Specificeert het ID van de structuuringang. Dit nummer is de identificator van de vermelding in de structuur.;
+                           NOR=Angir ID-en til strukturposten. Dette nummeret er identifikatoren til posten i strukturen.;
+                           PLK=Okreòla identyfikator zapisu struktury. Numer ten jest identyfikatorem zapisu w strukturze.;
+                           SVE=Anger ID fîr strukturposten. Detta nummer Ñr identifieraren fîr posten i strukturen.;
+                           PTG=Especifica o ID de movimento da estrutura. Este n£mero Ç o identificador do movimento na estrutura.];
+                SourceExpr="Entry ID";
+                Editable=FALSE;
+                StyleExpr=FieldStyleExpr }
+
+    { 6225503;2;Field     ;
+                Name=XMLPath;
+                ToolTipML=[DAN=Angiver XML-stien til en vërdi af et eDocument i XML.;
+                           DEU=Gibt einen XML-Pfad zu einem Wert eines eDokuments in XML an.;
+                           ENU=Specifies an XML path to a value of an eDocument in XML.;
+                           ESP=Especifica una ruta XML a un valor de un eDocumento en XML.;
+                           FIN=MÑÑrittÑÑ XML-polun eDokumentin arvoon XML-muodossa.;
+                           FRA=SpÇcifie un chemin XML vers une valeur d'un e-Document en XML.;
+                           NLD=Specificeert het XML pad naar een waarde van een eDocument in XML.;
+                           NOR=Angir en XML-bane til en verdi av et eDokument i XML.;
+                           PLK=Okreòla òcieæk© XML do wartoòci e-dokumentu w formacie XML.;
+                           SVE=Anger en XML-sîkvÑg till ett vÑrde fîr ett eDokument i XML.;
+                           PTG=Especifica um caminho XML para um valor de um eDocumento em XML.];
+                SourceExpr="XML Path";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225500;2;Field     ;
+                Name=NodeName;
+                ToolTipML=[DAN=Angiver et navn pÜ XML-noden.;
+                           DEU=Gibt den Namen des XML-Knotens an;
+                           ENU=Specifies a name of XML node;
+                           ESP=Especifica un nombre de nodo XML;
+                           FIN=MÑÑrittÑÑ XML-solmun nimen;
+                           FRA=SpÇcifie un nom de noud XML;
+                           NLD=Specificeert de naam van het XML Knooppunt;
+                           NOR=Angir navnet pÜ XML-noden;
+                           PLK=Okreòla nazw© w©zàa XML.;
+                           SVE=Anger ett namn pÜ XML-noden;
+                           PTG=Especifica um nome de n¢ XML];
+                SourceExpr="Node Name";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225511;2;Field     ;
+                Name=DefaultValue;
+                ToolTipML=[DAN="Angiver standardvërdien for noden, nÜr et eDokument eksporteres til XML. Standardvërdien er kun effektiv for navneomrÜde-noder (type = NS) og for formatidentifikations-noder (format-ID kontrolleres).";
+                           DEU="Gibt den Standardwert des Knotens an, wenn ein eDokument als XML exportiert wird. Der Standardwert ist nur fÅr Namensraum-Knoten (Art = NS) und Format-Identifikator-Knoten (Format-Identifikator ist gesetzt) wirksam.";
+                           ENU="Specifies the default value of the node when an eDocument is being exported to XML. The default value is only effective for namespace nodes (Type = NS) and for format identifier nodes (Format Identifier is checked).";
+                           ESP="Especifica el valor predeterminado del nodo cuando se exporta un eDocumento a XML. El valor predeterminado s¢lo es efectivo para nodos de espacio de nombres (Tipo = NS) y para nodos de identificador de formato (Identificador de formato est† seleccionado).";
+                           FIN="MÑÑrittÑÑ solmun oletusarvon, kun eDokumentia viedÑÑn XML-muotoon. Oletusarvo on voimassa vain nimitilan solmuille (Tyyppi = NS) ja muototunnistesolmuille (Muoto Tunniste on valittuna).";
+                           FRA="SpÇcifie la valeur par dÇfaut du noud lorsqu'un e-Document est exportÇ au format XML. La valeur par dÇfaut n'est efficace que pour les nouds d'espace de noms (Type = NS) et pour les nouds d'identifiant de format (Format Identifier est cochÇ).";
+                           NLD="Specificeert de standaardwaarde van het Knooppunt wanneer een eDocument naar XML wordt geâxporteerd. De standaardwaarde is alleen effectief voor namespace Knooppunten (Type = NS) en voor formaatidentificator Knooppunten (Formaat identificator is gecheckt).";
+                           NOR="Angir standardverdien til noden nÜr et eDokument eksporteres til XML. Standardverdien er bare effektiv for navneromsnoder (Type = NS) og for formatidentifikatornoder (Formatidentifikator er merket av).";
+                           PLK="Okreòla domyòln• wartoòÜ w©zàa podczas eksportowania e-dokumentu do formatu XML. WartoòÜ domyòlna obowi•zuje tylko w przypadku w©zà¢w obszaru nazwy (Typ = NS) i w©zà¢w identyfikatora formatu (zaznaczony Identyfikator formatu).";
+                           SVE="Anger standardvÑrdet fîr noden nÑr ett eDokument exporteras till XML. StandardvÑrdet Ñr endast effektivt fîr namnomrÜdesnoder (Typ = NS) och fîr formatidentifieringsnoder (Formatidentifierare Ñr markerad).";
+                           PTG="Especifica o valor padr∆o do n¢ quando um eDocumento Ç exportado para XML. O valor padr∆o s¢ Ç efetivo para n¢s de namespace (Tipo = NS) e para n¢s identificadores de formato (Identificador de formato est† marcado)."];
+                SourceExpr="Default Value";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225504;2;Field     ;
+                Name=DataType;
+                ToolTipML=[DAN=Angiver typen af data, der er gemt i XML-noden.;
+                           DEU=Gibt den Typ der im XML-Knoten gespeicherten Daten an.;
+                           ENU=Specifies the type of data stored in the XML node.;
+                           ESP=Especifica el tipo de datos almacenados en el nodo XML.;
+                           FIN=MÑÑrittÑÑ XML-solmuun tallennettujen tietojen tyypin.;
+                           FRA=SpÇcifie le type de donnÇes stockÇes dans le noud XML.;
+                           NLD=Specificeert het type data dat is opgeslagen in het XML Knooppunt.;
+                           NOR=Spesifiserer typen data som er lagret i XML-noden.;
+                           PLK=Okreòla typ danych przechowywanych w w©´le XML.;
+                           SVE=Anger typen av data som lagras i XML-noden.;
+                           PTG=Especifica o tipo de dados armazenados no n¢ XML.];
+                SourceExpr="Data Type";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225505;2;Field     ;
+                Name=MinOccurence;
+                ToolTipML=[DAN=Angiver det mindste antal nodeforekomster. En vërdi pÜ 0 indikerer, at noden er valgfri.;
+                           DEU=Gibt die Mindestanzahl der Knotenvorkommen an. Ein Wert von 0 gibt an, dass der Knoten optional ist.;
+                           ENU=Specifies the minimum number of node occurrences. A value of 0 indicates that the node is optional.;
+                           ESP=Especifica el n£mero m°nimo de concurrencia de nodos. Un valor de 0 indica que el nodo es opcional.;
+                           FIN=MÑÑrittÑÑ solmuesiintymien vÑhimmÑismÑÑrÑn. Arvo 0 osoittaa, ettÑ solmu on valinnainen.;
+                           FRA=SpÇcifie le nombre minimum d'occurrences de nouds. Une valeur de 0 indique que le noud est facultatif.;
+                           NLD=Specificeert het minimumaantal Knooppunten. Een waarde van 0 geeft aan dat het Knooppunt optioneel is.;
+                           NOR=Angir minimum antall nodeforekomster. En verdi pÜ 0 indikerer at noden er valgfri.;
+                           PLK=Okreòla minimaln• liczb© wyst•pie‰ w©zàa. WartoòÜ 0 oznacza, æe w©zeà jest opcjonalny.;
+                           SVE=Anger det minsta antalet nodfîrekomster. Ett vÑrde pÜ 0 indikerar att noden Ñr valfri.;
+                           PTG=Especifica o n£mero m°nimo de ocorràncias de n¢s. Um valor 0 indica que o n¢ Ç opcional.];
+                SourceExpr="Minimum Occurrence";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225506;2;Field     ;
+                Name=MaxOccurence;
+                ToolTipML=[DAN=Angiver det maksimale antal nodeforekomster. En vërdi pÜ 0 indikerer, at der kan vëre et uendeligt antal forekomster.;
+                           DEU=Gibt die maximale Anzahl der Knotenvorkommen an. Ein Wert von 0 gibt an, dass die Anzahl der Knoten unbegrenzt ist.;
+                           ENU=Specifies the maximum number of node occurrences. A value of 0 indicates that there might be an unlimited number of nodes.;
+                           ESP=Especifica el n£mero m†ximo de concurrencia de nodos. Un valor de 0 indica que puede haber un n£mero ilimitado de nodos.;
+                           FIN=MÑÑrittÑÑ solmuesiintymien enimmÑismÑÑrÑn. Arvo 0 tarkoittaa, ettÑ solmuja voi olla rajoittamaton mÑÑrÑ.;
+                           FRA=SpÇcifie le nombre maximum d'occurrences de nouds. Une valeur de 0 indique qu'il peut y avoir un nombre illimitÇ de nouds.;
+                           NLD=Specificeert het maximumaantal Knooppunten. Een waarde van 0 geeft aan dat er mogelijk een ongelimiteerd aantal Knooppunten is.;
+                           NOR=Angir maksimalt antall nodeforekomster. En verdi pÜ 0 indikerer at det kan vëre et ubegrenset antall noder.;
+                           PLK=Okreòla maksymaln• liczb© wyst•pie‰ w©zàa. WartoòÜ 0 wskazuje, æe moæe istnieÜ nieograniczona liczba w©zà¢w.;
+                           SVE=Anger det maximala antalet nodfîrekomster. Ett vÑrde pÜ 0 indikerar att det kan finnas ett obegrÑnsat antal noder.;
+                           PTG=Especifica o n£mero m†ximo de ocorràncias de n¢s. Um valor 0 indica que pode haver um n£mero ilimitado de n¢s.];
+                SourceExpr="Maximum Occurrence";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225507;2;Field     ;
+                Name=LineNode;
+                ToolTipML=[DAN=Angiver, om noden er en eDokument linjenode.;
+                           DEU=Gibt an, ob der Knoten ein eDokument-Zeilenknoten ist.;
+                           ENU=Specifies if the node is an eDocument line node.;
+                           ESP=Especifica si el nodo es un nodo de l°nea de eDocumento.;
+                           FIN=MÑÑrittÑÑ, onko solmu eDokumentin rivisolmu.;
+                           FRA=SpÇcifie si le noud est un noud de ligne e-Document.;
+                           NLD=Geeft aan of het Knooppunt een eDocument Regel Knooppunt is.;
+                           NOR=Angir om noden er en eDokument linjenode.;
+                           PLK=Okreòla, czy w©zeà jest w©zàem wiersza e-dokumentu.;
+                           SVE=Anger om noden Ñr en eDokument-linjenod.;
+                           PTG=Especifica se o n¢ Ç um n¢ de linha do eDocumento.];
+                SourceExpr="Line Node";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225508;2;Field     ;
+                Name=LineChildNode;
+                ToolTipML=[DAN=Angiver, om noden er under en eDokument linjenode i XMLen.;
+                           DEU=Gibt an, ob der Knoten unter einem eDokument-Zeilenknoten im XML ist.;
+                           ENU=Specifies if the node is under an eDocument line node in XML.;
+                           ESP=Especifica si el nodo est† bajo un nodo de l°nea de eDocumento en XML.;
+                           FIN=MÑÑrittÑÑ, onko solmu eDokumentin rivisolmun alla XML:ssÑ.;
+                           FRA=SpÇcifie si le noud se trouve sous un noud de ligne e-Document dans le fichier XML.;
+                           NLD=Geeft aan of het Knooppunt zich onder een eDocument Regel Knooppunt in XML bevindt.;
+                           NOR=Angir om noden er under en eDokument linjenode i XML.;
+                           PLK=Okreòla, czy w©zeà znajduje si© pod w©zàem wiersza e-dokumentu w formacie XML.;
+                           SVE=Anger om noden ligger under en eDokument-linjenod i XML.;
+                           PTG=Especifica se o n¢ est† sob um n¢ de linha do eDocumento em XML.];
+                SourceExpr="Line Child Node";
+                StyleExpr=FieldStyleExpr }
+
+    { 19  ;2   ;Field     ;
+                Name=SubLineNode;
+                ToolTipML=[DAN=Angiver, om linjenoden er en del af en anden linjenode.;
+                           DEU=Gibt an, ob der Zeilenknoten Teil eines anderen Zeilenknotens ist.;
+                           ENU=Specifies if the line node is part of another line node.;
+                           ESP=Especifica si el nodo de l°nea es parte de otro nodo de l°nea.;
+                           FIN=MÑÑrittÑÑ, onko linjasolmu osa toista linjasolmua.;
+                           FRA=SpÇcifie si le noud de ligne fait partie d'un autre noud de ligne.;
+                           NLD=Geeft aan of het Regel Knooppunt deel uitmaakt van een ander Regel Knooppunt.;
+                           NOR=Angir om linjenoden er en del av en annen linjenode.;
+                           PLK=Okreòla, czy w©zeà wiersza jest cz©òci• innego w©zàa wiersza.;
+                           SVE=Anger om linjenoden Ñr en del av en annan linjenod.;
+                           PTG=Especifica se o n¢ de linha faz parte de outro n¢ de linha.];
+                SourceExpr="Subline Node";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225513;2;Field     ;
+                Name=TableNo;
+                ToolTipML=[DAN=Angiver nummeret pÜ den eDokument tabel i Business Central, hvor vërdien af XML-noden skal gemmes og omvendt.;
+                           DEU=Gibt den Nummer der eDokument-Tabelle in Business Central an, in dem der Wert des XML-Knotens gespeichert werden soll und umgekehrt.;
+                           ENU=Specifies the number of the eDocument table in Business Central where the value of the XML node should be stored and vice versa.;
+                           ESP=Especifica el n£mero de la tabla de eDocumentos en Business Central donde se debe almacenar el valor del nodo XML y viceversa.;
+                           FIN=MÑÑrittÑÑ Business Centralin eDokumentti taulukon numeron, johon XML-solmun arvo tulee tallentaa ja pÑinvastoin.;
+                           FRA=SpÇcifie le numÇro de la table e-Document dans Business Central oó la valeur du noud XML doit àtre stockÇe et vice versa.;
+                           NLD=Specificeert het nummer van de eDocument Tabel in Business Central waar de waarde van het XML Knooppunt moet worden opgeslagen en omgekeerd.;
+                           NOR=Angir nummeret pÜ eDokument tabellen i Business Central der verdien til XML-noden skal lagres og omvendt.;
+                           PLK=Okreòla numer tabeli e-dokumentu w Business Central, w kt¢rej ma byÜ przechowywana wartoòÜ w©zàa XML i odwrotnie.;
+                           SVE=Anger numret pÜ eDokument-tabellen i Business Central dÑr vÑrdet pÜ XML-noden ska lagras och vice versa.;
+                           PTG=Especifica o n£mero da tabela eDocumentos no Business Central onde o valor do n¢ XML deve ser armazenado e vice-versa.];
+                SourceExpr="Table No.";
+                StyleExpr=FieldStyleExpr }
+
+    { 7   ;2   ;Field     ;
+                Name=Table Name;
+                ToolTipML=[DAN=Angiver navnet pÜ den eDokument tabel i Business Central, hvor vërdien af XML-noden skal gemmes og omvendt.;
+                           DEU=Gibt den Namen der eDokument-Tabelle in Business Central an, in dem der Wert des XML-Knotens gespeichert werden soll und umgekehrt.;
+                           ENU=Specifies the name of the eDocument table in Business Central where the value of the XML node should be stored and vice versa.;
+                           ESP=Especifica el nombre de la tabla de eDocumentos en Business Central donde se debe almacenar el valor del nodo XML y viceversa.;
+                           FIN=MÑÑrittÑÑ Business Centralin eDokumentin taulukon nimen, johon XML-solmun arvo tulee tallentaa, ja pÑinvastoin.;
+                           FRA=SpÇcifie le nom de la table e-Document dans Business Central oó la valeur du noud XML doit àtre stockÇe et vice versa.;
+                           NLD=Specificeert de naam van de eDocument Tabel in Business Central waar de waarde van het XML Knooppunt moet worden opgeslagen en omgekeerd.;
+                           NOR=Angir navnet pÜ eDokument tabellen i Business Central der verdien til XML-noden skal lagres og omvendt.;
+                           PLK=Okreòla nazw© tabeli e-dokumentu w Business Central, w kt¢rej ma byÜ przechowywana wartoòÜ w©zàa XML i odwrotnie.;
+                           SVE=Anger namnet pÜ eDokument-tabellen i Business Central dÑr vÑrdet pÜ XML-noden ska lagras och vice versa.;
+                           PTG=Especifica o nome da tabela eDocumentos no Business Central onde o valor do n¢ XML deve ser armazenado e vice-versa.];
+                SourceExpr="Table Name";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225514;2;Field     ;
+                Name=FieldNo;
+                ToolTipML=[DAN=Angiver nummeret pÜ det eDokument tabelfelt i Business Central, hvor vërdien af XML-noden skal gemmes og omvendt.;
+                           DEU=Gibt den Nummer des eDokument-Tabellenfelds in Business Central an, in dem der Wert des XML-Knotens gespeichert werden soll und umgekehrt.;
+                           ENU=Specifies the number of the eDocument table field in Business Central where the value of the XML node should be stored and vice versa.;
+                           ESP=Especifica el n£mero del campo de la tabla de eDocumentos en Business Central donde se debe almacenar el valor del nodo XML y viceversa.;
+                           FIN=MÑÑrittÑÑ Business Centralin eDokumentin taulukkokentÑn numeron, johon XML-solmun arvo tulee tallentaa ja pÑinvastoin.;
+                           FRA=SpÇcifie le numÇro du champ de la table e-Document dans Business Central oó la valeur du noud XML doit àtre stockÇe et vice versa.;
+                           NLD=Specificeert het nummer van het eDocument Tabelveld in Business Central waar de waarde van het XML Knooppunt moet worden opgeslagen en omgekeerd.;
+                           NOR=Angir nummeret pÜ eDokument tabellfeltet i Business Central der verdien til XML-noden skal lagres og omvendt.;
+                           PLK=Okreòla numer pola tabeli e-dokumentu w Business Central, w kt¢rym ma byÜ przechowywana wartoòÜ w©zàa XML i odwrotnie.;
+                           SVE=Anger numret pÜ eDokument-tabellfÑltet i Business Central dÑr vÑrdet pÜ XML-noden ska lagras och vice versa.;
+                           PTG=Especifica o n£mero do campo da tabela eDocumentos no Business Central onde o valor do n¢ XML deve ser armazenado e vice-versa.];
+                SourceExpr="Field No.";
+                StyleExpr=FieldStyleExpr }
+
+    { 12  ;2   ;Field     ;
+                Name=Field Name;
+                ToolTipML=[DAN=Angiver navnet pÜ det eDokument tabelfelt i Business Central, hvor vërdien af XML-noden skal gemmes og omvendt.;
+                           DEU=Gibt den Namen des eDokument-Tabellenfelds in Business Central an, in dem der Wert des XML-Knotens gespeichert werden soll und umgekehrt.;
+                           ENU=Specifies the name of the eDocument table field in Business Central where the value of the XML node should be stored and vice versa.;
+                           ESP=Especifica el nombre del campo de la tabla de eDocumentos en Business Central donde se debe almacenar el valor del nodo XML y viceversa.;
+                           FIN=MÑÑrittÑÑ Business Centralin eDokumentin taulukkokentÑn nimen, johon XML-solmun arvo tulee tallentaa, ja pÑinvastoin.;
+                           FRA=SpÇcifie le nom du champ de la table e-Document dans Business Central oó la valeur du noud XML doit àtre stockÇe et vice versa.;
+                           NLD=Specificeert de naam van het eDocument Tabelveld in Business Central waar de waarde van het XML Knooppunt moet worden opgeslagen en omgekeerd.;
+                           NOR=Angir navnet pÜ eDokument tabellfeltet i Business Central der verdien til XML-noden skal lagres og omvendt.;
+                           PLK=Okreòla nazw© pola tabeli e-dokumentu w Business Central, w kt¢rym ma byÜ przechowywana wartoòÜ w©zàa XML i odwrotnie.;
+                           SVE=Anger namnet pÜ eDokument-tabellfÑltet i Business Central dÑr vÑrdet pÜ XML-noden ska lagras och vice versa.;
+                           PTG=Especifica o nome do campo da tabela eDocumentos no Business Central onde o valor do n¢ XML deve ser armazenado e vice-versa.];
+                SourceExpr="Field Name";
+                StyleExpr=FieldStyleExpr }
+
+    { 22  ;2   ;Field     ;
+                Name=Minimum Decimals;
+                ToolTipML=[DAN=Angiver det mindste antal decimaler ved eksport af vërdien til XML.;
+                           DEU=Gibt die Mindestanzahl Dezimalstellen beim Exportieren als XML an.;
+                           ENU=Specifies the minimum number of decimals whenexporting the value to XML.;
+                           ESP=Especifica el n£mero m°nimo de decimales para el valor decimal al exportar a XML.;
+                           FIN=MÑÑrittÑÑ desimaalien vÑhimmÑismÑÑrÑn XML-muotoon vietÑessÑ.;
+                           FRA=SpÇcifie le nombre minimum de dÇcimales lors de l'exportation au format XML.;
+                           NLD=Specificeert het minimumaantal decimalen voor de decimale waarde bij het exporteren naar XML.;
+                           NOR=Angir minimum antall desimaler for desimalverdien ved eksport til XML.;
+                           PLK=Okreòla minimaln• liczb© miejsc dziesi©tnych dla wartoòci dziesi©tnej podczas eksportowania do formatu XML.;
+                           SVE=Anger det minsta antalet decimaler fîr decimalvÑrdet vid export till XML.];
+                SourceExpr="Minimum Decimals";
+                StyleExpr=FieldStyleExpr }
+
+    { 29  ;2   ;Field     ;
+                Name=Maximum Decimals;
+                ToolTipML=[DAN=Angiver det maksimale antal decimaler ved eksport af vërdien til XML.;
+                           DEU=Gibt die maximale Anzahl Dezimalstellen beim Exportieren als XML an.;
+                           ENU=Specifies the maximum number decimals for the decimal value when exporting to XML.;
+                           ESP=Especifica el n£mero m†ximo de decimales para el valor decimal al exportar a XML.;
+                           FIN=MÑÑrittÑÑ desimaalien enimmÑismÑÑrÑn vietÑessÑ desimaaliarvoa XML-muotoon.;
+                           FRA=SpÇcifie le nombre maximum de dÇcimales lors de l'exportation au format XML.;
+                           NLD=Specificeert het maximale aantal decimalen voor de decimale waarde bij het exporteren naar XML.;
+                           NOR=Angir maximum antall desimaler for desimalverdien ved eksport til XML.;
+                           PLK=Okreòla maksymaln• liczb© miejsc dziesi©tnych dla wartoòci dziesi©tnej podczas eksportowania do formatu XML.;
+                           SVE=Anger maximalt antal decimaler fîr decimalvÑrdet vid export till XML.;
+                           PTG=Especifica o n£mero m†ximo de decimais para o valor decimal ao exportar para XML.];
+                SourceExpr="Maximum Decimals";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225509;2;Field     ;
+                Name=FormatIdentifier;
+                ToolTipML=[DAN=Angiver, om vërdien af den aktuelle XML-node er eDokument format-ID.;
+                           DEU=Gibt an, ob der Wert des aktuellen XML-Knotens der eDokument-FormatIdentifikator ist.;
+                           ENU=Specifies if the value of the current XML node is the eDocument format identifier.;
+                           ESP=Especifica si el valor del nodo XML actual es el identificador de formato del eDocumento.;
+                           FIN=MÑÑrittÑÑ, onko nykyisen XML-solmun arvo eDokumentin muodon tunniste.;
+                           FRA=SpÇcifie si la valeur du noud XML actuel est l'identifiant du format e-Document.;
+                           NLD=Geeft aan of de waarde van het huidige XML Knooppunt de eDocument formaatidentificator is.;
+                           NOR=Angir om verdien til den gjeldende XML-noden er eDokument formatidentifikatoren.;
+                           PLK=Okreòla, czy wartoòÜ bieæ•cego w©zàa XML jest identyfikatorem formatu e-dokumentu.;
+                           SVE=Anger om vÑrdet fîr den aktuella XML-noden Ñr eDokument-formatidentifieraren.;
+                           PTG=Especifica se o valor do n¢ XML atual Ç o identificador do formato do eDocumento.];
+                SourceExpr="Format Identifier";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225510;2;Field     ;
+                Name=BusinessTerm;
+                ToolTipML=[DAN=Angiver listen over referencekoder for forretningsudtryk i ekstern dokumentation af eDokument-strukturen.;
+                           DEU=Gibt die Liste der Referenzcodes fÅr GeschÑftsbegriffe in der externen Dokumentation der eDokument-Struktur an.;
+                           ENU=Specifies the list of reference codes for business terms in external documentation of the eDocument structure.;
+                           ESP=Especifica la lista de c¢digos de referencia para tÇrminos comerciales en documentaci¢n externa de la estructura de eDocumento.;
+                           FIN=MÑÑrittÑÑ ulkoisen dokumentaation liiketoimintatermien viitekoodien luettelon eDokumentin rakenteessa.;
+                           FRA=SpÇcifie la liste des codes de rÇfÇrence pour les termes mÇtier dans la documentation externe de la structure e-Document.;
+                           NLD=Specificeert de lijst met referentiecodes voor zakelijke termen in externe documentatie van de eDocument Structuur.;
+                           NOR=Angir listen over referansekoder for selskapsvilkÜr i ekstern dokumentasjon av eDokument strukturen.;
+                           PLK=Okreòla list© kod¢w odwoàania dla warunk¢w biznesowych w dokumentacji zewn©trznej struktury e-dokumentu.;
+                           SVE=Anger listan med referenskoder fîr affÑrstermer i extern dokumentation av eDokument-strukturen.;
+                           PTG=Especifica a lista de c¢digos de referància para termos comerciais na documentaá∆o externa da estrutura dos eDocumentos.];
+                SourceExpr="Business Term";
+                StyleExpr=FieldStyleExpr }
+
+    { 31  ;2   ;Field     ;
+                Name=Name;
+                CaptionML=[DAN=Navn;
+                           DEU=Name;
+                           ENU=Name;
+                           ESP=Nombre;
+                           FIN=Nimi;
+                           FRA=Nom;
+                           ITA=Nome;
+                           NLD=Naam;
+                           NOR=Navn;
+                           PLK=Nazwa;
+                           SVE=Namn;
+                           PTG=Nome];
+                ToolTipML=[DAN=Angiver det brugervenlige navn pÜ noden, hvilket giver en klarere forstÜelse af dens betydning.;
+                           DEU=Gibt den benutzerfreundlichen Namen des Knotens an und vermittelt so ein klareres VerstÑndnis seiner Bedeutung.;
+                           ENU=Specifies the user-friendly name of the node, giving a clearer understanding of its meaning.;
+                           ESP=Especifica el nombre amigable del nodo, lo que proporciona una comprensi¢n m†s clara de su significado.;
+                           FIN=MÑÑrittÑÑ solmun kÑyttÑjÑystÑvÑllisen nimen, mikÑ antaa selkeÑmmÑn kÑsityksen sen merkityksestÑ.;
+                           FRA=SpÇcifie le nom convivial du noud, permettant une comprÇhension plus claire de sa signification.;
+                           NLD=Specificeert de gebruiksvriendelijke naam van het Knooppunt, waardoor de betekenis duidelijker is.;
+                           NOR=Spesifiserer det brukervennlige navnet pÜ noden, noe som gir en klarere forstÜelse av betydningen.;
+                           PLK=Okreòla przyjazn• dla uæytkownika nazw© w©zàa, daj•c• lepsze zrozumienie jego znaczenia.;
+                           SVE=Anger det anvÑndarvÑnliga namnet pÜ noden, vilket ger en tydligare fîrstÜelse av dess betydelse.;
+                           PTG=Especifica o nome amig†vel do n¢, proporcionando uma compreens∆o mais clara do seu significado.];
+                SourceExpr=NodeFriendlyName;
+                OnValidate=BEGIN
+                             SetName(NodeFriendlyName);
+                           END;
+                            }
+
+    { 32  ;2   ;Field     ;
+                Name=ExampleValue;
+                CaptionML=[DAN=Eksempelvërdi;
+                           DEU=Beispielwert;
+                           ENU=Example Value;
+                           ESP=Valor de ejemplo;
+                           FIN=Esimerkkiarvo;
+                           FRA=Exemple de valeur;
+                           NLD=Voorbeeld Waarde;
+                           NOR=Eksempelverdi;
+                           PLK=Przykàadowa wartoòÜ;
+                           SVE=ExempelvÑrde;
+                           PTG=Valor Exemplo];
+                ToolTipML=[DAN=Angiver et eksempel pÜ vërdien for eDokument XML-noden.;
+                           DEU=Gibt ein Beispiel fÅr den Wert fÅr den eDokument-XML-Knoten an.;
+                           ENU=Specifies an example of the value for the eDocument XML node.;
+                           ESP=Especifica un ejemplo del valor del nodo XML del eDocumento.;
+                           FIN=MÑÑrittÑÑ esimerkin eDokumentin XML -solmun arvosta.;
+                           FRA=SpÇcifie un exemple de valeur pour le noud XML e-Document.;
+                           NLD=Geeft een voorbeeld van de waarde voor het eDocument XML Knooppunt.;
+                           NOR=Angir et eksempel pÜ verdien for eDocument XML-noden.;
+                           PLK=Okreòla przykàadow• wartoòÜ w©zàa XML e-dokumentu.;
+                           SVE=Anger ett exempel pÜ vÑrdet fîr eDokument XML-noden.;
+                           PTG=Especifica um exemplo do valor para o n¢ XML do eDocumento.];
+                SourceExpr=NodeExampleValue;
+                OnValidate=BEGIN
+                             SetExampleValue(NodeExampleValue);
+                           END;
+                            }
+
+    { 6225501;2;Field     ;
+                Name=Description;
+                ToolTipML=[DAN=Angiver beskrivelsen af eDokument XML-noden. Bruges til at give en bedre forstÜelse af vërdien i noden.;
+                           DEU=Gibt die Beschreibung des eDokument-XML-Knotens an, die fÅr ein besseres VerstÑndnis des Werts innerhalb des Knotens verwendet wird.;
+                           ENU=Specifies the description of the eDocument XML node. Used to provide a better understanding of the value within the node.;
+                           ESP=Especifica la descripci¢n del nodo XML de eDocumento. Se utiliza para entender mejor el valor dentro del nodo.;
+                           FIN=MÑÑrittÑÑ eDokumentin XML -solmun kuvauksen. KÑytetÑÑn antamaan parempi kÑsitys solmun sisÑllÑ olevasta arvosta.;
+                           FRA=SpÇcifie la description du noud XML e-Document. UtilisÇ pour fournir une meilleure comprÇhension de la valeur au sein du noud.;
+                           NLD=Specificeert de beschrijving van het eDocument XML Knooppunt en wordt gebruikt om een beter inzicht te geven in de waarde binnen het Knooppunt.;
+                           NOR=Spesifiserer beskrivelsen av eDocument XML-noden, brukt for Ü gi en bedre forstÜelse av verdien i noden.;
+                           PLK=Okreòla opis w©zàa XML e-dokumentu. Umoæliwia lepsze zrozumienie wartoòci w w©´le.;
+                           SVE=Anger beskrivningen av eDokument XML-noden. AnvÑnds fîr att ge en bÑttre fîrstÜelse av vÑrdet inom noden.;
+                           PTG=Especifica a descriá∆o do n¢ XML do eDocumento. Usado para fornecer uma melhor compreens∆o do valor no n¢.];
+                SourceExpr=NodeDescription;
+                StyleExpr=FieldStyleExpr;
+                OnValidate=BEGIN
+                             SetDescription(NodeDescription);
+                           END;
+                            }
+
+    { 6225515;2;Field     ;
+                Name=DocumentNamespace;
+                ToolTipML=[DAN="Angiver, om noden er et dokument navneomrÜde. Den er kun effektiv pÜ navneomrÜdestrukturer (Type=NS), og der kan kun vëre Çt dokument-XML-navneomrÜde.";
+                           DEU="Gibt an, ob der Knoten ein Dokument-Namensraum ist. Dies gilt nur fÅr Namensraum-StruktureintrÑge (Typ=NS) und es kann nur einen Dokument-XML-Namensraum geben.";
+                           ENU="Specifies if the node is a document namespace. It is only effective on namespace structure entries (Type=NS), and there can only be one Document XML Namespace.";
+                           ESP="Especifica si el nodo es un espacio de nombres (namespace) de documento. S¢lo es efectivo en entradas de estructura de espacio de nombres (Tipo=NS) y s¢lo puede haber un espacio de nombres XML de documento.";
+                           FIN="MÑÑrittÑÑ, onko solmu asiakirjan nimiavaruus. Se toimii vain nimiavaruuden rakennemerkinnîissÑ (Typpi=NS), ja asiakirjan XML-nimiavaruudessa voi olla vain yksi.";
+                           FRA="SpÇcifie si le noud est un espace de noms de document. Il n'est efficace que sur les entrÇes de structure d'espace de noms (Type=NS) et il ne peut y avoir qu'un seul espace de noms XML.";
+                           NLD="Geeft aan of het Knooppunt een Document Namespace is. Het is alleen effectief op Namespace Structuuringaves (Type=NS), en er kan slechts ÇÇn Document XML Namespace zijn.";
+                           NOR="Angir om noden er et dokument navneomrÜde. Den er bare effektiv pÜ navneomrÜdestruktur poster (Type=NS), og det kan bare vëre ett dokument XML-navneomrÜde.";
+                           PLK="Okreòla, czy w©zeà jest obszarem nazw dokumentu. Dziaàa tylko w przypadku zapis¢w struktury obszaru nazw (Typ=NS) i moæe istnieÜ tylko jeden obszar nazw dokumentu XML.";
+                           SVE="Anger om noden Ñr ett dokumentnamnomrÜde. Det Ñr bara effektivt pÜ namnomrÜdesstrukturposter (Typ=NS), och det kan bara finnas ett XML-dokumentnamnomrÜde.";
+                           PTG="Especifica se o n¢ Ç um namespace de documento. Ele s¢ tem efeito em entradas de estrutura de namespace (Tipo=NS) e s¢ pode existir um Namespace XML de Documento."];
+                SourceExpr="Document Namespace";
+                StyleExpr=FieldStyleExpr }
+
+    { 6225516;2;Field     ;
+                Name=IdenfiticationPoints;
+                ToolTipML=[DAN=Angiver antallet af point for format-ID-noden. Dette bruges til at identificere formatet ved import af et eDokument. Jo hõjere det samlede antal point et format har under identifikation, jo stõrre er chancerne for, at formatet er korrekt.;
+                           DEU=Gibt die Anzahl der Punkte fÅr den Format-Identifikator-Knoten an. Dies wird verwendet, um das Format beim Importieren eines eDokuments zu identifizieren. Je hîher die Gesamtpunktzahl eines Formats bei der Identifizierung ist, desto grî·er sind die Chancen, dass das Format korrekt ist.;
+                           ENU=Specifies the number of points for the Format Identifier node. This is used to identify the format when importing an eDocument. The higher the total points a format has during identification, the better the chances that the format is correct.;
+                           ESP=Especifica el n£mero de puntos para el nodo Identificador de formato. Esto se utiliza para identificar el formato al importar un eDocumento. Cuanto mayor sea el total de puntos que tenga un formato durante la identificaci¢n, mayores ser†n las posibilidades de que el formato sea correcto.;
+                           FIN=MÑÑrittÑÑ Muototunniste-solmun pisteiden mÑÑrÑn. TÑtÑ kÑytetÑÑn muodon tunnistamiseen eDokumentin tuonnissa. MitÑ korkeammat kokonaispisteet muodolla on tunnistamisen aikana, sitÑ paremmat mahdollisuudet on, ettÑ muoto on oikea.;
+                           FRA=SpÇcifie le nombre de points pour le noud Identificateur de format. Ceci est utilisÇ pour identifier le format lors de l'importation d'un e-Document. Plus le total de points d'un format lors de l'identification est ÇlevÇ, meilleures sont les chances que le format soit correct.;
+                           NLD=Specificeert het aantal punten voor het Knooppunt Formaatidentificator. Dit wordt gebruikt om het formaat te identificeren bij het importeren van een eDocument. Hoe hoger het totaal aantal punten dat een formaat heeft tijdens de identificatie, hoe groter de kans dat het formaat correct is.;
+                           NOR=Angir antall punkter for format ID-noden. Dette brukes til Ü identifisere formatet nÜr du importerer et eDokument. Jo hõyere totalpoeng et format har under identifisering, jo stõrre er sjansene for at formatet er riktig.;
+                           PLK=Okreòla liczb© punkt¢w w©zàa Identyfikator formatu. Jest uæywane do identyfikacji formatu podczas importowania e-dokumentu. Im wyæsza suma punkt¢w, jak• format uzyskaà podczas identyfikacji, tym wi©ksza szansa, æe format jest poprawny.;
+                           SVE=Anger antalet punkter fîr noden formatidentifierare. Detta anvÑnds fîr att identifiera formatet vid import av ett eDokument. Ju hîgre totalpoÑng ett format har under identifieringen, desto stîrre Ñr chansen att formatet Ñr korrekt.;
+                           PTG=Especifica o n£mero de pontos para o n¢ Identificador de Formato. Isto Ç usado para identificar o formato ao importar um eDocumento. Quanto maior o total de pontos que um formato tiver durante a identificaá∆o, maiores ser∆o as hip¢teses de o formato estar correto.];
+                SourceExpr="Identification Points";
+                StyleExpr=FieldStyleExpr }
+
+    { 13  ;2   ;Field     ;
+                Name=Direction;
+                ToolTipML=[DAN=Angiver, om denne XML-struktur kan anvendes pÜ indgÜende dokumenter, udgÜende dokumenter eller begge dele.;
+                           DEU=Gibt an, ob diese XML-Struktureintragseinrichtung auf eingehende Dokumente, ausgehende Dokumente oder beides anwendbar ist.;
+                           ENU=Specifies if this XML structure entry setup is applicable to incoming documents, outgoing documents, or both.;
+                           ESP=Especifica si esta configuraci¢n de entrada de estructura XML es aplicable a los documentos entrantes, a los salientes o a ambos.;
+                           FIN=MÑÑrittÑÑ, voidaanko tÑtÑ XML-rakenteen syîttîasetusta soveltaa saapuviin asiakirjoihin, lÑhteviin asiakirjoihin vai molempiin.;
+                           FRA=SpÇcifie si cette configuration d'entrÇe de structure XML est applicable aux documents entrants, aux documents sortants ou aux deux.;
+                           NLD=Geeft aan of deze XML Structuur Invoerinstelling van toepassing is op inkomende documenten, uitgaande documenten of beide.;
+                           NOR=Spesifiserer om dette XML-strukturoppsettet gjelder for innkommende dokumenter, utgÜende dokumenter eller begge deler.;
+                           PLK=Okreòla, czy te ustawienia zapis¢w struktury XML powinny byÜ stosowane do dokument¢w przychodz•cych, wychodz•cych, czy do obu typ¢w dokument¢w.;
+                           SVE=Anger om denna XML-strukturinstÑllning Ñr tillÑmplig pÜ inkommande dokument, utgÜende dokument eller bÜda.;
+                           PTG=Especifica se esta configuraá∆o de movimento de estrutura XML Ç aplic†vel a documentos recebidos, documentos enviados ou ambos.];
+                SourceExpr=Direction;
+                StyleExpr=FieldStyleExpr }
+
+    { 18  ;2   ;Field     ;
+                Name=Sequence;
+                ToolTipML=[DAN=Angiver sekvensnummeret for en post inden for rammerne af XML-strukturen. Bruges til at opretholde den korrekte rëkkefõlge af XML-noder i eDokument XML-strukturen.;
+                           DEU=Gibt die Sequenznummer eines Eintrags im Rahmen der XML-Struktur an. Wird verwendet, um die korrekte Reihenfolge der XML-Knoten in der eDokument-XML-Struktur beizubehalten.;
+                           ENU=Specifies the sequence number of an entry within the scope of the XML structure. Used to maintain the correct order of XML nodes in the eDocument XML structure.;
+                           ESP=Especifica el n£mero de secuencia de una entrada dentro del alcance de la estructura XML. Se utiliza para mantener el orden correcto de los nodos XML en la estructura XML del eDocumento.;
+                           FIN=MÑÑrittÑÑ XML-rakenteen piiriin kuuluvan merkinnÑn jÑrjestysnumeron. KÑytetÑÑn yllÑpitÑmÑÑn oikeaa XML-solmujen jÑrjestystÑ eDokumentin XML -rakenteessa.;
+                           FRA=SpÇcifie le numÇro de sÇquence d'une entrÇe dans la portÇe de la structure XML. UtilisÇ pour maintenir l'ordre correct des nouds XML dans la structure XML de l'e-Document.;
+                           NLD=Specificeert het volgnummer van een item binnen het bereik van de XML Structuur. Wordt gebruikt om de juiste volgorde van XML Knooppunten in de eDocument XML Structuur te behouden.;
+                           NOR=Angir sekvensnummeret til en post innenfor rammen av XML-strukturen. Brukes til Ü opprettholde riktig rekkefõlge av XML-noder i eDokument XML-strukturen.;
+                           PLK=Okreòla numer sekwencji zapisu w zakresie struktury XML. Jest uæywany do utrzymania prawidàowej kolejnoòci w©zà¢w XML w strukturze XML e-dokumentu.;
+                           SVE=Anger sekvensnumret fîr en post inom ramen fîr XML-strukturen. AnvÑnds fîr att upprÑtthÜlla korrekt ordning av XML-noder i eDokument XML-strukturen.;
+                           PTG=Especifica o n£mero de sequància de uma entrada no Émbito da estrutura XML. Usado para manter a ordem correta dos n¢s XML na estrutura XML do eDocumento.];
+                SourceExpr=Sequence;
+                Editable=FALSE;
+                StyleExpr=FieldStyleExpr }
+
+    { 4   ;2   ;Field     ;
+                Name=EmptyValueisValid;
+                ToolTipML=[DAN=Angiver, om XML valideres OK, hvis feltet er obligatorisk og vërdien er lig med datatypens tomme vërdi (f.eks. feltet momsbelõb er obligatorisk, men vërdien 0 accepteres ogsÜ).;
+                           DEU=Gibt an, ob die XML-Validierung erfolgreich ist, wenn die obligatorischen Werte dem leeren Wert des Datentyps entsprechen (z. B. ist der "MwSt.-Betrag" obligatorisch, aber 0 ist ein akzeptabler Wert).;
+                           ENU=Specifies if XML validation will succeed if mandatory values are equal to the empty value of the data type (for example, VAT Amount is mandatory, but 0 is an acceptable value).;
+                           ESP=Especifica si la validaci¢n XML se realizar† correctamente si los valores obligatorios son iguales al valor vac°o del tipo de datos (por ejemplo, el Importe IVA es obligatorio, pero 0 es un valor aceptable).;
+                           FIN=MÑÑrittÑÑ, onnistuuko XML-tarkistus, jos pakolliset arvot ovat yhtÑ suuria kuin tietotyypin tyhjÑ arvo (esimerkiksi ALV-mÑÑrÑ on pakollinen, mutta 0 on hyvÑksyttÑvÑ arvo).;
+                           FRA=SpÇcifie si la validation XML rÇussira si les valeurs obligatoires sont Çgales Ö la valeur vide du type de donnÇes (par exemple, le montant de la TVA est obligatoire, mais 0 est une valeur acceptable).;
+                           NLD=Geeft aan of XML-validatie slaagt als verplichte waarden gelijk zijn aan de lege waarde van het gegevenstype (bijvoorbeeld: BTW-bedrag is verplicht, maar 0 is een acceptabele waarde).;
+                           NOR=Angir om XML validering er ok hvis obligatoriske verdier er lik den tomme verdien for datatypen (for eksempel er mva-belõp obligatorisk, men 0 er en akseptabel verdi).;
+                           PLK=Okreòla, czy walidacja XML zako‰czy si© powodzeniem, jeòli obowi•zkowe wartoòci b©d• r¢wne pustej wartoòci typu danych (na przykàad kwota VAT jest obowi•zkowa, ale 0 jest dozwolon• wartoòci•).;
+                           SVE=Anger om XML-validering kommer att lyckas om obligatoriska vÑrden Ñr lika med det tomma vÑrdet fîr datatypen (till exempel, Ñr momsbelopp obligatoriskt, men 0 Ñr ett acceptabelt vÑrde).;
+                           PTG=Especifica se a validaá∆o XML ser† bem-sucedida se os valores obrigat¢rios forem iguais ao valor vazio do tipo de dados (e.g.: Valor do IVA Ç obrigat¢rio, mas 0 Ç um valor aceit†vel).];
+                SourceExpr="Empty Value is Valid" }
+
+  }
+  CODE
+  {
+    VAR
+      CloneEntryConfirmMsg@1002 : TextConst 'DAN=Dette vil opdatere alle nedenstÜende poster. Vil du fortsëtte?;DEU=Es werden alle Posten unten aktualisiert. Mîchten Sie fortfahren?;ENU=This will update all the entries below. Do you want to proceed?;ESP=Esto actualizar† todas las entradas anteriores. ®Quiere proceder?;FIN=TÑmÑ pÑivittÑÑ kaikki alla olevat kirjaukset. Haluatko edetÑ?;FRA=Cela mettra Ö jour toutes les Çcritures ci-dessous. Voulez-vous poursuivre?;NLD=Hierdoor worden alle onderstaande vermeldingen bijgewerkt. Wilt u doorgaan?;NOR=Dette vil oppdatere alle postene nedenfor. Vil du fortsette?;PLK=Spowoduje to aktualizacj© wszystkich zapis¢w poniæej. Czy chcesz kontynuowaÜ?;SVE=Detta kommer att uppdatera alla poster nedan. Vill du fortsÑtta?;PTG=Isto atualizar† todas as entradas abaixo. Deseja prosseguir?';
+      StructureCode@1003 : Code[20];
+      FieldStyleExpr@1005 : Text;
+      NodeFriendlyName@1000 : Text;
+      NodeExampleValue@1001 : Text;
+      NodeDescription@1004 : Text;
+      StructureEntryIsDependency@1006 : Boolean;
+      ReplaceEntryAsExtensionConfirmMsg@1007 : TextConst 'DAN=Dette vil opdatere alle nedenstÜende poster. Vil du fortsëtte?;DEU=Es werden alle Posten unten aktualisiert. Mîchten Sie fortfahren?;ENU=This will replace the current entry with the same entry in the extension level. Do you want to proceed?;ESP=Esto actualizar† todas las entradas anteriores. ®Quiere proceder?;FIN=TÑmÑ pÑivittÑÑ kaikki alla olevat kirjaukset. Haluatko edetÑ?;FRA=Cela mettra Ö jour toutes les Çcritures ci-dessous. Voulez-vous poursuivre?;NLD=Hierdoor worden alle onderstaande vermeldingen bijgewerkt. Wilt u doorgaan?;NOR=Dette vil oppdatere alle postene nedenfor. Vil du fortsette?;PLK=Spowoduje to aktualizacj© wszystkich zapis¢w poniæej. Czy chcesz kontynuowaÜ?;SVE=Detta kommer att uppdatera alla poster nedan. Vill du fortsÑtta?;PTG=Isto alterar† o movimento atual com o mesmo movimento do n°vel de extens∆o. Deseja prosseguir?';
+      CopyEntryToExtensionConfirmMsg@1008 : TextConst 'DAN=Dette vil opdatere alle nedenstÜende poster. Vil du fortsëtte?;DEU=Es werden alle Posten unten aktualisiert. Mîchten Sie fortfahren?;ENU=This will copy the current entry with the extension level entry. Do you want to proceed?;ESP=Esto actualizar† todas las entradas anteriores. ®Quiere proceder?;FIN=TÑmÑ pÑivittÑÑ kaikki alla olevat kirjaukset. Haluatko edetÑ?;FRA=Cela mettra Ö jour toutes les Çcritures ci-dessous. Voulez-vous poursuivre?;NLD=Hierdoor worden alle onderstaande vermeldingen bijgewerkt. Wilt u doorgaan?;NOR=Dette vil oppdatere alle postene nedenfor. Vil du fortsette?;PLK=Spowoduje to aktualizacj© wszystkich zapis¢w poniæej. Czy chcesz kontynuowaÜ?;SVE=Detta kommer att uppdatera alla poster nedan. Vill du fortsÑtta?;PTG=Isto copiar† o movimento atual com o movimento do n°vel de extens∆o. Deseja prosseguir?';
+      AddWhereStrMenuQst@1009 : TextConst 'DAN=Fõr,Efter;DEU=Vorher,Nachher;ENU=Before,After;ESP=Antes,DespuÇs;FIN=Ennen,JÑlkeen;FRA=Avant,Apräs;NLD=Voor,Na;NOR=Fõr,Etter;PLK=Przed,Po;SVE=Fîre, efter;PTG=Antes,Depois';
+
+    LOCAL PROCEDURE MoveTreeBranch@14(MoveDeeper@1003 : Boolean);
+    VAR
+      XMLStructure@1002 : Record 6225501;
+      GroupEnd@1001 : Boolean;
+      InitialDepth@1000 : Integer;
+    BEGIN
+      IF XMLStructure.GET(Rec.RECORDID) THEN
+        REPEAT
+          IF GroupEnd THEN
+            EXIT;
+          IF MoveDeeper THEN
+            XMLStructure.Depth += 1
+          ELSE
+            XMLStructure.Depth -= 1;
+          XMLStructure.MODIFY(TRUE);
+          GroupEnd := XMLStructure.NEXT = 0;
+          GroupEnd := GroupEnd OR (XMLStructure.Depth <= Rec.Depth);
+        UNTIL GroupEnd;
+      UpdateView();
+    END;
+
+    LOCAL PROCEDURE CloneXmlStructureEntry@1();
+    VAR
+      XMLStructure@1000 : Record 6225501;
+      CurrentSequence@1007 : Integer;
+    BEGIN
+      IF NOT CONFIRM(CloneEntryConfirmMsg) THEN
+        EXIT;
+      XMLStructure.GET(Rec.RECORDID);
+      CurrentSequence := XMLStructure.Sequence;
+
+      //Increase Sequence for other entries
+      XMLStructure.SETRANGE(Code, Rec.Code);
+      XMLStructure.SETFILTER(Sequence, '>%1', CurrentSequence);
+      IF XMLStructure.FINDSET THEN
+        REPEAT
+           XMLStructure.Sequence += 1;
+          XMLStructure.MODIFY;
+        UNTIL XMLStructure.NEXT = 0;
+
+      //Insert new entry
+      XMLStructure.INIT;
+      XMLStructure.TRANSFERFIELDS(Rec);
+      XMLStructure."Entry ID" := CREATEGUID();
+      XMLStructure.Sequence := CurrentSequence + 1;
+      XMLStructure.INSERT(TRUE);
+
+      UpdateView();
+    END;
+
+    LOCAL PROCEDURE ReplaceXmlStructureEntryAsExtension@3();
+    VAR
+      ExtXmlStructure@1001 : Record 6225501;
+      XmlStructureMetadata@1000 : Record 6225508;
+      ExtXmlStructureMetadata@1003 : Record 6225508;
+      XmlStructureExt@1004 : Record 6225506;
+    BEGIN
+      IF NOT CONFIRM(ReplaceEntryAsExtensionConfirmMsg) THEN
+        EXIT;
+
+      //Insert new entry
+      ExtXmlStructure.INIT;
+      ExtXmlStructure.TRANSFERFIELDS(Rec);
+      ExtXmlStructure.Code := StructureCode;
+      ExtXmlStructure."Entry ID" := CREATEGUID();
+      ExtXmlStructure.Sequence := 1;
+      ExtXmlStructure.INSERT(TRUE);
+
+      XmlStructureMetadata.SETRANGE(Code,Rec.Code);
+      XmlStructureMetadata.SETRANGE("Entry ID",Rec."Entry ID");
+      IF XmlStructureMetadata.FINDSET THEN
+        REPEAT
+          ExtXmlStructureMetadata.TRANSFERFIELDS(XmlStructureMetadata);
+          ExtXmlStructureMetadata.Code := StructureCode;
+          ExtXmlStructureMetadata."Entry ID" := ExtXmlStructure."Entry ID";
+          ExtXmlStructureMetadata.INSERT(TRUE);
+        UNTIL XmlStructureMetadata.NEXT = 0;
+
+      XmlStructureExt.INIT;
+      XmlStructureExt."Extension Code" := StructureCode;
+      XmlStructureExt."Reference Entry ID" := Rec."Entry ID";
+      XmlStructureExt."Extension Entry ID" := ExtXmlStructure."Entry ID";
+      XmlStructureExt.Type := XmlStructureExt.Type::Replace;
+      XmlStructureExt.INSERT(TRUE);
+
+      Rec := ExtXmlStructure;
+
+      UpdateView();
+    END;
+
+    LOCAL PROCEDURE CloneXmlStructureEntryToExtension@12();
+    VAR
+      ExtXmlStructure@1004 : Record 6225501;
+      XmlStructureMetadata@1003 : Record 6225508;
+      ExtXmlStructureMetadata@1001 : Record 6225508;
+      XmlStructureExt@1000 : Record 6225506;
+      AddWhereSelection@1005 : Integer;
+    BEGIN
+      IF NOT CONFIRM(CopyEntryToExtensionConfirmMsg) THEN
+        EXIT;
+
+      AddWhereSelection := STRMENU(AddWhereStrMenuQst);
+      IF AddWhereSelection = 0 THEN
+        EXIT;
+
+      //Insert new entry
+      ExtXmlStructure.INIT;
+      ExtXmlStructure.TRANSFERFIELDS(Rec);
+      ExtXmlStructure.Code := StructureCode;
+      ExtXmlStructure."Entry ID" := CREATEGUID();
+      ExtXmlStructure.Sequence := 1;
+      ExtXmlStructure.INSERT(TRUE);
+
+      XmlStructureExt.INIT;
+      XmlStructureExt."Extension Code" := StructureCode;
+      XmlStructureExt."Reference Entry ID" := Rec."Entry ID";
+      XmlStructureExt."Extension Entry ID" := ExtXmlStructure."Entry ID";
+      XmlStructureExt.Type := XmlStructureExt.Type::Add;
+      XmlStructureExt.Where := AddWhereSelection; // AddWhereSelection strmenu indexes are the same as "Where" option string
+      XmlStructureExt.INSERT(TRUE);
+
+      UpdateView();
+    END;
+
+    LOCAL PROCEDURE DeleteXmlStructureEntryInExtension@18();
+    VAR
+      XmlStructureExt@1000 : Record 6225506;
+    BEGIN
+      XmlStructureExt.INIT;
+      XmlStructureExt."Extension Code" := StructureCode;
+      XmlStructureExt."Reference Entry ID" := Rec."Entry ID";
+      XmlStructureExt.Type := XmlStructureExt.Type::Remove;
+      XmlStructureExt.INSERT(TRUE);
+
+      Rec.NEXT(-1);
+
+      UpdateView();
+    END;
+
+    LOCAL PROCEDURE UpdateView@4();
+    VAR
+      XMLStructureMgt@1000 : Codeunit 6225501;
+      TempCurrentXMLStructure@1001 : TEMPORARY Record 6225501;
+      XMLStructureSetup@1002 : Record 6225504;
+    BEGIN
+      IF NOT XMLStructureSetup.GET(StructureCode) THEN
+        StructureCode := '';
+      TempCurrentXMLStructure := Rec;
+      XMLStructureMgt.GetCombinedExtensionStructure(Rec,StructureCode);
+      IF GET(TempCurrentXMLStructure.RECORDID) THEN; // Get is used for better UX to stay on the same records as before if it exists
+      CurrPage.UPDATE(FALSE);
+    END;
+
+    LOCAL PROCEDURE GetStyleExpr@2(LineBold@1001 : Boolean;LineRed@1000 : Boolean) : Text;
+    BEGIN
+      CASE TRUE OF
+        LineBold AND LineRed: EXIT('Unfavorable');
+        LineBold AND NOT LineRed: EXIT('Strong');
+        NOT LineBold AND LineRed: EXIT('Attention');
+        NOT LineBold AND NOT LineRed: EXIT('Standard');
+      END;
+    END;
+
+    LOCAL PROCEDURE NodeIsNotMapped@10() : Boolean;
+    VAR
+      TempXMLStructure@1000 : TEMPORARY Record 6225501;
+    BEGIN
+      IF ("Table No." <> 0) AND ("Field No." <> 0) THEN
+        EXIT(FALSE);
+      IF Type = Type::NS THEN
+        EXIT(FALSE);
+      IF "Format Identifier" THEN
+        EXIT(FALSE);
+      TempXMLStructure.COPY(Rec,TRUE);
+      TempXMLStructure.RESET;
+      TempXMLStructure.SETRANGE("Parent Entry ID","Entry ID");
+      TempXMLStructure.SETFILTER(Type,'%1|%2',TempXMLStructure.Type::Node,TempXMLStructure.Type::NodeList);
+      EXIT(NOT TempXMLStructure.FINDFIRST);
+    END;
+
+    LOCAL PROCEDURE HandleModify@6();
+    VAR
+      XMLStructure@1000 : Record 6225501;
+      RealSequence@1001 : Integer;
+    BEGIN
+      XMLStructure.GET(Rec.RECORDID);
+      RealSequence := XMLStructure.Sequence;
+      XMLStructure := Rec;
+      XMLStructure.Sequence := RealSequence;
+      XMLStructure.MODIFY;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

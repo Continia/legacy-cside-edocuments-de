@@ -1,0 +1,256 @@
+OBJECT Codeunit 6086254 CTS-CDN XRech2 Chk. Sales Inv.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=04-02-24;
+    Time=01:00:00;
+    Version List=DNW17.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    TableNo=112;
+    OnRun=VAR
+            Salesperson@1000 : Record 13;
+            Customer@1001 : Record 18;
+            ShipToAddress@1002 : Record 222;
+            IDType@1009 : Record 6086224;
+            ShipGln@1003 : Text[13];
+            AccountID@1004 : Text[1024];
+            SalesLine@1005 : Record 37;
+            TempVATAmtLine@1007 : TEMPORARY Record 290;
+            TempVATProdPostingGrCat@1006 : Record 324;
+            CDNLocalizationMgt@1008 : Codeunit 6086235;
+            Handled@6086220 : Boolean;
+          BEGIN
+            OnBeforeValidate(Rec,Handled);
+            IF Handled THEN
+              EXIT;
+
+            CompanyInfo.GET;
+
+            // (BR-DE-2)
+            IF "Salesperson Code" = '' THEN
+              ThrowError(STRSUBSTNO(HeaderTestFieldErr,Rec.FIELDCAPTION("Salesperson Code"),Rec.TABLECAPTION,
+                Rec.FIELDCAPTION("No."),Rec."No."));
+
+            // (BR-DE-3)
+            CompanyInfo.TESTFIELD(City);
+
+            // (BR-DE-4)
+            CompanyInfo.TESTFIELD("Post Code");
+
+            // (BR-DE-5)
+            Salesperson.GET(Rec."Salesperson Code");
+            IF Salesperson.Name = '' THEN
+              ThrowError(STRSUBSTNO(HeaderTestFieldErr,Salesperson.FIELDCAPTION(Name),Salesperson.TABLECAPTION,
+                Salesperson.FIELDCAPTION(Code),Salesperson.Code));
+            // (BR-DE-6)
+            IF Salesperson."Phone No." = '' THEN
+              IF CompanyInfo."Phone No." = '' THEN
+                ThrowError(STRSUBSTNO(HeaderTestFieldErr,Salesperson.FIELDCAPTION("Phone No."),Salesperson.TABLECAPTION,
+                  Salesperson.FIELDCAPTION(Code),Salesperson.Code));
+            // (BR-DE-7)
+            IF Salesperson."E-Mail" = '' THEN
+              IF CompanyInfo."E-Mail" = '' THEN
+                ThrowError(STRSUBSTNO(HeaderTestFieldErr,Salesperson.FIELDCAPTION("E-Mail"),Salesperson.TABLECAPTION,
+                  Salesperson.FIELDCAPTION(Code),Salesperson.Code));
+
+            Customer.GET(Rec."Bill-to Customer No.");
+            // BR-07
+            IF Customer.Name = '' THEN
+              ThrowError(STRSUBSTNO(HeaderTestFieldErr,Customer.FIELDCAPTION(Name),Customer.TABLECAPTION,
+                Customer.FIELDCAPTION("No."),Customer."No."));
+            // BR-11
+            IF Customer."Country/Region Code" = '' THEN
+              ThrowError(STRSUBSTNO(HeaderTestFieldErr,Customer.FIELDCAPTION("Country/Region Code"),Customer.TABLECAPTION,
+                Customer.FIELDCAPTION("No."),Customer."No."));
+            // (BR-DE-8)
+            IF Customer.City = '' THEN
+              ThrowError(STRSUBSTNO(HeaderTestFieldErr,Customer.FIELDCAPTION(City),Customer.TABLECAPTION,
+                Customer.FIELDCAPTION("No."),Customer."No."));
+            // (BR-DE-9)
+            IF Customer."Post Code" = '' THEN
+              ThrowError(STRSUBSTNO(HeaderTestFieldErr,Customer.FIELDCAPTION("Post Code"),Customer.TABLECAPTION,
+                Customer.FIELDCAPTION("No."),Customer."No."));
+
+            IF ShipToAddress.GET(Rec."Sell-to Customer No.",Rec."Ship-to Code") THEN BEGIN
+              // (BR-DE-10)
+              IF ShipToAddress.City = '' THEN
+                ThrowError(STRSUBSTNO(HeaderTestFieldErr,ShipToAddress.FIELDCAPTION(City),ShipToAddress.TABLECAPTION,
+                  ShipToAddress.FIELDCAPTION("Customer No."),ShipToAddress."Customer No.",ShipToAddress.FIELDCAPTION(Code),ShipToAddress.Code));
+              // (BR-DE-11)
+              IF ShipToAddress."Post Code" = '' THEN
+                ThrowError(STRSUBSTNO(LineTestFieldErr,ShipToAddress.FIELDCAPTION("Post Code"),ShipToAddress.TABLECAPTION,
+                  ShipToAddress.FIELDCAPTION("Customer No."),ShipToAddress."Customer No.",ShipToAddress.FIELDCAPTION(Code),ShipToAddress.Code));
+              IF ShipToAddress."Country/Region Code" = '' THEN
+                IF CompanyInfo."Country/Region Code" = '' THEN
+                  ThrowError(STRSUBSTNO(HeaderTestFieldErr,ShipToAddress.FIELDCAPTION("Country/Region Code"),ShipToAddress.TABLECAPTION,
+                    ShipToAddress.FIELDCAPTION("Customer No."),ShipToAddress."Customer No.",ShipToAddress.FIELDCAPTION(Code),ShipToAddress.Code));
+            END ELSE BEGIN
+              // (BR-DE-10)
+              IF Rec."Ship-to City" = '' THEN
+                ThrowError(STRSUBSTNO(HeaderTestFieldErr,Rec.FIELDCAPTION("Ship-to City"),Rec.TABLECAPTION,
+                  Rec.FIELDCAPTION("No."),Rec."No."));
+              // (BR-DE-11)
+              IF Rec."Ship-to Post Code" = '' THEN
+                ThrowError(STRSUBSTNO(HeaderTestFieldErr,Rec.FIELDCAPTION("Ship-to Post Code"),Rec.TABLECAPTION,
+                  Rec.FIELDCAPTION("No."),Rec."No."));
+
+               IF Rec."Ship-to Country/Region Code" = '' THEN
+                 IF CompanyInfo."Country/Region Code" = '' THEN
+                   ThrowError(STRSUBSTNO(HeaderTestFieldErr,Rec.FIELDCAPTION("Ship-to Country/Region Code"),Rec.TABLECAPTION,
+                     Rec.FIELDCAPTION("No."),Rec."No."));
+            END;
+
+            // (BR-DE-16)
+            CDNLocalizationMgt.GetCompanyIdentifier(CompanyInfo,IDType,FALSE);
+            ValidatePaymentTerms(Rec);
+            IF Rec."Sell-to Customer No." <> Rec."Bill-to Customer No." THEN
+              ValidateBillToCustomer(Rec);
+            CheckLines(Rec);
+
+            OnAfterCheck(Rec);
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CDNPEPPOLMgt@1004 : Codeunit 6086232;
+      PeppolReqErr@1007 : TextConst 'DAN=Dette er et krav for alle XRechnung dokumenter.;DEU=Dies ist eine Voraussetzung fÅr alle XRechnung-Dokumente.;ENU=This is a requirement for all XRechnung documents.;ESP=Este es un requisito para todos los documentos XRechnung.;FIN=TÑmÑ on vaatimus kaikille XRechnung-asiakirjoille.;FRA=Ceci est requis pour tous les documents XRechnung.;NLD=Dit is een vereiste voor alle XRechnung-documenten.;NOR=Dette er et krav for alle XRechnung-dokumenter.;PLK=Jest to wymaganie dla wszystkich dokument¢w XRechnung.;SVE=Det hÑr Ñr ett krav fîr alla XRechnung dokument.;PTG=Requisito para todos os documentos XRechnung.';
+      LineTestFieldErr@1006 : TextConst 'DAN="%1 skal have en vërdi i %2: %3=%4, %5=%6. Det kan ikke vëre nul eller tomt.";DEU="%1 muss einen Wert in %2 haben: %3=%4, %5=%6. Es darf nicht Null oder leer sein.";ENU="%1 must have a value in %2: %3=%4, %5=%6. It cannot be zero or empty.";ESP="%1 debe tener un valor en %2: %3=%4, %5=%6. No puede ser cero o vac°o.";FIN="%1 on oltava arvo muodossa %2: %3=%4, %5=%6. Se ei voi olla nolla tai tyhjÑ.";FRA="%1 doit avoir une valeur dans %2: %3=%4, %5=%6. Il ne peut pas àtre zÇro ou vide.";NLD="%1 moet een waarde hebben in %2: %3=%4, %5=%6. Het mag niet nul of leeg zijn.";NOR="%1 mÜ ha en verdi i %2: %3=%4, %5=%6. Det kan ikke vëre null eller tomt.";PLK="%1 musi posiadaÜ wartoòÜ w %2: %3=%4, %5=%6. Pole nie moæe zawieraÜ zero oraz byÜ puste.";SVE="%1 mÜste ha ett vÑrde i %2: %3=%4, %5=%6. Det kan inte vara noll eller tomt.";PTG="%1 deve ter valor em %2: %3=%4, %5=%6. N∆o pode ser zero ou vazio."';
+      HeaderTestFieldErr@1005 : TextConst 'DAN="%1 skal have en vërdi i %2: %3=%4. Det kan ikke vëre nul eller tomt.";DEU="%1 muss einen Wert in %2 haben: %3=%4. Es darf nicht Null oder leer sein.";ENU="%1 must have a value in %2: %3=%4. It cannot be zero or empty.";ESP="%1 debe tener un valor en %2: %3=%4. No puede ser cero o vac°o.";FIN="%1 on oltava arvo muodossa %2: %3=%4, =. Se ei voi olla nolla tai tyhjÑ.";FRA="%1 doit avoir une valeur dans %2: %3=%4. Il ne peut pas àtre zÇro ou vide.";NLD="%1 moet een waarde hebben in %2: %3=%4. Het mag niet nul of leeg zijn.";NOR="%1 mÜ ha en verdi i %2: %3=%4. Det kan ikke vëre null eller tomt.";PLK="%1 musi posiadaÜ wartoòÜ w %2: %3=%4. Pole nie moæe zawieraÜ zero oraz byÜ puste.";SVE="%1 mÜste ha ett vÑrde i %2: %3=%4. Det kan inte vara noll eller tomt.";PTG="%1 deve ter um valor em %2: %3=%4. N∆o pode ser zero ou vazio."';
+      LnBoolTestFieldErr@1003 : TextConst 'DAN="%1 skal vëre %2 i %3: %4=%5, %6=%7.";DEU="%1 muss %2 in %3 sein: %4=%5, %6=%7.";ENU="%1 must be %2 in %3: %4=%5, %6=%7.";ESP="%1 debe ser %2 en %3: %4=%5, %6=%7.";FIN="%1 on oltava %2: %3: %4=%5, %6=%7.";FRA="%1 doit àtre %2 dans %3: %4=%5, %6=%7.";NLD="%1 moet %2 in %3: %4=%5, %6=%7.";NOR="%1 mÜ vëre %2 i %3: %4=%5, %6=%7.";PLK="%1 musi mieÜ wartoòÜ %2 w %3: %4=%5, %6=%7.";SVE="%1 mÜste vara %2 i %3: %4=%5, %6=%7.";PTG="%1 deve ser %2 em %3: %4=%5, %6=%7."';
+      HdrBoolTestFieldErr@1002 : TextConst 'DAN="%1 skal vëre %2 i %3: %4=%5.";DEU="%1 muss %2 in %3 sein: %4=%5.";ENU="%1 must be %2 in %3: %4=%5.";ESP="%1 debe ser %2 en %3: %4=%5.";FIN="%1 on oltava %2: %3: %4=%5.";FRA="%1 doit àtre %2 dans %3: %4=%5.";NLD="%1 moet %2 in %3: %4=%5.";NOR="%1 mÜ vëre %2 i %3: %4=%5.";PLK="%1 musi mieÜ wartoòÜ %2 w %3. %4=%5.";SVE="%1 mÜste vara %2 i %3: %4=%5.";PTG="%1 deve ser %2 em %3: %4=%5."';
+      TotalAmtErr@1001 : TextConst 'DAN=Det totale belõb for fakturaen skal vëre stõrre end 0.;DEU=Der Gesamtbetrag der Rechnung muss grî·er als 0 sein.;ENU=The total amount of the invoice must be greater than 0.;ESP=El importe total de la factura debe ser mayor que 0.;FIN=Laskun kokonaissumman on oltava suurempi kuin 0.;FRA=Le montant total de la facture doit àtre supÇrieur Ö 0.;NLD=Het totaalbedrag voor de factuur moet groter zijn dan 0.;NOR=Det totale belõpet for fakturaen mÜ vëre stõrre enn 0.;PLK=Kwota razem dla faktury musi mieÜ wartoòÜ wyæsz• od 0.;SVE=Det totala beloppet fîr fakturan mÜste vara stîrre Ñn 0.;PTG=O valor total para a fatura tem de ser maior que 0.';
+      TotalDiscountAmtErr@1000 : TextConst 'DAN=Det samlede linjerabatbelõb mÜ ikke vëre negativt.\Det er ikke tilladt for et PEPPOL dokument som mÜske oprettes pÜ baggrund af det bogfõrte dokument.;DEU=Der gesamte Zeilenrabattbetrag fÅr die Rechnung muss 0 oder grî·er sein.;ENU=The total line discount amount for the invoice must be 0 or greater.;ESP=El importe total de descuento de l°nea para la factura debe ser 0 o mayor.;FIN=Laskun rivialennussumman on oltava 0 tai suurempi.;FRA=Le montant total de remise ligne pour la facture doit àtre Çgal ou supÇrieur Ö 0.;NLD=Het totale regelkortingsbedrag voor de factuur moet 0 of hoger zijn.;NOR=Linjens totalrabattbelõp kan ikke vëre negativ.\Dette er ikke tillatt for et PEPPOL-dokument som kan opprettes fra det oppfõrte dokumentet.;PLK=Kwota razem dla faktury musi mieÜ wartoòÜ 0 lub wyæsz•.;SVE=Totalt raderabattbelopp kan inte vara negativt.\Detta Ñr inte tillÜtet fîr ett PEPPOL dokument som kan skapas frÜn det upplagda dokumentet.;PTG=O valor total da linha de desconto para a fatura tem de ser maior ou igual a 0.';
+      CompanyInfo@6187472 : Record 79;
+
+    LOCAL PROCEDURE CheckPricesExclVAT@3(SalesInvoiceHeader@1000 : Record 112);
+    VAR
+      Handled@6086220 : Boolean;
+    BEGIN
+      OnBeforeCheckPricesExclVAT(SalesInvoiceHeader,Handled);
+      IF Handled THEN
+        EXIT;
+
+      IF SalesInvoiceHeader."Prices Including VAT" THEN
+        ThrowError(STRSUBSTNO(HdrBoolTestFieldErr,SalesInvoiceHeader.FIELDCAPTION("Prices Including VAT"),FORMAT(FALSE),SalesInvoiceHeader.TABLECAPTION,
+          SalesInvoiceHeader.FIELDCAPTION("No."),SalesInvoiceHeader."No."));
+    END;
+
+    LOCAL PROCEDURE ValidatePaymentTerms@15(SalesInvoiceHeader@1000 : Record 112);
+    VAR
+      Handled@6086220 : Boolean;
+    BEGIN
+      OnBeforeValidatePaymentTerms(SalesInvoiceHeader,Handled);
+      IF Handled THEN
+        EXIT;
+
+      IF SalesInvoiceHeader."Payment Terms Code" = '' THEN
+        ThrowError(STRSUBSTNO(HeaderTestFieldErr,SalesInvoiceHeader.FIELDCAPTION("Payment Terms Code"),SalesInvoiceHeader.TABLECAPTION,
+          SalesInvoiceHeader.FIELDCAPTION("No."),SalesInvoiceHeader."No."));
+    END;
+
+    LOCAL PROCEDURE ValidateBillToCustomer@12(SalesInvoiceHeader@1000 : Record 112);
+    VAR
+      Handled@6086220 : Boolean;
+      Customer@6086221 : Record 18;
+    BEGIN
+      OnBeforeValidateBillToCustomer(SalesInvoiceHeader,Handled);
+      IF Handled THEN
+        EXIT;
+
+      Customer.GET(SalesInvoiceHeader."Bill-to Customer No.");
+      // BR-17
+      IF Customer.Name = '' THEN
+        ThrowError(STRSUBSTNO(HeaderTestFieldErr,Customer.FIELDCAPTION(Name),Customer.TABLECAPTION,
+          Customer.FIELDCAPTION("No."),Customer."No."));
+    END;
+
+    LOCAL PROCEDURE CheckLines@6187471(SalesInvoiceHeader@6187471 : Record 112);
+    VAR
+      SalesInvoiceLine@6187472 : Record 113;
+      TotalAmount@6187479 : Decimal;
+      TotalDiscount@6187478 : Decimal;
+      Handled@1000 : Boolean;
+    BEGIN
+      OnBeforeCheckLines(SalesInvoiceHeader,Handled);
+      IF Handled THEN
+        EXIT;
+
+      SalesInvoiceLine.SETRANGE("Document No.",SalesInvoiceHeader."No.");
+      SalesInvoiceLine.SETFILTER(Type,'<>%1',SalesInvoiceLine.Type::" ");
+      OnAfterSetFiltersCheckLines(SalesInvoiceLine);
+      IF SalesInvoiceLine.FINDSET THEN
+        REPEAT
+          IF SalesInvoiceLine."No." = '' THEN
+            ThrowError(STRSUBSTNO(LineTestFieldErr,SalesInvoiceLine.FIELDCAPTION("No."),SalesInvoiceLine.TABLECAPTION,SalesInvoiceLine.FIELDCAPTION("Document No."),SalesInvoiceLine."Document No.",
+              SalesInvoiceLine.FIELDCAPTION("Line No."),SalesInvoiceLine."Line No."));
+
+          IF SalesInvoiceLine.Description = '' THEN
+            ThrowError(STRSUBSTNO(LineTestFieldErr,SalesInvoiceLine.FIELDCAPTION(Description),SalesInvoiceLine.TABLECAPTION,SalesInvoiceLine.FIELDCAPTION("Document No."),SalesInvoiceLine."Document No.",
+              SalesInvoiceLine.FIELDCAPTION("Line No."),SalesInvoiceLine."Line No."));
+
+          TotalAmount += SalesInvoiceLine."Line Amount";
+          TotalDiscount += SalesInvoiceLine."Line Discount Amount";
+        UNTIL SalesInvoiceLine.NEXT = 0;
+
+        IF TotalAmount < 0 THEN
+          ThrowError(TotalAmtErr);
+        IF TotalDiscount < 0 THEN
+          ThrowError(TotalDiscountAmtErr);
+    END;
+
+    LOCAL PROCEDURE ThrowError@4(ErrorMessage@1000 : Text[1024]);
+    BEGIN
+      ERROR('%1\\%2',ErrorMessage,PeppolReqErr);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCheck@6086220(SalesInvoiceHeader@6086220 : Record 112);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeValidate@6086222(SalesInvoiceHeader@6086220 : Record 112;VAR Handled@6086221 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterSetFiltersCheckLines@6086221(VAR SalesInvoiceLine@6086220 : Record 113);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCheckLines@2(SalesInvoiceHeader@1000 : Record 112;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCheckPricesExclVAT@6086223(SalesInvoiceHeader@1000 : Record 112;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeValidatePaymentTerms@6086224(SalesInvoiceHeader@1000 : Record 112;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeValidateBillToCustomer@6086225(SalesInvoiceHeader@1000 : Record 112;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

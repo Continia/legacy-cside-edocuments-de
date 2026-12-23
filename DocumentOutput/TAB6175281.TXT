@@ -1,0 +1,657 @@
+OBJECT Table 6175281 CDO Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-03-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Document Output opsëtning;
+               DEU=Document Output Einrichtung;
+               ENU=Document Output Setup;
+               ESP=Configuraci¢n Document Output;
+               FRA=Configuration Document Output;
+               NLD=Document Outputinstellingen;
+               NOR=Document Output oppsett;
+               SVE=Document Output InstÑllningar];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Primary Key         ;Code10        ;CaptionML=[DAN=Primërnõgle;
+                                                              DEU=PrimÑrschlÅssel;
+                                                              ENU=Primary Key;
+                                                              ESP=Clave primaria;
+                                                              FRA=ClÇ primaire;
+                                                              NLD=Primaire sleutel;
+                                                              NOR=Primër nõkkel;
+                                                              SVE=Primary Key] }
+    { 5   ;   ;Default Engine      ;Option        ;InitValue=NAV-PDF;
+                                                   OnValidate=BEGIN
+                                                                IF NOT ("Default Engine" IN["Default Engine"::"3","Default Engine"::"4","Default Engine"::"5","Default Engine"::"Continia PDF"]) THEN
+                                                                  "Default Printer Name" := '';
+                                                              END;
+
+                                                   CaptionML=[DAN=Standard engine;
+                                                              DEU=Standard-Berichtsausgabe;
+                                                              ENU=Default Engine;
+                                                              ESP=Motor predeterminado;
+                                                              FRA=Moteur par dÇfaut;
+                                                              NLD=Standaard engine;
+                                                              NOR=PDF motor;
+                                                              SVE=Standardverktyg];
+                                                   OptionCaptionML=[DAN=NAV-PDF,NAV-Excel,NAV-Word,,,,,Continia PDF;
+                                                                    DEU=NAV-PDF,NAV-Excel,NAV-Word,,,,,Continia PDF;
+                                                                    ENU=NAV-PDF,NAV-Excel,NAV-Word,,,,,Continia PDF;
+                                                                    ESP=NAV-PDF,NAV-Excel,NAV-Word,,,,,Continia PDF;
+                                                                    FRA=NAV-PDF,NAV-Excel,NAV-Word,,,,,Continia PDF;
+                                                                    NLD=NAV-PDF, NAV-Excel,,, Continia PDF;
+                                                                    NOR=NAV-PDF,NAV-Excel,NAV-Word,,,,,Continia PDF;
+                                                                    SVE=NAV-PDF, NAV-Excel, NAV-Word,,, Continia PDF];
+                                                   OptionString=NAV-PDF,NAV-Excel,NAV-Word,,,,,Continia PDF }
+    { 6   ;   ;Default Printer Name;Text250       ;TableRelation=Printer;
+                                                   ValidateTableRelation=No;
+                                                   TestTableRelation=No;
+                                                   CaptionML=[DAN=Standard printernavn;
+                                                              DEU=Standard Druckername;
+                                                              ENU=Default Printer Name;
+                                                              ESP=Nombre impresora predeterminada;
+                                                              FRA=Nom imprimante dÇfaut;
+                                                              NLD=Standaard printernaam;
+                                                              NOR=Printer navn;
+                                                              SVE=Standard skrivarnamn] }
+    { 30  ;   ;Test Recipient      ;Text80        ;CaptionML=[DAN=Test modtager;
+                                                              DEU=TestempfÑnger;
+                                                              ENU=Test Recipient;
+                                                              ESP=Destinatario prueba;
+                                                              FRA=Destinataire test;
+                                                              NLD=Testontvanger;
+                                                              NOR=Test Mottaker;
+                                                              SVE=Testmottagare] }
+    { 36  ;   ;Fixed Cc Recipient(s);Text250      ;CaptionML=[DAN=Fast cc modtager;
+                                                              DEU=Feste(r) Cc-EmpfÑnger;
+                                                              ENU=Fixed Cc Recipient(s);
+                                                              ESP=Destinatario(s) Cc fijos;
+                                                              FRA=Destinataire(s) en CC par dÇfaut;
+                                                              NLD=Vaste Cc-geadresseerde(n);
+                                                              NOR=Fast Cc modtager;
+                                                              SVE=Fasta Cc mottagare] }
+    { 37  ;   ;Fixed Bcc Recipient(s);Text250     ;CaptionML=[DAN=Fast bcc modtager;
+                                                              DEU=Feste(r) Bcc-EmpfÑnger;
+                                                              ENU=Fixed Bcc Recipient(s);
+                                                              ESP=Destinatario(s) Bcc fijos;
+                                                              FRA=Destinataire(s) en BCC par dÇfaut;
+                                                              NLD=Vaste Bcc-geadresseerde(n);
+                                                              NOR=Fast Bcc modtager;
+                                                              SVE=Fasta Bcc mottagare] }
+    { 40  ;   ;E-Mail Sending Method;Option       ;CaptionML=[DAN=Metode til afsendelse af email;
+                                                              DEU=E-Mail-Sendemethode;
+                                                              ENU=E-Mail Sending Method;
+                                                              ESP=MÇtodo de env°o de correo electr¢nico;
+                                                              FRA=MÇthode envoi e-mail;
+                                                              NLD=Verzendmethode voor e-mail;
+                                                              NOR=E-post sendemetode;
+                                                              SVE=Metod fîr att skicka e-post];
+                                                   OptionCaptionML=;
+                                                   OptionString=Document Output SMTP,,,,Azure Application }
+    { 46  ;   ;Print Timeout (sec.);Integer       ;InitValue=120;
+                                                   CaptionML=[DAN=Udskriv timeout (sek.);
+                                                              DEU=Druck-Timeout (Sek.);
+                                                              ENU=Print Timeout (sec.);
+                                                              ESP=Tiempo de espera impresi¢n (seg.);
+                                                              FRA=DÇlai d'impression (sec.);
+                                                              NLD=Afdruktime-out (sec.);
+                                                              NOR=Tidsavbrudd for utskrift (sek.);
+                                                              SVE=TidsgrÑns fîr utskrift (sek.)];
+                                                   MinValue=0;
+                                                   MaxValue=3600;
+                                                   BlankZero=Yes }
+    { 50  ;   ;Statement Report ID ;Integer       ;InitValue=1316;
+                                                   TableRelation=AllObj."Object ID" WHERE (Object Type=CONST(Report));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Statement Report Name");
+                                                              END;
+
+                                                   CaptionML=[DAN=Kontoudtog rapport ID;
+                                                              DEU=Kontoauszug Report ID;
+                                                              ENU=Statement Report ID;
+                                                              ESP=Id. informe extracto;
+                                                              FRA=ID Çtat relevÇ;
+                                                              NLD=Afschrift rapport id;
+                                                              NOR=Kontoutdrag rapport ID;
+                                                              SVE=Kontoutdrag rapport-ID] }
+    { 51  ;   ;Statement Report Name;Text30       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Report),
+                                                                                                             Object ID=FIELD(Statement Report ID)));
+                                                   CaptionML=[DAN=Kontoudtog rapportnavn;
+                                                              DEU=Kontoauszug Report Name;
+                                                              ENU=Statement Report Name;
+                                                              ESP=Nombre informe extracto;
+                                                              FRA=Nom Çtat relevÇ;
+                                                              NLD=Afschrift rapport naam;
+                                                              NOR=Kontoutdrag rapport navn;
+                                                              SVE=Kontoutdrag rapportnamn];
+                                                   Editable=No }
+    { 56  ;   ;Package Tracking Template;Code20   ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Skabelon til pakkesporing;
+                                                              DEU=Paketverfolgungsvorlage;
+                                                              ENU=Package Tracking Template;
+                                                              ESP=Plantilla seguimiento paquete;
+                                                              FRA=Modäle suivi paquet;
+                                                              NLD=Collitraceringsjabloon;
+                                                              NOR=Pakkesporring mal;
+                                                              SVE=PaketspÜrningsmall] }
+    { 60  ;   ;Document Folder     ;Text250       ;OnValidate=BEGIN
+                                                                IF "Document Folder" <> '' THEN
+                                                                  IF COPYSTR("Document Folder",STRLEN("Document Folder")) <> '\' THEN
+                                                                    "Document Folder" := "Document Folder" + '\';
+                                                              END;
+
+                                                   CaptionML=[DAN=Dokument mappe;
+                                                              DEU=Dokumentenordner;
+                                                              ENU=Document Folder;
+                                                              ESP=Ruta documento;
+                                                              FRA=RÇpertoire document;
+                                                              NLD=Documentfolder;
+                                                              NOR=Dokument mappe;
+                                                              SVE=Dokument mapp] }
+    { 65  ;   ;Log Storage Type    ;Option        ;OnValidate=BEGIN
+                                                                CASE "Log Storage Type" OF
+                                                                  "Log Storage Type"::"File System":
+                                                                    TESTFIELD("Log Archive Path");
+                                                                  "Log Storage Type"::"Azure Blob Storage":
+                                                                    BEGIN
+                                                                      TESTFIELD("Azure Storage Account Name");
+                                                                      TESTFIELD("Azure Storage Account Key");
+                                                                      TESTFIELD("Azure Blob Container Name");
+                                                                    END;
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Loglagringstype;
+                                                              DEU=Protokollarchiv Speichertyp;
+                                                              ENU=Log Storage Type;
+                                                              ESP=Tipo de almacenamiento de registro;
+                                                              FRA=Journal type stockage;
+                                                              NLD=Type logopslag;
+                                                              NOR=Logg lagringstype;
+                                                              SVE=Logg lagringstyp];
+                                                   OptionCaptionML=[DAN=Database, Filsystem, Azure Blob Storage;
+                                                                    DEU=Datenbank, Dateisystem, Azure Blob Storage;
+                                                                    ENU=Database,File System,Azure Blob Storage;
+                                                                    ESP=Base de datos,Sistema de archivos,Azure Blob Storage;
+                                                                    FRA=Base de donnÇes,Systäme de fichiers,Azure Blob Storage;
+                                                                    NLD=Database,Bestandssysteem,Azure Blob Storage;
+                                                                    NOR=Database,Filsystem,Azure Blob lagring;
+                                                                    SVE=Databas, Filsystem, Azure Blob Storage];
+                                                   OptionString=Database,File System,Azure Blob Storage }
+    { 66  ;   ;Log Archive Path    ;Text250       ;OnValidate=BEGIN
+                                                                IF ("Log Archive Path" = '') AND ("Log Storage Type" = "Log Storage Type"::"File System") THEN
+                                                                  TESTFIELD("Log Storage Type","Log Storage Type"::Database)
+                                                                ELSE BEGIN
+                                                                  IF COPYSTR("Log Archive Path",STRLEN("Log Archive Path")) <> '\' THEN
+                                                                    "Log Archive Path" := "Log Archive Path" + '\';
+
+                                                                  CheckLogArchivePathPerCompany;
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Logarkivsti;
+                                                              DEU=Protokollarchiv Dateipfad;
+                                                              ENU=Log Archive Path;
+                                                              ESP=Ruta archivo de registro;
+                                                              FRA=Chemin accäs archive local;
+                                                              NLD=Logarchiefpad;
+                                                              NOR=Logg arkiv filsti;
+                                                              SVE=Loggarkiv sîkvÑg] }
+    { 70  ;   ;Sales Quote E-Mail Action;Option   ;CaptionML=[DAN=Salgstilbud email handling;
+                                                              DEU=Verkaufsangebot Versandart;
+                                                              ENU=Sales Quote E-Mail Action;
+                                                              ESP=Acci¢n correo oferta venta;
+                                                              FRA=Action e-mail devis vente;
+                                                              NLD=Verkoopofferte e-mailactie;
+                                                              NOR=Salgstilbud e-post handling;
+                                                              SVE=FîrsÑljningsoffert e-postÜtgÑrd];
+                                                   OptionCaptionML=;
+                                                   OptionString=Outlook,SMTP }
+    { 71  ;   ;Sales Order E-Mail Action;Option   ;CaptionML=[DAN=Salgsordre email handling;
+                                                              DEU=Verkaufsauftrag Versandart;
+                                                              ENU=Sales Order E-Mail Action;
+                                                              ESP=Acci¢n correo pedido venta;
+                                                              FRA=Action e-mail commande vente;
+                                                              NLD=Verkooporder e-mailactie;
+                                                              NOR=Salgsordre e-post handling;
+                                                              SVE=Fîrs.order e-postÜtgÑrd];
+                                                   OptionCaptionML=;
+                                                   OptionString=Outlook,SMTP }
+    { 75  ;   ;Purchase Order E-Mail Action;Option;CaptionML=[DAN=Kõbsordre email handling;
+                                                              DEU=Bestellung Versandart;
+                                                              ENU=Purchase Order E-Mail Action;
+                                                              ESP=Acci¢n correo pedido compra;
+                                                              FRA=Action e-mail commande achat;
+                                                              NLD=Inkooporder e-mailactie;
+                                                              NOR=Bestilling e-post handling;
+                                                              SVE=Inkîpsorder e-postÜtgÑrd];
+                                                   OptionCaptionML=;
+                                                   OptionString=Outlook,SMTP }
+    { 80  ;   ;Html edit command   ;Text250       ;CaptionML=[DAN=HTML-Rediger kommando;
+                                                              DEU=Html-Editor Befehl;
+                                                              ENU=Html edit command;
+                                                              ESP=Comando edici¢n Html;
+                                                              FRA=Commande modification HTML;
+                                                              NLD=Html bewerken, opdracht;
+                                                              NOR=Html redigeringskommando;
+                                                              SVE=Html redigera kommando] }
+    { 90  ;   ;Electronic Doc. (Invoice) Type;Option;
+                                                   CaptionML=[DAN=Elektronisk dok. (faktura) type;
+                                                              DEU=Elektronischer Beleg (Rechnung) Art;
+                                                              ENU=Electronic Doc. (Invoice) Type;
+                                                              ESP=Tipo documento electr¢nico (factura);
+                                                              FRA=Type document Çlectronique (facture);
+                                                              NLD=Elektronisch Document Type (Factuur);
+                                                              NOR=Elektronisk Doc. (Faktura) Type;
+                                                              SVE=Elektroniska dokument (faktura) Typ];
+                                                   OptionCaptionML=[DAN=" ,Rapport,Kodeenhed";
+                                                                    DEU=" ,Bericht,Codeunit";
+                                                                    ENU=" ,Report,Codeunit";
+                                                                    ESP=" ,Report,Codeunit";
+                                                                    FRA=" ,Etat,Codeunit";
+                                                                    NLD=" ,Rapport,Codeunit";
+                                                                    NOR=" ,Report,Codeunit";
+                                                                    SVE=" , Rapport, kodmodul"];
+                                                   OptionString=[ ,Report,Codeunit] }
+    { 91  ;   ;Electronic Doc. (Invoice) ID;Integer;
+                                                   TableRelation=IF (Electronic Doc. (Invoice) Type=CONST(Report)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report))
+                                                                 ELSE IF (Electronic Doc. (Invoice) Type=CONST(Codeunit)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Elektronisk dok. (faktura) ID;
+                                                              DEU=Elektronischer Beleg (Rechnung) ID;
+                                                              ENU=Electronic Doc. (Invoice) ID;
+                                                              ESP=Id. documento electr¢nico (factura);
+                                                              FRA=ID document Çlectronique (facture);
+                                                              NLD=Elektronisch Document ID (Factuur);
+                                                              NOR=Elektronisk Doc. (Faktura) ID;
+                                                              SVE=Elektroniska dokument (faktura) ID];
+                                                   BlankZero=Yes }
+    { 94  ;   ;Electronic Doc.(Cr. Memo) Type;Option;
+                                                   CaptionML=[DAN=Elektronisk dok. (kr. nota) type;
+                                                              DEU=Elektronischer Beleg (Gutschrift) Art;
+                                                              ENU=Electronic Doc. (Cr. Memo) Type;
+                                                              ESP=Tipo documento electr¢nico (abono);
+                                                              FRA=Type document Çlectronique (avoir);
+                                                              NLD=Elektronisch Document Type (Credit nota);
+                                                              NOR=Elektronisk Doc. (Kreditnota) Type;
+                                                              SVE=Elektroniska dokument (kreditnota) Typ];
+                                                   OptionCaptionML=[DAN=" ,Rapport,Kodeenhed";
+                                                                    DEU=" ,Bericht,Codeunit";
+                                                                    ENU=" ,Report,Codeunit";
+                                                                    ESP=" ,Report,Codeunit";
+                                                                    FRA=" ,Etat,Codeunit";
+                                                                    NLD=" ,Rapport,Codeunit";
+                                                                    NOR=" ,Report,Codeunit";
+                                                                    SVE=" , Rapport, kodmodul"];
+                                                   OptionString=[ ,Report,Codeunit] }
+    { 95  ;   ;Electronic Doc.(Cr. Memo) ID;Integer;
+                                                   TableRelation=IF (Electronic Doc.(Cr. Memo) Type=CONST(Report)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report))
+                                                                 ELSE IF (Electronic Doc.(Cr. Memo) Type=CONST(Codeunit)) AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Codeunit));
+                                                   CaptionML=[DAN=Elektronisk dok. (kr. nota) ID;
+                                                              DEU=Elektronischer Beleg (Gutschrift) ID;
+                                                              ENU=Electronic Doc. (Cr. Memo) ID;
+                                                              ESP=Id. documento electr¢nico (abono);
+                                                              FRA=ID document Çlectronique (avoir);
+                                                              NLD=Elektronisch Document ID (Credit nota);
+                                                              NOR=Elektronisk Doc. (Kreditnota) ID;
+                                                              SVE=Elektroniska dokument (kreditnota) ID];
+                                                   BlankZero=Yes }
+    { 100 ;   ;Data Upgrade Version;Code20        ;InitValue=3.23;
+                                                   CaptionML=[DAN=Data Upgrade Version;
+                                                              DEU=Data Upgrade Version;
+                                                              ENU=Data Upgrade Version;
+                                                              ESP=Versi¢n de actualizaci¢n de datos;
+                                                              FRA=Version mise Ö jour de donnÇes;
+                                                              NLD=Data upgrade versie;
+                                                              NOR=Data Upgrade Version;
+                                                              SVE=Data uppgraderingsversion];
+                                                   Editable=No }
+    { 104 ;   ;Only Use Output Profiles;Boolean   ;InitValue=Yes;
+                                                   CaptionML=[DAN=Brug kun outputprofiler;
+                                                              DEU=Nur Belegversandprofile verwenden;
+                                                              ENU=Only Use Output Profiles;
+                                                              ESP=Usar s¢lo perfiles de env°o;
+                                                              FRA=Utiliser uniquement profils Output;
+                                                              NLD=Alleen Output profielen gebruiken;
+                                                              NOR=Bruk kun utdataprofiler;
+                                                              SVE=AnvÑnd endast utdataprofiler] }
+    { 105 ;   ;Skip Mail if no Output Profile;Boolean;
+                                                   InitValue=Yes;
+                                                   CaptionML=[DAN=Spring email over, hvis der ikke er nogen output profil;
+                                                              DEU=E-Mail Åberspringen, wenn kein Ausgabeprofil vorhanden ist;
+                                                              ENU=Skip E-Mail if no Output Profile;
+                                                              ESP=Omitir correo electr¢nico si no hay perfil de salida;
+                                                              FRA=Ignorer l'e-mail si aucun profil output;
+                                                              NLD=E-mail overslaan als er geen Outputprofiel is;
+                                                              NOR=Hopp over E-Post hvis det ikke er noen utdata profil;
+                                                              SVE=Hoppa îver e-post om ingen utdataprofil] }
+    { 119 ;   ;E-Mail Log WS Protocol;Option      ;InitValue=http;
+                                                   CaptionML=;
+                                                   OptionCaptionML=;
+                                                   OptionString=http,https }
+    { 120 ;   ;E-Mail Log Web Service Server;Text80;
+                                                   CaptionML=[DAN=Email log web service server;
+                                                              DEU=E-Mail-Protokoll Web Service Server;
+                                                              ENU=E-Mail Log Web Service Server;
+                                                              ESP=Servidor de servicio web de registro de correo electr¢nico;
+                                                              FRA=Journal e-mail Web Service Server;
+                                                              NLD=E-maillogboek Webservice server;
+                                                              NOR=E-post logg web service server;
+                                                              SVE=E-post logg web service server] }
+    { 122 ;   ;E-Mail Log WS Instance Name;Text80 ;CaptionML=[DAN=Email log WS instans navn;
+                                                              DEU=E-Mail-Protokoll Web Service Instanzname;
+                                                              ENU=E-Mail Log WS Instance Name;
+                                                              ESP=Nombre de instancia del registro de correo electr¢nico de WS;
+                                                              FRA=Nom instance journal e-mail WS;
+                                                              NLD=E-maillogboek WS Instantienaam;
+                                                              NOR=E-post log WS instans navn;
+                                                              SVE=E-postlogg WS Instansnamn] }
+    { 124 ;   ;E-Mail Log WS Port (SOAP);Integer  ;CaptionML=[DAN=Email log WS port (SOAP);
+                                                              DEU=E-Mail-Protokoll Web Service Port (SOAP);
+                                                              ENU=E-Mail Log WS Port (SOAP);
+                                                              ESP=Puerto WS de registro de correo electr¢nico (SOAP);
+                                                              FRA="WS Port (SOAP) journal e-mail ";
+                                                              NLD=E-maillogboek WS poort (SOAP);
+                                                              NOR=E-post logg WS port (SOAP);
+                                                              SVE=E-postlogg WS-port (SOAP)];
+                                                   MinValue=0;
+                                                   BlankZero=Yes }
+    { 150 ;   ;Remittance Report (Journal);Integer;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report));
+                                                   CaptionML=[DAN=Betalings advis rapport (kladde);
+                                                              DEU=Zahlungsavis (Buch.-Blatt);
+                                                              ENU=Remittance Report (Journal);
+                                                              ESP=Informe de remesa (diario);
+                                                              FRA=Etat paiement (Journal);
+                                                              NLD=Overboekingsrapport (Dagboek);
+                                                              NOR=Betalingskladd;
+                                                              SVE=Remittance Report (Journal)];
+                                                   BlankZero=Yes }
+    { 151 ;   ;Remittance Report (Ledger);Integer ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report));
+                                                   CaptionML=[DAN=Betalings advis (poster);
+                                                              DEU=Zahlungsavis (Posten);
+                                                              ENU=Remittance Report (Ledger);
+                                                              ESP=Informe de remesas (libro mayor);
+                                                              FRA=Etat paiement (Feuille);
+                                                              NLD=Overboekingsrapport (Ledger);
+                                                              NOR=Betalingskladd (post);
+                                                              SVE=Remittance Report (Ledger)];
+                                                   BlankZero=Yes }
+    { 155 ;   ;Picking List Report ;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report));
+                                                   CaptionML=[DAN=Plukliste rapport;
+                                                              DEU=Kommissionierliste Report;
+                                                              ENU=Picking List Report;
+                                                              ESP=Informe de lista de picking;
+                                                              FRA=Etat liste prÇlävement;
+                                                              NLD=Picklijstrapport;
+                                                              NOR=Plukkliste;
+                                                              SVE=Plocklist Mottagare];
+                                                   BlankZero=Yes }
+    { 156 ;   ;Put-away List Report;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report));
+                                                   CaptionML=[DAN=Lëg-pÜ-lager-oversigt rapport;
+                                                              DEU=Einlagerungsliste Bericht;
+                                                              ENU=Put-away List Report;
+                                                              ESP=Informe de lista de Put-away;
+                                                              FRA=Etat liste rangement;
+                                                              NLD=Magazijnopslag lijst rapport;
+                                                              NOR=Put-away list;
+                                                              SVE=Put-away lista];
+                                                   BlankZero=Yes }
+    { 180 ;   ;Max. no. of mails per minute;Integer;
+                                                   CaptionML=[DAN=Max. antal emails pr. minut;
+                                                              DEU=Max. Anzahl von E-Mails pro Minute;
+                                                              ENU=Max. no. of mails per minute;
+                                                              ESP=Max. No. de correos por minuto;
+                                                              FRA=Nombre max. de mails par minute;
+                                                              NLD=Max. aantal emails per minuut;
+                                                              NOR=Maks antall e-poster per minutt;
+                                                              SVE=Max antal mail per minut];
+                                                   MinValue=0;
+                                                   MaxValue=99999;
+                                                   BlankZero=Yes }
+    { 181 ;   ;Max. no. of document retries;Integer;
+                                                   CaptionML=[DAN=Email kõ - maks. antal forsõg;
+                                                              DEU=Max. Anzahl an Wiederholungen;
+                                                              ENU=Max. no. of document retries;
+                                                              ESP=M†x. no. de reintentos de documentos;
+                                                              FRA=Nombre max. tentatives de document;
+                                                              NLD=Maximaal aantal documenten nieuwe pogingen;
+                                                              NOR=Maks. antall av dokumentforsõk;
+                                                              SVE=Max antal dokument Üterfîrsîk];
+                                                   MinValue=0 }
+    { 200 ;   ;Azure Storage Account Name;Text50  ;OnValidate=BEGIN
+                                                                IF (("Azure Storage Account Name" = '') OR (xRec."Azure Storage Account Name" <> "Azure Storage Account Name")) AND ("Log Storage Type" = "Log Storage Type"::"Azure Blob Storage") THEN
+                                                                    TESTFIELD("Log Storage Type","Log Storage Type"::Database);
+
+                                                                "Azure Storage Account Name" := LOWERCASE("Azure Storage Account Name");
+                                                                CheckAzureContainerPerCompany();
+                                                              END;
+
+                                                   CaptionML=[DAN=Azure lager kontonavn (Azure Storage Account Name);
+                                                              DEU=Speicherkontoname;
+                                                              ENU=Azure Storage Account Name;
+                                                              ESP=Nombre de Cuenta de Almacenamiento de Azure;
+                                                              FRA=Nom du compte de stockage Azure;
+                                                              NLD=Accountnaam Azure opslag;
+                                                              NOR=Azure Lagringskontonavn;
+                                                              SVE=Azure Lagringskontonamn] }
+    { 201 ;   ;Azure Storage Account Key;Text100  ;OnValidate=BEGIN
+                                                                "Azure Storage Account Key" := SanitizeAzureKeySyntax("Azure Storage Account Key");
+                                                              END;
+
+                                                   CaptionML=[DAN=Azure lager kontonõgle (Azure Storage Account Key);
+                                                              DEU=SpeicherkontoschlÅssel;
+                                                              ENU=Azure Storage Account Key;
+                                                              ESP=Clave de Cuenta de Almacenamiento de Azure;
+                                                              FRA=ClÇ de compte de stockage Azure;
+                                                              NLD=Azure opslagaccount sleutel;
+                                                              NOR=Azure Lagringskonto nõkkel;
+                                                              SVE=Azure lagringskontonyckel] }
+    { 202 ;   ;Azure Blob Container Name;Text50   ;OnValidate=BEGIN
+                                                                IF (("Azure Blob Container Name" = '') OR (xRec."Azure Blob Container Name" <> "Azure Blob Container Name")) AND ("Log Storage Type" = "Log Storage Type"::"Azure Blob Storage") THEN
+                                                                    TESTFIELD("Log Storage Type","Log Storage Type"::Database);
+
+                                                                "Azure Blob Container Name" := LOWERCASE("Azure Blob Container Name");
+                                                                CheckAzureContainerPerCompany();
+                                                              END;
+
+                                                   CaptionML=[DAN=Azure Blob containernavn (Azure Blob Container Name);
+                                                              DEU=Name des Blob-Containers;
+                                                              ENU=Azure Blob Container Name;
+                                                              ESP=Nombre del contenedor Blob de Azure;
+                                                              FRA=Nom du conteneur Blob Azure;
+                                                              NLD=Azure Blob Container Naam;
+                                                              NOR=Azure Blob Container Navn;
+                                                              SVE=Azure Blob Container Name] }
+    { 240 ;   ;Use Beta Features   ;Boolean       ;CaptionML=[DAN=Brug betafunktioner;
+                                                              DEU=Beta-Funktionen verwenden;
+                                                              ENU=Use Beta Features;
+                                                              ESP=Use Beta Features;
+                                                              FRA=Utiliser les fonctionnalitÇs bàta;
+                                                              NLD=Gebruik bätafuncties;
+                                                              NOR=Bruk betafunksjoner;
+                                                              SVE=AnvÑnd betafunktioner] }
+    { 310 ;   ;Create Sales Source Documents;Boolean;
+                                                   DataClassification=ToBeClassified;
+                                                   CaptionML=[DAN=Aktiver digital bilag;
+                                                              DEU=Digitale Gutscheine aktivieren;
+                                                              ENU=Enable digital vouchers;
+                                                              ESP=Enable digital vouchers;
+                                                              FRA=Activer bons numÇriques;
+                                                              NLD=Schakel digitale Vouchers in;
+                                                              NOR=Aktiver digitale bilag;
+                                                              SVE=Aktivera digitala kuponger] }
+  }
+  KEYS
+  {
+    {    ;Primary Key                             ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      DuplicatePath@1000 : TextConst 'DAN=%1 %2 findes ogsÜ i virksomhed %3. %1 skal vëre unik.;DEU=Die %1 %2 existiert auch in Mandant %3. Die %1 mÅssen eindeutig sein.;ENU=The %1 %2 also exists in Company %3. The %1 must be unique.;ESP=El %1 %2 tambiÇn existe en la empresa %3. El %1 debe ser £nico.;FRA=Le %1 %2 existe Çgalement dans la sociÇtÇ %3. Les %1 doivent àtre uniques.;NLD=De %1 %2 bestaat ook in Bedrijf %3. De %1 moet uniek zijn.;NOR=%1 %2 finnes ogsÜ i selskap %3. %1 mÜ vëre unik.;SVE=SîkvÑgen %1 %2 finns ocksÜ i fîretag %3. %1 SîkvÑgen mÜste vara unik.';
+
+    [External]
+    PROCEDURE SalesHeaderUseSMTP@1160040000(SalesHeader@1160040000 : Record 36) : Boolean;
+    BEGIN
+      CASE SalesHeader."Document Type" OF
+        SalesHeader."Document Type"::Quote:
+          IF "Sales Quote E-Mail Action" = "Sales Quote E-Mail Action"::SMTP THEN
+            EXIT(TRUE);
+        SalesHeader."Document Type"::Order:
+            IF "Sales Order E-Mail Action" = "Sales Order E-Mail Action"::SMTP THEN
+              EXIT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE PurchaseHeaderUseSMTP@1160040002(PurchaseHeader@1160040000 : Record 38) : Boolean;
+    BEGIN
+      CASE PurchaseHeader."Document Type" OF
+        PurchaseHeader."Document Type"::Order:
+        IF "Purchase Order E-Mail Action" = "Purchase Order E-Mail Action"::SMTP THEN
+          EXIT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetCustStatementReportNo@1160040003(TestValue@1160040001 : Boolean) : Integer;
+    VAR
+      ReportID@1000 : Integer;
+    BEGIN
+      // ReportSelection.Usage 85 = C.Statement
+      ReportID := GetReportNo(85,TestValue);
+      IF ReportID = -1 THEN BEGIN
+        IF TestValue THEN
+          TESTFIELD("Statement Report ID");
+        EXIT("Statement Report ID");
+      END ELSE
+        EXIT(ReportID);
+    END;
+
+    [External]
+    PROCEDURE GetRemittanceJnlReportNo@2(TestValue@1000 : Boolean) : Integer;
+    VAR
+      ReportID@1001 : Integer;
+    BEGIN
+      // ReportSelection.Usage 86 = V.Remittance
+      ReportID := GetReportNo(86,TestValue);
+      IF ReportID = -1 THEN BEGIN
+        IF TestValue THEN
+          TESTFIELD("Remittance Report (Journal)");
+        EXIT("Remittance Report (Journal)");
+      END ELSE
+        EXIT(ReportID);
+    END;
+
+    [External]
+    PROCEDURE GetRemittanceLedgerReportNo@4(TestValue@1000 : Boolean) : Integer;
+    VAR
+      ReportID@1001 : Integer;
+    BEGIN
+      // ReportSelection.Usage 84 = P.V.Remit.
+      ReportID := GetReportNo(84,TestValue);
+      IF ReportID = -1 THEN BEGIN
+        IF TestValue THEN
+          TESTFIELD("Remittance Report (Ledger)");
+        EXIT("Remittance Report (Ledger)");
+      END ELSE
+        EXIT(ReportID);
+    END;
+
+    LOCAL PROCEDURE GetReportNo@5(UsageNo@1000 : Integer;TestValue@1002 : Boolean) : Integer;
+    VAR
+      ReportSelection@1001 : Record 77;
+    BEGIN
+      ReportSelection.Usage := UsageNo;
+      IF FORMAT(ReportSelection.Usage) = FORMAT(UsageNo) THEN
+        EXIT(-1) // report selection does exist in this NAV version
+      ELSE BEGIN
+        ReportSelection.SETRANGE(Usage,UsageNo);
+        ReportSelection.SETRANGE("Use for Email Attachment",TRUE);
+        IF TestValue THEN
+          ReportSelection.FINDFIRST
+        ELSE
+          IF NOT ReportSelection.FINDFIRST THEN
+            EXIT(0);
+        IF TestValue THEN
+          ReportSelection.TESTFIELD("Report ID");
+        EXIT(ReportSelection."Report ID");
+      END;
+    END;
+
+    LOCAL PROCEDURE CheckLogArchivePathPerCompany@1();
+    VAR
+      Company@1001 : Record 2000000006;
+      DOSetup@1000 : Record 6175281;
+    BEGIN
+      IF "Log Archive Path" = '' THEN
+        EXIT;
+      Company.SETFILTER(Name,'<>%1',COMPANYNAME);
+      IF Company.FINDSET THEN
+        REPEAT
+          DOSetup.CHANGECOMPANY(Company.Name);
+          IF DOSetup.GET THEN
+            IF LOWERCASE(DOSetup."Log Archive Path") = LOWERCASE("Log Archive Path") THEN
+              ERROR(DuplicatePath,FIELDCAPTION("Log Archive Path"),"Log Archive Path",Company.Name);
+        UNTIL Company.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CheckAzureContainerPerCompany@6();
+    VAR
+      Company@1001 : Record 2000000006;
+      DOSetup@1000 : Record 6175281;
+    BEGIN
+      IF "Azure Blob Container Name" = '' THEN
+        EXIT;
+      Company.SETFILTER(Name,'<>%1',COMPANYNAME);
+      IF Company.FINDSET THEN
+        REPEAT
+          DOSetup.CHANGECOMPANY(Company.Name);
+          IF DOSetup.GET THEN
+            IF (DOSetup."Azure Storage Account Name" = "Azure Storage Account Name") AND (DOSetup."Azure Blob Container Name" = "Azure Blob Container Name") THEN
+              ERROR(DuplicatePath,FIELDCAPTION("Azure Blob Container Name"),"Azure Blob Container Name",Company.Name);
+        UNTIL Company.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE GetSOAPUrl@3(RunTestField@1001 : Boolean) : Text;
+    VAR
+      Uri@1002 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Uri";
+      Protocol@1000 : Text;
+    BEGIN
+      IF RunTestField THEN BEGIN
+        TESTFIELD("E-Mail Log Web Service Server");
+        TESTFIELD("E-Mail Log WS Instance Name");
+        TESTFIELD("E-Mail Log WS Port (SOAP)");
+      END;
+
+      Protocol := 'http';
+      IF "E-Mail Log WS Protocol" = "E-Mail Log WS Protocol"::https THEN Protocol := 'https';
+
+      EXIT(STRSUBSTNO('%1://%2:%3/%4/WS/%5/Codeunit/DocOutputMailLog',Protocol,"E-Mail Log Web Service Server","E-Mail Log WS Port (SOAP)","E-Mail Log WS Instance Name",Uri.EscapeDataString(COMPANYNAME)));
+    END;
+
+    LOCAL PROCEDURE SanitizeAzureKeySyntax@8(Base64Key@1000 : Text) : Text;
+    VAR
+      DOTempBlob@1001 : Record 6175296;
+    BEGIN
+      Base64Key := DELCHR(Base64Key, '<>', ' ');
+      DOTempBlob.FromBase64String(Base64Key);
+      EXIT(Base64Key);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

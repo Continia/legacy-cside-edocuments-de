@@ -1,0 +1,217 @@
+OBJECT Report 6175274 CDO CreateCustomerE-MailRecip.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=28-06-24;
+    Time=08:27:23;
+    Version List=CDOW113.00.00.3.21;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Opret debitor email modtagere;
+               DEU=Debitor E-Mail-EmpfÑnger erstellen;
+               ENU=Create Customer E-Mail recipients;
+               ESP=Crear destinatarios correo cliente;
+               FRA=CrÇer des destinataires Email client;
+               NLD=Klant e-mailontvangers maken;
+               NOR=Opprett kunde e-post mottaktere;
+               SVE=Skapa kund e-postmottagare];
+    ApplicationArea=#All;
+    ProcessingOnly=Yes;
+    UsageCategory=Administration;
+  }
+  DATASET
+  {
+    { 1   ;    ;DataItem;Customer            ;
+               DataItemTable=Table18;
+               OnPreDataItem=BEGIN
+                               IF NOT FieldRec.GET(DATABASE::Customer,CustFieldNo) THEN
+                                 ERROR(Text003,CustFieldNo);
+                               IF (DocType IN[DocType::"E-Mail Template Group",DocType::"E-Mail Template"]) AND (DocCode = '') THEN
+                                 ERROR(Text002,
+                                   EMailRecipient.FIELDCAPTION("Document Type"),
+                                   DocType,
+                                   EMailRecipient.FIELDCAPTION("Document Code"));
+                               Window.OPEN(Text001);
+                             END;
+
+               OnAfterGetRecord=BEGIN
+                                  Window.UPDATE(1,"No.");
+                                  RecRef.GETTABLE(Customer);
+                                  FRef := RecRef.FIELD(CustFieldNo);
+                                  IF DELCHR(FORMAT(FRef.VALUE)) <> '' THEN BEGIN
+                                    EMailRecipient.INIT;
+                                    EMailRecipient.Table := EMailRecipient.Table::Customer;
+                                    EMailRecipient."No." := "No.";
+                                    EMailRecipient."Document Type" := DocType;
+                                    IF DocType <> DocType::All THEN
+                                      EMailRecipient."Document Code" := DocCode;
+                                    EMailRecipient."Recipient Type" := EMailRecipient."Recipient Type"::"To";
+                                    EMailRecipient."E-Mail Type" := EMailRecipient."E-Mail Type"::"E-Mail address";
+                                    EMailRecipient."E-Mail" := FORMAT(FRef.VALUE);
+                                    EMailRecipient."Entry No." := 0;
+                                    IF NOT RecExists(EMailRecipient) THEN
+                                      EMailRecipient.INSERT(TRUE);
+                                  END;
+                                  RecRef.CLOSE;
+                                END;
+
+               ReqFilterFields=No.,Customer Posting Group }
+
+  }
+  REQUESTPAGE
+  {
+    PROPERTIES
+    {
+      SaveValues=Yes;
+      OnOpenPage=BEGIN
+                   IF CustFieldNo = 0 THEN
+                     CustFieldNo := 102
+                 END;
+
+    }
+    CONTROLS
+    {
+      { 1000000000;0;Container;
+                  ContainerType=ContentArea }
+
+      { 1000000005;1;Group  ;
+                  CaptionML=[DAN=Indstillinger;
+                             DEU=Optionen;
+                             ENU=Options;
+                             ESP=Opciones;
+                             FRA=Options;
+                             NLD=Opties;
+                             NOR=Valg;
+                             SVE=Val];
+                  GroupType=Group }
+
+      { 1000000001;2;Field  ;
+                  CaptionML=[DAN=Feltnr.;
+                             DEU=Feld Nr.;
+                             ENU=Field No.;
+                             ESP=Nß campo;
+                             FRA=N¯ champ;
+                             NLD=Veldnr.;
+                             NOR=Felt nr.;
+                             SVE=FÑltnr];
+                  SourceExpr=CustFieldNo }
+
+      { 1000000002;2;Field  ;
+                  CaptionML=[DAN=Feltbeskrivelse;
+                             DEU=Vorhandene Einrichtung anpassen;
+                             ENU=Field Caption;
+                             ESP=T°tulo campo;
+                             FRA=LÇgende champ;
+                             NLD=Wijzig bestaande instellingen;
+                             NOR=Endre eksisterende oppsett;
+                             SVE=éndra existerande instÑllningar];
+                  SourceExpr=GetFieldCaption }
+
+      { 1000000003;2;Field  ;
+                  CaptionML=[DAN=Dokumenttype;
+                             DEU=Dokumentenart;
+                             ENU=Document Type;
+                             ESP=Tipo documento;
+                             FRA=Type document;
+                             NLD=Documenttype;
+                             NOR=Dokument Type;
+                             SVE=Document Typ];
+                  OptionCaptionML=[DAN=Gruppe,Dokument,Alle;
+                                   DEU=E-Mail-Vorlagengruppe,E-Mail-Vorlage,Alle;
+                                   ENU=E-Mail Template Group,E-Mail Template,All;
+                                   ESP=Grupo plantilla correo electr¢nico,Plantilla correo electr¢nico,Todos;
+                                   FRA=Groupe modäle e-mail,Modäle e-mail,Tous;
+                                   NLD=E-mailsjabloongroep,E-mailsjabloon,Alle;
+                                   NOR=E-post mal gruppe,E-post mal,Alle;
+                                   SVE=E-Post mallgrupp,E-Post mall,Alla];
+                  SourceExpr=DocType }
+
+      { 1000000004;2;Field  ;
+                  CaptionML=[DAN=Dokumentkode;
+                             DEU=Dokumentencode;
+                             ENU=Document Code;
+                             ESP=C¢digo documento;
+                             FRA=Code document;
+                             NLD=Documentcode;
+                             NOR=Dokument kode;
+                             SVE=Dokument kod];
+                  SourceExpr=DocCode;
+                  OnLookup=BEGIN
+                             LookupDocCode;
+                           END;
+                            }
+
+    }
+  }
+  LABELS
+  {
+  }
+  CODE
+  {
+    VAR
+      EMailRecipient@1160040003 : Record 6175272;
+      FieldRec@1160040009 : Record 2000000041;
+      RecRef@1160040001 : RecordRef;
+      FRef@1160040002 : FieldRef;
+      Window@1160040006 : Dialog;
+      DocType@1160040004 : 'E-Mail Template Group,E-Mail Template,All';
+      DocCode@1160040005 : Code[20];
+      CustFieldNo@1160040000 : Integer;
+      Text001@1160040007 : TextConst 'DAN=Opretter email modtagere...\Debitornr. #1##########################;DEU=Erzeuge E-Mail EmpfÑnger...\Debitornr. #1##########################;ENU=Creating E-Mail Recipients...\Customer No. #1##########################;ESP=Creando destinatarios correo...\Nß cliente #1##########################;FRA=CrÇer destinataires E-mail...\N¯ de Client #1##########################;NLD=Creâren van e-Recipients...\Klant #1##########################;NOR=Oppretter e-post mottakere...\Kunde nr. #1##########################;SVE=Skapa e-postmottagare...\kundnr. #1##########################';
+      Text002@1160040008 : TextConst 'DAN=NÜr %1 er %2 skal du angive %3.;DEU=Wenn %1 %2 ist, mÅssen Sie %3 eingeben.;ENU=When %1 is %2 you must enter %3.;ESP=Cuando %1 es %2 debe especificar %3.;FRA=Lorsque %1 est %2 , il faut entrer %3.;NLD=Wanneer %1 %2 is dient u %3 in te geven.;NOR=NÜr %1 er %2 mÜ du angi %3.;SVE=NÑr %1 Ñr %2 mÜste du ange %3.';
+      Text003@1160040010 : TextConst 'DAN=Feltnr. %1 findes ikke.;DEU=Feld Nr. %1 existiert nicht.;ENU=Field No. %1 does not exist.;ESP=Nß campo %1 no existe.;FRA=N¯ champ %1 n''existe pas.;NLD=Veldnr. %1 bestaat niet.;NOR=Felt nr. %1 finnes ikke.;SVE=FÑltnr %1 existerar inte.';
+
+    [External]
+    PROCEDURE GetFieldCaption@1160040000() : Text[1024];
+    VAR
+      FieldRec@1160040000 : Record 2000000041;
+    BEGIN
+      IF FieldRec.GET(DATABASE::Customer,CustFieldNo) THEN
+        EXIT(FieldRec."Field Caption");
+    END;
+
+    [External]
+    PROCEDURE RecExists@1160040001(EMailRecipient@1160040000 : Record 6175272) : Boolean;
+    VAR
+      EMailRecipient2@1160040001 : Record 6175272;
+    BEGIN
+      EMailRecipient2.SETCURRENTKEY(Table,"No.");
+      EMailRecipient2.SETRANGE(Table,EMailRecipient.Table);
+      EMailRecipient2.SETRANGE("No.",EMailRecipient."No.");
+      EMailRecipient2.SETRANGE("Document Type",EMailRecipient."Document Type");
+      EMailRecipient2.SETRANGE("Document Code",EMailRecipient."Document Code");
+      EMailRecipient2.SETRANGE("Recipient Type",EMailRecipient."Recipient Type");
+      EMailRecipient2.SETRANGE("E-Mail Type",EMailRecipient."E-Mail Type");
+      EMailRecipient2.SETRANGE("E-Mail",EMailRecipient."E-Mail");
+      EXIT(NOT EMailRecipient2.ISEMPTY);
+    END;
+
+    [External]
+    PROCEDURE LookupDocCode@1();
+    VAR
+      DocumentGroup@1000 : Record 6175276;
+      EMailTemplateHeader@1001 : Record 6175283;
+    BEGIN
+      CASE DocType OF
+        DocType::"E-Mail Template Group":
+          BEGIN
+            IF PAGE.RUNMODAL(PAGE::"CDO E-Mail Template Groups",DocumentGroup) = ACTION::LookupOK THEN
+              DocCode := DocumentGroup.Code;
+          END;
+        DocType::"E-Mail Template":
+          BEGIN
+            IF PAGE.RUNMODAL(PAGE::"CDO E-Mail Templates",EMailTemplateHeader) = ACTION::LookupOK THEN
+              DocCode := EMailTemplateHeader.Code;
+          END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+  RDLDATA
+  {
+  }
+}
+

@@ -1,0 +1,230 @@
+OBJECT Codeunit 6175344 CDO Mail Message Builder
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=11:20:26;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      DOFileTemp@1005 : TEMPORARY Record 6175301;
+      CIDAttachmentTemp@1007 : TEMPORARY Record 6175274;
+      StoredSubject@1000 : Text;
+      StoredMailBody@1001 : Text;
+      StoredToRecipients@1002 : Text;
+      StoredCcRecipients@1003 : Text;
+      StoredBccRecipients@1004 : Text;
+      StoredImportance@1006 : Integer;
+      StoredMailBodyIsHtmlFormatted@1010 : Boolean;
+      StoredIsDeliveryReceiptRequested@1009 : Boolean;
+      StoredIsReadReceiptRequested@1008 : Boolean;
+      StoredSaveToSentItems@1011 : Boolean;
+
+    [External]
+    PROCEDURE CreateMail@1(ToRecipients@1002 : Text;Subject@1001 : Text;MailBody@1000 : Text);
+    BEGIN
+      StoredToRecipients := ToRecipients;
+      StoredSubject := Subject;
+      StoredMailBody := MailBody;
+
+      StoredImportance := 1; // Normal
+      StoredSaveToSentItems := TRUE;
+    END;
+
+    [External]
+    PROCEDURE SetCcRecipients@3(CcRecipients@1000 : Text);
+    BEGIN
+      StoredCcRecipients := CcRecipients;
+    END;
+
+    [External]
+    PROCEDURE SetBccRecipients@4(BccRecipients@1000 : Text);
+    BEGIN
+      StoredBccRecipients := BccRecipients;
+    END;
+
+    [External]
+    PROCEDURE SetImportance@12(Importance@1000 : Integer);
+    BEGIN
+      //Mail Importance:
+      //  0: Low;
+      //  1: Normal;
+      //  2: High;
+      StoredImportance := Importance;
+    END;
+
+    [External]
+    PROCEDURE SetSaveToSentItems@16(SaveToStoredItems@1000 : Boolean);
+    BEGIN
+      StoredSaveToSentItems := SaveToStoredItems;
+    END;
+
+    [External]
+    PROCEDURE SetMailBodyIsHtmlFormatted@14(MailBodyIsHtmlFormatted@1000 : Boolean);
+    BEGIN
+      StoredMailBodyIsHtmlFormatted := MailBodyIsHtmlFormatted;
+    END;
+
+    [External]
+    PROCEDURE SetIsDeliveryReceiptRequested@10(IsDeliveryReceiptRequested@1000 : Boolean);
+    BEGIN
+      StoredIsDeliveryReceiptRequested := IsDeliveryReceiptRequested;
+    END;
+
+    [External]
+    PROCEDURE SetIsReadReceiptRequested@15(IsReadReceiptRequested@1000 : Boolean);
+    BEGIN
+      StoredIsReadReceiptRequested := IsReadReceiptRequested;
+    END;
+
+    [External]
+    PROCEDURE GetMailAsJsonMessage@11() Request : Text;
+    VAR
+      MailMessage@1000 : Codeunit 6175348;
+    BEGIN
+      MailMessage.SetDoNotFormat;
+      MailMessage.WriteStartObject('');
+
+      // Mail message
+      MailMessage.WriteStartObject('message');
+      GetMailAsJsonDraft(MailMessage);
+      MailMessage.WriteEndObject(); // message
+
+      // Settings
+      MailMessage.WriteBooleanProperty('saveToSentItems',StoredSaveToSentItems);
+
+      MailMessage.WriteEndObject();
+      EXIT(MailMessage.GetJSonAsText);
+    END;
+
+    [External]
+    PROCEDURE GetMailAsJsonDraft@2(VAR MailMessage@1000 : Codeunit 6175348) Request : Text;
+    BEGIN
+      MailMessage.WriteStringProperty('subject',StoredSubject);
+
+      // Body
+      MailMessage.WriteStartObject('body');
+      IF StoredMailBodyIsHtmlFormatted THEN
+        MailMessage.WriteStringProperty('contentType','HTML')
+      ELSE
+        MailMessage.WriteStringProperty('contentType','text');
+      MailMessage.WriteStringProperty('content',StoredMailBody);
+      MailMessage.WriteEndObject(); // body
+
+      CASE StoredImportance OF
+        0: MailMessage.WriteStringProperty('importance','low');
+        1: MailMessage.WriteStringProperty('importance','normal');
+        2: MailMessage.WriteStringProperty('importance','high');
+      END;
+
+      IF StoredIsDeliveryReceiptRequested THEN
+        MailMessage.WriteBooleanProperty('isDeliveryReceiptRequested',StoredIsDeliveryReceiptRequested);
+      IF StoredIsReadReceiptRequested THEN
+        MailMessage.WriteBooleanProperty('isReadReceiptRequested',StoredIsReadReceiptRequested);
+
+      GetEMailRecipientsAsJson(MailMessage,'toRecipients',StoredToRecipients);
+      GetEMailRecipientsAsJson(MailMessage,'ccRecipients',StoredCcRecipients);
+      GetEMailRecipientsAsJson(MailMessage,'bccRecipients',StoredBccRecipients);
+
+      CreateJsonAttachments(MailMessage);
+    END;
+
+    LOCAL PROCEDURE GetEMailRecipientsAsJson@24(VAR MailMessage@1003 : Codeunit 6175348;RecipientType@1001 : Text;Recipients@1000 : Text) Request : Text;
+    VAR
+      String@1004 : Codeunit 6175320;
+      Recipient@1002 : Text;
+    BEGIN
+      IF DELCHR(Recipients) = '' THEN
+        EXIT;
+
+      MailMessage.WriteStartArray(RecipientType);
+      Recipients := CONVERTSTR(Recipients, ';', ',');
+      Recipient := String.CutAtSeperator(Recipients,',');
+      REPEAT
+        MailMessage.WriteStartObject('');
+        MailMessage.WriteStartObject('emailAddress');
+        MailMessage.WriteStringProperty('address',Recipient);
+        MailMessage.WriteEndObject(); // emailAddress
+        MailMessage.WriteEndObject();
+        Recipient := String.CutAtSeperator(Recipients,',');
+      UNTIL Recipient = '';
+      MailMessage.WriteEndArray(); // RecipientType
+    END;
+
+    LOCAL PROCEDURE CreateJsonAttachments@6(VAR MailMessage@1000 : Codeunit 6175348) : Text;
+    BEGIN
+      IF DOFileTemp.ISEMPTY AND CIDAttachmentTemp.ISEMPTY THEN
+        EXIT;
+      MailMessage.WriteStartArray('attachments');
+      CreateJsonAttachmentWithCID(MailMessage);
+      CreateJsonAttachment(MailMessage);
+      MailMessage.WriteEndArray();
+    END;
+
+    LOCAL PROCEDURE CreateJsonAttachment@7(VAR MailMessage@1003 : Codeunit 6175348) Request : Text;
+    BEGIN
+      IF DOFileTemp.FINDSET THEN
+        REPEAT
+          MailMessage.WriteStartObject('');
+          MailMessage.WriteStringProperty('@odata.type','#microsoft.graph.fileAttachment');
+          MailMessage.WriteStringProperty('name',DOFileTemp.Filename);
+          MailMessage.WriteStringProperty('contentBytes', GetBase64(DOFileTemp));
+          MailMessage.WriteEndObject();
+        UNTIL DOFileTemp.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CreateJsonAttachmentWithCID@8(VAR MailMessage@1000 : Codeunit 6175348) Request : Text;
+    BEGIN
+      IF CIDAttachmentTemp.FINDSET THEN
+        REPEAT
+          MailMessage.WriteStartObject('');
+          MailMessage.WriteStringProperty('@odata.type','#microsoft.graph.fileAttachment');
+          MailMessage.WriteStringProperty('name',CIDAttachmentTemp."File Name");
+          IF CIDAttachmentTemp.CID <> '' THEN BEGIN
+            MailMessage.WriteStringProperty('contentId',CIDAttachmentTemp.CID);
+            MailMessage.WriteBooleanProperty('isInline',TRUE)
+          END;
+          MailMessage.WriteStringProperty('contentType',CIDAttachmentTemp.GetContentType());
+          MailMessage.WriteStringProperty('contentBytes', CIDAttachmentTemp.GetAttachmentFileAsBase64());
+
+          MailMessage.WriteEndObject();
+        UNTIL CIDAttachmentTemp.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE SetAttachmentsFiles@9(VAR DOFile@1000 : Record 6175301);
+    BEGIN
+      DOFileTemp.COPY(DOFile,TRUE);
+    END;
+
+    [External]
+    PROCEDURE SetCIDAttachments@5(VAR CIDAttachments@1000 : Record 6175274);
+    BEGIN
+      CIDAttachmentTemp.COPY(CIDAttachments,TRUE);
+    END;
+
+    LOCAL PROCEDURE GetBase64@13(VAR DOFile@1000 : Record 6175301) : Text;
+    VAR
+      DOTempBlob@1001 : Record 6175296;
+    BEGIN
+      DOFileTemp.CALCFIELDS("File Blob");
+      DOTempBlob.Blob := DOFileTemp."File Blob";
+      EXIT(DOTempBlob.ToBase64String);
+    END;
+
+    BEGIN
+    {
+      importance importance The importance of the message. The possible values are: low, normal, and high.
+    }
+    END.
+  }
+}
+

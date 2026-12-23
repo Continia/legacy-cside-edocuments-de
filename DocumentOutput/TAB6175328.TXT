@@ -1,0 +1,120 @@
+OBJECT Table 6175328 CDO Calendar Line
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-09-24;
+    Time=10:40:21;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Kalenderlinje;
+               DEU=Kalenderzeile;
+               ENU=Calendar Line;
+               ESP=L°nea calendario;
+               FRA=Ligne de calendrier;
+               NLD=Kalenderlijn];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Base Calendar Code  ;Code10        ;TableRelation="Base Calendar";
+                                                   DataClassification=SystemMetadata;
+                                                   CaptionML=[DAN=Basiskalenderkode;
+                                                              DEU=Basiskalendercode;
+                                                              ENU=Base Calendar Code;
+                                                              ESP=C¢digo calendario base;
+                                                              FRA=Code calendrier principal;
+                                                              NLD=Basis Agendacode;
+                                                              NOR=Hovedkalenderkode;
+                                                              SVE=Baskalenderkod] }
+    { 3   ;   ;Date                ;Date          ;DataClassification=SystemMetadata;
+                                                   CaptionML=[DAN=Dato;
+                                                              DEU=Datum;
+                                                              ENU=Date;
+                                                              ESP=Fecha;
+                                                              FRA=Date;
+                                                              NLD=Datum;
+                                                              NOR=Dato;
+                                                              SVE=Datum] }
+    { 10  ;   ;Day                 ;Text30        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Date."Period Name" WHERE (Period Type=CONST(Date),
+                                                                                                Period Start=FIELD(Date)));
+                                                   CaptionML=[DAN=Dag;
+                                                              DEU=Tag;
+                                                              ENU=Day;
+                                                              ESP=D°a;
+                                                              FRA=Jour;
+                                                              NLD=Dag;
+                                                              NOR=Dag;
+                                                              SVE=Dag];
+                                                   Editable=No }
+    { 20  ;   ;Period Starte Date  ;Date          ;DataClassification=SystemMetadata;
+                                                   CaptionML=[DAN=Kontoudtog periode start dato;
+                                                              DEU=Periodenstartdatum;
+                                                              ENU=Period Starte Date;
+                                                              ESP=Fecha de Inicio del Per°odo;
+                                                              FRA=Date de dÇbut de pÇriode;
+                                                              NLD=Periode Startdatum] }
+    { 21  ;   ;Period End Date     ;Date          ;DataClassification=SystemMetadata;
+                                                   CaptionML=[DAN=Slutdato for periode;
+                                                              DEU=Periodenenddatum;
+                                                              ENU=Period End Date;
+                                                              ESP=Fecha de Finalizaci¢n del Per°odo;
+                                                              FRA=Date de fin de pÇriode;
+                                                              NLD=Periode Einddatum] }
+    { 24  ;   ;Period              ;Text100       ;DataClassification=SystemMetadata;
+                                                   CaptionML=[DAN=Periode;
+                                                              DEU=Periode;
+                                                              ENU=Period;
+                                                              ESP=Periodo;
+                                                              FRA=PÇriode;
+                                                              NLD=Periode;
+                                                              NOR=Periode;
+                                                              SVE=Period] }
+    { 50  ;   ;Send Statement      ;Boolean       ;DataClassification=SystemMetadata;
+                                                   CaptionML=[DAN=Send Kontoudtog;
+                                                              DEU=Kontoauszug senden;
+                                                              ENU=Send Statement;
+                                                              ESP=Enviar extracto;
+                                                              FRA=Envoyer relevÇ;
+                                                              NLD=Verstuur Statement] }
+    { 60  ;   ;Send Reminder       ;Boolean       ;DataClassification=SystemMetadata;
+                                                   CaptionML=[DAN=Send rykker;
+                                                              DEU=Mahnung senden;
+                                                              ENU=Send Reminder;
+                                                              ESP=Enviar recordatorio;
+                                                              FRA=Envoyer rappel;
+                                                              NLD=Stuur Herinnering;
+                                                              NOR=Send pÜminnelse;
+                                                              SVE=Skicka pÜminnelse] }
+    { 70  ;   ;Send Finance Charge ;Boolean       ;DataClassification=SystemMetadata;
+                                                   CaptionML=[DAN=Send Rentenota;
+                                                              DEU=Zinsrechnung versenden;
+                                                              ENU=Send Finance Charge;
+                                                              ESP=Enviar cargo financiero;
+                                                              FRA=Envoyer les frais de financement;
+                                                              NLD=Financiâle toeslag verzenden] }
+    { 100 ;   ;Statements Sent     ;Integer       ;DataClassification=SystemMetadata;
+                                                   CaptionML=[DAN=Sendte kontoudtog;
+                                                              DEU=KontoauszÅge gesendet;
+                                                              ENU=Statements Sent;
+                                                              ESP=Extractos enviados;
+                                                              FRA=RelevÇs envoyÇs;
+                                                              NLD=Verzonden Statement/afschriften];
+                                                   BlankZero=Yes }
+  }
+  KEYS
+  {
+    {    ;Base Calendar Code,Date                 ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

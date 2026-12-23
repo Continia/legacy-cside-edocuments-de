@@ -1,0 +1,108 @@
+OBJECT Page 6225560 CTS-CDN eValidation Log List
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=eValideringslog;
+               DEU=eValidierung Protokoll;
+               ENU=eValidation Log;
+               ESP=Registro eValidaci¢n;
+               FIN=eValidointiloki;
+               FRA=Journal e-Validation;
+               NLD=eValidatie Logboek;
+               NOR=eValideringslogg;
+               PLK=Dziennik e-walidacji;
+               SVE=eValideringslogg;
+               PTG=Log Valida‡Æo eletr¢nica];
+    InsertAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6225560;
+    PageType=List;
+    OnAfterGetRecord=BEGIN
+                       DetailedErrorMessage := GetDetailedMessage;
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="XML Structure";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Created Date Time" }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Error Message" }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="XML Structure Entry ID";
+                Visible=FALSE }
+
+    { 7   ;2   ;Field     ;
+                CaptionML=[DAN=Detaljeret fejlmeddelelse;
+                           DEU=Detaillierte Fehlermeldung;
+                           ENU=Detailed Error Message;
+                           ESP=Mensaje de error detallado;
+                           FIN=Yksityiskohtainen Virheilmoitus;
+                           FRA=Message d'erreur d‚taill‚;
+                           NLD=Gedetailleerde foutmelding;
+                           NOR=Detaljert feilmelding;
+                           PLK=Szczeg¢ˆowy komunikat o bˆ©dzie;
+                           SVE=Detaljerat felmeddelande;
+                           PTG=Mensagem de erro detalhada];
+                SourceExpr=DetailedErrorMessage }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr="Validation Rule" }
+
+  }
+  CODE
+  {
+    VAR
+      DetailedErrorMessage@1000 : Text;
+
+    LOCAL PROCEDURE GetDetailedMessage@3() : Text;
+    VAR
+      XMLStructure@1000 : Record 6225501;
+      VariantDataMgt@1001 : Codeunit 6225515;
+      eDocHeaderRecRef@1003 : RecordRef;
+      RelatedTableRecRef@1006 : RecordRef;
+      FieldRef@1004 : FieldRef;
+      RecordID@1005 : RecordID;
+      eDocTableMgt@1002 : Codeunit 6225510;
+      TypeValue@1007 : Text;
+      RelatedRecordId@1008 : RecordID;
+    BEGIN
+      IF XMLStructure.GET(Rec."XML Structure Entry ID") THEN BEGIN
+        XMLStructure.CALCFIELDS("Table Name","Field Name");
+        RelatedTableRecRef.OPEN(XMLStructure."Table No.");
+        IF eDocTableMgt.IsEDocPartyRec(RelatedTableRecRef) THEN BEGIN
+          RelatedRecordId := Rec."Related Record ID";
+          RelatedTableRecRef := RelatedRecordId.GETRECORD();
+          FieldRef := RelatedTableRecRef.FIELD(6);
+          TypeValue := FORMAT(FieldRef.VALUE);
+          EXIT(XMLStructure."Table Name" + ' - ' + TypeValue);
+        END;
+        EXIT(XMLStructure."Table Name" + ' - ' + XMLStructure."Field Name");
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

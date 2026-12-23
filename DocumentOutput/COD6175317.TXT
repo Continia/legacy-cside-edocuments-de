@@ -1,0 +1,139 @@
+OBJECT Codeunit 6175317 CDO Core Event Handler
+{
+  OBJECT-PROPERTIES
+  {
+    Date=06-09-24;
+    Time=10:26:17;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      AutStatementFeatureName@1001 : TextConst 'DAN=Automatisk Kontoudtog;DEU=Erweiterte automatische KontoauszÅge;ENU=Enhanced Automatic Statement;ESP=Extractos autom†ticos mejorados;FRA=RelevÇ automatique avancÇ;NLD=Verbeterde automatische statements';
+      AutStatementFeatureDescription@1000 : TextConst 'DAN=Automatisk Kontoudtog kan genererer periodiske kontoudtog for dig og sende dem til kunder.;DEU=Mit den automatischen KontoauszÅge kînnen Sie periodische KontoauszÅge erstellen und an Ihre Kunden senden.;ENU=Automatic Statement can generate periodic statement for you and send them to customers.;ESP=Extracto Autom†tico puede generar extractos peri¢dicos autom†ticos por usted y enviarlos a los clientes.;FRA=Le relevÇ automatique peut gÇnÇrer des relevÇs pÇriodiques pour vous et les envoyer aux clients.;NLD=Met Automatisch Overzicht kunt u periodieke overzichten genereren en naar uw klanten sturen.';
+      FeatureIsNotEnabled@1002 : TextConst 'DAN=Funktionen %1 er ikke aktiveret.;DEU=Funktion %1 ist nicht aktiviert.;ENU=Feature %1 is not enabled.;ESP=La caracter°stica %1 no est† habilitada.;FRA=La fonctionnalitÇ %1 n''est pas activÇe.;NLD=Functie %1 is niet ingeschakeld.';
+      FeatureIsEnabled@1003 : TextConst 'DAN=Funktion %1 er aktiveret, denne tabel/funktion bruges ikke.;DEU=Funktion %1 ist aktiviert, diese Tabelle/Funktion wird nicht verwendet.;ENU=Feature %1 is enabled, this table/function is not used.;ESP=La caracter°stica %1 est† habilitada, esta tabla/funci¢n no se utiliza.;FRA=La fonctionnalitÇ %1 est activÇe, cette table/fonction n''est pas utilisÇe.;NLD=Functie %1 is ingeschakeld, deze tabel/functie wordt niet gebruikt.';
+
+    [EventSubscriber(Codeunit,6192833,OnRequestAppInformation,"",Skip,Skip)]
+    LOCAL PROCEDURE OnRequestAppInformation@6(VAR TempApp@1000 : TEMPORARY Record 6192818);
+    BEGIN
+      TempApp.Add(GetProductCode,ShortProductName,GetAppVersion,TRUE);
+    END;
+
+    [EventSubscriber(Codeunit,6192865,OnRequestAppFeatureInformation,"",Skip,Skip)]
+    LOCAL PROCEDURE OnRequestAppFeatureInformation@7(VAR TempAppFeature@1000 : Record 6192833);
+    BEGIN
+      TempAppFeature.AddFeature(GetProductCode,'AUTSTATEMENT',AutStatementFeatureName,AutStatementFeatureDescription,'');
+    END;
+
+    [EventSubscriber(Codeunit,6192849,OnStartProductConfigWizard,"",Skip,Skip)]
+    LOCAL PROCEDURE OnStartProductConfigWizard@5(ProductCode@1000 : Code[10]);
+    VAR
+      CDOSetup@1001 : Record 6175281;
+    BEGIN
+      IF ProductCode = GetProductCode THEN
+        IF CDOSetup.ISEMPTY THEN
+          PAGE.RUN(PAGE::"CDO Setup Wizard");
+    END;
+
+    [EventSubscriber(Codeunit,6192865,OnAfterEnableFeature)]
+    LOCAL PROCEDURE OnAfterEnableFeature@10(VAR AppCode@1000 : Code[10];VAR FeatureCode@1001 : Code[20]);
+    VAR
+      Events@1002 : Codeunit 6175298;
+    BEGIN
+      IF AppCode <> GetProductCode() THEN
+        EXIT;
+
+      Events.OnAfterEnableCDOFeature(FeatureCode);
+    END;
+
+    [EventSubscriber(Codeunit,6175298,OnAfterEnableCDOFeature)]
+    LOCAL PROCEDURE OnAfterEnableCDOFeature@12(VAR FeatureCode@1001 : Code[20]);
+    VAR
+      DataUpgrade@1000 : Codeunit 6175288;
+    BEGIN
+      CASE FeatureCode OF
+        'AUTSTATEMENT':
+          DataUpgrade.UpgradeAutStatementSetupWithConfirmation();
+      END;
+    END;
+
+    PROCEDURE GetProductCode@1() : Code[10];
+    BEGIN
+      EXIT('CDO');
+    END;
+
+    PROCEDURE ShortProductName@2() : Text;
+    BEGIN
+      EXIT('Document Output');
+    END;
+
+    PROCEDURE GetDisplayVersion@4() ReturnValue : Text;
+    VAR
+      DOFunctions@1003 : Codeunit 6175299;
+      CDOVersion@1004 : Text;
+      Year@1000 : Integer;
+      Major@1001 : Integer;
+      SP@1005 : Integer;
+      HF@1006 : Integer;
+      Release@1002 : Integer;
+      Void@1007 : Boolean;
+    BEGIN
+      CDOVersion := DOFunctions.GetCDOVer;
+
+      EVALUATE(Major,COPYSTR(CDOVersion,1,STRPOS(CDOVersion,'.') - 1));
+      Void := EVALUATE(SP,COPYSTR(CDOVersion,STRPOS(CDOVersion,'.') + 1,2));
+      Void := EVALUATE(HF,COPYSTR(CDOVersion,STRPOS(CDOVersion,'.') + 4,2));
+
+      IF Major > 22 THEN
+          Major -= 14;
+      Year := 2019 + (Major DIV 2);
+      Release := 1 + (Major MOD 2);
+      ReturnValue := STRSUBSTNO('%1 R%2', Year, Release);
+
+      IF SP > 0 THEN
+        ReturnValue += STRSUBSTNO(' SP%1',SP);
+      IF HF > 0 THEN
+        ReturnValue += STRSUBSTNO(' Hotfix %1',HF);
+    END;
+
+    PROCEDURE GetAppVersion@3() : Text;
+    VAR
+      DOFunctions@1000 : Codeunit 6175299;
+    BEGIN
+      EXIT(FORMAT(DOFunctions.GetCDOVerAsInteger)); // Integer
+    END;
+
+    PROCEDURE CheckFeatureIsEnabled@8(FeatureCode@1000 : Code[20];CheckIsEnabled@1003 : Boolean);
+    VAR
+      TempAppFeature@1002 : TEMPORARY Record 6192833;
+      FeatureManagement@1001 : Codeunit 6192865;
+    BEGIN
+      IF FeatureManagement.IsFeatureEnabled(GetProductCode,FeatureCode) <> CheckIsEnabled THEN BEGIN
+        FeatureManagement.GetAppFeatures(TempAppFeature);
+        TempAppFeature.GET(GetProductCode,FeatureCode);
+        IF CheckIsEnabled THEN
+          MESSAGE(FeatureIsNotEnabled,TempAppFeature.Name)
+        ELSE
+          MESSAGE(FeatureIsEnabled,TempAppFeature.Name);
+      END;
+    END;
+
+    PROCEDURE IsFeatureEnabled@9(FeatureCode@1000 : Code[20]) : Boolean;
+    VAR
+      FeatureManagement@1001 : Codeunit 6192865;
+    BEGIN
+      EXIT(FeatureManagement.IsFeatureEnabled(GetProductCode(), FeatureCode));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

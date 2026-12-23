@@ -1,0 +1,149 @@
+OBJECT Table 6086228 CTS-CDN AP Network Profile
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=20:21:05;
+    Version List=DNW13.70.00.25.04x;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Access Point-netvërksprofiler;
+               DEU=Access Point Netzwerkprofile;
+               ENU=Access Point Network Profiles;
+               ESP=Perfiles de red de puntos de acceso;
+               FIN=Tukiaseman verkkoprofiilit;
+               FRA=Profils rÇseau point d'accäs;
+               NLD=Access Point Netwerk Profielen;
+               NOR=Aksesspunkt nettverksprofiler;
+               PLK=Profile sieciowe punktu dost©pu;
+               SVE=Access Point-nÑtverksprofiler;
+               PTG=Perfis de Pontos de Acesso da Rede];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Entry No.           ;Integer       ;AutoIncrement=Yes;
+                                                   CaptionML=[DAN=Lõbenr.;
+                                                              DEU=Lfd. Nr.;
+                                                              ENU=Entry No.;
+                                                              ESP=Nß entrada.;
+                                                              FIN=Tapahtumanro;
+                                                              FRA=N¯ d…entrÇe;
+                                                              ITA=Nr. movimento;
+                                                              NLD=Ingave nummer;
+                                                              NOR=Lõpenr.;
+                                                              PLK=Nr zapisu;
+                                                              SVE=Lîpnr.;
+                                                              PTG=Nß Mov.] }
+    { 2   ;   ;Access Point Name   ;Text250       ;CaptionML=[DAN=Navn pÜ Access Point;
+                                                              DEU=Access Point Name;
+                                                              ENU=Access Point Name;
+                                                              ESP=Nombre del punto de acceso;
+                                                              FIN=Tukiaseman nimi;
+                                                              FRA=Nom point accäs;
+                                                              NLD=Access Point naam;
+                                                              NOR=Navn pÜ aksesspunkt;
+                                                              PLK=Nazwa punktu dost©pu;
+                                                              SVE=Accesspunktens namn;
+                                                              PTG=Nome Ponto de Acesso] }
+    { 3   ;   ;Access Point Email  ;Text100       ;CaptionML=[DAN=E-mail pÜ Access Point;
+                                                              DEU=Access Point E-Mail;
+                                                              ENU=Access Point Email;
+                                                              ESP=Correo electr¢nico del punto de acceso;
+                                                              FIN=Tukiaseman sÑhkîposti;
+                                                              FRA=E-mail du point d'accäs;
+                                                              NLD=Access Point e-mail;
+                                                              NOR=Aksesspunkt e-post;
+                                                              PLK=Adres e-mail punktu dost©pu;
+                                                              SVE=Accesspunktens epost;
+                                                              PTG=Email do Ponto de Acesso] }
+    { 4   ;   ;Access Point URL    ;Text250       ;CaptionML=[DAN=Access Point url;
+                                                              DEU=Access Point URL;
+                                                              ENU=Access Point URL;
+                                                              ESP=URL del punto de acceso;
+                                                              FIN=Tukiaseman URL-osoite;
+                                                              FRA=URL du point d'accäs;
+                                                              NLD=Access Point URL;
+                                                              NOR=Aksesspunkt URL;
+                                                              PLK=Adres URL punktu dost©pu;
+                                                              SVE=Accesspunktens URL;
+                                                              PTG=URL do Ponto de Acesso] }
+    { 5   ;   ;Network Profile ID  ;Integer       ;CaptionML=[DAN=Netvërksprofil-id;
+                                                              DEU=Netzwerkprofil ID;
+                                                              ENU=Network Profile ID;
+                                                              ESP=ID de perfil de red;
+                                                              FIN=Verkkoprofiilin tunnus;
+                                                              FRA=ID profil rÇseau;
+                                                              NLD=Netwerk Profiel-ID;
+                                                              NOR=Nettverksprofil-ID;
+                                                              PLK=ID profilu sieciowego;
+                                                              SVE=NÑtverksprofil ID;
+                                                              PTG=ID Perfil Rede] }
+    { 10  ;   ;Preregistration Supported;Boolean  ;CaptionML=[DAN=ForhÜndsregistrering understõttet;
+                                                              DEU=Vorregistrierung unterstÅtzt;
+                                                              ENU=Preregistration Supported;
+                                                              ESP=Preregistro compatible;
+                                                              FIN=Ennakkorekisterîinti tuettu;
+                                                              FRA=Pre-inscription prise en charge;
+                                                              NLD=Pre-registratie ondersteund;
+                                                              NOR=ForhÜndsregistrering stõttes;
+                                                              PLK=Obsàugiwana rejestracja wst©pna;
+                                                              SVE=Fîrhandsregistrering stîds;
+                                                              PTG=Com suporte para prÇ-registro] }
+    { 11  ;   ;Disabled Date       ;DateTime      ;CaptionML=[DAN=Deaktiveret;
+                                                              DEU=Deaktiviert am;
+                                                              ENU=Disabled On;
+                                                              ESP=Deshabilitado activo;
+                                                              FIN=Poistettu KÑytîstÑ;
+                                                              FRA=Date de dÇsactivation;
+                                                              NLD=Uitgeschakeld op;
+                                                              NOR=Deaktivert pÜ;
+                                                              PLK=Data wyà•czenia;
+                                                              SVE=Inaktiverad PÜ;
+                                                              PTG=Desativado Em] }
+    { 12  ;   ;Canonical Id Value  ;Text250       ;CaptionML=ENU=Canonical Id Value }
+  }
+  KEYS
+  {
+    {    ;Entry No.                               ;Clustered=Yes }
+    {    ;Network Profile ID                       }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE GetDescription@6085573() : Text[250];
+    VAR
+      NetworkProfile@6085573 : Record 6086222;
+    BEGIN
+      IF NetworkProfile.GET("Network Profile ID") THEN
+        EXIT(NetworkProfile.Description);
+    END;
+
+    PROCEDURE GetGroupDescription@6085574() : Text[250];
+    VAR
+      NetworkProfile@6085573 : Record 6086222;
+      NetworkProfileGroup@6085574 : Record 6086223;
+    BEGIN
+      IF NetworkProfile.GET("Network Profile ID") THEN
+        IF NetworkProfileGroup.GET(NetworkProfile."Network Name",NetworkProfile."Network Profile Group Code") THEN
+          EXIT(NetworkProfileGroup.Description);
+    END;
+
+    PROCEDURE FilterOutDisabled@1();
+    VAR
+      CurrentFilterGroup@1000 : Integer;
+    BEGIN
+      CurrentFilterGroup := Rec.FILTERGROUP;
+      Rec.FILTERGROUP(CurrentFilterGroup + 1);
+      Rec.SETRANGE("Disabled Date",0DT);
+      Rec.FILTERGROUP(CurrentFilterGroup);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

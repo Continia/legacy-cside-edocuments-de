@@ -1,0 +1,44 @@
+OBJECT Codeunit 6225520 CTS-CDN Record ID Mgt. Proxy
+{
+  OBJECT-PROPERTIES
+  {
+    Date=03-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE GetRecIDTreeID@161024012(VAR RecRef@161024012 : RecordRef;Create@161024017 : Boolean) ParentID : Integer;
+    BEGIN
+      OnGetRecIDTreeID(RecRef,Create,ParentID);
+    END;
+
+    PROCEDURE GetRecIDFromTreeID@161024020(RecIDTreeID@161024012 : Integer;VAR RecID@161024013 : RecordID) Found : Boolean;
+    BEGIN
+      OnGetRecIDFromTreeID(RecIDTreeID,RecID,Found);
+    END;
+
+    [Integration]
+    PROCEDURE OnGetRecIDTreeID@6225503(VAR RecRef@161024012 : RecordRef;Create@161024017 : Boolean;VAR ReturnParentID@6225500 : Integer);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    PROCEDURE OnGetRecIDFromTreeID@6225502(RecIDTreeID@161024012 : Integer;VAR RecID@161024013 : RecordID;VAR ReturnFound@6225500 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

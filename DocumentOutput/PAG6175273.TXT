@@ -1,0 +1,271 @@
+OBJECT Page 6175273 CDO E-Mail Recipients
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-12-24;
+    Time=08:29:16;
+    Version List=CDOW17.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=E-Mail modtagere;
+               DEU=E-Mail-EmpfÑnger;
+               ENU=E-Mail Recipients;
+               ESP=Destinatarios de correo electr¢nico;
+               FRA=Destinataires e-mail;
+               NLD=E-mailontvangers;
+               NOR=E-post mottakere;
+               SVE=E-Post mottagare];
+    SourceTable=Table6175272;
+    DelayedInsert=Yes;
+    PopulateAllFields=Yes;
+    SourceTableView=SORTING(Table,No.,Document Type,Document Code,Recipient Type,E-Mail Type,Contact No.,E-Mail);
+    DataCaptionFields=Table,No.;
+    PageType=List;
+    OnOpenPage=BEGIN
+                 GetRecipientTemplate();
+               END;
+
+    OnClosePage=BEGIN
+                  DeleteTemplateRecipients();
+                END;
+
+    OnAfterGetRecord=BEGIN
+                       UpdateEMailAddress();
+                     END;
+
+    OnNewRecord=BEGIN
+                  "E-Mail Type" := xRec."E-Mail Type";
+                  UpdateEditable();
+                  EMailAddress := '';
+                END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           UpdateEditable();
+                         END;
+
+  }
+  CONTROLS
+  {
+    { 1900000001;0;Container;
+                ContainerType=ContentArea }
+
+    { 1000000000;1;Group  ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 1000000001;2;Field  ;
+                Name=1000000001;
+                ToolTipML=[DAN=Angiver den tabel, denne linje vedrõrer.;
+                           DEU=Gibt die Tabelle an, auf die sich dieser Datensatz bezieht.;
+                           ENU=Specifies the table this record relates to.;
+                           ESP=Especifica la tabla con la que se relaciona este registro.;
+                           FRA=SpÇcifie la table Ö laquelle cet enregistrement se rapporte.;
+                           NLD=Specificeert de tabel waarop dit record betrekking heeft.;
+                           NOR=Angir tabellen denne posten relatere til.;
+                           SVE=Anger tabellen som denna post relaterar till.];
+                SourceExpr=Table;
+                Visible=FALSE }
+
+    { 1000000003;2;Field  ;
+                Name=1000000003;
+                ToolTipML=[DAN=Angiver tabelnummeret som denne linje relaterer til.;
+                           DEU=Gibt die Nr. der Tabelle an, auf die sich dieser Datensatz bezieht.;
+                           ENU=Specifies the table number this record relates to.;
+                           ESP=Especifica el n£mero de tabla con la que se relaciona este registro.;
+                           FRA=SpÇcifie le numÇro de table Ö laquelle cet enregistrement se rapporte.;
+                           NLD=Specificeert het tabelnummer waarop dit record betrekking heeft.;
+                           NOR=Angir det tabellnummeret som posten relatere til.;
+                           SVE=Anger tabellnumret som denna post hÑnfîr sig till.];
+                SourceExpr="No.";
+                Visible=FALSE }
+
+    { 1000000005;2;Field  ;
+                Name=1000000005;
+                ToolTipML=[DAN=Angiver, hvilke skabeloner der bruger denne emailadresse. Email skabelongruppe: En gruppe skabeloner. Email skabelon: En specifik skabelon. Alle: Alle skabeloner.;
+                           DEU=Gibt an, fÅr welche Vorlagen die E-Mail-Adresse verwendet werden soll. E-Mail-Vorlagengruppe: Eine konfigurierte Gruppe von Vorlagen. E-Mail-Vorlage: Eine bestimmte Vorlage. Alle: Alle Vorlagen.;
+                           ENU=Specifies which templates use this email address. E-Mail Template Group: A group of templates. E-Mail Template: One specific template. All: All templates.;
+                           ESP=Especifica quÇ plantillas utilizan esta direcci¢n de correo electr¢nico. Grupo de plantillas de eMail: un grupo de plantillas. Plantilla de correo electr¢nico: una plantilla espec°fica. Todo: Todas las plantillas.;
+                           FRA=SpÇcifie les modäles qui utilisent cette adresse e-mail. Groupe modäle e-mailˇ: un groupe de modäles. Modäle e-mailˇ: un modäle spÇcifique. Tousˇ: tous les modäles.;
+                           NLD=Specificeert welke sjablonen dit e-mailadres gebruiken. E-mailsjabloongroep: een groep sjablonen. E-mailsjabloon: ÇÇn specifiek sjabloon. Alles: Alle sjablonen.;
+                           NOR=Angir hvilke maler som bruker denne e-postadressen. E-postmalgruppe: En gruppe maler. E-postmal: ên spesifikk mal. Alle: Alle maler.;
+                           SVE=Anger vilka mallar som anvÑnder denna e-postadress. E-postmallgrupp: En grupp mallar. E-postmall: En specifik mall. Alla: Alla mallar.];
+                SourceExpr="Document Type" }
+
+    { 1000000007;2;Field  ;
+                Name=1000000007;
+                ToolTipML=[DAN=Angiver koden for den valgte tabel i Dokumenttype.;
+                           DEU=Gibt den Code fÅr die unter Dokumentenart ausgewÑhlte Tabelle an.;
+                           ENU=Specifies the code for the selected table in Document Type.;
+                           ESP=Especifica el c¢digo de la tabla seleccionada en el Tipo de documento.;
+                           FRA=SpÇcifie le code de la table sÇlectionnÇe dans Type de document.;
+                           NLD=Specificeert de code voor de geselecteerde tabel in Documenttype.;
+                           NOR=Angir koden for den valgte tabellen i Dokumenttype.;
+                           SVE=Anger koden fîr den valda tabellen i Dokumenttyp.];
+                SourceExpr="Document Code" }
+
+    { 1000000009;2;Field  ;
+                Name=1000000009;
+                ToolTipML=[DAN=Angiver, hvordan modtageren skal modtage denne email.;
+                           DEU=Gibt an, wie der EmpfÑnger diese E-Mail erhalten soll.;
+                           ENU=Specifies how the recipient should receive this email.;
+                           ESP=Especifica c¢mo debe recibir este correo electr¢nico el destinatario.;
+                           FRA=SpÇcifie comment le destinataire doit recevoir cet e-mail.;
+                           NLD=Geeft aan hoe de ontvanger deze e-mail zou moeten ontvangen.;
+                           NOR=Angir hvordan mottakeren skal motta denne e-posten.;
+                           SVE=Anger hur mottagaren ska ta emot detta e-postmeddelande.];
+                SourceExpr="Recipient Type" }
+
+    { 1000000011;2;Field  ;
+                Name=1000000011;
+                ToolTipML=[DAN=Angiver, om du vil indtaste emailadressen manuelt, eller om du vil bruge en emailadresse fra en kontaktperson.;
+                           DEU=Gibt an, ob Sie die E-Mail-Adresse direkt eingeben oder die E-Mail-Adresse eines Kontakts verwenden mîchten.;
+                           ENU=Specifies if you want to enter the email address manually or you want to use an email address from a contact.;
+                           ESP=Especifica si desea escribir la direcci¢n de correo electr¢nico manualmente o si desea usar una direcci¢n de correo electr¢nico de un contacto.;
+                           FRA=Indique si vous souhaitez saisir manuellement l'adresse e-mail ou si vous souhaitez utiliser une adresse e-mail d'un contact.;
+                           NLD=Geeft aan of u het e-mailadres handmatig wilt invoeren of dat u een e-mailadres van een Contactpersoon wilt gebruiken.;
+                           NOR=Angir om du vil skrive inn e-postadressen manuelt eller om du õnsker Ü bruke en e-postadresse fra en kontakt.;
+                           SVE=Anger om du vill ange e-postadressen manuellt eller om du vill anvÑnda en e-postadress frÜn en kontakt.];
+                SourceExpr="E-Mail Type";
+                OnValidate=BEGIN
+                             UpdateEditable();
+                           END;
+                            }
+
+    { 1000000013;2;Field  ;
+                Name=1000000013;
+                ToolTipML=[DAN=Angiver kontaktnummeret, hvis Email type er sat til Kontakt.;
+                           DEU=Gibt die Kontaktnummer an, wenn E-Mail-Typ auf Kontakt gesetzt ist.;
+                           ENU=Specifies the contact number if E-Mail Type is set to Contact.;
+                           ESP=Especifica el n£mero de contacto si el tipo de correo electr¢nico est† establecido en Contacto.;
+                           FRA=SpÇcifie le numÇro de contact si Type d'E-Mail est dÇfini Ö Contact.;
+                           NLD=Specificeert het Contactnummer als E-Mail Type staat ingesteld op Contact.;
+                           NOR=Angir kontaktnummeret hvis E-posttype er satt til Kontakt.;
+                           SVE=Anger kontaktnumret om E-posttyp Ñr instÑllt pÜ Kontakt.];
+                SourceExpr="Contact No.";
+                Editable=ContactNoEditable;
+                OnValidate=BEGIN
+                             UpdateEMailAddress();
+                           END;
+                            }
+
+    { 1000000020;2;Field  ;
+                Name=1000000020;
+                ToolTipML=[DAN=Angiver kontaktens navn, hvis kontaktnummeret er angivet.;
+                           DEU=Gibt den Kontaktnamen an, wenn die Kontaktnummer angegeben wurde.;
+                           ENU=Specifies the contact name if the Contact No. has been specified.;
+                           ESP=Especifica el nombre del contacto si se ha especificado el n£mero de contacto.;
+                           FRA=SpÇcifie le nom du contact si le N¯ contact a ÇtÇ spÇcifiÇ.;
+                           NLD=Specificeert de naam van de Contactpersoon als het Contactnummer is opgegeven.;
+                           NOR=Angir kontaktens navn hvis kontaktnummeret er angitt.;
+                           SVE=Anger kontaktens namn om kontaktnummer har angetts.];
+                SourceExpr="Contact Name" }
+
+    { 1   ;2   ;Field     ;
+                Name=EMail;
+                CaptionML=[DAN=Email;
+                           DEU=E-Mail;
+                           ENU=E-Mail;
+                           ESP=Correo electr¢nico;
+                           FRA=&E-mail;
+                           NLD=E-mail;
+                           NOR=E-post;
+                           SVE=E-Post];
+                SourceExpr=EMailAddress;
+                Editable=EMailEditable;
+                OnValidate=BEGIN
+                             CASE "E-Mail Type" OF
+                               "E-Mail Type"::"E-Mail address":
+                                 BEGIN
+                                   VALIDATE("E-Mail",EMailAddress);
+                                   EMailAddress := "E-Mail";
+                                 END;
+                             END;
+                           END;
+                            }
+
+    { 1000000015;2;Field  ;
+                Name=1000000015;
+                ToolTipML=[DAN=Angiver modtagerens email adresse.;
+                           DEU=Gibt die E-Mail-Adresse des EmpfÑngers an.;
+                           ENU=Specifies the email address of the the recipient.;
+                           ESP=Especificala direcci¢n de correo electr¢nico del destinatario.;
+                           FRA=SpÇcifie l'adresse e-mail du destinataire.;
+                           NLD=Hiermee wordt het e-mailadres opgegeven van de ontvanger.;
+                           NOR=Angir e-postadressen til mottakeren.;
+                           SVE=Anger e-postadressen till mottagaren.];
+                SourceExpr="E-Mail";
+                Visible=FALSE;
+                Editable=EMailEditable }
+
+    { 1160040001;2;Field  ;
+                Name=1160040001;
+                ToolTipML=[DAN=Angiver kontaktens emailadresse, hvis kontaktnummeret er angivet.;
+                           DEU=Gibt die Kontakt-E-Mail-Adresse an, wenn die Kontaktnummer angegeben wurde.;
+                           ENU=Specifies the contact email address if the Contact No. has been specified.;
+                           ESP=Especifica el eMail del contacto si se ha especificado el n£mero de contacto.;
+                           FRA=SpÇcifie l'adresse e-mail contact si le N¯ contact a ÇtÇ spÇcifiÇ.;
+                           NLD=Specificeert het E-mailadres van de Contactpersoon als het Contactnummer is opgegeven.;
+                           NOR=Angir kontaktens e-postadresse hvis kontaktnummeret er angitt.;
+                           SVE=Anger kontaktens e-postadress om kontaktnummer har angetts.];
+                SourceExpr="Contact E-Mail";
+                Visible=FALSE }
+
+    { 1160040000;2;Field  ;
+                Name=1160040000;
+                ToolTipML=[DAN=Angiver, om du ikke õnsker at sende Übne dokumenter til denne modtager.;
+                           DEU=Gibt an, ob Sie keine offenen Dokumente/Posten an diesen EmpfÑnger senden mîchten.;
+                           ENU=Specifies if you do not want to send open documents to this recipient.;
+                           ESP=Especifica si no desea enviar documentos abiertos a este destinatario.;
+                           FRA=SpÇcifie si vous ne souhaitez pas envoyer de documents ouverts Ö ce destinataire.;
+                           NLD=Geeft aan of u geen geopende documenten naar deze ontvanger wilt verzenden.;
+                           NOR=Angir om du ikke vil sende Üpne dokumenter til denne mottakeren.;
+                           SVE=Anger om du inte vill skicka îppna dokument till denna mottagare.];
+                SourceExpr="Do not Attach Open Documents" }
+
+    { 2   ;    ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 4   ;1   ;Part      ;
+                Name=4;
+                Visible=FALSE;
+                PartType=System;
+                SystemPartID=RecordLinks }
+
+    { 3   ;1   ;Part      ;
+                Name=3;
+                Visible=TRUE;
+                PartType=System;
+                SystemPartID=Notes }
+
+  }
+  CODE
+  {
+    VAR
+      ContactNoEditable@19030566 : Boolean;
+      EMailEditable@19070018 : Boolean;
+      EMailAddress@1000 : Text;
+
+    [External]
+    PROCEDURE UpdateEditable@1000000000();
+    BEGIN
+      ContactNoEditable := "E-Mail Type" = "E-Mail Type"::Contact;
+      EMailEditable := "E-Mail Type" <> "E-Mail Type"::Contact;
+    END;
+
+    [External]
+    PROCEDURE UpdateEMailAddress@1();
+    BEGIN
+      CASE "E-Mail Type" OF
+        "E-Mail Type"::Contact:
+          EMailAddress := "Contact E-Mail";
+        "E-Mail Type"::"E-Mail address":
+          EMailAddress := "E-Mail";
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

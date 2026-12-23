@@ -1,0 +1,371 @@
+OBJECT Page 6175363 CDO Whse. P. Ret.Order Actions
+{
+  OBJECT-PROPERTIES
+  {
+    Date=21-08-24;
+    Time=07:52:19;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Lager - Document Output;
+               DEU=Warenausgang - Doc. Output;
+               ENU=Whse. - Document Output;
+               ESP=AlmacÇn - Document Output;
+               FRA=Entrepìt - Document Output;
+               NLD=Mag. -Document Output;
+               NOR=Lager - Document Output;
+               SVE=Whse. - Dokumentutmatning];
+    SourceTable=Table5765;
+    SourceTableView=SORTING(Source Document,Source No.)
+                    WHERE(Source Document=CONST(Purchase Return Order));
+    PageType=CardPart;
+    OnOpenPage=BEGIN
+                 ShowWhseFactBox := DOFunctions.ShowWhseFactBox;
+               END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           PickActionEnabled := HasInventoryPick;
+                           ShipmentActionEnabled := HasWhseShipment;
+                           Recipient := GetRecipient;
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 2       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 8       ;1   ;ActionGroup;
+                      Name=ActionsAction;
+                      CaptionML=[DAN=Handlinger;
+                                 DEU=Aktionen;
+                                 ENU=Actions;
+                                 ESP=Acciones;
+                                 FRA=Actions;
+                                 NLD=Acties;
+                                 NOR=Handlinger;
+                                 SVE=ètgÑrd];
+                      Visible=ShowWhseFactBox;
+                      Image=Action }
+      { 12      ;2   ;Action    ;
+                      Name=CreateInventoryPickAction;
+                      CaptionML=[DAN=Opret pluk (lager);
+                                 DEU=Lagerkommissionierung erstellen;
+                                 ENU=Create Inventory Pick;
+                                 ESP=Crear picking almacÇn;
+                                 FRA=CrÇer prÇlävement stock;
+                                 NLD=Voorraadpick maken;
+                                 NOR=Opprett lagerplukk;
+                                 SVE=Skapa lagerplockning];
+                      ToolTipML=[DAN=Opreter pluk (lager).;
+                                 DEU=Erstellt die Lagerkommissionierung.;
+                                 ENU=Creates the inventory pick.;
+                                 ESP=Crea el picking de inventario.;
+                                 FRA=CrÇe le prÇlävement stock.;
+                                 NLD=Voorraadpick maken.;
+                                 NOR=Oppretter plukk (lager).;
+                                 SVE=Skapa lagerplockning.];
+                      Image=CreateInventoryPickup;
+                      OnAction=BEGIN
+                                 CreateInventoryPick;
+                               END;
+                                }
+      { 13      ;2   ;Action    ;
+                      Name=CreateSendInventoryPickAction;
+                      CaptionML=[DAN=Opret og send pluk (lager);
+                                 DEU=Lagerkommissionierung erstellen und senden;
+                                 ENU=Create and Send Inventory Pick;
+                                 ESP=Crear y enviar picking almacÇn;
+                                 FRA=CrÇer et envoyer prÇläv. stock;
+                                 NLD=Maken en verzenden van de voorraad Pick;
+                                 NOR=Opprett og send lagerplukk;
+                                 SVE=Skapa och skicka lagerplockning];
+                      ToolTipML=[DAN=Opretter og sender pluk (lager).;
+                                 DEU=Erstellt und sendet die Lagerkommissionierung.;
+                                 ENU=Creates and sends the inventory pick.;
+                                 ESP=Crea y env°a el picking de almacÇn.;
+                                 FRA=CrÇe et envoie le prÇlävement stock.;
+                                 NLD=Maakt en verzendt de voorraadpick.;
+                                 NOR=Oppretter og sender plukk (lager).;
+                                 SVE=Skapa och skicka lagerplockning.];
+                      Image=CreateInventoryPickup;
+                      OnAction=VAR
+                                 WarehouseActivityHeader@1000 : Record 5766;
+                               BEGIN
+                                 // Create
+                                 CreateInventoryPick;
+
+                                 // Send
+                                 SetInventoryPickFilter(WarehouseActivityHeader);
+                                 IF WarehouseActivityHeader.FINDFIRST THEN BEGIN
+                                   WarehouseActivityHeader.SETRECFILTER;
+                                   DocOutput.DocEMailSend(FALSE,WarehouseActivityHeader,0,WarehouseActivityHeader.GETVIEW(FALSE));
+                                 END;
+                               END;
+                                }
+      { 11      ;2   ;Action    ;
+                      Name=ShowInventoryPickAction;
+                      CaptionML=[DAN=Pluk (lager);
+                                 DEU=Lagerkomissionierung;
+                                 ENU=Inventory Pick;
+                                 ESP=Picking almacÇn;
+                                 FRA=PrÇlävement stock;
+                                 NLD=Uit stock;
+                                 NOR=Lagerplukk;
+                                 SVE=Lagerplockning];
+                      ToolTipML=[DAN=Viser pluk (lager).;
+                                 DEU=Zeigt die Lagerkommissionierung an.;
+                                 ENU=Shows the inventory pick.;
+                                 ESP=Muestra el picking de inventario.;
+                                 FRA=Affiche le prÇlävement stock.;
+                                 NLD=Toont de voorraadpick.;
+                                 NOR=Viser plukk (lager).;
+                                 SVE=Visar lagerplockning.];
+                      Enabled=PickActionEnabled;
+                      Image=PickLines;
+                      OnAction=BEGIN
+                                 ShowInventoryPick;
+                               END;
+                                }
+      { 10      ;2   ;Separator  }
+      { 5       ;2   ;Action    ;
+                      Name=CreateWhseShipmentAction;
+                      CaptionML=[DAN=Opret lagerleverance;
+                                 DEU=Warenausgang erstellen;
+                                 ENU=Create Warehouse Shipment;
+                                 ESP=Crear env°o almacÇn;
+                                 FRA=CrÇer expÇdition entrepìt;
+                                 NLD=Maak magazijnverzending;
+                                 NOR=Opprett lagerlevering;
+                                 SVE=Skapa Lagerutleveranser];
+                      ToolTipML=[DAN=Opretter lagerleverance.;
+                                 DEU=Erstellt einen Warenausgang.;
+                                 ENU=Creates the warehouse shipment.;
+                                 ESP=Crea el env°o de almacÇn.;
+                                 FRA=CrÇe l'expÇdition entrepìt.;
+                                 NLD=Maakt de magazijnverzending aan.;
+                                 NOR=Oppretter lagerlevering.;
+                                 SVE=Skapa en ny distributionslagerutleverans.];
+                      Image=NewShipment;
+                      OnAction=BEGIN
+                                 CreateWhseShipment;
+                               END;
+                                }
+      { 14      ;2   ;Action    ;
+                      Name=CreateSendWhseShipmentAction;
+                      CaptionML=[DAN=Opret og send lagerleverance;
+                                 DEU=Warenausgang erstellen und senden;
+                                 ENU=Create and Send  Whse. Shipment;
+                                 ESP=Crear y enviar env°o almacÇn;
+                                 FRA=CrÇer et envoyer expÇdition entrepìt;
+                                 NLD=Maken en verzenden van magazijn Verzending;
+                                 NOR=Opprett og send lagerlevering;
+                                 SVE=Skapa och skicka dist. lager. SÑndning];
+                      ToolTipML=[DAN=Opretter og sender lagerleverance.;
+                                 DEU=Erstellt und sendet einen Warenausgang.;
+                                 ENU=Creates and sends the warehouse shipment.;
+                                 ESP=Crea y env°a el env°o de almacÇn.;
+                                 FRA=CrÇe et envoie l'expÇdition entrepìt.;
+                                 NLD=Maakt en verzendt de magazijnverzending.;
+                                 NOR=Oppretter og sender lagerlevering.;
+                                 SVE=Skapa en ny distributionslagerutleverans.];
+                      Image=NewShipment;
+                      OnAction=VAR
+                                 WarehouseShipmentHeader@1001 : Record 7320;
+                                 WarehouseShipmentLine@1000 : Record 7321;
+                               BEGIN
+                                 // Create
+                                 CreateWhseShipment;
+
+                                 // Send
+                                 SetWhseShipmentFilter(WarehouseShipmentLine);
+                                 IF WarehouseShipmentLine.FINDFIRST THEN BEGIN
+                                   WarehouseShipmentHeader.GET(WarehouseShipmentLine."No.");
+                                   WarehouseShipmentHeader.SETRECFILTER;
+                                   DocOutput.DocEMailSend(FALSE,WarehouseShipmentHeader,0,WarehouseShipmentHeader.GETVIEW(FALSE));
+                                 END;
+                               END;
+                                }
+      { 4       ;2   ;Action    ;
+                      Name=ShowWhseShipmentAction;
+                      CaptionML=[DAN=Lagerleverance;
+                                 DEU=Warenausgang;
+                                 ENU=Warehouse Shipment;
+                                 ESP=Env°o almacÇn;
+                                 FRA=ExpÇdition entrepìt;
+                                 NLD=Magazijnverzending;
+                                 NOR=Lager levering;
+                                 SVE=Utleveranser frÜn dist. lager];
+                      ToolTipML=[DAN=Viser lagerleverance.;
+                                 DEU=Zeigt den Warenausgang an.;
+                                 ENU=Shows the warehouse shipment.;
+                                 ESP=Muestra el env°o de almacÇn.;
+                                 FRA=Affiche l'expÇdition entrepìt.;
+                                 NLD=Toont de magazijn verzending.;
+                                 NOR=Viser varelager leveranser.;
+                                 SVE=Visar distributionslagerutleverans.];
+                      Enabled=ShipmentActionEnabled;
+                      Image=ShipmentLines;
+                      OnAction=BEGIN
+                                 ShowWhseShipment;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 3   ;1   ;Group     ;
+                Name=Lines;
+                Visible=ShowWhseFactBox;
+                GroupType=Repeater }
+
+    { 7   ;2   ;Field     ;
+                Name=7;
+                SourceExpr="Location Code" }
+
+    { 9   ;2   ;Field     ;
+                Name=Recipient;
+                CaptionML=[DAN=Modtager;
+                           DEU=EmpfÑnger;
+                           ENU=Recipient;
+                           ESP=Destinatario;
+                           FRA=Destinataire;
+                           NLD=Ontvanger;
+                           NOR=Mottaker;
+                           SVE=Mottagare];
+                SourceExpr=Recipient }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                SourceExpr="Completely Handled" }
+
+  }
+  CODE
+  {
+    VAR
+      DocOutput@1002 : Codeunit 6175303;
+      DOFunctions@1000 : Codeunit 6175299;
+      Recipient@1004 : Text;
+      ShowWhseFactBox@1001 : Boolean;
+      PickActionEnabled@1003 : Boolean;
+      ShipmentActionEnabled@1006 : Boolean;
+
+    [External]
+    PROCEDURE GetRecipient@8() : Text;
+    VAR
+      WarehouseActivityHeader@1001 : Record 5766;
+      WarehouseShipmentHeader@1002 : Record 7320;
+      WarehouseShipmentLine@1000 : Record 7321;
+    BEGIN
+      SetWhseShipmentFilter(WarehouseShipmentLine);
+      IF WarehouseShipmentLine.FINDFIRST THEN BEGIN
+        WarehouseShipmentHeader.GET(WarehouseShipmentLine."No.");
+        EXIT(DocOutput.GetRecipientsDescription(WarehouseShipmentHeader,''))
+      END ELSE BEGIN
+        SetInventoryPickFilter(WarehouseActivityHeader);
+        IF WarehouseActivityHeader.FINDFIRST THEN
+          EXIT(DocOutput.GetRecipientsDescription(WarehouseActivityHeader,''));
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetInventoryPickFilter@2(VAR WarehouseActivityHeader@1000 : Record 5766);
+    BEGIN
+      WarehouseActivityHeader.SETCURRENTKEY("Source Document","Source No.","Location Code");
+      WarehouseActivityHeader.SETRANGE(Type,WarehouseActivityHeader.Type::"Invt. Pick");
+      WarehouseActivityHeader.SETRANGE("Source Document",WarehouseActivityHeader."Source Document"::"Purchase Return Order");
+      WarehouseActivityHeader.SETRANGE("Source No.","Source No.");
+      WarehouseActivityHeader.SETRANGE("Location Code","Location Code");
+    END;
+
+    [External]
+    PROCEDURE HasInventoryPick@7() : Boolean;
+    VAR
+      WarehouseActivityHeader@1000 : Record 5766;
+    BEGIN
+      SetInventoryPickFilter(WarehouseActivityHeader);
+      EXIT(WarehouseActivityHeader.ISEMPTY = FALSE);
+    END;
+
+    [External]
+    PROCEDURE CreateInventoryPick@5();
+    VAR
+      WarehouseRequest@1001 : Record 5765;
+      CreateInvtPutAwayPickMvmtReport@1000 : Report 7323;
+    BEGIN
+      WarehouseRequest.SETCURRENTKEY("Source Document","Source No.");
+      WarehouseRequest.SETRANGE("Source Document","Source Document"::"Purchase Return Order");
+      WarehouseRequest.SETRANGE("Source No.","Source No.");
+
+      CreateInvtPutAwayPickMvmtReport.InitializeRequest(FALSE,TRUE,FALSE,FALSE,FALSE);
+      CreateInvtPutAwayPickMvmtReport.SETTABLEVIEW(WarehouseRequest);
+      CreateInvtPutAwayPickMvmtReport.RUNMODAL;
+    END;
+
+    [External]
+    PROCEDURE ShowInventoryPick@1();
+    VAR
+      WarehouseActivityHeader@1000 : Record 5766;
+    BEGIN
+      SetInventoryPickFilter(WarehouseActivityHeader);
+      IF WarehouseActivityHeader.FINDFIRST AND (WarehouseActivityHeader.NEXT = 0) THEN
+        PAGE.RUN(PAGE::"Inventory Pick",WarehouseActivityHeader)
+      ELSE
+        PAGE.RUN(PAGE::"Warehouse Activity List",WarehouseActivityHeader);
+    END;
+
+    [External]
+    PROCEDURE SetWhseShipmentFilter@4(VAR WarehouseShipmentLine@1000 : Record 7321);
+    BEGIN
+      WarehouseShipmentLine.SETCURRENTKEY("Source Type","Source Subtype","Source No.");
+      WarehouseShipmentLine.SETRANGE("Source Type",DATABASE::"Purchase Line");
+      WarehouseShipmentLine.SETRANGE("Source Subtype","Source Subtype");
+      WarehouseShipmentLine.SETRANGE("Source No.","Source No.");
+      WarehouseShipmentLine.SETRANGE("Location Code","Location Code");
+    END;
+
+    [External]
+    PROCEDURE HasWhseShipment@11() : Boolean;
+    VAR
+      WarehouseShipmentLine@1000 : Record 7321;
+    BEGIN
+      SetWhseShipmentFilter(WarehouseShipmentLine);
+      EXIT(WarehouseShipmentLine.ISEMPTY = FALSE);
+    END;
+
+    [External]
+    PROCEDURE ShowWhseShipment@3();
+    VAR
+      WarehouseShipmentHeader@1000 : Record 7320;
+      WarehouseShipmentLine@1001 : Record 7321;
+    BEGIN
+      SetWhseShipmentFilter(WarehouseShipmentLine);
+      IF WarehouseShipmentLine.FINDSET THEN BEGIN
+        WarehouseShipmentLine.SETFILTER("No.",'<>%1',WarehouseShipmentLine."No.");
+        IF WarehouseShipmentLine.ISEMPTY THEN BEGIN
+          WarehouseShipmentHeader.SETRANGE("No.",WarehouseShipmentLine."No.");
+          PAGE.RUN(PAGE::"Warehouse Shipment",WarehouseShipmentHeader);
+          EXIT;
+        END;
+        WarehouseShipmentLine.SETRANGE("No.");
+      END;
+      PAGE.RUN(PAGE::"Whse. Shipment Lines",WarehouseShipmentLine);
+    END;
+
+    [External]
+    PROCEDURE CreateWhseShipment@6();
+    VAR
+      PurchaseHeader@1001 : Record 38;
+      GetSourceDocOutbound@1000 : Codeunit 5752;
+    BEGIN
+      PurchaseHeader.GET(PurchaseHeader."Document Type"::"Return Order","Source No.");
+      GetSourceDocOutbound.CreateFromPurchaseReturnOrder(PurchaseHeader);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

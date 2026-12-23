@@ -1,0 +1,220 @@
+OBJECT Codeunit 6175327 CDO E-mail Sign. Import Export
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=15:33:17;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      TextExportSignature@1006 : TextConst 'DAN=Eksporter signatur;DEU=Signatur exportieren;ENU=Export Signature;ESP=Exportar firma;FRA=Export signature;NLD=Handtekening exporteren;NOR=Eksporter signatur;SVE=Exportera signatur';
+      TextImportSignature@1005 : TextConst 'DAN=Importer signatur;DEU=Signatur importieren;ENU=Import Signature;ESP=Importar firma;FRA=Import signature;NLD=Handtekening importeren;NOR=Innles signatur;SVE=Importera signatur';
+      TextNoSignaturesFound@1004 : TextConst 'DAN=Der er ingen signaturer i %1.;DEU=Es existieren keine Vorlagen in %1.;ENU=There are no signatures in %1.;ESP=No hay firmas en %1.;FRA=Il n''y a aucune signature en %1.;NLD=Er zijn geen handtekeningen in %1.;NOR=Det finns ikke noen signatur i %1.;SVE=Det finns inga signaturer i %1.';
+      TextCantCreateAutomation@1003 : TextConst 'DAN=Kan ikke oprette: Automation - Microsoft XML, v6.0;DEU=Automation Microsoft XML, v6.0 kann nicht erstellt werden;ENU=Can''t create automation - Microsoft XML, v6.0;ESP=No se puede crear automatizaci¢n - Microsoft XML, v6.0;FRA=Impossible de cr‚er l''automatisation - Microsoft XML, v6.0;NLD=Kan automation - Microsoft XML, v6.0 niet aanmaken;NOR=Kan ikke opprette automasjon - Microsoft XML, v6.0;SVE=Det g†r inte att skapa automation - Microsoft XML, v6.0';
+      TextAllowedFileExtensions@1002 : TextConst 'DAN=XML filer (*.xml)|*.xml|Alle filer (*.*)|*.*;DEU=XML Dateien (*.xml)|*.xml|Alle Dateien (*.*)|*.*;ENU=XML files (*.xml)|*.xml|All files (*.*)|*.*;ESP=Archivos XML (*.xml)|*.xml|Todos los archivos (*.*)|*.*;FRA=Fichiers XML (*.xml)|*.xml|Tous les fichiers (*.*)|*.*;NLD=XML bestanden (*.xml)|*.xml|Alle bestanden (*.*)|*.*;NOR=XML files (*.xml)|*.xml|All files (*.*)|*.*;SVE=XML Filer (*.xml)|*.xml|Alla Filer (*.*)|*.*';
+      TextOverwriteExistingSignature@1007 : TextConst 'DAN=En eksisterende signatur med koden %1 og start dato %2 findes i forvejen. Vil du overskrive denne?;DEU=Eine vorhandene Signatur mit Code %1 und Startdatum %2 wurde gefunden. M”chten Sie diese berschreiben?;ENU=An existing signature with Code %1 and Start Date %2 was found. Do you want to overwrite it?;ESP=Se encontr¢ una firma existente con C¢digo %1 y Fecha de inicio %2. ¨Quieres sobreescribirlo?;FRA=Une signature existante avec Code %1 et Date de D‚but %2 a ‚t‚ trouv‚. Voulez-vous l''‚craser?;NLD=Er is een bestaande handtekening met Code %1 en Startdatum %2 gevonden. Wilt u deze overschrijven?;NOR=En eksisterende signatur med kode %1 og startdato %2 ble funnet. Vil du overskrive den?;SVE=En befintlig signatur med kod %1 och startdatum %2 hittades. Vill du skriva ”ver det?';
+      TextImportedSignatures@1009 : TextConst 'DAN=%1 importerede signaturer.;DEU=%1 Signaturen importiert.;ENU=Imported %1 signatures.;ESP=Se importaron %1 firmas.;FRA=Signatures %1 import‚es.;NLD=%1 handtekeningen ge‹mporteerd.;NOR=Innlest %1 signaturer.;SVE=Importerade %1 signaturer.';
+      TextImportedSignaturesSingular@1008 : TextConst 'DAN=1 importeret signatur.;DEU=1 Signatur importiert.;ENU=Imported 1 signature.;ESP=Se import¢ 1 firma.;FRA=1 signature import‚e.;NLD=1 handtekening ge‹mporteerd.;NOR=Innlest 1 signatur.;SVE=Importerad 1 signatur.';
+      DOConversion@1010 : Codeunit 6175328;
+      TextExportedSignatures@1012 : TextConst 'DAN=%1 signaturer eksporteret.;DEU=%1 Signaturen exportiert.;ENU=Exported %1 signatures.;ESP=Se exportaron %1 firmas.;FRA=Signatures %1 export‚es.;NLD=%1 handtekeningen ge‰xporteerd.;NOR=Eksportert %1 signaturer.;SVE=Exporterade %1 signaturer.';
+      TextExportedSignaturesSingular@1011 : TextConst 'DAN=1 signatur eksporteret.;DEU=1 Signatur exportiert.;ENU=Exported 1 signature.;ESP=Se export¢ 1 firma.;FRA=Signature %1 export‚es.;NLD=1 handtekening ge‰xporteerd.;NOR=Eksportert 1 signatur.;SVE=Exporterade %1 signaturer.';
+      TemplateFileName@1000 : TextConst 'DAN=CDO Signaturer.xml;DEU=CDO Signatures.xml;ENU=CDO Signatures.xml;ESP=CDO Firmas.xml;FRA=CDO Signatures.xml;NLD=CDO Handtekeningen.xml;NOR=CDO Signaturer.xml;SVE=CDO Signatures.xml';
+
+    [External]
+    PROCEDURE ExportAsXMLDialog@1000000014(VAR Signature@1060000 : Record 6175297);
+    VAR
+      XmlDocument@1004 : Codeunit 6175323;
+      DOTempBlob@1003 : Record 6175296;
+      WriteStream@1002 : OutStream;
+      ReadStream@1001 : InStream;
+      ClientFileName@1000 : Text[1024];
+    BEGIN
+      ExportAsXML(XmlDocument,Signature,TRUE);
+      DOTempBlob.Blob.CREATEOUTSTREAM(WriteStream);
+      XmlDocument.SaveToOutStream(WriteStream);
+      DOTempBlob.Blob.CREATEINSTREAM(ReadStream);
+      ClientFileName := TemplateFileName;
+      DOWNLOADFROMSTREAM(ReadStream,TextExportSignature,'',TextAllowedFileExtensions,ClientFileName);
+    END;
+
+    [External]
+    PROCEDURE ExportAsXML@1000000012(VAR XmlDoc@1008 : Codeunit 6175323;VAR Signature@1009 : Record 6175297;PrintExportResult@1006 : Boolean);
+    VAR
+      SignatureAttachment@1002 : Record 6175298;
+      DOTempBlob@1000000005 : Record 6175296;
+      XmlMgt@1007 : Codeunit 6175326;
+      XmlRoot@1160040002 : Codeunit 6175324;
+      XmlSignature@1000000002 : Codeunit 6175324;
+      XmlAttachments@1003 : Codeunit 6175324;
+      XmlAttachment@1000000009 : Codeunit 6175324;
+      XmlNewElement@1000000003 : Codeunit 6175324;
+      XmlBlob@1004 : Codeunit 6175324;
+      ExportedSignaturesCount@1005 : Integer;
+    BEGIN
+      ExportedSignaturesCount := 0;
+      IF Signature.FINDSET THEN BEGIN
+        XmlMgt.CreateXmlDocument(XmlDoc, XmlRoot, 'Signatures');
+
+        REPEAT
+          XmlRoot.AddNode(XmlSignature,'Signature');
+          XmlSignature.SetAttribute('Code', Signature.Code);
+          XmlSignature.SetAttribute('StartDate', Signature."Start Date");
+          XmlSignature.SetAttribute('Description', Signature.Description);
+
+          // Append HTML
+          Signature.CALCFIELDS(HTML);
+          IF Signature.HTML.HASVALUE THEN BEGIN
+            DOTempBlob.Blob := Signature.HTML;
+            XmlSignature.AddNodeWithInnerText(XmlBlob, 'Content', DOTempBlob.ToBase64String());
+          END;
+
+          // Append attachements
+          SignatureAttachment.SETRANGE("Signature Code", Signature.Code);
+          SignatureAttachment.SETRANGE("Signature Start Date", Signature."Start Date");
+
+          XmlSignature.AddNode(XmlAttachments,'Attachments');
+          IF SignatureAttachment.FINDSET THEN
+            REPEAT
+              XmlAttachments.AddNode(XmlAttachment,'Attachment');
+              XmlAttachment.SetAttribute('CID',SignatureAttachment.CID);
+              XmlAttachment.SetAttribute('FileName',SignatureAttachment."File Name");
+              XmlAttachment.SetAttribute('ContentType',SignatureAttachment."Content Type");
+              XmlAttachment.SetAttribute('Encoding',SignatureAttachment.Encoding);
+
+              SignatureAttachment.CALCFIELDS(Attachment);
+              DOTempBlob.Blob := SignatureAttachment.Attachment;
+              XmlAttachment.AddNodeWithInnerText(XmlBlob, 'Data', DOTempBlob.ToBase64String());
+
+            UNTIL SignatureAttachment.NEXT = 0;
+
+          ExportedSignaturesCount += 1;
+        UNTIL Signature.NEXT = 0;
+
+        IF PrintExportResult THEN
+          IF ExportedSignaturesCount = 1 THEN
+            MESSAGE(TextExportedSignaturesSingular)
+          ELSE
+            MESSAGE(TextExportedSignatures, ExportedSignaturesCount);
+      END;
+    END;
+
+    [External]
+    PROCEDURE ImportXMLDialog@1000000015();
+    VAR
+      XmlMgt@1007 : Codeunit 6175326;
+      XmlDocument@1006 : Codeunit 6175323;
+      EMailTemplateImportWorksh@1005 : Page 6175321;
+      ClientFilename@1004 : Text;
+      ReadStream@1003 : InStream;
+    BEGIN
+      IF UPLOADINTOSTREAM(TextImportSignature,'',TextAllowedFileExtensions,ClientFilename,ReadStream) THEN BEGIN
+        XmlMgt.LoadFromInStream(XmlDocument,ReadStream);
+        ImportXML(XmlDocument,ClientFilename,TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE ImportXML@1000000021(VAR XmlDoc@1003 : Codeunit 6175323;ClientFilename@1007 : Text;PrintImportResult@1010 : Boolean);
+    VAR
+      EmailSignature@1002 : Record 6175297;
+      SignatureAttachment@1000 : Record 6175298;
+      DOTempBlob@1000000002 : Record 6175296;
+      XmlMgt@1012 : Codeunit 6175326;
+      XmlSignatures@1000000008 : Codeunit 6175325;
+      XmlSignature@1000000000 : Codeunit 6175324;
+      XmlAttachments@1006 : Codeunit 6175325;
+      XmlAttachment@1004 : Codeunit 6175324;
+      XmlNode@1000000007 : Codeunit 6175324;
+      i@1000000009 : Integer;
+      y@1005 : Integer;
+      InsertOrOverwriteRecord@1008 : Boolean;
+      FoundExistingSignature@1011 : Boolean;
+      ImportedSignaturesCount@1009 : Integer;
+    BEGIN
+      XmlDoc.SelectNodes(XmlSignatures, 'Signatures/Signature');
+      IF XmlSignatures.Count = 0 THEN
+        ERROR(TextNoSignaturesFound,ClientFilename);
+
+      ImportedSignaturesCount := 0;
+      FOR i := 1 TO XmlSignatures.Count DO BEGIN
+        IF XmlSignatures.ItemOf(XmlSignature, i) THEN BEGIN
+          EmailSignature.Code := XmlSignature.GetAttribute('Code');
+          EmailSignature."Start Date" := XmlSignature.GetAttributeAsDate('StartDate');
+
+          // Check if signature already exists.
+          // If that's the case ask the user if we should overwrite the existing one.
+          FoundExistingSignature := EmailSignature.GET(EmailSignature.Code, EmailSignature."Start Date");
+          InsertOrOverwriteRecord := TRUE;
+
+          IF FoundExistingSignature THEN
+            InsertOrOverwriteRecord := CONFIRM(TextOverwriteExistingSignature, FALSE, EmailSignature.Code, EmailSignature."Start Date");
+
+          IF InsertOrOverwriteRecord THEN BEGIN
+            IF NOT FoundExistingSignature THEN
+              EmailSignature.INIT;
+
+            EmailSignature.Description := XmlSignature.GetAttribute('Description');
+
+            // Extract HTML content
+            IF XmlSignature.GetNodeAsBlob(DOTempBlob, 'Content') THEN
+              EmailSignature.HTML := DOTempBlob.Blob;
+
+            IF FoundExistingSignature THEN
+              EmailSignature.MODIFY
+            ELSE
+              EmailSignature.INSERT;
+
+
+            // Fetch attachments
+            IF XmlSignature.SelectNodes(XmlAttachments, 'Attachments/Attachment') THEN BEGIN
+              SignatureAttachment.FilterBySignature(EmailSignature);
+              SignatureAttachment.DELETEALL;
+
+              FOR y := 1 TO XmlAttachments.Count DO BEGIN
+                IF XmlAttachments.ItemOf(XmlAttachment, y) THEN BEGIN
+                  SignatureAttachment.INIT;
+                  SignatureAttachment."Signature Code" := EmailSignature.Code;
+                  SignatureAttachment."Signature Start Date" := EmailSignature."Start Date";
+                  SignatureAttachment.CID := XmlAttachment.GetAttribute('CID');
+                  SignatureAttachment."Content Type" := XmlAttachment.GetAttribute('ContentType');
+                  SignatureAttachment."File Name" := XmlAttachment.GetAttribute('FileName');
+                  SignatureAttachment.Encoding := XmlAttachment.GetAttribute('Encoding');
+
+                  IF SignatureAttachment.Encoding = '' THEN
+                     SignatureAttachment.Encoding := 'base64';
+
+                  // Attachment data
+                  IF XmlAttachment.GetNodeAsBlob(DOTempBlob, 'Data') THEN
+                    SignatureAttachment.Attachment := DOTempBlob.Blob;
+
+                  SignatureAttachment.INSERT;
+                END;
+              END;
+
+              // Signature imported -> update counter
+              ImportedSignaturesCount += 1;
+            END;
+          END;
+        END;
+      END;
+
+      IF PrintImportResult THEN
+        IF ImportedSignaturesCount = 1 THEN
+          MESSAGE(TextImportedSignaturesSingular)
+        ELSE
+          MESSAGE(TextImportedSignatures, ImportedSignaturesCount);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

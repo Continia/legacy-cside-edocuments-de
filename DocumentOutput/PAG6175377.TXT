@@ -1,0 +1,185 @@
+OBJECT Page 6175377 CDO Vendor FactBox
+{
+  OBJECT-PROPERTIES
+  {
+    Date=10-06-22;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.6.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+    SourceTable=Table23;
+    PageType=CardPart;
+    OnOpenPage=BEGIN
+                 IF DOSetup.GET THEN
+                   OldOutputProfileVisible := NOT DOSetup."Only Use Output Profiles";
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       IF DOVendorSetup.GET("No.") THEN
+                         DOVendorSetup.CALCFIELDS("Template Setup")
+                       ELSE
+                         CLEAR(DOVendorSetup);
+
+                       RecipientsCount := EMailRecipientsCount;
+                       LogCount := EMailLogCount;
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1160040000;0;Container;
+                ContainerType=ContentArea }
+
+    { 1160040004;1;Group  ;
+                CaptionML=[DAN=Mail;
+                           DEU=E-Mail;
+                           ENU=Mail;
+                           ESP=Correo;
+                           FRA=E-mail;
+                           NLD=Mail;
+                           NOR=E-post;
+                           SVE=Mejl];
+                GroupType=Group }
+
+    { 1160040008;2;Field  ;
+                Name=EMailRecipients;
+                CaptionML=[DAN=E-Mail modtagere;
+                           DEU=E-Mail-Empf„nger;
+                           ENU=E-Mail Recipients;
+                           ESP=Destinatarios de correo electr¢nico;
+                           FRA=Destinataires e-mail;
+                           NLD=E-mailontvangers;
+                           NOR=E-post mottakere;
+                           SVE=E-Post mottagare];
+                SourceExpr=EMailRecipientsCount;
+                OnAssistEdit=VAR
+                               EMailRecipient@1160040000 : Record 6175272;
+                             BEGIN
+                               EMailRecipient.SETCURRENTKEY(Table,"No.");
+                               EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Vendor);
+                               EMailRecipient.SETRANGE("No.","No.");
+                               PAGE.RUN(PAGE::"CDO E-Mail Recipients",EMailRecipient);
+                             END;
+                              }
+
+    { 1160040007;2;Field  ;
+                Name=LogCount;
+                CaptionML=[DAN=Email log;
+                           DEU=Protokoll;
+                           ENU=Log;
+                           ESP=Log;
+                           FRA=Journal;
+                           NLD=Log;
+                           NOR=Logg;
+                           SVE=Logg];
+                SourceExpr=LogCount;
+                OnAssistEdit=VAR
+                               EMailLog@1160040000 : Record 6175273;
+                             BEGIN
+                               EMailLog.SETRANGE("Linked to Table",EMailLog."Linked to Table"::Vendor);
+                               EMailLog.SETRANGE("Linked to Code","No.");
+                               PAGE.RUN(PAGE::"CDO Log",EMailLog);
+                             END;
+                              }
+
+    { 4   ;2   ;Field     ;
+                Name=SendCode;
+                CaptionML=[DAN=Outputprofil;
+                           DEU=Belegversandprofil;
+                           ENU=Output Profile;
+                           ESP=Perfil de salida;
+                           FRA=Profil Output;
+                           NLD=Outputprofiel;
+                           NOR=Output profil;
+                           SVE=Outputprofil];
+                SourceExpr=DOVendorSetup."Send Code";
+                OnAssistEdit=BEGIN
+                               ShowDOVendorSetup;
+                             END;
+                              }
+
+    { 2   ;2   ;Field     ;
+                Name=OnEMailSMTP;
+                CaptionML=[DAN=Handling ved email (SMTP);
+                           DEU=Bei E-Mail (SMTP);
+                           ENU=On E-Mail (SMTP);
+                           ESP=Al enviar correo electr¢nico (SMTP);
+                           FRA=M‚thode d'envoi;
+                           NLD=Op e-mail (SMTP);
+                           NOR=Ved e-post(SMTP);
+                           SVE=Vid E-Post (SMTP)];
+                SourceExpr=DOVendorSetup."On E-Mail (SMTP)";
+                Visible=OldOutputProfileVisible;
+                OnAssistEdit=BEGIN
+                               ShowDOVendorSetup;
+                             END;
+                              }
+
+    { 1   ;2   ;Field     ;
+                Name=TemplateSetup;
+                CaptionML=[DAN=Skabelon ops‘tninger;
+                           DEU=Vorlage Einrichtung;
+                           ENU=Template Setup;
+                           ESP=Configuraci¢n plantilla;
+                           FRA=Configuration modŠle;
+                           NLD=Sjablooninstellingen;
+                           NOR=Mal oppsett;
+                           SVE=Mallinst„llning];
+                SourceExpr=DOVendorSetup."Template Setup";
+                Visible=OldOutputProfileVisible;
+                OnAssistEdit=VAR
+                               DOVendorTemplateSetup@1160040000 : Record 6175295;
+                             BEGIN
+                               DOVendorTemplateSetup.SETRANGE("Vendor No.","No.");
+                               PAGE.RUN(PAGE::"CDO Vendor Template Setup",DOVendorTemplateSetup);
+                             END;
+                              }
+
+  }
+  CODE
+  {
+    VAR
+      DOSetup@1002 : Record 6175281;
+      DOVendorSetup@1000 : Record 6175294;
+      RecipientsCount@1160040002 : Integer;
+      LogCount@1160040001 : Integer;
+      OldOutputProfileVisible@1001 : Boolean;
+
+    PROCEDURE ShowDOVendorSetup@1160040002();
+    VAR
+      CDOVendorSetup@1160040000 : Record 6175294;
+    BEGIN
+      IF NOT CDOVendorSetup.GET("No.") THEN BEGIN
+        CDOVendorSetup.INIT;
+        CDOVendorSetup."Vendor No." := "No.";
+        CDOVendorSetup.INSERT(TRUE);
+      END;
+      PAGE.RUN(PAGE::"CDO Vendor Setup Card",CDOVendorSetup);
+    END;
+
+    PROCEDURE EMailRecipientsCount@1160040003() : Integer;
+    VAR
+      EMailRecipient@1160040000 : Record 6175272;
+    BEGIN
+      EMailRecipient.SETCURRENTKEY(Table,"No.");
+      EMailRecipient.SETRANGE(Table,EMailRecipient.Table::Vendor);
+      EMailRecipient.SETRANGE("No.","No.");
+      EXIT(EMailRecipient.COUNT);
+    END;
+
+    PROCEDURE EMailLogCount@1160040000() : Integer;
+    VAR
+      EMailLog@1160040000 : Record 6175273;
+    BEGIN
+      EMailLog.SETRANGE("Linked to Table",EMailLog."Linked to Table"::Vendor);
+      EMailLog.SETRANGE("Linked to Code","No.");
+      EXIT(EMailLog.COUNT);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

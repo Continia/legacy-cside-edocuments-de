@@ -1,0 +1,282 @@
+OBJECT Codeunit 6175294 CDO Table Field Array Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=16-09-24;
+    Time=11:12:40;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE GetTableFieldCaption@1160040003(ArrayAsText@1160040000 : Text[1024]) : Text[1024];
+    VAR
+      TableFieldArray@1160040001 : ARRAY [20] OF Integer;
+    BEGIN
+      TextToArray(TableFieldArray,ArrayAsText);
+      EXIT(GetTableFieldArrayCaption(TableFieldArray));
+    END;
+
+    [External]
+    PROCEDURE GetTableFieldArrayCaption@1160040000(TableFieldArray@1160040001 : ARRAY [20] OF Integer) ReturnValue : Text[1024];
+    VAR
+      i@1160040000 : Integer;
+    BEGIN
+      FOR i := 1 TO ARRAYLEN(TableFieldArray) DO BEGIN
+        IF TableFieldArray[i] = 0 THEN
+          EXIT;
+
+        IF ReturnValue = '' THEN
+          ReturnValue := GetFieldCaption(TableFieldArray[i],TableFieldArray[i + 1])
+        ELSE
+          ReturnValue += ' -> ' + GetTableAndFieldCaption(TableFieldArray[i],TableFieldArray[i + 1]);
+        i += 1;
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetTableFieldArrayFieldCaption@2(ArrayAsText@1001 : Text) ReturnValue : Text;
+    VAR
+      Field@1000 : Record 2000000041;
+    BEGIN
+      IF GetFieldRec(Field,ArrayAsText) THEN
+        ReturnValue := Field."Field Caption";
+    END;
+
+    [External]
+    PROCEDURE GetTableAndFieldCaption@1160040005(TableNo@1160040001 : Integer;FieldNo@1160040002 : Integer) : Text[1024];
+    BEGIN
+      IF (TableNo > 0) AND (FieldNo > 0) THEN
+        EXIT(STRSUBSTNO('%1 - %2',GetTableCaption(TableNo),GetFieldCaption(TableNo,FieldNo)));
+    END;
+
+    [External]
+    PROCEDURE GetTableCaption@1160040001(TableNo@1160040000 : Integer) : Text[1024];
+    VAR
+      AllObjWithCaption@1160040001 : Record 2000000058;
+    BEGIN
+      IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Table,TableNo) THEN BEGIN
+        EXIT(AllObjWithCaption."Object Caption");
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetFieldCaption@1160040002(TableNo@1160040001 : Integer;FieldNo@1160040000 : Integer) : Text[1024];
+    VAR
+      Field@1160040002 : Record 2000000041;
+    BEGIN
+      IF Field.GET(TableNo,FieldNo) THEN
+        EXIT(Field."Field Caption");
+    END;
+
+    [External]
+    PROCEDURE GetFieldRec@3(VAR Field@1000 : Record 2000000041;ArrayAsText@1001 : Text) : Boolean;
+    VAR
+      TableFieldArray@1003 : ARRAY [20] OF Integer;
+      i@1002 : Integer;
+    BEGIN
+      IF ArrayAsText = '' THEN
+        EXIT(FALSE);
+      TextToArray(TableFieldArray,ArrayAsText);
+      FOR i := 3 TO ARRAYLEN(TableFieldArray) DO BEGIN
+        IF TableFieldArray[i] = 0 THEN
+          IF Field.GET(TableFieldArray[i - 2],TableFieldArray[i - 1]) THEN
+            EXIT(TRUE);
+        i += 1;
+      END;
+    END;
+
+    [External]
+    PROCEDURE FindFieldReleationValue@1160040004(VAR FilterRecord@1160040000 : RecordRef;VAR DOTempBlob@1001 : Record 6175296;ArrayAsText@1160040006 : Text;FormatString@1000 : Text) ReturnText : Text;
+    VAR
+      RecRef@1160040007 : RecordRef;
+      FRef@1160040001 : FieldRef;
+      FRef2@1160040008 : FieldRef;
+      KRef@1160040005 : KeyRef;
+      FilterValue@1160040004 : Text[1024];
+      TableFieldArray@1160040002 : ARRAY [20] OF Integer;
+      i@1160040003 : Integer;
+    BEGIN
+      IF ArrayAsText = '' THEN
+        EXIT;
+      TextToArray(TableFieldArray,ArrayAsText);
+      FRef := FilterRecord.FIELD(TableFieldArray[2]);
+
+      IF GetBlobOrMedia(DOTempBlob,FRef) THEN
+        EXIT('CDO::Picture');
+
+      IF FORMAT(FRef.CLASS) = 'FlowField' THEN
+        FRef.CALCFIELD;
+      FilterValue := FORMAT(FRef.VALUE);
+
+      IF (TableFieldArray[3] = 0) OR (FilterValue = '') THEN
+        EXIT(UseFormatSting(FRef.VALUE,FormatString))
+      ELSE BEGIN
+        RecRef.CLOSE;
+        FOR i := 3 TO ARRAYLEN(TableFieldArray) DO BEGIN // Jumps with 2 (3,5,7 etc.)
+          RecRef.OPEN(TableFieldArray[i]);
+          i += 1; // Next is Field No.
+
+          IF (FilterRecord.NUMBER IN[DATABASE::"Sales Header",DATABASE::"Sales Shipment Header",DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",DATABASE::"Return Receipt Header",
+              DATABASE::"Purchase Header",DATABASE::"Purch. Rcpt. Header",DATABASE::"Purch. Inv. Header",DATABASE::"Purch. Cr. Memo Hdr.",DATABASE::"Return Shipment Header"]) AND
+             (RecRef.NUMBER = DATABASE::"Ship-to Address")
+          THEN BEGIN
+            KRef := RecRef.KEYINDEX(1);
+
+            CASE FilterRecord.NUMBER OF
+              DATABASE::"Sales Header",DATABASE::"Sales Shipment Header",DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",DATABASE::"Return Receipt Header":
+                FRef2 := FilterRecord.FIELD(2); // Sell-to Customer No. - Sales Tables
+              DATABASE::"Purchase Header",DATABASE::"Purch. Rcpt. Header",DATABASE::"Purch. Inv. Header",DATABASE::"Purch. Cr. Memo Hdr.",DATABASE::"Return Shipment Header":
+                FRef2 := FilterRecord.FIELD(72); // Sell-to Customer No. - Purchase Tables
+            END;
+            FRef := KRef.FIELDINDEX(1);
+            FRef.SETFILTER(FORMAT(FRef2.VALUE));
+            FRef := KRef.FIELDINDEX(2);
+
+            CheckFilterIsValid(RecRef, FRef, FilterValue, TableFieldArray[i - 3], TableFieldArray[i - 2]);
+            FRef.SETRANGE(FilterValue);
+          END ELSE BEGIN
+            KRef := RecRef.KEYINDEX(1);
+            IF KRef.FIELDCOUNT > 1 THEN
+              ERROR('The Table %1 has more then one field in Primary Key.',RecRef.CAPTION);
+            FRef := KRef.FIELDINDEX(1);
+
+            CheckFilterIsValid(RecRef, FRef, FilterValue, TableFieldArray[i - 3], TableFieldArray[i - 2]);
+            FRef.SETRANGE(FilterValue);
+          END;
+          IF NOT RecRef.FINDFIRST THEN
+            EXIT('');
+          FRef := RecRef.FIELD(TableFieldArray[i]);
+
+          IF GetBlobOrMedia(DOTempBlob,FRef) THEN
+            EXIT('CDO::Picture');
+
+          IF FORMAT(FRef.CLASS) = 'FlowField' THEN
+            FRef.CALCFIELD;
+
+          IF TableFieldArray[i + 1] = 0 THEN
+            EXIT(UseFormatSting(FRef.VALUE,FormatString));
+
+          FilterValue := FORMAT(FRef.VALUE);
+          RecRef.CLOSE;
+          IF FilterValue = '' THEN
+            EXIT;
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE CheckFilterIsValid@5(RecRef@1000 : RecordRef;FRef@1001 : FieldRef;FilterValue@1002 : Text;TableNo@1003 : Integer;TableFieldNo@1004 : Integer);
+    VAR
+      TempGuid@1005 : GUID;
+    BEGIN
+      IF FORMAT(FRef.TYPE) = 'GUID' THEN BEGIN
+          IF NOT EVALUATE(TempGuid, FilterValue) THEN
+              ERROR('The value %1 is not a valid GUID\Trying to set filter on field %2 (%3) table %4 (%5)\From Table no.: %6 field no. %7',
+                FilterValue, FRef.NAME, FRef.NUMBER, RecRef.NAME, RecRef.NUMBER, TableNo, TableFieldNo);
+      END ELSE
+          IF STRLEN(FilterValue) > FRef.LENGTH THEN
+              ERROR('The value %1 is longer than the max value %2\Trying to set filter on field %3 (%4) table %5 (%6)\From Table no.: %7 field no. %8',
+                FilterValue, FRef.LENGTH, FRef.NAME, FRef.NUMBER, RecRef.NAME, RecRef.NUMBER, TableNo, TableFieldNo);
+    END;
+
+    LOCAL PROCEDURE GetBlobOrMedia@1(VAR DOTempBlob@1001 : Record 6175296;VAR FRef@1000 : FieldRef) : Boolean;
+    VAR
+      TenantMediaSet@1003 : Record 2000000183;
+      TenantMedia@1002 : Record 2000000184;
+    BEGIN
+      CASE FORMAT(FRef.TYPE) OF
+        'BLOB':
+          BEGIN
+            FRef.CALCFIELD;
+            DOTempBlob.Blob := FRef.VALUE;
+            EXIT(TRUE);
+          END;
+        'Media':
+          BEGIN
+            TenantMedia.GET(FORMAT(FRef.VALUE));
+            TenantMedia.CALCFIELDS(Content);
+            DOTempBlob.Blob := TenantMedia.Content;
+            EXIT(TRUE);
+          END;
+        'MediaSet':
+          BEGIN
+            TenantMediaSet.SETRANGE(ID,FORMAT(FRef.VALUE));
+            IF TenantMediaSet.FINDFIRST THEN BEGIN
+              TenantMedia.GET(TenantMediaSet."Media ID".MEDIAID);
+              TenantMedia.CALCFIELDS(Content);
+              DOTempBlob.Blob := TenantMedia.Content;
+              EXIT(TRUE);
+            END;
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE TextToArray@1160040008(VAR NewTableFieldArray@1160040000 : ARRAY [20] OF Integer;ArrayAsText@1160040001 : Text[1024]);
+    VAR
+      i@1160040002 : Integer;
+    BEGIN
+      CLEAR(NewTableFieldArray);
+      IF ArrayAsText = '' THEN
+        EXIT;
+
+      WHILE STRPOS(ArrayAsText,',') > 0 DO BEGIN
+        i += 1;
+        EVALUATE(NewTableFieldArray[i],COPYSTR(ArrayAsText,1,STRPOS(ArrayAsText,',') - 1));
+        ArrayAsText := COPYSTR(ArrayAsText,STRPOS(ArrayAsText,',') + 1);
+      END;
+      i += 1;
+      EVALUATE(NewTableFieldArray[i],ArrayAsText);
+    END;
+
+    [External]
+    PROCEDURE ArrayToText@1160040006(TableFieldArray@1160040000 : ARRAY [20] OF Integer) ReturnValue : Text[1024];
+    VAR
+      i@1160040001 : Integer;
+    BEGIN
+      FOR i := 1 TO ARRAYLEN(TableFieldArray) DO BEGIN
+        IF TableFieldArray[i] = 0 THEN
+          EXIT;
+
+        IF ReturnValue = '' THEN
+          ReturnValue := STRSUBSTNO('%1,%2',TableFieldArray[i],TableFieldArray[i+1])
+        ELSE
+          ReturnValue += STRSUBSTNO(',%1,%2',TableFieldArray[i],TableFieldArray[i+1]);
+
+        i += 1; // For loop only runs thru odd numbers
+      END;
+    END;
+
+    [External]
+    PROCEDURE UseFormatSting@4(Value@1001 : Variant;FormatString@1000 : Text) ReturnText : Text;
+    VAR
+      BlankZero@1002 : Boolean;
+    BEGIN
+      IF STRPOS(FormatString,'<BlankZero>') > 0 THEN BEGIN
+        BlankZero := TRUE;
+        FormatString := DELSTR(FormatString,STRPOS(FormatString,'<BlankZero>'),11);
+      END;
+      IF FormatString = '' THEN
+        ReturnText := FORMAT(Value)
+      ELSE
+        ReturnText := FORMAT(Value,0,FormatString);
+      IF (DELCHR(ReturnText,'=','0.,') = '') AND BlankZero THEN
+        ReturnText := '';
+    END;
+
+    BEGIN
+    {
+      // Odd array number is a Table No.
+      // Even array number is a Field No.
+    }
+    END.
+  }
+}
+

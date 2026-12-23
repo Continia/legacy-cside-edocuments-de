@@ -1,0 +1,328 @@
+OBJECT Table 6175315 CDO Template Recipient Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=07-02-25;
+    Time=15:29:14;
+    Version List=CDOW114.00.00.25.02.07;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+    LookupPageID=Page6175425;
+    DrillDownPageID=Page6175425;
+  }
+  FIELDS
+  {
+    { 1   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 5   ;   ;Priority            ;Code10        ;CaptionML=[DAN=Prioritet;
+                                                              DEU=Priorit„t;
+                                                              ENU=Priority;
+                                                              ESP=Prioridad;
+                                                              FRA=Priorit‚;
+                                                              NLD=Prioriteit;
+                                                              NOR=Prioritet;
+                                                              SVE=Prioritet];
+                                                   Numeric=Yes }
+    { 10  ;   ;First Table in Report;Integer      ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup("CDO E-Mail Template Header"."First Table in Report" WHERE (Code=FIELD(E-Mail Template Code)));
+                                                   TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                                                   CaptionML=[DAN=F›rste tabel i rapport;
+                                                              DEU=Erste Tabelle im Bericht;
+                                                              ENU=First Table in Report;
+                                                              ESP=Primera tabla en informe;
+                                                              FRA=PremiŠre table ‚tat;
+                                                              NLD=Eerste tabel in rapport;
+                                                              NOR=F›rste tabell i rapport;
+                                                              SVE=F”rsta tabell i rapport];
+                                                   BlankZero=Yes;
+                                                   Editable=No }
+    { 20  ;   ;E-Mail Recipients Field;Integer    ;TableRelation=Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                  RelationTableNo=FILTER(13|18|23|270|5050|5200));
+                                                   OnValidate=VAR
+                                                                EMailTemplateHeader@1002 : Record 6175283;
+                                                                Field@1060000 : Record 2000000041;
+                                                                DOEvents@1001 : Codeunit 6175298;
+                                                                IsHandled@1000 : Boolean;
+                                                              BEGIN
+                                                                TESTFIELD("E-Mail Address Field",'');
+                                                                CALCFIELDS("First Table in Report");
+                                                                EMailTemplateHeader.GET("E-Mail Template Code");
+                                                                IF ("First Table in Report" <> 0) AND ("E-Mail Recipients Field" <> 0) THEN BEGIN
+                                                                  Field.TableNo := "First Table in Report";
+                                                                  Field."No." := "E-Mail Recipients Field";
+                                                                  Field.SETRANGE(TableNo,"First Table in Report");
+
+                                                                  DOEvents.OnEMailRecipientsFieldOnLookupSetFilter(EMailTemplateHeader,Field,IsHandled);
+                                                                  IF NOT IsHandled THEN
+                                                                    CASE "First Table in Report" OF
+                                                                      DATABASE::"Salesperson/Purchaser":
+                                                                        Field.SETFILTER("No.",'1|5070');
+                                                                      DATABASE::Customer:
+                                                                        Field.SETFILTER("No.",'1|13|33|45|5049');
+                                                                      DATABASE::Vendor:
+                                                                        Field.SETFILTER("No.",'1|13|33|45|5049');
+                                                                      DATABASE::Contact:
+                                                                        Field.SETFILTER("No.",'1|29|5053');
+                                                                      DATABASE::"Bank Account",DATABASE::Employee:
+                                                                        Field.SETRANGE(Type,Field.Type::Code);
+                                                                      DATABASE::"Gen. Journal Line":
+                                                                          Field.SETFILTER("No.",'4|11')
+                                                                      ELSE
+                                                                        Field.SETFILTER(RelationTableNo,'%1|%2|%3|%4',DATABASE::Customer,DATABASE::Vendor,DATABASE::Contact,DATABASE::"Bank Account");
+                                                                    END;
+
+                                                                  IF NOT Field.FINDFIRST THEN
+                                                                    ERROR(NoFieldFoundErr,"E-Mail Recipients Field",Field.GETFILTERS);
+                                                                END;
+                                                                CALCFIELDS("E-Mail Recipients Field Capt.");
+                                                              END;
+
+                                                   OnLookup=VAR
+                                                              EMailTemplateHeader@1003 : Record 6175283;
+                                                              Field@1000 : Record 2000000041;
+                                                              DOEvents@1002 : Codeunit 6175298;
+                                                              IsHandled@1001 : Boolean;
+                                                            BEGIN
+                                                              CALCFIELDS("First Table in Report");
+                                                              EMailTemplateHeader.GET("E-Mail Template Code");
+
+                                                              Field.TableNo := "First Table in Report";
+                                                              Field."No." := "E-Mail Recipients Field";
+                                                              Field.SETRANGE(TableNo,"First Table in Report");
+
+                                                              DOEvents.OnEMailRecipientsFieldOnLookupSetFilter(EMailTemplateHeader,Field,IsHandled);
+                                                              IF NOT IsHandled THEN
+                                                              CASE "First Table in Report" OF
+                                                                DATABASE::"Salesperson/Purchaser":
+                                                                  Field.SETFILTER("No.",'1|5070');
+                                                                DATABASE::Customer:
+                                                                  Field.SETFILTER("No.",'1|13|33|45|5049');
+                                                                DATABASE::Vendor:
+                                                                  Field.SETFILTER("No.",'1|13|33|45|5049');
+                                                                DATABASE::Contact:
+                                                                  Field.SETFILTER("No.",'1|29|5053');
+                                                                DATABASE::"Bank Account",DATABASE::Employee:
+                                                                  Field.SETRANGE(Type,Field.Type::Code);
+                                                                DATABASE::"Gen. Journal Line":
+                                                                    Field.SETFILTER("No.",'4|11')
+                                                                ELSE
+                                                                  Field.SETFILTER(RelationTableNo,'%1|%2|%3|%4',DATABASE::Customer,DATABASE::Vendor,DATABASE::Contact,DATABASE::"Bank Account");
+                                                              END;
+
+                                                              IF PAGE.RUNMODAL(PAGE::"CDO Field List",Field) = ACTION::LookupOK THEN
+                                                                VALIDATE("E-Mail Recipients Field",Field."No.");
+                                                            END;
+
+                                                   ValidateTableRelation=No;
+                                                   TestTableRelation=No;
+                                                   CaptionML=[DAN=Email modtagere felt;
+                                                              DEU=E-Mail Emfp„nger Feld;
+                                                              ENU=E-Mail Recipients Field;
+                                                              ESP=Campo destinatarios correo electr¢nico;
+                                                              FRA=Champ destinataires e-mail;
+                                                              NLD=E-mailontvangersveld;
+                                                              NOR=E-post mottakere felt;
+                                                              SVE=E-post mottagare f„lt];
+                                                   BlankZero=Yes }
+    { 21  ;   ;E-Mail Recipients Field Capt.;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field."Field Caption" WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                   No.=FIELD(E-Mail Recipients Field)));
+                                                   CaptionML=[DAN=Email modtagere feltnavn;
+                                                              DEU=E-Mail Empf„nger Feldname;
+                                                              ENU=E-Mail Recipients Field Caption;
+                                                              ESP=T¡tulo campo destinatarios correo electr¢nico;
+                                                              FRA=L‚gende champ destinataires e-mail;
+                                                              NLD=E-mailontvangersveldtekst;
+                                                              NOR=E-post mottakere felt verdi;
+                                                              SVE=E-post mottagare f„ltrubrik];
+                                                   Editable=No }
+    { 22  ;   ;E-Mail Address Field;Text140       ;CaptionML=[DAN=Email adresse;
+                                                              DEU=Feld E-Mail Adresse;
+                                                              ENU=E-Mail Address Field;
+                                                              ESP=Campo direcci¢n correo electr¢nico;
+                                                              FRA=Champ Adresse E-mail;
+                                                              NLD=E-mailadresveld;
+                                                              NOR=E-postadressefeltet;
+                                                              SVE=E-postadressf„lt];
+                                                   Editable=No }
+  }
+  KEYS
+  {
+    {    ;E-Mail Template Code,Priority           ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      NoFieldFoundErr@1000 : TextConst 'DAN=Felt nr. %1 kan ikke findes med dette filter %2.;DEU=Das Feld Nr. %1 kann mit dem Filter %2 nicht gefunden werden.;ENU=The Field No. %1 can not be found with this filter %2.;ESP=El No. Campo %1 no se puede encontrar con este filtro %2.;FRA=Le champ nø %1 ne peut pas ˆtre trouv‚ avec ce filtre %2.;NLD=Het veld nr. %1 kan niet worden gevonden met dit filter %2.;NOR=Felt nr. %1 kan ikke finnes med dette filteret %2.;SVE=F„lt nr %1 kan inte hittas med detta filter %2.';
+      EmailRecpientsTableText@1001 : TextConst 'DAN=Email modtager tabel med: %1;DEU=E-Mail-Empf„ngertabelle mit: %1;ENU=Email recpients table using: %1;ESP=Email recpients table using: %1;FRA=Table destinataires e-mails utilisantÿ: %1;NLD=Tabel met e-mailontvangers met: %1;NOR=E-post mottaker tabell med: %1;SVE=Tabell f”r e-postmottagare: %1';
+      EmailAddressFromText@1002 : TextConst 'DAN=Emailadresse fra: %1;DEU=E-Mail-Adresse von: %1;ENU=Email address from: %1;ESP=Email address from: %1;FRA=Adresse e-mail de : %1;NLD=E-mailadres van: %1;NOR=E-postadresse fra: %1;SVE=E-postadress fr†n: %1';
+
+    [External]
+    PROCEDURE GetRecipients@1000000008(VAR EMailTemplateHeader@1001 : Record 6175283;VAR Recipients@1000000000 : Text;VAR Cc@1000000001 : Text;VAR Bcc@1000000002 : Text;VAR FirstToContactNo@1160040005 : Code[20];VAR FilterRecord@1000000003 : RecordRef;VAR DoNotAttachOpenDoc@1160040000 : Boolean);
+    VAR
+      DOTempBlob@1002 : TEMPORARY Record 6175296;
+      DOTableFieldArray@1160040001 : Codeunit 6175294;
+      DOEvents@1000 : Codeunit 6175298;
+      PerformanceMgt@1004 : Codeunit 6175304;
+      IsHandled@1003 : Boolean;
+    BEGIN
+      PerformanceMgt.EventBegin('T 6175283 - GetRecipients');
+
+      // Get Test Recipients
+      IF GetTestRecipients(EMailTemplateHeader,Recipients) THEN BEGIN
+        PerformanceMgt.EventEnd;
+        EXIT;
+      END;
+
+      // Call Events
+      DOEvents.OnBeforeGetRecipients(EMailTemplateHeader, Recipients, Cc, Bcc, FilterRecord,IsHandled);
+      IF IsHandled THEN BEGIN
+        PerformanceMgt.EventEnd;
+        DOEvents.OnGetRecipients(EMailTemplateHeader, Recipients, Cc, Bcc, FilterRecord);
+        EXIT;
+      END;
+
+      DOEvents.OnBeforeGetRecipientsByRec(Rec, Recipients, Cc, Bcc, FilterRecord,IsHandled);
+      IF IsHandled THEN BEGIN
+        PerformanceMgt.EventEnd;
+        DOEvents.OnGetRecipients(EMailTemplateHeader, Recipients, Cc, Bcc, FilterRecord);
+        EXIT;
+      END;
+
+      FirstToContactNo := '';
+
+      // Get Recipients from E-Mail Recipients table
+      IF GetEMailRecipents(EMailTemplateHeader,Recipients,Cc,Bcc,FirstToContactNo,FilterRecord,DoNotAttachOpenDoc) THEN BEGIN
+        PerformanceMgt.EventEnd;
+        DOEvents.OnGetRecipients(EMailTemplateHeader, Recipients, Cc, Bcc, FilterRecord);
+        EXIT;
+      END;
+
+      // Get Recipient from Address Field
+      IF ("E-Mail Address Field" <> '') AND (Recipients = '') THEN
+        Recipients := DOTableFieldArray.FindFieldReleationValue(FilterRecord,DOTempBlob,"E-Mail Address Field",'');
+
+      PerformanceMgt.EventEnd;
+      DOEvents.OnGetRecipients(EMailTemplateHeader, Recipients, Cc, Bcc, FilterRecord);
+    END;
+
+    LOCAL PROCEDURE GetTestRecipients@16(VAR EMailTemplateHeader@1000 : Record 6175283;VAR Recipients@1002 : Text) : Boolean;
+    VAR
+      DOSetup@1001 : Record 6175281;
+    BEGIN
+      DOSetup.GET();
+      IF DELCHR(DOSetup."Test Recipient") <> '' THEN BEGIN
+        Recipients := DOSetup."Test Recipient";
+        EXIT(TRUE);
+      END;
+
+      IF DELCHR(EMailTemplateHeader."Test Recipient") <> '' THEN BEGIN
+        Recipients := EMailTemplateHeader."Test Recipient";
+        EXIT(TRUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetEMailRecipents@9(VAR EMailTemplateHeader@1014 : Record 6175283;VAR Recipients@1005 : Text;VAR Cc@1004 : Text;VAR Bcc@1003 : Text;VAR FirstToContactNo@1002 : Code[20];VAR FilterRecord@1001 : RecordRef;VAR DoNotAttachOpenDoc@1000 : Boolean) : Boolean;
+    VAR
+      Field@1016 : Record 2000000041;
+      EMailRecipients@1013 : Record 6175272;
+      DORecipientMgt@1010 : Codeunit 6175295;
+      DOEvents@1009 : Codeunit 6175298;
+      FRef@1007 : FieldRef;
+      IsHandled@1006 : Boolean;
+    BEGIN
+      IF "E-Mail Recipients Field" <= 0 THEN
+        EXIT;
+      Field.GET(EMailTemplateHeader."First Table in Report","E-Mail Recipients Field");
+
+      EMailRecipients.SETCURRENTKEY(Table,"No.","Document Type","Document Code");
+
+      CASE Field.RelationTableNo OF
+        DATABASE::Customer:
+          EMailRecipients.SETRANGE(Table,EMailRecipients.Table::Customer);
+        DATABASE::Vendor:
+          EMailRecipients.SETRANGE(Table,EMailRecipients.Table::Vendor);
+        DATABASE::Contact:
+          EMailRecipients.SETRANGE(Table,EMailRecipients.Table::Contact);
+        DATABASE::"Bank Account":
+          EMailRecipients.SETRANGE(Table,EMailRecipients.Table::"Bank Account");
+        ELSE
+          CASE "First Table in Report" OF
+            DATABASE::Customer:
+              EMailRecipients.SETRANGE(Table,EMailRecipients.Table::Customer);
+            DATABASE::Vendor:
+              EMailRecipients.SETRANGE(Table,EMailRecipients.Table::Vendor);
+            DATABASE::Contact:
+              EMailRecipients.SETRANGE(Table,EMailRecipients.Table::Contact);
+            DATABASE::"Bank Account":
+              EMailRecipients.SETRANGE(Table,EMailRecipients.Table::"Bank Account");
+            ELSE
+              CASE EMailTemplateHeader."Linked to" OF
+                EMailTemplateHeader."Linked to"::Customer:
+                  EMailRecipients.SETRANGE(Table,EMailRecipients.Table::Customer);
+                EMailTemplateHeader."Linked to"::Vendor:
+                  EMailRecipients.SETRANGE(Table,EMailRecipients.Table::Vendor);
+                ELSE
+                  EMailRecipients.SETRANGE(Table,EMailRecipients.Table::Customer);
+              END;
+          END;
+      END;
+
+      FRef := FilterRecord.FIELD("E-Mail Recipients Field");
+
+      IF STRLEN(FORMAT(FRef.VALUE)) > MAXSTRLEN(EMailRecipients."No.") THEN
+        ERROR('The value %1 is longer then the max length %2\Trying to use field %3 (%4) from table %5 (%6)\Template: %7',
+          FRef.VALUE, MAXSTRLEN(EMailRecipients."No."), FRef.NAME, "E-Mail Recipients Field", FilterRecord.NAME, FilterRecord.NUMBER,"E-Mail Template Code");
+
+      EMailRecipients.SETRANGE("No.",FORMAT(FRef.VALUE));
+
+      // Add Recipients with specific Template
+      EMailRecipients.SETRANGE("Document Type",EMailRecipients."Document Type"::"E-Mail Template");
+      EMailRecipients.SETRANGE("Document Code","E-Mail Template Code");
+      IF DORecipientMgt.AddRecipientsFromTable(EMailRecipients,Recipients,Cc,Bcc,FirstToContactNo,DoNotAttachOpenDoc) THEN
+        EXIT(TRUE);
+
+      // Add Recipients with document group
+      EMailRecipients.SETRANGE("Document Type",EMailRecipients."Document Type"::"E-Mail Template Group");
+      EMailRecipients.SETRANGE("Document Code",EMailTemplateHeader."Document Group");
+      IF DORecipientMgt.AddRecipientsFromTable(EMailRecipients,Recipients,Cc,Bcc,FirstToContactNo,DoNotAttachOpenDoc) THEN
+        EXIT(TRUE);
+
+      // Add Recipients
+      EMailRecipients.SETRANGE("Document Type",EMailRecipients."Document Type"::All);
+      EMailRecipients.SETRANGE("Document Code");
+      IF DORecipientMgt.AddRecipientsFromTable(EMailRecipients,Recipients,Cc,Bcc,FirstToContactNo,DoNotAttachOpenDoc) THEN
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE GetDescription@1() : Text;
+    VAR
+      DOTableFieldArray@1000 : Codeunit 6175294;
+    BEGIN
+      IF "E-Mail Recipients Field" > 0 THEN BEGIN
+        CALCFIELDS("E-Mail Recipients Field Capt.");
+        EXIT(STRSUBSTNO(EmailRecpientsTableText,"E-Mail Recipients Field Capt."));
+      END;
+      IF "E-Mail Address Field" <> '' THEN
+        EXIT(STRSUBSTNO(EmailAddressFromText,DOTableFieldArray.GetTableFieldCaption("E-Mail Address Field")));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

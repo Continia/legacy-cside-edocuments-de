@@ -1,0 +1,276 @@
+OBJECT Page 6175382 CDO E-Mail Signature List
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=09:23:59;
+    Version List=CDOW114.00.00.8.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email signaturer;
+               DEU=E-Mail-Signaturen;
+               ENU=E-Mail Signatures;
+               ESP=Firmas de correo electr¢nico;
+               FRA=Signatures e-mail;
+               NLD=E-mailhandtekeningen;
+               NOR=E-post signaturer;
+               SVE=Epost signatur];
+    ApplicationArea=#All;
+    SourceTable=Table6175297;
+    PageType=List;
+    UsageCategory=Lists;
+    CardPageID=CDO E-Mail Signature Card;
+    RefreshOnActivate=Yes;
+    PromotedActionCategoriesML=[DAN=Ny,Funktion, Rapport,Signatur;
+                                DEU=Neu,Prozess,Bericht,Signatur;
+                                ENU=New,Process, Report,Signature;
+                                ESP=Nuevo, proceso, informe, firma;
+                                FRA=Nouveau,Traiter,Etat,Signature;
+                                NLD=Nieuw,Verwerk,Rapport,Handtekening;
+                                NOR=Ny,Prosess, Rapport,Signatur;
+                                SVE=Ny,Behandla,Rapport,Signatur];
+    OnOpenPage=BEGIN
+                 PageIsEditable := CurrPage.EDITABLE;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       IF IsActiveSignature() THEN
+                         TextStyle := 'Strong'
+                       ELSE
+                         TextStyle := '';
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 5       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 14      ;1   ;ActionGroup;
+                      Name=SignatureAction;
+                      CaptionML=[DAN=Signatur;
+                                 DEU=Signatur;
+                                 ENU=Signature;
+                                 ESP=Firma;
+                                 FRA=Signature;
+                                 NLD=Handtekening;
+                                 NOR=Signatur;
+                                 SVE=Signatur] }
+      { 7       ;2   ;Action    ;
+                      Name=ImportSignatureActionAction;
+                      CaptionML=[DAN=Import;
+                                 DEU=Importieren;
+                                 ENU=Import;
+                                 ESP=Importar;
+                                 FRA=Importer;
+                                 NLD=Importeren;
+                                 NOR=Innles;
+                                 SVE=Importera];
+                      Promoted=Yes;
+                      Image=Import;
+                      PromotedCategory=Category4;
+                      OnAction=VAR
+                                 EMailSigImportExport@1000 : Codeunit 6175327;
+                               BEGIN
+                                 EMailSigImportExport.ImportXMLDialog();
+                               END;
+                                }
+      { 8       ;2   ;Action    ;
+                      Name=ExportSignatureActionAction;
+                      CaptionML=[DAN=Eksport;
+                                 DEU=Exportieren;
+                                 ENU=Export;
+                                 ESP=Exportar;
+                                 FRA=Exporter;
+                                 NLD=Exporteren;
+                                 NOR=Eksporter;
+                                 SVE=Exportera];
+                      Promoted=Yes;
+                      Image=Export;
+                      PromotedCategory=Category4;
+                      OnAction=VAR
+                                 Signature@1000 : Record 6175297;
+                                 EMailSigImportExport@1001 : Codeunit 6175327;
+                               BEGIN
+                                 CurrPage.SETSELECTIONFILTER(Signature);
+                                 EMailSigImportExport.ExportAsXMLDialog(Signature);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 9   ;1   ;Group     ;
+                Name=General;
+                CaptionML=[DAN=Generelt;
+                           DEU=Allgemein;
+                           ENU=General;
+                           ESP=General;
+                           FRA=GÇnÇral;
+                           NLD=Algemeen;
+                           NOR=Generelt;
+                           SVE=Generell];
+                Visible=PageIsEditable;
+                GroupType=Group }
+
+    { 12  ;2   ;Field     ;
+                Name=CodeFilter;
+                CaptionML=[DAN=Kode;
+                           DEU=Code;
+                           ENU=Code;
+                           ESP=C¢digo;
+                           FRA=Code;
+                           NLD=Code;
+                           NOR=Kode;
+                           SVE=Kod];
+                SourceExpr=Signature.Code;
+                OnValidate=BEGIN
+                             SetCodeFilter(Signature.Code);
+                           END;
+
+                OnLookup=VAR
+                           TempSignature@1000 : TEMPORARY Record 6175297;
+                         BEGIN
+                           TempSignature.FindAllUniqueSignatures(FALSE);
+
+                           IF PAGE.RUNMODAL(PAGE::"CDO E-Mail Signature Filter",TempSignature) = ACTION::LookupOK THEN
+                             SetCodeFilter(TempSignature.Code);
+                         END;
+                          }
+
+    { 11  ;2   ;Field     ;
+                Name=StartDateFilter;
+                CaptionML=[DAN=Start dato;
+                           DEU=Startdatum;
+                           ENU=Start date;
+                           ESP=Fecha inicio;
+                           FRA=Date de dÇbut;
+                           NLD=Begindatum;
+                           NOR=Start dato;
+                           SVE=Startdatum];
+                SourceExpr=StartDateFilter;
+                OnValidate=BEGIN
+                             SetDateFilter();
+                           END;
+                            }
+
+    { 10  ;2   ;Field     ;
+                Name=EndDateFilter;
+                CaptionML=[DAN=Slut dato;
+                           DEU=Enddatum;
+                           ENU=End date;
+                           ESP=Fecha fin;
+                           FRA=Date de fin;
+                           NLD=Einddatum;
+                           NOR=Slutt dato;
+                           SVE=Slutdatum];
+                SourceExpr=EndDateFilter;
+                OnValidate=BEGIN
+                             SetDateFilter();
+                           END;
+                            }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                ToolTipML=[DAN=Angiver koden for denne signatur. Koden skal starte med SIG-.;
+                           DEU=Gibt den Code fÅr diese Signatur an. Der Code muss mit SIG- beginnen.;
+                           ENU=Specifies the code for this signature. The code must start with SIG-.;
+                           ESP=Especifica el c¢digo para esta firma. El c¢digo debe comenzar con SIG-.;
+                           FRA=SpÇcifie le code de cette signature. Le code doit commencer par SIG-.;
+                           NLD=Specificeert de code voor deze handtekening. De code moet beginnen met SIG-.;
+                           NOR=Angir koden for denne signaturen. Koden mÜ starte med SIG-;
+                           SVE=Anger koden fîr denna signatur. Koden mÜste bîrja med SIG-.];
+                SourceExpr=Code;
+                StyleExpr=TextStyle }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                ToolTipML=[DAN=Angiver startdatoen for denne signatur.;
+                           DEU=Gibt das Startdatum fÅr diese Signatur an.;
+                           ENU=Specifies the start date for this signature.;
+                           ESP=Especifica la fecha de inicio de esta firma.;
+                           FRA=SpÇcifie la date de dÇbut de cette signature.;
+                           NLD=Specificeert de startdatum voor deze handtekening.;
+                           NOR=Angir startdato for denne signaturen.;
+                           SVE=Anger startdatumet fîr denna signatur.];
+                SourceExpr="Start Date";
+                StyleExpr=TextStyle }
+
+    { 13  ;2   ;Field     ;
+                Name=13;
+                SourceExpr="End Date";
+                StyleExpr=TextStyle;
+                OnValidate=BEGIN
+                             //MODIFY();
+                             CurrPage.UPDATE(TRUE);
+                           END;
+                            }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                ToolTipML=[DAN=Angiver beskrivelsen af denne signatur.;
+                           DEU=Gibt die Beschreibung fÅr diese Signatur an.;
+                           ENU=Specifies the description for this signature.;
+                           ESP=Especifica la descripci¢n de esta firma.;
+                           FRA=SpÇcifie la description de cette signature.;
+                           NLD=Specificeert de beschrijving voor deze handtekening.;
+                           NOR=Angir beskrivelsen for denne signatur.;
+                           SVE=Anger beskrivningen fîr denna signatur.];
+                SourceExpr=Description;
+                StyleExpr=TextStyle }
+
+  }
+  CODE
+  {
+    VAR
+      PageIsEditable@1003 : Boolean;
+      Signature@1000 : Record 6175297;
+      StartDateFilter@1001 : Date;
+      EndDateFilter@1002 : Date;
+      TextStartDateAfterEndDate@1004 : TextConst 'DAN=Start dato kan ikke vëre fõr slut dato;DEU=Das Startdatum darf nicht nach dem Enddatum liegen;ENU=Start date can''t be after end date;ESP=La fecha de inicio no puede ser posterior a la fecha de finalizaci¢n;FRA=La date de dÇbut ne peut pas àtre postÇrieure Ö la date de fin;NLD=De begindatum mag niet na de einddatum liggen;NOR=Startdato kan ikke vëre etter Sluttdato;SVE=Startdatum kan inte vara efter slutdatum';
+      TextStyle@1005 : Text;
+
+    LOCAL PROCEDURE SetCodeFilter@1(NewCodeFilter@1000 : Code[20]);
+    BEGIN
+      Signature.Code := NewCodeFilter;
+      IF NewCodeFilter <> '' THEN
+        SETFILTER(Code,NewCodeFilter)
+      ELSE
+        SETRANGE(Code);
+
+      CurrPage.UPDATE;
+    END;
+
+    LOCAL PROCEDURE SetDateFilter@4();
+    BEGIN
+      // Check if start date is before end date
+      // Throw error if false; otherwise update date filter
+      IF (StartDateFilter > EndDateFilter) AND (EndDateFilter <> 0D) THEN
+        ERROR(TextStartDateAfterEndDate);
+
+      IF (StartDateFilter <> 0D) AND (EndDateFilter <> 0D) THEN
+        SETFILTER("Start Date", '>=%1&<=%2', StartDateFilter, EndDateFilter)
+
+      ELSE IF StartDateFilter <> 0D THEN
+        SETFILTER("Start Date", '>=%1', StartDateFilter, EndDateFilter)
+
+      ELSE IF EndDateFilter <> 0D THEN
+        SETFILTER("Start Date", '<=%1', EndDateFilter)
+
+      ELSE
+        SETRANGE("Start Date");
+
+      CurrPage.UPDATE;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

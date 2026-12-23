@@ -1,0 +1,211 @@
+OBJECT Codeunit 6175324 CDO Xml Node
+{
+  OBJECT-PROPERTIES
+  {
+    Date=24-08-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      GlobalMSXmlNode@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNode";
+      CouldNotConvert@1001 : TextConst 'DAN=%1 kan ikke konverteres til en boolesk (sand/falsk) v‘rdi.;DEU=%1 konnte nicht in Booleschen Wert konvertiert werden.;ENU=Could not convert %1 to boolean.;ESP=No se pudo convertir %1 a booleano.;FRA=Impossible de convertir %1 en valeur bool‚enne.;NLD=Kan %1 niet converteren naar een boolean.;NOR=Kan ikke konverterer %1 til boolsk (sann/falsk) verdi.;SVE=Det gick inte att konvertera %1 till boolean.';
+      GlobalXMLDocument@1002 : Codeunit 6175323;
+      DOConversion@1003 : Codeunit 6175328;
+
+    [External]
+    PROCEDURE SetAttribute@2(Name@1001 : Text;Value@1002 : Variant);
+    VAR
+      MSXmlElement@1003 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+    BEGIN
+      MSXmlElement := GlobalMSXmlNode;
+      CASE TRUE OF
+        Value.ISINTEGER,Value.ISDECIMAL,Value.ISOPTION,Value.ISBOOLEAN,Value.ISDATE,Value.ISDATETIME,Value.ISTIME,Value.ISRECORDID:
+          MSXmlElement.SetAttribute(Name,FORMAT(Value,0,9));
+        Value.ISTEXT,Value.ISCODE,Value.ISDATEFORMULA:
+          MSXmlElement.SetAttribute(Name,FORMAT(Value));
+        ELSE
+          ERROR('SetAttribute - %1 has wrong data type.',Name);
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetAttribute@5(Name@1001 : Text) : Text;
+    VAR
+      MSXmlElement@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+    BEGIN
+      MSXmlElement := GlobalMSXmlNode;
+      EXIT(MSXmlElement.GetAttribute(Name));
+    END;
+
+    [External]
+    PROCEDURE GetAttributeAsInteger@6(Name@1000 : Text) ReturnValue : Integer;
+    VAR
+      ValueText@1001 : Text;
+    BEGIN
+      ValueText := GetAttribute(Name);
+      IF ValueText = '' THEN
+        EXIT(0);
+      EVALUATE(ReturnValue,GetAttribute(Name));
+    END;
+
+    [External]
+    PROCEDURE GetAttributeAsDecimal@17(Name@1000 : Text) ReturnValue : Decimal;
+    VAR
+      Void@1001 : Boolean;
+    BEGIN
+      Void := EVALUATE(ReturnValue,GetAttribute(Name));
+    END;
+
+    [External]
+    PROCEDURE GetAttributeAsBoolean@13(Name@1001 : Text) ReturnValue : Boolean;
+    VAR
+      ValueText@1000 : Text;
+    BEGIN
+      ValueText := GetAttribute(Name);
+      CASE UPPERCASE(ValueText) OF
+        'YES','TRUE','1':
+          EXIT(TRUE);
+        'NO','FALSE','0','':
+          EXIT(FALSE);
+        ELSE
+          EVALUATE(ReturnValue,ValueText);
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetAttributeAsDate@14(Name@1000 : Text) : Date;
+    VAR
+      Value@1001 : Text;
+    BEGIN
+      Value := GetAttribute('StartDate');
+      EXIT(DOConversion.TextToDate(Value));
+    END;
+
+    [External]
+    PROCEDURE GetAttributeAsRecordID@16(VAR RecID@1000 : RecordID;Name@1001 : Text);
+    BEGIN
+      EVALUATE(RecID, GetAttribute(Name));
+    END;
+
+    [External]
+    PROCEDURE SetInnerText@3(NewInnerText@1000 : Text);
+    BEGIN
+      GlobalMSXmlNode.InnerText := NewInnerText;
+    END;
+
+    [External]
+    PROCEDURE GetInnerText@8() : Text;
+    BEGIN
+      EXIT(GlobalMSXmlNode.InnerText);
+    END;
+
+    [External]
+    PROCEDURE AddNode@10(VAR NewXmlNode@1002 : Codeunit 6175324;Name@1001 : Text);
+    VAR
+      NewMSXmlNode@1003 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNode";
+    BEGIN
+      IF GlobalXMLDocument.DocumentIsNull THEN
+        ERROR('Document isn''t set.');
+
+      GlobalXMLDocument.CreateElement(NewXmlNode, Name);
+
+      AppendChild(NewXmlNode,NewXmlNode);
+      NewXmlNode.SetXmlDocument(GlobalXMLDocument);
+    END;
+
+    [External]
+    PROCEDURE AddNodeWithInnerText@4(VAR NewXmlNode@1003 : Codeunit 6175324;Name@1001 : Text;InnerText@1002 : Text);
+    BEGIN
+      GlobalXMLDocument.CreateElement(NewXmlNode,Name);
+      AppendChild(NewXmlNode,NewXmlNode);
+      NewXmlNode.SetInnerText(InnerText);
+    END;
+
+    [External]
+    PROCEDURE AppendChild@1(VAR NewXmlNode@1001 : Codeunit 6175324;VAR XmlAppendNode@1002 : Codeunit 6175324);
+    VAR
+      MSNewXmlNode@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNode";
+      MSAppendXmlNode@1003 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNode";
+    BEGIN
+      XmlAppendNode.GetXmlNode(MSAppendXmlNode);
+      MSNewXmlNode := GlobalMSXmlNode.AppendChild(MSAppendXmlNode);
+      NewXmlNode.SetXmlNode(MSNewXmlNode);
+    END;
+
+    [External]
+    PROCEDURE SelectSingleNode@7(VAR XmlNode@1000 : Codeunit 6175324;Xpath@1001 : Text) : Boolean;
+    VAR
+      MSXmlNode@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNode";
+    BEGIN
+      MSXmlNode := GlobalMSXmlNode.SelectSingleNode(Xpath);
+      IF ISNULL(MSXmlNode) THEN
+        EXIT(FALSE);
+      XmlNode.SetXmlNode(MSXmlNode);
+      EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE SelectNodes@9(VAR XmlNodeList@1001 : Codeunit 6175325;Xpath@1000 : Text) : Boolean;
+    VAR
+      MSXmlNodeList@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeList";
+    BEGIN
+      MSXmlNodeList := GlobalMSXmlNode.SelectNodes(Xpath);
+      IF ISNULL(MSXmlNodeList) THEN
+        EXIT(FALSE);
+      XmlNodeList.SetXmlNodeList(MSXmlNodeList);
+      IF XmlNodeList.Count = 0 THEN
+        EXIT(FALSE);
+      EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE GetNodeAsBlob@15(VAR DOTempBlob@1001 : Record 6175296;Name@1000 : Text) : Boolean;
+    VAR
+      XmlNode@1003 : Codeunit 6175324;
+    BEGIN
+      IF SelectSingleNode(XmlNode, Name) THEN BEGIN
+        DOTempBlob.FromBase64String(XmlNode.GetInnerText);
+        EXIT(TRUE);
+      END ELSE BEGIN
+        CLEAR(DOTempBlob.Blob);
+        EXIT(FALSE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE OuterXml@18() : Text;
+    BEGIN
+      EXIT(GlobalMSXmlNode.OuterXml);
+    END;
+
+    [External]
+    PROCEDURE SetXmlNode@11(VAR MSNewXmlNode@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNode");
+    BEGIN
+      GlobalMSXmlNode := MSNewXmlNode;
+    END;
+
+    [External]
+    PROCEDURE GetXmlNode@12(VAR MSXmlNode@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNode");
+    BEGIN
+      MSXmlNode := GlobalMSXmlNode;
+    END;
+
+    [External]
+    PROCEDURE SetXmlDocument@20(VAR XmlDocument@1000 : Codeunit 6175323);
+    BEGIN
+      GlobalXMLDocument := XmlDocument;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

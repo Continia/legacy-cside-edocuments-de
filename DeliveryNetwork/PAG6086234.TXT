@@ -1,0 +1,229 @@
+OBJECT Page 6086234 CTS-CDN Customer Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-09-24;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Kundeopsëtning;
+               DEU=Debitor Einrichtung;
+               ENU=Customer Setup;
+               ESP=Configuraci¢n de cliente;
+               FIN=Asiakasasetukset;
+               FRA=Configuration client;
+               NLD=Klantinstellingen;
+               NOR=Kundeoppsett;
+               PLK=Ustawienia nabywcy;
+               SVE=KundinstÑllning;
+               PTG=Configuraá∆o do Cliente];
+    SourceTable=Table6086236;
+    PageType=CardPart;
+    ShowFilter=No;
+    OnAfterGetRecord=VAR
+                       DOMgt@6086220 : Codeunit 6086225;
+                     BEGIN
+                       DOPageHelper.SetNetworkName(DOMgt.GetNetworkNameForCustomer("Customer No."));
+                       CDNGetParticipInfo(FALSE);
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 6086220 ;    ;ActionContainer;
+                      Name=General;
+                      ActionContainerType=ActionItems }
+      { 6086221 ;1   ;Action    ;
+                      Name=AdditionalSetup;
+                      CaptionML=[DAN=Yderligere opsëtning;
+                                 DEU=ZusÑtzliche Einrichtung;
+                                 ENU=Additional Setup;
+                                 ESP=Configuraci¢n adicional;
+                                 FIN=LisÑasetukset;
+                                 FRA=Configuration supplÇmentaire;
+                                 NLD=Aanvullende instellingen;
+                                 NOR=Ekstra oppsett;
+                                 PLK=Dodatkowe ustawienia;
+                                 SVE=Ytterligare instÑllningar;
+                                 PTG=Configuraá∆o adicional];
+                      RunObject=Page 6086238;
+                      RunPageOnRec=Yes;
+                      Image=Setup }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                CaptionML=[DAN="";
+                           DEU="";
+                           ENU="";
+                           ESP="";
+                           FIN="";
+                           FRA="";
+                           NLD="";
+                           NOR="";
+                           PLK="";
+                           SVE="";
+                           PTG=""];
+                GroupType=Group }
+
+    { 7   ;2   ;Field     ;
+                Name=CDN Receiver Type;
+                ToolTipML=[DAN=Angiver typen af modtagers ID i PEPPOL eDelivery Network, som bruges til at modtage elektroniske dokumenter. Det vil typisk vëre virksomhedens momsnummer, GLN eller anden juridisk identifikator. Du bõr bekrëfte dette id med din kunde for at sikre, at du fÜr det rigtige.;
+                           DEU=Gibt die ID-Art innerhalb des PEPPOL eDelivery-Netzwerks an, Åber die der EmpfÑnger elektronische Dokumente empfangen kann. In der Regel handelt es sich dabei um die Umsatzsteuer-Identifikationsnummer, die GLN oder eine andere rechtliche Kennung des Unternehmens. Sie sollten diese ID von Ihrem Kunden bestÑtigen lassen, um sicherzustellen, dass Sie sie korrekt erhalten haben.;
+                           ENU=Specifies the type of ID within the PEPPOL eDelivery Network which the recipient can receive electronic documents. Typically, it will be VAT number, GLN, or another identifier of the company. You should confirm this and the ID with your customer, to ensure you get it correct.;
+                           ESP=Especifica el tipo de identificaci¢n dentro de la red de entrega electr¢nica PEPPOL que el receptor puede recibir documentos electr¢nicos. Normalmente, ser† el n£mero de IVA, GLN u otro identificador legal de la empresa. Debe confirmar esta identificaci¢n con su cliente, para asegurarse de que sea correcta.;
+                           FIN=MÑÑrittÑÑ tunnuksen tyypin PEPPOL eDelivery Networkissa, jonka vastaanottaja voi vastaanottaa sÑhkîisiÑ asiakirjoja. YleensÑ se on ALV-numero, GLN tai muu yrityksen tunniste. Sinun tulee vahvistaa tÑmÑ ja tunnus asiakkaasi kanssa varmistaaksesi, ettÑ saat sen oikein.;
+                           FRA=SpÇcifie l'ID au sein du PEPPOL eDelivery Network pour lequel le destinataire peut recevoir des documents Çlectroniques. En rägle gÇnÇrale, ce sera le NumÇro d'identification TVA, GLN ou tout autre identifiant lÇgal de l'entreprise. Vous devez confirmer ceci et cet identifiant avec votre client pour vous assurer qu'il est correct.;
+                           NLD=Specificeert het type ID binnen het PEPPOL eDelivery Netwerk waarmee de ontvanger elektronische documenten kan ontvangen. Meestal is dit het btw-nummer, GLN of een andere identificatie van het bedrijf. U dient deze en het ID bij uw klant te bevestigen om ervoor te zorgen dat deze juist is.;
+                           NOR=Angir hvilken type ID i PEPPOL eDelivery Network som mottakeren kan motta elektroniske dokumenter. Vanligvis vil det vëre mvanummer, GLN eller en annen identifikator for selskapet. Du bõr bekrefte dette og ID-en med kunden din for Ü sikre at du fÜr det riktig.;
+                           PLK=Okreòla typ identyfikatora w usàudze PEPPOL eDelivery Network, za pomoc• kt¢rego odbiorca moæe otrzymywaÜ dokumenty elektroniczne. Zazwyczaj b©dzie to NIP lub GLN lub inny identyfikator firmy. Typ i identyfikator naleæy potwierdziÜ z nabywc•, aby upewniÜ si©, æe s• prawidàowe.;
+                           SVE=Anger vilken typ av ID inom PEPPOL eDelivery Network som mottagaren kan ta emot elektroniska dokument. Vanligtvis Ñr det momsnummer, GLN eller en annan identifierare fîr fîretaget. Du bîr bekrÑfta detta och ID med din kund fîr att sÑkerstÑlla att du fÜr det rÑtt.;
+                           PTG=Especifica o tipo de ID dentro da PEPPOL eDelivery Network que o receptor pode receber documentos eletrìnicos. Normalmente, ser† o n£mero de IVA, GLN ou outro identificador legal da empresa. Deve confirmar esta identificaá∆o e o ID com seu cliente, para garantir que est† correto.];
+                SourceExpr="CDN Receiver Type";
+                OnValidate=BEGIN
+                             CDNValidateType;
+                           END;
+                            }
+
+    { 6   ;2   ;Field     ;
+                Name=CDNReceiverIdType;
+                Lookup=Yes;
+                CaptionML=[DAN=Modtager-id-type;
+                           DEU=EmpfÑnger-ID Art;
+                           ENU=Receiver ID Type;
+                           ESP=Tipo de ID receptor;
+                           FIN=Vastaanottimen tunniste tyyppi;
+                           FRA=Type ID destinataire;
+                           NLD=Ontvanger-ID Type;
+                           NOR=Mottaker ID Type;
+                           PLK=Typ identyfikatora odbiorcy;
+                           SVE=Mottagar-ID typ;
+                           PTG=Tipo de ID do Recetor];
+                ToolTipML=[DAN=Angiver typen af modtagers ID i PEPPOL eDelivery Network, som bruges til at modtage elektroniske dokumenter. Det vil typisk vëre virksomhedens momsnummer, GLN eller anden juridisk identifikator. Du bõr bekrëfte dette id med din kunde for at sikre, at du fÜr det rigtige.;
+                           DEU=Gibt die ID-Art innerhalb des PEPPOL eDelivery-Netzwerks an, Åber die der EmpfÑnger elektronische Dokumente empfangen kann. In der Regel handelt es sich dabei um die Umsatzsteuer-Identifikationsnummer, die GLN oder eine andere rechtliche Kennung des Unternehmens. Sie sollten diese ID von Ihrem Kunden bestÑtigen lassen, um sicherzustellen, dass Sie sie korrekt erhalten haben.;
+                           ENU=Specifies the type of ID within the PEPPOL eDelivery Network which the recipient can receive electronic documents. Typically, it will be VAT number, GLN, or other legal identifier of the company. You should confirm this and the ID with your customer, to ensure you get it correct.;
+                           ESP=Especifica el tipo de identificaci¢n dentro de la red de entrega electr¢nica PEPPOL que el receptor puede recibir documentos electr¢nicos. Normalmente, ser† el n£mero de IVA, GLN u otro identificador legal de la empresa. Debe confirmar esta identificaci¢n con su cliente, para asegurarse de que sea correcta.;
+                           FIN=MÑÑrittÑÑ tunnuksen tyypin PEPPOL eDelivery Networkissa, jonka vastaanottaja voi vastaanottaa sÑhkîisiÑ asiakirjoja. YleensÑ se on ALV-numero, GLN tai muu yrityksen laillinen tunniste. Sinun tulee vahvistaa tÑmÑ ja tunnus asiakkaasi kanssa varmistaaksesi, ettÑ saat sen oikein.;
+                           FRA=SpÇcifie l'ID au sein du PEPPOL eDelivery Network pour lequel le destinataire peut recevoir des documents Çlectroniques. En rägle gÇnÇrale, ce sera le NumÇro d'identification TVA, GLN ou tout autre identifiant lÇgal de l'entreprise. Vous devez confirmer ceci et cet identifiant avec votre client pour vous assurer qu'il est correct.;
+                           NLD=Specificeert het type ID binnen het PEPPOL eDelivery Netwerk waarmee de ontvanger elektronische documenten kan ontvangen. Meestal is dit het btw-nummer, GLN of een andere juridische identificatie van het bedrijf. U dient deze en het ID bij uw klant te bevestigen om ervoor te zorgen dat deze juist is.;
+                           NOR=Angir hvilken type ID i PEPPOL eDelivery Network som mottakeren kan motta elektroniske dokumenter. Vanligvis vil det vëre mvanummer, GLN eller annen juridisk identifikator for selskapet. Du bõr bekrefte dette og ID-en med kunden din for Ü sikre at du fÜr det riktig.;
+                           PLK=Okreòla typ identyfikatora w usàudze PEPPOL eDelivery Network, za pomoc• kt¢rego odbiorca moæe otrzymywaÜ dokumenty elektroniczne. Zazwyczaj b©dzie to NIP lub GLN lub inny identyfikator firmy. Typ i identyfikator naleæy potwierdziÜ z nabywc•, aby upewniÜ si©, æe s• prawidàowe.;
+                           SVE=Anger vilken typ av ID inom PEPPOL eDelivery Network som mottagaren kan ta emot elektroniska dokument. Vanligtvis Ñr det momsnummer, GLN eller annan juridisk identifierare fîr fîretaget. Du bîr bekrÑfta detta och ID med din kund fîr att sÑkerstÑlla att du fÜr det rÑtt.;
+                           PTG=Especifica o tipo de ID dentro da PEPPOL eDelivery Network que o receptor pode receber documentos eletrìnicos. Normalmente, ser† o n£mero de IVA, GLN ou outro identificador legal da empresa. Deve confirmar esta identificaá∆o e o ID com seu cliente, para garantir que est† correto.];
+                SourceExpr=ReceiverIdType;
+                Editable=ReceiverTypeIdEditable;
+                OnValidate=BEGIN
+                             CDNValidateTypeIDAndValue;
+                           END;
+
+                OnLookup=BEGIN
+                           IF NOT ReceiverTypeIdEditable THEN
+                             EXIT(FALSE);
+                           CDNTypeIdLookup(Text);
+                         END;
+                          }
+
+    { 5   ;2   ;Field     ;
+                Name=ReceiverIdValue;
+                CaptionML=[DAN=Modtager-id;
+                           DEU=EmpfÑnger-ID;
+                           ENU=Receiver ID;
+                           ESP=ID de receptor;
+                           FIN=Vastaanottajan tunnus;
+                           FRA=ID du destinataire;
+                           NLD=Ontvanger-ID;
+                           NOR=Mottaker-ID;
+                           PLK=Identyfikator odbiorcy;
+                           SVE=Mottagar-ID;
+                           PTG=ID do Recetor];
+                ToolTipML=[DAN=Angiver modtagers ID i PEPPOL eDelivery Network, som bruges til at modtage elektroniske dokumenter. Det vil typisk vëre virksomhedens momsnummer, GLN eller anden juridisk identifikator. Du bõr bekrëfte dette id med din kunde for at sikre, at du fÜr det rigtige.;
+                           DEU=Gibt die ID innerhalb des PEPPOL eDelivery-Netzwerks an, Åber die der EmpfÑnger elektronische Dokumente empfangen kann. In der Regel handelt es sich dabei um die Umsatzsteuer-Identifikationsnummer, die GLN oder eine andere rechtliche Kennung des Unternehmens. Sie sollten diese ID von Ihrem Kunden bestÑtigen lassen, um sicherzustellen, dass Sie sie korrekt erhalten haben.;
+                           ENU=Specifies the ID within the PEPPOL eDelivery Network which the recipient can receive electronic documents. Typically, it will be the VAT number, GLN, or other legal identifier of the company. You should confirm this ID with your customer, to ensure you get it correct.;
+                           ESP=Especifica la identificaci¢n dentro de la red de entrega electr¢nica PEPPOL en la que el receptor puede recibir documentos electr¢nicos. Normalmente, ser† el n£mero de IVA, GLN u otro identificador legal de la empresa. Debe confirmar esta identificaci¢n con su cliente para asegurarse de que es correcta.;
+                           FIN=MÑÑrittÑÑ tunnuksen PEPPOL eDelivery Networkissa, jonka vastaanottaja voi vastaanottaa sÑhkîisiÑ asiakirjoja. YleensÑ se on yrityksen ALV-numero, GLN tai muu laillinen tunniste. Sinun tulee vahvistaa tÑmÑ tunnus asiakkaasi kanssa varmistaaksesi, ettÑ saat sen oikein.;
+                           FRA=SpÇcifie l'ID au sein du PEPPOL eDelivery Network pour lequel le destinataire peut recevoir des documents Çlectroniques. En rägle gÇnÇrale, ce sera le NumÇro d'identification TVA, GLN ou tout autre identifiant lÇgal de l'entreprise. Vous devez confirmer cet identifiant avec votre client pour vous assurer qu'il est correct.;
+                           NLD=Specificeert de ID binnen het PEPPOL eDelivery Netwerk waarmee de ontvanger elektronische documenten kan ontvangen. Meestal is dit het btw-nummer, GLN of een andere juridische identificatie van het bedrijf. U dient deze ID bij uw klant te bevestigen om ervoor te zorgen dat deze juist is.;
+                           NOR=Angir mottakerens ID i PEPPOL eDelivery Network som benyttes til Ü motta elektroniske dokumenter. Vanligvis vil det vëre momsnummeret, GLN eller annen juridisk identifikator for selskapet. Du bõr bekrefte denne ID-en med kunden din for Ü sikre at du fÜr den riktig.;
+                           PLK=Okreòla identyfikator w usàudze PEPPOL eDelivery Network, za pomoc• kt¢rego odbiorca moæe otrzymywaÜ dokumenty elektroniczne. Zazwyczaj b©dzie to NIP lub GLN lub inny identyfikator firmy. Naleæy go potwierdziÜ z nabywc•, aby upewniÜ si©, æe jest prawidàowy.;
+                           SVE=Anger ID inom PEPPOL eDelivery Network som mottagaren kan ta emot elektroniska dokument. Vanligtvis Ñr det momsnummer, GLN eller annan juridisk identifierare fîr fîretaget. Du bîr bekrÑfta detta ID med din kund fîr att sÑkerstÑlla att du fÜr det rÑtt.;
+                           PTG=Especifica o ID da PEPPOL eDelivery Network que o receptor pode receber documentos eletrìnicos. Normalmente, ser† o n£mero de IVA, GLN ou outro identificador legal da empresa. Deve confirmar esta identificaá∆o e o ID com seu cliente, para garantir que est† correto.];
+                SourceExpr=ReceiverIdValue;
+                Editable=ReceiverValueEditable;
+                OnValidate=BEGIN
+                             CDNValidateTypeIDAndValue;
+                           END;
+                            }
+
+  }
+  CODE
+  {
+    VAR
+      DOPageHelper@6086220 : Codeunit 6086239;
+      ReceiverIdType@1004 : Text[1024];
+      ReceiverIdTypeId@1003 : Integer;
+      ReceiverIdValue@1002 : Text[1024];
+      ReceiverValueEditable@1001 : Boolean;
+      ReceiverTypeIdEditable@1000 : Boolean;
+
+    [External]
+    PROCEDURE InitRecord@1(CustomerNo@1000 : Code[20]);
+    BEGIN
+      // [External]
+      IF NOT GET(CustomerNo) THEN BEGIN
+        INIT;
+        "Customer No." := CustomerNo;
+        DOPageHelper.SetCustomValues(Rec);
+        INSERT;
+      END;
+    END;
+
+    PROCEDURE CDNGetParticipInfo@13(UpdatePage@1000 : Boolean);
+    VAR
+      TempTxt@1001 : Text[1024];
+    BEGIN
+      DOPageHelper.UpdateParticipInfo(Rec,ReceiverIdTypeId,ReceiverIdType,ReceiverIdValue,TempTxt,ReceiverValueEditable,ReceiverTypeIdEditable);
+      IF UpdatePage THEN
+        CurrPage.UPDATE(TRUE);
+    END;
+
+    LOCAL PROCEDURE CDNValidateType@3();
+    BEGIN
+      IF xRec."CDN Receiver Type" <> Rec."CDN Receiver Type" THEN BEGIN
+        ReceiverIdTypeId := 0;
+        ReceiverIdValue := '';
+        ReceiverIdType := '';
+        "CDN Receiver ID Type" := 0;
+        "CDN Receiver ID Value" := '';
+      END;
+      CDNGetParticipInfo(TRUE);
+    END;
+
+    LOCAL PROCEDURE CDNValidateTypeIDAndValue@4();
+    VAR
+      RecVariant@1000 : Variant;
+    BEGIN
+      RecVariant := Rec;
+      DOPageHelper.ValidateParticipInfoVariant(RecVariant,ReceiverIdType,ReceiverIdTypeId,ReceiverIdValue);
+      Rec := RecVariant;
+    END;
+
+    LOCAL PROCEDURE CDNTypeIdLookup@9(VAR Text@1000 : Text);
+    VAR
+      DOMgt@1001 : Codeunit 6086225;
+    BEGIN
+      DOPageHelper.SetNetworkName(DOMgt.GetNetworkNameForCustomer("Customer No."));
+      DOPageHelper.IdTypeLookup(Text,ReceiverIdTypeId,ReceiverIdType);
+      CDNValidateTypeIDAndValue;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,130 @@
+OBJECT Page 6175376 CDO E-Mail Attachments Rec
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=09:21:11;
+    Version List=CDOW17.00.00.6.01;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=Vedhëftede filer;
+               DEU=AnhÑnge;
+               ENU=Attachments;
+               ESP=Archivos adjuntos;
+               FRA=Piäces jointes;
+               NLD=Bijlagen;
+               NOR=Vedlegg;
+               SVE=Bilagor];
+    SourceTable=Table6175274;
+    PageType=ListPart;
+    ActionList=ACTIONS
+    {
+      { 4       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 7       ;1   ;Action    ;
+                      Name=ShowAction;
+                      CaptionML=[DAN=Vis;
+                                 DEU=Anzeigen;
+                                 ENU=Show;
+                                 ESP=Mostrar;
+                                 FRA=Afficher;
+                                 NLD=Toon;
+                                 NOR=Vis;
+                                 SVE=Visa];
+                      ToolTipML=[DAN=Viser den vedhëftede fil.;
+                                 DEU=Zeigt den Anhang an.;
+                                 ENU=Shows the attachment.;
+                                 ESP=Ver el adjunto.;
+                                 FRA=Affiche la piäce jointe.;
+                                 NLD=Toont de bijlage.;
+                                 NOR=Viser vedlegget.;
+                                 SVE=Visar bilagan.];
+                      Image=ExportAttachment;
+                      OnAction=BEGIN
+                                 IF "Entry No." > 0 THEN
+                                   OpenAttachment;
+                               END;
+                                }
+      { 5       ;1   ;Action    ;
+                      Name=NewAction;
+                      CaptionML=[DAN=Ny;
+                                 DEU=Neu;
+                                 ENU=New;
+                                 ESP=Nuevo;
+                                 FRA=Nouveau;
+                                 NLD=Nieuw;
+                                 NOR=Ny;
+                                 SVE=Ny];
+                      ToolTipML=[DAN=Importerer en ny vedhëftet fil.;
+                                 DEU=Importiert einen neuen Dateianhang.;
+                                 ENU=Imports a new attachment.;
+                                 ESP=Importa un nuevo archivo adjunto.;
+                                 FRA=Importe une nouvelle piäce jointe.;
+                                 NLD=Importeert een nieuwe bijlage.;
+                                 NOR=Importerer nytt vedlegg.;
+                                 SVE=Importerar en ny bilaga.];
+                      Image=Attach;
+                      OnAction=BEGIN
+                                 ImportAttachmentFromClient;
+                               END;
+                                }
+      { 6       ;1   ;Action    ;
+                      Name=DeleteAction;
+                      CaptionML=[DAN=Slet;
+                                 DEU=Lîschen;
+                                 ENU=Delete;
+                                 ESP=Eliminar;
+                                 FRA=Supprimer;
+                                 NLD=Verwijderen;
+                                 NOR=Slett;
+                                 SVE=Radera];
+                      ToolTipML=[DAN=Sletter alle kõ linjer.;
+                                 DEU=Lîscht alle WarteschlangeneintrÑge.;
+                                 ENU=Deletes all the queue entries.;
+                                 ESP=Borra todas las entradas de la cola.;
+                                 FRA=Supprime toutes les Çcritures de la file d'attente.;
+                                 NLD=Verwijdert alle wachtrijvermeldingen.;
+                                 NOR=Sletter alle kõ-oppfõringene.;
+                                 SVE=Tar bort alla kîposter.];
+                      Image=CancelAttachment;
+                      OnAction=BEGIN
+                                 RemoveAttachment;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                ToolTipML=[DAN=Angiver filnavnet pÜ den vedhëftede fil.;
+                           DEU=Gibt den Dateinamen dieses Anhangs an.;
+                           ENU=Specifies the file name of this attachment.;
+                           ESP=Especifica el nombre de fichero de este adjunto.;
+                           FRA=SpÇcifie le nom de fichier de cette piäce jointe.;
+                           NLD=Specificeert de bestandsnaam van deze bijlage.;
+                           NOR=Angir filnavnet pÜ vedlegget.;
+                           SVE=Anger filnamnet pÜ bilagan.];
+                SourceExpr="File Name" }
+
+  }
+  CODE
+  {
+    VAR
+      DownloadText@1001 : TextConst 'DAN=Hent fil;DEU=Datei herunterladen;ENU=Download file;ESP=Descargar archivo;FRA=TÇlÇcharger fichier;NLD=Downloaden van bestand;NOR=Last ned fil;SVE=HÑmta fil';
+      InserAttachmentText@1002 : TextConst 'DAN=Indsët vedhëftet fil;DEU=Anlage einfÅgen;ENU=Insert Attachment;ESP=Insertar archivo adjunto;FRA=InsÇrer piäce jointe;NLD=Bijlage invoegen;NOR=Sett inn vedlegg;SVE=Infoga bifogad fil';
+
+    BEGIN
+    END.
+  }
+}
+

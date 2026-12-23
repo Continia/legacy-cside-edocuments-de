@@ -1,0 +1,750 @@
+OBJECT Page 6175301 CDO Unhandled
+{
+  OBJECT-PROPERTIES
+  {
+    Date=24-03-23;
+    Time=14:00:00;
+    Version List=CDOW18.00.00.8.00;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 36=rm,
+                TableData 110=rm,
+                TableData 112=rm,
+                TableData 114=rm,
+                TableData 297=rm,
+                TableData 304=rm,
+                TableData 5990=rm,
+                TableData 5992=rm,
+                TableData 5994=rm,
+                TableData 6660=rm,
+                TableData 6175282=rm,
+                TableData 6175305=rm;
+    CaptionML=[DAN=Document Output;
+               DEU=Document Output;
+               ENU=Document Output;
+               ESP=Document Output;
+               FRA=Document Output;
+               NLD=Document Output;
+               NOR=Document Output;
+               SVE=Document Output];
+    SourceTable=Table2000000026;
+    SourceTableView=WHERE(Number=CONST(0));
+    PageType=CardPart;
+    RefreshOnActivate=Yes;
+    OnOpenPage=BEGIN
+                 DemoCompany := STRPOS(UPPERCASE(COMPANYNAME),'CRONUS') > 0;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       UpdateCounts;
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1000000005;0;Container;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                CaptionML=[DAN=Ubehandlet salg;
+                           DEU=Unbehandelte Verkaufsbelege;
+                           ENU=Unhandled Sales;
+                           ESP=Ventas sin gestionar;
+                           FRA=Vente non-traitÇe;
+                           NLD=Onafgehandeld;
+                           NOR=Ubehandlet;
+                           SVE=Obehandlade];
+                GroupType=CueGroup }
+
+    { 6   ;2   ;Field     ;
+                Name=SalesQuotes;
+                AccessByPermission=TableData 36=R;
+                CaptionML=[DAN=Salgstilbud;
+                           DEU=Verkaufsangebote;
+                           ENU=Sales Quotes;
+                           ESP=Ofertas venta;
+                           FRA=Devis;
+                           NLD=Verkoopoffertes;
+                           NOR=Tilbud;
+                           SVE=FîrsÑljningsofferter];
+                SourceExpr=SalesQuote;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO Unhandled Sales Quote");
+                            END;
+                             }
+
+    { 3   ;2   ;Field     ;
+                Name=SalesOrders;
+                AccessByPermission=TableData 36=R;
+                CaptionML=[DAN=Salgsordrer;
+                           DEU=VerkaufsauftrÑge;
+                           ENU=Sales Orders;
+                           ESP=Pedidos venta;
+                           FRA=Commandes vente;
+                           NLD=Verkooporders;
+                           NOR=Salgsordre;
+                           SVE=Fîrs.order];
+                SourceExpr=SalesOrder;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO Unhandled Sales Order");
+                            END;
+                             }
+
+    { 4   ;2   ;Field     ;
+                Name=SalesInvoices;
+                AccessByPermission=TableData 36=R;
+                CaptionML=[DAN=Salgsfakturaer;
+                           DEU=Geb. Verkaufsrechnungen;
+                           ENU=Sales Invoices;
+                           ESP=Facturas venta;
+                           FRA=Factures vente;
+                           NLD=Verkoopfacturen;
+                           NOR=Salgsfakturaer;
+                           SVE=FîrsÑljningsfaktura];
+                SourceExpr=SalesInvoice;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO Unhandled Sales Invoice");
+                            END;
+                             }
+
+    { 1000000004;1;Group  ;
+                CaptionML=[DAN=Ubehandlet bogfõrt salg;
+                           DEU=Unbehandelte Verkaufsbelege;
+                           ENU=Unhandled Posted Sales;
+                           ESP=Ventas registradas sin gestionar;
+                           FRA=Vente validÇ non-traitÇ;
+                           NLD=Onafgehandelde geboekte Verkoop;
+                           NOR=Ubehandlet Bokfõrt Salg;
+                           SVE=Obehandlade bokfîrda fakturor];
+                GroupType=CueGroup;
+                ActionList=ACTIONS
+                {
+                  { 1160040000;0 ;Action    ;
+                                  Name=ResetNoPrinted;
+                                  CaptionML=[DAN=Nulstil udskrevet;
+                                             DEU=Anz. gedruckt zurÅcksetzen;
+                                             ENU=Reset No. Printed;
+                                             ESP=Restablecer nß impresiones;
+                                             FRA=RÇinit. nombre impressions;
+                                             NLD=Reset aantal afgedrukt;
+                                             NOR=Nullstill Antall skrevet ut;
+                                             SVE=èterstÑll printat nr.];
+                                  Visible=DemoCompany;
+                                  OnAction=VAR
+                                             SalesShipmentHeader@1160040000 : Record 110;
+                                             SalesInvoiceHeader@1160040001 : Record 112;
+                                             SalesCrMemoHeader@1160040002 : Record 114;
+                                             ReturnReceiptHeader@1160040003 : Record 6660;
+                                             IssuedReminderHeader@1160040004 : Record 297;
+                                             IssuedFinChrgMemoHeader@1160040005 : Record 304;
+                                           BEGIN
+                                             SalesShipmentHeader.MODIFYALL("No. Printed",0);
+                                             SalesInvoiceHeader.MODIFYALL("No. Printed",0);
+                                             SalesCrMemoHeader.MODIFYALL("No. Printed",0);
+                                             ReturnReceiptHeader.MODIFYALL("No. Printed",0);
+                                             IssuedReminderHeader.MODIFYALL("No. Printed",0);
+                                             IssuedFinChrgMemoHeader.MODIFYALL("No. Printed",0);
+                                             CurrPage.UPDATE(FALSE);
+                                           END;
+                                            }
+                }
+                 }
+
+    { 1000000001;2;Field  ;
+                AccessByPermission=TableData 110=R;
+                CaptionML=[DAN=Leverancer;
+                           DEU=Geb. Verkaufslieferungen;
+                           ENU=Sales Shipments;
+                           ESP=Env°os ventas;
+                           FRA=ExpÇditions - Vente;
+                           NLD=Verkoopverzendingen;
+                           NOR=Fõlgesedler;
+                           SVE=FîrsÑljningsleveranser];
+                SourceExpr=PostedSalesShipments;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO UnhandledPostedSalesShipt.");
+                            END;
+                             }
+
+    { 1000000000;2;Field  ;
+                AccessByPermission=TableData 112=R;
+                CaptionML=[DAN=Salgsfakturaer;
+                           DEU=Geb. Verkaufsrechnungen;
+                           ENU=Sales Invoices;
+                           ESP=Facturas venta;
+                           FRA=Factures vente;
+                           NLD=Verkoopfacturen;
+                           NOR=Salgsfakturaer;
+                           SVE=FîrsÑljningsfaktura];
+                SourceExpr=PostedSalesInvoice;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO UnhandledPostedSalesInv.");
+                            END;
+                             }
+
+    { 1000000006;2;Field  ;
+                AccessByPermission=TableData 114=R;
+                CaptionML=[DAN=Salgskreditnotaer;
+                           DEU=Geb. Verkaufsgutschriften;
+                           ENU=Sales Credit Memos;
+                           ESP=Abonos venta;
+                           FRA=Avoirs vente;
+                           NLD=Verkoopcreditnota''s;
+                           NOR=Salgskreditnotaer;
+                           SVE=Kreditnotor];
+                SourceExpr=PostedSalesCrMemo;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO Unhandled Posted Cr. Memo");
+                            END;
+                             }
+
+    { 1000000003;2;Field  ;
+                AccessByPermission=TableData 6660=R;
+                CaptionML=[DAN=Bogfõrte returvaremodt.;
+                           DEU=Geb. RÅcksendungen;
+                           ENU=Posted Return Receipts;
+                           ESP=Recepciones de devoluci¢n registradas;
+                           FRA=RÇception retours validÇs;
+                           NLD=Geboekte retourontvangsten;
+                           NOR=Bokfõrte retursedler;
+                           SVE=Bokfîr mottagningskvitton];
+                SourceExpr=ReturnReceipt;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO UnhandledPostedReturnRec.");
+                            END;
+                             }
+
+    { 1160040003;1;Group  ;
+                CaptionML=[DAN=Ubehandlet bogfõrt service;
+                           DEU=Unbehandelte Servicebelege;
+                           ENU=Unhandled Posted Service;
+                           ESP=Servicio registrado sin gestionar;
+                           FRA=Service validÇ non-traitÇ;
+                           NLD=Onafgehandelde geboekte Diensten;
+                           NOR=Ubehandlet Bokfõrt Service;
+                           SVE=Obehandlade bokfîrda servicefakturor];
+                GroupType=CueGroup }
+
+    { 1160040005;2;Field  ;
+                AccessByPermission=TableData 5990=R;
+                CaptionML=[DAN=Serviceleverancer;
+                           DEU=Servicelieferungen;
+                           ENU=Service Shipments;
+                           ESP=Env°os servicio;
+                           FRA=êxpÇditions - Service;
+                           NLD=Serviceverzendingen;
+                           NOR=Service fõlgesedler;
+                           SVE=Serviceleveranser];
+                SourceExpr=ServiceShipments;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO UnhandledPostedServiceShip");
+                            END;
+                             }
+
+    { 1160040004;2;Field  ;
+                AccessByPermission=TableData 5992=R;
+                CaptionML=[DAN=Servicefakturaer;
+                           DEU=Servicerechnungen;
+                           ENU=Service Invoices;
+                           ESP=Facturas servicio;
+                           FRA=Factures service;
+                           NLD=Servicefacturen;
+                           NOR=Service fakturaer;
+                           SVE=Servicefakturor];
+                SourceExpr=ServiceInvoice;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO UnhandledPostedServiceInv.");
+                            END;
+                             }
+
+    { 1160040006;2;Field  ;
+                AccessByPermission=TableData 5994=R;
+                CaptionML=[DAN=Servicekreditnotaer;
+                           DEU=Servicegutschriften;
+                           ENU=Service Credit Memos;
+                           ESP=Abonos servicios;
+                           FRA=Avoirs service;
+                           NLD=Servicecreditnota's;
+                           NOR=Service kreditnotaer;
+                           SVE=Servicekreditnotor];
+                SourceExpr=ServiceCrMemo;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO UnhandledPostedServiceCrM.");
+                            END;
+                             }
+
+    { 1160040007;1;Group  ;
+                CaptionML=[DAN=Ubehandlet finans;
+                           DEU=Unbehandelte Finanzbelege;
+                           ENU=Unhandled Finance;
+                           ESP=Finanzas sin gestionar;
+                           FRA=Finance non-traitÇ;
+                           NLD=Onafgehandeld financieel;
+                           NOR=Ubehandlet Finans;
+                           SVE=Ohanterad finans];
+                GroupType=CueGroup;
+                ActionList=ACTIONS
+                {
+                  { 1160040001;0 ;Action    ;
+                                  AccessByPermission=TableData 18=R;
+                                  CaptionML=[DAN=Kontoudtog;
+                                             DEU=KontoauszÅge;
+                                             ENU=Statements;
+                                             ESP=Extractos;
+                                             FRA=RelevÇs client;
+                                             NLD=Afschriften;
+                                             NOR=Kontoutdrag;
+                                             SVE=Kontoutdrag];
+                                  RunObject=Page 6175284 }
+                }
+                 }
+
+    { 1160040011;2;Field  ;
+                AccessByPermission=TableData 297=R;
+                CaptionML=[DAN=Udstedte rykkere;
+                           DEU=Reg. Mahnungen;
+                           ENU=Issued Reminders;
+                           ESP=Recordatorios emitidos;
+                           FRA=Relances client Çmises;
+                           NLD=Verzonden aanmaningen;
+                           NOR=Utstedte Purringer;
+                           SVE=UtfÑrdade pÜminnelser];
+                SourceExpr=IssuedReminder;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO Unhandled Issued Reminders");
+                            END;
+                             }
+
+    { 1160040008;2;Field  ;
+                AccessByPermission=TableData 304=R;
+                CaptionML=[DAN=Udstedte rentenotaer;
+                           DEU=Reg. Zinsrechnungen;
+                           ENU=Issued Finance Charge Memos;
+                           ESP=Documentos interÇs emitidos;
+                           FRA=Factures intÇràt Çmises;
+                           NLD=Verzonden rentefacturen;
+                           NOR=Utstedte Rentenotaer;
+                           SVE=UtfÑrdade rÑntenoteringar];
+                SourceExpr=IssuedFinChrgMemo;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO UnhandledIss.FinChrgMemos");
+                            END;
+                             }
+
+    { 1160040002;2;Field  ;
+                AccessByPermission=TableData 6175287=R;
+                CaptionML=[DAN=Kontoudtogskladde;
+                           DEU=Auszug Buch.-Blattzeile;
+                           ENU=Statement Journal Lines;
+                           ESP=L°neas diario extracto;
+                           FRA=Lignes journal relevÇ client;
+                           NLD=Afschriftjournaalregels;
+                           NOR=Kontoutdragslinjer;
+                           SVE=Rapport Journalrader];
+                SourceExpr=StatementJournalLines;
+                OnDrillDown=BEGIN
+                              PAGE.RUNMODAL(PAGE::"CDO Customer Statement Journal");
+                            END;
+                             }
+
+    { 1160040009;1;Group  ;
+                Name=EMailQueueGroup;
+                CaptionML=[DAN=Kõer;
+                           DEU=Warteschlangen;
+                           ENU=Queues;
+                           ESP=Colas;
+                           FRA=Files d…attente;
+                           NLD=Wachtrijen;
+                           NOR=Kõ;
+                           SVE=Kîer];
+                GroupType=CueGroup }
+
+    { 1160040010;2;Field  ;
+                AccessByPermission=TableData 6175282=R;
+                CaptionML=[DAN=Dokumentkõ;
+                           DEU=Dokument Warteschlange;
+                           ENU=Document Queue;
+                           ESP=Cola de documentos;
+                           FRA=File d'attente document;
+                           NLD=Documentwachtrij;
+                           NOR=Dokument kõ;
+                           SVE=Dokumentkî];
+                SourceExpr=EMailQueue;
+                OnDrillDown=BEGIN
+                              PAGE.RUN(PAGE::"CDO Queue Entry");
+                            END;
+                             }
+
+    { 1   ;2   ;Field     ;
+                AccessByPermission=TableData 6175305=R;
+                CaptionML=[DAN=Udskriftskõ;
+                           DEU=Druckwarteschlange;
+                           ENU=Print Queue;
+                           ESP=Cola de impresi¢n;
+                           FRA=File d'attente impression;
+                           NLD=Afdrukwachtrij;
+                           NOR=Utskriftskõ;
+                           SVE=Utskriftskî];
+                SourceExpr=PrintQueue;
+                OnDrillDown=BEGIN
+                              PAGE.RUN(PAGE::"CDO Print queue");
+                            END;
+                             }
+
+  }
+  CODE
+  {
+    VAR
+      PageDefaultfilter@1001 : Record 6175292;
+      UnhandledSalesPagesMgt@1000 : Codeunit 6175312;
+      UnhandledServicePagesMgt@1002 : Codeunit 6175314;
+      PerformanceMgt@1004 : Codeunit 6175304;
+      SalesQuote@1005 : Integer;
+      SalesOrder@1006 : Integer;
+      SalesInvoice@1007 : Integer;
+      PostedSalesShipments@1000000002 : Integer;
+      PostedSalesInvoice@1000000001 : Integer;
+      PostedSalesCrMemo@1000000000 : Integer;
+      ReturnReceipt@1000000003 : Integer;
+      IssuedReminder@1000000004 : Integer;
+      IssuedFinChrgMemo@1000000005 : Integer;
+      StatementJournalLines@1160040005 : Integer;
+      ServiceShipments@1160040002 : Integer;
+      ServiceInvoice@1160040001 : Integer;
+      ServiceCrMemo@1160040003 : Integer;
+      EMailQueue@1160040004 : Integer;
+      PrintQueue@1003 : Integer;
+      DemoCompany@1160040000 : Boolean;
+
+    PROCEDURE UpdateCounts@2();
+    BEGIN
+      UnhandledSalesPagesMgt.StopFilterCountAt(1000);
+      PerformanceMgt.TaskBegin;
+
+      // Sales
+      SalesQuote := GetSalesQuotes;
+      SalesOrder := GetSalesOrders;
+      SalesInvoice := GetSalesInvoice;
+      // Posted Sales
+      PostedSalesShipments := GetSalesShipments;
+      PostedSalesInvoice := GetPostedSalesInvoice;
+      PostedSalesCrMemo := GetSalesCrMemo;
+      ReturnReceipt := GetReturnReceipt;
+
+      // Service
+      ServiceShipments := GetServiceShipments;
+      ServiceInvoice := GetServiceInvoice;
+      ServiceCrMemo := GetServiceCrMemo;
+
+      // Queues
+      EMailQueue := GetEMailQueue;
+      PrintQueue := GetPrintQueue;
+
+      // Finance
+      IssuedReminder := GetIssuedReminder;
+      IssuedFinChrgMemo := GetIssuedFinChrgMemo;
+      StatementJournalLines := GetStatementJournalLines;
+
+      PerformanceMgt.TaskEnd;
+    END;
+
+    PROCEDURE GetSalesQuotes@3() : Integer;
+    BEGIN
+      EXIT(GetSalesHeaders(PAGE::"CDO Unhandled Sales Quote"));
+    END;
+
+    PROCEDURE GetSalesOrders@4() ReturnValue : Integer;
+    BEGIN
+      EXIT(GetSalesHeaders(PAGE::"CDO Unhandled Sales Order"));
+    END;
+
+    PROCEDURE GetSalesInvoice@6() ReturnValue : Integer;
+    BEGIN
+      EXIT(GetSalesHeaders(PAGE::"CDO Unhandled Sales Invoice"));
+    END;
+
+    LOCAL PROCEDURE GetSalesHeaders@11(PageNo@1005 : Integer) ReturnValue : Integer;
+    VAR
+      SalesHeader@1000 : Record 36;
+      NewView@1003 : Text;
+      EMailLogFilter@1002 : Text;
+      StatusFilter@1004 : ' ,Open,Released,Pending Approval,Pending Prepayment';
+      OnlyDocWithEMail@1001 : Option;
+    BEGIN
+      IF NOT SalesHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Sales Header Filter');
+
+      NewView := PageDefaultfilter.GetPageView(PageNo,EMailLogFilter,OnlyDocWithEMail);
+      IF NewView = '' THEN BEGIN
+        SalesHeader.SETRANGE(Status,SalesHeader.Status::Released);
+        SalesHeader.SETRANGE("No. Printed",0);
+      END ELSE BEGIN
+        SalesHeader.SETVIEW(NewView);
+        IF SalesHeader.GETFILTER(Status) <> '' THEN
+          StatusFilter := SalesHeader.GETRANGEMIN(Status) + 1;
+        UnhandledSalesPagesMgt.SalesHeaderSetFilters(SalesHeader,SalesHeader.GETFILTER("No. Printed"),EMailLogFilter,StatusFilter,OnlyDocWithEMail);
+      END;
+
+      CASE PageNo OF
+        PAGE::"CDO Unhandled Sales Quote": SalesHeader.SETRANGE("Document Type",SalesHeader."Document Type"::Quote);
+        PAGE::"CDO Unhandled Sales Order": SalesHeader.SETRANGE("Document Type",SalesHeader."Document Type"::Order);
+        PAGE::"CDO Unhandled Sales Invoice": SalesHeader.SETRANGE("Document Type",SalesHeader."Document Type"::Invoice);
+      END;
+
+      PerformanceMgt.EventBegin('Sales Header Count');
+      ReturnValue := SalesHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetSalesShipments@1000000001() ReturnValue : Integer;
+    VAR
+      SalesShipmentHeader@1000000000 : Record 110;
+      NewView@1003 : Text;
+      EMailLogFilter@1001 : Text;
+      OnlyDocWithEMail@1000 : Option;
+    BEGIN
+      IF NOT SalesShipmentHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Sales Shipment Filter');
+      NewView := PageDefaultfilter.GetPageView(PAGE::"CDO UnhandledPostedSalesShipt.",EMailLogFilter,OnlyDocWithEMail);
+      IF NewView = '' THEN
+        SalesShipmentHeader.SETRANGE("No. Printed",0)
+      ELSE BEGIN
+        SalesShipmentHeader.SETVIEW(NewView);
+        UnhandledSalesPagesMgt.SalesShipmentHeaderSetFilters(SalesShipmentHeader,SalesShipmentHeader.GETFILTER("No. Printed"),EMailLogFilter,OnlyDocWithEMail);
+      END;
+      PerformanceMgt.EventBegin('Sales Shipment Count');
+      ReturnValue := SalesShipmentHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetPostedSalesInvoice@1000000002() ReturnValue : Integer;
+    VAR
+      SalesInvoiceHeader@1000000000 : Record 112;
+      NewView@1000 : Text;
+      EMailLogFilter@1001 : Text;
+      ShowEMail@1005 : Boolean;
+      ShowPrint@1004 : Boolean;
+      ShowEDoc@1003 : Boolean;
+    BEGIN
+      IF NOT SalesInvoiceHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Sales Invoice Filter');
+      NewView := PageDefaultfilter.GetPageView2(PAGE::"CDO UnhandledPostedSalesInv.",EMailLogFilter,ShowEMail,ShowPrint,ShowEDoc);
+      IF NewView = '' THEN
+        SalesInvoiceHeader.SETRANGE("No. Printed",0)
+      ELSE BEGIN
+        SalesInvoiceHeader.SETVIEW(NewView);
+        UnhandledSalesPagesMgt.SalesInvHeaderSetFilters(SalesInvoiceHeader,SalesInvoiceHeader.GETFILTER("No. Printed"),EMailLogFilter,ShowEMail,ShowPrint,ShowEDoc);
+      END;
+      PerformanceMgt.EventBegin('Sales Invoice Count');
+      ReturnValue := SalesInvoiceHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetSalesCrMemo@1000000003() ReturnValue : Integer;
+    VAR
+      SalesCrMemoHeader@1000000000 : Record 114;
+      NewView@1003 : Text;
+      EMailLogFilter@1001 : Text;
+      ShowEMail@1005 : Boolean;
+      ShowPrint@1004 : Boolean;
+      ShowEDoc@1002 : Boolean;
+    BEGIN
+      IF NOT SalesCrMemoHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Sales Credit Memo Filter');
+      NewView := PageDefaultfilter.GetPageView2(PAGE::"CDO Unhandled Posted Cr. Memo",EMailLogFilter,ShowEMail,ShowPrint,ShowEDoc);
+      IF NewView = '' THEN
+        SalesCrMemoHeader.SETRANGE("No. Printed",0)
+      ELSE BEGIN
+        SalesCrMemoHeader.SETVIEW(NewView);
+        UnhandledSalesPagesMgt.SalesCrMemoHeaderSetFilters(SalesCrMemoHeader,SalesCrMemoHeader.GETFILTER("No. Printed"),EMailLogFilter,ShowEMail,ShowPrint,ShowEDoc);
+      END;
+      PerformanceMgt.EventBegin('Sales Credit Memo Count');
+      ReturnValue := SalesCrMemoHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetReturnReceipt@1000000004() ReturnValue : Integer;
+    VAR
+      ReturnReceiptHeader@1000000000 : Record 6660;
+      NewView@1003 : Text;
+      EMailLogFilter@1001 : Text;
+      OnlyDocWithEMail@1000 : Option;
+    BEGIN
+      IF NOT ReturnReceiptHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Sales Return Receipt Filter');
+      NewView := PageDefaultfilter.GetPageView(PAGE::"CDO UnhandledPostedReturnRec.",EMailLogFilter,OnlyDocWithEMail);
+      IF NewView = '' THEN
+        ReturnReceiptHeader.SETRANGE("No. Printed",0)
+      ELSE BEGIN
+        ReturnReceiptHeader.SETVIEW(NewView);
+        UnhandledSalesPagesMgt.ReturnReceiptHeaderSetFilters(ReturnReceiptHeader,ReturnReceiptHeader.GETFILTER("No. Printed"),EMailLogFilter,OnlyDocWithEMail);
+      END;
+      PerformanceMgt.EventBegin('Sales Return Receipt Count');
+      ReturnValue := ReturnReceiptHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetIssuedReminder@1000000005() ReturnValue : Integer;
+    VAR
+      IssuedReminderHeader@1000000000 : Record 297;
+      NewView@1003 : Text;
+      EMailLogFilter@1001 : Text;
+      OnlyDocWithEMail@1000 : Option;
+    BEGIN
+      IF NOT IssuedReminderHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Issued Reminder Filter');
+      NewView := PageDefaultfilter.GetPageView(PAGE::"CDO Unhandled Issued Reminders",EMailLogFilter,OnlyDocWithEMail);
+      IF NewView = '' THEN
+        IssuedReminderHeader.SETRANGE("No. Printed",0)
+      ELSE BEGIN
+        IssuedReminderHeader.SETVIEW(NewView);
+        UnhandledSalesPagesMgt.IssuedReminderHeaderSetFilters(IssuedReminderHeader,IssuedReminderHeader.GETFILTER("No. Printed"),EMailLogFilter,OnlyDocWithEMail);
+      END;
+      PerformanceMgt.EventBegin('Issued Reminder Count');
+      ReturnValue := IssuedReminderHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetIssuedFinChrgMemo@1000000006() ReturnValue : Integer;
+    VAR
+      IssuedFinChrgMemoHeader@1000000000 : Record 304;
+      NewView@1003 : Text;
+      EMailLogFilter@1001 : Text;
+      OnlyDocWithEMail@1000 : Option;
+    BEGIN
+      IF NOT IssuedFinChrgMemoHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Issued Fin. Charge Filter');
+      NewView := PageDefaultfilter.GetPageView(PAGE::"CDO UnhandledIss.FinChrgMemos",EMailLogFilter,OnlyDocWithEMail);
+      IF NewView = '' THEN
+        IssuedFinChrgMemoHeader.SETRANGE("No. Printed",0)
+      ELSE BEGIN
+        IssuedFinChrgMemoHeader.SETVIEW(NewView);
+        UnhandledSalesPagesMgt.IssuedFinChargeMemoSetFilters(IssuedFinChrgMemoHeader,IssuedFinChrgMemoHeader.GETFILTER("No. Printed"),EMailLogFilter,OnlyDocWithEMail);
+      END;
+      PerformanceMgt.EventBegin('Issued Fin. Charge Count');
+      ReturnValue := IssuedFinChrgMemoHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetStatementJournalLines@1160040002() ReturnValue : Integer;
+    VAR
+      StatementJournalLine@1160040000 : Record 6175287;
+    BEGIN
+      IF NOT StatementJournalLine.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Statement Journal Count');
+      StatementJournalLine.SETFILTER("Customer No.",'<>%1','');
+      ReturnValue := StatementJournalLine.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetServiceShipments@1160040004() ReturnValue : Integer;
+    VAR
+      ServiceShipmentHeader@1160040000 : Record 5990;
+      NewView@1003 : Text;
+      EMailLogFilter@1001 : Text;
+      OnlyDocWithEMail@1000 : Option;
+    BEGIN
+      IF NOT ServiceShipmentHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Service Shipment Filter');
+      NewView := PageDefaultfilter.GetPageView(PAGE::"CDO UnhandledPostedServiceShip",EMailLogFilter,OnlyDocWithEMail);
+      IF NewView = '' THEN
+        ServiceShipmentHeader.SETRANGE("No. Printed",0)
+      ELSE BEGIN
+        ServiceShipmentHeader.SETVIEW(NewView);
+        UnhandledServicePagesMgt.ServiceShipmentHeaderSetFilters(ServiceShipmentHeader,ServiceShipmentHeader.GETFILTER("No. Printed"),EMailLogFilter,OnlyDocWithEMail);
+      END;
+      PerformanceMgt.EventBegin('Service Shipment Count');
+      ReturnValue := ServiceShipmentHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetServiceInvoice@1160040005() ReturnValue : Integer;
+    VAR
+      ServiceInvHeader@1160040000 : Record 5992;
+      NewView@1003 : Text;
+      EMailLogFilter@1001 : Text;
+      OnlyDocWithEMail@1000 : Option;
+    BEGIN
+      IF NOT ServiceInvHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Service Invoice Filter');
+      NewView := PageDefaultfilter.GetPageView(PAGE::"CDO UnhandledPostedServiceInv.",EMailLogFilter,OnlyDocWithEMail);
+      IF NewView = '' THEN
+        ServiceInvHeader.SETRANGE("No. Printed",0)
+      ELSE BEGIN
+        ServiceInvHeader.SETVIEW(NewView);
+        UnhandledServicePagesMgt.ServiceInvoiceHeaderSetFilters(ServiceInvHeader,ServiceInvHeader.GETFILTER("No. Printed"),EMailLogFilter,OnlyDocWithEMail);
+      END;
+      PerformanceMgt.EventBegin('Service Invoice Count');
+      ReturnValue := ServiceInvHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetServiceCrMemo@1160040006() ReturnValue : Integer;
+    VAR
+      ServiceCrMemoHeader@1160040000 : Record 5994;
+      NewView@1003 : Text;
+      EMailLogFilter@1001 : Text;
+      OnlyDocWithEMail@1000 : Option;
+    BEGIN
+      IF NOT ServiceCrMemoHeader.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Service Credit Memo Filter');
+      NewView := PageDefaultfilter.GetPageView(PAGE::"CDO UnhandledPostedServiceCrM.",EMailLogFilter,OnlyDocWithEMail);
+      IF NewView = '' THEN
+        ServiceCrMemoHeader.SETRANGE("No. Printed",0)
+      ELSE BEGIN
+        ServiceCrMemoHeader.SETVIEW(NewView);
+        UnhandledServicePagesMgt.ServiceCrMemoHeaderSetFilters(ServiceCrMemoHeader,ServiceCrMemoHeader.GETFILTER("No. Printed"),EMailLogFilter,OnlyDocWithEMail);
+      END;
+      PerformanceMgt.EventBegin('Service Credit Memo Count');
+      ReturnValue := ServiceCrMemoHeader.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetEMailQueue@1160040007() ReturnValue : Integer;
+    VAR
+      DOQueueEntry@1160040000 : Record 6175282;
+    BEGIN
+      IF NOT DOQueueEntry.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('E-Mail Queue Count');
+      ReturnValue := DOQueueEntry.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    PROCEDURE GetPrintQueue@1() ReturnValue : Integer;
+    VAR
+      DOPrintDocument@1000 : Record 6175305;
+    BEGIN
+      IF NOT DOPrintDocument.READPERMISSION THEN
+        EXIT;
+      PerformanceMgt.EventBegin('Print Queue Count');
+      ReturnValue := DOPrintDocument.COUNT;
+      PerformanceMgt.EventEnd;
+    END;
+
+    LOCAL PROCEDURE GetShowSalesGroup@7() : Boolean;
+    VAR
+      SalesHeader@1000 : Record 36;
+    BEGIN
+      IF NOT SalesHeader.READPERMISSION THEN
+        EXIT(FALSE);
+      EXIT(NOT SalesHeader.ISEMPTY);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

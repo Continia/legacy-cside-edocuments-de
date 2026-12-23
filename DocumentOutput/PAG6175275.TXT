@@ -1,0 +1,343 @@
+OBJECT Page 6175275 CDO E-MailTemplateMergeFields
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=11:23:54;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email skabelon flettefelter;
+               DEU=E-Mail-Vorlage Seriendruckfelder;
+               ENU=E-Mail Template Merge Field;
+               ESP=Campo plantilla correo electr¢nico;
+               FRA=Champ fusion modäle e-mail;
+               NLD=E-mailsjabloon samenvoegveld;
+               NOR=E-post mal flettefelt;
+               SVE=E-Post mall slÜ samman fÑlt];
+    SourceTable=Table6175275;
+    DataCaptionFields=E-Mail Template Code;
+    PageType=List;
+    OnAfterGetRecord=BEGIN
+                       TableNoName := GetTableNoName;
+                       FieldNoName := GetFieldNoName;
+                     END;
+
+    OnNewRecord=BEGIN
+                  InitFields;
+                END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           UpdatePageVariables;
+                         END;
+
+  }
+  CONTROLS
+  {
+    { 1900000001;0;Container;
+                ContainerType=ContentArea }
+
+    { 1000000000;1;Group  ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 1000000001;2;Field  ;
+                Name=1000000001;
+                ToolTipML=[DAN=Angiver den kode, der relaterer til tabellen Email skabelon.;
+                           DEU=Gibt den Code an, der sich auf die E-Mail-Vorlagentabelle bezieht.;
+                           ENU=Specifies the code that relates to the E-Mail Template table.;
+                           ESP=Especifica el c¢digo que relaciona con la tabla de plantillas de correo electr¢nico.;
+                           FRA=SpÇcifie le code qui se rapporte Ö la table Modäle e-mail.;
+                           NLD=Specificeert de code die betrekking heeft op de E-mailsjabloontabel.;
+                           NOR=Angir koden som er relatert til tabellen for e-postmal.;
+                           SVE=Anger koden som Ñr relaterad till tabellen fîr e-postmall.];
+                SourceExpr="E-Mail Template Code";
+                Visible=FALSE }
+
+    { 1000000003;2;Field  ;
+                Name=1000000003;
+                ToolTipML=[DAN=Angiver et unikt nummer for flettefeltet.;
+                           DEU=Gibt eine eindeutige Nummer fÅr das Seriendruckfeld an.;
+                           ENU=Specifies a unique number for the merge field.;
+                           ESP=Especifica un n£mero £nico para el campo de fusi¢n.;
+                           FRA=SpÇcifie un numÇro unique pour le champ de fusion.;
+                           NLD=Specificeert een uniek nummer voor het Samenvoegveld.;
+                           NOR=Angir et unikt nummer for flettefeltet.;
+                           SVE=Anger ett unikt nummer fîr sammanslagningsfÑltet.];
+                SourceExpr=Number }
+
+    { 1000000005;2;Field  ;
+                Name=1000000005;
+                ToolTipML=[DAN=Angiver en kort beskrivelse af flettefeltet.;
+                           DEU=Gibt eine kurze Beschreibung des Seriendruckfelds an.;
+                           ENU=Specifies a short description of the Merge Field.;
+                           ESP=Especifica una breve descripci¢n del campo de fusi¢n.;
+                           FRA=SpÇcifie une description bräve du champ de fusion.;
+                           NLD=Specificeert een korte beschrijving van het Samenvoegveld.;
+                           NOR=Angir en kort beskrivelse av flettefeltet.;
+                           SVE=Anger en kort beskrivning av sammanfogningsfÑltet.];
+                SourceExpr=Description }
+
+    { 1000000020;2;Field  ;
+                Name=1000000020;
+                ToolTipML=[DAN=Angiver feltets type. Tekst: Normal tekst. Hyperlink: Opretter et html-hyperlink. Link til email-adresse: Opretter et html email link.;
+                           DEU=Gibt den Typ des Felds an. Text: Normaler Text. Hyperlink: Erstellt einen HTML-Hyperlink. Link zur E-Mail-Adresse: Erstellt einen HTML-E-Mail-Link.;
+                           ENU=Specifies the type of the field. Text: Normal text. Hyperlink: Creates a html hyperlink. Link to email address: Creates a html email link.;
+                           ESP=Especifica el tipo de campo. Texto: Texto normal. Hiperv°nculo: crea un hiperv°nculo html. Enlace a direcci¢n de eMail: crea un enlace de correo electr¢nico html.;
+                           FRA=SpÇcifie le type du champ. Texte : Texte normal. Lien hypertexte : CrÇe un lien hypertexte html. Lien vers adresse e-mailˇ: crÇe un lien html vers l'e-mail.;
+                           NLD=Specificeert het type van het veld. Tekst: Normale tekst. Hyperlink: Creâert een html-hyperlink. Link naar e-mailadres: Creâert een html e-maillink.;
+                           NOR=Angir feltets type. Tekst: Normal tekst. Hyperkobling: Oppretter en html hyperkobling. Link til e-postadresse: Oppretter en html e-postkobling.;
+                           SVE=Anger typen av fÑlt. Text: Normal text. HyperlÑnk: Skapar en html-hyperlÑnk. LÑnk till e-postadress: Skapar en html-e-postlÑnk.];
+                SourceExpr=Type;
+                OnValidate=BEGIN
+                             UpdatePageVariables;
+                           END;
+                            }
+
+    { 1000000007;2;Field  ;
+                Name=1000000007;
+                ToolTipML=[DAN=Angiver, hvor flettefeltvërdien skal hentes fra. Tabel: Bruges til at hente en feltvërdi fra den fõrste tabel i rapporten. Opsëtningstabel: Bruges til at hente en feltvërdi fra en tabel med kun en post, normalt opsëtningstabeller. Email-kontakt (fõrs;
+                           DEU=WÑhlen Sie aus, woher Sie den Wert des Seriendruckfelds erhalten mîchten. Tabelle: Wird verwendet, um einen Feldwert aus der ersten Tabelle im Bericht zu erhalten. Einrichtungstabelle: Wird verwendet, um einen Feldwert aus einer Tabelle mit nur einem;
+                           ENU=Specifies where to get the merge field value from. Table: Used to get a field value from the first table in the report. Setup Table: Used to get a field value from a table with only one record, usually setup tables. E-Mail Contact (First Contact in To): If contacts are used in the E-Mail Recipient table, this option can be used to find a field value from the Contacts table. Sales Person (From User Setup): Used to find the field value from the Sales person table. Employee (Link via Salesperson and User Setup): Used to find the field value from the Employee table. UserID: Gets the User ID of the current user. Company Name: Gets the Company Name. Codeunit: Use a Codeunit to find specific values with Codeunit Parameter.;
+                           ESP=Especifica de d¢nde obtener el valor del campo de fusi¢n. Tabla: se utiliza para obtener un valor de campo de la primera tabla del informe. Tabla de configuraci¢n: se utiliza para obtener un valor de campo de una tabla con un solo registro, generalme;
+                           FRA=SpÇcifie d'oó obtenir la valeur du champ de fusion. Tableˇ: utilisÇe pour obtenir une valeur de champ Ö partir de la premiäre table du rapport. Table paramätresˇ: utilisÇe pour obtenir une valeur de champ Ö partir d'une table avec un seul enregistrem;
+                           NLD="Specificeert waar de waarde van het samenvoegveld vandaan moet worden gehaald. Tabel: wordt gebruikt om een veldwaarde op te halen uit de eerste tabel in het rapport. Instellingen tabel: wordt gebruikt om een veldwaarde op te halen uit een tabel met ";
+                           NOR=Angir hvor verdien for flettefelt skal hentes fra. Tabell: Brukes for Ü hente en feltverdi fra den fõrste tabellen i rapporten. Oppsetttabell: Brukes for Ü hente en feltverdi fra en tabell med bare Çn post, vanligvis oppsetttabeller. E-postkontakt (f;
+                           SVE=Anger var vÑrdet fîr sammanslagningsfÑltet ska hÑmtas ifrÜn. Tabell: AnvÑnds fîr att fÜ ett fÑltvÑrde frÜn den fîrsta tabellen i rapporten. InstÑllningstabell: AnvÑnds fîr att hÑmta ett fÑltvÑrde frÜn en tabell med endast en post, vanligtvis instÑlln];
+                SourceExpr="Get Field From";
+                OnValidate=BEGIN
+                             UpdatePageVariables;
+                           END;
+                            }
+
+    { 1000000002;2;Field  ;
+                Name=GetFromTable;
+                CaptionML=[DAN=Hent fra tabel;
+                           DEU=VerknÅpfung mit Tabelle;
+                           ENU=Get From Table;
+                           ESP=Obtener desde tabla;
+                           FRA=Obtenir de table;
+                           NLD=Haal van tabel;
+                           NOR=Hent fra tabell;
+                           SVE=HÑmta frÜn Tabell];
+                SourceExpr=TableNoName;
+                Editable=GetFromTableEditable;
+                OnValidate=BEGIN
+                             IF EVALUATE(i,TableNoName) OR (TableNoName = '') THEN BEGIN
+                               IF TableNoName = '' THEN
+                                 i := 0;
+                               IF i > 0 THEN
+                                 AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Table,i);
+                               //VALIDATE("Get From Table No.",i); // Strange error in W116.00.00
+                               "Get From Table No." := i;
+                             END;
+                             TableNoName := GetTableNoName;
+                           END;
+
+                OnLookup=BEGIN
+                           AllObjWithCaption.SETRANGE("Object Type",AllObjWithCaption."Object Type"::Table);
+                           AllObjWithCaption."Object ID" := "Get From Table No.";
+                           IF PAGE.RUNMODAL(PAGE::"CDO NAV Objects",AllObjWithCaption) = ACTION::LookupOK THEN BEGIN
+                             VALIDATE("Get From Table No.",AllObjWithCaption."Object ID");
+                             TableNoName := GetTableNoName;
+                           END;
+                         END;
+                          }
+
+    { 1000000009;2;Field  ;
+                Name=1000000009;
+                ToolTipML=[DAN=Angiver det tabelnummer, som feltvërdien skal hentes fra.;
+                           DEU=Gibt die Tabellennummer an, von der Sie den Wert des Seriendruckfelds haben mîchten.;
+                           ENU=Specifies the table number to merge the field value from.;
+                           ESP=Especifica el n£mero de tabla desde el que fusionar el valor del campo.;
+                           FRA=SpÇcifie le numÇro de la table depuis laquelle fusionner la valeur du champ.;
+                           NLD=Specificeert het tabelnummer waaruit de veldwaarde moet worden samengevoegd.;
+                           NOR=Angir tabellnummeret som feltverdien skal slÜs sammen fra.;
+                           SVE=Anger tabellnumret att slÜ samman fÑltvÑrdet frÜn.];
+                SourceExpr="Get From Table No.";
+                Visible=FALSE;
+                Editable=GetFromTableEditable;
+                LookupPageID=CDO NAV Objects }
+
+    { 1000000016;2;Field  ;
+                Name=1000000016;
+                ToolTipML=[DAN=Angiver navnet pÜ den tabel, der er valgt i Hent fra tabelnr.;
+                           DEU=Gibt den Namen der Tabelle an, die in VerknÅpfung mit Tabellennr. ausgewÑhlt wurde.;
+                           ENU=Specifies the name of the table selected in Get From Table No.;
+                           ESP=Especifica el nombre de la tabla seleccionada en Obtener desde No. tabla.;
+                           FRA=SpÇcifie le nom de la table sÇlectionnÇe dans Obtenir de n¯ table.;
+                           NLD=Specificeert de naam van de tabel die is geselecteerd in Veld ophalen van.;
+                           NOR=Angir navnet pÜ tabellen valgt i Hent fra tabell nr.;
+                           SVE=Anger namnet pÜ tabellen som valts i HÑmta frÜn tabell nr.];
+                SourceExpr="Get From Table Name";
+                Visible=FALSE;
+                DrillDownPageID=Table Objects }
+
+    { 1   ;2   ;Field     ;
+                Name=FromFieldTableArray;
+                CaptionML=[DAN=Hent fra felt;
+                           DEU=VerknÅpfung mit Feld;
+                           ENU=Get From Field;
+                           ESP=Obtener desde campo;
+                           FRA=Obtenir du champ;
+                           NLD=Haal van veld;
+                           NOR=Hent fra felt;
+                           SVE=HÑmta frÜn FÑlt];
+                SourceExpr=ShowValueFromTableFieldArray;
+                Editable=FALSE;
+                OnAssistEdit=BEGIN
+                               ValueFromTableFieldArrayAssistEdit;
+                               MODIFY;
+                             END;
+                              }
+
+    { 1000000011;2;Field  ;
+                Name=1000000011;
+                ToolTipML=[DAN=Angiver det feltnummer, som feltvërdien skal hentes fra.;
+                           DEU=Gibt die Feldnummer an, aus der der Seriendruckfeldwert zusammengefÅhrt werden soll.;
+                           ENU=Specifies the field number to merge field value from.;
+                           ESP=Especifica el n£mero de campo desde el que fusionar el valor del campo.;
+                           FRA=SpÇcifie le numÇro du champ Ö partir duquel fusionner la valeur du champ.;
+                           NLD=Specificeert het veldnummer waaruit de veldwaarde moet worden samengevoegd.;
+                           NOR=Angir feltnummeret som feltverdien skal slÜs sammen fra.;
+                           SVE=Anger fÑltnumret att slÜ samman fÑltvÑrdet frÜn.];
+                SourceExpr="Get From Field No.";
+                Visible=FALSE;
+                LookupPageID=CDO Field List }
+
+    { 1000000018;2;Field  ;
+                Name=1000000018;
+                ToolTipML=[DAN=Angiver navnet pÜ det felt, der er valgt i Hent fra feltnr.;
+                           DEU=Gibt den Namen des Felds an, dass in VerknÅpfung mit Feld ausgewÑhlt wurde.;
+                           ENU=Specifies the name of the field selected in Get From Field No.;
+                           ESP=Especifica el nombre del campo seleccionado en Obtener desde No. campo.;
+                           FRA=SpÇcifie le nom du champ sÇlectionnÇ dans Obtenir de n¯ table.;
+                           NLD=Specificeert de naam van het veld dat is geselecteerd in Veld ophalen van.;
+                           NOR=Angir navnet pÜ feltet valgt i Hent fra felt nr.;
+                           SVE=Anger namnet pÜ fÑltet som valts i HÑmta frÜn fÑltnr.];
+                SourceExpr="Get From Field Name";
+                Visible=FALSE;
+                DrillDownPageID=CDO Field List }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                ToolTipML=[DAN=Angiver, hvordan vërdien skal formateres. Format String er en del af C/AL og AL sproget for Business Central.;
+                           DEU=Gibt an, wie der Wert formatiert werden soll. Format-String ist Teil der C/AL und AL-Sprache fÅr Business Central.;
+                           ENU=Specifies how to format the value. Format String is part of the C/AL and AL language for Business Central.;
+                           ESP=Especifica c¢mo formatear el valor. Cadena Formato es parte del lenguaje C/AL y AL para Business Central.;
+                           FRA=SpÇcifie comment formater la valeur. La chaåne de format fait partie du langage C/AL et AL pour Business Central.;
+                           NLD=Specificeert hoe de waarde moet worden opgemaakt. Format String maakt deel uit van de C/AL- en AL-taal voor Business Central.;
+                           NOR=Angir hvordan verdien skal formateres. Format String er en del av C/AL- og AL-sprÜket for Business Central.;
+                           SVE=Anger hur vÑrdet ska formateras. Format String Ñr en del av C/AL- och AL-sprÜket fîr Business Central.];
+                SourceExpr="Format String" }
+
+    { 1000000008;2;Field  ;
+                Name=1000000008;
+                ToolTipML=[DAN=Angiver hyperlinkets webadresse. Du kan bruge %1 til at sëtte den til den fundne adresse.;
+                           DEU=Gibt die Webadresse des Hyperlinks an. Sie kînnen %1 verwenden, um es auf den gefundenen Wert zu setzen.;
+                           ENU=Specifies the web address of the hyperlink. You can use %1 to set it to the value found.;
+                           ESP=Especifica la direcci¢n web del hiperv°nculo. Puede usar %1 para establecerlo al valor encontrado.;
+                           FRA=SpÇcifie l'adresse web du lien hypertexte. Vous pouvez utiliser %1 pour le dÇfinir Ö la valeur trouvÇe.;
+                           NLD=Specificeert het webadres van de hyperlink. U kunt %1 gebruiken om deze in te stellen op de gevonden waarde.;
+                           NOR=Angir webadressen til hyperkoblingen. Du kan bruke %1 for Ü sette den til verdien funnet.;
+                           SVE=Anger hyperlÑnkens webbadress. Du kan anvÑnda %1 fîr att stÑlla in det till det vÑrde som hittades.];
+                SourceExpr="Web Address" }
+
+    { 1000000006;2;Field  ;
+                Name=1000000006;
+                ToolTipML=[DAN=Angiver den tekst, der skal vises for hyperlinket. Du kan bruge %1 til at indstille den til den fundne adresse.;
+                           DEU=Bestimmt den Text, der fÅr den Hyperlink angezeigt werden soll. Sie kînnen %1 verwenden, um ihn auf den gefundenen Wert zu setzen.;
+                           ENU=Specifies the text to display for the hyperlink. You can use %1 to set it to the value found.;
+                           ESP=Especifica el texto que se mostrar† para el hiperv°nculo. Puede usar %1 para establecerlo en el valor encontrado.;
+                           FRA=SpÇcifie le texte Ö afficher pour le lien hypertexte. Vous pouvez utiliser %1 pour le dÇfinir sur la valeur trouvÇe.;
+                           NLD=Specificeert de tekst die moet worden weergegeven voor de hyperlink. U kunt %1 gebruiken om deze in te stellen op de gevonden waarde.;
+                           NOR=Angir teksten som skal vises for hyperkoblingen. Du kan bruke %1 for Ü sette den til verdien funnet.;
+                           SVE=Anger texten som ska visas fîr hyperlÑnken. Du kan anvÑnda %1 fîr att stÑlla in det till det vÑrde som hittades.];
+                SourceExpr="Show Text";
+                OnAssistEdit=BEGIN
+                               ShowMLText();
+                             END;
+                              }
+
+    { 2   ;2   ;Field     ;
+                Name=2;
+                ToolTipML=[DAN=Angiver bredden pÜ billedet. Dette bruges kun, hvis felttypen for flettefeltet er Blob, Media eller Media Set.;
+                           DEU=Gibt die Breite des Bildes an. Dies wird nur verwendet, wenn der Typ des Merge Feldes Blob, Media oder Media Set ist.;
+                           ENU=Specifies the width of a picture. This is only used if the field type of the merge field is Blob, Media or Media Set.;
+                           ESP=Especifica el ancho de una imagen. Esto solo se usa si el tipo de campo del campo de fusi¢n es Blob, Media o Media Set.;
+                           FRA=SpÇcifie la largeur d'une image. Ceci n'est utilisÇ que si le type de champ du champ de fusion est Blob, Media ou Media Set.;
+                           NLD=Specificeert de breedte van een afbeelding. Dit wordt alleen gebruikt als het veldtype van het samenvoegveld Blob, Media of Media Set is.;
+                           NOR=Angir bredden pÜ et bilde. Dette brukes kun hvis felttypen for flettefeltet er Blob, Media eller Media Set.;
+                           SVE=Anger bredden pÜ en bild. Detta anvÑnds endast om fÑlttypen fîr sammanslagningsfÑltet Ñr Blob, Media eller Media Set.];
+                SourceExpr=Width }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                ToolTipML=[DAN=Angiver hõjden af billedet. Dette bruges kun, hvis felttypen for flettefeltet er Blob, Media eller Media Set.;
+                           DEU=Gibt die Hîhe des Bildes an. Dies wird nur verwendet, wenn der Typ des Merge Feldes Blob, Media oder Media Set ist.;
+                           ENU=Specifies the height of a picture. This is only used if the field type of the merge field is Blob, Media or Media Set.;
+                           ESP=Especifica el alto de una imagen. Esto solo se usa si el tipo de campo del campo de fusi¢n es Blob, Media o Media Set.;
+                           FRA=SpÇcifie la hauteur d'une image. Ceci n'est utilisÇ que si le type de champ du champ de fusion est Blob, Media ou Media Set.;
+                           NLD=Specificeert de hoogte van een afbeelding. Dit wordt alleen gebruikt als het veldtype van het samenvoegveld Blob, Media of Media Set is.;
+                           NOR=Angir hõyden pÜ et bilde. Dette brukes kun hvis felttypen for flettefeltet er Blob, Media eller Media Set.;
+                           SVE=Anger hîjden pÜ en bild. Detta anvÑnds endast om fÑlttypen fîr sammanslagningsfÑltet Ñr Blob, Media eller Media Set.];
+                SourceExpr=Height }
+
+    { 1000000026;2;Field  ;
+                Name=1000000026;
+                ToolTipML=[DAN=Angiver kodeenheds id, hvis Hent felt fra er indstillet til Codeunit. Standard flettefelter i Document Output bruger codeunit 6175282 Merge Field Value Finder.;
+                           DEU=Gibt die Codeunit-ID an, wenn "Feld verknÅpfen mit" fÅr Codeunit eingerichtet ist. Standard-Seriendruckfelder in Document Output verwenden Codeunit 6175282 Merge Field Value Finder.;
+                           ENU=Specifies the Codeunit ID if Get Field From is set to Codeunit. Standard merge fields in Document Output use codeunit 6175282 Merge Field Value Finder.;
+                           ESP=Especifica el ID de codeunit si Obtener campo desde est† establecido en codeunit. Los campos de fusi¢n est†ndar en Document Output usan la codeunit 6175282 Merge Field Value Finder.;
+                           FRA=SpÇcifie le Codeunit ID si Obtenir de n¯ table est dÇfini Ö Codeunit. Les champs de fusion standard dans Document Output utilisent codeunit 6175282 Merge Field Value Finder.;
+                           NLD=Specificeert de Codeunit-ID als Veld ophalen van is ingesteld op Codeunit. Standaard samenvoegvelden in Document Output gebruiken codeunit 6175282 Merge Field Value Finder.;
+                           NOR=Angir Codeunit-ID hvis Hent Felt Fra er satt til Codeunit. Standard flettefelt i Document Output bruker codeunit 6175282 Merge Field Value Finder.;
+                           SVE=Anger kodenhets-ID om Get Field From Ñr instÑllt pÜ Codeunit. StandardsammanfogningsfÑlt i Document Output anvÑnd codeunit 6175282 Merge Field Value Finder.];
+                SourceExpr="Codeunit ID";
+                Editable=CodeunitEditable;
+                LookupPageID=CDO NAV Objects }
+
+    { 1160040000;2;Field  ;
+                Name=1160040000;
+                ToolTipML=[DAN=Angiver den parameter, der bruges til at finde en specifik vërdi i en kodeenheden, der er angivet i kodeenheds id.;
+                           DEU=Gibt den Parameter an, der zum Suchen des Werts in der in Codeunit-ID angegebenen Codeunit verwendet wird.;
+                           ENU=Specifies the parameter used to find a specific value in the codeunit specified in Codeunit ID.;
+                           ESP=Especifica el par†metro utilizado para encontrar un valor espec°fico en la codeunit especificada en ID codeunit.;
+                           FRA=SpÇcifie le paramätre utilisÇ pour rechercher une valeur spÇcifique dans le codeunit spÇcifiÇe dans Codeunit ID.;
+                           NLD=Specificeert de parameter die wordt gebruikt om een specifieke waarde te vinden in de codeunit die is opgegeven in Codeunit ID.;
+                           NOR=Angir parameteren som brukes til Ü finne en bestemt verdi i kodeenheten spesifisert i Codeunit-ID.;
+                           SVE=Anger parametern som anvÑnds fîr att hitta ett specifikt vÑrde i kodenheten som anges i kodenhets-ID.];
+                SourceExpr="Codeunit Parameter";
+                Editable=CodeunitEditable }
+
+  }
+  CODE
+  {
+    VAR
+      AllObjWithCaption@1000000003 : Record 2000000058;
+      Field@1000000004 : Record 2000000041;
+      TableNoName@1000000000 : Text[1024];
+      FieldNoName@1000000001 : Text[1024];
+      i@1000000002 : Integer;
+      GetFromTableEditable@1000 : Boolean;
+      GetFromFieldEditable@1001 : Boolean;
+      CodeunitEditable@1002 : Boolean;
+
+    [External]
+    PROCEDURE UpdatePageVariables@2();
+    BEGIN
+      TableNoName := GetTableNoName;
+      FieldNoName := GetFieldNoName;
+
+      GetFromTableEditable := IsGetFromTableEditable;
+      GetFromFieldEditable := IsGetFromFieldEditable;
+
+      CodeunitEditable := "Get Field From" = "Get Field From"::Codeunit;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

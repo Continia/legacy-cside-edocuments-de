@@ -1,0 +1,467 @@
+OBJECT Page 6175450 CDO Assist. Aut. Statement Upg
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-09-24;
+    Time=15:09:55;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6175285=r,
+                TableData 6175325=rimd,
+                TableData 6175326=rimd,
+                TableData 6175327=rimd;
+    CaptionML=[DAN=Opgrader til udvidede automatiske dokumenter;
+               DEU=Upgrade auf erweiterte automatische KontoauszÅge;
+               ENU=Upgrade to Enchanced Automatic Statements;
+               ESP=Actualizaci¢n a Extractos Autom†ticos Mejorados;
+               FRA=Mise Ö niveau vers les RelevÇs automatiques avancÇs;
+               NLD=Upgrade naar Verbeterde automatische statements];
+    ApplicationArea=#All;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    PageType=NavigatePage;
+    UsageCategory=Administration;
+    OnInit=BEGIN
+             LoadTopBanners();
+           END;
+
+    OnOpenPage=VAR
+                 ConfirmMgt@1000 : Codeunit 27;
+                 ConfirmUpgradeDoneMsg@1001 : TextConst 'ENU=The upgrade for Enhanced Automatic Statements has already been completed. Do you want to start over?';
+               BEGIN
+                 IF UpgradeTag.HasUpgradeTag('ContiniaCDO-AutStatementUpgrade') THEN
+                   SkipUpgradeTagCheck := TRUE;
+
+                 Step := Step::Start;
+                 EnableControls();
+                 AutStatementUpgradeMgt.GetUpgradeData(TempAutPeriodStatement, TempAutDueDateStatement, TempAutDocument);
+
+                 SkipStep[Step::Step2 + 1] := TempAutPeriodStatement.ISEMPTY();
+                 SkipStep[Step::Step3 + 1] := TempAutDueDateStatement.ISEMPTY();
+                 SkipStep[Step::Step4 + 1] := TempAutDocument.ISEMPTY();
+
+                 CurrPage.PeriodStatementSubform.PAGE.SetSourceData(TempAutPeriodStatement);
+                 CurrPage.DueDateStatementSubform.PAGE.SetSourceData(TempAutDueDateStatement);
+                 CurrPage.DocumentSubform.PAGE.SetSourceData(TempAutDocument);
+
+                 UpgradeApplied := FALSE;
+               END;
+
+    OnQueryClosePage=VAR
+                       ConfirmMgt@1000 : Codeunit 27;
+                       ConfirmPageClosingMsg@1001 : TextConst 'ENU=Do you want to close the page without completing the upgrade? All progress will be lost.';
+                       EventHandler@1003 : Codeunit 6175317;
+                       FeatureMgt@1004 : Codeunit 6192865;
+                     BEGIN
+                       IF (CloseAction = ACTION::OK) AND NOT UpgradeApplied THEN
+                         BEGIN
+                           IF NOT ConfirmMgt.ConfirmProcess(ConfirmPageClosingMsg, FALSE) THEN
+                             EXIT(FALSE);
+                           FeatureMgt.DisableFeature(EventHandler.GetProductCode(), 'AUTSTATEMENT');
+                         END;
+
+                       EXIT(TRUE);
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 25      ;    ;ActionContainer;
+                      Name=Processing;
+                      ActionContainerType=ActionItems }
+      { 26      ;1   ;Action    ;
+                      Name=ActionBack;
+                      CaptionML=[DAN=Tilbage;
+                                 DEU=ZurÅck;
+                                 ENU=Back;
+                                 ESP=Atr†s;
+                                 FRA=Retour;
+                                 NLD=Terug;
+                                 NOR=Tilbake;
+                                 SVE=Tillbaka];
+                      ApplicationArea=#All;
+                      Enabled=BackActionEnabled;
+                      InFooterBar=Yes;
+                      Image=PreviousRecord;
+                      OnAction=BEGIN
+                                 NextStep(TRUE);
+                               END;
+                                }
+      { 27      ;1   ;Action    ;
+                      Name=ActionNext;
+                      CaptionML=[DAN=Nëste;
+                                 DEU=Weiter;
+                                 ENU=Next;
+                                 ESP=Siguiente;
+                                 FRA=Suivant;
+                                 NLD=Volgende;
+                                 NOR=Neste;
+                                 SVE=NÑsta];
+                      ApplicationArea=#All;
+                      Enabled=NextActionEnabled;
+                      InFooterBar=Yes;
+                      Image=NextRecord;
+                      OnAction=BEGIN
+                                 NextStep(FALSE);
+                               END;
+                                }
+      { 28      ;1   ;Action    ;
+                      Name=ActionFinish;
+                      CaptionML=[DAN=Afslut;
+                                 DEU=Beenden;
+                                 ENU=Finish;
+                                 ESP=Finalizar;
+                                 FRA=Terminer;
+                                 NLD=Voltooien;
+                                 NOR=Ferdig;
+                                 SVE=Avsluta];
+                      ApplicationArea=#All;
+                      Enabled=FinishActionEnabled;
+                      InFooterBar=Yes;
+                      Image=Approve;
+                      OnAction=BEGIN
+                                 FinishAction();
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;    ;Container ;
+                Name=Content;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=StandardBanner;
+                Visible=TopBannerVisible and not FinishActionEnabled;
+                Editable=FALSE;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 3   ;2   ;Field     ;
+                Name=MediaResourcesStandard;
+                ApplicationArea=#All;
+                SourceExpr=MediaResourcesStandard."Media Reference";
+                Editable=FALSE;
+                ShowCaption=No }
+
+    { 4   ;1   ;Group     ;
+                Name=FinishedBanner;
+                Visible=TopBannerVisible and FinishActionEnabled;
+                Editable=FALSE;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 5   ;2   ;Field     ;
+                Name=MediaResourcesDone;
+                ApplicationArea=#All;
+                SourceExpr=MediaResourcesDone."Media Reference";
+                Editable=FALSE;
+                ShowCaption=No }
+
+    { 6   ;1   ;Group     ;
+                Name=StepStart;
+                Visible=StepStartVisible;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 7   ;2   ;Group     ;
+                Name=Welcome;
+                CaptionML=[DAN=Velkommen til opgraderingsguiden for udvidede automatiske dokumenter.;
+                           DEU=Willkommen beim Upgrade-Assistenten fÅr verbesserte automatische KontoauszÅge.;
+                           ENU=Welcome to the upgrade guide for Enchanced Automatic Statements.;
+                           ESP=Bienvenido a la gu°a de actualizaci¢n para extractos autom†ticos mejorados.;
+                           FRA=Bienvenue dans le guide de mise Ö niveau des relevÇs automatiques avancÇs.;
+                           NLD=Welkom bij de upgradehandleiding voor verbeterde automatische statements/Afschriften.];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Denne guide vil hjëlpe dig med at opgradere dine eksisterende automatiske kontoudtog til den udvidede version.;
+                                     DEU=Dieser Assistent hilft Ihnen dabei, Ihre vorhandenen automatischen KontoauszÅge auf die verbesserte Version zu aktualisieren.;
+                                     ENU=This guide will help you upgrade your existing automatic statements to the enchanced version.;
+                                     ESP=Esta gu°a le ayudar† a actualizar sus estados de cuenta autom†ticos existentes a la versi¢n mejorada.;
+                                     FRA=Ce guide vous aidera Ö mettre Ö niveau vos relevÇs automatiques existants vers la version avancÇe.;
+                                     NLD=Deze gids helpt u bij het upgraden van uw bestaande automatische afschriften naar de verbeterde versie.] }
+
+    { 8   ;2   ;Group     ;
+                Name=LetsGo;
+                CaptionML=[DAN=Lad os komme i gang!;
+                           DEU=Auf geht es!;
+                           ENU=Let's go!;
+                           ESP=≠Vamos!;
+                           FRA=C'est parti !;
+                           NLD=Laten we beginnen!;
+                           SVE=Nu kîr vi!];
+                GroupType=Group;
+                InstructionalTextML=[DAN=For at starte opgraderingen, vëlg Nëste.;
+                                     DEU=Um das Upgrade zu starten, wÑhlen Sie Weiter.;
+                                     ENU=To start the upgrade, choose Next.;
+                                     ESP=Para comenzar la actualizaci¢n, seleccione Siguiente.;
+                                     FRA=Pour dÇmarrer la mise Ö niveau, cliquez sur Suivant.;
+                                     NLD=Om de upgrade te starten, kiest u Volgende.] }
+
+    { 9   ;1   ;Group     ;
+                Name=Step2;
+                Visible=Step2Visible;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 10  ;2   ;Group     ;
+                Name=UpgradePeriodStatement;
+                CaptionML=[DAN=Konfigurer Automatisk periode kontoudtog;
+                           DEU=Automatische periodische KontoauszÅge einrichten;
+                           ENU=Set up Automatic Period Statement;
+                           ESP=Configurar Extracto autom†tico periodo;
+                           FRA=Configurer le RelevÇ automatique de pÇriode;
+                           NLD=Automatische weergave van de periode instellen];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Vi har konverteret den gamle automatiske periodeopsëtning for dig. GennemgÜ venligst indstillingerne og foretage eventuelt de nõdvendige ëndringer.;
+                                     DEU=Wir haben die alte Einrichtung der automatischen periodischen KontoauszÅge fÅr Sie konvertiert. Bitte ÅberprÅfen Sie die Einstellungen und nehmen Sie die erforderlichen énderungen vor.;
+                                     ENU=We have converted the old automatic period statement setup for you. Please review the settings and make any necessary changes.;
+                                     ESP=Hemos transformado la antigua configuraci¢n de extracto autom†tico de per°odos para usted. Revise la configuraci¢n y realice los cambios necesarios.;
+                                     FRA=Nous avons converti l'ancienne configuration de relevÇ automatique pÇriodique pour vous. Veuillez vÇrifier les paramätres et apporter les modifications nÇcessaires.;
+                                     NLD=We hebben de oude automatische periode-afschriftinstelling voor u omgezet. Controleer de instellingen en breng de nodige wijzigingen aan.] }
+
+    { 11  ;2   ;Group     ;
+                Name=PeriodStatementDetail;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 22  ;3   ;Part      ;
+                Name=PeriodStatementSubform;
+                PagePartID=Page6175451;
+                PartType=Page }
+
+    { 12  ;1   ;Group     ;
+                Name=Step3;
+                Visible=Step3Visible;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 13  ;2   ;Group     ;
+                Name=UpgradeDueDateStatement;
+                CaptionML=[DAN=Konfigurer Automatisk forfaldsdato kontoudtog;
+                           DEU=Automatische FÑlligkeits-KontoauszÅge einrichten;
+                           ENU=Set up Automatic Due Date Statement;
+                           ESP=Configurar Extracto autom†tico vencimiento;
+                           FRA=Configurer le relevÇ automatique de date d'ÇchÇance;
+                           NLD=Automatische vervaldatumverklaring instellen];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Den gamle Automatisk kontoudtogsopsëtning er nu opgraderet. Kontroller opsëtningen og lav eventuelle nõdvendige ëndringer.;
+                                     DEU=Wir haben die alte Einrichtung der automatischen FÑlligkeits-KontoauszÅge fÅr Sie konvertiert. Bitte ÅberprÅfen Sie die Einstellungen und nehmen Sie die erforderlichen énderungen vor.;
+                                     ENU=We have converted the old automatic due date statement setup for you. Please review the settings and make nay necessary changes.;
+                                     ESP=Hemos transformado la antigua configuraci¢n de extracto autom†tico de vencimientos para usted. Revise la configuraci¢n y realice los cambios necesarios.;
+                                     FRA=Nous avons converti l'ancienne configuration de relevÇ automatique de date d'ÇchÇance pour vous. Veuillez vÇrifier les paramätres et apporter les modifications nÇcessaires.;
+                                     NLD=We hebben de oude automatische vervaldatum-instelling voor u omgezet. Controleer de instellingen en breng indien nodig wijzigingen aan.] }
+
+    { 14  ;2   ;Group     ;
+                Name=DueDateStatementDetail;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 23  ;3   ;Part      ;
+                Name=DueDateStatementSubform;
+                PagePartID=Page6175452;
+                PartType=Page }
+
+    { 15  ;1   ;Group     ;
+                Name=Step4;
+                Visible=Step4Visible;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 16  ;2   ;Group     ;
+                Name=UpgradeDocument;
+                CaptionML=[DAN=Konfigurer automatiske dokumenter;
+                           DEU=Automatische Dokumente einrichten;
+                           ENU=Set up Automatic Document;
+                           ESP=Configurar Documento autom†tico;
+                           FRA=Configurer les documents automatiques;
+                           NLD=Automatisch document instellen];
+                GroupType=Group;
+                InstructionalTextML=[DAN=For at fuldfõre opgraderingen, er du nõdt til at opsëtte de automatiske dokumenter opsëtning, som vil blive tildelt til kunder. Vi har forberedt de foreslÜede indstillinger for dig.;
+                                     DEU=Um das Upgrade abzuschlie·en, mÅssen Sie die automatischen Dokumente einrichten, die den Kunden zugewiesen werden. Wir haben die vorgeschlagenen Einstellungen fÅr Sie vorbereitet.;
+                                     ENU=To complete the upgrade, you need to set up the automatic documents setup, which will be assigned to customers. We have prepared the suggested settings for you.;
+                                     ESP=Para completar la actualizaci¢n, debe configurar la configuraci¢n autom†tica de documentos que se asignar† a los clientes. Hemos preparado las configuraciones sugeridas para usted.;
+                                     FRA=Pour terminer la mise Ö niveau, vous devez configurer la configuration automatique des documents qui seront attribuÇs aux clients. Nous avons prÇparÇ les paramätres suggÇrÇs pour vous.;
+                                     NLD=Om de upgrade te voltooien, moet u de automatische documentinstellingen instellen, die aan klanten worden toegewezen. We hebben de voorgestelde instellingen voor u voorbereid.] }
+
+    { 17  ;2   ;Group     ;
+                Name=DocumentDetail;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 24  ;3   ;Part      ;
+                Name=DocumentSubform;
+                PagePartID=Page6175453;
+                PartType=Page }
+
+    { 18  ;1   ;Group     ;
+                Name=StepFinish;
+                Visible=StepFinishVisible;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 19  ;2   ;Group     ;
+                Name=ThatsIt;
+                CaptionML=[DAN=Det var det!;
+                           DEU=Das war's schon!;
+                           ENU=That's it!;
+                           ESP=≠Ya est†!;
+                           FRA=C'est terminÇ !;
+                           NLD=Dat is alles!;
+                           NOR=Det var det!;
+                           SVE=Det Ñr allt!];
+                GroupType=Group }
+
+    { 20  ;3   ;Group     ;
+                Name=Finish;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Vëlg Afslut for at anvende opgraderingen.;
+                                     DEU=WÑhlen Sie Fertigstellen, um das Upgrade abzuschlie·en.;
+                                     ENU=Choose Finish to apply the upgrade.;
+                                     ESP=Seleccione Finalizar para aplicar la actualizaci¢n.;
+                                     FRA=Choisissez Terminer pour appliquer la mise Ö niveau.;
+                                     NLD=Kies Voltooien om de upgrade toe te passen.];
+                ShowCaption=No }
+
+    { 21  ;3   ;Group     ;
+                Name=Finish2;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Vi hÜber du bliver glad for de nye funktioner i de forbedrede automatiske dokumenter.;
+                                     DEU=Wir hoffen, dass Ihnen die neuen Funktionen der verbesserten automatischen KontoauszÅge gefallen.;
+                                     ENU=We hope you enjoy the new features of the enchanced automatic statements.;
+                                     ESP=Esperamos que disfrutes de las nuevas funciones de los extractos autom†ticos mejorados.;
+                                     FRA=Nous espÇrons que vous apprÇcierez les nouvelles fonctionnalitÇs des relevÇs automatiques avancÇs.;
+                                     NLD=Wij hopen dat u zult genieten van de nieuwe functies van de verbeterde automatische overzichten.];
+                ShowCaption=No }
+
+  }
+  CODE
+  {
+    VAR
+      TempAutDocument@1014 : TEMPORARY Record 6175325;
+      TempAutDueDateStatement@1013 : TEMPORARY Record 6175327;
+      TempAutPeriodStatement@1012 : TEMPORARY Record 6175326;
+      MediaRepositoryDone@1011 : Record 9400;
+      MediaRepositoryStandard@1010 : Record 9400;
+      MediaResourcesDone@1009 : Record 2000000182;
+      MediaResourcesStandard@1002 : Record 2000000182;
+      UpgradeTag@1008 : Codeunit 9999;
+      AutStatementUpgradeMgt@1021 : Codeunit 6175361;
+      TopBannerVisible@1000 : Boolean;
+      StepStartVisible@1003 : Boolean;
+      Step2Visible@1004 : Boolean;
+      Step3Visible@1005 : Boolean;
+      Step4Visible@1006 : Boolean;
+      StepFinishVisible@1007 : Boolean;
+      BackActionEnabled@1018 : Boolean;
+      FinishActionEnabled@1001 : Boolean;
+      NextActionEnabled@1019 : Boolean;
+      SkipUpgradeTagCheck@1015 : Boolean;
+      UpgradeApplied@1016 : Boolean;
+      Step@1017 : 'Start,Step2,Step3,Step4,Finish';
+      SkipStep@1020 : ARRAY [5] OF Boolean;
+
+    LOCAL PROCEDURE LoadTopBanners@1();
+    BEGIN
+      IF MediaRepositoryStandard.GET('AssistedSetup-NoText-400px.png', FORMAT(CURRENTCLIENTTYPE()))
+      AND MediaRepositoryDone.GET('AssistedSetupDone-NoText-400px.png', FORMAT(CURRENTCLIENTTYPE())) THEN
+        IF MediaResourcesStandard.GET(MediaRepositoryStandard."Media Resources Ref")
+        AND MediaResourcesDone.GET(MediaRepositoryDone."Media Resources Ref") THEN
+          TopBannerVisible := MediaResourcesDone."Media Reference".HASVALUE();
+    END;
+
+    LOCAL PROCEDURE ResetControls@6();
+    BEGIN
+      FinishActionEnabled := FALSE;
+      BackActionEnabled := TRUE;
+      NextActionEnabled := TRUE;
+
+      StepStartVisible := FALSE;
+      Step2Visible := FALSE;
+      Step3Visible := FALSE;
+      Step4Visible := FALSE;
+      StepFinishVisible := FALSE;
+    END;
+
+    LOCAL PROCEDURE EnableControls@7();
+    BEGIN
+      ResetControls();
+
+      CASE Step OF
+          Step::Start:
+              ShowStepStart();
+          Step::Step2:
+              ShowStep2();
+          Step::Step3:
+              ShowStep3();
+          Step::Step4:
+              ShowStep4();
+          Step::Finish:
+              ShowStepFinish();
+      END;
+    END;
+
+    LOCAL PROCEDURE ShowStepStart@11();
+    BEGIN
+      StepStartVisible := TRUE;
+
+      FinishActionEnabled := FALSE;
+      BackActionEnabled := FALSE;
+    END;
+
+    LOCAL PROCEDURE ShowStep2@12();
+    BEGIN
+      Step2Visible := TRUE;
+    END;
+
+    LOCAL PROCEDURE ShowStep3@13();
+    BEGIN
+      Step3Visible := TRUE;
+    END;
+
+    LOCAL PROCEDURE ShowStep4@14();
+    BEGIN
+      Step4Visible := TRUE;
+    END;
+
+    LOCAL PROCEDURE ShowStepFinish@15();
+    BEGIN
+      StepFinishVisible := TRUE;
+
+      NextActionEnabled := FALSE;
+      FinishActionEnabled := TRUE;
+    END;
+
+    LOCAL PROCEDURE FinishAction@2();
+    BEGIN
+      AutStatementUpgradeMgt.ApplyUpgrade(TempAutPeriodStatement, TempAutDueDateStatement, TempAutDocument);
+      UpgradeApplied := TRUE;
+      IF NOT SkipUpgradeTagCheck THEN
+        UpgradeTag.SetUpgradeTag('ContiniaCDO-AutStatementUpgrade');
+      CurrPage.CLOSE();
+    END;
+
+    LOCAL PROCEDURE NextStep@3(Backwards@1000 : Boolean);
+    BEGIN
+      IF Backwards THEN
+        BEGIN
+          Step := Step - 1;
+          WHILE SkipStep[Step + 1] DO
+            Step := Step - 1;
+        END
+      ELSE
+        BEGIN
+          Step := Step + 1;
+          WHILE SkipStep[Step + 1] DO
+            Step := Step + 1;
+        END;
+
+      EnableControls();
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

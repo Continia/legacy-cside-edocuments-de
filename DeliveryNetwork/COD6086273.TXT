@@ -1,0 +1,526 @@
+OBJECT Codeunit 6086273 CTS-CDN OIOUBL Reminder
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-25;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    TableNo=297;
+    Permissions=TableData 297=rm,
+                TableData 6086229=m;
+    OnRun=VAR
+            XmlDoc@6086226 : Codeunit 6192820;
+            DOProxy@6086225 : Codeunit 6086229;
+            WriteStream@6086224 : OutStream;
+            RecordRef@6086223 : RecordRef;
+            Filename@6086222 : Text[1024];
+            ReadStream@6086221 : InStream;
+            DocCreated@6086220 : Boolean;
+          BEGIN
+            IF CDNDocument.FindDocumentFromRecord(Rec) AND
+              (CDNDocument.Status IN [CDNDocument.Status::InProcess,CDNDocument.Status::Sent,CDNDocument.Status::Successful])
+            THEN BEGIN
+              IF GUIALLOWED THEN
+                MESSAGE(DocInProcessErr,CDNDocument.TABLECAPTION,CDNDocument."CDN GUID");
+              CDNDocument.GetXmlFileAsStream(ReadStream);
+              XmlDoc.LoadFromStream(ReadStream);
+            END ELSE BEGIN
+              CDNCustomerSetup.GET("Customer No.");
+
+              IF CDNExportMgt.IsCDNNemHandelActive THEN
+                CDNNetworkProfile.FindNetworkProfile(CDNOIOUBLMgt.GetNetworkName,GetProcessID,GetDocumentID,FALSE)
+              ELSE
+                CDNNetworkProfile.FindLocalNetworkProfile(CDNOIOUBLMgt.GetNetworkName,GetProcessID,GetDocumentID);
+
+              CurrencyCode := CDNIsoMgt.GetCurrencyCodeISO4217(Rec."Currency Code");
+              DocCreated := CDNExportMgt.InitializeRecords(Rec,CDNNetworkProfile,CDNParticipation,CDNParticipIdType,ReceiverIdType,ReceiverIdValue,CDNDocument);
+              GetTotalAmount(Rec);
+
+              // Create XML Document
+              ExportToXMLDoc(Rec,XmlDoc);
+
+              IF DocCreated THEN BEGIN
+                CDNDocument."XML File".CREATEOUTSTREAM(WriteStream);
+                XmlDoc.SaveToStream(WriteStream);
+                CDNDocument.MODIFY;
+              END;
+            END;
+
+            IF DocCreated THEN
+              Filename := CDNDocument.GetGUIDFilename
+            ELSE
+              Filename := CDNExportMgt.GetNewGUIDFilename;
+
+            RecordRef.GETTABLE(Rec);
+            DOProxy.SetExportResponse(RecordRef,XmlDoc,Filename);
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      DocInProcessErr@6086220 : TextConst 'DAN=%1 %2 er allerede sendt.;DEU=%1 %2 wurde bereits gesendet.;ENU=%1 %2 has already been sent.;ESP=%1 %2 ya se ha enviado.;FIN=%1 %2 on jo l„hetetty.;FRA=%1 %2 a d‚j… ‚t‚ envoy‚.;NLD=%1 %2 is al verzonden.;NOR=%1 %2 er allerede sendt.;PLK=%1 %2 zostaˆ ju¾ wysˆany.;SVE=%1 %2 har redan skickats.;PTG=%1 %2 j  foram enviados.';
+      CDNDocument@6086230 : Record 6086229;
+      CDNExportMgt@6086221 : Codeunit 6086234;
+      CDNNetworkProfile@6086222 : Record 6086222;
+      CDNOIOUBLMgt@6086223 : Codeunit 6086270;
+      CurrencyCode@6086224 : Code[10];
+      CDNIsoMgt@6086225 : Codeunit 6086233;
+      CDNParticipation@6086229 : TEMPORARY Record 6086225;
+      CDNParticipIdType@6086228 : Record 6086224;
+      ReceiverIdType@6086227 : Record 6086224;
+      ReceiverIdValue@6086226 : Text[250];
+      CDNCustomerSetup@6086231 : Record 6086236;
+      TotalAmount@6086232 : Decimal;
+      LineExtensionAmount@1000 : Decimal;
+      IssuedReminderLineFound@6086000 : Boolean;
+
+    LOCAL PROCEDURE GetDocumentID@6085574() : Text[250];
+    BEGIN
+      EXIT('urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##OIOUBL-2.02::2.0');
+    END;
+
+    LOCAL PROCEDURE GetProcessID@6085575() : Text[250];
+    BEGIN
+      IF CDNCustomerSetup."OIOUBL Process ID" <> '' THEN
+        EXIT(CDNCustomerSetup."OIOUBL Process ID")
+      ELSE
+        EXIT('Procurement-BilSim-1.0');
+    END;
+
+    LOCAL PROCEDURE ExportToXMLDoc@6085581(IssuedReminderHeader@1000 : Record 297;VAR XmlDoc@6085573 : Codeunit 6192820);
+    VAR
+      Namespaces@6085582 : TEMPORARY Record 6086230;
+      RootNode@6085581 : Codeunit 6192821;
+      LinesNodeList@6085580 : Codeunit 6192822;
+      RootNamespaceUrl@6085579 : Text[1024];
+      CustomizationId@6085578 : Text[1024];
+      RootNodeName@6085577 : Text[1024];
+      Handled@6085576 : Boolean;
+      HeaderHandled@6085575 : Boolean;
+      LinesHandled@6085574 : Boolean;
+    BEGIN
+      CDNNetworkProfile."Document Identifier" := GetReminderDocumentID;
+      CDNOIOUBLMgt.InitializeOIOUBLXmlDoc(XmlDoc,RootNode,CDNNetworkProfile);
+
+      // Create Header with Events
+      OnBeforeCreateHeader(IssuedReminderHeader,XmlDoc,RootNode,HeaderHandled);
+      IF NOT HeaderHandled THEN
+        CreateHeader(IssuedReminderHeader,XmlDoc,RootNode);
+      OnAfterCreateHeader(IssuedReminderHeader,XmlDoc,RootNode);
+
+      // Create Lines with Events
+      OnBeforeCreateLines(IssuedReminderHeader,XmlDoc,RootNode,LinesHandled);
+      IF NOT LinesHandled THEN
+        CreateLines(IssuedReminderHeader,XmlDoc,RootNode,LinesNodeList);
+      OnAfterCreateLines(IssuedReminderHeader,XmlDoc,LinesNodeList);
+    END;
+
+    LOCAL PROCEDURE CreateHeader@6086222(IssuedReminderHeader@6086222 : Record 297;VAR XmlDoc@6086221 : Codeunit 6192820;VAR RootNode@6086220 : Codeunit 6192821);
+    VAR
+      TempNode@6086225 : Codeunit 6192821;
+      TempNode2@6086224 : Codeunit 6192821;
+      TempNode3@6086223 : Codeunit 6192821;
+      Customer@6086228 : Record 18;
+      Salesperson@6086229 : Record 13;
+      IssuedReminderLine@6086243 : Record 298;
+      HeaderNotesHandled@6086226 : Boolean;
+      PartiesHandled@6086227 : Boolean;
+      PaymMeansHandled@6086230 : Boolean;
+      TaxTotalHandled@6086236 : Boolean;
+      LegalMonetaryHandled@6086244 : Boolean;
+      FinancialInstitutionBranchID@6086234 : Text[1024];
+      PaymentType@6086233 : 'Bank,KID,FIK';
+      AccountID@6086232 : Code[50];
+      PaymentID@6086231 : Integer;
+      PaymentIDText@6086235 : Text[1024];
+      PaymentTermsHandled@6086237 : Boolean;
+      VATPercentage@6086242 : Decimal;
+      TaxableAmount@6086241 : Decimal;
+      TaxAmount@6086240 : Decimal;
+      TempFile@6086239 : TEMPORARY Record 6192839;
+      TempFilesLoaded@6086238 : Boolean;
+      ReadStream@6086247 : InStream;
+      Filename@6086246 : Text[1024];
+      ID@6086245 : Text[1024];
+    BEGIN
+      AppendChildNodeTo(RootNode,'cbc','ID',IssuedReminderHeader."No.",TRUE);
+      AppendChildNodeTo(RootNode,'cbc','IssueDate',FORMAT(IssuedReminderHeader."Posting Date",0,9),TRUE);
+      IF AppendVarChildNodeTo(RootNode,TempNode3,'cbc','ReminderTypeCode','Advis',TRUE) THEN BEGIN
+        AppendAttributeTo(TempNode3,'listID','urn:oioubl.codelist:remindertypecode-1.1',TRUE);
+        AppendAttributeTo(TempNode3,'listAgencyID','320',TRUE);
+      END;
+
+      OnBeforeCreateHeaderNotes(IssuedReminderHeader,RootNode,HeaderNotesHandled);
+      IF NOT HeaderNotesHandled THEN
+        SetHeaderNotes(IssuedReminderHeader,RootNode);
+
+      AppendChildNodeTo(RootNode,'cbc','ReminderSequenceNumeric','1',TRUE);
+      AppendChildNodeTo(RootNode,'cbc','DocumentCurrencyCode',CurrencyCode,TRUE);
+      AppendChildNodeTo(RootNode,'cbc','AccountingCost',CDNCustomerSetup."Account Code",FALSE);
+
+      CDNExportMgt.LoadTempFilesForAdditionalDocument(IssuedReminderHeader,TempFile,TempFilesLoaded);
+      IF (TempFilesLoaded) AND (NOT TempFile.ISEMPTY) THEN BEGIN
+        TempFile.SETAUTOCALCFIELDS(Data);
+        TempFile.FINDSET;
+        REPEAT
+          ID := CREATEGUID;
+          Filename := TempFile.Name;
+          TempFile.Data.CREATEINSTREAM(ReadStream);
+          CDNOIOUBLMgt.CreateAdditionalDocRef(RootNode,ReadStream,Filename,ID);
+        UNTIL TempFile.NEXT = 0;
+      END;
+
+      // Parties
+      OnBeforeCreateParties(IssuedReminderHeader,XmlDoc,RootNode,PartiesHandled);
+      IF NOT PartiesHandled THEN BEGIN
+        Customer.GET(IssuedReminderHeader."Customer No.");
+
+        CDNOIOUBLMgt.CreateAccountingSupplierParty(RootNode,CDNParticipation,CDNParticipIdType,Salesperson);
+        CDNOIOUBLMgt.CreateAccountingCustomerParty(RootNode,Customer,ReceiverIdType,ReceiverIdValue,IssuedReminderHeader);
+      END;
+      OnAfterCreateParties(IssuedReminderHeader,XmlDoc,RootNode);
+
+      //Payment Means
+      OnBeforePaymentMeans(IssuedReminderHeader,RootNode,PaymentType,PaymentIDText,AccountID,FinancialInstitutionBranchID,PaymMeansHandled);
+      IF NOT PaymMeansHandled THEN
+        CDNOIOUBLMgt.CreatePaymentMeans(
+          RootNode,PaymentType,PaymentIDText,AccountID,FinancialInstitutionBranchID,'','',0D);
+
+      // Payment Terms
+      OnBeforePaymentTerms(IssuedReminderHeader,RootNode,PaymentTermsHandled);
+      IF NOT PaymentTermsHandled THEN
+        CDNOIOUBLMgt.CreatePaymentTerms(RootNode,'',TotalAmount,CurrencyCode);
+
+      // Tax Total
+      OnBeforeCreateTaxTotal(IssuedReminderHeader,RootNode,TaxTotalHandled);
+      IF NOT TaxTotalHandled THEN BEGIN
+        // Reminder->TaxTotal (for ("Normal VAT" AND "VAT %" <> 0) OR "Full VAT")
+        IssuedReminderLineFound := FALSE;
+        VATPercentage := 0;
+        IssuedReminderLine.RESET;
+        IssuedReminderLine.SETRANGE("Reminder No.",IssuedReminderHeader."No.");
+        IssuedReminderLine.SETFILTER("VAT Calculation Type",'%1|%2',IssuedReminderLine."VAT Calculation Type"::"Normal VAT",
+          IssuedReminderLine."VAT Calculation Type"::"Full VAT");
+        IF IssuedReminderLine.FINDFIRST THEN BEGIN
+          TaxableAmount := 0;
+          TaxAmount := 0;
+          IF IssuedReminderLine."VAT Calculation Type" = IssuedReminderLine."VAT Calculation Type"::"Full VAT" THEN
+            VATPercentage := IssuedReminderLine."VAT %";
+          REPEAT
+            CASE IssuedReminderLine."VAT Calculation Type" OF
+              IssuedReminderLine."VAT Calculation Type"::"Normal VAT":
+                IF IssuedReminderLine."VAT %" <> 0 THEN BEGIN
+                  UpdateTaxAmtAndTaxableAmt(IssuedReminderLine.Amount,IssuedReminderLine."VAT Amount",TaxableAmount,TaxAmount);
+                  IF VATPercentage = 0 THEN
+                    VATPercentage := IssuedReminderLine."VAT %";
+                END;
+              IssuedReminderLine."VAT Calculation Type"::"Full VAT":
+                UpdateTaxAmtAndTaxableAmt(IssuedReminderLine.Amount,IssuedReminderLine."VAT Amount",TaxableAmount,TaxAmount);
+            END;
+          UNTIL IssuedReminderLine.NEXT = 0;
+        END;
+
+        IF IssuedReminderLineFound THEN
+          CDNOIOUBLMgt.CreateTaxTotalReminder(RootNode,TaxAmount,TaxableAmount,IssuedReminderLine."VAT Calculation Type",VATPercentage,CurrencyCode);
+
+        // Reminder->TaxTotal (for "Normal VAT" AND "VAT %" = 0)
+        IssuedReminderLineFound := FALSE;
+        VATPercentage := 0;
+        IssuedReminderLine.RESET;
+        IssuedReminderLine.SETRANGE("Reminder No.",IssuedReminderHeader."No.");
+        IssuedReminderLine.SETFILTER("VAT Calculation Type",'%1',IssuedReminderLine."VAT Calculation Type"::"Normal VAT");
+        IssuedReminderLine.SETFILTER("VAT %",'0');
+        IF IssuedReminderLine.FINDFIRST THEN BEGIN
+          TaxableAmount := 0;
+          TaxAmount := 0;
+          VATPercentage := IssuedReminderLine."VAT %";
+          REPEAT
+            UpdateTaxAmtAndTaxableAmt(IssuedReminderLine.Amount,IssuedReminderLine."VAT Amount",TaxableAmount,TaxAmount);
+          UNTIL IssuedReminderLine.NEXT = 0;
+        END;
+
+        IF IssuedReminderLineFound THEN
+          CDNOIOUBLMgt.CreateTaxTotalReminder(RootNode,TaxAmount,TaxableAmount,IssuedReminderLine."VAT Calculation Type",VATPercentage,CurrencyCode);
+
+        // Reminder->TaxTotal (for "Reverse Charge VAT")
+        VATPercentage := 0;
+        IssuedReminderLineFound := FALSE;
+        IssuedReminderLine.RESET;
+        IssuedReminderLine.SETRANGE("Reminder No.",IssuedReminderHeader."No.");
+        IssuedReminderLine.SETFILTER("VAT Calculation Type",'%1',IssuedReminderLine."VAT Calculation Type"::"Reverse Charge VAT");
+        IF IssuedReminderLine.FINDFIRST THEN BEGIN
+          TaxableAmount := 0;
+          TaxAmount := 0;
+          VATPercentage := IssuedReminderLine."VAT %";
+          REPEAT
+            UpdateTaxAmtAndTaxableAmt(IssuedReminderLine.Amount,IssuedReminderLine."VAT Amount",TaxableAmount,TaxAmount);
+          UNTIL IssuedReminderLine.NEXT = 0;
+        END;
+
+        IF IssuedReminderLineFound THEN
+          CDNOIOUBLMgt.CreateTaxTotalReminder(RootNode,TaxAmount,TaxableAmount,IssuedReminderLine."VAT Calculation Type",VATPercentage,CurrencyCode);
+
+      END;
+
+      // Legal Monetary Total
+      OnBeforeCreateLegalMonetary(IssuedReminderHeader,RootNode,LegalMonetaryHandled);
+      IF NOT LegalMonetaryHandled THEN
+        // Reminder->LegalMonetaryTotal
+        TaxableAmount := 0;
+        TaxAmount := 0;
+
+        IssuedReminderLine.RESET();
+        IssuedReminderLine.SETRANGE("Reminder No.",IssuedReminderHeader."No.");
+        IF IssuedReminderLine.FINDSET() THEN
+          REPEAT
+            TaxableAmount += IssuedReminderLine.Amount;
+            TaxAmount += IssuedReminderLine."VAT Amount";
+          UNTIL IssuedReminderLine.NEXT = 0;
+
+        CDNOIOUBLMgt.CreateLegalMonetaryTotal(
+          RootNode,
+          LineExtensionAmount,                                                        // LineExtensionAmount
+          TaxAmount,                                                                  // TaxExclusiveAmount
+          TotalAmount,                                                                // TaxInclusiveAmount
+          0,                                                                          // AllowanceTotalAmount
+          0,                                                                          // ChargeTotalAmount
+          0,                                                                          // PrepaidAmount
+          0,                                                                          // PayableRoundingAmount
+          TotalAmount,                                                                // PayableAmount
+          CurrencyCode);                                                              // Currency
+    END;
+
+    LOCAL PROCEDURE CreateLines@6086223(IssuedReminderHeader@6086222 : Record 297;VAR XmlDoc@6086221 : Codeunit 6192820;VAR RootNode@6086220 : Codeunit 6192821;VAR LinesNodeList@6086223 : Codeunit 6192822);
+    VAR
+      IssuedLine@6086227 : Codeunit 6192821;
+      TempNode@6086228 : Codeunit 6192821;
+      IssuedReminderLine@6086224 : Record 298;
+      LineHandled@6086225 : Boolean;
+      SkipLine@6086226 : Boolean;
+      TotalLineAmount@1000 : Decimal;
+    BEGIN
+      IssuedReminderLine.RESET;
+      IssuedReminderLine.SETRANGE("Reminder No.",IssuedReminderHeader."No.");
+      IssuedReminderLine.FINDSET;
+
+      REPEAT
+        LineHandled := FALSE;
+        TotalLineAmount := 0;
+        OnBeforeCreateLineLoop(IssuedReminderLine,RootNode,LineHandled);
+        SkipLine := (IssuedReminderLine.Amount = 0) AND (IssuedReminderLine."Remaining Amount" = 0);
+        IF (NOT LineHandled) AND (NOT SkipLine) THEN BEGIN
+          AppendVarChildNodeTo(RootNode,IssuedLine,'cac','ReminderLine','',TRUE);
+          AppendChildNodeTo(IssuedLine,'cbc','ID',IssuedReminderLine."Line No.",TRUE);
+          AppendChildNodeTo(IssuedLine,'cbc','Note',IssuedReminderLine.Description,TRUE);
+
+          TotalLineAmount := IssuedReminderLine.Amount + IssuedReminderLine."Remaining Amount";
+
+          IF (TotalLineAmount > 0) THEN BEGIN
+            AppendVarChildNodeTo(IssuedLine,TempNode,'cbc','DebitLineAmount',DecimalToText(TotalLineAmount,2,2),TRUE);
+            AppendAttributeTo(TempNode,'currencyID',CurrencyCode,TRUE);
+          END;
+
+          IF (TotalLineAmount < 0) THEN BEGIN
+            AppendVarChildNodeTo(IssuedLine,TempNode,'cbc','CreditLineAmount',DecimalToText(-TotalLineAmount,2,2),TRUE);
+            AppendAttributeTo(TempNode,'currencyID',CurrencyCode,TRUE);
+          END;
+
+          AppendVarChildNodeTo(IssuedLine,TempNode,'cbc','AccountingCost',CDNCustomerSetup."Account Code",FALSE);
+
+          IF (IssuedReminderLine."Document No." <> '') AND (IssuedReminderLine.Type = IssuedReminderLine.Type::"Customer Ledger Entry") THEN BEGIN
+              CASE IssuedReminderLine."Document Type" OF
+                  IssuedReminderLine."Document Type"::Invoice:
+                      AddBillingReference(IssuedLine,IssuedReminderLine."Document No.",IssuedReminderLine."Document Date",'InvoiceDocumentReference');
+                  IssuedReminderLine."Document Type"::"Credit Memo":
+                      AddBillingReference(IssuedLine,IssuedReminderLine."Document No.",IssuedReminderLine."Document Date",'CreditNoteDocumentReference');
+                  IssuedReminderLine."Document Type"::Reminder:
+                      AddBillingReference(IssuedLine,IssuedReminderLine."Document No.",IssuedReminderLine."Document Date",'ReminderDocumentReference');
+              END;
+          END;
+        END;
+        OnAfterCreateLineLoop(IssuedReminderLine,IssuedLine);
+      UNTIL IssuedReminderLine.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE AddBillingReference@1(VAR ParentNode@1000 : Codeunit 6192821;DocumentNo@1001 : Code[20];DocumentDate@1002 : Date;ReferenceType@1003 : Text[50]);
+    VAR
+      InvoiceDocumentReference@1004 : Codeunit 6192821;
+      BillingReference@1005 : Codeunit 6192821;
+    BEGIN
+      AppendVarChildNodeTo(ParentNode,BillingReference,'cac','BillingReference','',TRUE);
+      AppendVarChildNodeTo(BillingReference,InvoiceDocumentReference,'cac',ReferenceType,'',TRUE);
+
+      AppendChildNodeTo(InvoiceDocumentReference,'cbc','ID',DocumentNo,TRUE);
+      AppendChildNodeTo(InvoiceDocumentReference,'cbc','IssueDate',DocumentDate,FALSE);
+    END;
+
+    LOCAL PROCEDURE SetHeaderNotes@6086001(IssuedReminderHeader@1007 : Record 297;VAR ParentElement@1001 : Codeunit 6192821);
+    VAR
+      ReminderCommentLine@1000 : Record 299;
+      ReadStream@1005 : InStream;
+      TempBlob@1002 : TEMPORARY Record 6192868;
+    BEGIN
+      ReminderCommentLine.SETRANGE(ReminderCommentLine.Type, ReminderCommentLine.Type::"Issued Reminder");
+      ReminderCommentLine.SETRANGE("No.",IssuedReminderHeader."No.");
+      ReminderCommentLine.SETRANGE("Line No.",0);
+      IF CDNExportMgt.GetReminderCommentsAsStream(ReminderCommentLine,TempBlob) THEN BEGIN
+        TempBlob.Blob.CREATEINSTREAM(ReadStream);
+        AppendChildNoteFromStream(ParentElement,'cbc','Note',ReadStream);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetTotalAmount@6086221(IssuedReminderHeader@6086220 : Record 297);
+    VAR
+      IssuedReminderLine@6086221 : Record 298;
+      SalesLine@6086222 : Record 37;
+    BEGIN
+      LineExtensionAmount := 0;
+      TotalAmount := 0;
+      IssuedReminderLine.SETRANGE("Reminder No.",IssuedReminderHeader."No.");
+      IF IssuedReminderLine.FINDSET THEN
+        REPEAT
+          LineExtensionAmount := LineExtensionAmount + IssuedReminderLine.Amount + IssuedReminderLine."Remaining Amount";
+          TotalAmount := TotalAmount + IssuedReminderLine.Amount + IssuedReminderLine."VAT Amount" + IssuedReminderLine."Remaining Amount";
+        UNTIL IssuedReminderLine.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE CreateTaxTotal@6086226();
+    BEGIN
+    END;
+
+    PROCEDURE UpdateTaxAmtAndTaxableAmt@1060001(Amount@1060005 : Decimal;VATAmount@1060004 : Decimal;VAR TaxableAmountParam@1060002 : Decimal;VAR TaxAmountParam@1060003 : Decimal);
+    BEGIN
+      IssuedReminderLineFound := TRUE;
+      TaxableAmountParam := TaxableAmountParam + Amount;
+      TaxAmountParam := TaxAmountParam + VATAmount;
+    END;
+
+    LOCAL PROCEDURE DecimalToText@30(Decimal@1000 : Decimal;PrecisionMin@6086220 : Integer;PrecisionMax@6086221 : Integer) : Text[250];
+    BEGIN
+      EXIT(CDNOIOUBLMgt.DecimalToText(Decimal,PrecisionMin,PrecisionMax));
+    END;
+
+    LOCAL PROCEDURE GetReminderDocumentID@6086000() : Text[250];
+    BEGIN
+      EXIT('urn:oasis:names:specification:ubl:schema:xsd:Reminder-2::Reminder##OIOUBL-2.02::2.0');
+    END;
+
+    LOCAL PROCEDURE "---  XML Library ---"@2();
+    BEGIN
+    END;
+
+    PROCEDURE AppendChildNodeTo@22(VAR ParentNode@1004 : Codeunit 6192821;Namespace@1002 : Text[1024];NodeName@1001 : Text[1024];InnerText@6085573 : Variant;CreateIfBlank@1006 : Boolean) Created : Boolean;
+    VAR
+      ChildNode@1005 : Codeunit 6192821;
+    BEGIN
+      EXIT(CDNOIOUBLMgt.AppendChildNodeTo(ParentNode,Namespace,NodeName,InnerText,CreateIfBlank));
+    END;
+
+    LOCAL PROCEDURE AppendVarChildNodeTo@119(VAR ParentNode@1004 : Codeunit 6192821;VAR ChildNode@1007 : Codeunit 6192821;Namespace@1002 : Text[1024];NodeName@1001 : Text[1024];InnerText@1003 : Variant;CreateIfBlank@1006 : Boolean) Created : Boolean;
+    BEGIN
+      EXIT(CDNOIOUBLMgt.AppendVarChildNodeTo(ParentNode,ChildNode,Namespace,NodeName,InnerText,CreateIfBlank));
+    END;
+
+    LOCAL PROCEDURE AppendChildNoteFromStream@9(VAR ParentNode@1005 : Codeunit 6192821;Namespace@1003 : Text[1024];NodeName@1002 : Text[1024];VAR ReadStream@1001 : InStream) : Boolean;
+    BEGIN
+      EXIT(CDNOIOUBLMgt.AppendChildNoteFromStream(ParentNode,Namespace,NodeName,ReadStream));
+    END;
+
+    LOCAL PROCEDURE AppendAttributeTo@36(VAR Node@1007 : Codeunit 6192821;AttributeName@1004 : Text[1024];AttributeValue@1003 : Text[1024];CreateIfBlank@1001 : Boolean) : Boolean;
+    BEGIN
+      CDNOIOUBLMgt.AppendAttributeTo(Node,AttributeName,AttributeValue,CreateIfBlank);
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE "--- Publishers ---"@10();
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateHeader@17(IssuedReminderHeader@1003 : Record 297;VAR XmlDoc@1000 : Codeunit 6192820;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateHeader@18(IssuedReminderHeader@1002 : Record 297;VAR XmlDoc@1001 : Codeunit 6192820;VAR RootNode@1000 : Codeunit 6192821);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateLines@19(IssuedReminderHeader@1003 : Record 297;VAR XmlDoc@1001 : Codeunit 6192820;VAR RootNode@1000 : Codeunit 6192821;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateLines@6085584(IssuedReminderHeader@1002 : Record 297;VAR XmlDoc@1001 : Codeunit 6192820;VAR LineNodeList@1000 : Codeunit 6192822);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateHeaderNotes@6086003(IssuedReminderHeader@6086000 : Record 297;XMLNode@6086001 : Codeunit 6192821;VAR HeaderNotesHandled@6086002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateParties@48(IssuedReminderHeader@1003 : Record 297;VAR XmlDoc@1002 : Codeunit 6192820;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateParties@49(IssuedReminderHeader@1002 : Record 297;VAR XmlDoc@1001 : Codeunit 6192820;VAR RootNode@1000 : Codeunit 6192821);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforePaymentMeans@6085576(IssuedReminderHeader@1001 : Record 297;VAR RootNode@1000 : Codeunit 6192821;VAR PaymentType@6085574 : 'Bank,KID,FIK';VAR PaymentID@6085575 : Text[1024];VAR AccountID@6085578 : Code[50];VAR FinancialInstitutionBranchID@6085576 : Text[1024];VAR Handled@6085577 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforePaymentTerms@4(SalesInvoiceHeader@1001 : Record 297;VAR RootNode@1000 : Codeunit 6192821;VAR Handled@6085577 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateTaxTotal@21(IssuedReminderHeader@1002 : Record 297;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateLegalMonetary@24(IssuedReminderHeader@1002 : Record 297;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateLineLoop@39(IssuedReminderLine@1000 : Record 298;VAR RootNode@1001 : Codeunit 6192821;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCreateLineLoop@40(IssuedReminderLine@1001 : Record 298;VAR InvoiceLineNode@1000 : Codeunit 6192821);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

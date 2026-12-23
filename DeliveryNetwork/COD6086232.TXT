@@ -1,0 +1,1602 @@
+OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=08-05-26;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      XmlExportMgt@6085573 : Codeunit 6086231;
+      CDNExportMgt@6085579 : Codeunit 6086234;
+      CDNIsoMgt@1000 : Codeunit 6086233;
+      CDNLocalizationMgt@1001 : Codeunit 6086235;
+      GLNIDType@6085576 : Record 6086224;
+      CDNSetupInitialized@6085575 : Boolean;
+      ExportVersion@6086220 : 'PEPPOL BIS3,A-NZ';
+
+      RuleDKR014Err@6085578 : TextConst
+        'DAN="For danske leverandõrer skal der angive skema-id = ""0184"" (DK CVR-nummer), nÜr PartyLegalEntity / CompanyID bruges til AccountingSupplierParty. [DK-R-014] "',
+        'DEU="FÅr dÑnische Lieferanten ist es obligatorisch, die Schema-ID als ""0184"" (DK CVR-Nummer) anzugeben, wenn PartyLegalEntity / CompanyID fÅr AccountingSupplierParty verwendet wird. [DK-R-014] "',
+        'ENU="For Danish suppliers it is mandatory to specify schemeID as ""0184"" (DK CVR-number) when PartyLegalEntity/CompanyID is used for AccountingSupplierParty. [DK-R-014] "',
+        'ESP="Para los proveedores daneses, es obligatorio especificar el ID de esquema como ''0184'' (n£mero DK CVR) cuando PartyLegalEntity/CompanyID se utiliza para AccountingSupplierParty. [DK-R-014] "',
+        'FIN="Tanskalaisille toimittajille on pakollista mÑÑrittÑÑ schemaID muodossa ""0184"" (DK CVR-numero), kun PartyLegalEntity/CompanyID on kÑytîssÑ AccountingSupplierPartyssa. [DK-R-014] "',
+        'FRA="Pour les fournisseurs Danois, il est obligatoire de spÇcifier le numÇro ID de programme comme ""0184"" (numÇro CVR DK) lorsque PartyLegalEntity / CompanyID est utilisÇ pour AccountingSupplierParty. [DK-R-014] "',
+        'NLD="Voor Deense leveranciers is het verplicht om schemeID op te geven als ""0184"" (DK CVR-nummer) wanneer PartyLegalEntity/CompanyID wordt gebruikt voor AccountingSupplierParty. [DK-R-014] "',
+        'NOR="For danske leverandõrer er det obligatorisk Ü spesifisere plan-ID som ""0184"" (DK CVR-nummer) nÜr PartyLegalEntity / CompanyID brukes til AccountingSupplierParty. [DK-R-014] "',
+        'PLK="W przypadku du‰skich dostawc¢w obowi•zkowe jest okreòlenie identyfikatora schematu jako ""0184"" (numer DK CVR), gdy PartyLegalEntity/CompanyID jest uæywane dla AccountingSupplierParty. [DK-R-014]. "',
+        'SVE="Fîr danska leverantîrer Ñr det obligatoriskt att ange schema-ID som ""0184"" (DK CVR-nummer) nÑr PartyLegalEntity/CompanyID anvÑnds fîr AccountingSupplierParty. [DK-R-014] "',
+        'PTG="Para fornecedores dinamarqueses, Ç obrigat¢rio especificar schemaID como ""0184"" (n£mero CVR DK) quando PartyLegalEntity/CompanyID for usado para AccountingSupplierParty. [DK-R-014] "';
+      RuleSER003004Err@6085577 : TextConst 'DAN=Svenske organisationsnumre skal vëre numeriske og bestÜ af 10 tegn. [SE-R-003][SE-R-004];DEU=Die schwedischen Organisationsnummern sollten numerisch sein und aus 10 Zeichen bestehen. [SE-R-003][SE-R-004];ENU=Swedish organisation numbers should be numeric and consist of 10 characters. [SE-R-003][SE-R-004];ESP=Los n£meros de las organizaciones suecas deben ser numÇricos y tener 10 caracteres. [SE-R-003][SE-R-004];FIN=Ruotsalaisten organisaationumeroiden tulee olla numeerisia ja koostua 10 merkistÑ. [SE-R-003][SE-R-004];FRA=Les numÇros d''organisation suÇdois doivent àtre numÇriques et comporter 10 caractäres. [SE-R-003][SE-R-004];NLD=Zweedse organisatienummers moeten numeriek zijn en bestaan uit 10 tekens. [SE-R-003][SE-R-004];NOR=Svenske organisasjonsnumre skal vëre numeriske og bestÜ av 10 tegn. [SE-R-003][SE-R-004];PLK=Numery szwedzkich organizacyjnych musz• skàadaÜ si© z cyfr i 10 znak¢w. [SE-R-003][SE-R-004];SVE=Svenska organisationsnummer ska vara numeriska och bestÜ av 10 tecken. [SE-R-003][SE-R-004];PTG=Os n£meros da organizaá∆o sueca devem ser numÇricos e consistir em 10 caracteres. [SE-R-003][SE-R-004]';
+      MOD97Err@1002 : TextConst 'DAN=Mislykket MOD 97-kontrol pÜ CVR-nummeret: %1;DEU=MOD 97 PrÅfung der Umsatzsteuer-Identifikationsnummer fehlgeschlagen: %1;ENU=Failed MOD 97 check on VAT registration number: %1;ESP=Comprobaci¢n fallida de MOD 97 en el n£mero de registro de IVA: %1;FIN=ALV-rekisterîintinumeron MOD 97 -tarkistus epÑonnistui: %1;FRA=êchec du contrìle MOD 97 sur le numÇro d''identification intracommunautaire: %1;NLD=Mislukte MOD 97-controle op BTW-registratienummer: %1;NOR=Mislykket MOD 97-sjekk pÜ MVA-registreringsnummer: %1;PLK=Nieudana kontrola MOD 97 dla NIP: %1;SVE=Misslyckad MOD 97-kontroll pÜ momsregistreringsnummer: %1;PTG=Falha na verificaá∆o do MOD 97 no n£mero de registro do IVA: %1';
+
+    PROCEDURE InitializeBIS3XmlDoc@6085581(VAR XmlDoc@6085573 : Codeunit 6192820;VAR RootNode@6085581 : Codeunit 6192821;CDNNetworkProfile@6085583 : Record 6086222);
+    VAR
+      Namespaces@6085582 : TEMPORARY Record 6086230;
+      LinesNodeList@6085580 : Codeunit 6192822;
+      RootNamespaceUrl@6085579 : Text[1024];
+      CustomizationId@6085578 : Text[1024];
+      RootNodeName@6085577 : Text[1024];
+      Handled@6085576 : Boolean;
+      HeaderHandled@6085575 : Boolean;
+      LinesHandled@6085574 : Boolean;
+    BEGIN
+      // <CDNDocumentIdentifier> = <RootNamespace>::<documentRootName>##<CustomizationID>::<Version>
+      RootNamespaceUrl := CDNNetworkProfile.GetDocumentRootNamespaceUrl;
+      RootNodeName := CDNNetworkProfile.GetDocumentRootNodeName;
+      CustomizationId := CDNNetworkProfile.GetDocumentCustomizationId;
+
+      // Handled Namespaces
+      OnBeforeSetNamespaces(Namespaces,Handled);
+      IF NOT Handled THEN BEGIN
+        Namespaces.AddNamespace('',RootNamespaceUrl);
+        Namespaces.AddNamespace('cbc','urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2');
+        Namespaces.AddNamespace('cac','urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2');
+      END;
+      OnAfterSetNamespaces(Namespaces);
+
+      // Initialise Xml Document
+      XmlExportMgt.Initialize(XmlDoc,RootNodeName,Namespaces);
+      XmlDoc.GetDocumentElement(RootNode);
+
+      // Create Profile and Document Identifier
+      AppendChildNodeTo(RootNode,'cbc','CustomizationID',CustomizationId,TRUE);
+      AppendChildNodeTo(RootNode,'cbc','ProfileID',CDNNetworkProfile."Process Identifier",TRUE);
+    END;
+
+    [External]
+    PROCEDURE CreateAdditionalDocRef@27(VAR RootNode@1000 : Codeunit 6192821;VAR ReadStream@1001 : InStream;Filename@1004 : Text[1024];ID@6085573 : Text[1024]);
+    VAR
+      FileMgt@6085574 : Codeunit 419;
+      CDNFileMgt@1007 : Codeunit 6086238;
+      AddDocRefNode@1003 : Codeunit 6192821;
+      AttachmentNode@1006 : Codeunit 6192821;
+      EmbeddedDocNode@1005 : Codeunit 6192821;
+      Node@1002 : Codeunit 6192821;
+    BEGIN
+      // [External]
+
+      IF Filename = '' THEN
+        EXIT;
+
+      IF AppendVarChildNodeTo(RootNode,AddDocRefNode,'cac','AdditionalDocumentReference','',TRUE) THEN BEGIN
+        IF AppendVarChildNodeTo(AddDocRefNode,Node,'cbc','ID',ID,TRUE) THEN
+          AppendAttributeTo(Node,'schemeId','',FALSE);
+
+        AppendChildNodeTo(AddDocRefNode,'cbc','DocumentDescription','',FALSE);
+
+        IF AppendVarChildNodeTo(AddDocRefNode,AttachmentNode,'cac','Attachment','',TRUE) THEN BEGIN
+          IF AppendVarChildNodeTo(AttachmentNode,EmbeddedDocNode,'cbc','EmbeddedDocumentBinaryObject','',TRUE) THEN BEGIN
+            EmbeddedDocNode.LoadBase64Stream(ReadStream);
+
+            AppendAttributeTo(EmbeddedDocNode,'mimeCode',CDNFileMgt.GetFileNameMimeType(Filename),TRUE); // (BR-DEX-01)
+            AppendAttributeTo(EmbeddedDocNode,'filename',Filename,TRUE); // (BR-DE-22)
+          END;
+
+          IF AppendVarChildNodeTo(AttachmentNode,Node,'cbc','ExternalReference','',FALSE) THEN
+            AppendChildNodeTo(Node,'cbc','URI','',FALSE);
+        END;
+      END;
+    END;
+
+    PROCEDURE CreateAccountingSupplierParty@31(VAR RootNode@1007 : Codeunit 6192821;VAR CDNParticipation@6085576 : Record 6086225;CDNParticipIDType@6085577 : Record 6086224;VAR Salesperson@1008 : Record 13);
+    VAR
+      AccSupplierParty@1000 : Codeunit 6192821;
+      Party@1001 : Codeunit 6192821;
+      PostalAddress@1006 : Codeunit 6192821;
+      TempNode@1002 : Codeunit 6192821;
+      TempNode2@1004 : Codeunit 6192821;
+      CompanyInfo@1003 : Record 79;
+      CountryRegion@1005 : Record 9;
+      ParticipationIDType2@6085573 : Record 6086224;
+      CountryVatIDType@6085575 : Record 6086224;
+      PostCode@6085574 : Record 225;
+      IdentifierValue@1009 : Text[250];
+      LocalizedIdentifier@1010 : Text[250];
+      VATIdentifier@1011 : Text[250];
+    BEGIN
+      IF AppendVarChildNodeTo(RootNode,AccSupplierParty,'cac','AccountingSupplierParty','',TRUE) THEN BEGIN
+        IF AppendVarChildNodeTo(AccSupplierParty,Party,'cac','Party','',TRUE) THEN BEGIN
+          IdentifierValue := CDNParticipation."Identifier Value";
+
+          IF AppendVarChildNodeTo(Party,TempNode,'cbc','EndpointID',IdentifierValue,TRUE) THEN
+              AppendAttributeTo(TempNode,'schemeID',CDNParticipation.GetId(),TRUE);
+
+            CompanyInfo.GET;
+            CountryVatIDType.GetVATIdTypeForCountry(CompanyInfo."Country/Region Code",CDNParticipation."Network Name",FALSE);
+            SpecializeIDTypeForCompany(CountryVatIDType,CompanyInfo,CDNParticipation."Network Name");
+            LocalizedIdentifier := CDNLocalizationMgt.GetCompanyIdentifier(CompanyInfo,CountryVatIDType,TRUE);
+
+            CreatePartyIdentification(Party,CountryVatIDType,LocalizedIdentifier,CompanyInfo."Country/Region Code");
+
+            IF AppendVarChildNodeTo(Party,TempNode,'cac','PartyName','',TRUE) THEN BEGIN
+              AppendVarChildNodeTo(TempNode,TempNode2,'cbc','Name',CompanyInfo.Name,TRUE);
+            END;
+
+            IF AppendVarChildNodeTo(Party,PostalAddress,'cac','PostalAddress','',TRUE) THEN BEGIN
+              AppendChildNodeTo(PostalAddress,'cbc','StreetName',CompanyInfo.Address,FALSE);
+              AppendChildNodeTo(PostalAddress,'cbc','AdditionalStreetName',CompanyInfo."Address 2",FALSE);
+              AppendChildNodeTo(PostalAddress,'cbc','CityName',CompanyInfo.City,TRUE); // (BR-DE-3)
+              AppendChildNodeTo(PostalAddress,'cbc','PostalZone',CompanyInfo."Post Code",TRUE); // (BR-DE-4)
+              AppendChildNodeTo(PostalAddress,'cbc','CountrySubentity','',FALSE);
+
+              IF AppendVarChildNodeTo(PostalAddress,TempNode,'cac','AddressLine','',FALSE) THEN
+                AppendChildNodeTo(TempNode,'cbc','Line','',TRUE);
+
+              IF AppendVarChildNodeTo(PostalAddress,TempNode,'cac','Country','',TRUE) THEN
+                AppendChildNodeTo(TempNode,'cbc','IdentificationCode',CDNIsoMgt.GetCountryCodeISO31661(CompanyInfo."Country/Region Code"),TRUE);
+            END;
+
+          VATIdentifier := CDNLocalizationMgt.GetCompanyIdentifier(CompanyInfo,CountryVatIDType,FALSE);
+          IF VATIdentifier <> '' THEN
+            CreatePartyTaxScheme(Party,VATIdentifier,CompanyInfo."Country/Region Code",TRUE); // (BR-DE-16)
+
+          CreatePartyLegalEntity(Party,CountryVatIDType,CompanyInfo.Name,LocalizedIdentifier,CompanyInfo."Country/Region Code");
+
+          CreateContactFromSalesPers(Party,Salesperson);
+        END;
+      END;
+    END;
+
+    PROCEDURE CreateAccountingCustomerParty@64(VAR RootNode@1007 : Codeunit 6192821;Customer@6085574 : Record 18;CustomerIdType@1003 : Record 6086224;CustomerIdValue@1008 : Text[250]);
+    VAR
+      AccSupplierParty@1000 : Codeunit 6192821;
+      PostalAddress@1006 : Codeunit 6192821;
+      Party@1001 : Codeunit 6192821;
+      TempNode@1002 : Codeunit 6192821;
+      TempNode2@1004 : Codeunit 6192821;
+      CountryRegion@1005 : Record 9;
+      CompanyInfo@6086221 : Record 79;
+      CountryCode@6086220 : Code[10];
+      CreateContact@6086222 : Boolean;
+      ContactName@1009 : Text[250];
+      ContactTelephone@1011 : Text[250];
+      ContactElectronicMail@1010 : Text[250];
+      VATIdentifier@1012 : Text[250];
+    BEGIN
+      IF AppendVarChildNodeTo(RootNode,AccSupplierParty,'cac','AccountingCustomerParty','',TRUE) THEN BEGIN
+        IF AppendVarChildNodeTo(AccSupplierParty,Party,'cac','Party','',TRUE) THEN BEGIN
+
+          IF AppendVarChildNodeTo(Party,TempNode,'cbc','EndpointID',CustomerIdValue,TRUE) THEN
+            AppendAttributeTo(TempNode,'schemeID',CustomerIdType."Identifier Type ID",TRUE);
+
+          CountryCode := GetCustCountryCode(Customer);
+
+          SetCustomerIDTypeAndCustomerID(Customer,CustomerIdType,CustomerIdValue);
+
+          // Based on IDType
+          CreatePartyIdentification(Party,CustomerIdType,CustomerIdValue,CountryCode);
+
+          IF AppendVarChildNodeTo(Party,TempNode,'cac','PartyName','',TRUE) THEN BEGIN
+            AppendVarChildNodeTo(TempNode,TempNode2,'cbc','Name',Customer.Name,TRUE);
+          END;
+
+          IF AppendVarChildNodeTo(Party,PostalAddress,'cac','PostalAddress','',TRUE) THEN BEGIN
+            AppendChildNodeTo(PostalAddress,'cbc','StreetName',Customer.Address,FALSE);
+            AppendChildNodeTo(PostalAddress,'cbc','AdditionalStreetName',Customer."Address 2",FALSE);
+            AppendChildNodeTo(PostalAddress,'cbc','CityName',Customer.City,FALSE); // (BR-DE-8)
+            AppendChildNodeTo(PostalAddress,'cbc','PostalZone',Customer."Post Code",FALSE); // (BR-DE-9)
+            AppendChildNodeTo(PostalAddress,'cbc','CountrySubentity','',FALSE);
+
+            IF AppendVarChildNodeTo(PostalAddress,TempNode,'cac','AddressLine','',FALSE) THEN
+              AppendChildNodeTo(TempNode,'cbc','Line','',TRUE);
+
+            CLEAR(TempNode);
+            IF AppendVarChildNodeTo(PostalAddress,TempNode,'cac','Country','',TRUE) THEN
+              AppendChildNodeTo(TempNode,'cbc','IdentificationCode',CDNIsoMgt.GetCountryCodeISO31661(CountryCode),TRUE);
+          END;
+
+          // VAT Reg No.
+          VATIdentifier := CDNLocalizationMgt.GetCustomerIdentifier(Customer,CustomerIdType,FALSE);
+          IF VATIdentifier <> '' THEN
+            CreatePartyTaxScheme(Party,VATIdentifier,CountryCode,FALSE);
+
+          // Based on IDType
+          CreatePartyLegalEntity(Party,CustomerIdType,Customer.Name,CustomerIdValue,CountryCode);
+
+          CreateContact := CreateCustomerContract(Customer,ContactName,ContactTelephone,ContactElectronicMail);
+          IF AppendVarChildNodeTo(Party,PostalAddress,'cac','Contact','',CreateContact) THEN BEGIN
+            AppendChildNodeTo(PostalAddress,'cbc','Name',ContactName,FALSE);
+            AppendChildNodeTo(PostalAddress,'cbc','Telephone',ContactTelephone,FALSE);
+            AppendChildNodeTo(PostalAddress,'cbc','ElectronicMail',ContactElectronicMail,FALSE);
+          END;
+        END;
+      END;
+    END;
+
+    PROCEDURE CreateContactFromSalesPers@21(VAR ParentNode@1001 : Codeunit 6192821;VAR Salesperson@1000 : Record 13);
+    VAR
+      CompanyInfo@6086222 : Record 79;
+      ContactNode@1002 : Codeunit 6192821;
+      ContactName@6086223 : Text[50];
+      PhoneNo@6086220 : Text[30];
+      Email@6086221 : Text[80];
+    BEGIN
+      IF AppendVarChildNodeTo(ParentNode,ContactNode,'cac','Contact','',TRUE) THEN BEGIN // BR-DE-2
+        ContactName := Salesperson.Name;
+        IF ContactName = '' THEN
+          ContactName := GetCompanyInfoContact;
+
+        AppendChildNodeTo(ContactNode,'cbc','Name',ContactName,FALSE); // BR-DE-5
+
+        PhoneNo := Salesperson."Phone No.";
+        IF PhoneNo = '' THEN BEGIN
+          CompanyInfo.GET;
+          PhoneNo := CompanyInfo."Phone No.";
+        END;
+        AppendChildNodeTo(ContactNode,'cbc','Telephone',PhoneNo,FALSE); // BR-DE-6
+
+        Email := Salesperson."E-Mail";
+        IF Email = '' THEN BEGIN
+          CompanyInfo.GET;
+          Email := CompanyInfo."E-Mail";
+        END;
+        AppendChildNodeTo(ContactNode,'cbc','ElectronicMail',Email,FALSE); // BR-DE-7
+      END;
+    END;
+
+    PROCEDURE CreatePartyIdentification@6085588(VAR ParentNode@6085573 : Codeunit 6192821;VAR CDNIdType@6085574 : Record 6086224;IdValue@6085575 : Text[250];CountryCode@6085580 : Code[10]);
+    VAR
+      TempNode@6085578 : Codeunit 6192821;
+      TempNode2@6085579 : Codeunit 6192821;
+      IdentifierValue@6085576 : Text[250];
+    BEGIN
+      IF (CDNIdType."VAT in Country" = '') OR (CDNIdType."Identifier Type ID" = '0088') THEN
+        // If the Id type is not VAT, we set the IdValue
+        IdentifierValue := IdValue
+      ELSE
+        // else translate to the required format.
+        IdentifierValue := TranslateVATToPartyID(IdValue,CountryCode);
+
+      IF AppendVarChildNodeTo(ParentNode,TempNode,'cac','PartyIdentification','',TRUE) THEN BEGIN
+        AppendVarChildNodeTo(TempNode,TempNode2,'cbc','ID',IdentifierValue,TRUE);
+        IF CDNIdType."ICD Code" THEN
+          AppendAttributeTo(TempNode2,'schemeID',CDNIdType."Identifier Type ID",FALSE);
+      END;
+    END;
+
+    PROCEDURE CreatePartyTaxScheme@6085589(VAR ParentNode@6085573 : Codeunit 6192821;VatRegNo@6085574 : Text[30];CountryCode@6085575 : Code[10];ForSupplier@1000 : Boolean);
+    VAR
+      TempNode@6085576 : Codeunit 6192821;
+      TempNode2@6085577 : Codeunit 6192821;
+    BEGIN
+      IF AppendVarChildNodeTo(ParentNode,TempNode,'cac','PartyTaxScheme','',TRUE) THEN BEGIN
+        AppendChildNodeTo(TempNode,'cbc','CompanyID',TranslateVATToTaxCompanyID(VatRegNo,CountryCode),TRUE);
+
+        IF AppendVarChildNodeTo(TempNode,TempNode2,'cac','TaxScheme','',TRUE) THEN
+          IF ExportVersion = ExportVersion::"PEPPOL BIS3" THEN
+            AppendChildNodeTo(TempNode2,'cbc','ID','VAT',TRUE);
+          IF ExportVersion = ExportVersion::"A-NZ" THEN
+            AppendChildNodeTo(TempNode2,'cbc','ID','GST',TRUE);
+      END;
+
+      // (NO-R-002),(SE-R-005)
+      IF ForSupplier THEN // Only if the Tax Scheme is created for the supplier
+        IF CountryCode IN ['NO','SE'] THEN BEGIN
+          IF AppendVarChildNodeTo(ParentNode,TempNode,'cac','PartyTaxScheme','',TRUE) THEN BEGIN
+          AppendChildNodeTo(TempNode,'cbc','CompanyID',GetTaxRegistrationIDTxt(CountryCode),TRUE);
+
+          IF AppendVarChildNodeTo(TempNode,TempNode2,'cac','TaxScheme','',TRUE) THEN
+            AppendChildNodeTo(TempNode2,'cbc','ID','TAX',TRUE);
+          END;
+        END;
+    END;
+
+    PROCEDURE CreatePartyLegalEntity@6085587(VAR ParentNode@6085575 : Codeunit 6192821;VAR CDNIdType@6085579 : Record 6086224;Name@6085576 : Text[100];VatRegNo@6085574 : Text[30];CountryCode@6085573 : Code[10]);
+    VAR
+      TempNode@6085578 : Codeunit 6192821;
+      TempNode2@6085577 : Codeunit 6192821;
+    BEGIN
+      IF CDNIdType."Identifier Type ID" <> '0088' THEN BEGIN
+        VatRegNo := TranslateVATToLegalCompanyID(VatRegNo,CountryCode);
+
+        ValidateLegalEntityIdType(CDNIdType,VatRegNo,CountryCode);
+      END;
+
+      IF AppendVarChildNodeTo(ParentNode,TempNode,'cac','PartyLegalEntity','',TRUE) THEN BEGIN
+        AppendChildNodeTo(TempNode,'cbc','RegistrationName',Name,TRUE);
+
+        IF AppendVarChildNodeTo(TempNode,TempNode2,'cbc','CompanyID',VatRegNo,FALSE) THEN BEGIN
+          IF CDNIdType."ICD Code" THEN
+            AppendAttributeTo(TempNode2,'schemeID',CDNIdType."Identifier Type ID",FALSE);
+        END;
+      END;
+    END;
+
+    PROCEDURE CreatePayeeParty@39(VAR RootNode@1007 : Codeunit 6192821;Customer@6085574 : Record 18);
+    VAR
+      AccSupplierParty@1000 : Codeunit 6192821;
+      PostalAddress@1006 : Codeunit 6192821;
+      TempNode@1002 : Codeunit 6192821;
+      TempNode2@1004 : Codeunit 6192821;
+      CountryRegion@1005 : Record 9;
+      CustomerIdType@1008 : Record 6086224;
+      CountryVatIDType@6085573 : Record 6086224;
+      CountryCode@6086221 : Code[10];
+    BEGIN
+      CountryCode := GetCustCountryCode(Customer);
+
+      CountryVatIDType.GetVATIdTypeForCountry(CountryCode,GetNetworkName,FALSE);
+
+      IF AppendVarChildNodeTo(RootNode,AccSupplierParty,'cac','PayeeParty','',TRUE) THEN BEGIN
+
+        CreatePartyIdentification(AccSupplierParty,CountryVatIDType,CDNLocalizationMgt.GetCustomerIdentifier(Customer,CountryVatIDType,TRUE),CountryCode);
+
+        IF AppendVarChildNodeTo(AccSupplierParty,TempNode,'cac','PartyName','',TRUE) THEN BEGIN // Mandatory
+          AppendVarChildNodeTo(TempNode,TempNode2,'cbc','Name',Customer.Name,TRUE);
+        END;
+
+        CreatePartyLegalEntity(AccSupplierParty,CountryVatIDType,Customer.Name,CDNLocalizationMgt.GetCustomerIdentifier(Customer,CountryVatIDType,TRUE),CountryCode);
+      END;
+    END;
+
+    PROCEDURE CreateDelivery@6085597(VAR RootNode@1000 : Codeunit 6192821;GLN@6085575 : Text[13];ShipDate@6085573 : Date;VAR ShipToAddress@6085574 : Record 222;CreateAddressNode@6086222 : Boolean);
+    VAR
+      DeliveryNode@1001 : Codeunit 6192821;
+      DeliveryLocationNode@1005 : Codeunit 6192821;
+      DeliveryPartyNode@1006 : Codeunit 6192821;
+      AddressNode@1003 : Codeunit 6192821;
+      Node@1002 : Codeunit 6192821;
+      CompanyInfo@6086220 : Record 79;
+      CountryCode@6086221 : Code[10];
+    BEGIN
+      IF CreateAddressNode OR (GLN <> '') OR (ShipDate <> 0D) THEN
+        IF AppendVarChildNodeTo(RootNode,DeliveryNode,'cac','Delivery','',TRUE) THEN BEGIN
+          AppendChildNodeTo(DeliveryNode,'cbc','ActualDeliveryDate',ShipDate,FALSE);
+
+          IF AppendVarChildNodeTo(DeliveryNode,DeliveryLocationNode,'cac','DeliveryLocation','',CreateAddressNode OR (GLN <> '')) THEN BEGIN
+
+            IF AppendVarChildNodeTo(DeliveryLocationNode,Node,'cbc','ID',GLN,FALSE) THEN BEGIN
+              GetGLNIdType;
+              AppendAttributeTo(Node,'schemeID',GLNIDType."Identifier Type ID",FALSE);
+            END;
+
+            IF AppendVarChildNodeTo(DeliveryLocationNode,AddressNode,'cac','Address','',CreateAddressNode) THEN BEGIN
+              AppendChildNodeTo(AddressNode,'cbc','StreetName',ShipToAddress.Address,FALSE);
+              AppendChildNodeTo(AddressNode,'cbc','AdditionalStreetName',ShipToAddress."Address 2",FALSE);
+              AppendChildNodeTo(AddressNode,'cbc','CityName',ShipToAddress.City,FALSE); // (BR-DE-10)
+              AppendChildNodeTo(AddressNode,'cbc','PostalZone',ShipToAddress."Post Code",FALSE); // (BR-DE-11)
+              AppendChildNodeTo(AddressNode,'cbc','CountrySubentity','',FALSE);
+
+              IF AppendVarChildNodeTo(AddressNode,Node,'cac','AddressLine','',FALSE) THEN
+                AppendChildNodeTo(Node,'cbc','Line','',TRUE);
+
+              IF AppendVarChildNodeTo(AddressNode,Node,'cac','Country','',TRUE) THEN BEGIN
+                CountryCode := ShipToAddress."Country/Region Code";
+                IF CountryCode = '' THEN BEGIN
+                  CompanyInfo.GET;
+                  CountryCode := CompanyInfo."Country/Region Code";
+                END;
+                AppendChildNodeTo(Node,'cbc','IdentificationCode',CDNIsoMgt.GetCountryCodeISO31661(CountryCode),TRUE);
+              END;
+            END;
+          END;
+
+          IF AppendVarChildNodeTo(DeliveryNode,DeliveryPartyNode,'cac','DeliveryParty','',(ShipToAddress.Name <> '')) THEN BEGIN
+            IF AppendVarChildNodeTo(DeliveryPartyNode,Node,'cac','PartyName','',TRUE) THEN BEGIN
+              AppendChildNodeTo(Node,'cbc','Name',ShipToAddress.Name,TRUE);
+            END;
+          END;
+        END;
+    END;
+
+    PROCEDURE CreatePaymentMeans@67(VAR RootNode@1000 : Codeunit 6192821;PaymentType@6085585 : 'Bank,KID,FIK';PaymentID@6085584 : Text[1024];AccountID@6085583 : Code[50];FinancialInstitutionBranchID@6085582 : Text[1024];PaymentTermsCode@6085574 : Code[10]);
+    VAR
+      PaymentMeansNode@1001 : Codeunit 6192821;
+      TempNode@1002 : Codeunit 6192821;
+      TempNode2@1003 : Codeunit 6192821;
+      PaymentTerms@1004 : Record 3;
+      CompanyInfo@6085578 : Record 79;
+      PaymentMeansCode@6085573 : Code[2];
+      SwiftCode@6085579 : Code[20];
+    BEGIN
+      // Can be multiple PaymentMeans nodes.
+      IF AppendVarChildNodeTo(RootNode,PaymentMeansNode,'cac','PaymentMeans','',TRUE) THEN BEGIN
+        // (RULE){BR-49}{BR-CL-16}
+
+        PaymentMeansCode := GetPaymentMeansCode(PaymentType);
+        OnAfterSetPaymentMeansCode(PaymentMeansCode);
+        IF AppendVarChildNodeTo(PaymentMeansNode,TempNode,'cbc','PaymentMeansCode',PaymentMeansCode,TRUE) THEN BEGIN
+          AppendAttributeTo(TempNode,'name',GetPaymentMeansTxt(PaymentMeansCode,PaymentType),TRUE);
+        END;
+
+        IF PaymentID <> '' THEN
+          AppendChildNodeTo(PaymentMeansNode,'cbc','PaymentID',PaymentID,FALSE);
+
+        CompanyInfo.GET;
+        IF CompanyInfo."Country/Region Code" = 'SE' THEN
+          IF AccountID = '' THEN
+            IF GetPlusGiroNumber(AccountID,CompanyInfo) THEN
+              FinancialInstitutionBranchID := 'SE:PLUSGIRO';
+
+        IF PaymentType = PaymentType::Bank THEN BEGIN
+          IF CompanyInfo."Bank Account No." <> '' THEN BEGIN
+            // Special case for Danish Vendors
+            IF CompanyInfo."Country/Region Code" = 'DK' THEN BEGIN
+              IF AccountID = '' THEN
+                AccountID := DELCHR(CompanyInfo."Bank Account No.",'=',' ');
+              IF FinancialInstitutionBranchID = '' THEN
+                FinancialInstitutionBranchID := DELCHR(CompanyInfo."Bank Branch No.",'=',' ');
+            END ELSE
+              IF AccountID = '' THEN
+                AccountID := DELCHR(CompanyInfo."Bank Branch No." + CompanyInfo."Bank Account No.",'=',' ');
+          END ELSE BEGIN
+            IF AccountID = '' THEN
+              AccountID := CompanyInfo.IBAN;
+            IF FinancialInstitutionBranchID = '' THEN
+              FinancialInstitutionBranchID := DELCHR(CompanyInfo."SWIFT Code",'=',' ');
+          END;
+        END;
+
+        IF AppendVarChildNodeTo(PaymentMeansNode,TempNode,'cac','PayeeFinancialAccount','',AccountID <> '') THEN BEGIN // (BR-DE-13)
+          AppendChildNodeTo(TempNode,'cbc','ID',AccountID,FALSE);
+          IF AppendVarChildNodeTo(TempNode,TempNode2,'cac','FinancialInstitutionBranch','',FinancialInstitutionBranchID <> '') THEN
+            AppendChildNodeTo(TempNode2,'cbc','ID',FinancialInstitutionBranchID,FALSE);
+        END;
+      END;
+    END;
+
+    PROCEDURE CreatePaymentTerms@4(VAR RootNode@1000 : Codeunit 6192821;PaymentTermsNote@6085574 : Text[1024]);
+    VAR
+      PaymentMeansNode@1001 : Codeunit 6192821;
+      TempNode@1002 : Codeunit 6192821;
+      TempNode2@1003 : Codeunit 6192821;
+      PaymentTerms@1004 : Record 3;
+      CompanyInfo@6085578 : Record 79;
+      PaymentMeansCode@6085573 : Code[2];
+      SwiftCode@6085579 : Code[20];
+    BEGIN
+      // Only one PaymentTerms
+      IF AppendVarChildNodeTo(RootNode,TempNode,'cac','PaymentTerms','',PaymentTermsNote <> '') THEN BEGIN
+        AppendChildNodeTo(TempNode,'cbc','Note',PaymentTermsNote,TRUE);
+      END;
+    END;
+
+    PROCEDURE CreateAllowanceCharge@6085607(VAR RootNode@1000 : Codeunit 6192821;VAR TempVATAmtLine@6085579 : TEMPORARY Record 290;VAR VATProdPostGrCat@6085573 : Record 324;CurrencyCode@6085578 : Code[10]);
+    VAR
+      AllowanceChargeNode@1001 : Codeunit 6192821;
+      TaxCategoryNode@1003 : Codeunit 6192821;
+      TempNode@1002 : Codeunit 6192821;
+      CurrVATProdGr@6085576 : Code[20];
+    BEGIN
+      TempVATAmtLine.FINDSET;
+      REPEAT
+        IF AppendVarChildNodeTo(RootNode,AllowanceChargeNode,'cac','AllowanceCharge','',TempVATAmtLine."Invoice Discount Amount" <> 0) THEN BEGIN
+          AppendChildNodeTo(AllowanceChargeNode,'cbc','ChargeIndicator','false',TRUE);
+          AppendChildNodeTo(AllowanceChargeNode,'cbc','AllowanceChargeReasonCode','95',TRUE);
+          AppendChildNodeTo(AllowanceChargeNode,'cbc','AllowanceChargeReason','Discount',TRUE);
+
+          IF AppendVarChildNodeTo(AllowanceChargeNode,TempNode,'cbc','Amount',TempVATAmtLine."Invoice Discount Amount",TRUE) THEN
+            AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode),TRUE);
+
+          CreateTaxCatFromVATAmtLine(AllowanceChargeNode,TempVATAmtLine,VATProdPostGrCat,FALSE);
+        END;
+      UNTIL TempVATAmtLine.NEXT = 0;
+    END;
+
+    PROCEDURE CreatePaymentDiscountAllowanceCharge@30(VAR RootNode@1000 : Codeunit 6192821;VAR TaxTotalsTempVATAmtLine@1001 : TEMPORARY Record 290;VAR VATProdPostGrCat@1002 : Record 324;CurrencyCode@1003 : Code[10];VAR TempVATAmtLinePaymDisc@1004 : TEMPORARY Record 290);
+    VAR
+      AllowanceChargeNode@1005 : Codeunit 6192821;
+      TempNode@1006 : Codeunit 6192821;
+      TaxCategoryNode@1007 : Codeunit 6192821;
+    BEGIN
+      TempVATAmtLinePaymDisc.SETCURRENTKEY("VAT %");
+      TempVATAmtLinePaymDisc.FINDSET;
+      REPEAT
+          IF AppendVarChildNodeTo(RootNode,AllowanceChargeNode,'cac','AllowanceCharge','',TempVATAmtLinePaymDisc."Invoice Discount Amount" <> 0) THEN BEGIN
+              AppendChildNodeTo(AllowanceChargeNode,'cbc','ChargeIndicator','false',TRUE);
+              AppendChildNodeTo(AllowanceChargeNode,'cbc','AllowanceChargeReasonCode','64',TRUE);
+              AppendChildNodeTo(AllowanceChargeNode,'cbc','AllowanceChargeReason','Payment Discount',TRUE);
+
+              IF AppendVarChildNodeTo(AllowanceChargeNode,TempNode,'cbc','Amount',TempVATAmtLinePaymDisc."Invoice Discount Amount",TRUE) THEN
+                  AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode),TRUE);
+
+              IF AppendVarChildNodeTo(AllowanceChargeNode,TaxCategoryNode,'cac','TaxCategory','',TRUE) THEN BEGIN
+                  AppendChildNodeTo(TaxCategoryNode,'cbc','ID',TempVATAmtLinePaymDisc."Tax Group Code",TRUE);
+                  AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',TempVATAmtLinePaymDisc."VAT %",TRUE);
+
+                  IF AppendVarChildNodeTo(TaxCategoryNode,TempNode,'cac','TaxScheme','',TRUE) THEN
+                      IF ExportVersion = ExportVersion::"PEPPOL BIS3" THEN
+                          AppendChildNodeTo(TempNode,'cbc','ID','VAT',TRUE);
+                  IF ExportVersion = ExportVersion::"A-NZ" THEN
+                      AppendChildNodeTo(TempNode,'cbc','ID','GST',TRUE);
+              END;
+          END;
+      UNTIL TempVATAmtLinePaymDisc.NEXT = 0;
+
+      TempVATAmtLinePaymDisc.CALCSUMS("Invoice Discount Amount");
+      CreateTotalPaymentDiscountAllowanceCharge(RootNode,TempVATAmtLinePaymDisc."Invoice Discount Amount",TaxTotalsTempVATAmtLine,VATProdPostGrCat,CurrencyCode);
+    END;
+
+    LOCAL PROCEDURE CreateTotalPaymentDiscountAllowanceCharge@32(VAR RootNode@1004 : Codeunit 6192821;PaymDiscAmount@1003 : Decimal;VAR TaxTotalsTempVATAmtLine@1002 : TEMPORARY Record 290;VAR VATProdPostGrCat@1000 : Record 324;CurrencyCode@1001 : Code[10]);
+    VAR
+      AllowanceChargeNode@1005 : Codeunit 6192821;
+      TaxCategoryNode@1006 : Codeunit 6192821;
+      TempNode@1007 : Codeunit 6192821;
+    BEGIN
+      IF AppendVarChildNodeTo(RootNode,AllowanceChargeNode,'cac','AllowanceCharge','',PaymDiscAmount <> 0) THEN BEGIN
+          AppendChildNodeTo(AllowanceChargeNode,'cbc','ChargeIndicator','true',TRUE);
+          AppendChildNodeTo(AllowanceChargeNode,'cbc','AllowanceChargeReasonCode','ZZZ',TRUE);
+          AppendChildNodeTo(AllowanceChargeNode,'cbc','AllowanceChargeReason','Conditional cash/payment discount',TRUE);
+
+          IF AppendVarChildNodeTo(AllowanceChargeNode,TempNode,'cbc','Amount',PaymDiscAmount,TRUE) THEN
+              AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode),TRUE);
+
+          IF AppendVarChildNodeTo(AllowanceChargeNode,TaxCategoryNode,'cac','TaxCategory','',TRUE) THEN BEGIN
+              AppendChildNodeTo(TaxCategoryNode,'cbc','ID',GetTaxCategoryE,TRUE);
+              AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',0,TRUE); // (BR-DE-14)
+
+              IF AppendVarChildNodeTo(TaxCategoryNode,TempNode,'cac','TaxScheme','',TRUE) THEN
+                  IF ExportVersion = ExportVersion::"PEPPOL BIS3" THEN
+                      AppendChildNodeTo(TempNode,'cbc','ID','VAT',TRUE);
+              IF ExportVersion = ExportVersion::"A-NZ" THEN
+                  AppendChildNodeTo(TempNode,'cbc','ID','GST',TRUE);
+          END;
+      END;
+
+      TaxTotalsTempVATAmtLine.SETRANGE("Tax Group Code",GetTaxCategoryE);
+      TaxTotalsTempVATAmtLine.SETRANGE("VAT %",0);
+      IF TaxTotalsTempVATAmtLine.FINDFIRST THEN BEGIN
+          TaxTotalsTempVATAmtLine."VAT Base" += PaymDiscAmount;
+          TaxTotalsTempVATAmtLine.MODIFY;
+      END ELSE BEGIN
+          TaxTotalsTempVATAmtLine."Tax Group Code" := GetTaxCategoryE;
+          TaxTotalsTempVATAmtLine."VAT Base" := PaymDiscAmount;
+          TaxTotalsTempVATAmtLine."VAT Amount" := 0;
+          TaxTotalsTempVATAmtLine."VAT %" := 0;
+          TaxTotalsTempVATAmtLine.INSERT;
+          VATProdPostGrCat.INIT;
+          VATProdPostGrCat.Code := GetTaxCategoryE;
+          VATProdPostGrCat.Description := 'Exempt from tax';
+          VATProdPostGrCat.INSERT;
+      END;
+
+      TaxTotalsTempVATAmtLine.SETRANGE("Tax Group Code");
+      TaxTotalsTempVATAmtLine.SETRANGE("VAT %");
+    END;
+
+    PROCEDURE GetPaymentDiscountVATAmountLines@33(SalesLine@1000 : Record 37;VAR TempVATAmountLine@1001 : TEMPORARY Record 290;PaymentDiscountPercentage@1004 : Decimal);
+    VAR
+      VATPostingSetup@1002 : Record 325;
+      Currency@1005 : Record 4;
+      TaxGroupCode@1003 : Code[20];
+    BEGIN
+      IF SalesLine."Currency Code" = '' THEN
+        Currency.InitRoundingPrecision
+      ELSE
+        Currency.GET(SalesLine."Currency Code");
+
+      IF NOT VATPostingSetup.GET(SalesLine."VAT Bus. Posting Group",SalesLine."VAT Prod. Posting Group") THEN
+          VATPostingSetup.INIT;
+
+      IF (SalesLine.Type = SalesLine.Type::" ") OR (SalesLine."No." = '') THEN
+          TaxGroupCode := GetTaxCategoryZ
+      ELSE
+          TaxGroupCode := GetTaxCategoryFromVatSetup(VATPostingSetup);
+
+      TempVATAmountLine.SETRANGE("Tax Group Code",TaxGroupCode);
+      TempVATAmountLine.SETRANGE("VAT %",SalesLine."VAT %");
+      IF TempVATAmountLine.FINDFIRST THEN BEGIN
+          TempVATAmountLine."Invoice Discount Amount" += ROUND(SalesLine.Amount * PaymentDiscountPercentage / 100,Currency."Amount Rounding Precision");
+          TempVATAmountLine.MODIFY;
+      END ELSE BEGIN
+          TempVATAmountLine.INIT;
+          TempVATAmountLine."VAT Identifier" := VATPostingSetup."VAT Identifier";
+          TempVATAmountLine."VAT Calculation Type" := SalesLine."VAT Calculation Type";
+          TempVATAmountLine."Tax Group Code" := TaxGroupCode;
+          IF (SalesLine.Type = SalesLine.Type::" ") OR (SalesLine."No." = '') THEN
+            TempVATAmountLine."VAT %" := 0
+          ELSE
+            TempVATAmountLine."VAT %" := SalesLine."VAT %";
+
+          TempVATAmountLine."Invoice Discount Amount" := ROUND(SalesLine.Amount * PaymentDiscountPercentage / 100,Currency."Amount Rounding Precision");
+          TempVATAmountLine.INSERT;
+      END;
+
+      TempVATAmountLine.SETRANGE("Tax Group Code");
+      TempVATAmountLine.SETRANGE("VAT %");
+    END;
+
+    PROCEDURE CreateSingleAllowanceCharge@80(VAR RootNode@1000 : Codeunit 6192821;DiscountAmount@6085573 : Decimal;DiscountPercentage@6085574 : Decimal;BaseAmount@6085579 : Decimal;CurrencyCode@6085578 : Code[10];VatBusPostingGr@6085580 : Code[20];VatProdPostingGr@6085581 : Code[20];IsLine@1004 : Boolean);
+    VAR
+      AllowanceChargeNode@1001 : Codeunit 6192821;
+      TaxCategoryNode@1003 : Codeunit 6192821;
+      TempNode@1002 : Codeunit 6192821;
+    BEGIN
+      IF AppendVarChildNodeTo(RootNode,AllowanceChargeNode,'cac','AllowanceCharge','',DiscountAmount <> 0) THEN BEGIN
+        AppendChildNodeTo(AllowanceChargeNode,'cbc','ChargeIndicator','false',TRUE);
+        AppendChildNodeTo(AllowanceChargeNode,'cbc','AllowanceChargeReasonCode','95',TRUE);
+        AppendChildNodeTo(AllowanceChargeNode,'cbc','AllowanceChargeReason','Discount',TRUE);
+
+        IF DiscountPercentage > 0 THEN
+          AppendChildNodeTo(AllowanceChargeNode,'cbc','MultiplierFactorNumeric',FORMAT(DiscountPercentage,0,9),TRUE);
+
+        IF AppendVarChildNodeTo(AllowanceChargeNode,TempNode,'cbc','Amount',DiscountAmount,TRUE) THEN
+          AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode),TRUE);
+
+        IF DiscountPercentage > 0 THEN
+          IF AppendVarChildNodeTo(AllowanceChargeNode,TempNode,'cbc','BaseAmount',BaseAmount,TRUE) THEN
+            AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode),TRUE);
+
+        IF NOT IsLine THEN
+          CreateTaxCategory(AllowanceChargeNode,VatBusPostingGr,VatProdPostingGr,FALSE);
+      END;
+    END;
+
+    PROCEDURE CreateTaxTotal@81(VAR RootNode@1000 : Codeunit 6192821;VAR TempVATAmtLine@6085576 : TEMPORARY Record 290;VAR VATProdPostGrCat@6085577 : Record 324;VATAmount@6085574 : Decimal;CurrencyCode@6085575 : Code[10]);
+    VAR
+      TaxTotalNode@1001 : Codeunit 6192821;
+      TaxSubtotalNode@1002 : Codeunit 6192821;
+      TaxCategoryNode@1004 : Codeunit 6192821;
+      TempNode@1003 : Codeunit 6192821;
+    BEGIN
+      IF AppendVarChildNodeTo(RootNode,TaxTotalNode,'cac','TaxTotal','',TRUE) THEN BEGIN
+        IF AppendVarChildNodeTo(TaxTotalNode,TempNode,'cbc','TaxAmount',VATAmount,TRUE) THEN
+          AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode),TRUE);
+
+        TempVATAmtLine.FINDSET;
+        REPEAT
+          IF AppendVarChildNodeTo(TaxTotalNode,TaxSubtotalNode,'cac','TaxSubtotal','',TRUE) THEN BEGIN
+            IF AppendVarChildNodeTo(TaxSubtotalNode,TempNode,'cbc','TaxableAmount',TempVATAmtLine."VAT Base",TRUE) THEN
+              AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode),TRUE);
+
+            IF AppendVarChildNodeTo(TaxSubtotalNode,TempNode,'cbc','TaxAmount',TempVATAmtLine."VAT Amount",TRUE) THEN
+            AppendAttributeTo(TempNode,'currencyID',CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode),TRUE);
+
+            CreateTaxCatFromVATAmtLine(TaxSubtotalNode,TempVATAmtLine,VATProdPostGrCat,TRUE);
+          END;
+        UNTIL TempVATAmtLine.NEXT = 0;
+      END;
+    END;
+
+    [External]
+    PROCEDURE CreateLegalMonetaryTotal@82(VAR RootNode@1000 : Codeunit 6192821;LineExtensionAmount@6085575 : Decimal;TaxExclAmount@6085576 : Decimal;TaxInclAmount@6085577 : Decimal;AllowanceTotalAmount@6085578 : Decimal;ChargeTotalAmount@6085579 : Decimal;PrepaidAmount@6085582 : Decimal;PayableRoundingAmount@6085580 : Decimal;PayableAmount@6085574 : Decimal;CurrencyCode@6085573 : Code[10]);
+    VAR
+      LegalMonetaryTotalNode@1001 : Codeunit 6192821;
+      TempNode@1002 : Codeunit 6192821;
+      IsoCurrencyCode@6085581 : Code[10];
+    BEGIN
+      // [External]
+
+      IF AppendVarChildNodeTo(RootNode,LegalMonetaryTotalNode,'cac','LegalMonetaryTotal','',TRUE) THEN BEGIN
+        IsoCurrencyCode := CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode);
+
+        IF AppendVarChildNodeTo(LegalMonetaryTotalNode,TempNode,'cbc','LineExtensionAmount',LineExtensionAmount,TRUE) THEN
+          AppendAttributeTo(TempNode,'currencyID',IsoCurrencyCode,TRUE);
+
+        IF AppendVarChildNodeTo(LegalMonetaryTotalNode,TempNode,'cbc','TaxExclusiveAmount',TaxExclAmount,TRUE) THEN
+          AppendAttributeTo(TempNode,'currencyID',IsoCurrencyCode,TRUE);
+        IF AppendVarChildNodeTo(LegalMonetaryTotalNode,TempNode,'cbc','TaxInclusiveAmount',TaxInclAmount,TRUE) THEN
+          AppendAttributeTo(TempNode,'currencyID',IsoCurrencyCode,TRUE);
+
+        IF AllowanceTotalAmount <> 0 THEN
+          IF AppendVarChildNodeTo(LegalMonetaryTotalNode,TempNode,'cbc','AllowanceTotalAmount',AllowanceTotalAmount,FALSE) THEN
+            AppendAttributeTo(TempNode,'currencyID',IsoCurrencyCode,TRUE);
+
+        IF ChargeTotalAmount <> 0 THEN
+          IF AppendVarChildNodeTo(LegalMonetaryTotalNode,TempNode,'cbc','ChargeTotalAmount',ChargeTotalAmount,FALSE) THEN
+            AppendAttributeTo(TempNode,'currencyID',IsoCurrencyCode,TRUE);
+
+        IF PrepaidAmount <> 0 THEN
+          IF AppendVarChildNodeTo(LegalMonetaryTotalNode,TempNode,'cbc','PrepaidAmount',PrepaidAmount,FALSE) THEN
+            AppendAttributeTo(TempNode,'currencyID',IsoCurrencyCode,TRUE);
+
+        IF PayableRoundingAmount <> 0 THEN
+          IF AppendVarChildNodeTo(LegalMonetaryTotalNode,TempNode,'cbc','PayableRoundingAmount',PayableRoundingAmount,FALSE) THEN
+            AppendAttributeTo(TempNode,'currencyID',IsoCurrencyCode,TRUE);
+
+        IF AppendVarChildNodeTo(LegalMonetaryTotalNode,TempNode,'cbc','PayableAmount',PayableAmount,TRUE) THEN
+          AppendAttributeTo(TempNode,'currencyID',IsoCurrencyCode,TRUE);
+      END;
+    END;
+
+    PROCEDURE CreateTaxCategory@6085604(VAR ParentNode@6085573 : Codeunit 6192821;VATBusPostingGroup@6085575 : Code[20];VATProdPostingGroup@6085574 : Code[20];Classified@6085579 : Boolean);
+    VAR
+      TaxCategoryNode@6085576 : Codeunit 6192821;
+      TempNode@6085577 : Codeunit 6192821;
+      VATPostingSetup@6085578 : Record 325;
+      MainNodeName@6085580 : Text[1024];
+      RecRef@1000 : RecordRef;
+      TaxCategory@1001 : Code[10];
+    BEGIN
+      IF (VATProdPostingGroup <> '') OR (VATBusPostingGroup <> '') THEN
+        VATPostingSetup.GET(VATBusPostingGroup,VATProdPostingGroup);
+
+      TaxCategory := GetTaxCategoryFromVatSetup(VATPostingSetup);
+
+      IF (TaxCategory = '') OR ((VATProdPostingGroup = '') AND (VATBusPostingGroup = '')) THEN BEGIN
+        TaxCategory := GetTaxCategoryZ;
+        VATPostingSetup."VAT %" := 0;
+      END;
+
+      IF Classified THEN
+        MainNodeName := 'ClassifiedTaxCategory'
+      ELSE
+        MainNodeName := 'TaxCategory';
+
+      IF AppendVarChildNodeTo(ParentNode,TaxCategoryNode,'cac',MainNodeName,'',TRUE) THEN BEGIN
+
+        AppendChildNodeTo(TaxCategoryNode,'cbc','ID',TaxCategory,TRUE);
+        IF VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT" THEN
+          AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',0,TRUE)
+        ELSE
+          AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',VATPostingSetup."VAT %",TRUE);
+
+        AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReasonCode','',FALSE);
+        AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReason','',FALSE);
+
+        IF AppendVarChildNodeTo(TaxCategoryNode,TempNode,'cac','TaxScheme','',TRUE) THEN
+          IF ExportVersion = ExportVersion::"PEPPOL BIS3" THEN
+            AppendChildNodeTo(TempNode,'cbc','ID','VAT',TRUE);
+          IF ExportVersion = ExportVersion::"A-NZ" THEN
+            AppendChildNodeTo(TempNode,'cbc','ID','GST',TRUE);
+      END;
+    END;
+
+    PROCEDURE CreateTaxCatFromVATAmtLine@6085593(VAR ParentNode@6085573 : Codeunit 6192821;VAR TempVATAmtLine@6085574 : TEMPORARY Record 290;VAR VATProdPostGrCat@6085575 : Record 324;AddExemptionReason@6085579 : Boolean);
+    VAR
+      TaxCategoryNode@6085576 : Codeunit 6192821;
+      TempNode@6085577 : Codeunit 6192821;
+      TaxExemptionReason@6085578 : Text[1024];
+    BEGIN
+      IF AppendVarChildNodeTo(ParentNode,TaxCategoryNode,'cac','TaxCategory','',TRUE) THEN BEGIN
+        AppendChildNodeTo(TaxCategoryNode,'cbc','ID',TempVATAmtLine."Tax Group Code",TRUE);
+        AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',TempVATAmtLine."VAT %",TRUE); // (BR-DE-14)
+
+        GetTaxExemptionReason(VATProdPostGrCat,TaxExemptionReason,TempVATAmtLine."Tax Group Code");
+
+        IF AddExemptionReason THEN BEGIN
+          AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReasonCode','',FALSE);
+          AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReason',TaxExemptionReason,FALSE);
+        END;
+
+        IF AppendVarChildNodeTo(TaxCategoryNode,TempNode,'cac','TaxScheme','',TRUE) THEN
+          IF ExportVersion = ExportVersion::"PEPPOL BIS3" THEN
+            AppendChildNodeTo(TempNode,'cbc','ID','VAT',TRUE);
+          IF ExportVersion = ExportVersion::"A-NZ" THEN
+            AppendChildNodeTo(TempNode,'cbc','ID','GST',TRUE);
+      END;
+    END;
+
+    PROCEDURE CreateLineItemWithItem@23(VAR InvoiceLineNode@6085577 : Codeunit 6192821;Item@6085573 : Record 27;LineDescription@6085574 : Text[1024];VATBusPostingGroup@6085576 : Code[20];VATProdPostingGroup@6085575 : Code[20]);
+    VAR
+      ItemNode@6085578 : Codeunit 6192821;
+      TempNode@1003 : Codeunit 6192821;
+      TempNode2@1006 : Codeunit 6192821;
+      ItemUoM@1010 : Record 5404;
+      ItemGTIN@1000 : Code[14];
+    BEGIN
+      OnBeforeCreateLineWithItem(InvoiceLineNode,Item,LineDescription,VATBusPostingGroup,VATProdPostingGroup);
+      IF NOT AppendVarChildNodeTo(InvoiceLineNode,ItemNode,'cac','Item','',TRUE) THEN
+        EXIT;
+
+      AppendChildNodeTo(ItemNode,'cbc','Description',LineDescription,FALSE);
+      AppendChildNodeTo(ItemNode,'cbc','Name',Item.Description,TRUE);
+
+      IF AppendVarChildNodeTo(ItemNode,TempNode,'cac','BuyersItemIdentification','',FALSE) THEN
+        AppendChildNodeTo(TempNode,'cbc','ID','',TRUE);
+
+      IF AppendVarChildNodeTo(ItemNode,TempNode,'cac','SellersItemIdentification','',TRUE) THEN
+        AppendChildNodeTo(TempNode,'cbc','ID',Item."No.",TRUE);
+
+      ItemGTIN := GetItemGTIN(Item);
+      IF AppendVarChildNodeTo(ItemNode,TempNode,'cac','StandardItemIdentification','',ItemGTIN <> '') THEN BEGIN
+        IF AppendVarChildNodeTo(TempNode,TempNode2,'cbc','ID',ItemGTIN,TRUE) THEN
+          AppendAttributeTo(TempNode2,'schemeID','0160',TRUE);
+      END;
+
+      IF AppendVarChildNodeTo(ItemNode,TempNode,'cac','OriginCountry','',Item."Country/Region of Origin Code" <> '') THEN
+        AppendChildNodeTo(TempNode,'cbc','IdentificationCode',CDNIsoMgt.GetCountryCodeISO31661(Item."Country/Region of Origin Code"),TRUE);
+
+      CreateTaxCategory(ItemNode,VATBusPostingGroup,VATProdPostingGroup,TRUE);
+
+      CreateItemAttributes(ItemNode,Item."No.");
+    END;
+
+    LOCAL PROCEDURE CreateItemAttributes@5(VAR ItemNode@1002 : Codeunit 6192821;ItemNo@1001 : Code[20]);
+    VAR
+      TempNode@1008 : Codeunit 6192821;
+      AllObj@1004 : Record 2000000038;
+      AttrMapRef@1000 : RecordRef;
+      AttrValueRef@1003 : RecordRef;
+      TableIdFieldRef@1005 : FieldRef;
+      NoFieldRef@6086221 : FieldRef;
+      AttributeIDRef@6086220 : FieldRef;
+      IDRef@1006 : FieldRef;
+      ItemAttributeIDRef@1007 : FieldRef;
+      ItemAttributeValueIDRef@1011 : FieldRef;
+      AttrName@1009 : Text[1024];
+      AttrValue@1010 : Text[1024];
+      FieldRef@1013 : FieldRef;
+      Handled@1012 : Boolean;
+    BEGIN
+      OnCreateItemAttributes(ItemNode,ItemNo,Handled);
+      IF Handled THEN
+        EXIT;
+
+      AllObj.SETRANGE("Object Type",AllObj."Object Type"::Table);
+      AllObj.SETRANGE("Object ID",7505);
+      IF AllObj.ISEMPTY THEN
+        EXIT;
+
+      AttrMapRef.OPEN(7505); // Item Attribute Value Mapping
+      AttrValueRef.OPEN(7501); // Item Attribute Value
+
+      TableIdFieldRef := AttrMapRef.FIELD(1); // TableID
+      NoFieldRef := AttrMapRef.FIELD(2); // No.
+
+      TableIdFieldRef.SETRANGE(27);
+      NoFieldRef.SETRANGE(ItemNo);
+      IF AttrMapRef.FINDSET THEN
+        REPEAT
+          ItemAttributeIDRef := AttrMapRef.FIELD(3); // Item Attribute ID
+          ItemAttributeValueIDRef := AttrMapRef.FIELD(4); // Item Attribute Value ID
+          AttributeIDRef := AttrValueRef.FIELD(1); // Attribute ID
+          AttributeIDRef.SETRANGE(ItemAttributeIDRef.VALUE);
+          IDRef := AttrValueRef.FIELD(2); // ID
+          IDRef.SETRANGE(ItemAttributeValueIDRef.VALUE);
+          IF AttrValueRef.FINDFIRST THEN BEGIN
+            FieldRef := AttrValueRef.FIELD(10); // Attribute Name
+            FieldRef.CALCFIELD;
+            AttrName := FieldRef.VALUE;
+            FieldRef := AttrValueRef.FIELD(3); // Value
+            AttrValue :=  FieldRef.VALUE;
+          END;
+
+          IF (AttrName <> '') AND (AttrValue <> '') THEN
+            IF AppendVarChildNodeTo(ItemNode,TempNode,'cac','AdditionalItemProperty','',TRUE) THEN BEGIN
+              AppendChildNodeTo(TempNode,'cbc','Name',AttrName,TRUE);
+              AppendChildNodeTo(TempNode,'cbc','Value',AttrValue,TRUE);
+            END;
+        UNTIL AttrMapRef.NEXT = 0;
+
+      AttrMapRef.CLOSE;
+      AttrValueRef.CLOSE;
+    END;
+
+    PROCEDURE CreateGeneralLineItem@6085601(VAR InvoiceLineNode@6085578 : Codeunit 6192821;Description@6085576 : Text[1024];Name@6085581 : Text[1024];SellerID@6085582 : Code[20];VATBusPostingGroup@6085575 : Code[20];VATProdPostingGroup@6085574 : Code[20]);
+    VAR
+      ItemNode@6085580 : Codeunit 6192821;
+      TempNode@6085579 : Codeunit 6192821;
+      TempNode2@6085577 : Codeunit 6192821;
+    BEGIN
+      IF NOT AppendVarChildNodeTo(InvoiceLineNode,ItemNode,'cac','Item','',TRUE) THEN
+        EXIT;
+
+      AppendChildNodeTo(ItemNode,'cbc','Description',Description,FALSE);
+      AppendChildNodeTo(ItemNode,'cbc','Name',Name,TRUE);
+
+      IF AppendVarChildNodeTo(ItemNode,TempNode,'cac','SellersItemIdentification','',SellerID <> '') THEN
+        AppendChildNodeTo(TempNode,'cbc','ID',SellerID,TRUE);
+
+      CreateTaxCategory(ItemNode,VATBusPostingGroup,VATProdPostingGroup,TRUE);
+    END;
+
+    PROCEDURE CreateLinePrice@6085586(VAR InvoiceLineNode@6085575 : Codeunit 6192821;PriceAmount@6085573 : Decimal;BaseQuantity@6085574 : Decimal;UOMCode@6085581 : Code[10];DiscountAmount@6085577 : Decimal;DiscountBaseAmount@6085578 : Decimal;CurrencyCode@6085579 : Code[10]);
+    VAR
+      PriceNode@6085583 : Codeunit 6192821;
+      AllowanceChargeNode@6085582 : Codeunit 6192821;
+      TempNode@1003 : Codeunit 6192821;
+      TempNode2@1006 : Codeunit 6192821;
+      IsoCurrencyCode@6085580 : Code[3];
+    BEGIN
+      IF BaseQuantity = 0 THEN
+        BaseQuantity := 1;
+
+      IsoCurrencyCode := CDNIsoMgt.GetCurrencyCodeISO4217(CurrencyCode);
+      IF AppendVarChildNodeTo(InvoiceLineNode,PriceNode,'cac','Price','',TRUE) THEN BEGIN
+        IF AppendVarChildNodeTo(PriceNode,TempNode2,'cbc','PriceAmount',FORMAT(ABS(PriceAmount),0,9),TRUE) THEN
+          AppendAttributeTo(TempNode2,'currencyID',IsoCurrencyCode,TRUE);
+        IF AppendVarChildNodeTo(PriceNode,TempNode2,'cbc','BaseQuantity',FORMAT(ABS(BaseQuantity),0,9),TRUE) THEN
+          AppendAttributeTo(TempNode2,'unitCode',CDNIsoMgt.GetUOMCodeUNECERec20(UOMCode),FALSE);
+
+        IF AppendVarChildNodeTo(PriceNode,AllowanceChargeNode,'cac','AllowanceCharge','',DiscountAmount > 0) THEN BEGIN
+          AppendChildNodeTo(AllowanceChargeNode,'cbc','ChargeIndicator','false',TRUE);
+          IF AppendVarChildNodeTo(AllowanceChargeNode,TempNode,'cbc','Amount',FORMAT(DiscountAmount,0,9),TRUE) THEN
+            AppendAttributeTo(TempNode,'currencyID',IsoCurrencyCode,TRUE);
+          IF AppendVarChildNodeTo(AllowanceChargeNode,TempNode,'cbc','BaseAmount',FORMAT(DiscountBaseAmount,0,9),TRUE) THEN
+            AppendAttributeTo(TempNode,'currencyID',IsoCurrencyCode,TRUE);
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateCustomerContract@19(Customer@1000 : Record 18;VAR ContactName@1003 : Text[250];VAR ContactTelephone@1002 : Text[250];VAR ContactElectronicMail@1001 : Text[250]) : Boolean;
+    VAR
+      Contact@1004 : Record 5050;
+    BEGIN
+      IF Contact.GET(Customer."Primary Contact No.") THEN
+        IF (Contact.Name <> '') OR (Contact."Phone No." <> '') OR (Contact."E-Mail" <> '') THEN BEGIN
+          ContactName := Contact.Name;
+          ContactTelephone := Contact."Phone No.";
+          ContactElectronicMail := Contact."E-Mail";
+          EXIT(TRUE);
+        END;
+
+      IF (Customer.Contact <> '') OR (Customer."Phone No." <> '') OR (Customer."E-Mail" <> '') THEN BEGIN
+        ContactName := Customer.Contact;
+        ContactTelephone := Customer."Phone No.";
+        ContactElectronicMail := Customer."E-Mail";
+        EXIT(TRUE);
+      END;
+
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE "---  XML Library ---"@2();
+    BEGIN
+    END;
+
+    PROCEDURE AppendChildNodeTo@22(VAR ParentNode@1004 : Codeunit 6192821;Namespace@1002 : Text[1024];NodeName@1001 : Text[1024];InnerText@6085573 : Variant;CreateIfBlank@1006 : Boolean) Created : Boolean;
+    VAR
+      ChildNode@1005 : Codeunit 6192821;
+    BEGIN
+      EXIT(XmlExportMgt.AppendChildNodeTo(ParentNode,ChildNode,Namespace,NodeName,InnerText,CreateIfBlank));
+    END;
+
+    PROCEDURE AppendVarChildNodeTo@119(VAR ParentNode@1004 : Codeunit 6192821;VAR ChildNode@1007 : Codeunit 6192821;Namespace@1002 : Text[1024];NodeName@1001 : Text[1024];InnerText@1003 : Variant;CreateIfBlank@1006 : Boolean) Created : Boolean;
+    BEGIN
+      EXIT(XmlExportMgt.AppendChildNodeTo(ParentNode,ChildNode,Namespace,NodeName,InnerText,CreateIfBlank));
+    END;
+
+    PROCEDURE AppendChildNoteFromStream@9(VAR ParentNode@1005 : Codeunit 6192821;Namespace@1003 : Text[1024];NodeName@1002 : Text[1024];VAR ReadStream@1001 : InStream) : Boolean;
+    BEGIN
+      EXIT(XmlExportMgt.AppendChildNoteFromStream(ParentNode,Namespace,NodeName,ReadStream));
+    END;
+
+    PROCEDURE AppendAttributeTo@36(VAR Node@1007 : Codeunit 6192821;AttributeName@1004 : Text[1024];AttributeValue@1003 : Text[1024];CreateIfBlank@1001 : Boolean) : Boolean;
+    BEGIN
+      XmlExportMgt.AppendAttributeTo(Node,AttributeName,AttributeValue,CreateIfBlank);
+
+      EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE SetXMLLibrary@24(VAR NewXmlExportMgt@1000 : Codeunit 6086231);
+    BEGIN
+      // [External]
+
+      XmlExportMgt := NewXmlExportMgt;
+    END;
+
+    LOCAL PROCEDURE "--- Data Gatherers ---"@6085573();
+    BEGIN
+    END;
+
+    PROCEDURE GetTotals@1170000009(SalesLine@1000 : Record 37;VAR TempVATAmtLine@1007 : TEMPORARY Record 290);
+    VAR
+      VATPostingSetup@1001 : Record 325;
+    BEGIN
+      IF NOT VATPostingSetup.GET(SalesLine."VAT Bus. Posting Group",SalesLine."VAT Prod. Posting Group") THEN
+        VATPostingSetup.INIT;
+
+      TempVATAmtLine.INIT;
+      TempVATAmtLine."VAT Identifier" := VATPostingSetup."VAT Identifier";
+      TempVATAmtLine."VAT Calculation Type" := SalesLine."VAT Calculation Type";
+      TempVATAmtLine."Tax Group Code" := SalesLine."Tax Group Code";
+      TempVATAmtLine."VAT %" := SalesLine."VAT %";
+      IF (SalesLine.Type = SalesLine.Type::" ") OR (SalesLine."No." = '') THEN BEGIN
+        TempVATAmtLine."VAT %" := 0;
+        TempVATAmtLine."Tax Group Code" := GetTaxCategoryZ;
+      END ELSE
+        TempVATAmtLine."Tax Group Code" := GetTaxCategoryFromVatSetup(VATPostingSetup); // We will use Tax Group Code as a transport for Tax Category
+      TempVATAmtLine."VAT Base" := SalesLine."VAT Base Amount";
+      TempVATAmtLine."Amount Including VAT" := SalesLine."VAT Base Amount" + SalesLine."Amount Including VAT" - SalesLine.Amount;
+      IF SalesLine."Allow Invoice Disc." THEN
+        TempVATAmtLine."Inv. Disc. Base Amount" := SalesLine."Line Amount";
+      TempVATAmtLine."Invoice Discount Amount" := SalesLine."Inv. Discount Amount";
+
+      OnGetTotalsOnBeforeInsertVATAmtLine(SalesLine,TempVATAmtLine);
+
+      IF VatAmtInsertLine(TempVATAmtLine) THEN BEGIN
+        TempVATAmtLine."Line Amount" += SalesLine."Line Amount";
+        TempVATAmtLine.MODIFY;
+      END;
+    END;
+
+    PROCEDURE VatAmtInsertLine@1(VAR TempVATAmtLine@1001 : TEMPORARY Record 290) : Boolean;
+    VAR
+      VATAmountLine@1000 : Record 290;
+    BEGIN
+      TempVATAmtLine.Positive := TempVATAmtLine."Line Amount" >= 0;
+      VATAmountLine := TempVATAmtLine;
+
+      TempVATAmtLine.SETRANGE("Tax Group Code",TempVATAmtLine."Tax Group Code");
+      TempVATAmtLine.SETRANGE("VAT %",TempVATAmtLine."VAT %");
+      IF TempVATAmtLine.FINDFIRST THEN BEGIN
+        TempVATAmtLine."Line Amount" += VATAmountLine."Line Amount";
+        TempVATAmtLine."Inv. Disc. Base Amount" += VATAmountLine."Inv. Disc. Base Amount";
+        TempVATAmtLine."Invoice Discount Amount" += VATAmountLine."Invoice Discount Amount";
+        TempVATAmtLine.Quantity += VATAmountLine.Quantity;
+        TempVATAmtLine."VAT Base" += VATAmountLine."VAT Base";
+        TempVATAmtLine."Amount Including VAT" += VATAmountLine."Amount Including VAT";
+        TempVATAmtLine."VAT Difference" += VATAmountLine."VAT Difference";
+        TempVATAmtLine."VAT Amount" := TempVATAmtLine."Amount Including VAT" - TempVATAmtLine."VAT Base";
+        TempVATAmtLine."Calculated VAT Amount" += VATAmountLine."Calculated VAT Amount";
+        TempVATAmtLine.MODIFY;
+      END ELSE BEGIN
+        TempVATAmtLine."VAT Amount" := TempVATAmtLine."Amount Including VAT" - TempVATAmtLine."VAT Base";
+        TempVATAmtLine.INSERT;
+      END;
+
+      TempVATAmtLine.SETRANGE("Tax Group Code");
+      TempVATAmtLine.SETRANGE("VAT %");
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE GetTaxCategories@56(SalesLine@1000 : Record 37;VAR VATProductPostingGroupCategory@1007 : TEMPORARY Record 324);
+    VAR
+      VATPostingSetup@1001 : Record 325;
+      VATProductPostingGroup@1002 : Record 324;
+    BEGIN
+      IF NOT VATPostingSetup.GET(SalesLine."VAT Bus. Posting Group",SalesLine."VAT Prod. Posting Group") THEN
+        VATPostingSetup.INIT;
+      IF NOT VATProductPostingGroup.GET(SalesLine."VAT Prod. Posting Group") THEN
+        VATProductPostingGroup.INIT;
+
+      VATProductPostingGroupCategory.INIT;
+      IF (SalesLine.Type = SalesLine.Type::" ") OR (SalesLine."No." = '') THEN
+        VATProductPostingGroupCategory.Code := GetTaxCategoryZ
+      ELSE
+        VATProductPostingGroupCategory.Code := GetTaxCategoryFromVatSetup(VATPostingSetup);
+
+      VATProductPostingGroupCategory.Description := VATProductPostingGroup.Description;
+      IF VATProductPostingGroupCategory.INSERT THEN;
+    END;
+
+    PROCEDURE GetTaxExemptionReason@59(VAR VATProductPostingGroupCategory@1000 : Record 324;VAR TaxExemptionReasonTxt@1002 : Text[1024];TaxCategoryID@1001 : Text[1024]);
+    BEGIN
+      IF NOT (TaxCategoryID IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE]) THEN
+        EXIT;
+      IF VATProductPostingGroupCategory.GET(TaxCategoryID) THEN
+        TaxExemptionReasonTxt := VATProductPostingGroupCategory.Description;
+    END;
+
+    PROCEDURE GetTaxCategory@6085653(VATBusPostingGroup@1000 : Code[20];VATProdPostingGroup@1001 : Code[20]) : Code[10];
+    VAR
+      VATPostingSetup@1002 : Record 325;
+    BEGIN
+      IF VATPostingSetup.GET(VATBusPostingGroup,VATProdPostingGroup) THEN
+        EXIT(GetTaxCategoryFromVatSetup(VATPostingSetup))
+      ELSE
+        EXIT('');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryFromVatSetup@6(VAR VATPostingSetup@1000 : Record 325) TaxCategory : Code[10];
+    BEGIN
+      EXIT(CDNIsoMgt.GetTaxCategoryISOCode(VATPostingSetup."VAT Bus. Posting Group",VATPostingSetup."VAT Prod. Posting Group"));
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryAE@52() : Text[10];
+    BEGIN
+      EXIT('AE');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryE@58() : Text[10];
+    BEGIN
+      EXIT('E');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryG@60() : Text[10];
+    BEGIN
+      EXIT('G');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryK@62() : Text[10];
+    BEGIN
+      EXIT('K');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryO@57() : Text[10];
+    BEGIN
+      EXIT('O');
+    END;
+
+    LOCAL PROCEDURE GetTaxCategoryZ@16() : Text[10];
+    BEGIN
+      EXIT('Z');
+    END;
+
+    PROCEDURE GetGLNIdType@3();
+    VAR
+      CDNParticipantIDType@1000 : Record 6086224;
+    BEGIN
+      IF NOT ISNULLGUID(GLNIDType."CDN GUID") THEN
+        EXIT;
+
+      GLNIDType.SETRANGE("Network Name",GetNetworkName);
+      GLNIDType.SETRANGE("Scheme ID",'GLN');
+      GLNIDType.FINDFIRST;
+    END;
+
+    PROCEDURE GetPaymentMeansCode@6085595(PaymentType@6085575 : 'Bank,KID,FIK') : Code[2];
+    VAR
+      CompanyInfo@6187473 : Record 79;
+    BEGIN
+      CompanyInfo.GET;
+
+      CASE PaymentType OF
+        PaymentType::FIK : EXIT('93');
+        PaymentType::KID : EXIT('30');
+        PaymentType::Bank:
+          BEGIN
+            IF CompanyInfo."Country/Region Code" = 'DK' THEN
+              EXIT('42')
+            ELSE
+              EXIT('30');
+          END;
+      END;
+
+      EXIT('1');
+    END;
+
+    PROCEDURE GetPaymentMeansTxt@6085594(PaymentMeansCode@6187471 : Code[2];PaymentType@6085573 : 'Bank,KID,FIK') : Text[1024];
+    BEGIN
+      CASE PaymentMeansCode OF
+        '1':
+          EXIT('Not defined');
+        '30':
+          BEGIN
+            IF PaymentType = PaymentType::KID THEN
+              EXIT('KID')
+            ELSE
+              EXIT('Bank Account');
+          END;
+        '42': EXIT('Bank Account');
+        '93': EXIT('FIK');
+      ELSE
+        EXIT('N/A');
+      END;
+    END;
+
+    LOCAL PROCEDURE GetItemGTIN@7(Item@1000 : Record 27) : Code[14];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(Item);
+      IF RecRef.FIELDEXIST(1217) THEN BEGIN
+        FieldRef := RecRef.FIELD(1217);
+        EXIT(FieldRef.VALUE);
+      END;
+    END;
+
+    PROCEDURE GetCustCountryCode@6086223(Customer@6086220 : Record 18) CountryCode : Code[10];
+    VAR
+      CompanyInfo@6086221 : Record 79;
+    BEGIN
+      IF Customer."Country/Region Code" = '' THEN BEGIN
+        CompanyInfo.GET;
+        EXIT(CompanyInfo."Country/Region Code");
+      END ELSE
+        EXIT(Customer."Country/Region Code");
+    END;
+
+    LOCAL PROCEDURE GetCompanyInfoContact@17() ContactName : Text[50];
+    VAR
+      RecRef@1000 : RecordRef;
+      FieldRef@1001 : FieldRef;
+      Field@1002 : Record 2000000041;
+    BEGIN
+      RecRef.OPEN(DATABASE::"Company Information");
+      RecRef.FINDFIRST;
+
+      Field.SETRANGE(TableNo,DATABASE::"Company Information");
+      Field.SETRANGE("No.",51); // ContactPerson;
+      IF NOT Field.ISEMPTY THEN
+        FieldRef := RecRef.FIELD(51)
+      ELSE
+        FieldRef := RecRef.FIELD(2);
+
+      EXIT(FieldRef.VALUE);
+    END;
+
+    LOCAL PROCEDURE SetCustomerIDTypeAndCustomerID@25(Customer@1001 : Record 18;VAR CustomerIdType@1005 : Record 6086224;VAR CustomerIdValue@1004 : Text[250]);
+    VAR
+      CDNCustomerSetup@6086220 : Record 6086236;
+      SpecializedIdType@1002 : Record 6086224;
+      DOMgt@6086223 : Codeunit 6086225;
+      CustomerGLN@6086222 : Text[13];
+      LocalizedIdentifier@1000 : Text;
+    BEGIN
+      CDNCustomerSetup.GET(Customer."No.");
+      CustomerGLN := DOMgt.GetCustomerGLN(Customer);
+      IF (CDNCustomerSetup."Use GLN for Party Legal Ident.") AND (CustomerGLN <> '') THEN BEGIN
+        CustomerIdType.GetGLNType(GetNetworkName);
+        CustomerIdValue := CustomerGLN;
+        EXIT;
+      END;
+
+      SpecializedIdType.GetVATIdTypeForCountry(GetCustCountryCode(Customer),GetNetworkName,FALSE);
+      SpecializeIDTypeForCustomer(SpecializedIdType,Customer,SpecializedIdType."Network Name");
+      LocalizedIdentifier := CDNLocalizationMgt.GetCustomerIdentifier(Customer,SpecializedIdType,TRUE);
+
+      IF LocalizedIdentifier <> '' THEN BEGIN
+        CustomerIdType := SpecializedIdType;
+        CustomerIdValue := LocalizedIdentifier;
+        EXIT;
+      END;
+    END;
+
+    PROCEDURE TransferLineToSalesLine@44(FromRecord@1000 : Variant;VAR ToSalesLine@1001 : Record 37);
+    VAR
+      ToRecord@1003 : Variant;
+    BEGIN
+      ToRecord := ToSalesLine;
+      RecRefTransferFields(FromRecord,ToRecord);
+      ToSalesLine := ToRecord;
+    END;
+
+    PROCEDURE RecRefTransferFields@18(FromRecord@1004 : Variant;VAR ToRecord@1005 : Variant);
+    VAR
+      FromRecRef@1000 : RecordRef;
+      ToRecRef@1001 : RecordRef;
+      FromFieldRef@1002 : FieldRef;
+      ToFieldRef@1003 : FieldRef;
+      i@1006 : Integer;
+    BEGIN
+      FromRecRef.GETTABLE(FromRecord);
+      ToRecRef.GETTABLE(ToRecord);
+      FOR i := 1 TO FromRecRef.FIELDCOUNT DO BEGIN
+        FromFieldRef := FromRecRef.FIELDINDEX(i);
+        IF ToRecRef.FIELDEXIST(FromFieldRef.NUMBER) THEN BEGIN
+          ToFieldRef := ToRecRef.FIELD(FromFieldRef.NUMBER);
+          CopyField(FromFieldRef,ToFieldRef);
+        END;
+      END;
+      ToRecRef.SETTABLE(ToRecord);
+    END;
+
+    LOCAL PROCEDURE CopyField@38(FromFieldRef@1000 : FieldRef;VAR ToFieldRef@1001 : FieldRef);
+    BEGIN
+      IF FromFieldRef.CLASS <> ToFieldRef.CLASS THEN
+        EXIT;
+
+      IF FromFieldRef.TYPE <> ToFieldRef.TYPE THEN
+        EXIT;
+
+      IF FromFieldRef.LENGTH > ToFieldRef.LENGTH THEN
+        EXIT;
+
+      ToFieldRef.VALUE := FromFieldRef.VALUE;
+    END;
+
+    PROCEDURE MapServiceLineTypeToSalesLineType@20(ServiceLineType@1000 : Option) : Integer;
+    VAR
+      SalesLine@1001 : Record 37;
+      ServiceInvoiceLine@1002 : Record 5993;
+    BEGIN
+      CASE ServiceLineType OF
+        ServiceInvoiceLine.Type::" ":
+          EXIT(SalesLine.Type::" ");
+        ServiceInvoiceLine.Type::Item:
+          EXIT(SalesLine.Type::Item);
+        ServiceInvoiceLine.Type::Resource:
+          EXIT(SalesLine.Type::Resource);
+        ELSE
+          EXIT(SalesLine.Type::"G/L Account");
+      END;
+    END;
+
+    PROCEDURE SetExportVersion@6086000(SetExportVersion@6086000 : 'PEPPOL BIS3,A-NZ');
+    BEGIN
+      ExportVersion := SetExportVersion;
+    END;
+
+    LOCAL PROCEDURE SpecializeIDTypeForCompany@29(VAR IdType@1002 : Record 6086224;CompanyInfo@1000 : Record 79;NetworkName@1001 : Text[30]);
+    BEGIN
+      CASE CDNIsoMgt.GetCountryCodeISO31661(CompanyInfo."Country/Region Code") OF
+        'FR':
+          BEGIN
+            IF CDNLocalizationMgt.GetCompanySIRETNo(CompanyInfo) <> '' THEN
+              IdType.GetSIRETType(NetworkName);
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE SpecializeIDTypeForCustomer@26(VAR IdType@1003 : Record 6086224;Customer@1002 : Record 18;NetworkName@1001 : Text[30]);
+    BEGIN
+      CASE CDNIsoMgt.GetCountryCodeISO31661(Customer."Country/Region Code") OF
+        'FR':
+          BEGIN
+            IF CDNLocalizationMgt.GetCustomerSIRETNo(Customer) <> '' THEN
+              IdType.GetSIRETType(NetworkName);
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetPlusGiroNumber@40(VAR AccountID@1000 : Code[50];CompanyInformation@1001 : Record 79) : Boolean;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(CompanyInformation);
+      IF RecRef.FIELDEXIST(11200) THEN BEGIN
+        FieldRef := RecRef.FIELD(11200);
+        AccountID := FieldRef.VALUE;
+        EXIT(AccountID <> '');
+      END;
+    END;
+
+    LOCAL PROCEDURE "--- Iso Translations ---"@6085574();
+    BEGIN
+    END;
+
+    PROCEDURE TranslateVATToPartyID@6085583(VatRegNo@6085573 : Text[30];CountryCode@6085574 : Code[10]) PartyID : Text[50];
+    VAR
+      Handled@1000 : Boolean;
+    BEGIN
+      OnBeforeTranslateForPartyID(VatRegNo,CountryCode,PartyID,Handled);
+      IF Handled THEN
+        EXIT(PartyID);
+
+      CASE CountryCode OF
+        'NO':
+          EXIT(TrimVATNo(VatRegNo)); // (PEPPOL-COMMON-R041) (NO-R-001)
+        'SE':
+          EXIT(TrimSEVATNo(VatRegNo)); // (PEPPOL-COMMON-R049)
+        'BE':
+          BEGIN
+            VatRegNo := TrimVATNo(VatRegNo);
+            IF STRLEN(VatRegNo) = 9 THEN
+              VatRegNo := '0' + VatRegNo; // (PEPPOL-COMMON-R043)
+            IF NOT MOD97Check(VatRegNo) THEN
+              ERROR(STRSUBSTNO(MOD97Err,VatRegNo));
+            EXIT(VatRegNo);
+          END;
+
+        ELSE
+          EXIT(AddPeppolCountrySpecifics(VatRegNo,CountryCode));
+      END;
+    END;
+
+    PROCEDURE TranslateVATToTaxCompanyID@6085582(VatRegNo@6085573 : Text[30];CountryCode@6085574 : Code[10]) TaxCompanyID : Text[50];
+    VAR
+      Handled@1000 : Boolean;
+    BEGIN
+      OnBeforeTranslateForTaxCompany(VatRegNo,CountryCode,TaxCompanyID,Handled);
+      IF Handled THEN
+        EXIT(TaxCompanyID);
+
+      EXIT(AddPeppolCountrySpecifics(VatRegNo,CountryCode));
+    END;
+
+    PROCEDURE TranslateVATToLegalCompanyID@6085580(VatRegNo@6085573 : Text[30];CountryCode@6085574 : Code[10]) LegalCompanyID : Text[50];
+    VAR
+      Handled@1000 : Boolean;
+    BEGIN
+      OnBeforeTranslateForLegalCompany(VatRegNo,CountryCode,LegalCompanyID,Handled);
+      IF Handled THEN
+        EXIT(LegalCompanyID);
+
+      CASE CountryCode OF
+        'DK':
+          EXIT(STRSUBSTNO('DK%1',TrimVATNo(VatRegNo)));
+        'SE':
+          EXIT(TrimSEVATNo(VatRegNo));
+        'BE':
+          BEGIN
+            VatRegNo := TrimVATNo(VatRegNo);
+            IF STRLEN(VatRegNo) = 9 THEN
+              VatRegNo := '0' + VatRegNo; // (PEPPOL-COMMON-R043)
+            IF NOT MOD97Check(VatRegNo) THEN
+              ERROR(STRSUBSTNO(MOD97Err,VatRegNo));
+            EXIT(VatRegNo);
+          END;
+        ELSE
+          EXIT(TrimVATNo(VatRegNo));
+      END;
+    END;
+
+    PROCEDURE AddPeppolCountrySpecifics@6085613(VATRegNo@6085573 : Text[20];CountryCode@6085574 : Code[10]) ReturnValue : Text[30];
+    VAR
+      Sufix@6085576 : Text[1024];
+      Prefix@6085575 : Text[1024];
+      Handled@6085578 : Boolean;
+    BEGIN
+      OnBeforeAddPeppolCountrySpecifics2(VATRegNo,CountryCode,Handled,ReturnValue);
+      IF Handled THEN
+        EXIT;
+
+      Sufix := '';
+
+      VATRegNo := TrimVATNo(VATRegNo);
+
+      // (NO-R-001)
+      IF (CountryCode = 'NO') THEN
+          Sufix := GetMVATxt;
+
+      Prefix := CDNIsoMgt.GetCountryCodeISO31661(CountryCode);
+
+      EXIT(STRSUBSTNO('%1%2%3',Prefix,VATRegNo,Sufix))
+    END;
+
+    PROCEDURE TrimVATNo@13(ToTrim@1000 : Text[250]) : Text[1024];
+    VAR
+      TempNo@1001 : Text[1024];
+    BEGIN
+      TempNo := ToTrim;
+      TempNo := DELCHR(TempNo,'=',DELCHR(TempNo,'=','0123456789'));
+      EXIT(DELCHR(TempNo,'=',' '));
+    END;
+
+    PROCEDURE TrimSEVATNo@6187477(VATNo@6187471 : Text[250]) : Text[1024];
+    VAR
+      TempVATNo@6187472 : Text[1024];
+    BEGIN
+      //SE-R-004
+      TempVATNo := TrimVATNo(VATNo);
+      IF STRLEN(TempVATNo) > 2 THEN
+        IF COPYSTR(TempVATNo,STRLEN(TempVATNo) - 1,2) = '01' THEN BEGIN
+          TempVATNo := COPYSTR(TempVATNo,1,STRLEN(TempVATNo) - 2);
+          EXIT(TempVATNo);
+        END;
+
+      EXIT(TempVATNo);
+    END;
+
+    PROCEDURE MOD97Check@1010002(Number@1010000 : Text[50]) : Boolean;
+    VAR
+      No@1010001 : Text[20];
+      WorkNo@1010002 : Decimal;
+      Ctrl@1010003 : Decimal;
+    BEGIN
+      No := DELCHR(Number,'=',DELCHR(Number,'=','0123456789'));
+      IF STRLEN(No) <> 10 THEN
+        EXIT(FALSE);
+      EVALUATE(WorkNo,COPYSTR(No,1,8));
+      EVALUATE(Ctrl,COPYSTR(No,9,2));
+      WorkNo := 97 - (WorkNo MOD 97);
+      EXIT(WorkNo = Ctrl);
+    END;
+
+    PROCEDURE GetMVATxt@6187474() : Text[10];
+    BEGIN
+      //NO-R-001
+      EXIT('MVA');
+    END;
+
+    PROCEDURE GetTaxRegistrationIDTxt@6085578(CountryCode@6085573 : Code[10]) : Text[1024];
+    BEGIN
+      CASE CountryCode OF
+        'NO':
+          EXIT('Foretaksregisteret'); //NO-R-002
+        'SE':
+          EXIT('GodkÑnd fîr F-skatt'); //SE-R-005
+      END;
+
+      EXIT('');
+    END;
+
+    PROCEDURE GetDefaultUOMCode@6085596() : Code[10];
+    BEGIN
+      EXIT('EA');
+    END;
+
+    LOCAL PROCEDURE ValidateLegalEntityIdType@6085590(CDNIdType@6085573 : Record 6086224;VatRegNo@6085575 : Text[30];CountryCode@6085574 : Code[10]);
+    BEGIN
+      CASE CountryCode OF
+        'DK':
+          IF CDNIdType."Identifier Type ID" <> '0184' THEN ERROR(RuleDKR014Err);
+        'SE':
+          IF VatRegNo <> TrimSEVATNo(VatRegNo) THEN ERROR(RuleSER003004Err);
+      END;
+    END;
+
+    PROCEDURE GetNetworkName@6085592() : Text[30];
+    BEGIN
+      EXIT('peppol');
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetIso4217CurrencyCode@101(CurrencyCode@1000 : Code[10];VAR Handled@1001 : Boolean;VAR ReturnValue@1002 : Code[3]);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetUNECERec20UOMCode@54(UOMCode@1002 : Code[10];VAR Handled@1001 : Boolean;VAR ReturnValue@1000 : Code[10]);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeAddPeppolCountrySpecifics@6085575(VATRegNo@6085574 : Text[20];CountryCode@6085573 : Code[10];Handled@6085575 : Boolean;VAR ReturnValue@6085576 : Text[1024]);
+    BEGIN
+      // [Integration]
+      // [Obsolete('Replaced by OnBeforeAddPeppolCountrySpecifics2', '26.0')]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeAddPeppolCountrySpecifics2@28(VATRegNo@6085574 : Text[20];CountryCode@6085573 : Code[10];VAR Handled@6085575 : Boolean;VAR ReturnValue@6085576 : Text[1024]);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeSetNamespaces@10(VAR Namespaces@1001 : TEMPORARY Record 6086230;VAR Handled@1000 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterSetNamespaces@11(VAR Namespaces@1000 : TEMPORARY Record 6086230);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnGetTotalsOnBeforeInsertVATAmtLine@6085576(SalesLine@6085574 : Record 37;VAR VATAmtLine@6085573 : Record 290);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnCreateItemAttributes@15(VAR ItemNode@1001 : Codeunit 6192821;ItemNo@1000 : Code[20];VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeTranslateForPartyID@8(VatRegNo@1001 : Text[30];CountryCode@1000 : Code[10];VAR ReturnValue@1002 : Text[1024];VAR Handled@1003 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeTranslateForTaxCompany@12(VatRegNo@1001 : Text[30];CountryCode@1000 : Code[10];VAR ReturnValue@1003 : Text[1024];VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeTranslateForLegalCompany@14(VatRegNo@1001 : Text[30];CountryCode@1000 : Code[10];VAR ReturnValue@1003 : Text[1024];VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterSetPaymentMeansCode@6086003(VAR PaymentMeansCode@6086000 : Code[2]);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCreateLineWithItem@6086220(VAR InvoiceLineNode@6086224 : Codeunit 6192821;Item@6086223 : Record 27;VAR LineDescription@6086222 : Text[1024];VAR VATBusPostingGroup@6086221 : Code[20];VAR VATProdPostingGroup@6086220 : Code[20]);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

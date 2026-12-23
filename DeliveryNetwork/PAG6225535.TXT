@@ -1,0 +1,74 @@
+OBJECT Page 6225535 CTS-CDN VAT SubTotal
+{
+  OBJECT-PROPERTIES
+  {
+    Date=25-09-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Moms subtotaler;
+               DEU=MWSt. Zwischensumme;
+               ENU=VAT Subtotals;
+               ESP=Subtotales IVA;
+               FIN=ALV-V„lisummat;
+               FRA=Sous-totaux TVA;
+               NLD=BTW Subtotalen;
+               NOR=Moms subtotaler;
+               PLK=Sumy cz©˜ciowe VAT;
+               SVE=Moms delsummor;
+               PTG=Subtotais de IVA];
+    Description=Obsolete('Replaced by CTS-CDN VAT Specification',Pending,'25.0');
+    SourceTable=Table6225535;
+    PageType=List;
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=VAT Category Id;
+                SourceExpr="VAT Category Id (ISO)";
+                OnLookup=BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValues(Rec,Rec.FIELDNO("VAT Category Id (ISO)"),Text));
+                         END;
+                          }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="VAT Base Amount" }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="VAT Amount" }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="VAT %" }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr="VAT Exemption Reason Code" }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr="VAT Exemption Reason" }
+
+    { 9   ;2   ;Field     ;
+                SourceExpr="VAT Scheme Id" }
+
+    { 10  ;2   ;Field     ;
+                SourceExpr="Rounding Amount" }
+
+  }
+  CODE
+  {
+    VAR
+      CodeListMgt@1000 : Codeunit 6225602;
+
+    BEGIN
+    END.
+  }
+}
+

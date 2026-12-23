@@ -1,0 +1,116 @@
+OBJECT Table 6086223 CTS-CDN Network Profile Group
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-03-25;
+    Time=01:00:00;
+    Version List=DNW13.70.00.25.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Netv‘rksprofilgruppe;
+               DEU=Netzwerkprofilgruppe;
+               ENU=Network Profile Group;
+               ESP=Grupo de perfil de red;
+               FIN=Verkkoprofiiliryhm„;
+               FRA=Groupe profil r‚seau;
+               NLD=Netwerk Profiel Groep;
+               NOR=Nettverksprofilgruppe;
+               PLK=Grupa profilu sieciowego;
+               SVE=N„tverksprofilgrupp;
+               PTG=Grupo do Perfil de Rede];
+    LookupPageID=Page6086222;
+    DrillDownPageID=Page6086222;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Network Name        ;Text30        ;CaptionML=[DAN=Netv‘rksnavn;
+                                                              DEU=Netzwerkname;
+                                                              ENU=Network Name;
+                                                              ESP=Nombre de red;
+                                                              FIN=Verkon nimi;
+                                                              FRA=Nom r‚seau;
+                                                              NLD=Netwerknaam;
+                                                              NOR=Nettverksnavn;
+                                                              PLK=Nazwa sieci;
+                                                              SVE=N„tverksnamn;
+                                                              PTG=Nome da rede] }
+    { 2   ;   ;Code                ;Code30        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FIN=Koodi;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              PLK=Kod;
+                                                              SVE=Kod;
+                                                              PTG=C¢digo] }
+    { 3   ;   ;Description         ;Text250       ;CaptionML=[DAN=Beskrivelse;
+                                                              DEU=Beschreibung;
+                                                              ENU=Description;
+                                                              ESP=Descripci¢n;
+                                                              FIN=Kuvaus;
+                                                              FRA=Description;
+                                                              NLD=Omschrijving;
+                                                              NOR=Beskrivelse;
+                                                              PLK=Opis;
+                                                              SVE=Beskrivning;
+                                                              PTG=Descri‡Æo] }
+    { 4   ;   ;Group Customization ID;Text250     ;CaptionML=[DAN=Gruppetilpasnings-id;
+                                                              DEU=Gruppe Anpassungs-ID;
+                                                              ENU=Group Customization ID;
+                                                              ESP=ID de personalizaci¢n de grupo;
+                                                              FIN=Ryhm„n mukautustunnus;
+                                                              FRA=ID de personnalisation groupe;
+                                                              NLD=Groep Aanpassings-ID;
+                                                              NOR=Gruppetilpasnings-ID;
+                                                              PLK=ID dostosowywania grupy;
+                                                              SVE=Gruppanpassnings-ID;
+                                                              PTG=ID Grupo Customiza‡Æo] }
+    { 5   ;   ;No. of Profiles     ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CTS-CDN Network Profile" WHERE (Network Name=FIELD(Network Name),
+                                                                                                      Network Profile Group Code=FIELD(Code),
+                                                                                                      Enabled=CONST(Yes),
+                                                                                                      Disabled Date=CONST()));
+                                                   CaptionML=[DAN=Antal netv‘rksprofiler;
+                                                              DEU=Anzahl Netzwerkprofile;
+                                                              ENU=No. of Network Profiles;
+                                                              ESP=N£mero de perfiles de red;
+                                                              FIN=Verkkoprofiilien lukum„„r„;
+                                                              FRA=Nombre de profils r‚seau;
+                                                              NLD=Aantal Netwerk Profielen;
+                                                              NOR=Antall nettverksprofiler;
+                                                              PLK=Liczba profil¢w sieciowych;
+                                                              SVE=Antal n„tverksprofiler;
+                                                              PTG=N§ de Perfis de Rede];
+                                                   Editable=No }
+    { 6   ;   ;System ID           ;Integer       ;AutoIncrement=Yes;
+                                                   CaptionML=[DAN=System-id;
+                                                              DEU=System ID;
+                                                              ENU=System ID;
+                                                              ESP=ID de sistema;
+                                                              FIN=J„rjestelm„n tunnus;
+                                                              FRA=ID systŠme;
+                                                              NLD=Systeem-ID;
+                                                              NOR=System-ID;
+                                                              PLK=Identyfikator systemu;
+                                                              SVE=System-ID;
+                                                              PTG=ID Sistema] }
+  }
+  KEYS
+  {
+    {    ;Network Name,Code                       ;Clustered=Yes }
+    {    ;System ID                                }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

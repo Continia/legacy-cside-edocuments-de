@@ -1,0 +1,57 @@
+OBJECT Page 6225537 CTS-CDN Commodity Classifi.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=03-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Toldtarifkoder;
+               DEU=Warenklassifizierung;
+               ENU=Commodity Classifications;
+               ESP=Clasificaciones producto;
+               FIN=Hy”dykkeiden Luokitukset;
+               FRA=Classifications produit;
+               NLD=Goederenclassificaties;
+               NOR=Tolltariff kode;
+               PLK=Klasyfikacja asortymentu;
+               SVE=Varuklassificeringar;
+               PTG=Classifica‡Æo Produto];
+    SourceTable=Table6225537;
+    PageType=List;
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="Classificaton Code" }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="List ID";
+                OnLookup=BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValues(Rec,Rec.FIELDNO("List ID"),Text));
+                         END;
+                          }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="List Version" }
+
+  }
+  CODE
+  {
+    VAR
+      CodeListMgt@1000 : Codeunit 6225602;
+
+    BEGIN
+    END.
+  }
+}
+

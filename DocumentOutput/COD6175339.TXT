@@ -1,0 +1,342 @@
+OBJECT Codeunit 6175339 CDO Convert to Output Profile
+{
+  OBJECT-PROPERTIES
+  {
+    Date=10-06-22;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.6.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+            IF NOT CONFIRM('Are you sure you want to Convert Customer/Vendor Setup and Template Setup to Output Profiles?',FALSE) THEN
+              EXIT;
+            MaxID := 1;
+            CopySendCodesToTextID();
+            ConvertCustomerSetups();
+            DOSetup.GET;
+            DOSetup."Only Use Output Profiles" := TRUE;
+            DOSetup.MODIFY;
+            MESSAGE('Output Profiles created.');
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      DOSetup@1005 : Record 6175281;
+      CodeList@1004 : ARRAY [501] OF Code[20];
+      TextList@1000 : ARRAY [501] OF Text;
+      MaxID@1001 : Integer;
+      CustomNo@1002 : Integer;
+      EDocNo@1003 : Integer;
+      OutputProfileEMail@1011 : TextConst 'DAN=EMAIL;DEU=E-MAIL;ENU=EMAIL;ESP=EMAIL;FRA=E-MAIL;NLD=E-MAIL;NOR=E-POST;SVE=EPOST';
+      OutputProfilePrint@1009 : TextConst 'DAN=PRINT;DEU=DRUCKEN;ENU=PRINT;ESP=IMPRIMIR;FRA=IMPRIMER;NLD=AFDRUKKEN;NOR=SKRIV UT;SVE=PRINT';
+      OutputProfileEMailAndPrint@1006 : TextConst 'DAN=EMAIL-PRINT;DEU=E-MAIL-DRUCK;ENU=EMAIL-PRINT;ESP=EMAIL-IMPRIMIR;FRA=EMAIL-IMPRESSION;NLD=E-MAIL-PRINT;NOR=EMAIL-PRINT;SVE=E-POST-UTSKRIFT';
+      OutputProfileSkip@1008 : TextConst 'DAN=SPRINGOVER;DEU=šBERSPRINGEN;ENU=SKIP;ESP=OMITIR;FRA=SAUTER;NLD=OVERSLAAN;NOR=HOPP OVER;SVE=HOPPA ™VER';
+
+    LOCAL PROCEDURE DemoDelete@3();
+    VAR
+      CustomerSetup@1002 : Record 6175286;
+      DOSendCode@1000 : Record 6175300;
+    BEGIN
+      CustomerSetup.MODIFYALL("Send Code",'');
+      DOSendCode.DELETEALL;
+    END;
+
+    LOCAL PROCEDURE ConvertCustomerSetups@1();
+    VAR
+      CustomerSetup@1000 : Record 6175286;
+      CustTemplateSetup@1001 : Record 6175291;
+      DOSendCode@1004 : Record 6175300;
+      TextID@1002 : Text;
+      NewID@1003 : Integer;
+      EDoc@1005 : Boolean;
+    BEGIN
+
+      // Convert Customer Setups
+      CustomerSetup.SETRANGE("Send Code",'');
+      IF CustomerSetup.FINDSET THEN
+        REPEAT
+          EDoc := FALSE;
+          TextID := FORMAT(CustomerSetup."On E-Mail (SMTP)");
+          CustTemplateSetup.SETRANGE("Customer No.",CustomerSetup."Customer No.");
+          IF CustTemplateSetup.FINDSET THEN
+            REPEAT
+              TextID += CustTemplateSetup."E-Mail Template Code" + FORMAT(CustTemplateSetup."On E-Mail (SMTP)") + CustTemplateSetup."E-Document Send Code";
+              IF CustTemplateSetup."E-Document Send Code" <> '' THEN
+                EDoc := TRUE;
+            UNTIL CustTemplateSetup.NEXT = 0;
+
+          NewID := InserNewTextID(TextID);
+
+          IF NewID > 10000 THEN BEGIN // Create Output Profile
+            NewID -= 10000;
+            CLEAR(DOSendCode);
+            DOSendCode.INIT;
+            DOSendCode.Description := 'Created by DO.';
+            IF EDoc THEN BEGIN
+              EDocNo += 1;
+              DOSendCode."Send Code" := 'EDOC' + FORMAT(EDocNo)
+            END ELSE BEGIN
+              CustomNo += 1;
+              DOSendCode."Send Code" := 'CUSTOM' + FORMAT(CustomNo);
+            END;
+
+            CASE CustomerSetup."On E-Mail (SMTP)" OF
+              CustomerSetup."On E-Mail (SMTP)"::"E-Mail":
+                BEGIN
+                  DOSendCode.Email := DOSendCode.Email::PDF;
+                  DOSendCode.Print := FALSE;
+                END;
+              CustomerSetup."On E-Mail (SMTP)"::"E-Mail and Print":
+                BEGIN
+                  DOSendCode.Email := DOSendCode.Email::PDF;
+                  DOSendCode.Print := TRUE;
+                END;
+              CustomerSetup."On E-Mail (SMTP)"::Print:
+                BEGIN
+                  DOSendCode.Email := DOSendCode.Email::Skip;
+                  DOSendCode.Print := TRUE;
+                END;
+              CustomerSetup."On E-Mail (SMTP)"::Skip:
+                BEGIN
+                  DOSendCode.Email := DOSendCode.Email::Skip;
+                  DOSendCode.Print := FALSE;
+                END;
+            END;
+
+            IF CustTemplateSetup.ISEMPTY THEN BEGIN
+              CASE DOSendCode.Email OF
+                DOSendCode.Email::PDF:
+                  IF DOSendCode.Print THEN BEGIN
+                    DOSendCode."Send Code" := OutputProfileEMailAndPrint;
+                    DOSendCode.Description := 'Created by DO.';
+                  END ELSE BEGIN
+                    DOSendCode."Send Code" := OutputProfileEMail;
+                    DOSendCode.Description := 'Created by DO.';
+                  END;
+                DOSendCode.Email::Skip:
+                  IF DOSendCode.Print THEN BEGIN
+                    DOSendCode."Send Code" := OutputProfilePrint;
+                    DOSendCode.Description := 'Created by DO.';
+                  END ELSE BEGIN
+                    DOSendCode."Send Code" := OutputProfileSkip;
+                    DOSendCode.Description := 'Created by DO.';
+                  END;
+              END;
+            END;
+            DOSendCode.INSERT;
+
+            CodeList[NewID] := DOSendCode."Send Code";
+
+            IF CustTemplateSetup.FINDSET THEN
+              REPEAT
+                DOSendCode.Template := CustTemplateSetup."E-Mail Template Code";
+                CASE CustTemplateSetup."On E-Mail (SMTP)" OF
+                  CustTemplateSetup."On E-Mail (SMTP)"::"E-Mail":
+                    BEGIN
+                      DOSendCode.Email := DOSendCode.Email::PDF;
+                      DOSendCode.Print := FALSE;
+                    END;
+                  CustTemplateSetup."On E-Mail (SMTP)"::"E-Mail and Print":
+                    BEGIN
+                      DOSendCode.Email := DOSendCode.Email::PDF;
+                      DOSendCode.Print := TRUE;
+                    END;
+                  CustTemplateSetup."On E-Mail (SMTP)"::Print:
+                    BEGIN
+                      DOSendCode.Email := DOSendCode.Email::Skip;
+                      DOSendCode.Print := TRUE;
+                    END;
+                  CustTemplateSetup."On E-Mail (SMTP)"::Skip:
+                    BEGIN
+                      DOSendCode.Email := DOSendCode.Email::Skip;
+                      DOSendCode.Print := FALSE;
+                    END;
+                END;
+                DOSendCode."E-Document Send Code" := CustTemplateSetup."E-Document Send Code";
+                DOSendCode.INSERT;
+              UNTIL CustTemplateSetup.NEXT = 0;
+          END;
+
+          CustomerSetup."Send Code" := CodeList[NewID];
+          CustomerSetup.MODIFY;
+        UNTIL CustomerSetup.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE ConvertVendorSetups@7();
+    VAR
+      VendorSetup@1000 : Record 6175294;
+      VendTemplateSetup@1001 : Record 6175295;
+      DOSendCode@1004 : Record 6175300;
+      TextID@1002 : Text;
+      NewID@1003 : Integer;
+    BEGIN
+
+      // Convert Vendor Setups
+      VendorSetup.SETRANGE("Send Code",'');
+      IF VendorSetup.FINDSET THEN
+        REPEAT
+          TextID := FORMAT(VendorSetup."On E-Mail (SMTP)");
+          VendTemplateSetup.SETRANGE("Vendor No.",VendorSetup."Vendor No.");
+          IF VendTemplateSetup.FINDSET THEN
+            REPEAT
+              TextID += VendTemplateSetup."E-Mail Template Code" + FORMAT(VendTemplateSetup."On E-Mail (SMTP)");
+            UNTIL VendTemplateSetup.NEXT = 0;
+
+          NewID := InserNewTextID(TextID);
+
+          IF NewID > 10000 THEN BEGIN // Create Output Profile
+            NewID -= 10000;
+            CLEAR(DOSendCode);
+            DOSendCode.INIT;
+            DOSendCode.Description := 'Created by DO.';
+            CustomNo += 1;
+            DOSendCode."Send Code" := 'VENDOR' + FORMAT(CustomNo);
+
+            CASE VendorSetup."On E-Mail (SMTP)" OF
+              VendorSetup."On E-Mail (SMTP)"::"E-Mail":
+                BEGIN
+                  DOSendCode.Email := DOSendCode.Email::PDF;
+                  DOSendCode.Print := FALSE;
+                END;
+              VendorSetup."On E-Mail (SMTP)"::"E-Mail and Print":
+                BEGIN
+                  DOSendCode.Email := DOSendCode.Email::PDF;
+                  DOSendCode.Print := TRUE;
+                END;
+              VendorSetup."On E-Mail (SMTP)"::Print:
+                BEGIN
+                  DOSendCode.Email := DOSendCode.Email::Skip;
+                  DOSendCode.Print := TRUE;
+                END;
+              VendorSetup."On E-Mail (SMTP)"::Skip:
+                BEGIN
+                  DOSendCode.Email := DOSendCode.Email::Skip;
+                  DOSendCode.Print := FALSE;
+                END;
+            END;
+
+            IF VendTemplateSetup.ISEMPTY THEN BEGIN
+              CASE DOSendCode.Email OF
+                DOSendCode.Email::PDF:
+                  IF DOSendCode.Print THEN BEGIN
+                    DOSendCode."Send Code" := OutputProfileEMailAndPrint;
+                    DOSendCode.Description := 'Created by DO.';
+                  END ELSE BEGIN
+                    DOSendCode."Send Code" := OutputProfileEMail;
+                    DOSendCode.Description := 'Created by DO.';
+                  END;
+                DOSendCode.Email::Skip:
+                  IF DOSendCode.Print THEN BEGIN
+                    DOSendCode."Send Code" := OutputProfilePrint;
+                    DOSendCode.Description := 'Created by DO.';
+                  END ELSE BEGIN
+                    DOSendCode."Send Code" := OutputProfileSkip;
+                    DOSendCode.Description := 'Created by DO.';
+                  END;
+              END;
+            END;
+            DOSendCode.INSERT;
+
+            CodeList[NewID] := DOSendCode."Send Code";
+
+            IF VendTemplateSetup.FINDSET THEN
+              REPEAT
+                DOSendCode.Template := VendTemplateSetup."E-Mail Template Code";
+                CASE VendTemplateSetup."On E-Mail (SMTP)" OF
+                  VendTemplateSetup."On E-Mail (SMTP)"::"E-Mail":
+                    BEGIN
+                      DOSendCode.Email := DOSendCode.Email::PDF;
+                      DOSendCode.Print := FALSE;
+                    END;
+                  VendTemplateSetup."On E-Mail (SMTP)"::"E-Mail and Print":
+                    BEGIN
+                      DOSendCode.Email := DOSendCode.Email::PDF;
+                      DOSendCode.Print := TRUE;
+                    END;
+                  VendTemplateSetup."On E-Mail (SMTP)"::Print:
+                    BEGIN
+                      DOSendCode.Email := DOSendCode.Email::Skip;
+                      DOSendCode.Print := TRUE;
+                    END;
+                  VendTemplateSetup."On E-Mail (SMTP)"::Skip:
+                    BEGIN
+                      DOSendCode.Email := DOSendCode.Email::Skip;
+                      DOSendCode.Print := FALSE;
+                    END;
+                END;
+                DOSendCode.INSERT;
+              UNTIL VendTemplateSetup.NEXT = 0;
+          END;
+
+          VendorSetup."Send Code" := CodeList[NewID];
+          VendorSetup.MODIFY;
+        UNTIL VendorSetup.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE InserNewTextID@4(NewTextID@1002 : Text) : Integer;
+    VAR
+      i@1001 : Integer;
+    BEGIN
+      IF MaxID = ARRAYLEN(TextList) THEN
+        ERROR('You can max convert to %1 Output Profiles',ARRAYLEN(TextList) - 1);
+      FOR i := 1 TO MaxID DO BEGIN
+        IF TextList[i] = '' THEN BEGIN
+          TextList[i] := NewTextID;
+          MaxID := i + 1;
+          EXIT(i + 10000);
+        END ELSE
+          IF TextList[i] = NewTextID THEN
+            EXIT(i);
+      END;
+    END;
+
+    LOCAL PROCEDURE CopySendCodesToTextID@2();
+    VAR
+      DOSendCode@1000 : Record 6175300;
+      TextID@1001 : Text;
+      NewID@1002 : Integer;
+    BEGIN
+      IF DOSendCode.FINDSET THEN
+        REPEAT
+          TextID := '';
+          DOSendCode.SETRANGE("Send Code",DOSendCode."Send Code");
+          REPEAT
+            IF DOSendCode.Template = '' THEN
+              TextID := SendCodeToOnSMTP(DOSendCode)
+            ELSE
+              TextID += DOSendCode.Template + SendCodeToOnSMTP(DOSendCode) + DOSendCode."E-Document Send Code";
+          UNTIL DOSendCode.NEXT = 0;
+
+          NewID := InserNewTextID(TextID);
+          IF NewID > 10000 THEN
+            NewID -= 10000;
+          CodeList[NewID] := DOSendCode."Send Code";
+
+          DOSendCode.SETRANGE("Send Code");
+        UNTIL DOSendCode.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE SendCodeToOnSMTP@8(DOSendCode@1000 : Record 6175300) : Text;
+    BEGIN
+      CASE DOSendCode.Email OF
+        DOSendCode.Email::PDF:
+          IF DOSendCode.Print THEN
+            EXIT('E-Mail and Print')
+          ELSE
+            EXIT('E-Mail');
+        DOSendCode.Email::Skip:
+          IF DOSendCode.Print THEN
+            EXIT('Print')
+          ELSE
+            EXIT('Skip');
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

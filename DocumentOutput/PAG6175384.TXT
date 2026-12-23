@@ -1,0 +1,91 @@
+OBJECT Page 6175384 CDO Signature FactBox
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-06-24;
+    Time=12:56:40;
+    Version List=CDOW110.00.00.6.01;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=[DAN=Signaturer;
+               DEU=Signaturen;
+               ENU=Signatures;
+               ESP=Firmas;
+               FRA=Signatures;
+               NLD=Handtekeningen;
+               NOR=Signaturer;
+               SVE=Underskrifter];
+    SourceTable=Table6175297;
+    PageType=ListPart;
+    SourceTableTemporary=Yes;
+    RefreshOnActivate=Yes;
+    OnOpenPage=BEGIN
+                 //FindUniqueSignatures(TRUE);
+                 //FindActiveUniqueSignatures(WORKDATE);
+                 FindAllUniqueSignatures(FALSE);
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                ToolTipML=[DAN=Angiver koden for denne signatur. Koden skal starte med SIG-.;
+                           DEU=Gibt den Code fÅr diese Signatur an. Der Code muss mit SIG- beginnen.;
+                           ENU=Specifies the code for this signature. The code must start with SIG-.;
+                           ESP=Especifica el c¢digo para esta firma. El c¢digo debe comenzar con SIG-.;
+                           FRA=SpÇcifie le code de cette signature. Le code doit commencer par SIG-.;
+                           NLD=Specificeert de code voor deze handtekening. De code moet beginnen met SIG-.;
+                           NOR=Angir koden for denne signaturen. Koden mÜ starte med SIG-;
+                           SVE=Anger koden fîr denna signatur. Koden mÜste bîrja med SIG-.];
+                SourceExpr=Code }
+
+    { 4   ;2   ;Field     ;
+                Name=Description;
+                CaptionML=[DAN=Beskrivelse;
+                           DEU=Beschreibung;
+                           ENU=Description;
+                           ESP=Descripci¢n;
+                           FRA=Description;
+                           NLD=Omschrijving;
+                           NOR=Beskrivelse;
+                           SVE=Beskrivning];
+                SourceExpr=GetActiveDescription(Code,WORKDATE) }
+
+    { 5   ;2   ;Field     ;
+                Name=Count;
+                CaptionML=[DAN=Antal signaturer;
+                           DEU=Anzahl Signaturen;
+                           ENU=No. of signatures;
+                           ESP=No. de firmas;
+                           FRA=N¯ de signatures;
+                           NLD=Aantal handtekeningen;
+                           NOR=Antall signturer;
+                           SVE=Antal underskrifter];
+                SourceExpr=GetCount;
+                OnDrillDown=VAR
+                              Signature@1000 : Record 6175297;
+                            BEGIN
+                              Signature.SETRANGE(Code, Code);
+                              PAGE.RUN(PAGE::"CDO E-Mail Signature List", Signature);
+                            END;
+                             }
+
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

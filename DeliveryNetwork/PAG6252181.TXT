@@ -1,0 +1,265 @@
+OBJECT Page 6252181 CTS-CDN eCandidates
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-08-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    CaptionML=ENU=eCandidates;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6252181;
+    SourceTableView=SORTING(No. Of Transactions)
+                    ORDER(Descending);
+    PageType=List;
+    OnOpenPage=BEGIN
+                 FilterList('DEFAULT');
+               END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           UpdateFactbox;
+                           ShowCustomer := ("Source Table No." = DATABASE::Customer);
+                           ShowVendor := ("Source Table No." = DATABASE::Vendor);
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 8       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 17      ;1   ;Action    ;
+                      Name=ShowAll;
+                      CaptionML=ENU=Show all eCandidates;
+                      ToolTipML=ENU=Toggles the list filter between all eCandidates and the ones that can be connected.;
+                      Promoted=Yes;
+                      Visible=not ShowAllPressed;
+                      PromotedIsBig=Yes;
+                      Image=ClearFilter;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 FilterList('SHOWALL');
+                               END;
+                                }
+      { 19      ;1   ;Action    ;
+                      Name=ShowActionables;
+                      CaptionML=ENU=Show actionables eCandidates;
+                      ToolTipML=ENU=Toggles the list filter between all eCandidates and the ones that can be connected.;
+                      Promoted=Yes;
+                      Visible=ShowAllPressed;
+                      PromotedIsBig=Yes;
+                      Image=ClearFilter;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 FilterList('DEFAULT');
+                               END;
+                                }
+      { 9       ;1   ;Action    ;
+                      Name=GeteCandidates;
+                      CaptionML=ENU=Refresh List;
+                      ToolTipML=ENU=Adds all customers and vendors to the list of eCandidates.;
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=AddContacts;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 eCandidatesMgt.LoadCandidates;
+                                 eCandidatesMgt.UpdateCapabilitiesForCandidates;
+                               END;
+                                }
+      { 24      ;1   ;Action    ;
+                      Name=SingleConnecteCandidates;
+                      CaptionML=ENU=Connect;
+                      ToolTipML=ENU=Connect the current eCandidate.;
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=SendElectronicDocument;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 IF Rec.Status <> Rec.Status::"Can Connect" THEN
+                                   ERROR(MustBeCanConnectErr);
+
+                                 Rec.SETRECFILTER;
+                                 eCandidatesMgt.eCandidatesSingleConnect(Rec);
+                                 FilterList('DEFAULT');
+                               END;
+                                }
+      { 20      ;1   ;Action    ;
+                      Name=BatchConnecteCandidates;
+                      CaptionML=ENU=Batch Connect;
+                      ToolTipML=ENU="Attempt to connect all eCandidates. Any filters applied to the list are included when evaluating what eCandidates should be connected. ";
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=SendElectronicDocument;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 eCandidatesMgt.eCandidatesBatchConnect(Rec);
+                                 FilterList('DEFAULT');
+                               END;
+                                }
+      { 10      ;1   ;Action    ;
+                      Name=ShowCustomerCard;
+                      CaptionML=ENU=Show Customer;
+                      ToolTipML=ENU=Shows Customer card.;
+                      Promoted=Yes;
+                      Visible=ShowCustomer;
+                      PromotedIsBig=Yes;
+                      Image=Customer;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 eCandidatesMgt.ShowSource(Rec);
+                               END;
+                                }
+      { 14      ;1   ;Action    ;
+                      Name=ShowVendorCard;
+                      CaptionML=ENU=Show Vendor;
+                      ToolTipML=ENU=Shows Vendor card.;
+                      Promoted=Yes;
+                      Visible=ShowVendor;
+                      PromotedIsBig=Yes;
+                      Image=Customer;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 eCandidatesMgt.ShowSource(Rec);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=ENU=Specifies the status of the eCandidate.;
+                SourceExpr=Status }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=ENU=Specifies  eCandidate is a customer or vendor.;
+                SourceExpr="Source Table Name" }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=ENU=Specifies customer or vendor number.;
+                SourceExpr="Source No." }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=ENU=Specifies customer or vendor name.;
+                SourceExpr=Name }
+
+    { 18  ;2   ;Field     ;
+                ToolTipML=ENU=Specifies Country/Region Code;
+                SourceExpr="Country/Region Code" }
+
+    { 21  ;2   ;Field     ;
+                ToolTipML=ENU=Specifies Global Dimension 1 Code;
+                SourceExpr="Global Dimension 1 Code" }
+
+    { 22  ;2   ;Field     ;
+                ToolTipML=ENU=Specifies Global Dimension 2 Code;
+                SourceExpr="Global Dimension 2 Code" }
+
+    { 23  ;2   ;Field     ;
+                ToolTipML=ENU=Specifies VAT Bus. Posting Group;
+                SourceExpr="VAT Bus. Posting Group" }
+
+    { 7   ;2   ;Field     ;
+                ToolTipML=ENU=Specifies the number of transactions within the last year. For customers invoices and credit memos are included. For vendors invoices, credit memos and orders are included.;
+                SourceExpr="No. Of Transactions" }
+
+    { 13  ;2   ;Field     ;
+                ToolTipML=ENU=Specifies when the receiving capabilities were last checked in the supported networks.;
+                SourceExpr="Last Checked" }
+
+    { 15  ;2   ;Field     ;
+                ToolTipML=ENU=Summarizes what networks, identification types and values where the eCandidate was detected.;
+                SourceExpr="Connected Network" }
+
+    { 12  ;    ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 16  ;1   ;Part      ;
+                Name=NetworkRegistrations;
+                CaptionML=ENU=Network Registrations;
+                SubPageLink=Source Table No.=FIELD(Source Table No.),
+                            Source No.=FIELD(Source No.);
+                PagePartID=Page6252182;
+                PartType=Page }
+
+    { 11  ;1   ;Part      ;
+                Name=eDocumentsReceivingCapabilities;
+                CaptionML=ENU=Receiving Capabilities;
+                PagePartID=Page6225620;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      eCandidatesMgt@1000 : Codeunit 6252181;
+      ShowAllPressed@1001 : Boolean;
+      ShowCustomer@1002 : Boolean;
+      ShowVendor@1003 : Boolean;
+      MustBeCanConnectErr@1004 : TextConst 'ENU=The eCandidate must have status "Can Connect".';
+
+    LOCAL PROCEDURE UpdateFactbox@4();
+    VAR
+      TempPartProfRelCache@1000 : TEMPORARY Record 6225620;
+      PartProfRelCache@1006 : Record 6225620;
+      eCandidatesIdValues@1005 : Record 6252182;
+      ReceiverIdType@1002 : Record 6086224;
+    BEGIN
+      TempPartProfRelCache.RESET;
+      TempPartProfRelCache.DELETEALL;
+
+      eCandidatesIdValues.SETRANGE("Source Table No.",Rec."Source Table No.");
+      eCandidatesIdValues.SETRANGE("Source No.",Rec."Source No.");
+      IF eCandidatesIdValues.FINDSET THEN
+        REPEAT
+          IF ReceiverIdType.GET(eCandidatesIdValues."ID Type System ID") THEN BEGIN
+            PartProfRelCache.SETRANGE("Participation ID Type Sys. ID",eCandidatesIdValues."ID Type System ID");
+            PartProfRelCache.SETRANGE("Participation ID Value",eCandidatesIdValues."ID Value");
+            PartProfRelCache.SETRANGE("Participation Does Not Exist",FALSE);
+            PartProfRelCache.SETRANGE(Disabled,FALSE);
+            IF PartProfRelCache.FINDSET THEN
+              REPEAT
+                TempPartProfRelCache.INIT;
+                TempPartProfRelCache.TRANSFERFIELDS(PartProfRelCache);
+                TempPartProfRelCache.INSERT;
+              UNTIL PartProfRelCache.NEXT = 0;
+          END;
+        UNTIL eCandidatesIdValues.NEXT = 0;
+
+      CurrPage.eDocumentsReceivingCapabilities.PAGE.SetCacheSelection(TempPartProfRelCache);
+    END;
+
+    LOCAL PROCEDURE FilterList@1(FilterMode@1000 : Text);
+    BEGIN
+      CASE FilterMode OF
+        'DEFAULT':
+          BEGIN
+            RESET;
+            SETFILTER(Status,'%1|%2',Status::"Can Connect", Status::New);
+            ShowAllPressed := FALSE;
+          END;
+        'SHOWALL':
+          BEGIN
+            RESET;
+            SETRANGE(Status);
+            ShowAllPressed := TRUE;
+          END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

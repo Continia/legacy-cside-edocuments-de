@@ -1,0 +1,131 @@
+OBJECT Codeunit 6175361 CDO Aut. Statement Upgrade Mgt
+{
+  OBJECT-PROPERTIES
+  {
+    Date=06-09-24;
+    Time=13:32:17;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE GetUpgradeData@8(VAR TempAutPeriodStatement@1001 : Record 6175326;VAR TempAutDueDateStatement@1002 : Record 6175327;VAR TempAutDocument@1003 : Record 6175325);
+    VAR
+      CustomerStatement@1000 : Record 6175285;
+    BEGIN
+      CustomerStatement.RESET();
+      IF CustomerStatement.FINDSET() THEN
+        REPEAT
+          CLEAR(TempAutPeriodStatement);
+          TempAutPeriodStatement.INIT();
+          TempAutPeriodStatement.Code := CustomerStatement.Code;
+          TempAutPeriodStatement."Send statement if" := CustomerStatement."Send statement if";
+          IF FORMAT(CustomerStatement."Period Date Formula") <> '' THEN BEGIN
+            TempAutPeriodStatement."Period Date Formula" := CustomerStatement."Period Date Formula";
+            TempAutPeriodStatement."Period Start Date Type" := TempAutPeriodStatement."Period Start Date Type"::"Date formula";
+            TempAutPeriodStatement."Period End Date Type" := TempAutPeriodStatement."Period End Date Type"::"Date formula";
+          END;
+          TempAutPeriodStatement."Do not send if neg. balance" := CustomerStatement."Do not send if neg. balance";
+          TempAutPeriodStatement."Change to manual on Fin.Chr.M." := CustomerStatement."Change to manual on Fin.Chr.M.";
+          TempAutPeriodStatement."Change to manual on Reminder" := CustomerStatement."Change to manual on Reminder";
+          TempAutPeriodStatement."E-Mail Template Code" := CustomerStatement."E-Mail Template Code";
+          TempAutPeriodStatement.Output := CustomerStatement.Output;
+          EVALUATE(TempAutPeriodStatement."Sending interval", '1M');
+
+          IF NOT TempAutPeriodStatement.INSERT() THEN
+            TempAutPeriodStatement.MODIFY();
+
+          CLEAR(TempAutDueDateStatement);
+          IF FORMAT(CustomerStatement."Send statement if Bal.Due D.F.") <> '' THEN BEGIN
+            TempAutDueDateStatement.INIT();
+            TempAutDueDateStatement.Code := CustomerStatement.Code;
+            TempAutDueDateStatement."Send statement if Bal.Due D.F." := CustomerStatement."Send statement if Bal.Due D.F.";
+            TempAutDueDateStatement."Do not send if neg. balance" := CustomerStatement."Do not send if neg. balance";
+            TempAutDueDateStatement."E-Mail Template Code" := CustomerStatement."E-Mail Template Code";
+            TempAutDueDateStatement.Output := CustomerStatement.Output;
+            IF NOT TempAutDueDateStatement.INSERT() THEN
+              TempAutDueDateStatement.MODIFY();
+          END;
+
+          TempAutDocument.RESET();
+          TempAutDocument.SETRANGE("Automatic Period Statement", TempAutPeriodStatement.Code);
+          TempAutDocument.SETRANGE("Automatic Due Date Statement", TempAutDueDateStatement.Code);
+          IF TempAutDocument.ISEMPTY() THEN BEGIN
+            CLEAR(TempAutDocument);
+            TempAutDocument.INIT();
+            TempAutDocument.Code := CustomerStatement.Code;
+            TempAutDocument."Automatic Period Statement" := TempAutPeriodStatement.Code;
+            TempAutDocument."Automatic Due Date Statement" := TempAutDueDateStatement.Code;
+            TempAutDocument.INSERT();
+          END;
+        UNTIL CustomerStatement.NEXT() = 0;
+    END;
+
+    PROCEDURE ApplyUpgrade@23(VAR TempAutPeriodStatement@1006 : Record 6175326;VAR TempAutDueDateStatement@1005 : Record 6175327;VAR TempAutDocument@1004 : Record 6175325);
+    VAR
+      AutDueDateStatement@1003 : Record 6175327;
+      AutDocument@1002 : Record 6175325;
+      AutPeriodStatement@1001 : Record 6175326;
+      Customer@1000 : Record 6175286;
+    BEGIN
+      TempAutPeriodStatement.RESET();
+      IF TempAutPeriodStatement.FINDSET() THEN
+        REPEAT
+          CLEAR(AutPeriodStatement);
+          IF AutPeriodStatement.GET(TempAutPeriodStatement.Code) THEN
+            AutPeriodStatement.DELETE();
+
+          AutPeriodStatement := TempAutPeriodStatement;
+          AutPeriodStatement.INSERT(TRUE);
+        UNTIL TempAutPeriodStatement.NEXT() = 0;
+
+      TempAutDueDateStatement.RESET();
+      IF TempAutDueDateStatement.FINDSET() THEN
+        REPEAT
+          CLEAR(AutDueDateStatement);
+          IF AutDueDateStatement.GET(TempAutDueDateStatement.Code) THEN
+            AutDueDateStatement.DELETE();
+
+          AutDueDateStatement := TempAutDueDateStatement;
+          AutDueDateStatement.INSERT(TRUE);
+        UNTIL TempAutDueDateStatement.NEXT() = 0;
+
+      TempAutDocument.RESET();
+      IF TempAutDocument.FINDSET() THEN
+        REPEAT
+          CLEAR(AutDocument);
+          IF AutDocument.GET(TempAutDocument.Code) THEN
+            AutDocument.DELETE();
+
+          AutDocument := TempAutDocument;
+          AutDocument.INSERT(TRUE);
+        UNTIL TempAutDocument.NEXT() = 0;
+
+      Customer.RESET();
+      Customer.SETFILTER("Send Statement Code", '<>''''');
+      IF Customer.FINDSET(TRUE) THEN
+        REPEAT
+          Customer."Automatic Documents" := Customer."Send Statement Code";
+          Customer.MODIFY();
+        UNTIL Customer.NEXT() = 0;
+    END;
+
+    PROCEDURE IsUpgradeDataEmpty@1() : Boolean;
+    VAR
+      CustomerStatement@1000 : Record 6175285;
+    BEGIN
+      CustomerStatement.RESET();
+      EXIT(CustomerStatement.ISEMPTY());
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,371 @@
+OBJECT Page 6175358 CDO Whse. Sales Ret.O. Actions
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=15:40:43;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Lager - Document Output;
+               DEU=Warenausgang - Doc. Output;
+               ENU=Whse. - Document Output;
+               ESP=AlmacÇn - Document Output;
+               FRA=Entrepìt - Document Output;
+               NLD=Mag. -Document Output;
+               NOR=Lager - Document Output;
+               SVE=Whse. - Dokumentutmatning];
+    SourceTable=Table5765;
+    SourceTableView=SORTING(Source Document,Source No.)
+                    WHERE(Source Document=CONST(Sales Return Order));
+    PageType=CardPart;
+    OnOpenPage=BEGIN
+                 ShowWhseFactBox := DOFunctions.ShowWhseFactBox;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       PutAwayEnabled := HasInventoryPutAway;
+                       ReceiptEnabled := HasWhseReceipt;
+                       Recipient := GetRecipient;
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 2       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 8       ;1   ;ActionGroup;
+                      Name=ActionsAction;
+                      CaptionML=[DAN=Handlinger;
+                                 DEU=Aktionen;
+                                 ENU=Actions;
+                                 ESP=Acciones;
+                                 FRA=Actions;
+                                 NLD=Acties;
+                                 NOR=Handlinger;
+                                 SVE=ètgÑrd];
+                      Visible=ShowWhseFactBox;
+                      Image=Action }
+      { 14      ;2   ;Action    ;
+                      Name=CreatePutAwayAction;
+                      CaptionML=[DAN=Opret lëg-pÜ-lager;
+                                 DEU=Einlagerung erstellen;
+                                 ENU=Create Inventory Put-away;
+                                 ESP=Crear ubicaci¢n existencias;
+                                 FRA=CrÇer rangement stock;
+                                 NLD=Voorraadopslag maken magazijnopslag;
+                                 NOR=Opprett lagerplassering;
+                                 SVE=Skapa lagerplockning];
+                      ToolTipML=[DAN=Opretter pluk (lager).;
+                                 DEU=Einlagerung erstellen.;
+                                 ENU=Creates the inventory put-away.;
+                                 ESP=Crea la recepci¢n y clasificaci¢n de inventario.;
+                                 FRA=CrÇe le rangement stock.;
+                                 NLD=Creâert de voorraadverplaatsing.;
+                                 NOR=Oppretter plukk (lager).;
+                                 SVE=Skapa lagerplockning.];
+                      Image=CreateInventoryPickup;
+                      OnAction=BEGIN
+                                 CreateInventoryPuAway;
+                               END;
+                                }
+      { 13      ;2   ;Action    ;
+                      Name=CreateSendPutAwayAndHandleAction;
+                      CaptionML=[DAN=Opret og send lëg-pÜ-lager;
+                                 DEU=Einlagerung erstellen und senden;
+                                 ENU=Create and send Inventory Put-away;
+                                 ESP=Crear y enviar ubicaci¢n existencias;
+                                 FRA=CrÇer et envoyer rangement stock;
+                                 NLD=Maken en verzenden van de magazijnopslag;
+                                 NOR=Opprett og send lagerplassering;
+                                 SVE=Skapa och skicka lagerplockning];
+                      ToolTipML=[DAN=Opretter og sender pluk (lager).;
+                                 DEU=Erstellt und sendet die Einlagerung.;
+                                 ENU=Creates and sends the inventory put-away.;
+                                 ESP=Crea y env°a la recepci¢n y clasificaci¢n de inventario.;
+                                 FRA=CrÇe et envoi le rangement stock.;
+                                 NLD=Creâert en verzendt de voorraadverplaatsing.;
+                                 NOR=Oppretter og sender plukk (lager).;
+                                 SVE=Skapa och skicka lagerplockning.];
+                      Image=CreateInventoryPickup;
+                      OnAction=VAR
+                                 WarehouseActivityHeader@1000 : Record 5766;
+                               BEGIN
+                                 // Create
+                                 CreateInventoryPuAway;
+
+                                 // Send
+                                 SetInventoryPutAwayFilter(WarehouseActivityHeader);
+                                 IF WarehouseActivityHeader.FINDFIRST THEN BEGIN
+                                   WarehouseActivityHeader.SETRECFILTER;
+                                   DocOutput.DocEMailSend(FALSE,WarehouseActivityHeader,0,WarehouseActivityHeader.GETVIEW(FALSE));
+                                 END;
+                               END;
+                                }
+      { 12      ;2   ;Action    ;
+                      Name=InventoryPutAwayAction;
+                      CaptionML=[DAN=Vis lëg-pÜ-lager;
+                                 DEU=Einlagerung;
+                                 ENU=Inventory Put-away;
+                                 ESP=Ubicaci¢n existencias;
+                                 FRA=Inventaire rangement;
+                                 NLD=Naar voorraad plaatsen;
+                                 NOR=Lagerplassering;
+                                 SVE=Lagerplockning];
+                      ToolTipML=[DAN=Opretter pluk (lager).;
+                                 DEU=Zeigt die Einlagerung an.;
+                                 ENU=Shows the inventory put-away.;
+                                 ESP=Muestra la recepci¢n y clasificaci¢n de inventario.;
+                                 FRA=Affiche le rangement stock.;
+                                 NLD=Toont de voorraadverplaatsing.;
+                                 NOR=Viser plukk (lager).;
+                                 SVE=Visar lagerplockning.];
+                      Enabled=PutAwayEnabled;
+                      Image=PickLines;
+                      OnAction=BEGIN
+                                 ShowInventoryPutAway;
+                               END;
+                                }
+      { 11      ;2   ;Separator  }
+      { 10      ;2   ;Action    ;
+                      Name=CreateWhseReceiptAction;
+                      CaptionML=[DAN=Opret lagermodtagelse;
+                                 DEU=Wareneingang erstellen;
+                                 ENU=Create Whse. Receipt;
+                                 ESP=Crear recepci¢n almacÇn;
+                                 FRA=CrÇer une rÇception d'entrep.;
+                                 NLD=Magazijn Ontvangst maken;
+                                 NOR=Opprett lager mottak;
+                                 SVE=Skapa Dist.lager inleverans];
+                      ToolTipML=[DAN=Opretter lagerkvitteringen.;
+                                 DEU=Erstellt den Wareneingang.;
+                                 ENU=Creates the warehouse receipt.;
+                                 ESP=Crea el recibo de almacÇn.;
+                                 FRA=CrÇe la rÇception entrepìt.;
+                                 NLD=Maakt de magazijnontvangst aan.;
+                                 NOR=Oppretter lagermottak.;
+                                 SVE=Skapar distributionslagerinleverans.];
+                      Image=NewReceipt;
+                      OnAction=BEGIN
+                                 CreateWhseReceipt;
+                               END;
+                                }
+      { 5       ;2   ;Action    ;
+                      Name=CreateSendWhseReceiptAction;
+                      CaptionML=[DAN=Opret og send lagermodtagelse;
+                                 DEU=Wareneingang erstellen und senden;
+                                 ENU=Create and send Whse. Receipt;
+                                 ESP=Crear y enviar recepci¢n almacÇn;
+                                 FRA=CrÇer et envoyer rÇcep. entrepìt;
+                                 NLD=Maken en verzenden van magazijn Ontvangst;
+                                 NOR=Opprett og send lagermottak;
+                                 SVE=Skapa och skicka dist. lager sÑndning];
+                      ToolTipML=[DAN=Opretter og sender lagerleverance.;
+                                 DEU=Erstellt und sendet einen Wareneingang.;
+                                 ENU=Creates and sends the warehouse receipt.;
+                                 ESP=Crea y env°a el recibo de almacÇn.;
+                                 FRA=CrÇe et envoie la rÇception entrepìt.;
+                                 NLD=Maakt en verzendt de magazijnontvangst.;
+                                 NOR=Oppretter og sender lagermottak.;
+                                 SVE=Skapar och skickar distributionslagerinleverans.];
+                      Image=NewReceipt;
+                      OnAction=VAR
+                                 WarehouseReceiptHeader@1001 : Record 7316;
+                                 WarehouseReceiptLine@1000 : Record 7317;
+                               BEGIN
+                                 // Create
+                                 CreateWhseReceipt;
+
+                                 // Send
+                                 SetWhseReceiptFilter(WarehouseReceiptLine);
+                                 IF WarehouseReceiptLine.FINDFIRST THEN BEGIN
+                                   WarehouseReceiptHeader.GET(WarehouseReceiptLine."No.");
+                                   WarehouseReceiptHeader.SETRECFILTER;
+                                   DocOutput.DocEMailSend(FALSE,WarehouseReceiptHeader,0,WarehouseReceiptHeader.GETVIEW(FALSE));
+                                 END;
+                               END;
+                                }
+      { 4       ;2   ;Action    ;
+                      Name=ShowWhseReceiptAction;
+                      CaptionML=[DAN=Lagermodtagelse;
+                                 DEU=Wareneingang;
+                                 ENU=Whse. Receipt;
+                                 ESP=Recepci¢n almacÇn;
+                                 FRA=RÇception entrepìt;
+                                 NLD=Mag. ontvangst;
+                                 NOR=Lager mottak;
+                                 SVE=Inleveranser frÜn dist. lager];
+                      ToolTipML=[DAN=Viser lagerkvitteringen.;
+                                 DEU=Zeigt den Wareneingang an.;
+                                 ENU=Shows the warehouse receipt.;
+                                 ESP=Muestra el recibo de almacÇn.;
+                                 FRA=Affiche la rÇception entrepìt.;
+                                 NLD=Toont de magazijnontvangst.;
+                                 NOR=Viser lagermottaket.;
+                                 SVE=Visar distributionslagerinleverans.];
+                      Enabled=ReceiptEnabled;
+                      Image=ReceiptLines;
+                      OnAction=BEGIN
+                                 ShowWhseReceipt;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 3   ;1   ;Group     ;
+                Name=Lines;
+                Visible=ShowWhseFactBox;
+                GroupType=Repeater }
+
+    { 7   ;2   ;Field     ;
+                Name=7;
+                SourceExpr="Location Code" }
+
+    { 9   ;2   ;Field     ;
+                Name=Recipient;
+                CaptionML=[DAN=Modtager;
+                           DEU=EmpfÑnger;
+                           ENU=Recipient;
+                           ESP=Destinatario;
+                           FRA=Destinataire;
+                           NLD=Ontvanger;
+                           NOR=Mottaker;
+                           SVE=Mottagare];
+                SourceExpr=Recipient }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                SourceExpr="Completely Handled" }
+
+  }
+  CODE
+  {
+    VAR
+      DocOutput@1002 : Codeunit 6175303;
+      DOFunctions@1000 : Codeunit 6175299;
+      Recipient@1004 : Text;
+      ShowWhseFactBox@1001 : Boolean;
+      PutAwayEnabled@1006 : Boolean;
+      ReceiptEnabled@1003 : Boolean;
+
+    [External]
+    PROCEDURE GetRecipient@8() : Text;
+    VAR
+      WarehouseActivityHeader@1001 : Record 5766;
+      WarehouseReceiptHeader@1002 : Record 7316;
+      WarehouseReceiptLine@1003 : Record 7317;
+    BEGIN
+      SetWhseReceiptFilter(WarehouseReceiptLine);
+      IF WarehouseReceiptLine.FINDFIRST THEN BEGIN
+        WarehouseReceiptHeader.GET(WarehouseReceiptLine."No.");
+        EXIT(DocOutput.GetRecipientsDescription(WarehouseReceiptHeader,''))
+      END ELSE BEGIN
+        SetInventoryPutAwayFilter(WarehouseActivityHeader);
+        IF WarehouseActivityHeader.FINDFIRST THEN
+          EXIT(DocOutput.GetRecipientsDescription(WarehouseActivityHeader,''));
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetInventoryPutAwayFilter@2(VAR WarehouseActivityHeader@1000 : Record 5766);
+    BEGIN
+      WarehouseActivityHeader.SETCURRENTKEY("Source Document","Source No.","Location Code");
+      WarehouseActivityHeader.SETRANGE(Type,WarehouseActivityHeader.Type::"Invt. Put-away");
+      WarehouseActivityHeader.SETRANGE("Source Document",WarehouseActivityHeader."Source Document"::"Sales Return Order");
+      WarehouseActivityHeader.SETRANGE("Source No.","Source No.");
+      WarehouseActivityHeader.SETRANGE("Location Code","Location Code");
+    END;
+
+    [External]
+    PROCEDURE HasInventoryPutAway@7() : Boolean;
+    VAR
+      WarehouseActivityHeader@1000 : Record 5766;
+    BEGIN
+      SetInventoryPutAwayFilter(WarehouseActivityHeader);
+      EXIT(WarehouseActivityHeader.ISEMPTY = FALSE);
+    END;
+
+    [External]
+    PROCEDURE ShowInventoryPutAway@1();
+    VAR
+      WarehouseActivityHeader@1000 : Record 5766;
+    BEGIN
+      SetInventoryPutAwayFilter(WarehouseActivityHeader);
+      IF WarehouseActivityHeader.FINDFIRST AND (WarehouseActivityHeader.NEXT = 0) THEN
+        PAGE.RUN(PAGE::"Inventory Put-away",WarehouseActivityHeader)
+      ELSE
+        PAGE.RUN(PAGE::"Warehouse Activity List",WarehouseActivityHeader);
+    END;
+
+    [External]
+    PROCEDURE CreateInventoryPuAway@9();
+    VAR
+      WarehouseRequest@1001 : Record 5765;
+      CreateInvtPutAwayPickMvmtReport@1000 : Report 7323;
+    BEGIN
+      WarehouseRequest.SETCURRENTKEY("Source Document","Source No.");
+      WarehouseRequest.SETRANGE("Source Document","Source Document"::"Sales Return Order");
+      WarehouseRequest.SETRANGE("Source No.","Source No.");
+
+      CreateInvtPutAwayPickMvmtReport.InitializeRequest(TRUE,FALSE,FALSE,FALSE,FALSE);
+      CreateInvtPutAwayPickMvmtReport.SETTABLEVIEW(WarehouseRequest);
+      CreateInvtPutAwayPickMvmtReport.RUNMODAL;
+    END;
+
+    [External]
+    PROCEDURE SetWhseReceiptFilter@4(VAR WarehouseReceiptLine@1000 : Record 7317);
+    BEGIN
+      WarehouseReceiptLine.SETCURRENTKEY("Source Type","Source Subtype","Source No.");
+      WarehouseReceiptLine.SETRANGE("Source Type",DATABASE::"Sales Line");
+      WarehouseReceiptLine.SETRANGE("Source Subtype","Source Subtype");
+      WarehouseReceiptLine.SETRANGE("Source No.","Source No.");
+      WarehouseReceiptLine.SETRANGE("Location Code","Location Code");
+    END;
+
+    [External]
+    PROCEDURE HasWhseReceipt@11() : Boolean;
+    VAR
+      WarehouseReceiptLine@1000 : Record 7317;
+    BEGIN
+      SetWhseReceiptFilter(WarehouseReceiptLine);
+      EXIT(WarehouseReceiptLine.ISEMPTY = FALSE);
+    END;
+
+    [External]
+    PROCEDURE ShowWhseReceipt@3();
+    VAR
+      WarehouseReceiptHeader@1000 : Record 7316;
+      WarehouseReceiptLine@1001 : Record 7317;
+    BEGIN
+      SetWhseReceiptFilter(WarehouseReceiptLine);
+      IF WarehouseReceiptLine.FINDSET THEN BEGIN
+        WarehouseReceiptLine.SETFILTER("No.",'<>%1',WarehouseReceiptLine."No.");
+        IF WarehouseReceiptLine.ISEMPTY THEN BEGIN
+          WarehouseReceiptHeader.SETRANGE("No.",WarehouseReceiptLine."No.");
+          PAGE.RUN(PAGE::"Warehouse Receipt",WarehouseReceiptHeader);
+          EXIT;
+        END;
+        WarehouseReceiptLine.SETRANGE("No.");
+      END;
+      PAGE.RUN(PAGE::"Whse. Receipt Lines",WarehouseReceiptLine);
+    END;
+
+    [External]
+    PROCEDURE CreateWhseReceipt@13();
+    VAR
+      PurchaseHeader@1001 : Record 38;
+      GetSourceDocInbound@1000 : Codeunit 5751;
+    BEGIN
+      PurchaseHeader.GET(PurchaseHeader."Document Type"::Order,"Source No.");
+      GetSourceDocInbound.CreateFromPurchOrder(PurchaseHeader);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,303 @@
+OBJECT Page 6175436 CDO Email Temp. MergeTableCard
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-03-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Flette tabelkort;
+               DEU=Seriendrucktabelle Karte;
+               ENU=Merge Table Card;
+               ESP=Merge Table Card;
+               FRA=Fusionner la fiche de table;
+               NLD=Samenvoeg Tabel kaart;
+               NOR=Flett Tabell kort;
+               SVE=SlÜ samman tabellkort];
+    SourceTable=Table6175317;
+    PageType=Card;
+    RefreshOnActivate=Yes;
+    OnNewRecord=VAR
+                  EmailTemplateMergeTable@1000 : Record 6175317;
+                BEGIN
+                  EmailTemplateMergeTable.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+                  IF EmailTemplateMergeTable.FINDLAST THEN
+                    Number := EmailTemplateMergeTable.Number + 1
+                  ELSE
+                    Number := 1;
+                END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           UpdateSample();
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 9       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 10      ;1   ;Action    ;
+                      Name=TableLink;
+                      CaptionML=[DAN=Tabel Link;
+                                 DEU=Tabellenlink;
+                                 ENU=Table Link;
+                                 ESP=Table Link;
+                                 FRA=Lien vers la table;
+                                 NLD=Tabellink;
+                                 NOR=Tabell Link;
+                                 SVE=TabellÑnk];
+                      RunObject=Page 6175437;
+                      RunPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                                  Merge Table Number=FIELD(Number);
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Link;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes }
+      { 13      ;1   ;Action    ;
+                      Name=TopBottomRows;
+                      CaptionML=[DAN=Tabel layout;
+                                 DEU=Tabellenlayout;
+                                 ENU=Table Layout;
+                                 ESP=Table Layout;
+                                 FRA=Mise en page de la table;
+                                 NLD=Tabel lay-out;
+                                 NOR=Tabell layout;
+                                 SVE=Tabell-layout];
+                      RunObject=Page 6175440;
+                      RunPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                                  Number=FIELD(Number);
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Table;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes }
+      { 25      ;1   ;Action    ;
+                      Name=TableStyle;
+                      CaptionML=[DAN=Tabel design;
+                                 DEU=Tabellenstil;
+                                 ENU=Table Style;
+                                 ESP=Table Style;
+                                 FRA=Style de table;
+                                 NLD=Tabelstijl;
+                                 NOR=Tabellstil;
+                                 SVE=Tabellstil];
+                      RunObject=Page 6175443;
+                      RunPageLink=Type=CONST(E-Mail Template),
+                                  Code=FIELD(E-Mail Template Code),
+                                  Merge Table No.=FIELD(Number);
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Grid;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes }
+      { 24      ;1   ;Action    ;
+                      Name=[SelectTableStyle ];
+                      CaptionML=[DAN=Vëlg tabel design;
+                                 DEU=WÑhlen Sie Tabellenstil;
+                                 ENU=Select Table Style;
+                                 ESP=Select Table Style;
+                                 FRA=SÇlectionner le style de la table;
+                                 NLD=Selecteer Tabelstijl;
+                                 NOR=Velg tabellstil;
+                                 SVE=VÑlj Tabellstil];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Grid;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 SetTableStyle();
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Number }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr=Description }
+
+    { 18  ;2   ;Group     ;
+                CaptionML=[DAN=Tabel;
+                           DEU=Tabelle;
+                           ENU=Table;
+                           ESP=Tabla;
+                           FRA=Table;
+                           NLD=Tabel;
+                           NOR=Tabell;
+                           SVE=Tabell];
+                GroupType=Group }
+
+    { 5   ;3   ;Field     ;
+                SourceExpr="Table No." }
+
+    { 6   ;3   ;Field     ;
+                SourceExpr="Table Name";
+                Importance=Additional }
+
+    { 7   ;3   ;Field     ;
+                SourceExpr="Table Caption" }
+
+    { 19  ;2   ;Group     ;
+                CaptionML=[DAN=Linje/undertabel;
+                           DEU=Zeile/Untertabelle;
+                           ENU=Line/Sub Table;
+                           ESP=Line/Sub Table;
+                           FRA=Ligne/Sous-table;
+                           NLD=Regel/Sub Tabel;
+                           NOR=Linje/undertabell;
+                           SVE=Linje/undertabell];
+                GroupType=Group }
+
+    { 20  ;3   ;Field     ;
+                SourceExpr="Line/Sub Table No." }
+
+    { 21  ;3   ;Field     ;
+                SourceExpr="Line/Sub Table Name";
+                Importance=Additional }
+
+    { 22  ;3   ;Field     ;
+                SourceExpr="Line/Sub Table Caption" }
+
+    { 17  ;1   ;Group     ;
+                CaptionML=[DAN=Html tabel;
+                           DEU=Html-Tabelle;
+                           ENU=Html table;
+                           ESP=Html table;
+                           FRA=Table Html;
+                           NLD=HTML tabel;
+                           NOR=Html-tabell;
+                           SVE=Html-tabell];
+                GroupType=Group }
+
+    { 16  ;2   ;Field     ;
+                SourceExpr="Html Table Width";
+                OnValidate=BEGIN
+                             UpdateSample();
+                           END;
+                            }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr="Table Type";
+                Importance=Promoted;
+                OnValidate=BEGIN
+                             CurrPage.UPDATE(TRUE);
+                           END;
+                            }
+
+    { 14  ;2   ;Field     ;
+                SourceExpr=Fields;
+                Importance=Promoted }
+
+    { 23  ;2   ;Field     ;
+                SourceExpr="Top Rows" }
+
+    { 12  ;1   ;Part      ;
+                SubPageLink=E-Mail Template Code=FIELD(E-Mail Template Code),
+                            Merge Table Number=FIELD(Number);
+                PagePartID=Page6175439;
+                PartType=Page;
+                ShowFilter=No;
+                UpdatePropagation=Both }
+
+    { 11  ;1   ;Group     ;
+                CaptionML=[DAN=Eksempel;
+                           DEU=Beispiel;
+                           ENU=Sample;
+                           ESP=Sample;
+                           FRA=êchantillon;
+                           NLD=Voorbeeld;
+                           NOR=Eksempel;
+                           SVE=Prov];
+                GroupType=Group }
+
+    { 15  ;2   ;Field     ;
+                Name=WebPageViewer;
+                ControlAddIn=[Microsoft.Dynamics.Nav.Client.WebPageViewer;PublicKeyToken=31bf3856ad364e35] }
+
+  }
+  CODE
+  {
+    VAR
+      WebPageViewerIsReady@1000 : Boolean;
+
+    LOCAL PROCEDURE UpdateSample@3();
+    BEGIN
+      IF WebPageViewerIsReady THEN
+        CurrPage.WebPageViewer.SetContent(GetSampleHtml());
+    END;
+
+    LOCAL PROCEDURE SetTableStyle@2();
+    VAR
+      HtmlTableStyle@1000 : Record 6175322;
+      NewHtmlTableStyle@1003 : Record 6175322;
+      HtmlTableStyleLine@1001 : Record 6175324;
+      NewHtmlTableStyleLine@1002 : Record 6175324;
+    BEGIN
+      IF PAGE.RUNMODAL(PAGE::"CDO Html Table Styles",HtmlTableStyle) = ACTION::LookupOK THEN BEGIN
+        NewHtmlTableStyleLine.SETRANGE(Type,NewHtmlTableStyleLine.Type::"E-Mail Template");
+        NewHtmlTableStyleLine.SETRANGE(Code,"E-Mail Template Code");
+        NewHtmlTableStyleLine.SETRANGE("Merge Table No.",Number);
+        NewHtmlTableStyleLine.DELETEALL();
+
+        HtmlTableStyleLine.SETRANGE(Type,HtmlTableStyle.Type);
+        HtmlTableStyleLine.SETRANGE(Code,HtmlTableStyle.Code);
+        HtmlTableStyleLine.SETRANGE("Merge Table No.",0);
+        IF HtmlTableStyleLine.FINDSET() THEN
+          REPEAT
+            NewHtmlTableStyleLine := HtmlTableStyleLine;
+            NewHtmlTableStyleLine.Type := NewHtmlTableStyleLine.Type::"E-Mail Template";
+            NewHtmlTableStyleLine.Code := "E-Mail Template Code";
+            NewHtmlTableStyleLine."Merge Table No." := Number;
+            NewHtmlTableStyleLine.INSERT();
+          UNTIL HtmlTableStyleLine.NEXT() = 0;
+
+        IF NewHtmlTableStyle.GET(HtmlTableStyle.Type::"E-Mail Template","E-Mail Template Code",Number) THEN BEGIN
+          NewHtmlTableStyle.Description := HtmlTableStyle.Description;
+          NewHtmlTableStyle."Table border color" := HtmlTableStyle."Table border color";
+          NewHtmlTableStyle."Table border width" := HtmlTableStyle."Table border width";
+          NewHtmlTableStyle.MODIFY();
+        END ELSE BEGIN
+          NewHtmlTableStyle.Type := HtmlTableStyle.Type::"E-Mail Template";
+          NewHtmlTableStyle.Code := "E-Mail Template Code";
+          NewHtmlTableStyle."Merge Table No." := Number;
+          NewHtmlTableStyle.INSERT();
+        END;
+        UpdateSample();
+      END;
+    END;
+
+    EVENT WebPageViewer@-15::ControlAddInReady@11(callbackUrl@1000 : Text);
+    BEGIN
+      WebPageViewerIsReady := TRUE;
+      UpdateSample();
+    END;
+
+    EVENT WebPageViewer@-15::DocumentReady@12();
+    BEGIN
+    END;
+
+    EVENT WebPageViewer@-15::Callback@13(data@1000 : Text);
+    BEGIN
+    END;
+
+    EVENT WebPageViewer@-15::Refresh@14(callbackUrl@1000 : Text);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

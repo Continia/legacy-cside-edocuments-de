@@ -1,0 +1,177 @@
+OBJECT Page 6175383 CDO E-Mail Signature Card
+{
+  OBJECT-PROPERTIES
+  {
+    Date=28-02-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email signatur kort;
+               DEU=E-Mail-Signatur Karte;
+               ENU=E-Mail Signature Card;
+               ESP=Ficha de firma de correo electr¢nico;
+               FRA=Fiche signature e-mail;
+               NLD=E-mail Handtekeningkaart;
+               NOR=E-post signatur kort;
+               SVE=E-mail signatur kort];
+    SourceTable=Table6175297;
+    PageType=Card;
+    OnQueryClosePage=BEGIN
+                       // If the signature template is changed then ask the user to confirm the exit without saving.
+                       IF SignatureTemplateChanged THEN
+                         IF NOT CONFIRM(AskSaveTemplateText) THEN
+                           EXIT(FALSE);
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 5       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 7       ;1   ;Action    ;
+                      Name=SaveSiganture;
+                      CaptionML=[DAN=Gem signatur;
+                                 DEU=Signatur speichern;
+                                 ENU=Save Signature;
+                                 ESP=Guardar firma;
+                                 FRA=Sauvegarder signature;
+                                 NLD=Handtekening opslaan;
+                                 NOR=Lagre signatur;
+                                 SVE=Spara signatur];
+                      Promoted=Yes;
+                      Enabled=Code <> '';
+                      PromotedIsBig=Yes;
+                      Image=Save;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 CurrPage.HTMLEditor.RequestSaveEmailTemplate(TRUE, TRUE, FALSE);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=General;
+                GroupType=Group }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver koden for denne signatur. Koden skal starte med SIG-.;
+                           DEU=Gibt den Code fÅr diese Signatur an. Der Code muss mit SIG- beginnen.;
+                           ENU=Specifies the code for this signature. The code must start with SIG-.;
+                           ESP=Especifica el c¢digo para esta firma. El c¢digo debe comenzar con SIG-.;
+                           FRA=SpÇcifie le code de cette signature. Le code doit commencer par SIG-.;
+                           NLD=Specificeert de code voor deze handtekening. De code moet beginnen met SIG-.;
+                           NOR=Angir koden for denne signaturen. Koden mÜ starte med SIG-;
+                           SVE=Anger koden fîr denna signatur. Koden mÜste bîrja med SIG-.];
+                SourceExpr=Code }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver beskrivelsen af denne signatur.;
+                           DEU=Gibt die Beschreibung fÅr diese Signatur an.;
+                           ENU=Specifies the description for this signature.;
+                           ESP=Especifica la descripci¢n de esta firma.;
+                           FRA=SpÇcifie la description de cette signature.;
+                           NLD=Specificeert de beschrijving voor deze handtekening.;
+                           NOR=Angir beskrivelsen for denne signatur.;
+                           SVE=Anger beskrivningen fîr denna signatur.];
+                SourceExpr=Description }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver startdatoen for denne signatur.;
+                           DEU=Gibt das Startdatum fÅr diese Signatur an.;
+                           ENU=Specifies the start date for this signature.;
+                           ESP=Especifica la fecha de inicio de esta firma.;
+                           FRA=SpÇcifie la date de dÇbut de cette signature.;
+                           NLD=Specificeert de startdatum voor deze handtekening.;
+                           NOR=Angir startdato for denne signaturen.;
+                           SVE=Anger startdatumet fîr denna signatur.];
+                SourceExpr="Start Date" }
+
+    { 12  ;2   ;Field     ;
+                SourceExpr="End Date" }
+
+    { 8   ;1   ;Group     ;
+                CaptionML=[DAN=HTML signatur;
+                           DEU=HTML-Signatur;
+                           ENU=HTML Signature;
+                           ESP=Firma HTML;
+                           FRA=Signature HTML;
+                           NLD=HTML handtekening;
+                           NOR=HTML signatur;
+                           SVE=HTML signatur];
+                GroupType=Group }
+
+    { 9   ;2   ;Field     ;
+                Name=HTMLEditor;
+                ControlAddIn=[Continia.DocumentOutput.HtmlEditor;PublicKeyToken=a200f6a15861727e] }
+
+    { 10  ;    ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 11  ;1   ;Part      ;
+                PagePartID=Page6175402;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      HTMLSignature@1000 : Text;
+      SignatureTemplateChanged@1001 : Boolean;
+      AskSaveTemplateText@1002 : TextConst 'DAN=Signaturen er ikke gemt, vil du forlade siden uden at gemme?;DEU=Diese Signatur wurde noch nicht gespeichert, mîchten Sie ohne Speichern beenden?;ENU=The signature is not saved, do you want to exit without saving?;ESP=La plantilla no se ha guardado, ®desea salir sin guardar los cambios?;FRA=La signature n''est pas enregistrÇe, souhaitez-vous quitter sans sauvegarde?;NLD=De handtekening is niet opgeslagen. Wilt u afsluiten zonder op te slaan?;NOR=Signatur er ikke lagret. Vil du avsluttet uten Ü lagre?;SVE=Signaturen sparas inte, vill du avsluta utan att spara?';
+
+    EVENT HTMLEditor@-9::InitCompleted@8();
+    VAR
+      test@1000 : Text;
+    BEGIN
+      CurrPage.HTMLEditor.SetEmailTemplate(GetAsXML(), FALSE);
+
+      // We just set the editor template above which caused "OnHTMLChanged" to be triggered.
+      // We need to set "SignatureTemplateChanged" to false to ensure that the confirm dialog on page close
+      // insn't going to show before the template has actually changed.
+      SignatureTemplateChanged := FALSE;
+    END;
+
+    EVENT HTMLEditor@-9::OnSaveHTML@9(htmlString@1000 : Text);
+    BEGIN
+    END;
+
+    EVENT HTMLEditor@-9::OnSaveEmailTemplate@10(emailTemplateString@1000 : Text);
+    BEGIN
+      UpdateFromXML(emailTemplateString);
+      SignatureTemplateChanged := FALSE;
+    END;
+
+    EVENT HTMLEditor@-9::OnHTMLChanged@11(htmlString@1000 : Text);
+    BEGIN
+      SignatureTemplateChanged := TRUE;
+    END;
+
+    BEGIN
+    {
+      HTMLEditor::InitCompleted()
+      CurrPage.HTMLEditor.SetEmailTemplate(GetAsXML(), FALSE);
+
+      // We just set the editor template above which caused "OnHTMLChanged" to be triggered.
+      // We need to set "SignatureTemplateChanged" to false to ensure that the confirm dialog on page close
+      // insn't going to show before the template has actually changed.
+      SignatureTemplateChanged := FALSE;
+
+      HTMLEditor::OnSaveHTML(htmlString : Text)
+
+      HTMLEditor::OnSaveEmailTemplate(emailTemplateString : Text)
+      UpdateFromXML(emailTemplateString);
+      SignatureTemplateChanged := FALSE;
+
+      HTMLEditor::OnHTMLChanged(htmlString : Text)
+      SignatureTemplateChanged := TRUE;
+    }
+    END.
+  }
+}
+

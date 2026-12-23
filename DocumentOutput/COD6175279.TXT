@@ -1,0 +1,660 @@
+OBJECT Codeunit 6175279 CDO Outlook Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=07-12-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6175273=rimd;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1060005 : TextConst 'DAN=Dette er en skabelon, send ikke denne mail. Luk mailen n†r du er f‘rdig.;DEU=Dies ist eine Vorlage - nicht versenden. Schlieáen Sie die E-Mail nach Beendigung.;ENU=This is a template, do not send. Close the e-mail when finished.;ESP=Esto es una plantilla, no la env¡e. Cierre el correo cuando haya terminado.;FRA=Ceci est un modŠle, ne pas envoyer. Fermez l''''email lorsque vous avez termin‚.;NLD=Dit is een sjabloon, niet verzenden. Sluit het e-mailbericht als u klaar bent.;NOR=Dette er en mal, ikke send. Lukk E-posten n†r ferdig.;SVE=Det h„r „r en mall, skicka ej. St„ng mailet n„r ni „r klar.';
+      Text002@1060004 : TextConst 'DAN=E-Mail skabelon er gemt.;DEU=E-Mail-Vorlage wurde gespeichert.;ENU=E-Mail template is saved.;ESP=La plantilla de correo electr¢nico ha sido guardada.;FRA=ModŠle e-mail enregistr‚.;NLD=E-mailsjabloon is opgeslagen.;NOR=E-post mal er lagret.;SVE=E-Post mallen „r sparad.';
+      WdSaveFormat@1160040007 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.WdSaveFormat" RUNONCLIENT;
+      OutlookAppClass@1160040005 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.ApplicationClass" RUNONCLIENT;
+      OutlookNS@1160040004 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.NameSpace" RUNONCLIENT;
+      OutlookFolder@1000 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.MAPIFolder" RUNONCLIENT;
+      OutlookMailItem@1160040003 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.MailItem" RUNONCLIENT;
+      OutlookInspector@1160040002 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.Inspector" RUNONCLIENT;
+      OutlookAttachment@1160040001 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.Attachment" RUNONCLIENT;
+      OutlookRecipient@1160040009 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.Recipient" RUNONCLIENT;
+      OutlookAccount@1005 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.Account" RUNONCLIENT;
+      WordDoc@1160040006 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.Document" RUNONCLIENT;
+      Miss@1160040000 : DotNet "'mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Reflection.Missing" RUNONCLIENT;
+      OutlookItemType@1003 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.OlItemType" RUNONCLIENT;
+      OutlookBodyFormat@1002 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.OlBodyFormat" RUNONCLIENT;
+      OutlookDefaultFoldes@1001 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.OlDefaultFolders" RUNONCLIENT;
+      ContiniaPerformanceMonitor@1006 : Codeunit 6175304;
+      EditingTemplate@1060008 : Boolean;
+      Text004@1060012 : TextConst 'DAN=Kunne ikke oprette forbindelse til Outlook.;DEU=Verbindung zu Outlook kann nicht herstellt werden.;ENU=Could not create Outlook connection.;ESP=No se pudo crear la conexi¢n de Outlook.;FRA=Impossible de cr‚er la connexion Outlook.;NLD=Outlook kon niet gestart worden.;NOR=Kunne ikke opprette Outlook tilkobling;SVE=Kunde inte skapa koppling till Outlook.';
+      Text005@1060011 : TextConst 'DAN=Outlook skal bruge Word som editor.;DEU=Outlook muss Word als Editor verwenden.;ENU=Outlook must use Word as editor.;ESP=Outlook debe utilizar Word como editor.;FRA=Outlook doit utiliser Word comme ‚diteur.;NLD=Outlook dient Word als editor te gebruiken.;NOR=Outlook m† bruke Word for redigering.;SVE=Outlook m†ste anv„nda Word som editor.';
+      Text007@1060006 : TextConst 'DAN=Skabelonen blev ikke gemt.;DEU=Die E-Mail-Vorlage wurde nicht gespeichert.;ENU=The template was not saved.;ESP=La plantilla no ha sido guardada.;FRA=Le modŠle nÉ‚tait pas enregistr‚.;NLD=Het sjabloon is niet opgeslagen.;NOR=Malen er ikke lagret.;SVE=Mallen sparades inte.';
+      UseHTMLBody@1004 : Boolean;
+
+    PROCEDURE EditEMailTemplate@1160940001(VAR EMailTemplateLine@1060000 : Record 6175284);
+    VAR
+      EMailTemplateAttachment@1160040002 : Record 6175274;
+      EMailTemplateMergeField@1160040007 : Record 6175275;
+      TempBlob@1160040004 : Record 99008535;
+      FileMgt@1160040005 : Codeunit 419;
+      OutlookAttachment@1160040001 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.Attachment" RUNONCLIENT;
+      WriteStream@1160940004 : OutStream;
+      ClientFileName@1160040003 : Text;
+      ClientTempPath@1160040008 : Text;
+      BccMergeFields@1000000003 : Text;
+      WordFormat@1000000000 : Integer;
+      i@1160040000 : Integer;
+      F@1160040009 : Boolean;
+      WordPsw@1160040010 : Text;
+    BEGIN
+      WITH EMailTemplateLine DO BEGIN
+        EditingTemplate := TRUE;
+        EMailTemplateMergeField.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+        IF EMailTemplateMergeField.FINDSET THEN
+          REPEAT
+            IF BccMergeFields = '' THEN
+              BccMergeFields := '%' + FORMAT(EMailTemplateMergeField.Number) + ' = ' + EMailTemplateMergeField.Description
+            ELSE
+              BccMergeFields := BccMergeFields + ',   %' + FORMAT(EMailTemplateMergeField.Number) + ' = ' + EMailTemplateMergeField.Description;
+          UNTIL EMailTemplateMergeField.NEXT = 0;
+
+        CreateOutlookMailitem('',Text001,'',BccMergeFields,TRUE,EMailTemplateLine);
+
+        // Attachment
+        OutlookGetAttachments(OutlookAttachment,EMailTemplateLine);
+
+        // Open e-mail
+        OutlookMailItem.Display(TRUE);
+        EditingTemplate := FALSE;
+
+        IF OutlookMailItem.Saved THEN BEGIN
+          // Save Subject
+          "Subject Template".CREATEOUTSTREAM(WriteStream);
+          WriteStream.WRITE(OutlookMailItem.Subject);
+
+          WordDoc := OutlookMailItem.GetInspector.WordEditor;
+
+          // Save Body
+          ClientFileName := FileMgt.ClientTempFileName('mht');
+          ClientTempPath := FileMgt.GetDirectoryName(ClientFileName) + '\';
+          ClientFileName := ClientTempPath + 'e-mail body.mht';
+
+          WordSaveAs(WordDoc,ClientFileName,WdSaveFormat.wdFormatWebArchive);
+          "Outlook E-Mail Template".IMPORT(FileMgt.UploadFileSilent(ClientFileName));
+
+          "SMTP E-Mail Template".CREATEOUTSTREAM(WriteStream);
+          WriteStream.WRITE(OutlookMailItem.HTMLBody);
+          MODIFY;
+
+          // Save Attachments
+          CLEAR(EMailTemplateAttachment);
+          EMailTemplateAttachment.SETRANGE("Template Type",EMailTemplateAttachment."Template Type"::Outlook);
+          EMailTemplateAttachment.SetTemplateFilter(EMailTemplateLine);
+          EMailTemplateAttachment.DELETEALL;
+
+          EMailTemplateAttachment."E-Mail Template Code" := "E-Mail Template Code";
+          EMailTemplateAttachment."Template Type" := EMailTemplateAttachment."Template Type"::Outlook;
+          EMailTemplateAttachment."Variant Value Code" := "Template Variant Value Code";
+          EMailTemplateAttachment."Language Code" := "Language Code";
+          EMailTemplateAttachment."Entry No." := 0;
+
+          EMailTemplateAttachment."Template Variant Field No." := "Template Variant Field No.";
+          EMailTemplateAttachment."Dimension Code" := "Dimension Code";
+
+          FOR i := 1 TO OutlookMailItem.Attachments.Count DO BEGIN
+            OutlookAttachment := OutlookMailItem.Attachments.Item(i);
+            OutlookAttachment.SaveAsFile(ClientTempPath + OutlookAttachment.FileName);
+            EMailTemplateAttachment."Entry No." += 1;
+            EMailTemplateAttachment."File Name" := OutlookAttachment.FileName;
+            AttachmentImport(EMailTemplateAttachment,ClientTempPath + OutlookAttachment.FileName);
+            EMailTemplateAttachment.CID :=
+              FORMAT(OutlookAttachment.PropertyAccessor.GetProperty('http://schemas.microsoft.com/mapi/proptag/0x3712001E'));
+            EMailTemplateAttachment.INSERT;
+          END;
+
+          MESSAGE(Text002);
+        END;
+      END;
+    END;
+
+    PROCEDURE NewOutlookMail@1160940002(Recipients@1160940010 : Text;CC@1160940011 : Text;BCC@1160940012 : Text;VAR DOFile@1003 : Record 6175301;FirstToContactNo@1060001 : Code[20];VAR EMailTemplateLine@1060000 : Record 6175284;VAR FilterRecord@1160040004 : RecordRef;ShowMail@1009 : Boolean);
+    VAR
+      MergeFieldCIDAttachment@1012 : TEMPORARY Record 6175274;
+      DOTempBlob@1002 : Record 6175296;
+      FileMgt@1000 : Codeunit 419;
+      DOEvents@1008 : Codeunit 6175298;
+      LogMgt@1011 : Codeunit 6175319;
+      CDOSentMailItem@1007 : DotNet "'Continia.DocumentOutput.Outlook, Version=1.0.0.0, Culture=neutral, PublicKeyToken=98e41474e7af1717'.Continia.DocumentOutput.Outlook.OutlookSentMailItem" RUNONCLIENT;
+      FormsApplication@1006 : DotNet "'System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Windows.Forms.Application" RUNONCLIENT;
+      ClientFileName@1005 : Text;
+      DOMonitorStarted@1010 : Boolean;
+      LogFromNav@1004 : Boolean;
+      i@1001 : Integer;
+      PDFPassword@1013 : Text;
+    BEGIN
+      WITH EMailTemplateLine DO BEGIN
+        CALCFIELDS("Report-ID","Log E-Mails","Skip E-Mail in log");
+
+        UseHTMLBody := EMailTemplateLine."Use Html Template in Outlook";
+
+        CreateOutlookMailitem(EMailTemplateLine.GetFromAddress(FilterRecord,FALSE),Recipients,AddMailAddress(CC,GetFixedCcRecipients(FilterRecord)),AddMailAddress(BCC,GetFixedBccRecipients(FilterRecord)),FALSE,EMailTemplateLine);
+
+        // Insert Merge Fields
+        ContiniaPerformanceMonitor.EventBegin('CU 6175279 - Outlook Insert Merge Fields');
+        OutlookMailItem.Subject := InsertMergeFields(OutlookMailItem.Subject,FirstToContactNo,FilterRecord,"Mail Format" = "Mail Format"::HTML,FALSE,MergeFieldCIDAttachment);
+
+        IF UseHTMLBody THEN BEGIN
+          OutlookMailItem.HTMLBody := InsertMergeFields(OutlookMailItem.HTMLBody,FirstToContactNo,FilterRecord,"Mail Format" = "Mail Format"::HTML,FALSE,MergeFieldCIDAttachment);
+        END ELSE BEGIN
+          WordDoc := OutlookMailItem.GetInspector.WordEditor;
+          WordDocReplaceSubStrings("E-Mail Template Code",FirstToContactNo,WordDoc,FilterRecord,MergeFieldCIDAttachment);
+        END;
+
+        CASE "Mail Format" OF
+          "Mail Format"::HTML:
+            OutlookMailItem.BodyFormat := OutlookBodyFormat.olFormatHTML;
+          "Mail Format"::"Plain Text":
+            OutlookMailItem.BodyFormat := OutlookBodyFormat.olFormatPlain;
+          "Mail Format"::RTF:
+            OutlookMailItem.BodyFormat := OutlookBodyFormat.olFormatRichText;
+        END;
+
+        ContiniaPerformanceMonitor.EventEnd;
+
+        // Attachment
+        ContiniaPerformanceMonitor.EventBegin('CU 6175279 - Outlook Insert Attachments');
+        IF DOFile.FINDSET THEN
+          REPEAT
+            DOFile.CALCFIELDS("File Blob", "File Blob Password Protected");
+            IF DOFile.IsPasswordProtected() THEN BEGIN
+              ClientFileName := DOFile.ExportPasswordProtectedTempClientFile();
+
+              IF PDFPassword = '' THEN
+                PDFPassword := DOFile."PDF Password";
+            END ELSE
+              ClientFileName := DOFile.ExportTempClientFile;
+
+            IF FileMgt.ClientFileExists(ClientFileName) THEN BEGIN
+              OutlookMailItem.Attachments.Add(ClientFileName,Miss,1,DOFile.Filename);
+              FileMgt.DeleteClientFile(ClientFileName);
+            END;
+          UNTIL DOFile.NEXT = 0;
+        OutlookGetAttachments(OutlookAttachment,EMailTemplateLine);
+        ContiniaPerformanceMonitor.EventEnd;
+
+        // Web Service E-Mail Log
+        IF "Log E-Mails" THEN BEGIN
+          DOMonitorStarted := ExtLogRunning;
+          IF DOMonitorStarted THEN
+            OutlookMailItem.BillingInformation := 'Continia Document Output:' +
+              GetXMLLogInfo(
+                "E-Mail Template Code",
+                "Language Code",
+                "Template Variant Value Code",
+                GetLinkedTableType,
+                GetLinkedTableCode(FilterRecord),
+                FilterRecord,
+                "Report-ID",
+                "Log E-Mails",
+                "Skip E-Mail in log",
+                PDFPassword);
+        END;
+
+        // Open e-mail
+        COMMIT; // Make sure tables is unlocked.
+
+        IF DOMonitorStarted THEN
+          LogFromNav := FALSE
+        ELSE BEGIN
+          LogFromNav := CANLOADTYPE(CDOSentMailItem);
+          IF LogFromNav THEN BEGIN
+            CDOSentMailItem := CDOSentMailItem.OutlookSentMailItem;
+            IF NOT ISNULL(CDOSentMailItem) THEN BEGIN
+              ClientFileName := FileMgt.ClientTempFileName('E-mail.msg');
+              CDOSentMailItem.SetOutlook(OutlookAppClass,ClientFileName);
+            END ELSE
+              LogFromNav := FALSE;
+          END;
+        END;
+
+        IF ShowMail THEN BEGIN
+          ContiniaPerformanceMonitor.EventBegin('CU 6175279 - Outlook Mail Opens');
+          OutlookMailItem.Display(LogFromNav);
+          ContiniaPerformanceMonitor.EventEnd;
+        END ELSE
+          OutlookMailItem.Send;
+
+        IF LogFromNav THEN BEGIN
+          FormsApplication.DoEvents;
+          IF CDOSentMailItem.MailSent THEN BEGIN
+            ContiniaPerformanceMonitor.EventBegin('CU 6175279 - Outlook Insert Mail log');
+
+            DOTempBlob.ImportFromClientFile(ClientFileName);
+            LogMgt.CreateOutlookLogEntries(EMailTemplateLine,FilterRecord,DOTempBlob.Blob,'',CDOSentMailItem."To",CDOSentMailItem.CC,CDOSentMailItem.BCC,'',"Log E-Mails","Skip E-Mail in log", PDFPassword);
+
+            DOEvents.OnOutlookMailSent(EMailTemplateLine,CDOSentMailItem."To",CDOSentMailItem.CC,CDOSentMailItem.BCC,FilterRecord);
+            ContiniaPerformanceMonitor.EventEnd;
+          END;
+        END;
+      END;
+    END;
+
+    PROCEDURE CreateOutlookMailitem@1000000000(FromAddress@1003 : Text;Recipients@1000000008 : Text;Cc@1000000007 : Text;Bcc@1000000006 : Text;Template@1000000001 : Boolean;VAR EMailTemplateLine@1060000 : Record 6175284);
+    VAR
+      FileMgt@1160040001 : Codeunit 419;
+      ReadStream@1000000009 : InStream;
+      TextLine@1000000010 : Text;
+      ServerFileName@1160040000 : Text;
+      ClientFileName@1000000011 : Text;
+      HTMLBody@1001 : Text;
+      i@1000000012 : Integer;
+      OutlookIsClosed@1000 : Boolean;
+    BEGIN
+      WITH EMailTemplateLine DO BEGIN
+        ContiniaPerformanceMonitor.EventBegin('CU 6175279 - Creating Outlook Class');
+        OutlookAppClass := OutlookAppClass.ApplicationClass();
+        OutlookNS := OutlookAppClass.GetNamespace('MAPI');
+        //OutlookNS.Logon(Miss,Miss,Miss,Miss);
+
+        OutlookIsClosed := ISNULL(OutlookAppClass.ActiveWindow);
+        IF OutlookIsClosed  AND EditingTemplate THEN BEGIN
+          OutlookFolder := OutlookNS.GetDefaultFolder(OutlookDefaultFoldes.olFolderInbox);
+          OutlookFolder.Display;
+        END;
+        ContiniaPerformanceMonitor.EventEnd;
+
+        ContiniaPerformanceMonitor.EventBegin('CU 6175279 - Outlook CreateItem');
+        OutlookMailItem := OutlookAppClass.CreateItem(OutlookItemType.olMailItem);
+        ContiniaPerformanceMonitor.EventEnd;
+
+        CASE "Mail Format" OF
+          "Mail Format"::HTML:
+            OutlookMailItem.BodyFormat := OutlookBodyFormat.olFormatHTML;
+          "Mail Format"::"Plain Text":
+            OutlookMailItem.BodyFormat := OutlookBodyFormat.olFormatPlain;
+          "Mail Format"::RTF:
+            OutlookMailItem.BodyFormat := OutlookBodyFormat.olFormatRichText;
+        END;
+
+        OutlookMailItem.Importance := "Mail Importance";
+
+        IF GetOutlookAccount(OutlookAccount,FromAddress) THEN
+          OutlookMailItem.SendUsingAccount := OutlookAccount;
+
+        IF Recipients <> '' THEN
+          OutlookMailItem."To" := Recipients;
+          //OutlookMailItem.Recipients.Add(Recipients);
+
+        OutlookMailItem.CC := Cc;
+        OutlookMailItem.BCC := Bcc;
+
+        CALCFIELDS("Subject Template");
+
+        // Subject
+        ContiniaPerformanceMonitor.EventBegin('CU 6175279 - Outlook Subject');
+        "Subject Template".CREATEINSTREAM(ReadStream);
+        ReadStream.READTEXT(TextLine);
+        OutlookMailItem.Subject := TextLine;
+        ContiniaPerformanceMonitor.EventEnd;
+
+        ContiniaPerformanceMonitor.EventBegin('CU 6175279 - Outlook Mail Body');
+        IF UseHTMLBody THEN BEGIN
+
+          // SMTP Body
+          CALCFIELDS("SMTP E-Mail Template");
+          IF "SMTP E-Mail Template".HASVALUE THEN BEGIN
+            "SMTP E-Mail Template".CREATEINSTREAM(ReadStream);
+            WHILE NOT ReadStream.EOS DO BEGIN
+              ReadStream.READTEXT(TextLine);
+              HTMLBody := HTMLBody + TextLine;
+            END;
+            OutlookMailItem.HTMLBody := HTMLBody;
+          END;
+        END ELSE BEGIN
+
+          // Create Body Using Word
+          IF NOT OutlookMailItem.GetInspector.IsWordMail THEN
+            ERROR(Text005);
+
+          OutlookInspector := OutlookMailItem.GetInspector;
+          IF OutlookIsClosed THEN
+            OutlookInspector.Activate;
+
+          WordDoc := OutlookInspector.WordEditor;
+          WordDoc.Content.Select;
+
+          IF (NOT Template) AND "Use Outlook Signature" THEN
+            WordDoc.Content.Copy;
+          CALCFIELDS("Outlook E-Mail Template");
+          IF "Outlook E-Mail Template".HASVALUE THEN BEGIN
+            ServerFileName := FileMgt.ServerTempFileName('e-mail body.html');
+            "Outlook E-Mail Template".EXPORT(ServerFileName);
+            ClientFileName := FileMgt.DownloadTempFile(ServerFileName);
+
+            WordDoc.Content.ImportFragment(ClientFileName,FALSE);
+
+            IF (NOT Template) AND "Use Outlook Signature" THEN BEGIN
+              i := WordDoc.Content."End" - 2;
+              WordDoc.Range(i,i).Paste; // Paste signature
+            END;
+          END ELSE
+            IF "Use Outlook Signature" THEN
+              WordDoc.Content.Text := ''; // Deletes signature
+        END;
+        ContiniaPerformanceMonitor.EventEnd;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetOutlookAccount@2(VAR OutlookAccount@1000 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.Account" RUNONCLIENT;EMailAddress@1001 : Text) : Boolean;
+    VAR
+      i@1002 : Integer;
+    BEGIN
+      IF EMailAddress = '' THEN
+        EXIT(FALSE);
+      FOR i := 1 TO OutlookAppClass.Session.Accounts.Count DO BEGIN
+        OutlookAccount := OutlookAppClass.Session.Accounts.Item(i);
+        IF LOWERCASE(OutlookAccount.SmtpAddress) = LOWERCASE(EMailAddress) THEN
+          EXIT(TRUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE WordDocReplaceSubStrings@1000000003(EMailTemplateCode@1060000 : Code[20];FirstToContactNo@1060001 : Code[20];VAR WordDoc@1160040000 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.Document" RUNONCLIENT;VAR FilterRecord@1160040004 : RecordRef;VAR MergeFieldCIDAttachment@1000 : Record 6175274);
+    VAR
+      EMailTemplateMergeField@1160040001 : Record 6175275;
+      Cont@1160040006 : Record 5050;
+      UserSetup@1160040007 : Record 91;
+      Salesperson@1160040008 : Record 13;
+      Employee@1160040009 : Record 5200;
+      WordRange@1160040010 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.Range" RUNONCLIENT;
+      Find@1000000002 : Text;
+      SubString@1160040002 : Text;
+      T@1000000003 : ARRAY [4] OF Text;
+      RecRef@1160040003 : RecordRef;
+      FRef@1160040005 : FieldRef;
+    BEGIN
+      EMailTemplateMergeField.SETRANGE("E-Mail Template Code",EMailTemplateCode);
+      IF EMailTemplateMergeField.FINDLAST THEN
+        REPEAT
+          CASE EMailTemplateMergeField.Type OF
+            EMailTemplateMergeField.Type::Text:
+              WordDocReplaceSubstring(WordDoc,'%' + FORMAT(EMailTemplateMergeField.Number),EMailTemplateMergeField.GetValue(FilterRecord,MergeFieldCIDAttachment,FirstToContactNo,'',FALSE));
+            EMailTemplateMergeField.Type::Hyperlink:
+              BEGIN
+                WordRange := WordDoc.Content;
+                Find := '%' + FORMAT(EMailTemplateMergeField.Number);
+                IF WordRangeFind(WordRange,Find) THEN BEGIN
+                  IF EMailTemplateMergeField.GetValue(FilterRecord,MergeFieldCIDAttachment,FirstToContactNo,'',FALSE) <> '' THEN BEGIN
+                    T[1] := STRSUBSTNO(EMailTemplateMergeField."Web Address",EMailTemplateMergeField.GetValue(FilterRecord,MergeFieldCIDAttachment,FirstToContactNo,'',FALSE));
+                    T[4] := STRSUBSTNO(EMailTemplateMergeField."Show Text",EMailTemplateMergeField.GetValue(FilterRecord,MergeFieldCIDAttachment,FirstToContactNo,'',FALSE));
+                    REPEAT
+                      WordDoc.Hyperlinks.Add(WordRange,T[1],T[2],T[3],T[4],Miss);
+                    UNTIL WordRangeFind(WordRange,Find) = FALSE;
+                  END ELSE
+                    WordDocReplaceSubstring(WordDoc,'%' + FORMAT(EMailTemplateMergeField.Number),'');
+                END;
+              END;
+            EMailTemplateMergeField.Type::"Link to E-Mail address":
+              BEGIN
+                WordRange := WordDoc.Content;
+                Find := '%' + FORMAT(EMailTemplateMergeField.Number);
+                IF WordRangeFind(WordRange,Find) THEN BEGIN
+                  IF EMailTemplateMergeField.GetValue(FilterRecord,MergeFieldCIDAttachment,FirstToContactNo,'',FALSE) <> '' THEN BEGIN
+                    T[1] := 'mailto:' +
+                      STRSUBSTNO(EMailTemplateMergeField."Web Address",EMailTemplateMergeField.GetValue(FilterRecord,MergeFieldCIDAttachment,FirstToContactNo,'',FALSE));
+                    T[4] := STRSUBSTNO(EMailTemplateMergeField."Show Text",EMailTemplateMergeField.GetValue(FilterRecord,MergeFieldCIDAttachment,FirstToContactNo,'',FALSE));
+                    REPEAT
+                      WordDoc.Hyperlinks.Add(WordRange,T[1],T[2],T[3],T[4],Miss);
+                    UNTIL WordRangeFind(WordRange,Find) = FALSE;
+                  END ELSE
+                    WordDocReplaceSubstring(WordDoc,'%' + FORMAT(EMailTemplateMergeField.Number),'');
+                END;
+              END;
+            EMailTemplateMergeField.Type::Picture:
+              BEGIN
+              END;
+          END;
+        UNTIL EMailTemplateMergeField.NEXT(-1) = 0;
+    END;
+
+    PROCEDURE WordDocReplaceSubstring@1000000001(VAR WordDoc@1160040000 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.Document" RUNONCLIENT;Find@1000000008 : Text;SubString@1000000009 : Text);
+    VAR
+      F@1000000005 : Boolean;
+      T@1000000004 : Boolean;
+      Replace@1000000001 : Integer;
+      Wrap@1000000000 : Integer;
+    BEGIN
+      T := TRUE;
+      Wrap := 1; // 1 = wdFindContinue
+      Replace := 2; // 2 = wdReplaceAll
+
+      WordDoc.Content.Find.Execute(
+        Find,       // FindText
+        F,          // MatchCase
+        T,          // MatchWholeWord
+        F,          // MatchWildcards
+        F,          // MatchSoundsLike
+        F,          // MatchAllWordForms
+        T,          // Forward
+        Wrap,       // Wrap
+        F,          // Format
+        SubString,  // ReplaceWith
+        Replace,    // Replace
+        Miss,       // MatchKashida
+        Miss,       // MatchDiacritics
+        Miss,       // MatchAlefHamza
+        Miss);      // MatchControl
+    END;
+
+    PROCEDURE WordRangeFind@1000000007(VAR WordRange@1160040000 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.Range" RUNONCLIENT;FindText@1000000008 : Text) : Boolean;
+    VAR
+      F@1000000005 : Boolean;
+      T@1000000004 : Boolean;
+      Wrap@1000000000 : Integer;
+    BEGIN
+      T := TRUE;
+      Wrap := 1; // 1 = wdFindContinue
+      EXIT(WordRange.Find.Execute(
+        FindText,   // FindText
+        F,          // MatchCase
+        T,          // MatchWholeWord
+        F,          // MatchWildcards
+        F,          // MatchSoundsLike
+        F,          // MatchAllWordForms
+        T,          // Forward
+        Wrap,       // Wrap
+        F,          // Format
+        Miss,       // ReplaceWith
+        Miss,       // Replace
+        Miss,       // MatchKashida
+        Miss,       // MatchDiacritics
+        Miss,       // MatchAlefHamza
+        Miss));     // MatchControl
+    END;
+
+    PROCEDURE WordRangeDelete@1160040016(VAR WordRange@1160040000 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.Range" RUNONCLIENT) : Integer;
+    VAR
+      WdUnits@1160040001 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.WdUnits";
+      Units@1160040002 : Integer;
+      Count@1160040003 : Integer;
+    BEGIN
+      Units := WdUnits.wdCell;
+      Count := 1;
+      EXIT(WordRange.Delete(Units,Count));
+    END;
+
+    PROCEDURE WordDocFind@1000000002(VAR WordDoc@1160040000 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.Document" RUNONCLIENT;FindText@1000000008 : Text) : Boolean;
+    VAR
+      F@1000000005 : Boolean;
+      T@1000000004 : Boolean;
+      Wrap@1000000000 : Integer;
+    BEGIN
+      T := TRUE;
+      Wrap := 1; // 1 = wdFindContinue
+      EXIT(WordDoc.Content.Find.Execute(
+        FindText,   // FindText
+        F,          // MatchCase
+        T,          // MatchWholeWord
+        F,          // MatchWildcards
+        F,          // MatchSoundsLike
+        F,          // MatchAllWordForms
+        T,          // Forward
+        Wrap,       // Wrap
+        F,          // Format
+        Miss,       // ReplaceWith
+        Miss,       // Replace
+        Miss,       // MatchKashida
+        Miss,       // MatchDiacritics
+        Miss,       // MatchAlefHamza
+        Miss));     // MatchControl
+    END;
+
+    PROCEDURE WordSaveAs@1160040018(VAR WordDoc@1160040000 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.Document" RUNONCLIENT;FileName@1160040001 : Text;FileFormat@1160040002 : Integer);
+    VAR
+      WdLineEndning@1160040008 : DotNet "'Microsoft.Office.Interop.Word, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Word.WdLineEndingType" RUNONCLIENT;
+      MsoEncoding@1160040007 : DotNet "'office, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Core.MsoEncoding" RUNONCLIENT;
+      MsoEnc@1160040003 : Integer;
+      LineEnding@1160040009 : Integer;
+      WdPsw@1160040006 : Text;
+      T@1160040005 : Boolean;
+      F@1160040004 : Boolean;
+    BEGIN
+      T := TRUE;
+      MsoEnc := MsoEncoding.msoEncodingAutoDetect;
+      LineEnding := WdLineEndning.wdCRLF;
+      WordDoc.SaveAs(
+        FileName,   // FileName
+        FileFormat, // FileFormat
+        F,          // LockComments
+        WdPsw,      // Password
+        F,          // AddToRecentFiles
+        WdPsw,      // WritePassword
+        F,          // ReadOnlyRecommended
+        F,          // EmbedTrueTypeFonts
+        T,          // SaveNativePictureFormat
+        F,          // SaveFormsData
+        T,          // SaveAsAOCELetter
+        MsoEnc,     // Encoding
+        T,          // InsertLineBreaks
+        F,          // AllowSubstitutions
+        LineEnding, // LineEnding
+        F);         // AddBiDiMarks
+    END;
+
+    PROCEDURE OutlookGetAttachments@1160040001(VAR OutlookAttachment@1160040001 : DotNet "'Microsoft.Office.Interop.Outlook, Version=14.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c'.Microsoft.Office.Interop.Outlook.Attachment" RUNONCLIENT;EMailTemplateLine@1160040002 : Record 6175284);
+    VAR
+      EMailTemplateAttachment@1160040000 : Record 6175274;
+      FileMgt@1000 : Codeunit 419;
+      ClientFileName@1160040003 : Text;
+    BEGIN
+      WITH EMailTemplateAttachment DO BEGIN
+        EMailTemplateAttachment.SETRANGE("Template Type",EMailTemplateAttachment."Template Type"::Outlook);
+        EMailTemplateAttachment.SetTemplateFilter(EMailTemplateLine);
+        IF NOT UseHTMLBody THEN
+          SETRANGE(CID,'');
+        IF FINDSET THEN
+          REPEAT
+            ClientFileName := AttachmentExport(EMailTemplateAttachment);
+            IF ClientFileName <> '' THEN BEGIN
+              OutlookAttachment :=  OutlookMailItem.Attachments.Add(ClientFileName,Miss,1,FileMgt.GetFileName(ClientFileName));
+              IF EMailTemplateAttachment.CID <> '' THEN
+                OutlookAttachment.PropertyAccessor.SetProperty('http://schemas.microsoft.com/mapi/proptag/0x3712001E',EMailTemplateAttachment.CID);
+            END;
+          UNTIL NEXT = 0;
+      END;
+    END;
+
+    PROCEDURE AttachmentExport@1160040006(VAR EMailTemplateAttachment@1160040001 : Record 6175274) ClientFileName : Text;
+    VAR
+      TempBlob@1160040000 : Record 99008535;
+      FileMgt@1160040002 : Codeunit 419;
+    BEGIN
+      EMailTemplateAttachment.CALCFIELDS(Attachment);
+      IF EMailTemplateAttachment.Attachment.HASVALUE THEN BEGIN
+        TempBlob.Blob := EMailTemplateAttachment.Attachment;
+        ClientFileName := FileMgt.BLOBExport(TempBlob,EMailTemplateAttachment."File Name",FALSE);
+        ClientFileName := FileMgt.MoveAndRenameClientFile(ClientFileName,EMailTemplateAttachment."File Name",FileMgt.GetDirectoryName(ClientFileName));
+      END;
+    END;
+
+    PROCEDURE AttachmentImport@1160040007(VAR EMailTemplateAttachment@1160040003 : Record 6175274;ClientFileName@1160040002 : Text);
+    VAR
+      TempBlob@1160040001 : Record 99008535;
+      FileMgt@1160040000 : Codeunit 419;
+    BEGIN
+      FileMgt.BLOBImport(TempBlob,ClientFileName);
+      EMailTemplateAttachment.Attachment := TempBlob.Blob;
+    END;
+
+    LOCAL PROCEDURE GetXMLLogInfo@4(EMailTemplateCode@1006 : Code[20];LanguageCode@1007 : Code[20];VariantValueCode@1013 : Code[20];LinkedTo@1008 : Integer;LinkedNo@1004 : Code[20];FilterRecord@1012 : RecordRef;ReportID@1010 : Integer;LogEMails@1009 : Boolean;SkipEMailInLog@1011 : Boolean;PDFPassword@1002 : Text) : Text;
+    VAR
+      DOFunctions@1016 : Codeunit 6175299;
+      XmlMgt@1017 : Codeunit 6175326;
+      XmlDoc@1001 : Codeunit 6175323;
+      XmlRoot@1000 : Codeunit 6175324;
+      XmlInfo@1003 : Codeunit 6175324;
+      XmlRecords@1014 : Codeunit 6175324;
+      XmlRecord@1015 : Codeunit 6175324;
+      LogWebService@1005 : Text;
+    BEGIN
+      LogWebService := DOFunctions.GetLogWebService;
+
+      XmlMgt.CreateXmlDocument(XmlDoc,XmlRoot,'LogInfo');
+      XmlRoot.AddNode(XmlInfo,'Info');
+      XmlInfo.SetAttribute('TemplateCode',EMailTemplateCode);
+      XmlInfo.SetAttribute('LanguageCode',LanguageCode);
+      XmlInfo.SetAttribute('VarianValueCode',VariantValueCode);
+      XmlInfo.SetAttribute('ReportID',FORMAT(ReportID,0,9));
+      XmlInfo.SetAttribute('LogEMails',FORMAT(LogEMails,0,9));
+      XmlInfo.SetAttribute('SkipEMailInLog',FORMAT(SkipEMailInLog,0,9));
+      XmlInfo.SetAttribute('LinkedTo',FORMAT(LinkedTo,0,9));
+      XmlInfo.SetAttribute('LinkedNo',LinkedNo);
+      XmlRoot.AddNode(XmlRecords,'Records');
+      IF FilterRecord.FINDSET THEN
+        REPEAT
+          XmlRecords.AddNode(XmlRecord,'Record');
+          XmlRecord.SetAttribute('FilterRec',FilterRecord.RECORDID);
+        UNTIL FilterRecord.NEXT = 0;
+
+      IF PDFPassword <> '' THEN
+        XmlInfo.SetAttribute('PDFPassword', PDFPassword);
+
+      XmlInfo.SetAttribute('LogWebService',LogWebService);
+      EXIT(XmlDoc.OuterXml);
+    END;
+
+    LOCAL PROCEDURE ExtLogRunning@1() : Boolean;
+    VAR
+      LogProcess@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Diagnostics.Process" RUNONCLIENT;
+      LogProcesses@1001 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Array" RUNONCLIENT;
+    BEGIN
+      LogProcesses := LogProcess.GetProcessesByName('Continia.DocumentOutput.Monitor');
+      IF LogProcesses.Length = 0 THEN
+        EXIT(FALSE)
+      ELSE
+        EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE AddMailAddress@10(MailAddress1@1000 : Text;MailAddress2@1001 : Text) : Text;
+    BEGIN
+      IF MailAddress2 = '' THEN
+        EXIT(MailAddress1)
+      ELSE
+        IF MailAddress1 = '' THEN
+          EXIT(MailAddress2)
+        ELSE
+          EXIT(MailAddress1 + ';' + MailAddress2);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

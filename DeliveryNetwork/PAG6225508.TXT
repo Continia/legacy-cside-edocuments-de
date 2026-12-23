@@ -1,0 +1,252 @@
+OBJECT Page 6225508 CTS-CDN XML Struct. Net. Prof.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-04-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Netvërksprofiler;
+               DEU=Netzwerkprofile;
+               ENU=Network Profiles;
+               ESP=Perfiles de red;
+               FIN=Verkkoprofiilit;
+               FRA=Profils rÇseau;
+               NLD=Netwerkprofielen;
+               NOR=Nettverksprofiler;
+               PLK=Profile sieciowe;
+               SVE=NÑtverksprofiler;
+               PTG=Perfis Rede];
+    InsertAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6225509;
+    SourceTableView=SORTING(Priority);
+    PageType=List;
+    ActionList=ACTIONS
+    {
+      { 5       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 6       ;1   ;Action    ;
+                      Name=AddProfile;
+                      CaptionML=[DAN=Tilfõj;
+                                 DEU=HinzufÅgen;
+                                 ENU=Add;
+                                 ESP=A§adir;
+                                 FIN=LisÑÑ;
+                                 FRA=Ajouter;
+                                 NLD=Toevoegen;
+                                 NOR=Tilfõy;
+                                 PLK=Dodaj;
+                                 SVE=LÑgg till;
+                                 PTG=Adicionar];
+                      ToolTipML=[DAN=Tilfõjer en netvërksprofil til XML-strukturen.;
+                                 DEU=FÅgt der XML-Struktur ein Netzwerkprofil hinzu.;
+                                 ENU=Adds a network profile to the XML structure.;
+                                 ESP=Agrega un perfil de red a la estructura XML.;
+                                 FIN=LisÑÑ verkkoprofiilin XML-rakenteeseen.;
+                                 FRA=Ajoute un profil rÇseau Ö la structure XML.;
+                                 NLD=Voegt een netwerkprofiel toe aan de XML-structuur.;
+                                 NOR=Legger til en nettverksprofil i XML-strukturen.;
+                                 PLK=Dodaje profil sieciowy do struktury XML.;
+                                 SVE=LÑgger till en nÑtverksprofil i XML-strukturen.;
+                                 PTG=Adiciona um perfil de rede Ö estrutura XML.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Add;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 AddNetworkProfile();
+                               END;
+                                }
+      { 7       ;1   ;Action    ;
+                      Name=MoveUp;
+                      CaptionML=[DAN=Flyt op;
+                                 DEU=Nach oben;
+                                 ENU=Move Up;
+                                 ESP=Subir;
+                                 FIN=SiirrÑ ylîs;
+                                 FRA=Vers le haut;
+                                 NLD=Naar boven;
+                                 NOR=Flytt opp;
+                                 PLK=W g¢r©;
+                                 SVE=Flytta upp;
+                                 PTG=Mover p/ Cima];
+                      ToolTipML=[DAN=ùger den valgte netvërksprofils prioritet.;
+                                 DEU=Erhîht die PrioritÑt des ausgewÑhlten Netzwerkprofils.;
+                                 ENU=Raises the priority of the selected network profile.;
+                                 ESP=Aumenta la prioridad del perfil de red seleccionado.;
+                                 FIN=Nollaa valitun verkkoprofiilin prioriteettia.;
+                                 FRA=Monte la prioritÇ du profil rÇseau sÇlectionnÇ.;
+                                 NLD=Verhoogt de prioriteit van het geselecteerde netwerkprofiel.;
+                                 NOR=ùker prioritet til den valgte nettverksprofilen.;
+                                 PLK=Podnosi priorytet wybranego profilu sieciowego.;
+                                 SVE=Hîjer prioritet fîr den valda nÑtverksprofilen.;
+                                 PTG=Aumenta a prioridade do perfil de rede selecionado.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=MoveUp;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 Rec.IncreasePriority();
+                                 CurrPage.UPDATE(FALSE);
+                               END;
+                                }
+      { 8       ;1   ;Action    ;
+                      Name=MoveDown;
+                      CaptionML=[DAN=Flyt ned;
+                                 DEU=Nach unten;
+                                 ENU=Move Down;
+                                 ESP=Bajar;
+                                 FIN=SiirrÑ alas;
+                                 FRA=Vers le bas;
+                                 NLD=Naar beneden;
+                                 NOR=Flytt ned;
+                                 PLK=W d¢à;
+                                 SVE=Flytta ner;
+                                 PTG=Mover p/ Baixo];
+                      ToolTipML=[DAN=Sënker den valgte netvërksprofils prioritet.;
+                                 DEU=Senkt die PrioritÑt des ausgewÑhlten Netzwerkprofils.;
+                                 ENU=Lowers the priority of the selected network profile.;
+                                 ESP=Reduzca la prioridad del perfil de red seleccionado.;
+                                 FIN=Laskee valitun verkkoprofiilin prioriteettia.;
+                                 FRA=Diminue la prioritÇ du profil rÇseau sÇlectionnÇ.;
+                                 NLD=Verlaagt de prioriteit van het geselecteerde netwerkprofiel.;
+                                 NOR=Senker prioriteten til den valgte nettverksprofilen.;
+                                 PLK=Obniæa priorytet wybranego profilu sieciowego.;
+                                 SVE=SÑnker prioritet fîr den valda nÑtverksprofilen.;
+                                 PTG=Reduz a prioridade do perfil de rede selecionado.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=MoveDown;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 Rec.DecreasePriority();
+                                 CurrPage.UPDATE(FALSE);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                DrillDown=Yes;
+                CaptionML=ENU=Network Profile Description;
+                ToolTipML=[DAN=Angiver beskrivelsen af netvërksprofilen.;
+                           DEU=Gibt die Beschreibung der Netzwerkprofils an.;
+                           ENU=Specifies the description of the network profile.;
+                           ESP=Especifica la descripci¢n del perfil de red.;
+                           FIN=MÑÑrittÑÑ verkkoprofiilin kuvauksen.;
+                           FRA=SpÇcifie la description du profil rÇseau.;
+                           NLD=Specificeert de beschrijving van het netwerk profiel.;
+                           NOR=Angir beskrivelsen av nettverksprofilen.;
+                           PLK=Okreòla opis profilu sieciowego.;
+                           SVE=Anger beskrivningen av nÑtverksprofilen.;
+                           PTG=Especifica a descriá∆o do perfil de rede.];
+                SourceExpr="Network Profile Description";
+                Editable=FALSE;
+                OnDrillDown=BEGIN
+                              LookForNetworkProfile();
+                            END;
+                             }
+
+    { 4   ;2   ;Field     ;
+                CaptionML=[DAN=Prioritet;
+                           DEU=PrioritÑt;
+                           ENU=Priority;
+                           ESP=Prioridad;
+                           FIN=Prioriteetti;
+                           FRA=PrioritÇ;
+                           NLD=Prioriteit;
+                           NOR=Prioritet;
+                           PLK=Priorytet;
+                           SVE=Prioritet;
+                           PTG=Prioridade];
+                ToolTipML=[DAN=Angiver matchningsprioriteten for netvërksprofilen.;
+                           DEU=Gibt die Åbereinstimmende PrioritÑt des Netzwerkprofils an.;
+                           ENU=Specifies the matching priority of the network profile.;
+                           ESP=Especifica la prioridad de coincidencia del perfil de red.;
+                           FIN=MÑÑrittÑÑ verkkoprofiilin vastaavan prioriteetin.;
+                           FRA=SpÇcifie la prioritÇ de concordance du profil rÇseau.;
+                           NLD=Specificeert de overeenkomende prioriteit van het netwerkprofiel.;
+                           NOR=Spesifiserer samsvarende prioritet for nettverksprofilen.;
+                           PLK=Okreòla priorytet dopasowania profilu sieciowego.;
+                           SVE=Anger matchningsprioritet fîr nÑtverksprofilen.;
+                           PTG=Especifica a prioridade correspondente do perfil de rede.];
+                SourceExpr=Priority;
+                Editable=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      XmlStructureCode@1000 : Code[30];
+
+    PROCEDURE OpenXmlStructureNetworkProfiles@1(ForXmlStructureCode@1000 : Code[30]);
+    BEGIN
+      XmlStructureCode := ForXmlStructureCode;
+      FILTERGROUP := 2;
+      Rec.SETRANGE("XML Structure Code",XmlStructureCode);
+      FILTERGROUP := 0;
+      CurrPage.RUN();
+    END;
+
+    LOCAL PROCEDURE AddNetworkProfile@2();
+    VAR
+      NetworkProfileSystemId@1000 : Integer;
+    BEGIN
+      NetworkProfileSystemId := LookForNetworkProfile();
+      IF NetworkProfileSystemId = 0 THEN
+        EXIT;
+
+      Rec.RecalculatePriorities2(2);
+      Rec.INIT();
+      Rec."XML Structure Code" := XmlStructureCode;
+      Rec."Network Profile System Id" := NetworkProfileSystemId;
+      Rec.INSERT(TRUE);
+      CurrPage.UPDATE(FALSE);
+    END;
+
+    LOCAL PROCEDURE LookForNetworkProfile@3() : Integer;
+    VAR
+      XmlStructureSetup@1000 : Record 6225504;
+      NetworkProfile@1001 : Record 6086222;
+      ElectronicFormat@1002 : Record 6086250;
+      NetworkProfilesList@1003 : Page 6086221;
+    BEGIN
+      IF NOT XmlStructureSetup.GET(XmlStructureCode) THEN
+        EXIT;
+      IF NOT ElectronicFormat.GET(XmlStructureSetup."Electronic Format") THEN
+        EXIT;
+
+      NetworkProfile.FILTERGROUP := 2;
+      NetworkProfile.SETRANGE("Network Name",ElectronicFormat."Network Name");
+      NetworkProfile.SETRANGE(Enabled,TRUE);
+      NetworkProfile.FilterOutDisabled();
+      NetworkProfile.FILTERGROUP := 0;
+
+      IF "Network Profile System Id" <> 0 THEN BEGIN
+        NetworkProfile.GET("Network Profile System Id");
+        NetworkProfilesList.SETRECORD(NetworkProfile);
+      END;
+      NetworkProfilesList.LOOKUPMODE(TRUE);
+      NetworkProfilesList.SETTABLEVIEW(NetworkProfile);
+      IF NetworkProfilesList.RUNMODAL() = ACTION::LookupOK THEN BEGIN
+        NetworkProfilesList.GETRECORD(NetworkProfile);
+        EXIT(NetworkProfile."System ID");
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

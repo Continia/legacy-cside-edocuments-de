@@ -1,0 +1,360 @@
+OBJECT Page 6175320 CDO Customer Statement Journal
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-02-25;
+    Time=14:14:02;
+    Version List=CDOW114.00.00.25.02.07;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Debitor kontoudtogs kladde;
+               DEU=Debitor Kontoauszugjournal;
+               ENU=Customer Statement Journal;
+               ESP=Diario extractos cliente;
+               FRA=Journal relevÇ client;
+               NLD=Klantafschriftjournaal;
+               NOR=Kunde kontoutdrag journal;
+               SVE=Kontoutdragsjournal (fîr kund)];
+    ApplicationArea=#All;
+    SourceTable=Table6175287;
+    PageType=List;
+    UsageCategory=Tasks;
+    AutoSplitKey=Yes;
+    OnOpenPage=BEGIN
+                 DOEMailHandler.SetReportSelectionUsage(ReportSelection.Usage::"C.Statement");
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       IF NOT Customer.GET("Customer No.") THEN
+                         CLEAR(Customer);
+                     END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           IF NOT Customer.GET("Customer No.") THEN
+                             CLEAR(Customer);
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 1160040008;  ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 1160040013;1 ;Action    ;
+                      Name=EMailOpenAction;
+                      CaptionML=[DAN=èbn email;
+                                 DEU=E-Mail îffnen;
+                                 ENU=Open Email;
+                                 ESP=Open Email;
+                                 FRA=Open Email;
+                                 NLD=E-mail Openen;
+                                 NOR=èpne e-post;
+                                 SVE=ôppna e-post];
+                      ToolTipML=[DAN="èbner emailen med den genererede email fra skabelonen og eventuelle vedhëftede filer. ";
+                                 DEU="ôffnet die E-Mail mit dem generierten E-Mail-Text aus der Vorlage und allen AnhÑngen. ";
+                                 ENU=Opens the email with the generated email body from the template and any attachments.;
+                                 ESP="Abre el eMail con el cuerpo del correo electr¢nico generado a partir de la plantilla y sus archivos adjuntos. ";
+                                 FRA="Ouvre l'e-mail avec le corps de l'e-mail gÇnÇrÇ Ö partir du modäle et de toutes les piäces jointes. ";
+                                 NLD="Opent de e-mail met de gegenereerde e-mailtekst van de sjabloon en eventuele bijlagen. ";
+                                 NOR="èpner e-posten med den genererte e-postteksten fra malen, og eventuelle vedlegg. ";
+                                 SVE="ôppnar e-postmeddelandet med den genererade e-posttexten frÜn mallen och eventuella bilagor. "];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=MailAttachment;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 IF HasPDF THEN
+                                   SendMail(FALSE,FALSE,TRUE);
+                               END;
+                                }
+      { 1160040015;1 ;Action    ;
+                      Name=EMailAllAction;
+                      CaptionML=[DAN=Email alle;
+                                 DEU=E-Mail an Alle;
+                                 ENU=Email all;
+                                 ESP=Email all;
+                                 FRA=Email all;
+                                 NLD=Alles e-mailen;
+                                 NOR=E-post alle;
+                                 SVE=Skicka e-post till alla];
+                      ToolTipML=[DAN=HÜndterer output for alle dokumenter. Hvert dokument bliver udskrevet, emailet eller sendt som et elektronisk dokument.;
+                                 DEU=Verarbeitet die Ausgabe aller Dokumente. Jedes Dokument kann gedruckt, per E-Mail oder als elektronisches Dokument versendet werden.;
+                                 ENU=Handles the output for all documents. Each document can be printed, emailed, or sent as an electronic document.;
+                                 ESP=Maneja la salida de todos los documentos. Cada documento se puede imprimir, enviar por eMail o enviar como documento electr¢nico.;
+                                 FRA=Gäre la sortie de tous les documents. Chaque document peut àtre imprimÇ, envoyÇ par e-mail ou envoyÇ sous forme de document Çlectronique.;
+                                 NLD=Verwerkt de uitvoer voor alle documenten. Elk document kan worden afgedrukt, ge-emaild, of als elektronisch document worden verzonden.;
+                                 NOR=HÜndterer utdataene for alle dokumenter. Hver dokument kan bli skrevet ut, sendt pÜ e-post eller sendt som et elektronisk dokument.;
+                                 SVE=Hanterar utdata fîr alla dokument. Varje dokument kan skrivas ut, e-postas eller skickas som ett elektroniskt dokument.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=MailAttachment;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=VAR
+                                 StatementJournalLine@1160040000 : Record 6175287;
+                               BEGIN
+                                 StatementJournalLine.COPY(Rec);
+                                 IF StatementJournalLine.FINDSET THEN
+                                   REPEAT
+                                     IF StatementJournalLine.HasPDF() THEN
+                                       StatementJournalLine.SendMail(TRUE,TRUE,TRUE);
+                                   UNTIL StatementJournalLine.NEXT = 0;
+                               END;
+                                }
+      { 1160040014;1 ;Action    ;
+                      Name=EMailSMTPAction;
+                      CaptionML=[DAN=Email;
+                                 DEU=E-Mail;
+                                 ENU=Email;
+                                 ESP=Correo electr¢nico;
+                                 FRA=E-mail;
+                                 NLD=E-mail;
+                                 NOR=E-post;
+                                 SVE=E-post];
+                      ToolTipML=[DAN=Sender emailen med den genererede email fra skabelonen og eventuelle vedhëftede filer.;
+                                 DEU=Sendet die E-Mail mit dem generierten E-Mail-Text aus der Vorlage und beinhalteten AnhÑngen.;
+                                 ENU=Sends the email with the generated email body from the template and included attachments.;
+                                 ESP=Env°a el eMail con el cuerpo del correo electr¢nico generado a partir de la plantilla y sus archivos adjuntos.;
+                                 FRA=Envoie l'e-mail avec le corps de l'e-mail gÇnÇrÇ Ö partir du modäle et les piäces jointes incluses.;
+                                 NLD=Verzendt de e-mail met de gegenereerde e-mailtekst van de sjabloon en de bijgevoegde bijlagen.;
+                                 NOR=Sender e-posten med den genererte e-postteksten fra malen, og eventuelle vedlegg.;
+                                 SVE=Skickar e-postmeddelandet med den genererade e-posttexten frÜn mallen och bifogade bilagor.];
+                      Promoted=Yes;
+                      Image=MailAttachment;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 IF HasPDF THEN
+                                   SendMail(TRUE,FALSE,TRUE);
+                               END;
+                                }
+      { 1160040012;1 ;Action    ;
+                      Name=ShowPDFAction;
+                      CaptionML=[DAN=Vis PDF;
+                                 DEU=PDF anzeigen;
+                                 ENU=ShowPDF;
+                                 ESP=Mostrar PDF;
+                                 FRA=Afficher PDF;
+                                 NLD=Toon PDF;
+                                 NOR=Vis PDF;
+                                 SVE=Visa PDF];
+                      ToolTipML=[DAN=èbner den genererede kontoudtogs PDF.;
+                                 DEU=ôffnet das generierte Auszugs-PDF.;
+                                 ENU=Opens the statement PDF generated.;
+                                 ESP=Abre el extracto PDF generado.;
+                                 FRA=Ouvre le relevÇ PDF gÇnÇrÇ.;
+                                 NLD=Opent de gegenereerde Afschrift pdf.;
+                                 NOR=èpner den genererte kontoutdrags PDF.;
+                                 SVE=ôppnar den skapade PDF-filen.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=ViewDocumentLine;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 ShowPDF;
+                               END;
+                                }
+      { 1160040017;1 ;Action    ;
+                      Name=CustomerCardAction;
+                      CaptionML=[DAN=Debitorkort;
+                                 DEU=Debitorenkarte;
+                                 ENU=CustomerCard;
+                                 ESP=Ficha cliente;
+                                 FRA=Fiche client;
+                                 NLD=Klantkaart;
+                                 NOR=Kundekort;
+                                 SVE=Kundkort];
+                      ToolTipML=[DAN=èbner debitorkortet for denne kunde.;
+                                 DEU=ôffnet die Debitorenkarte fÅr diesen Debitor.;
+                                 ENU=Opens the customer card for this customer.;
+                                 ESP=Abre la ficha de cliente de este cliente.;
+                                 FRA=Ouvre la fiche client de ce client.;
+                                 NLD=Opent de klantenkaart voor deze klant.;
+                                 NOR=èpner kundekortet for denne kunden.;
+                                 SVE=ôppnar kundkortet fîr denna kund.];
+                      RunObject=Page 21;
+                      RunPageLink=No.=FIELD(Customer No.);
+                      Promoted=Yes;
+                      Image=Card;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes }
+      { 1160040009;1 ;Action    ;
+                      Name=CheckForNewStatementsAction;
+                      CaptionML=[DAN=Tjek for nye kontoudtog;
+                                 DEU=Suche neue KontoauszÅge;
+                                 ENU=Check for new statements;
+                                 ESP=Buscar nuevos extractos;
+                                 FRA=VÇrifier pour nouveaux relevÇs;
+                                 NLD=Zoek naar nieuwe afschriften;
+                                 NOR=Kontroller for nye kontoutdrag;
+                                 SVE=Kontrollera efter nya kontoutdrag];
+                      ToolTipML=[DAN=Opretter kladdelinjer for alle automatiske kontoudtog.;
+                                 DEU=Erstellt Auszugsjournalzeilen fÅr die automatischen KontoauszÅge.;
+                                 ENU=Creates statement journal lines for all automatic statements.;
+                                 ESP=Crea extractos de l°nea de diario para todos los extractos autom†ticos.;
+                                 FRA=CrÇe des lignes de journal relevÇ pour tous les relevÇs automatiques.;
+                                 NLD=Maakt Afschrift dagboekregels voor alle automatische overzichten.;
+                                 NOR=Oppretter kontoutdragslinjer for alle automatiske kontoutdrag.;
+                                 SVE=Skapar utdragsjournalrader fîr alla automatiska utdrag.];
+                      RunObject=Codeunit 6175297;
+                      Image=ExecuteBatch }
+      { 2       ;1   ;Action    ;
+                      Name=Create PDF;
+                      CaptionML=[DAN=Opret PDF;
+                                 DEU=PDF erzeugen;
+                                 ENU=Create PDF;
+                                 ESP=Crear PDF;
+                                 FRA=CrÇer PDF;
+                                 NLD=Maak PDF aan];
+                      Image=SendAsPDF;
+                      OnAction=BEGIN
+                                 CreatePDF();
+                               END;
+                                }
+      { 1160040010;1 ;ActionGroup;
+                      Name=FunctionsAction;
+                      CaptionML=[DAN=F&unktioner;
+                                 DEU=F&unktion;
+                                 ENU=F&unctions;
+                                 ESP=Funci&ones;
+                                 FRA=F&onctions;
+                                 NLD=F&uncties] }
+      { 1160040011;  ;ActionContainer;
+                      ActionContainerType=RelatedInformation }
+    }
+  }
+  CONTROLS
+  {
+    { 1160040000;0;Container;
+                ContainerType=ContentArea }
+
+    { 1160040001;1;Group  ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 1160040003;2;Field  ;
+                Name=1160040003;
+                ToolTipML=[DAN=Angiver debitornummeret for denne linje.;
+                           DEU=Gibt die Debitorennummer dieser Zeile an.;
+                           ENU=Specifies the customer number for this line.;
+                           ESP=Especifica el n£mero de cliente de esta l°nea.;
+                           FRA=SpÇcifie le numÇro de client pour cette ligne.;
+                           NLD=Specificeert het klantnummer voor deze regel.;
+                           NOR=Angir kundenummer for denne linjen.;
+                           SVE=Anger kundnumret fîr denna rad.];
+                SourceExpr="Customer No." }
+
+    { 1160040004;2;Field  ;
+                Name=1160040004;
+                ToolTipML=[DAN=Angiver navnet pÜ debitor.;
+                           DEU=Gibt den Namen des Debitors an.;
+                           ENU=Specifies the name of the customer.;
+                           ESP=Especifica el nombre del cliente.;
+                           FRA=SpÇcifie le nom du client.;
+                           NLD=Hiermee wordt de naam van de klant opgegeven.;
+                           NOR=Angir navnet pÜ kunden.;
+                           SVE=Anger kundens namn.];
+                SourceExpr="Customer Name" }
+
+    { 5   ;2   ;Field     ;
+                Name=Recipients;
+                CaptionML=[DAN=Modtagere;
+                           DEU=EmpfÑnger;
+                           ENU=Recipients;
+                           ESP=Destinatarios;
+                           FRA=Destinataires;
+                           NLD=Ontvangers;
+                           NOR=Mottakere;
+                           SVE=Mottagare];
+                SourceExpr=DOEMailHandler.GetRecipientsDescription(Customer, Customer."Language Code") }
+
+    { 1160040016;2;Field  ;
+                Name=1160040016;
+                ToolTipML=[DAN=Angiver typen for denne kladdelinje. Periode: En opgõrelse for en fast periode. Forfalden saldo: En opgõrelse genereret, fordi kunden har en forfalden saldo.;
+                           DEU=Gibt den Typ fÅr diese Journalzeile an. Zeitraum: Eine Abrechnung fÅr einen festgelegten Zeitraum. FÑlliger Saldo: Ein Auszug, der erstellt wird, weil der Kunde einen fÑlligen Saldo hat.;
+                           ENU=Specifies the type for this journal line. Period: A statement for a fixed period. Balance Due: A statement generated because the customer has a balance due.;
+                           ESP=Especifica el tipo de esta l°nea de diario. Per°odo: Un extracto por un per°odo fijo. Saldo adeudado: estado de cuenta generado porque el cliente tiene un saldo adeudado.;
+                           FRA=SpÇcifie le type de cette ligne de journal. PÇriode : Une relevÇ pour une pÇriode dÇterminÇe. Solde dñˇ: un relevÇ gÇnÇrÇ parce que le client a un solde dñ.;
+                           NLD=Specificeert het type voor deze dagboekregel. Periode: Een Afschrift voor een vaste periode. Te betalen saldo: Een Afschrift dat wordt gegenereerd omdat de klant een openstaand saldo heeft.;
+                           NOR=Angir typen for denne journallinjen. Periode: Kontoutdrag for en fast periode. Forfallen saldo: Kontoutdrag generert fordi kunden har en forfallen saldo.;
+                           SVE=Anger typen fîr denna journalrad. Period: Ett kontoutdrag fîr en bestÑmd period. Fîrfallna saldo: Ett kontoutdrag som genereras eftersom kunden har ett fîrfallet saldo.];
+                SourceExpr=Type }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Planned Sending Date" }
+
+    { 1160040005;2;Field  ;
+                Name=1160040005;
+                ToolTipML=[DAN=Angiver startdatoen for dette kontoudtog.;
+                           DEU=Gibt das Startdatum fÅr diesen Auszug an.;
+                           ENU=Specifies the start date for this statement.;
+                           ESP=Especifica la fecha de inicio para este extracto.;
+                           FRA=SpÇcifie la date de dÇbut de ce revelÇ.;
+                           NLD=Specificeert de startdatum voor dit Afschrift.;
+                           NOR=Angir startdatoen for kontoutdrag.;
+                           SVE=Anger startdatumet fîr detta kontoutdrag.];
+                SourceExpr="Start Date" }
+
+    { 1160040006;2;Field  ;
+                Name=1160040006;
+                ToolTipML=[DAN=Angiver slutdatoen for dette kontoudtog.;
+                           DEU=Gibt das Enddatum fÅr diesen Auszug an.;
+                           ENU=Specifies the end date for this statement.;
+                           ESP=Especifica la fecha final para el extracto.;
+                           FRA=SpÇcifie la date de fin du relevÇ.;
+                           NLD=Specificeert de einddatum voor dit Afschrift.;
+                           NOR=Angir sluttdato for kontotudrag.;
+                           SVE=Anger slutdatumet fîr detta kontoutdrag.];
+                SourceExpr="End Date" }
+
+    { 1160040007;2;Field  ;
+                Name=1160040007;
+                ToolTipML=[DAN=Angiver den kode, der relaterer til email skabeloner.;
+                           DEU=Gibt den Code an, der sich auf die E-Mail-Vorlagentabelle bezieht.;
+                           ENU=Specifies the code that relates to the email template table.;
+                           ESP=Especifica el c¢digo que relaciona con la tabla de plantillas de correo electr¢nico.;
+                           FRA=SpÇcifie le code qui se rapporte Ö la table Modäle e-mail.;
+                           NLD=Specificeert de code die betrekking heeft op de e-mailsjabloontabel.;
+                           NOR=Angir koden som er relatert til tabellen for e-postmal.;
+                           SVE=Anger koden som Ñr relaterad till tabellen fîr e-postmall.];
+                SourceExpr="E-Mail Template Code" }
+
+    { 1160040002;2;Field  ;
+                Name=1160040002;
+                ToolTipML=[DAN=Angiver filnavnet for kontoudtogs PDF.;
+                           DEU=Gibt den Dateinamen fÅr den PDF-Auszug an.;
+                           ENU=Specifies the filename for the PDF statement.;
+                           ESP=Especifica el nombre del fichero PDF del extracto.;
+                           FRA=SpÇcifie le nom de fichier du relevÇ PDF.;
+                           NLD=Specificeert de bestandsnaam voor het PDF-Afschrift.;
+                           NOR=Angir filnavnet pÜ PDF-rapporten.;
+                           SVE=Anger filnamnet fîr PDF-kontoutdraget.];
+                SourceExpr="PDF Filename";
+                Visible=FALSE }
+
+    { 1   ;2   ;Field     ;
+                Name=PDFexists;
+                CaptionML=[DAN=PDF findes;
+                           DEU=PDF existiert;
+                           ENU=PDF exists;
+                           ESP=PDF exists;
+                           FRA=PDF exists;
+                           NLD=PDF bestaat;
+                           NOR=PDF finnes;
+                           SVE=PDF finns];
+                SourceExpr=HasPDF() }
+
+  }
+  CODE
+  {
+    VAR
+      Customer@1001 : Record 18;
+      ReportSelection@1002 : Record 77;
+      DOEMailHandler@1000 : Codeunit 6175303;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,66 @@
+OBJECT Codeunit 6252183 CTS-CDN Format Utilities
+{
+  OBJECT-PROPERTIES
+  {
+    Date=09-09-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE GetExternalDocumentNo@1(DocumentRecord@1000 : Variant) : Text[35];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(DocumentRecord);
+      IF RecRef.FIELDEXIST(100) THEN BEGIN // External Document No.
+          FieldRef := RecRef.FIELD(100);
+          EXIT(FieldRef.VALUE);
+      END;
+    END;
+
+    PROCEDURE GetExternalDocumentNoOrYourReference@2(DocumentRecord@1000 : Variant) : Text[35];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(DocumentRecord);
+      IF RecRef.FIELDEXIST(100) THEN BEGIN // External Document No.
+          FieldRef := RecRef.FIELD(100);
+          EXIT(FieldRef.VALUE);
+      END ELSE BEGIN
+          FieldRef := RecRef.FIELD(11); // Your Reference
+          EXIT(FieldRef.VALUE);
+      END;
+    END;
+
+    PROCEDURE ExternalDocumentNoExists@3(DocumentRecord@1000 : Variant) : Boolean;
+    VAR
+      RecRef@1001 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(DocumentRecord);
+      EXIT(RecRef.FIELDEXIST(100))     // External Document No.
+    END;
+
+    PROCEDURE GetExternalDocumentNoCaption@4(DocumentRecord@1000 : Variant) : Text[50];
+    VAR
+      RecRef@1001 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(DocumentRecord);
+      IF RecRef.FIELDEXIST(100) THEN // External Document No.
+          EXIT(RecRef.FIELD(100).CAPTION);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

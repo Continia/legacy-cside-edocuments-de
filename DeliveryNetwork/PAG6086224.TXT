@@ -1,0 +1,331 @@
+OBJECT Page 6086224 CTS-CDN Profile Selection List
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-09-24;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Valg af netv‘rksprofil;
+               DEU=Auswahl des Netzwerkprofils;
+               ENU=Network profile selection;
+               ESP=Selecci¢n de perfil de red;
+               FIN=Verkkoprofiilin valinta;
+               FRA=S‚lection profil r‚seau;
+               NLD=Selectie van netwerkprofiel;
+               NOR=Valg av nettverksprofil;
+               PLK=Kryteria wyboru profilu sieciowego;
+               SVE=Val av n„tverksprofil;
+               PTG=Sele‡Æo de perfil de rede];
+    SourceTable=Table6086227;
+    DelayedInsert=Yes;
+    PageType=ListPart;
+    SourceTableTemporary=Yes;
+    OnOpenPage=BEGIN
+                 SetDocCatVisible;
+               END;
+
+    OnInsertRecord=VAR
+                     NetworkProfileGroup@6085573 : Record 6086223;
+                   BEGIN
+                   END;
+
+  }
+  CONTROLS
+  {
+    { 6085573;0;Container ;
+                ContainerType=ContentArea }
+
+    { 6085574;1;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 6085578;2;Field     ;
+                ToolTipML=[DAN=Angiver profiltypen.;
+                           DEU=Gibt die Art des Profils an.;
+                           ENU=Specifies the type of the profile.;
+                           ESP=Especifica el tipo de perfil.;
+                           FIN=M„„ritt„„ profiilin tyypin.;
+                           FRA=Sp‚cifie le type de profil.;
+                           NLD=Specificeert het type profiel.;
+                           NOR=Angir profiltypen.;
+                           PLK=Okre˜la typ profilu.;
+                           SVE=Anger profiltypen.;
+                           PTG=Especifica o tipo do perfil.];
+                SourceExpr=Type;
+                Style=Unfavorable;
+                StyleExpr="Lookup Info" <> '';
+                OnValidate=BEGIN
+                             Code := '';
+                           END;
+                            }
+
+    { 6085579;2;Field     ;
+                ToolTipML=[DAN=Angiver profilens kode.;
+                           DEU=Gibt den Code des Profils an.;
+                           ENU=Specifies the code of the profile.;
+                           ESP=Especifica el c¢digo del perfil.;
+                           FIN=M„„ritt„„ profiilin koodin.;
+                           FRA=Sp‚cifie le code de profil.;
+                           NLD=Specificeert de code van het profiel.;
+                           NOR=Angir profilens kode.;
+                           PLK=Okre˜la kod profilu.;
+                           SVE=Anger profilens kod.;
+                           PTG=Especifica o c¢digo do perfil.];
+                SourceExpr=Code;
+                Style=Unfavorable;
+                StyleExpr="Lookup Info" <> '';
+                OnValidate=BEGIN
+                             CheckForDuplicates;
+                           END;
+                            }
+
+    { 6085583;2;Field     ;
+                ToolTipML=[DAN=Specificerer beskrivelsen af profilen.;
+                           DEU=Gibt die Beschreibung des Profils an.;
+                           ENU=Specifies the description of the profile.;
+                           ESP=Especifica la descripci¢n del perfil.;
+                           FIN=M„„ritt„„ profiilin kuvauksen.;
+                           FRA=Sp‚cifie la description du profil.;
+                           NLD=Specificeert de beschrijving van het profiel.;
+                           NOR=Angir beskrivelsen av profilen.;
+                           PLK=Okre˜la opis profilu.;
+                           SVE=Anger beskrivningen av profilen.;
+                           PTG=Especifica a descri‡Æo do perfil.];
+                SourceExpr=Description;
+                Style=Unfavorable;
+                StyleExpr="Lookup Info" <> '' }
+
+    { 6085575;2;Field     ;
+                ToolTipML=[DAN=Angiver den Document Capture kategori, hvor netv‘rksdokumenter importeres til.;
+                           DEU=Gibt die Belegkategorie in Document Capture an, in welche Netzwerkdokumente importiert werden.;
+                           ENU=Specifies the document category in Document Capture, where network documents are imported to.;
+                           ESP=Especifica la categor¡a de documento en Document Capture, donde se importan los documentos de red.;
+                           FIN=M„„ritt„„ asiakirjaluokan Document Capturessa, johon verkkoasiakirjat tuodaan.;
+                           FRA=Sp‚cifie la cat‚gorie de document dans Document Capture, dans laquelle les documents r‚seau sont import‚s.;
+                           NLD=Specificeert de Document Categorie in Document Capture, waarnaar netwerkdocumenten worden ge‹mporteerd.;
+                           NOR=Angir dokumentkategorien i Document Capture, hvor nettverksdokumenter importeres til.;
+                           PLK=Okre˜la kategori© dokumentu w Document Capture, do kt¢rej s¥ importowane dokumenty sieciowe.;
+                           SVE=Anger dokumentkategorin i Document Capture, d„r n„tverksdokument importeras till.;
+                           PTG=Especifica a categoria do documento no Document Capture, para onde os documentos de rede sÆo importados.];
+                SourceExpr="Document Category";
+                Visible=DocCatVisible;
+                Style=Unfavorable;
+                StyleExpr="Lookup Info" <> '';
+                OnLookup=VAR
+                           DCProxy@1000 : Codeunit 6086227;
+                         BEGIN
+                           DCProxy.DocumentCategoryLookup(Text,"Document Category");
+                         END;
+                          }
+
+    { 1   ;2   ;Field     ;
+                SourceExpr="Profile Direction";
+                OnValidate=BEGIN
+                             ValidateProfileDirection;
+                           END;
+                            }
+
+    { 6085576;2;Field     ;
+                SourceExpr="Lookup Info";
+                Editable=FALSE;
+                Style=Unfavorable;
+                StyleExpr="Lookup Info" <> '';
+                OnDrillDown=VAR
+                              ParticipLookupList@6086200 : Page 6086225;
+                            BEGIN
+                              IF APNetworkProfiles.COUNT > 0 THEN BEGIN
+                                ParticipLookupList.SetAPNetworkProfiles(APNetworkProfiles);
+                                ParticipLookupList.RUNMODAL;
+                              END;
+                            END;
+                             }
+
+  }
+  CODE
+  {
+    VAR
+      ProfileAlreadyInGrpError@6085574 : TextConst 'DAN=Profil %1 er allerede en del af netv‘rksprofilgruppen %2.;DEU=Profil %1 ist bereits Teil der Netzwerkprofilgruppe %2.;ENU=Profile %1 is already part of Network Profile Group %2.;ESP=El perfil %1 ya forma parte del grupo de perfiles de red %2.;FIN=Profiili %1 on jo osa verkkoprofiiliryhm„„ %2.;FRA=Le profil %1 fait d‚j… partie du Groupe de profils r‚seau %2.;NLD=Profiel %1 maakt al deel uit van netwerkprofielgroep %2.;NOR=Profil %1 er allerede en del av Network Profile Group %2.;PLK=Profil %1 jest ju¾ cz©˜ci¥ grupy profilu sieciowego %2.;SVE=Profil %1 „r redan en del av n„tverksprofilgrupp %2.;PTG=O Perfil %1 j  faz parte do Grupo de Perfis de Rede %2.';
+      APNetworkProfiles@6085576 : TEMPORARY Record 6086228;
+      ValidationInfo@6085573 : TextConst 'DAN=Validering;DEU=Validierung;ENU=Validation;ESP=Validaci¢n;FIN=Vahvistus;FRA=Valider;NLD=Validatie;NOR=Validering;PLK=Walidacja;SVE=Godk„nnande;PTG=Valida‡Æo';
+
+      ValueChangedInfo@1000 : TextConst
+        'DAN=V‘r opm‘rksom p†, at n†r du ‘ndrer %1, skal din deltagelse igennem godkendelsesprocessen ved Continia, f›r du kan sende eller modtage dokumenter.\\Dette kan tage op til 1-2 dage.',
+        'DEU=Bitte beachten Sie, dass bei einem Wechsel von %1 Ihre Teilnahme erneut durch Continia freigegeben werden muss, bevor Sie Netzwerkdokumente senden oder empfangen k”nnen.\\Das kann bis zu 1 bis 2 Tage in Anspruch nehmen.',
+        'ENU=Please be aware that when changing %1 your participation must go through the approval process with Continia before you can send or receive network documents.\\This can take up to 1-2 days.',
+        'ESP=Tenga en cuenta que al cambiar %1 su participaci¢n debe pasar por el proceso de aprobaci¢n de Continia antes de poder enviar o recibir documentos en red.\\Esto puede tardar entre 1 y 2 d¡as.',
+        'FIN=Huomaa, ett„ kun vaihdat %1 osallistumisesi on l„p„ist„v„ hyv„ksymisprosessi Continian kanssa ennen kuin voit l„hett„„ tai vastaanottaa verkkoasiakirjoja.\\T„m„ voi kest„„ 1-2 p„iv„„.',
+        'FRA=Veuillez noter que lorsque vous modifiez %1 votre participation doit passer par le processus d''approbation de Continia avant que vous puissiez envoyer ou recevoir des documents r‚seau.\\Cela peut prendre jusqu''… 1 ou 2 jours.',
+        'NLD=Houd er rekening mee dat bij het veranderen van %1, uw Participation door het proces van goedkeuring door Continia moet gaan voordat u netwerk documenten kunt ontvangen of verzenden.\\Dit kan 1 tot 2 dagen duren.',
+        'NOR=V‘r oppmerksom p† at n†r du endrer %1 skal din deltakelse gjennomg† en godkjenningsprosess med Continia f›r du kan sende eller motta nettverksdokumenter.\\Dette kan ta opptil 1-2 dager.',
+        'PLK=Nale¾y pami©ta†, ¾e po zmianie %1 uczestnictwo musi przej˜† proces akceptacji przez Continia, zanim mo¾liwe b©dzie wysyˆanie lub odbieranie dokument¢w sieciowych. Mo¾e to potrwa† 1-2 dni.',
+        'SVE=T„nk p† att n„r du „ndrar %1 m†ste ditt deltagande g† igenom godk„nnandeprocessen med Continia innan du kan skicka eller ta emot n„tverksdokument.\\Det kan ta upp till 1-2 dagar.',
+        'PTG=Esteja ciente que, ao alterar %1 , a sua participa‡Æo deve passar pelo processo de aprova‡Æo com a Continia antes de enviar ou receber documentos da rede.\\Isto pode demorar entre 1 a 2 dias.';
+      DirectionOfProfileTxt@1001 : TextConst 'DAN=retningen af profilen fra %1 til %2,;DEU=die Richtung des Profils von %1 bis %2,;ENU=the direction of the profile from %1 to %2,;ESP=la direcci¢n del perfil de %1 a %2,;FIN=profiilin suunta %1: st„ - %2: teen,;FRA=la direction du profil de %1 … %2,;NLD=de richting van het profiel van %1 naar %2,;NOR=retningen til profilen fra %1 til %2,;PLK=kierunek profilu z %1 do %2,;SVE=profilens riktning fr†n %1 till %2,;PTG=a dire‡Æo do perfil de %1 a %2,';
+      EditRemoveNetworkProfileErr@1002 : TextConst 'DAN=F›lgende netv‘rksprofiler er ved at blive afregistreret: %1\\Vil du forts‘tte?;DEU=Die folgenden Netzwerkprofile werden bald de-registriert: %1.\\M”chten Sie fortfahren?;ENU=The following network profiles are about to be unregistered: %1.\\Do you want to continue?;ESP=Los siguientes perfiles de red est n a punto de darse de baja: %1\\ ¨Desea continuar?;FIN=Seuraavien verkkoprofiilien rekister”inti poistetaan: %1.\\Haluatko jatkaa?;FRA=Le profil r‚seau suivant est sur le point d''ˆtre d‚sinscrits: %1\\ Voulez-vous continuer?;NLD=De volgende netwerkprofielen worden binnenkort uitgeschreven: %1\\Wilt u doorgaan?;NOR=F›lgende nettverksprofiler er i ferd med † bli avregistrert: %1\\ Vil du fortsette?;PLK=Nast©puj¥ce profile sieciowe maj¥ zosta† wyrejestrowane: %1.\\Czy chcesz kontynuowa†?;SVE=F”ljande n„tverksprofiler h†ller p† att avregistreras: %1\\ Vill du forts„tta?;PTG=Os seguintes perfis de rede estÆo prestes a ser cancelados: %1.\\Deseja continuar?';
+      DocCatVisible@6086200 : Boolean;
+      ParticipConnected@6086203 : Boolean;
+      ErrorNoDC@6086221 : TextConst 'DAN=Du har ikke adgang til Document Capture. Profilretning kan ikke v‘re Indg†ende eller Begge.;DEU=Sie haben keinen Zugriff auf Document Capture. Die Profilrichtung kann nicht Eingehend oder Beides sein.;ENU=You do not have access to Document Capture. Profile direction cannot be Inbound or Both.;ESP=No tiene acceso a Document Capture. La direcci¢n del perfil no puede ser Entrante ni Ambos.;FIN=Sinulla ei ole Document Capture -k„ytt”oikeutta. Profiilin suunta ei voi olla Saapuva tai Molemmat.;FRA=Vous n''avez pas accŠs … Document Capture. La direction du profil ne peut pas ˆtre entrant ou les deux.;NLD=U heeft geen toegang tot Document Capture. Profielrichting kan niet Inkomend of Beide zijn.;NOR=Du har ikke tilgang til Document Capture. Profilretning kan ikke v‘re inng†ende eller begge.;PLK=Nie masz dost©pu do Document Output. Kierunek profilu nie mo¾e by† Przychodz¥ce ani Oba.;SVE=Du har inte tillg†ng till Document Output. Profilriktning kan inte vara utg†ende eller b†da.;PTG=NÆo tem acesso ao Document Output. A dire‡Æo do perfil nÆo pode ser Entrada ou Ambos.';
+      ErrorNoDO@6086220 : TextConst 'DAN=Du har ikke adgang til Document Output. Profilretning kan ikke v‘re Udg†ende eller Begge.;DEU=Sie haben keinen Zugriff auf die Document Output. Die Profilrichtung kann nicht Ausgehend oder Beides sein.;ENU=You do not have access to Document Output. Profile direction cannot be Outbound or Both.;ESP=No tiene acceso a Document Output. La direcci¢n del perfil no puede ser Saliente ni Ambos.;FIN=Sinulla ei ole p„„sy„ Document Outputiin. Profiilin suunta ei voi olla L„htev„ tai Molemmat.;FRA=Vous n''avez pas accŠs … Document Output. La direction du profil ne peut pas ˆtre sortant ou les deux.;NLD=U heeft geen toegang tot Document Output. Profielrichting kan niet Uitgaand of Beide zijn.;NOR=Du har ikke tilgang til dokumentutdata. Profilretning kan ikke v‘re utg†ende eller begge.;PLK=Nie masz dost©pu do Document Output. Kierunek profilu nie mo¾e by† Wychodz¥ce ani Oba.;SVE=Du har inte tillg†ng till Document Output. Profilriktning kan inte vara utg†ende eller b†da.;PTG=NÆo tem acesso ao Document Output. A dire‡Æo do perfil nÆo pode ser Sa¡da ou Ambos.';
+
+    PROCEDURE ClearProfileSelections@6085576();
+    BEGIN
+      RESET;
+      DELETEALL;
+    END;
+
+    PROCEDURE SetProfileSelection@6085574(VAR CDNProfileSelParameter@6085573 : TEMPORARY Record 6086227);
+    VAR
+      Original@6085574 : TEMPORARY Record 6086227;
+    BEGIN
+      Original := CDNProfileSelParameter;
+
+      IF CDNProfileSelParameter.FINDSET THEN
+        REPEAT
+          INIT;
+          TRANSFERFIELDS(CDNProfileSelParameter,TRUE);
+          INSERT;
+        UNTIL CDNProfileSelParameter.NEXT = 0;
+
+      CurrPage.UPDATE(FALSE);
+
+      CDNProfileSelParameter := Original;
+    END;
+
+    PROCEDURE GetProfileSelection@6085575(VAR CDNProfileSelParameter@6085573 : TEMPORARY Record 6086227);
+    VAR
+      Original@6085574 : Record 6086227;
+    BEGIN
+      Original := CDNProfileSelParameter;
+
+      IF FINDSET THEN
+        REPEAT
+          CDNProfileSelParameter.INIT;
+          CDNProfileSelParameter.TRANSFERFIELDS(Rec,TRUE);
+          CDNProfileSelParameter.INSERT;
+        UNTIL NEXT = 0;
+
+      CDNProfileSelParameter := Original;
+    END;
+
+    PROCEDURE SetAPProfileLookup@6085577(VAR NewAPNetworkProfiles@6085574 : TEMPORARY Record 6086228);
+    VAR
+      Original@6085573 : TEMPORARY Record 6086228;
+    BEGIN
+      APNetworkProfiles.RESET;
+      APNetworkProfiles.DELETEALL;
+
+      Original := NewAPNetworkProfiles;
+
+      IF NewAPNetworkProfiles.FINDSET THEN
+        REPEAT
+          APNetworkProfiles.INIT;
+          APNetworkProfiles.TRANSFERFIELDS(NewAPNetworkProfiles,TRUE);
+          APNetworkProfiles.INSERT;
+        UNTIL NewAPNetworkProfiles.NEXT = 0;
+
+      CurrPage.UPDATE(FALSE);
+
+      NewAPNetworkProfiles := Original;
+    END;
+
+    LOCAL PROCEDURE CheckForDuplicates@6085573();
+    VAR
+      NetworkProfile@6085573 : Record 6086222;
+      NetworkProfileGroup@6085574 : Record 6086223;
+      TempRec@6085575 : TEMPORARY Record 6086227;
+      ReinsertRec@6085576 : Boolean;
+      ProfileID@6085577 : Integer;
+    BEGIN
+      IF Code = '' THEN
+        EXIT;
+
+      IF Type = Type::Profile THEN BEGIN
+        IF NOT EVALUATE(ProfileID,Code) THEN
+          EXIT;
+        IF NOT NetworkProfile.GET(ProfileID) THEN
+          EXIT;
+
+        SETRANGE(Type,Type::Group);
+        SETRANGE(Code,NetworkProfile."Network Profile Group Code");
+        IF FINDFIRST THEN BEGIN
+          SETRANGE(Type);
+          SETRANGE(Code);
+          ERROR(STRSUBSTNO(ProfileAlreadyInGrpError,NetworkProfile.Description,Code));
+        END;
+      END ELSE BEGIN
+        IF NOT NetworkProfileGroup.GET("Network Name",Code) THEN
+          EXIT;
+
+        TempRec := Rec;
+        ReinsertRec := FALSE;
+
+        NetworkProfile.SETRANGE("Network Name","Network Name");
+        NetworkProfile.SETFILTER("Network Profile Group Code",NetworkProfileGroup.Code);
+        IF NetworkProfile.FINDSET THEN
+          REPEAT
+            SETRANGE(Type,Type::Profile);
+            SETRANGE(Code,FORMAT(NetworkProfile."System ID"));
+            IF FINDFIRST THEN BEGIN
+              DELETE;
+              ReinsertRec := TRUE;
+            END;
+          UNTIL NetworkProfile.NEXT = 0;
+
+        IF ReinsertRec THEN BEGIN
+          INIT;
+          Rec := TempRec;
+          VALIDATE(Code);
+          INSERT;
+        END;
+      END;
+
+      SETRANGE(Type);
+      SETRANGE(Code);
+    END;
+
+    LOCAL PROCEDURE SetDocCatVisible@6086200();
+    VAR
+      LicenseMgt@6086200 : Codeunit 6086228;
+    BEGIN
+      DocCatVisible := LicenseMgt.HasLicenseAccessToDC;
+    END;
+
+    LOCAL PROCEDURE ValidateProfileDirection@6086202();
+    VAR
+      LicenseMgt@6086220 : Codeunit 6086228;
+    BEGIN
+      IF "Profile Direction" IN ["Profile Direction"::Inbound,"Profile Direction"::Both] THEN
+        IF NOT LicenseMgt.HasLicenseAccessToDC THEN
+          ERROR(ErrorNoDC);
+
+      IF NOT ParticipConnected THEN
+        EXIT;
+
+      IF (xRec."Profile Direction" = xRec."Profile Direction"::Outbound) AND
+        (Rec."Profile Direction" IN [Rec."Profile Direction"::Both,Rec."Profile Direction"::Inbound])
+        THEN
+          IF NOT CONFIRM(STRSUBSTNO(ValueChangedInfo,STRSUBSTNO(Rec.FIELDCAPTION("Profile Direction"),
+            xRec."Profile Direction",Rec."Profile Direction")))
+          THEN
+            ERROR('');
+
+      IF ((xRec."Profile Direction" IN [xRec."Profile Direction"::Both,xRec."Profile Direction"::Inbound])) AND
+        (Rec."Profile Direction" = Rec."Profile Direction"::Outbound)
+        THEN
+          IF NOT CONFIRM(STRSUBSTNO(EditRemoveNetworkProfileErr,Rec.Description)) THEN
+            ERROR('');
+    END;
+
+    PROCEDURE SetParticipConnected@6086203(NewParticipConnected@6086200 : Boolean);
+    BEGIN
+      ParticipConnected := NewParticipConnected;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

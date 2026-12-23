@@ -1,0 +1,532 @@
+OBJECT Codeunit 6225503 CTS-CDN eDocument to XML
+{
+  OBJECT-PROPERTIES
+  {
+    Date=02-12-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    OnRun=VAR
+            eBillingHeader@1000 : Record 6225510;
+            XMLDoc@1001 : Codeunit 6192820;
+          BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      XmlExportMgt@1006 : Codeunit 6086231;
+      eTableMgnt@1005 : Codeunit 6225510;
+      DocumentType@1004 : Integer;
+      DocumentNo@1003 : Code[30];
+      DocumentTableNo@1002 : Integer;
+      HeaderRecRef@1001 : RecordRef;
+      LineRecRef@1000 : RecordRef;
+      EmptyGuid@1007 : GUID;
+      RecordSourceOpt@1008 : 'Parent,Header,Line';
+      DocumentNamespacePrefix@1009 : Text;
+
+    PROCEDURE CreateXMLfromEDoc@2(EDocument@1000 : Variant;VAR XMLDoc@1001 : Codeunit 6192820);
+    VAR
+      TempCombinedExtStructure@1018 : TEMPORARY Record 6225501;
+      TempRootStructure@1017 : TEMPORARY Record 6225501;
+      XMLStructureMgt@1016 : Codeunit 6225501;
+      RootNode@1007 : Codeunit 6192821;
+      DataTypeMgt@1009 : Codeunit 701;
+      XMLStructureCode@1014 : Code[20];
+      HeaderDocTypeRef@1004 : FieldRef;
+      HeaderDocNoRef@1005 : FieldRef;
+      HeaderStructureCodeRef@1013 : FieldRef;
+      RootNodeEntryNo@1008 : Integer;
+      RecID@1010 : RecordID;
+      DummyBoolean@1011 : Boolean;
+      ChildNodeHasValue@1002 : Boolean;
+    BEGIN
+      DataTypeMgt.GetRecordRef(EDocument,HeaderRecRef);
+
+      IF HeaderRecRef.FIELDEXIST(1) THEN BEGIN
+        HeaderDocTypeRef := HeaderRecRef.FIELD(1); // Document Type
+        DocumentType := HeaderDocTypeRef.VALUE;
+      END;
+
+      HeaderDocNoRef := HeaderRecRef.FIELD(2); // Document No
+      DocumentNo := HeaderDocNoRef.VALUE;
+
+      HeaderStructureCodeRef := HeaderRecRef.FIELD(3); // XML Structure Code
+      XMLStructureCode := HeaderStructureCodeRef.VALUE;
+
+      RecID := HeaderRecRef.RECORDID;
+      DocumentTableNo := RecID.TABLENO;
+
+      XMLStructureMgt.GetCombinedExtensionStructure(TempCombinedExtStructure,XMLStructureCode);
+
+      TempRootStructure.COPY(TempCombinedExtStructure,TRUE);
+      TempRootStructure.SETCURRENTKEY(Sequence);
+      TempRootStructure.SETRANGE(Type,TempRootStructure.Type::Node);
+      TempRootStructure.SETRANGE("Parent Entry ID",EmptyGuid);
+      TempRootStructure.FINDFIRST;
+
+      InitializeXmlDoc(XMLDoc,RootNode,TempCombinedExtStructure,TempRootStructure."XML Path");
+
+      // Read xml structure and create nodes.
+      TempCombinedExtStructure.RESET;
+      TempCombinedExtStructure.SETCURRENTKEY(Sequence);
+      TempCombinedExtStructure.SETRANGE("Parent Entry ID",TempRootStructure."Entry ID");
+      IF TempCombinedExtStructure.FINDSET THEN
+        REPEAT
+          DummyBoolean := FALSE;
+          ExportEDocMapping(HeaderRecRef,RootNode,TempCombinedExtStructure,TempRootStructure."XML Path",DummyBoolean,RecordSourceOpt::Parent,0,ChildNodeHasValue);
+        UNTIL TempCombinedExtStructure.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE ExportEDocMapping@30(MainRecRef@1007 : RecordRef;VAR ParentNode@1000 : Codeunit 6192821;VAR TempCombinedExtStructure@1001 : TEMPORARY Record 6225501;ParentXMLPath@1003 : Text;VAR AppendCurrent@1011 : Boolean;FromRecordSource@1012 : Option;LineNo@1015 : Integer;VAR NodeHasValue@1013 : Boolean);
+    VAR
+      TempCombinedExtChildStructure@1018 : TEMPORARY Record 6225501;
+      NodeName@1004 : Text;
+      NodeNS@1005 : Text;
+      NodeInnerText@1006 : Variant;
+      NewNode@1002 : Codeunit 6192821;
+      ChildAppended@1008 : Boolean;
+      NewRecRef@1010 : RecordRef;
+      NewXMLPath@1014 : Text;
+      ChildNodeHasValue@1016 : Boolean;
+      IsHandled@1017 : Boolean;
+      XMLStructureMgt@1009 : Codeunit 6225501;
+    BEGIN
+      // Handle special cases like notes with handled pattern
+      ExportSpecialValues(ParentNode,TempCombinedExtStructure,ParentXMLPath,AppendCurrent,NodeHasValue,LineNo,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
+      ExportLines(ParentNode,TempCombinedExtStructure,ParentXMLPath,AppendCurrent,NodeHasValue,ChildNodeHasValue,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
+      NodeHasValue := FALSE;
+      GetNameAndNS(TempCombinedExtStructure."XML Path",ParentXMLPath,NodeName,NodeNS);
+      CASE FromRecordSource OF
+        RecordSourceOpt::Header:
+          GetInnerTextForStructure(HeaderRecRef,TempCombinedExtStructure,NodeInnerText);
+        RecordSourceOpt::Line:
+          GetInnerTextForStructure(LineRecRef,TempCombinedExtStructure,NodeInnerText);
+        RecordSourceOpt::Parent:
+          GetInnerTextForStructure(MainRecRef,TempCombinedExtStructure,NodeInnerText);
+      END;
+
+      NodeHasValue := NOT XMLStructureMgt.IsVariantEmpty(NodeInnerText);
+      AppendCurrent :=  NodeHasValue OR NodeIsMandatory(TempCombinedExtStructure);
+      ApplyXmlStructureFormat(TempCombinedExtStructure,NodeInnerText);
+
+      IF TempCombinedExtStructure.Type = TempCombinedExtStructure.Type::Attribute THEN BEGIN
+        AppendAttributeTo(ParentNode,NodeName,NodeInnerText,FALSE);
+        NodeHasValue := FALSE; // Attribute value doesn't count that Node has value
+        EXIT;
+      END;
+
+      IF NOT HasChildNodes(TempCombinedExtStructure) THEN BEGIN
+        IF AppendCurrent THEN
+          AppendChildNodeTo(ParentNode,NodeNS,NodeName,NodeInnerText,FALSE);
+        EXIT;
+      END;
+
+      IF (TempCombinedExtStructure."Table No." <> 0) AND (TempCombinedExtStructure."Field No." = 0) AND NOT TempCombinedExtStructure."Line Node" THEN BEGIN
+        NewRecRef.OPEN(TempCombinedExtStructure."Table No.");
+        SetDocumentFilterRecRef(NewRecRef,LineNo);
+        XMLStructureMgt.SetDocAdvMappingFilterRecRef(NewRecRef,TempCombinedExtStructure);
+
+        TempCombinedExtChildStructure.COPY(TempCombinedExtStructure,TRUE);
+        TempCombinedExtChildStructure.SETRANGE("Parent Entry ID",TempCombinedExtStructure."Entry ID");
+
+        IF NewRecRef.FINDSET THEN
+          REPEAT
+            NodeHasValue := TRUE;
+            CreateNode(NewNode,NodeNS,NodeName,NodeInnerText,TRUE);
+            IF TempCombinedExtChildStructure.FINDSET THEN
+              REPEAT
+                ChildAppended := FALSE;
+                CASE TRUE OF
+                  (HeaderRecRef.NUMBER = TempCombinedExtChildStructure."Table No.") OR (TempCombinedExtChildStructure."Table No." = 0):
+                    ExportEDocMapping(NewRecRef,NewNode,TempCombinedExtChildStructure,TempCombinedExtStructure."XML Path",ChildAppended,RecordSourceOpt::Header,LineNo,ChildNodeHasValue);
+                  (MainRecRef.NUMBER = TempCombinedExtChildStructure."Table No.") AND (MainRecRef.NUMBER <> NewRecRef.NUMBER):
+                    ExportEDocMapping(MainRecRef,NewNode,TempCombinedExtChildStructure,TempCombinedExtStructure."XML Path",ChildAppended,RecordSourceOpt::Parent,LineNo,ChildNodeHasValue);
+                  ELSE
+                    ExportEDocMapping(NewRecRef,NewNode,TempCombinedExtChildStructure,TempCombinedExtStructure."XML Path",ChildAppended,RecordSourceOpt::Parent,LineNo,ChildNodeHasValue);
+                END;
+              UNTIL TempCombinedExtChildStructure.NEXT = 0;
+            AppendCurrent := NodeHasValue;
+            IF AppendCurrent THEN
+              ParentNode.AppendChild(NewNode);
+          UNTIL NewRecRef.NEXT = 0;
+        NewRecRef.CLOSE;
+        EXIT;
+      END;
+
+      CreateNode(NewNode,NodeNS,NodeName,NodeInnerText,TRUE);
+
+      TempCombinedExtChildStructure.COPY(TempCombinedExtStructure,TRUE);
+      IF TempCombinedExtStructure."Line Node" THEN
+        TempCombinedExtChildStructure.SETRANGE("Line Child Node",TRUE);
+      TempCombinedExtChildStructure.SETRANGE("Parent Entry ID",TempCombinedExtStructure."Entry ID");
+      IF TempCombinedExtChildStructure.FINDSET THEN
+        REPEAT
+          ChildAppended := FALSE;
+          CASE TRUE OF
+            (HeaderRecRef.NUMBER = TempCombinedExtChildStructure."Table No."):
+              ExportEDocMapping(MainRecRef,NewNode,TempCombinedExtChildStructure,TempCombinedExtStructure."XML Path",ChildAppended,RecordSourceOpt::Header,LineNo,ChildNodeHasValue);
+            (LineRecRef.NUMBER = TempCombinedExtChildStructure."Table No.") AND NOT TempCombinedExtChildStructure."Subline Node":
+              ExportEDocMapping(MainRecRef,NewNode,TempCombinedExtChildStructure,TempCombinedExtStructure."XML Path",ChildAppended,RecordSourceOpt::Line,LineNo,ChildNodeHasValue);
+            ELSE
+              ExportEDocMapping(MainRecRef,NewNode,TempCombinedExtChildStructure,TempCombinedExtStructure."XML Path",ChildAppended,RecordSourceOpt::Parent,LineNo,ChildNodeHasValue);
+          END;
+          NodeHasValue := NodeHasValue OR ChildNodeHasValue;
+        UNTIL TempCombinedExtChildStructure.NEXT = 0;
+        AppendCurrent := AppendCurrent OR NodeIsMandatory(TempCombinedExtStructure) OR NodeHasValue;
+
+      IF AppendCurrent THEN
+        ParentNode.AppendChild(NewNode);
+    END;
+
+    LOCAL PROCEDURE ExportLines@15(VAR ParentNode@1006 : Codeunit 6192821;VAR TempCombinedExtStructure@1005 : TEMPORARY Record 6225501;ParentXMLPath@1004 : Text;VAR AppendCurrent@1003 : Boolean;VAR NodeHasValue@1002 : Boolean;ChildNodeHasValue@1011 : Boolean;VAR IsHandled@1000 : Boolean);
+    VAR
+      TempCombinedExtChildStructure@1014 : TEMPORARY Record 6225501;
+      LineTableNo@1007 : Integer;
+      LineFldRef@1009 : FieldRef;
+      CurrentLineNo@1010 : Integer;
+      NodeName@1012 : Text;
+      NodeNS@1008 : Text;
+      NewNode@1013 : Codeunit 6192821;
+      ChildAppended@1015 : Boolean;
+    BEGIN
+      IF NOT TempCombinedExtStructure."Line Node" THEN
+        EXIT;
+
+      LineTableNo := GetLineTableNoFromStructure(TempCombinedExtStructure);
+      IF LineTableNo = 0 THEN
+        EXIT;
+      LineRecRef.OPEN(LineTableNo);
+      SetDocumentFilterRecRef(LineRecRef,0);
+
+      TempCombinedExtStructure.RESET;
+      TempCombinedExtStructure.SETRANGE("Line Node",TRUE);
+      IF TempCombinedExtStructure.FINDSET THEN BEGIN
+        GetNameAndNS(TempCombinedExtStructure."XML Path",ParentXMLPath,NodeName,NodeNS);
+        REPEAT
+          IF LineRecRef.FINDSET THEN
+          REPEAT
+            CreateNode(NewNode,NodeNS,NodeName,'',TRUE);
+            LineFldRef := LineRecRef.FIELD(3);
+            CurrentLineNo := LineFldRef.VALUE;
+
+            TempCombinedExtChildStructure.COPY(TempCombinedExtStructure,TRUE);
+            TempCombinedExtChildStructure.RESET;
+            TempCombinedExtChildStructure.SETCURRENTKEY(Sequence);
+            TempCombinedExtChildStructure.SETRANGE("Line Child Node",TRUE);
+            TempCombinedExtChildStructure.SETRANGE("Parent Entry ID",TempCombinedExtStructure."Entry ID");
+            IF TempCombinedExtChildStructure.FINDSET THEN
+              REPEAT
+                ChildAppended := FALSE;
+                ExportEDocMapping(LineRecRef,NewNode,TempCombinedExtChildStructure,TempCombinedExtStructure."XML Path",ChildAppended,RecordSourceOpt::Line,CurrentLineNo,ChildNodeHasValue);
+                NodeHasValue := NodeHasValue OR ChildNodeHasValue;
+              UNTIL TempCombinedExtChildStructure.NEXT = 0;
+            ParentNode.AppendChild(NewNode);
+          UNTIL LineRecRef.NEXT = 0;
+        UNTIL TempCombinedExtStructure.NEXT = 0;
+      END;
+
+      IsHandled := TRUE;
+    END;
+
+    LOCAL PROCEDURE ExportSpecialValues@14(VAR ParentNode@1005 : Codeunit 6192821;VAR TempCombinedExtStructure@1010 : TEMPORARY Record 6225501;ParentXMLPath@1006 : Text;VAR AppendCurrent@1003 : Boolean;VAR NodeHasValue@1000 : Boolean;LineNo@1009 : Integer;VAR IsHandled@1001 : Boolean);
+    BEGIN
+      IF (TempCombinedExtStructure."Table No." = DATABASE::"CTS-CDN Document Note") AND (TempCombinedExtStructure."Field No." = 10) THEN BEGIN
+        ExportNotes(ParentNode,TempCombinedExtStructure,ParentXMLPath,LineNo,NodeHasValue,AppendCurrent);
+        IsHandled := TRUE;
+      END;
+    END;
+
+    LOCAL PROCEDURE ExportNotes@19(VAR ParentNode@1010 : Codeunit 6192821;VAR TempCombinedExtStructure@1006 : TEMPORARY Record 6225501;ParentXMLPath@1007 : Text;DocumentLineNo@1004 : Integer;VAR NodeHasValue@1003 : Boolean;VAR AppendCurrent@1005 : Boolean);
+    VAR
+      NoteNodeInnerText@1000 : Text;
+      DocumentNote@1002 : Record 6225536;
+      LineNo@1001 : Integer;
+      NodeName@1009 : Text;
+      NodeNS@1008 : Text;
+      TempCombinedExtChildStructure@1011 : TEMPORARY Record 6225501;
+      NoteNode@1012 : Codeunit 6192821;
+      ChildAppended@1013 : Boolean;
+      ChildNodeHasValue@1015 : Boolean;
+      RecRef@1014 : RecordRef;
+    BEGIN
+      NodeHasValue := FALSE;
+
+      TempCombinedExtChildStructure.COPY(TempCombinedExtStructure,TRUE);
+      IF TempCombinedExtStructure."Line Node" THEN BEGIN
+        TempCombinedExtChildStructure.SETRANGE("Line Node");
+        TempCombinedExtChildStructure.SETRANGE("Line Child Node",TRUE);
+      END;
+      TempCombinedExtChildStructure.SETRANGE("Parent Entry ID",TempCombinedExtStructure."Entry ID");
+      TempCombinedExtChildStructure.SETRANGE("Table No.",TempCombinedExtStructure."Table No.");
+      GetNameAndNS(TempCombinedExtStructure."XML Path",ParentXMLPath,NodeName,NodeNS);
+
+      DocumentNote.SETRANGE("Header Table No.",DocumentTableNo);
+      DocumentNote.SETRANGE("Header Type",DocumentType);
+      DocumentNote.SETRANGE("Document No.",DocumentNo);
+      DocumentNote.SETRANGE("Document Line No.",DocumentLineNo);
+      IF DocumentNote.FINDFIRST THEN
+        REPEAT
+          NodeHasValue := TRUE;
+          AppendCurrent := TRUE;
+          NoteNodeInnerText := DocumentNote.GetNoteAsText();
+          CreateNode(NoteNode,NodeNS,NodeName,NoteNodeInnerText,TRUE);
+          RecRef.GETTABLE(DocumentNote);
+          IF TempCombinedExtChildStructure.FINDSET THEN
+            REPEAT
+              ChildAppended := FALSE;
+              ExportEDocMapping(RecRef,NoteNode,TempCombinedExtChildStructure,TempCombinedExtStructure."XML Path",ChildAppended,RecordSourceOpt::Parent,LineNo,ChildNodeHasValue);
+              NodeHasValue := NodeHasValue OR ChildNodeHasValue;
+            UNTIL TempCombinedExtChildStructure.NEXT = 0;
+          AppendCurrent := AppendCurrent OR NodeIsMandatory(TempCombinedExtStructure) OR NodeHasValue;
+          IF AppendCurrent THEN
+            ParentNode.AppendChild(NoteNode);
+        UNTIL DocumentNote.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE "-- Utils --"@11();
+    BEGIN
+    END;
+
+    PROCEDURE InitializeXmlDoc@6085581(VAR XmlDoc@6085573 : Codeunit 6192820;VAR RootNode@6085581 : Codeunit 6192821;VAR TempCombinedExtStructure@1003 : TEMPORARY Record 6225501;RootNodeName@1002 : Text);
+    VAR
+      Namespaces@6085582 : TEMPORARY Record 6086230;
+    BEGIN
+      // Handled Namespaces
+      TempCombinedExtStructure.SETRANGE(Type,TempCombinedExtStructure.Type::NS);
+      TempCombinedExtStructure.SETFILTER("Default Value",'<>%1','');
+      IF TempCombinedExtStructure.FINDSET THEN
+        REPEAT
+          TempCombinedExtStructure."XML Path" := DELCHR(TempCombinedExtStructure."XML Path",'<>','@');
+          IF TempCombinedExtStructure."Document Namespace" THEN BEGIN
+            DocumentNamespacePrefix := TempCombinedExtStructure."Node Name";
+            TempCombinedExtStructure."XML Path" := '';
+          END;
+          Namespaces.AddNamespace(TempCombinedExtStructure."XML Path",TempCombinedExtStructure."Default Value"); // check if we must have a blank as main NS
+        UNTIL TempCombinedExtStructure.NEXT = 0;
+
+      XmlExportMgt.Initialize(XmlDoc,DELCHR(RootNodeName,'<>',STRSUBSTNO('/%1:',DocumentNamespacePrefix)),Namespaces);
+      XmlDoc.GetDocumentElement(RootNode);
+    END;
+
+    PROCEDURE GetNameAndNS@40(XMLPath@1000 : Text;ParentXMLPath@1001 : Text;VAR NodeName@1002 : Text;VAR NodeNS@1003 : Text);
+    BEGIN
+      XMLPath := COPYSTR(XMLPath,STRPOS(XMLPath,ParentXMLPath)+STRLEN(ParentXMLPath)+1);
+      IF STRPOS(XMLPath,':') > 0 THEN BEGIN
+        NodeName := COPYSTR(XMLPath,STRPOS(XMLPath,':')+1);
+        NodeNS := COPYSTR(XMLPath,1,STRPOS(XMLPath,':')-1);
+      END ELSE
+        IF STRPOS(XMLPath,'@') > 0 THEN BEGIN
+          NodeName := DELCHR(XMLPath,'<','@');
+        END;
+      IF NodeNS = DocumentNamespacePrefix THEN
+        NodeNS := '';
+    END;
+
+    PROCEDURE GetInnerTextForStructure@52(MainRecRef@1004 : RecordRef;TempCombinedExtStructure@1003 : TEMPORARY Record 6225501;VAR InnerText@1001 : Variant) : Boolean;
+    VAR
+      RecID@1000 : RecordID;
+      FldRef@1005 : FieldRef;
+      RelatedRecRef@1006 : RecordRef;
+    BEGIN
+      CLEAR(InnerText);
+
+      IF (TempCombinedExtStructure."Table No." = 0) OR (TempCombinedExtStructure."Field No." = 0) THEN BEGIN
+        IF TempCombinedExtStructure."Format Identifier" THEN BEGIN
+          InnerText := TempCombinedExtStructure."Default Value";
+          EXIT(TRUE);
+        END;
+        IF GetFixedValueFromAdvancedMapping(TempCombinedExtStructure,InnerText) THEN
+          EXIT(TRUE)
+        ELSE
+          EXIT(FALSE);
+      END;
+
+      RecID := MainRecRef.RECORDID;
+      IF TempCombinedExtStructure."Table No." = RecID.TABLENO THEN BEGIN
+        FldRef := MainRecRef.FIELD(TempCombinedExtStructure."Field No.");
+        IF  UPPERCASE(FORMAT(FldRef.TYPE)) = 'BLOB' THEN
+          InnerText := GetBase64StringFromBlob(FldRef)
+        ELSE
+          InnerText := FldRef.VALUE;
+      END;
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE GetFixedValueFromAdvancedMapping@26(TempCombinedExtStructure@1005 : TEMPORARY Record 6225501;VAR FixedValue@1004 : Variant) : Boolean;
+    VAR
+      RecRef@1000 : RecordRef;
+      AdvancedMapping@1002 : Record 6225503;
+      FieldRef@1003 : FieldRef;
+    BEGIN
+      AdvancedMapping.SETRANGE("Related Entry ID",TempCombinedExtStructure."Entry ID");
+      AdvancedMapping.SETFILTER(Direction,'%1|%2',AdvancedMapping.Direction::Both,AdvancedMapping.Direction::Outgoing);
+      AdvancedMapping.SETRANGE("Table No.",0);
+      AdvancedMapping.SETRANGE("Field No.",0);
+      IF AdvancedMapping.FINDFIRST THEN
+        CASE TRUE OF
+          AdvancedMapping."Fixed Value (Integer)" <> 0:
+            FixedValue := AdvancedMapping."Fixed Value (Integer)";
+          AdvancedMapping."Fixed Value" <> '':
+            FixedValue := AdvancedMapping."Fixed Value";
+          AdvancedMapping."Fixed Value (Decimal)" <> 0:
+            FixedValue := AdvancedMapping."Fixed Value (Decimal)";
+          AdvancedMapping."Fixed Value (Date)" <> 0D:
+            FixedValue := AdvancedMapping."Fixed Value (Date)";
+          ELSE
+            FixedValue := AdvancedMapping."Fixed Value (Boolean)"; // Boolean used in else as workaround. Should be refactored if problems appear later
+          //ELSE
+          // TODO: ApplicationInsights.Log;
+        END;
+        //ELSE
+          // TODO: ApplicationInsights.Log;
+    END;
+
+    LOCAL PROCEDURE GetBase64StringFromBlob@3(FldRef@1000 : FieldRef) : Text;
+    VAR
+      TempFile@1001 : TEMPORARY Record 6192839;
+      ConvertBase64@1002 : Codeunit 6225399;
+    BEGIN
+      FldRef.CALCFIELD;
+      TempFile.Data := FldRef.VALUE;
+      EXIT(ConvertBase64.ToBase64String(TempFile));
+    END;
+
+    PROCEDURE SetDocumentType@65(NewDocumentType@1000 : Integer);
+    BEGIN
+      DocumentType := NewDocumentType;
+    END;
+
+    PROCEDURE SetDocumentNo@66(NewDocumentNo@1000 : Code[30]);
+    BEGIN
+      DocumentNo := NewDocumentNo;
+    END;
+
+    LOCAL PROCEDURE SetDocumentFilterRecRef@72(VAR RecRef@1000 : RecordRef;LineNo@1003 : Integer);
+    VAR
+      FilterRef@1002 : FieldRef;
+    BEGIN
+      // eTableMgnt.SetDocumentLineFilter(RecRef,0,DocumentNo,DocumentType,LineNo);
+      FilterRef := RecRef.FIELD(1);
+      FilterRef.SETRANGE(DocumentType);
+      FilterRef := RecRef.FIELD(2);
+      FilterRef.SETRANGE(DocumentNo);
+
+      IF RecRef.FIELDEXIST(3) AND NOT RecRef.FIELDEXIST(7) THEN BEGIN // When has LineNo but is not Line table
+        FilterRef := RecRef.FIELD(3);
+        FilterRef.SETRANGE(LineNo);
+      END;
+
+      IF RecRef.FIELDEXIST(3) AND RecRef.FIELDEXIST(7) THEN BEGIN // When is Line table
+        IF LineNo <> 0 THEN BEGIN
+          FilterRef := RecRef.FIELD(3);
+          FilterRef.SETRANGE();
+          FilterRef := RecRef.FIELD(7);
+          FilterRef.SETRANGE(LineNo);
+        END ELSE BEGIN
+          FilterRef := RecRef.FIELD(7);
+          FilterRef.SETRANGE(0);
+        END;
+      END;
+    END;
+
+    PROCEDURE HasChildNodes@80(VAR TempCombinedExtParentStructure@1002 : TEMPORARY Record 6225501) : Boolean;
+    VAR
+      TempCombinedExtStructureChildren@1000 : TEMPORARY Record 6225501;
+    BEGIN
+      TempCombinedExtStructureChildren.COPY(TempCombinedExtParentStructure,TRUE);
+      TempCombinedExtStructureChildren.RESET;
+      TempCombinedExtStructureChildren.SETRANGE("Parent Entry ID",TempCombinedExtParentStructure."Entry ID");
+      EXIT(NOT TempCombinedExtStructureChildren.ISEMPTY);
+    END;
+
+    LOCAL PROCEDURE SpecialCase@94(VAR Handled@1000 : Boolean);
+    BEGIN
+      Handled := FALSE;
+    END;
+
+    LOCAL PROCEDURE GetLineTableNoFromStructure@8(VAR TempCombinedExtStructure@1002 : TEMPORARY Record 6225501) TableNo : Integer;
+    VAR
+      TempLineNodeStructure@1001 : TEMPORARY Record 6225501;
+    BEGIN
+      TempLineNodeStructure.COPY(TempCombinedExtStructure,TRUE);
+      TempLineNodeStructure.RESET;
+      TempLineNodeStructure.SETCURRENTKEY(Sequence);
+      TempLineNodeStructure.SETRANGE("Line Node",TRUE);
+      IF TempLineNodeStructure.FINDFIRST THEN
+        TableNo := TempLineNodeStructure."Table No.";
+    END;
+
+    LOCAL PROCEDURE NodeIsMandatory@6(XMLStructure@1000 : Record 6225501) : Boolean;
+    BEGIN
+      EXIT(XMLStructure."Minimum Occurrence" > 0)
+    END;
+
+    LOCAL PROCEDURE "---  XML Library ---"@12();
+    BEGIN
+    END;
+
+    PROCEDURE CreateNode@1(VAR ChildNode@1004 : Codeunit 6192821;Namespace@1002 : Text[1024];NodeName@1001 : Text[1024];InnerText@6085573 : Variant;CreateIfBlank@1006 : Boolean) Created : Boolean;
+    BEGIN
+      RemoveNodeConditions(NodeName);
+      EXIT(XmlExportMgt.CreateChildNode(ChildNode,Namespace,NodeName,InnerText,CreateIfBlank));
+    END;
+
+    PROCEDURE AppendChildNodeTo@22(VAR ParentNode@1004 : Codeunit 6192821;Namespace@1002 : Text[1024];NodeName@1001 : Text[1024];InnerText@6085573 : Variant;CreateIfBlank@1006 : Boolean) Created : Boolean;
+    VAR
+      ChildNode@1005 : Codeunit 6192821;
+    BEGIN
+      RemoveNodeConditions(NodeName);
+      EXIT(XmlExportMgt.AppendChildNodeTo(ParentNode,ChildNode,Namespace,NodeName,InnerText,CreateIfBlank));
+    END;
+
+    PROCEDURE AppendVarChildNodeTo@119(VAR ParentNode@1004 : Codeunit 6192821;VAR ChildNode@1007 : Codeunit 6192821;Namespace@1002 : Text[1024];NodeName@1001 : Text[1024];InnerText@1003 : Variant;CreateIfBlank@1006 : Boolean) Created : Boolean;
+    BEGIN
+      RemoveNodeConditions(NodeName);
+      EXIT(XmlExportMgt.AppendChildNodeTo(ParentNode,ChildNode,Namespace,NodeName,InnerText,CreateIfBlank));
+    END;
+
+    PROCEDURE AppendChildNoteFromStream@9(VAR ParentNode@1005 : Codeunit 6192821;Namespace@1003 : Text[1024];NodeName@1002 : Text[1024];VAR ReadStream@1001 : InStream) : Boolean;
+    BEGIN
+      RemoveNodeConditions(NodeName);
+      EXIT(XmlExportMgt.AppendChildNoteFromStream(ParentNode,Namespace,NodeName,ReadStream));
+    END;
+
+    PROCEDURE AppendAttributeTo@36(VAR Node@1007 : Codeunit 6192821;AttributeName@1004 : Text[1024];AttributeValue@1003 : Text[1024];CreateIfBlank@1001 : Boolean) : Boolean;
+    BEGIN
+      XmlExportMgt.AppendAttributeTo(Node,AttributeName,AttributeValue,CreateIfBlank);
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE RemoveNodeConditions@25(VAR NodeName@1000 : Text);
+    BEGIN
+      IF STRPOS(NodeName,'[') = 0 THEN
+        EXIT;
+
+      NodeName := COPYSTR(NodeName,1,STRPOS(NodeName,'[')-1);
+    END;
+
+    PROCEDURE ApplyXmlStructureFormat@10(XmlStructure@1000 : Record 6225501;VAR NodeInnerText@1001 : Variant);
+    BEGIN
+      IF NodeInnerText.ISDECIMAL THEN
+        NodeInnerText := FORMAT(NodeInnerText,0,STRSUBSTNO('<Precision,%1:%2><Standard Format,9>',XmlStructure."Minimum Decimals",XmlStructure."Maximum Decimals"));
+      IF NodeInnerText.ISGUID THEN
+        NodeInnerText := LOWERCASE(FORMAT(DELCHR(NodeInnerText,'=','{}')));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

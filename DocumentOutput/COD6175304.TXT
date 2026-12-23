@@ -1,0 +1,154 @@
+OBJECT Codeunit 6175304 CDO Continia Performance Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=13:29:45;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    SingleInstance=Yes;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      TaskBeginTime@1000 : DateTime;
+      TaskEndTime@1001 : DateTime;
+      CurrLineNo@1002 : Integer;
+      LogDescription@1003 : ARRAY [100] OF Text;
+      LogDateTime@1004 : ARRAY [100] OF DateTime;
+      LogDuration@1005 : ARRAY [100] OF Duration;
+      PerformanceMonitorActive@1006 : Boolean;
+      DontShowLogOnTaskEnd@1007 : Boolean;
+      TaskBeginActive@1009 : Boolean;
+      EventBeginActive@1008 : Boolean;
+
+    [External]
+    PROCEDURE StartPerformanceMonitor@1();
+    BEGIN
+      PerformanceMonitorActive := TRUE;
+      ClearLog;
+    END;
+
+    [External]
+    PROCEDURE StopPerformanceMonitor@5();
+    BEGIN
+      PerformanceMonitorActive := FALSE;
+      IF TaskBeginActive THEN BEGIN
+        TaskEnd;
+        ClearLog;
+      END;
+
+      IF CurrLineNo > 0 THEN
+        MESSAGE(GetLogAsText);
+    END;
+
+    [External]
+    PROCEDURE MonitorIsActive@7() : Boolean;
+    BEGIN
+      EXIT(PerformanceMonitorActive);
+    END;
+
+    [External]
+    PROCEDURE TaskBegin@2();
+    BEGIN
+      IF NOT PerformanceMonitorActive THEN
+        EXIT;
+      ClearLog;
+      TaskEndTime := 0DT;
+      TaskBeginTime := CURRENTDATETIME;
+      TaskBeginActive := TRUE;
+    END;
+
+    [External]
+    PROCEDURE TaskEnd@3();
+    BEGIN
+      IF NOT PerformanceMonitorActive THEN
+        EXIT;
+      IF EventBeginActive THEN
+        EventEnd;
+
+      TaskEndTime := CURRENTDATETIME;
+      TaskBeginActive := FALSE;
+
+      IF DontShowLogOnTaskEnd = FALSE THEN
+        MESSAGE(GetLogAsText);
+    END;
+
+    [External]
+    PROCEDURE EventBegin@4(Description@1000 : Text);
+    BEGIN
+      IF NOT PerformanceMonitorActive THEN
+        EXIT;
+      IF NOT TaskBeginActive THEN
+        TaskBegin;
+      IF EventBeginActive THEN
+        EventEnd;
+      IF CurrLineNo >= ARRAYLEN(LogDescription) THEN
+        EXIT;
+      CurrLineNo += 1;
+      IF CurrLineNo = ARRAYLEN(LogDescription) THEN
+        LogDescription[CurrLineNo] := STRSUBSTNO('This log can max hold %1 lines.',ARRAYLEN(LogDescription))
+      ELSE
+        LogDescription[CurrLineNo] := Description;
+      LogDateTime[CurrLineNo] := CURRENTDATETIME;
+      EventBeginActive := TRUE;
+    END;
+
+    [External]
+    PROCEDURE EventEnd@10();
+    BEGIN
+      IF NOT PerformanceMonitorActive THEN
+        EXIT;
+      LogDuration[CurrLineNo] := CURRENTDATETIME - LogDateTime[CurrLineNo];
+      EventBeginActive := FALSE;
+    END;
+
+    [External]
+    PROCEDURE SetDontShowLogOnTaskEnd@18(NewDontShowLogOnTaskEnd@1000 : Boolean);
+    BEGIN
+      DontShowLogOnTaskEnd := NewDontShowLogOnTaskEnd;
+    END;
+
+    [External]
+    PROCEDURE ClearLog@20();
+    BEGIN
+      CLEAR(LogDescription);
+      CLEAR(LogDateTime);
+      CLEAR(LogDuration);
+      CurrLineNo := 0;
+    END;
+
+    [External]
+    PROCEDURE GetLogAsText@15() ReturnValue : Text;
+    VAR
+      i@1000 : Integer;
+    BEGIN
+      IF CurrLineNo = 0 THEN
+        EXIT;
+
+      FOR i := 1 TO CurrLineNo DO BEGIN
+        IF i > 1 THEN
+          ReturnValue += '\';
+        ReturnValue += STRSUBSTNO('%1 %2 %3',FormatDateTimeAsTime(LogDateTime[i]),LogDescription[i],LogDuration[i])
+      END;
+
+      ReturnValue += STRSUBSTNO('\\Task started %1 ',FormatDateTimeAsTime(TaskBeginTime));
+      ReturnValue += STRSUBSTNO('\Task ended %1 ',FormatDateTimeAsTime(TaskEndTime));
+      ReturnValue += STRSUBSTNO('\Duration %1 ',TaskEndTime - TaskBeginTime);
+    END;
+
+    LOCAL PROCEDURE FormatDateTimeAsTime@6(NewDateTime@1000 : DateTime) : Text;
+    BEGIN
+      EXIT(FORMAT(NewDateTime,0,'<Hours24>:<Minutes>:<Seconds>'));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

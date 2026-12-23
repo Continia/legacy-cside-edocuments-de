@@ -1,0 +1,1092 @@
+OBJECT Table 6225510 CTS-CDN eBilling Header
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-12-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    OnInsert=VAR
+               eTableSetup@6086220 : Record 6225500;
+               NoSeries@6086221 : Codeunit 6086289;
+             BEGIN
+               IF "No." = '' THEN BEGIN
+                 eTableSetup.GET;
+                 eTableSetup.TESTFIELD("EBilling Document Nos.");
+                 NoSeries.InitSeries(eTableSetup."EBilling Document Nos.",xRec."No. Series",0D,"No.","No. Series");
+               END;
+
+               "Type Filter" := Type;
+
+               "Created at" := CURRENTDATETIME;
+               "Updated at" := CURRENTDATETIME;
+             END;
+
+    OnModify=BEGIN
+               "Updated at" := CURRENTDATETIME;
+             END;
+
+    OnDelete=BEGIN
+               DeleteRelatedRecords;
+             END;
+
+    CaptionML=[@@@=eBilling must not be translated;
+               DAN=eFakturering hoved;
+               DEU=eAbrechnungskopf;
+               ENU=eBilling Header;
+               ESP=Cabecera eFacturaci¢n;
+               FIN=eBilling Otsikko;
+               FRA=En-tàte e-Facturation;
+               NLD=eFacturatie Koptekst;
+               NOR=eHandel hode;
+               PLK=Nagà¢wek eBilling;
+               SVE=e-Fakturerings Huvud;
+               PTG=Cabeáalho de eFaturaá∆o];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Type                ;Option        ;CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FIN=Tyyppi;
+                                                              FRA=Type;
+                                                              ITA=Tipo;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              PLK=Typ;
+                                                              SVE=Typ;
+                                                              PTG=Tipo];
+                                                   OptionString=Invoice,CreditMemo }
+    { 2   ;   ;No.                 ;Code30        ;CaptionML=[DAN=Nummer;
+                                                              DEU=Nr.;
+                                                              ENU=No.;
+                                                              ESP=Nß;
+                                                              FIN=No.;
+                                                              FRA=N¯;
+                                                              NLD=Nr.;
+                                                              NOR=Nr.;
+                                                              PLK=Nr;
+                                                              SVE=Nr;
+                                                              PTG=Nß] }
+    { 3   ;   ;XML Structure Code  ;Code20        ;CaptionML=[DAN=XML-strukturkode;
+                                                              DEU=XML-Strukturcode;
+                                                              ENU=XML Structure Code;
+                                                              ESP=C¢d. estructura XML;
+                                                              FIN=XML-Rakennekoodi;
+                                                              FRA=Code structure XML;
+                                                              NLD=XML Structuur Code;
+                                                              NOR=XML-strukturkode;
+                                                              PLK=Kod struktury XML;
+                                                              SVE=XML-strukturkod;
+                                                              PTG=C¢digo de estrutura XML] }
+    { 4   ;   ;Direction           ;Option        ;CaptionML=[DAN=Retning;
+                                                              DEU=Richtung;
+                                                              ENU=Direction;
+                                                              ESP=Direcci¢n;
+                                                              FIN=Suunta;
+                                                              FRA=Direction;
+                                                              NLD=Richting;
+                                                              NOR=Retning;
+                                                              PLK=Kierunek;
+                                                              SVE=Riktning;
+                                                              PTG=Direá∆o];
+                                                   OptionCaptionML=[DAN=IndgÜende,UdgÜende;
+                                                                    DEU=Eingehend,Ausgehend;
+                                                                    ENU=Incoming,Outgoing;
+                                                                    ESP=Entrante,Saliente;
+                                                                    FIN=Saapuva,LÑhtevÑ;
+                                                                    FRA=Entrant,Sortant;
+                                                                    NLD=Inkomend,Uitgaand;
+                                                                    NOR=InngÜende,utgÜende;
+                                                                    PLK=Incoming,Outgoing;
+                                                                    SVE=Inkommande,utgÜende;
+                                                                    PTG=Recebendo,Enviando];
+                                                   OptionString=Incoming,Outgoing }
+    { 5   ;   ;Document ID         ;Text50        ;CaptionML=[DAN=Dokument-id;
+                                                              DEU=Beleg ID;
+                                                              ENU=Document ID;
+                                                              ESP=Id. documento;
+                                                              FIN=Asiakirjatunnus;
+                                                              FRA=ID document;
+                                                              NLD=Document ID;
+                                                              NOR=Dokument-ID;
+                                                              PLK=Ident. dokumentu;
+                                                              SVE=Document-Id;
+                                                              PTG=ID Documento] }
+    { 6   ;   ;Document Status     ;Option        ;CaptionML=[DAN=eDokument status;
+                                                              DEU=eDokument Status;
+                                                              ENU=eDocument Status;
+                                                              ESP=Estado eDocumento;
+                                                              FIN=eDokumentin Tila;
+                                                              FRA=Statut e-Document;
+                                                              NLD=eDocument Status;
+                                                              NOR=eDokument status;
+                                                              PLK=Stan e-dokumentu;
+                                                              SVE=eDokumentstatus;
+                                                              PTG=Estado eDocumento];
+                                                   OptionCaptionML=[DAN=" ,Kladde,Ikke gyldig,Gyldig,Behandles,Sendt,Mislykkedes,èben,Registreret,Afvist";
+                                                                    DEU=" ,Entwurf,UngÅltig,GÅltig,In Bearbeitung,Gesendet,Fehlgeschlagen,Offen,Registriert,Abgelehnt";
+                                                                    ENU=" ,Draft,Not Valid,Valid,In Progress,Sent,Failed,Open,Registered,Rejected";
+                                                                    ESP=" ,Borrador,No v†lido,V†lido,En curso,Enviado,Fallido,Pendiente,Registrado,Rechazado";
+                                                                    FIN=" ,Luonnos,Ei Voimassa,KyllÑ,KÑynnissÑ,LÑhetetty,EpÑonnistunut,Avoin,Rekisterîity,HylÑtty";
+                                                                    FRA=" ,Brouillon,Non valide,Valide,En cours,EnvoyÇ,êchec,Ouvertes,EnregistrÇ,RejetÇ";
+                                                                    NLD=" ,Concept,Niet geldig,Geldig,In Bewerking,Verzonden,Mislukt,Open,Geregistreerd,Afgewezen";
+                                                                    NOR=" ,Kladd,Ikke gyldig,Gyldig,PÜgÜr,Sendt,Mislyktes,èpen,Registrert,Avvist";
+                                                                    PLK=" ,Wersja robocza,Niepoprawny,Poprawny,W toku,Wysàany,Niepowodzenie,Otwarte,Zarejestrowane,Odrzucone";
+                                                                    SVE=" ,Utkast, Ej giltigt, Giltigt, PÜgÜr, Skickat, Misslyckades,ôppen,Registrerad,Avvisad";
+                                                                    PTG=" ,Rascunho,N∆o v†lido,V†lido,Em curso,Enviado,Falha,Aberto,Publicado,Rejeitado"];
+                                                   OptionString=[ ,Draft,NotValid,Valid,InProgress,Sent,Failed,Open,Registered,Rejected] }
+    { 7   ;   ;Copy                ;Boolean       ;CaptionML=[DAN=Kopi;
+                                                              DEU=Kopieren;
+                                                              ENU=Copy;
+                                                              ESP=Copiar;
+                                                              FIN=Kopioi;
+                                                              FRA=Copier;
+                                                              NLD=Kopiâren;
+                                                              NOR=Kopi;
+                                                              PLK=Kopia;
+                                                              SVE=Kopiera;
+                                                              PTG=Copiar] }
+    { 9   ;   ;Vendor No.          ;Code20        ;CaptionML=[DAN=Kreditornr.;
+                                                              DEU=Kreditorennr.;
+                                                              ENU=Vendor No.;
+                                                              ESP=Nß proveedor;
+                                                              FIN=Toimittajan nro;
+                                                              FRA=N¯ fournisseur;
+                                                              NLD=Leveranciersnr.;
+                                                              NOR=Leverandõrnr.;
+                                                              PLK=Nr dostawcy;
+                                                              SVE=Leverantîrsnr;
+                                                              PTG=Nß Fornecedor] }
+    { 20  ;   ;Vendor Endpoint Id  ;Text40        ;CaptionML=[DAN=Leverandõrens slutpunkts-ID;
+                                                              DEU=Kreditor-Endpunkt-ID;
+                                                              ENU=Vendor Endpoint ID;
+                                                              ESP=ID Endpoint proveedor;
+                                                              FIN=Toimittajan PÑÑtepisteen Tunnus;
+                                                              FRA=ID point de communication fournisseur;
+                                                              NLD=Eindpunt-Id Leverancier;
+                                                              NOR=Leverandõrens sluttpunkt-ID;
+                                                              PLK=Identyfikator punktu ko‰cowego dostawcy;
+                                                              SVE=Leverantîrs Endpoint Id;
+                                                              PTG=ID do Endpoint do Fornecedor];
+                                                   Description=Seller }
+    { 21  ;   ;Vendor Endpoint Scheme;Text30      ;CaptionML=[DAN=Leverandõrens slutpunktsskema;
+                                                              DEU=Kreditor-Endpunkt-Schema;
+                                                              ENU=Vendor Endpoint Scheme;
+                                                              ESP=Esquema del Endpoint del proveedor;
+                                                              FIN=Toimittajan PÑÑtepistejÑrjestelmÑ;
+                                                              FRA=Modäle de donnÇes point de communication fournisseur;
+                                                              NLD=Eindpuntregeling Leveranciers;
+                                                              NOR=Leverandõrens sluttpunktskjema;
+                                                              PLK=Schemat punktu ko‰cowego dostawcy;
+                                                              SVE=Leverantîr Slutpunktsschema;
+                                                              PTG=Esquema de endpoint do fornecedor] }
+    { 22  ;   ;Vendor Endpoint Sch. CodeList;Text30;
+                                                   CaptionML=[DAN=Leverandõrens slutpunktsskemas kodeliste;
+                                                              DEU=Kreditor-Endpunkt-Schemacode-Liste;
+                                                              ENU=Vendor Endpoint Scheme Code List;
+                                                              ESP=Lista c¢digos esquema endpoint proveedor;
+                                                              FIN=Toimittajan pÑÑtepistejÑrjestelmÑn koodiluettelo;
+                                                              FRA=Liste des codes du modäle de donnÇes du point de communication fournisseur;
+                                                              NLD=Lijst met Leverancier Eindpuntschemacodes;
+                                                              NOR=Leverandõrens sluttpunktskjemakodeliste;
+                                                              PLK=Lista kod¢w schematu punktu ko‰cowego dostawcy;
+                                                              SVE=Kodlista fîr leverantîrsslutpunktsschema;
+                                                              PTG=Lista de c¢digos do esquema de endpoint do fornecedor] }
+    { 23  ;   ;Vendor Network Profile ID;Integer  ;CaptionML=[DAN=Leverandõrens netvërksprofil-ID;
+                                                              DEU=Kreditor-Netzwerkprofil-ID;
+                                                              ENU=Vendor Network Profile ID;
+                                                              ESP=Id. perfil red proveedor;
+                                                              FIN=Verkkoprofiilin Tunnus;
+                                                              FRA=ID profil rÇseau du fournisseur;
+                                                              NLD=Netwerkprofiel ID van de leverancier;
+                                                              NOR=Leverandõr nettverksprofil-ID;
+                                                              PLK=Identyfikator profilu sieciowego dostawcy;
+                                                              SVE=Leverantîrs nÑtverksprofil-ID;
+                                                              PTG=ID do Perfil de rede do Fornecedor] }
+    { 25  ;   ;Customer Endpoint Id;Text40        ;CaptionML=[DAN=Kundens slutpunkts-ID;
+                                                              DEU=Debitor-Endpunkt-ID;
+                                                              ENU=Customer Endpoint ID;
+                                                              ESP=ID Endpoint cliente;
+                                                              FIN=Asiakkaan PÑÑtepisteen Tunnus;
+                                                              FRA=ID point de communication client;
+                                                              NLD=Klant Eindpunt ID;
+                                                              NOR=Kunden sluttpunkt-ID;
+                                                              PLK=Identyfikator punktu ko‰cowego nabywcy;
+                                                              SVE=Kund Slutpunkt Id;
+                                                              PTG=ID do endpoint do cliente];
+                                                   Description=Buyer }
+    { 26  ;   ;Customer Endpoint Scheme;Text30    ;CaptionML=[DAN=Kundens slutpunktsskema;
+                                                              DEU=Debitor-Endpunkt-Schema;
+                                                              ENU=Customer Endpoint Scheme;
+                                                              ESP=Esquema del Endpoint del cliente;
+                                                              FIN=Asiakkaan PÑÑtepistejÑrjestelmÑ;
+                                                              FRA=Modäle de donnÇes de point de communication client;
+                                                              NLD=Klant Eindpunt Schema;
+                                                              NOR=Kunde sluttpunktskjema;
+                                                              PLK=Schemat punktu ko‰cowego nabywcy;
+                                                              SVE=Kund Slutpunktsschema;
+                                                              PTG=Esquema de endpoint do cliente] }
+    { 27  ;   ;Cust. Endpoint Scheme CodeList;Text30;
+                                                   CaptionML=[DAN=Kundens slutpunktsskemas kodeliste;
+                                                              DEU=Debitor-Endpunkt-Schemacode-Liste;
+                                                              ENU=Customer Endpoint Scheme Code List;
+                                                              ESP=Lista c¢digos esquema endpoint cliente;
+                                                              FIN=Asiakkaan PÑÑtepistejÑrjestelmÑn Koodiluettelo;
+                                                              FRA=Liste des codes du modäle de donnÇes du point de communication client;
+                                                              NLD=Lijst met Klant Eindpuntschemacodes;
+                                                              NOR=Kodeliste for kunde sluttpunktskjema;
+                                                              PLK=Lista kod¢w schematu punktu ko‰cowego nabywcy;
+                                                              SVE=Kodlista fîr kundslutpunktsschema;
+                                                              PTG=Lista de c¢digos do esquema de endpoint do cliente] }
+    { 28  ;   ;Cust. Network Profile ID;Integer   ;CaptionML=[DAN=Kundens netvërksprofil-ID;
+                                                              DEU=Debitor-Netzwerkprofil-ID;
+                                                              ENU=Customer Network Profile ID;
+                                                              ESP=ID perfil red cliente;
+                                                              FIN=Asiakasverkoston Profiilin Tunnus;
+                                                              FRA=ID profil rÇseau du client;
+                                                              NLD=Netwerkprofiel ID van de klant;
+                                                              NOR=Kunde nettverksprofil-ID;
+                                                              PLK=Identyfikator profilu sieciowego nabywcy;
+                                                              SVE=KundnÑtverksprofil-ID;
+                                                              PTG=ID do Perfil de rede do Cliente] }
+    { 30  ;   ;Payee Endpoint Id   ;Text40        ;CaptionML=[DAN=Betalingsmodtagerens slutpunkts-ID;
+                                                              DEU=ZahlungsempfÑnger-Endpunkt-ID;
+                                                              ENU=Payee Endpoint ID;
+                                                              ESP=Id. extremo beneficiario;
+                                                              FIN=Maksunsaajan PÑÑtepisteen Tunnus;
+                                                              FRA=Identifiant du point de communication bÇnÇficiaire;
+                                                              NLD=Begunstigde Eindpunt Id;
+                                                              NOR=Utbetalingsmottakers sluttpunkt-ID;
+                                                              PLK=Identyfikator punktu ko‰cowego odbiorcy pàatnoòci;
+                                                              SVE=Betalningsmottagarens slutpunkts-id;
+                                                              PTG=ID Endpoint Benefici†rio];
+                                                   Description=Payee }
+    { 31  ;   ;Payee Endpoint Scheme;Text30       ;CaptionML=[DAN=Betalingsmodtagerens slutpunktsskema;
+                                                              DEU=ZahlungsempfÑnger-Endpunkt-Schema;
+                                                              ENU=Payee Endpoint Scheme;
+                                                              ESP=Esquema extremo beneficiario;
+                                                              FIN=Maksunsaajan PÑÑtepistejÑrjestelmÑ;
+                                                              FRA=Modäle de donnÇes de point de contact bÇnÇficiaire;
+                                                              NLD=Eindpuntregeling Begunstigde;
+                                                              NOR=Betalingsmottakers sluttpunktskjema;
+                                                              PLK=Schemat punktu ko‰cowego odbiorcy pàatnoòci;
+                                                              SVE=Betalningsmottagarens slutpunkts-Id;
+                                                              PTG=Esquema de endpoint do benefici†rio] }
+    { 32  ;   ;Payee Endpoint Scheme CodeList;Text30;
+                                                   CaptionML=[DAN=Betalers slutpunktsskemas kodeliste;
+                                                              DEU=ZahlungsempfÑnger-Endpunkt-Schemacode-Liste;
+                                                              ENU=Payee Endpoint Scheme Code List;
+                                                              ESP=Lista c¢digos esquema endpoint beneficiario;
+                                                              FIN=Maksunsaajan PÑÑtepistejÑrjestelmÑn Koodiluettelo;
+                                                              FRA=Liste des codes du modäle de donnÇes du point de communication fournisseur;
+                                                              NLD=Eindpuntschemacodelijst van de Begunstigde;
+                                                              NOR=Kodeliste for betalingsmottakers sluttpunktordning;
+                                                              PLK=Lista kod¢w schematu punktu ko‰cowego odbiorcy pàatnoòci;
+                                                              SVE=Kodlista fîr betalningsmottagarens slutpunktsschema;
+                                                              PTG=Lista de c¢digos do esquema de endpoint do benefici†rio] }
+    { 50  ;   ;Response Reference ID;Text30       ;CaptionML=[DAN=Svarsreference-ID;
+                                                              DEU=Antwortreferenz-ID;
+                                                              ENU=Response Reference ID;
+                                                              ESP=ID referencia respuesta;
+                                                              FIN=Vastauksen Viitetunnus;
+                                                              FRA=ID rÇfÇrence de rÇponse;
+                                                              NLD=Respons Referentie-ID;
+                                                              NOR=Svareferanse-ID;
+                                                              PLK=Identyfikator odwoàania do odpowiedzi;
+                                                              SVE=Svarsreferens-ID;
+                                                              PTG=ID de referància de resposta] }
+    { 100 ;   ;Delivery Terms ID   ;Text30        ;CaptionML=[DAN=Leveringsbetingelses-id;
+                                                              DEU=Lieferbedingungen-ID;
+                                                              ENU=Delivery Terms ID;
+                                                              ESP=ID tÇrminos entrega;
+                                                              FIN=Toimitusehtojen ID;
+                                                              FRA=ID conditions livraison;
+                                                              NLD=Leveringsvoorwaarden-ID;
+                                                              NOR=LeveringsvilkÜr ID;
+                                                              PLK=Identyfikator warunk¢w dostawy;
+                                                              SVE=Leveransvillkor ID;
+                                                              PTG=ID dos termos de entrega] }
+    { 101 ;   ;Delivery Special Terms;Text80      ;CaptionML=[DAN=Specielle leveringsbetingelser;
+                                                              DEU=Liefer-Sonderbedingungen;
+                                                              ENU=Delivery Special Terms;
+                                                              ESP=Condiciones especiales de entrega;
+                                                              FIN=Toimituksen Erikoisehdot;
+                                                              FRA=Conditions particuliäres de livraison;
+                                                              NLD=Speciale Leveringsvoorwaarden;
+                                                              NOR=Spesielle leveringsbetingelser;
+                                                              PLK=Specjalne warunki dostawy;
+                                                              SVE=SÑrskilda leveransvillkor;
+                                                              PTG=Termos Especiais de Entrega] }
+    { 102 ;   ;Delivery Location ID;Text30        ;CaptionML=[DAN=Leveringssteds-id;
+                                                              DEU=Lieferort-ID;
+                                                              ENU=Delivery Location ID;
+                                                              ESP=ID lugar entrega;
+                                                              FIN=Toimituspaikan Tunnus;
+                                                              FRA=ID lieu livraison;
+                                                              NLD=Leveringslocatie-ID;
+                                                              NOR=Leveringssteds-ID;
+                                                              PLK=Identyfikator lokalizacji dostawy;
+                                                              SVE=Leverans Plats Id;
+                                                              PTG=ID do local de entrega] }
+    { 103 ;   ;Delivery Location ID Scheme;Text10 ;CaptionML=[DAN=Leveringssteds-id-skema;
+                                                              DEU=Lieferort-ID-Schema;
+                                                              ENU=Delivery Location ID Scheme;
+                                                              ESP=Esquema ID lugar entrega;
+                                                              FIN=Toimituspaikan TunnusjÑrjestelmÑ;
+                                                              FRA=ID du modäle de donnÇes du lieu de livraison;
+                                                              NLD=ID-schema voor Leveringslocatie;
+                                                              NOR=ID-skjema for leveringssted;
+                                                              PLK=Schemat identyfikacji lokalizacji dostawy;
+                                                              SVE=Leverans Plats Id Schema;
+                                                              PTG=Esquema de ID do local de entrega] }
+    { 110 ;   ;Actual Delivery Date;Date          ;CaptionML=[DAN=Faktisk leveringsdato;
+                                                              DEU=TatsÑchliches Lieferdatum;
+                                                              ENU=Actual Delivery Date;
+                                                              ESP=Fecha real entrega;
+                                                              FIN=Todellinen ToimituspÑivÑ;
+                                                              FRA=Date de livraison rÇelle;
+                                                              NLD=Werkelijke leverdatum;
+                                                              NOR=Faktisk leveringsdato;
+                                                              PLK=Rzeczywista data dostawy;
+                                                              SVE=Faktiskt leveransdatum;
+                                                              PTG=Data de entrega atual] }
+    { 111 ;   ;Latest Delivery Date;Date          ;CaptionML=[DAN=Seneste leveringsdato;
+                                                              DEU=SpÑtestes Lieferdatum;
+                                                              ENU=Latest Delivery Date;
+                                                              ESP=Ultima fecha entrega;
+                                                              FIN=Viimeisin ToimituspÑivÑ;
+                                                              FRA=Derniäre date de livraison;
+                                                              NLD=Uiterlijke leveringsdatum;
+                                                              NOR=Siste leveringsdato;
+                                                              PLK=Najp¢´niejsza data dostawy;
+                                                              SVE=Senaste leveransdatum;
+                                                              PTG=Èltima data de entrega] }
+    { 120 ;   ;Issue Date          ;Date          ;CaptionML=[DAN=Udstedelsesdato;
+                                                              DEU=Ausstellungsdatum;
+                                                              ENU=Issue Date;
+                                                              ESP=Fecha emisi¢n;
+                                                              FIN=Myîntîpvm;
+                                                              FRA=Date d'Çmission;
+                                                              NLD=Uitgiftedatum;
+                                                              NOR=Dato for utstedelse;
+                                                              PLK=Data wystawienia;
+                                                              SVE=UtfÑrdandedatum;
+                                                              PTG=Data de emiss∆o] }
+    { 121 ;   ;Issue Time          ;Time          ;CaptionML=[DAN=Udstedelsestid;
+                                                              DEU=Ausstellungszeit;
+                                                              ENU=Issue Time;
+                                                              ESP=Hora emisi¢n;
+                                                              FIN=Myîntî aika;
+                                                              FRA=Heure d'Çmission;
+                                                              NLD=Uitgiftetijd;
+                                                              NOR=Utstedelsestidspunkt;
+                                                              PLK=Godzina wystawienia;
+                                                              SVE=Utgivnings Tid;
+                                                              PTG=Hora de emiss∆o] }
+    { 123 ;   ;Due Date            ;Date          ;CaptionML=[DAN=Forfaldsdato;
+                                                              DEU=FÑlligkeitsdatum;
+                                                              ENU=Due Date;
+                                                              ESP=Fecha vencimiento;
+                                                              FIN=ErÑpÑivÑ;
+                                                              FRA=Date d'ÇchÇance;
+                                                              NLD=Vervaldatum;
+                                                              NOR=Forfallsdato;
+                                                              PLK=Termin realizacji;
+                                                              SVE=Fîrfallodatum;
+                                                              PTG=Data Vencimento] }
+    { 124 ;   ;Currency Code       ;Code20        ;TableRelation=Currency;
+                                                   CaptionML=[DAN=Valutakode;
+                                                              DEU=WÑhrungscode;
+                                                              ENU=Currency Code;
+                                                              ESP=C¢digo divisa;
+                                                              FIN=Valuutan koodi;
+                                                              FRA=Code devise;
+                                                              NLD=Valutacode;
+                                                              NOR=Valutakode;
+                                                              PLK=Kod waluty;
+                                                              SVE=Valutakod;
+                                                              PTG=C¢d. Divisa] }
+    { 125 ;   ;VAT Currency Code   ;Code20        ;CaptionML=[DAN=Momsvalutakode;
+                                                              DEU=MwSt.-WÑhrungscode;
+                                                              ENU=VAT Currency Code;
+                                                              ESP=C¢d. divisa IVA;
+                                                              FIN=ALV-Valuuttakoodi;
+                                                              FRA=Code devise TVA;
+                                                              NLD=BTW-valutacode;
+                                                              NOR=MVA valutakode;
+                                                              PLK=Kod waluty VAT;
+                                                              SVE=Moms Valuta Kod;
+                                                              PTG=C¢digo Divisa IVA] }
+    { 126 ;   ;Buyer Reference     ;Text50        ;CaptionML=[DAN=Kõberreference;
+                                                              DEU=KÑuferreferenz;
+                                                              ENU=Buyer Reference;
+                                                              ESP=Referencia comprador;
+                                                              FIN=Ostajan Viite;
+                                                              FRA=RÇfÇrence acheteur;
+                                                              NLD=Referentie Koper;
+                                                              NOR=Kjõperreferanse;
+                                                              PLK=Odwoàanie do kupuj•cego;
+                                                              SVE=Kîparreferens;
+                                                              PTG=Referància do comprador] }
+    { 127 ;   ;VAT Point Date      ;Date          ;CaptionML=[DAN=Momspligtsdato;
+                                                              DEU=MwSt.-Punkt-Datum;
+                                                              ENU=VAT Point Date;
+                                                              ESP=Fecha punto IVA;
+                                                              FIN=ALV-Pisteen PÑivÑmÑÑrÑ;
+                                                              FRA=Date point TVA;
+                                                              NLD=BTW-puntdatum;
+                                                              NOR=Momspliktsdato;
+                                                              PLK=Data punktu VAT;
+                                                              SVE=Moms Punkts Datum;
+                                                              PTG=Data do ponto de IVA] }
+    { 130 ;   ;Invoice Period Start;Date          ;CaptionML=[DAN=Fakturaperiode start;
+                                                              DEU=Fakt.-Interv. Anfang;
+                                                              ENU=Invoice Period Start;
+                                                              ESP=Inicio periodo factura;
+                                                              FIN=Laskukauden Alkaminen;
+                                                              FRA=DÇbut pÇriode facturation;
+                                                              NLD=Begin Factuurperiode;
+                                                              NOR=Fakturaperiode start;
+                                                              PLK=Pocz•tek okresu fakturowania;
+                                                              SVE=Fakturaperiod bîrjar;
+                                                              PTG=In°cio do per°odo da fatura] }
+    { 131 ;   ;Invoice Period Start Time;Time     ;CaptionML=[DAN=Fakturaperiode starttid;
+                                                              DEU=Fakt.-Interv. Anfang Zeit;
+                                                              ENU=Invoice Period Start Time;
+                                                              ESP=Hora inicio periodo factura;
+                                                              FIN=Laskukauden Alkamisaika;
+                                                              FRA=Heure dÇbut pÇriode de facturation;
+                                                              NLD=Begintijd factuurperiode;
+                                                              NOR=Fakturaperiode starttid;
+                                                              PLK=Godzina pocz•tkowa okresu fakturowania;
+                                                              SVE=Starttid fîr fakturaperiod;
+                                                              PTG=Hora de in°cio do per°odo da fatura] }
+    { 132 ;   ;Invoice Period End  ;Date          ;CaptionML=[DAN=Fakturaperiode slut;
+                                                              DEU=Fakt.-Interv. Ende;
+                                                              ENU=Invoice Period End;
+                                                              ESP=Fin periodo factura;
+                                                              FIN=Laskukauden PÑÑttyminen;
+                                                              FRA=Fin pÇriode facturation;
+                                                              NLD=Einde Factuurperiode;
+                                                              NOR=Slutt pÜ fakturaperiode;
+                                                              PLK=Koniec okresu fakturowania;
+                                                              SVE=Fakturaperiod slutar;
+                                                              PTG=Fim do per°odo da fatura] }
+    { 133 ;   ;Invoice Period End Time;Time       ;CaptionML=[DAN=Fakturaperiode sluttid;
+                                                              DEU=Fakt.-Interv. Ende Zeit;
+                                                              ENU=Invoice Period End Time;
+                                                              ESP=Hora fin periodo factura;
+                                                              FIN=Laskukauden PÑÑttymisaika;
+                                                              FRA=Heure fin pÇriode de facturation;
+                                                              NLD=Einde Factuurperiode;
+                                                              NOR=Fakturaperiode sluttid;
+                                                              PLK=Godzina ko‰cowa okresu fakturowania;
+                                                              SVE=Sluttid fîr fakturaperiod;
+                                                              PTG=Hora de tÇrmino do per°odo da fatura] }
+    { 134 ;   ;Invoice Period Code ;Code10        ;CaptionML=[DAN=Fakturaperiodekode;
+                                                              DEU=Fakt.-Interv. Code;
+                                                              ENU=Invoice Period Code;
+                                                              ESP=C¢digo periodo factura;
+                                                              FIN=Laskutusjakson Koodi;
+                                                              FRA=Code pÇriode facturation;
+                                                              NLD=Factuurperiode Code;
+                                                              NOR=Fakturaperiodekode;
+                                                              PLK=Kod okresu fakturowania;
+                                                              SVE=Faktureringsperiod Kod;
+                                                              PTG=C¢digo do per°odo da fatura];
+                                                   Description=UNCL2005 subset PEPPOL }
+    { 135 ;   ;Invoice Period Description;Text250 ;CaptionML=[DAN=Fakturaperiode beskrivelse;
+                                                              DEU=Beschreibung des Rechnungszeitraums;
+                                                              ENU=Invoice Period Description;
+                                                              ESP=Descripci¢n per°odo factura;
+                                                              FIN=Laskujakson Kuvaus;
+                                                              FRA=Description pÇriode de facturation;
+                                                              NLD=Beschrijving factuurperiode;
+                                                              NOR=Fakturaperiode beskrivelse;
+                                                              PLK=Opis okresu fakturowania;
+                                                              SVE=Beskrivning av fakturaperiod;
+                                                              PTG=Descriá∆o do per°odo da fatura] }
+    { 140 ;   ;Document Type Code  ;Code20        ;CaptionML=[DAN=Dokumenttypekode;
+                                                              DEU=Belegartcode;
+                                                              ENU=Document Type Code;
+                                                              ESP=C¢digo tipo documento;
+                                                              FIN=Asiakirjan Tyypin Koodi;
+                                                              FRA=Code type document;
+                                                              NLD=Documenttypecode;
+                                                              NOR=Dokumenttypekode;
+                                                              PLK=Kod typu dokumentu;
+                                                              SVE=Dokument Typ Kod;
+                                                              PTG=C¢digo do tipo de documento];
+                                                   Description=UNCL1001 subset PEPPOL }
+    { 141 ;   ;Document Type List ID;Text50       ;CaptionML=[DAN=Dokumenttype liste-ID;
+                                                              DEU=Belegartlisten-ID;
+                                                              ENU=Document Type List ID;
+                                                              ESP=Id. lista tipo documento;
+                                                              FIN=Asiakirjatyypin Luettelotunnus;
+                                                              FRA=ID liste de types de document;
+                                                              NLD=Document Type Lijst ID;
+                                                              NOR=Dokumenttype liste-ID;
+                                                              PLK=Identyfikator listy typ¢w dokument¢w;
+                                                              SVE=ID fîr dokumenttyplista;
+                                                              PTG=ID da lista de tipos de documentos] }
+    { 142 ;   ;Document Type List Agency ID;Text30;CaptionML=[DAN=Dokumenttypeliste agentur;
+                                                              DEU=Belegartlistenagentur;
+                                                              ENU=Document Type List Agency;
+                                                              ESP=Agencia lista tipo documento;
+                                                              FIN=Asiakirjatyypin Luetteloagentuuri;
+                                                              FRA=Agence de liste des types de documents;
+                                                              NLD=Document Type Lijst Instantie;
+                                                              NOR=Dokumenttypeliste agentur;
+                                                              PLK=Lista typ¢w dokument¢w dla agencji;
+                                                              SVE=Dokumenttyp ListbyrÜ;
+                                                              PTG=Agància de lista de tipos de documentos] }
+    { 150 ;   ;Customer Order No.  ;Text35        ;CaptionML=[DAN=Kõbers ordrenr.;
+                                                              DEU=KÑufer-Bestellnr.;
+                                                              ENU=Buyer Order No.;
+                                                              ESP=Nß pedido comprador;
+                                                              FIN=Ostajan Tilausnro.;
+                                                              FRA=N¯ commande acheteur;
+                                                              NLD=Order Nr. Koper;
+                                                              NOR=Kjõpers bestillingsnr.;
+                                                              PLK=Nr zam¢wienia kupuj•cego;
+                                                              SVE=Kîparens ordernr.;
+                                                              PTG=N£mero da encomenda do comprador];
+                                                   Description=OrderReference ID }
+    { 151 ;   ;Vendor Order No.    ;Text30        ;CaptionML=[DAN=Sëlgers ordrenr.;
+                                                              DEU=VerkÑufer-Bestellnr.;
+                                                              ENU=Seller Order No.;
+                                                              ESP=Nß pedido Proveedor;
+                                                              FIN=MyyjÑn Tilausnro.;
+                                                              FRA=N¯ commande vendeur;
+                                                              NLD=Verkoper Order Nr.;
+                                                              NOR=Selger bestillingsnr.;
+                                                              PLK=Nr zam¢wienia sprzedawcy;
+                                                              SVE=SÑljarens ordernr.;
+                                                              PTG=N£mero da encomenda do vendedor];
+                                                   Description=OrderReference SalesOrderID }
+    { 152 ;   ;Preceding Invoice No.;Text30       ;CaptionML=[DAN=ForegÜende fakturanr.;
+                                                              DEU=Vorhergehende Rechnungsnr.;
+                                                              ENU=Preceding Invoice No.;
+                                                              ESP=Nß factura anterior;
+                                                              FIN=Edellinen Laskun Nro.;
+                                                              FRA=N¯ facture prÇcÇdente;
+                                                              NLD=Voorafgaand Factuur Nr.;
+                                                              NOR=ForegÜende faktura nr.;
+                                                              PLK=Nr poprzedniej faktury;
+                                                              SVE=FîregÜende faktura nr.;
+                                                              PTG=Nß Fatura anterior];
+                                                   Description=InvoiceDocumentReference ID }
+    { 153 ;   ;Preceding Invoice Issue Date;Date  ;CaptionML=[DAN=ForegÜende fakturas udstedelsesdato;
+                                                              DEU=Vorhergehendes Rechnungsausstellungsdatum;
+                                                              ENU=Preceding Invoice Issue Date;
+                                                              ESP=Fecha emisi¢n factura anterior;
+                                                              FIN=Edellinen Laskun PÑivÑys;
+                                                              FRA=Date d'Çmission facture prÇcÇdente;
+                                                              NLD=Voorafgaande Factuur Datum;
+                                                              NOR=ForutgÜende fakturautstedelsesdato;
+                                                              PLK=Data wystawienia poprzedniej faktury;
+                                                              SVE=FîregÜende fakturautfÑrdandedatum;
+                                                              PTG=Data de emiss∆o de Fatura anterior];
+                                                   Description=InvoiceDocumentReference Issue Date }
+    { 154 ;   ;Shipment Document No.;Text30       ;CaptionML=[DAN=Forsendelsesdokumentnr.;
+                                                              DEU=Versanddokumentnr.;
+                                                              ENU=Shipment Document No.;
+                                                              ESP=Nß documento env°o;
+                                                              FIN=LÑhetysasiakirja Nro.;
+                                                              FRA=N¯ document d'expÇdition;
+                                                              NLD=Verzend Document Nr.;
+                                                              NOR=Leveransedokumentnr.;
+                                                              PLK=Nr dokumentu wydania;
+                                                              SVE=Leveransdokument nr.;
+                                                              PTG=Guia de Remessa N.ß] }
+    { 155 ;   ;Receipt Document No.;Text30        ;CaptionML=[DAN=Modtagelsesdokumentnr.;
+                                                              DEU=Empfangsdokumentnr.;
+                                                              ENU=Receipt Document No.;
+                                                              ESP=Nß documento recibo;
+                                                              FIN=Vastaanottoasiakirjan Nro.;
+                                                              FRA=N¯ document rÇception;
+                                                              NLD=Ontvangstdocument Nr.;
+                                                              NOR=Mottak dokumentnr.;
+                                                              PLK=Nr dokumentu przyj©cia;
+                                                              SVE=Kvittodokument nr.;
+                                                              PTG=Documento de recebimento nß.] }
+    { 156 ;   ;Contract No.        ;Text30        ;CaptionML=[DAN=Kontraktnr.;
+                                                              DEU=Vertragsnr.;
+                                                              ENU=Contract No.;
+                                                              ESP=Nß contrato;
+                                                              FIN=Sopimus Nro.;
+                                                              FRA=N¯ contrat;
+                                                              NLD=Contract Nr.;
+                                                              NOR=Kontraktnr.;
+                                                              PLK=Nr umowy;
+                                                              SVE=Kontraktsnr;
+                                                              PTG=Nß Contrato] }
+    { 157 ;   ;Project No.         ;Text30        ;CaptionML=[DAN=Projektnr.;
+                                                              DEU=Projekt Nr.;
+                                                              ENU=Project No.;
+                                                              ESP=Nß proyecto;
+                                                              FIN=Projekti Nro.;
+                                                              FRA=N¯ projet;
+                                                              NLD=Project Nr.;
+                                                              NOR=Prosjekt nr.;
+                                                              PLK=Nr projektu;
+                                                              SVE=Projektnr.;
+                                                              PTG=Projeto N.ß] }
+    { 158 ;   ;Originator Document No.;Text30     ;CaptionML=[DAN=Ophavsmands dokumentnr.;
+                                                              DEU=Urheberdokumentnr.;
+                                                              ENU=Originator Document No.;
+                                                              ESP=Nß documento origen;
+                                                              FIN=AlkuperÑisen Asiakirjan Nro.;
+                                                              FRA=N¯ document d'origine;
+                                                              NLD=Oorspronkelijk Document Nr.;
+                                                              NOR=Opphavsmanndokument nr.;
+                                                              PLK=Pierwotny numer dokumentu;
+                                                              SVE=Ursprungligt dokumentnr;
+                                                              PTG=Nß Documento origem] }
+    { 160 ;   ;Payment Terms Note  ;Text250       ;CaptionML=[DAN=Betalingsbetingelsesnote;
+                                                              DEU=Zlg.-Bedingungsnotiz;
+                                                              ENU=Payment Terms Note;
+                                                              ESP=Nota tÇrminos de pago;
+                                                              FIN=Maksuehdon Huomautus;
+                                                              FRA=Remarque conditions de paiement;
+                                                              NLD=Betalingsvoorwaarden Opmerking;
+                                                              NOR=Merknad om betalingsbetingelser;
+                                                              PLK=Notatka do warunk¢w pàatnoòci;
+                                                              SVE=Betalningsvillkorsanteckning;
+                                                              PTG=Nota Termos Pagamento] }
+    { 161 ;   ;Customer Account No ;Text30        ;CaptionML=[DAN=Kundens kontonr.;
+                                                              DEU=Debitor Konto-Nr.;
+                                                              ENU=Customer Account No.;
+                                                              ESP=Nß cuenta cliente;
+                                                              FIN=Asiakastilin Nro.;
+                                                              FRA=N¯ compte client;
+                                                              NLD=Klant Account Nr.;
+                                                              NOR=Kundens kontonr.;
+                                                              PLK=Nr konta nabywcy;
+                                                              SVE=Kund Konto Nr.;
+                                                              PTG=N.ß Conta de Cliente] }
+    { 162 ;   ;Customer Account No. Code;Text30   ;CaptionML=[DAN=Kundens kontonr kode;
+                                                              DEU=Debitor Konto-Nr.-Code;
+                                                              ENU=Customer Account No. Code;
+                                                              ESP=C¢digo Nß cuenta cliente;
+                                                              FIN=Asiakastilin Numerokoodi;
+                                                              FRA=Code N¯ de compte client;
+                                                              NLD=Klant Account Nr. Code;
+                                                              NOR=Kunden kontonr. kode;
+                                                              PLK=Kod numeru konta nabywcy;
+                                                              SVE=Kundkontonummer Kod;
+                                                              PTG=C¢digo N.ß Conta de Cliente] }
+    { 180 ;   ;Order Reference UUID;GUID          ;CaptionML=[DAN=Unik ID for ordrereference;
+                                                              DEU=Eindeutige Kennung der Bestellreferenz;
+                                                              ENU=Order Reference unique identifier;
+                                                              ESP=Identificaci¢n £nica referencia pedido;
+                                                              FIN=Tilausviitteen yksilîllinen tunniste;
+                                                              FRA=Identifiant unique de la rÇfÇrence de commande;
+                                                              NLD=Unieke Order Referentie ID;
+                                                              NOR=Unik identifikator for ordrereferanse;
+                                                              PLK=Unikatowy identyfikator odwoàania do zam¢wienia;
+                                                              SVE=BestÑllningsreferens unik identifierare;
+                                                              PTG=Identificador exclusivo de referància da Encomenda] }
+    { 181 ;   ;Order Reference Issue Date;Date    ;CaptionML=[DAN=Udstedelsesdato for ordrereference;
+                                                              DEU=Ausstellungsdatum der Bestellreferenz;
+                                                              ENU=Order Reference Issue Date;
+                                                              ESP=Fecha emisi¢n referencia pedido;
+                                                              FIN=Tilauksen ViitejulkaisupÑivÑmÑÑrÑ;
+                                                              FRA=Date d'Çmission de la rÇfÇrence de commande;
+                                                              NLD=Order Referentie Uitgiftedatum;
+                                                              NOR=Bestillingsreferanse utstedelsesdato;
+                                                              PLK=Data wygenerowania odwoàania do zam¢wienia;
+                                                              SVE=BestÑllningsreferens utfÑrdandedatum;
+                                                              PTG=Data de emiss∆o referància pedido] }
+    { 200 ;   ;Line Amount Net     ;Decimal       ;CaptionML=[DAN=Netto linjebelõb;
+                                                              DEU=Netto Zeilenbetrag;
+                                                              ENU=Line Amount Net;
+                                                              ESP=Neto importe l°nea;
+                                                              FIN=RivimÑÑrÑ Netto;
+                                                              FRA=Montant ligne net;
+                                                              NLD=Regelbedrag Net;
+                                                              NOR=Linjebelõp netto;
+                                                              PLK=Kwota netto wiersza;
+                                                              SVE=Radbelopp Netto;
+                                                              PTG=Valor l°quido da linha];
+                                                   Description=Sum of all Invoice line net amounts in the Invoice. }
+    { 201 ;   ;Amount              ;Decimal       ;CaptionML=[DAN=Belõb;
+                                                              DEU=Betrag;
+                                                              ENU=Amount;
+                                                              ESP=Importe;
+                                                              FIN=Summa;
+                                                              FRA=Montant;
+                                                              NLD=Bedrag;
+                                                              NOR=Belõp;
+                                                              PLK=Kwota;
+                                                              SVE=Belopp;
+                                                              PTG=Valor];
+                                                   Description=The total amount of the Invoice without VAT. }
+    { 202 ;   ;Amount Incl. VAT    ;Decimal       ;CaptionML=[DAN=Belõb inkl. moms;
+                                                              DEU=Betrag inkl. MwSt.;
+                                                              ENU=Amount Incl. VAT;
+                                                              ESP=Importe IVA incl.;
+                                                              FIN=Summa sis. ALV:n;
+                                                              FRA=Montant TTC;
+                                                              NLD=Bedrag incl. btw;
+                                                              NOR=Belõp inkl. mva.;
+                                                              PLK=Kwota z VAT;
+                                                              SVE=Belopp inkl. moms;
+                                                              PTG=Valor Incl. IVA];
+                                                   Description=The total amount of the Invoice with VAT. }
+    { 203 ;   ;Discount Amount     ;Decimal       ;CaptionML=[DAN=Rabatbelõb;
+                                                              DEU=Rabattbetrag;
+                                                              ENU=Discount Amount;
+                                                              ESP=Importe descuento;
+                                                              FIN=Alennussumma;
+                                                              FRA=Montant remise;
+                                                              NLD=Kortingsbedrag;
+                                                              NOR=Rabattbelõp;
+                                                              PLK=Kwota rabatu;
+                                                              SVE=Rabattbelopp;
+                                                              PTG=Valor Desconto];
+                                                   Description=Sum of all allowances on document level in the Invoice. }
+    { 204 ;   ;Charge Amount       ;Decimal       ;CaptionML=[DAN=Afgiftsbelõb;
+                                                              DEU=Belastungsbetrag;
+                                                              ENU=Charge Amount;
+                                                              ESP=Importe cargo;
+                                                              FIN=Veloituksen MÑÑrÑ;
+                                                              FRA=Montant frais;
+                                                              NLD=Belast Bedrag;
+                                                              NOR=Gebyrbelõp;
+                                                              PLK=Kwota kosztu;
+                                                              SVE=Debiteringsbelopp;
+                                                              PTG=Valor Portes];
+                                                   Description=Sum of all charges on document level in the Invoice. }
+    { 205 ;   ;Prepaid Amount      ;Decimal       ;CaptionML=[DAN=Forudbetalt belõb;
+                                                              DEU=Vorausbezahlter Betrag;
+                                                              ENU=Prepaid Amount;
+                                                              ESP=Importe prepagado;
+                                                              FIN=Ennakkomaksun Summa;
+                                                              FRA=Montant prÇpayÇ;
+                                                              NLD=Vooruitbetaald Bedrag;
+                                                              NOR=ForhÜndsbetalt belõp;
+                                                              PLK=Kwota zaliczki;
+                                                              SVE=Fîrbetalt belopp;
+                                                              PTG=Valor PrÇ-Pago];
+                                                   Description=The sum of amounts which have been paid in advance. }
+    { 206 ;   ;Rounding Amount     ;Decimal       ;CaptionML=[DAN=ùreafrunding;
+                                                              DEU=Rundungsbetrag;
+                                                              ENU=Rounding Amount;
+                                                              ESP=Importe redondeo;
+                                                              FIN=Pyîristyssumma;
+                                                              FRA=Montant arrondi;
+                                                              NLD=Afrondingsbedrag;
+                                                              NOR=ùreavrundingsbelõp;
+                                                              PLK=Kwota zaokr•glenia;
+                                                              SVE=Avrundningsbelopp;
+                                                              PTG=Valor Arredondamento];
+                                                   Description=The amount to be added to the invoice total to round the amount to be paid. }
+    { 207 ;   ;Payable Amount      ;Decimal       ;CaptionML=[DAN=Belõb at betale;
+                                                              DEU=Zahlungsbetrag;
+                                                              ENU=Payable Amount;
+                                                              ESP=Importe pagable;
+                                                              FIN=Maksettava Summa;
+                                                              FRA=Montant payable;
+                                                              NLD=Te betalen bedrag;
+                                                              NOR=Belõp Ü betale;
+                                                              PLK=Kwota do zapàaty;
+                                                              SVE=Betalbart belopp;
+                                                              PTG=Valor a pagar];
+                                                   Description=The outstanding amount that is requested to be paid. }
+    { 208 ;   ;VAT Amount          ;Decimal       ;CaptionML=[DAN=Momsbelõb;
+                                                              DEU=MwSt.-Betrag;
+                                                              ENU=VAT Amount;
+                                                              ESP=Importe IVA;
+                                                              FIN=ALV-summa;
+                                                              FRA=Montant TVA;
+                                                              NLD=Btw-bedrag;
+                                                              NOR=Mva-belõp;
+                                                              PLK=Kwota VAT;
+                                                              SVE=Momsbelopp;
+                                                              PTG=Valor IVA];
+                                                   Description=The total VAT amount for the Invoice or the VAT total amount in document Currenty }
+    { 209 ;   ;VAT Amount (VAT Currency);Decimal  ;CaptionML=[@@@=VAT Amount in the VAT Currency;
+                                                              DAN=Momsbelõb (momsvaluta);
+                                                              DEU=MwSt.-Betrag (MwSt.-WÑhrung);
+                                                              ENU=VAT Amount (VAT Currency);
+                                                              ESP=Importe IVA (moneda);
+                                                              FIN=ALV-Summa (ALV-Valuutta);
+                                                              FRA=Montant TVA (devise TVA);
+                                                              NLD=BTW Bedrag (BTW Valuta);
+                                                              NOR=MVA-belõp (momsvaluta);
+                                                              PLK=Kwota VAT (waluta VAT);
+                                                              SVE=Momsbelopp (momsvaluta);
+                                                              PTG=Valor do IVA (divisa do IVA)];
+                                                   Description=The totla VAT amount for the Invoice or the VAT total amount in the VAT Currency Code }
+    { 300 ;   ;No. Series          ;Code20        ;TableRelation="No. Series";
+                                                   CaptionML=[DAN=Nummerserie;
+                                                              DEU=Nummernserie;
+                                                              ENU=No. Series;
+                                                              ESP=Nos. serie;
+                                                              FIN=Nrosarja;
+                                                              FRA=Souches de n¯;
+                                                              NLD=Nr.-reeksen;
+                                                              NOR=Nr.serie;
+                                                              PLK=Seria numeracji;
+                                                              SVE=Nummerserie;
+                                                              PTG=Nß SÇries];
+                                                   Editable=No }
+    { 301 ;   ;UUID                ;GUID          ;CaptionML=[DAN=UUID;
+                                                              DEU=UUID;
+                                                              ENU=UUID;
+                                                              ESP=UUID;
+                                                              FIN=UUID;
+                                                              FRA=UUID;
+                                                              NLD=UUID;
+                                                              NOR=UUID;
+                                                              PLK=UUID;
+                                                              SVE=UUID;
+                                                              PTG=UUID] }
+    { 302 ;   ;Original Invoice    ;Boolean       ;CaptionML=[DAN=Oprindelig faktura;
+                                                              DEU=Originalrechnung;
+                                                              ENU=Original Invoice;
+                                                              ESP=Factura original;
+                                                              FIN=AlkuperÑinen Lasku;
+                                                              FRA=Facture originale;
+                                                              NLD=Originele Factuur;
+                                                              NOR=Original faktura;
+                                                              PLK=Oryginalna faktura;
+                                                              SVE=Originalfaktura;
+                                                              PTG=Fatura Original] }
+    { 303 ;   ;Number of Lines     ;Integer       ;CaptionML=[DAN=Antal af Linjer;
+                                                              DEU=Anzahl der Zeilen;
+                                                              ENU=Number of Lines;
+                                                              ESP=N£mero de l°neas;
+                                                              FIN=Rivien LukumÑÑrÑ;
+                                                              FRA=Nombre de lignes;
+                                                              NLD=Aantal regels;
+                                                              NOR=Antall linjer;
+                                                              PLK=Liczba wierszy;
+                                                              SVE=Antal rader;
+                                                              PTG=N£mero de Linhas] }
+    { 400 ;   ;Business Record ID  ;RecordID      ;CaptionML=[DAN=Forretningspost-ID;
+                                                              DEU=GeschÑftsdatensatz-ID;
+                                                              ENU=Business Record ID;
+                                                              ESP=ID registro negocio;
+                                                              FIN=Yritystietotunnus;
+                                                              FRA=ID enregistrement;
+                                                              NLD=Bedrijfsrecord-ID;
+                                                              NOR=Business Record ID;
+                                                              PLK=Identyfikator rekordu biznesowego;
+                                                              SVE=Business Record ID;
+                                                              PTG=ID do registro neg¢cio];
+                                                   Description=Record ID of Business Document }
+    { 500 ;   ;Type Filter         ;Integer       ;CaptionML=[DAN=Typefilter;
+                                                              DEU=Artenfilter;
+                                                              ENU=Type Filter;
+                                                              ESP=Filtro tipo;
+                                                              FIN=Tyyppisuodatus;
+                                                              FRA=Filtre type;
+                                                              NLD=Type Filter;
+                                                              NOR=Typefilter;
+                                                              PLK=Filtr typu;
+                                                              SVE=Filtertyp;
+                                                              PTG=Filtro Tipo] }
+    { 700 ;   ;Network Name        ;Text30        ;CaptionML=[DAN=Netvërksnavn;
+                                                              DEU=Netzwerkname;
+                                                              ENU=Network Name;
+                                                              ESP=Nombre de red;
+                                                              FIN=Verkon nimi;
+                                                              FRA=Nom rÇseau;
+                                                              NLD=Netwerknaam;
+                                                              NOR=Nettverksnavn;
+                                                              PLK=Nazwa sieci;
+                                                              SVE=NÑtverksnamn;
+                                                              PTG=Nome da rede] }
+    { 701 ;   ;Network Profile     ;Integer       ;CaptionML=[DAN=Netvërksprofil;
+                                                              DEU=Netzwerkprofil;
+                                                              ENU=Network Profile;
+                                                              ESP=Perfil de red;
+                                                              FIN=Verkkoprofiili;
+                                                              FRA=Profil rÇseau;
+                                                              NLD=Netwerkprofiel;
+                                                              NOR=Nettverksprofil;
+                                                              PLK=Profil sieci;
+                                                              SVE=NÑtverksprofil;
+                                                              PTG=Perfil Rede] }
+    { 702 ;   ;Participation GUID  ;GUID          ;CaptionML=[DAN=Deltagelse GUID;
+                                                              DEU=Teilnahme GUID;
+                                                              ENU=Participation GUID;
+                                                              ESP=GUID participaci¢n;
+                                                              FIN=Osallistuminen GUID;
+                                                              FRA=Participation GUID;
+                                                              NLD=Deelname-GUID;
+                                                              NOR=Deltakelse GUID;
+                                                              PLK=Identyfikator GUID uczestnictwa;
+                                                              SVE=Deltagande GUID;
+                                                              PTG=GUID participaá∆o] }
+    { 703 ;   ;CDN GUID            ;GUID          ;CaptionML=[DAN=CDN GUID;
+                                                              DEU=CDN-GUID;
+                                                              ENU=CDN GUID;
+                                                              ESP=CDN GUID;
+                                                              FIN=CDN GUID;
+                                                              FRA=GUID CDN;
+                                                              NLD=CDN-GUID;
+                                                              NOR=CDN GUID;
+                                                              PLK=CDN GUID;
+                                                              SVE=CDN GUID;
+                                                              PTG=GUID CDN] }
+    { 704 ;   ;Profile ID          ;Text250       ;CaptionML=[DAN=Profil-id;
+                                                              DEU=Profil-ID;
+                                                              ENU=Profile ID;
+                                                              ESP=ID de perfil;
+                                                              FIN=Profiilin Tunnus;
+                                                              FRA=ID profil;
+                                                              NLD=Profiel ID;
+                                                              NOR=Profil ID;
+                                                              PLK=Identyfikator profilu;
+                                                              SVE=Profil-ID;
+                                                              PTG=ID do Perfil] }
+    { 710 ;   ;Created at          ;DateTime      ;CaptionML=[DAN=Oprettet;
+                                                              DEU=Erstellt;
+                                                              ENU=Created;
+                                                              ESP=Creado;
+                                                              FIN=Luotu;
+                                                              FRA=CrÇÇ;
+                                                              NLD=Gemaakt;
+                                                              NOR=Opprettet;
+                                                              PLK=Utworzono;
+                                                              SVE=Skapad;
+                                                              PTG=Criado] }
+    { 711 ;   ;Updated at          ;DateTime      ;CaptionML=[DAN=Opdateret;
+                                                              DEU=Aktualisiert;
+                                                              ENU=Updated;
+                                                              ESP=Actualizado;
+                                                              FIN=PÑivitetty;
+                                                              FRA=Mis Ö jour;
+                                                              NLD=Bijgewerkt;
+                                                              NOR=Oppdatert;
+                                                              PLK=Zaktualizowano;
+                                                              SVE=Uppdaterad;
+                                                              PTG=Atualizado] }
+  }
+  KEYS
+  {
+    {    ;Type,No.                                ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    LOCAL PROCEDURE DeleteRelatedRecords@6086221();
+    VAR
+      eBillingLine@6086228 : Record 6225511;
+      PartyInformation@6086227 : Record 6225530;
+      PartyIdentification@6086226 : Record 6225531;
+      PartyTaxScheme@6086225 : Record 6225532;
+      AllowanceCharge@1000 : Record 6225533;
+      PaymentMeans@6086224 : Record 6225534;
+      VATSpecification@6086223 : Record 6225542;
+      DocumentNote@6086222 : Record 6225536;
+      CommodityClassif@6086221 : Record 6225537;
+      AdditionalProperty@6086220 : Record 6225538;
+      AdditionalDocRef@1002 : Record 6225539;
+      BillingReference@1001 : Record 6225540;
+    BEGIN
+      eBillingLine.SETRANGE("Document Type",Rec.Type);
+      eBillingLine.SETRANGE("Document No.",Rec."No.");
+      eBillingLine.DELETEALL(TRUE);
+
+      PartyInformation.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      PartyInformation.SETRANGE("Header Type",Rec.Type);
+      PartyInformation.SETRANGE("Document No.",Rec."No.");
+      PartyInformation.DELETEALL(TRUE);
+
+      PartyIdentification.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      PartyIdentification.SETRANGE("Header Type",Rec.Type);
+      PartyIdentification.SETRANGE("Document No.",Rec."No.");
+      PartyIdentification.DELETEALL(TRUE);
+
+      PartyTaxScheme.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      PartyTaxScheme.SETRANGE("Header Type",Rec.Type);
+      PartyTaxScheme.SETRANGE("Document No.",Rec."No.");
+      PartyTaxScheme.DELETEALL(TRUE);
+
+      AllowanceCharge.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      AllowanceCharge.SETRANGE("Header Type",Rec.Type);
+      AllowanceCharge.SETRANGE("Document No.",Rec."No.");
+      AllowanceCharge.DELETEALL(TRUE);
+
+      PaymentMeans.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      PaymentMeans.SETRANGE("Header Type",Rec.Type);
+      PaymentMeans.SETRANGE("Document No.",Rec."No.");
+      PaymentMeans.DELETEALL(TRUE);
+
+      VATSpecification.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      VATSpecification.SETRANGE("Header Type",Rec.Type);
+      VATSpecification.SETRANGE("Document No.",Rec."No.");
+      VATSpecification.DELETEALL(TRUE);
+
+      DocumentNote.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      DocumentNote.SETRANGE("Header Type",Rec.Type);
+      DocumentNote.SETRANGE("Document No.",Rec."No.");
+      DocumentNote.DELETEALL(TRUE);
+
+      CommodityClassif.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      CommodityClassif.SETRANGE("Header Type",Rec.Type);
+      CommodityClassif.SETRANGE("Document No.",Rec."No.");
+      CommodityClassif.DELETEALL(TRUE);
+
+      AdditionalProperty.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      AdditionalProperty.SETRANGE("Header Type",Rec.Type);
+      AdditionalProperty.SETRANGE("Document No.",Rec."No.");
+      AdditionalProperty.DELETEALL(TRUE);
+
+      AdditionalDocRef.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      AdditionalDocRef.SETRANGE("Header Type",Rec.Type);
+      AdditionalDocRef.SETRANGE("Document No.",Rec."No.");
+      AdditionalDocRef.DELETEALL(TRUE);
+
+      BillingReference.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
+      BillingReference.SETRANGE("Header Type",Rec.Type);
+      BillingReference.SETRANGE("Document No.",Rec."No.");
+      BillingReference.DELETEALL(TRUE);
+    END;
+
+    PROCEDURE HandleLineAmounts@1();
+    VAR
+      eBillingLine@1000 : Record 6225511;
+    BEGIN
+      eBillingLine.SETRANGE("Document Type",Type);
+      eBillingLine.SETRANGE("Document No.","No.");
+      IF NOT eBillingLine.FINDSET() THEN
+        EXIT;
+      REPEAT
+        eBillingLine.UpdateAmounts();
+      UNTIL eBillingLine.NEXT = 0;
+    END;
+
+    PROCEDURE OpenXmlFile@2();
+    VAR
+      Document@1000 : Record 6086229;
+      Handled@1001 : Boolean;
+    BEGIN
+      OnBeforeOpenXmlFile(Rec,Handled);
+      IF Handled THEN
+        EXIT;
+      IF Document.FindDocumentByGUID("CDN GUID") THEN
+        Document.OpenXmlFile();
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeOpenXmlFile@3(eBillingHeader@1000 : Record 6225510;VAR Handled@1001 : Boolean);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,37 @@
+OBJECT Codeunit 6225523 CTS-CDN Upd. eDoc. Rec. Capab.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-08-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    TableNo=472;
+    OnRun=VAR
+            TelemetryLogging@6085575 : Codeunit 6192808;
+            TelemetryDimensions@6085574 : Codeunit 6192809;
+            ParticipCacheMgt@1000 : Codeunit 6225522;
+          BEGIN
+            TelemetryLogging.StartLogProcedure();
+
+            ParticipCacheMgt.SetSuppressError(TRUE);
+            ParticipCacheMgt.UpdateCache();
+
+            TelemetryDimensions.Add('ObjectTypeToRun',FORMAT(Rec."Object Type to Run"));
+            TelemetryDimensions.Add('ObjectIdToRun',FORMAT(Rec."Object ID to Run"));
+            TelemetryLogging.EndLogProcedure('1018',JobCompletedTxt,'eDocuments',TelemetryDimensions);
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      JobCompletedTxt@6085573 : TextConst '@@@={Locked};ENU=eDocuments document update completed.';
+
+    BEGIN
+    END.
+  }
+}
+

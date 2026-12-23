@@ -1,0 +1,133 @@
+OBJECT Codeunit 6225511 CTS-CDN eDoc.Table Ref. Helper
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-07-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE EvaluateFieldRef@15(ToFieldRef@1000 : FieldRef;FromXmlNode@1008 : Codeunit 6192821) : Boolean;
+    VAR
+      DummyInteger@1002 : Integer;
+      DummyDecimal@1003 : Decimal;
+      DummyBoolean@1004 : Boolean;
+      DummyDate@1005 : Date;
+      DummyTime@1006 : Time;
+      DummyDateTime@1007 : DateTime;
+      DummyBigInteger@1009 : BigInteger;
+      DummyGUID@1010 : GUID;
+      DummyRecordID@1011 : RecordID;
+      DummyDateFormula@1013 : DateFormula;
+      DummyDuration@1014 : Duration;
+      DummyOptionAsInteger@6225181 : Integer;
+      I@1012 : Integer;
+    BEGIN
+      CASE UPPERCASE(FORMAT(ToFieldRef.TYPE)) OF
+        'INTEGER':
+          IF EVALUATE(DummyInteger,FromXmlNode.InnerText,9) THEN BEGIN
+            ToFieldRef.VALUE := DummyInteger;
+            EXIT(TRUE);
+          END;
+        'TEXT','TABLEFILTER':
+          BEGIN
+            ToFieldRef.VALUE := COPYSTR(FromXmlNode.InnerText,1,ToFieldRef.LENGTH);
+            EXIT(TRUE);
+          END;
+        'CODE':
+          BEGIN
+            ToFieldRef.VALUE := UPPERCASE(COPYSTR(FromXmlNode.InnerText,1,ToFieldRef.LENGTH));
+            EXIT(TRUE);
+          END;
+        'DECIMAL':
+          IF EVALUATE(DummyDecimal,FromXmlNode.InnerText,9) THEN BEGIN
+            ToFieldRef.VALUE := DummyDecimal;
+            EXIT(TRUE);
+          END;
+        'OPTION':
+          BEGIN
+            IF EVALUATE(DummyOptionAsInteger,FromXmlNode.InnerText,9) THEN BEGIN
+              ToFieldRef.VALUE := DummyOptionAsInteger;
+              EXIT(TRUE);
+            END;
+          END;
+        'BOOLEAN':
+          IF EVALUATE(DummyBoolean,FromXmlNode.InnerText) THEN BEGIN
+            ToFieldRef.VALUE := DummyBoolean;
+            EXIT(TRUE);
+          END;
+        'DATE':
+          BEGIN
+            IF EVALUATE(DummyDate,FromXmlNode.InnerText,9) THEN BEGIN
+              IF DummyDate < 01011754D THEN // Date older or equal than 01-01-1753 will throw an SQL error.
+                DummyDate := 0D;
+              ToFieldRef.VALUE := DummyDate;
+              EXIT(TRUE);
+            END;
+          END;
+        'TIME':
+          IF EVALUATE(DummyTime,FromXmlNode.InnerText,9) THEN BEGIN
+            ToFieldRef.VALUE := DummyTime;
+            EXIT(TRUE);
+          END;
+        'DATETIME':
+          IF EVALUATE(DummyDateTime,FromXmlNode.InnerText,9) THEN BEGIN
+            ToFieldRef.VALUE := DummyDateTime;
+            EXIT(TRUE);
+          END;
+        'DATEFORMULA':
+          IF EVALUATE(DummyDateFormula,FromXmlNode.InnerText) THEN BEGIN
+            ToFieldRef.VALUE := DummyDateFormula;
+            EXIT(TRUE);
+          END;
+        'BIGINTEGER':
+          IF EVALUATE(DummyBigInteger,FromXmlNode.InnerText,9) THEN BEGIN
+            ToFieldRef.VALUE := DummyBigInteger;
+            EXIT(TRUE);
+          END;
+        'DURATION':
+          IF EVALUATE(DummyDuration,FromXmlNode.InnerText) THEN BEGIN
+            ToFieldRef.VALUE := DummyDuration;
+            EXIT(TRUE);
+          END;
+        'GUID':
+          IF EVALUATE(DummyGUID,FromXmlNode.InnerText,9) THEN BEGIN
+            ToFieldRef.VALUE := DummyGUID;
+            EXIT(TRUE);
+          END;
+        'RECORDID':
+          IF EVALUATE(DummyRecordID,FromXmlNode.InnerText) THEN BEGIN
+            ToFieldRef.VALUE := DummyRecordID;
+            EXIT(TRUE);
+          END;
+         'BLOB':
+           BEGIN
+             AssignBase64StringToBlob(ToFieldRef, FromXmlNode); //Assuming that to Blob fields we only assign Base64 strings from eInvoices
+             EXIT(TRUE);
+           END;
+      END;
+    END;
+
+    LOCAL PROCEDURE AssignBase64StringToBlob@1(ToFieldRef@1001 : FieldRef;FromXmlNode@1000 : Codeunit 6192821);
+    VAR
+      TempFile@1002 : TEMPORARY Record 6192839;
+      WriteStream@1003 : OutStream;
+    BEGIN
+      TempFile.Data.CREATEOUTSTREAM(WriteStream);
+      FromXmlNode.SaveBase64ToStream(WriteStream);
+      ToFieldRef.VALUE(TempFile.Data);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

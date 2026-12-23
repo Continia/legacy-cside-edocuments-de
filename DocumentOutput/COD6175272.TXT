@@ -1,0 +1,298 @@
+OBJECT Codeunit 6175272 CDO Document E-Mail Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=04-06-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.24.01.03;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      UseSMTP@1000000000 : Boolean;
+      UseQueue@1160040001 : Boolean;
+      Text001@1000 : TextConst 'DAN=Sender email(s)...\#1#############################;DEU=Sende Mail(s)...\#1#############################;ENU=Sending Mail(s)...\#1#############################;ESP=Enviando correo(s)...\#1#############################;FRA=Envoi E-Mail(s)...\#1#############################;NLD=Verzenden e-mail(s)...\#1#############################;NOR=Sender E-post(er)...\#1#############################;SVE=Skicka E-Post...\#1#############################';
+
+    PROCEDURE OpenOutlookEMail@1160040000(ReportID@1160040000 : Integer;VAR FilterRecord@1160040001 : RecordRef;VAR VariantRecord@1000000000 : Variant;LanguageCode@1160040003 : Code[10];ReportSelectionUsage@1000 : Integer);
+    VAR
+      EMailTemplateLine@1160040002 : Record 6175284;
+    BEGIN
+      IF EMailTemplateLine.FindTemplate(ReportID,LanguageCode,FilterRecord) THEN
+        EMailTemplateLine.OpenOutlookEMail(FilterRecord,VariantRecord,ReportSelectionUsage);
+    END;
+
+    PROCEDURE SendSMTPEMail@1160040001(ReportID@1160040000 : Integer;VAR FilterRecord@1000000001 : RecordRef;VAR VariantRecord@1000000000 : Variant;LanguageCode@1160040003 : Code[10];ReportSelectionUsage@1000 : Integer);
+    VAR
+      EMailTemplateLine@1160040002 : Record 6175284;
+    BEGIN
+      IF EMailTemplateLine.FindTemplate(ReportID,LanguageCode,FilterRecord) THEN
+        EMailTemplateLine.SendSMTPMail(FilterRecord,VariantRecord,ReportSelectionUsage);
+    END;
+
+    PROCEDURE QueueEMail@1160040010(ReportID@1160040003 : Integer;VAR FilterRecord@1160040002 : RecordRef;VAR VariantRecord@1160040001 : Variant;LanguageCode@1160040000 : Code[10];ReportSelectionUsage@1000 : Integer);
+    VAR
+      EMailTemplateLine@1160040004 : Record 6175284;
+    BEGIN
+      IF EMailTemplateLine.FindTemplate(ReportID,LanguageCode,FilterRecord) THEN
+        EMailTemplateLine.QueueMail(FilterRecord,VariantRecord,ReportSelectionUsage,0);
+    END;
+
+    PROCEDURE UseEMail@1160040002(ReportID@1160040001 : Integer;VAR FilterRecord@1160040000 : RecordRef;LanguageCode@1160040003 : Code[10]) : Boolean;
+    VAR
+      EMailTemplateLine@1160040002 : Record 6175284;
+    BEGIN
+      IF EMailTemplateLine.FindTemplate(ReportID,LanguageCode,FilterRecord) THEN
+        EXIT(NOT EMailTemplateLine.RecipientsIsEmpty(FilterRecord));
+    END;
+
+    PROCEDURE SetUseSMTP@1000000002(NewUseSMTP@1000000000 : Boolean);
+    BEGIN
+      UseSMTP := NewUseSMTP;
+    END;
+
+    PROCEDURE SetUseQueue@1160040009(NewUseQueue@1160040000 : Boolean);
+    BEGIN
+      UseQueue := NewUseQueue;
+      UseSMTP := FALSE;
+    END;
+
+    LOCAL PROCEDURE SendOpenEMail@1000000004(ReportID@1000000003 : Integer;VAR FilterRecord@1000000002 : RecordRef;VAR VariantRecord@1000000001 : Variant;LanguageCode@1000000000 : Code[10];PrintIfNoRecipients@1000000006 : Boolean;ReportSelectionUsage@1001 : Integer);
+    VAR
+      EMailTemplateLine@1000000004 : Record 6175284;
+    BEGIN
+      IF PrintIfNoRecipients THEN BEGIN
+        IF UseEMail(ReportID,FilterRecord,LanguageCode) THEN BEGIN // E-Mail
+          HandleOutput(ReportID,FilterRecord,VariantRecord,LanguageCode,ReportSelectionUsage)
+        END ELSE BEGIN // Print
+          IF EMailTemplateLine.FindTemplate(ReportID,LanguageCode,FilterRecord) THEN
+            EMailTemplateLine.Print(FilterRecord,VariantRecord,FALSE,ReportSelectionUsage);
+        END;
+      END ELSE
+        HandleOutput(ReportID,FilterRecord,VariantRecord,LanguageCode,ReportSelectionUsage);
+    END;
+
+    LOCAL PROCEDURE HandleOutput@1160040013(ReportID@1160040004 : Integer;VAR FilterRecord@1160040002 : RecordRef;VAR VariantRecord@1160040001 : Variant;LanguageCode@1160040000 : Code[10];ReportSelectionUsage@1000 : Integer);
+    VAR
+      EMailTemplateLine@1160040003 : Record 6175284;
+    BEGIN
+      IF EMailTemplateLine.FindTemplate(ReportID,LanguageCode,FilterRecord) THEN
+        CASE TRUE OF
+          UseSMTP:
+            IF NOT EMailTemplateLine.RecipientsIsEmpty(FilterRecord) THEN
+              EMailTemplateLine.HandleDoc(FilterRecord,VariantRecord,ReportSelectionUsage);
+          UseQueue:
+            EMailTemplateLine.QueueMail(FilterRecord,VariantRecord,ReportSelectionUsage,0);
+          ELSE
+           EMailTemplateLine.OpenOutlookEMail(FilterRecord,VariantRecord,ReportSelectionUsage);
+        END;
+    END;
+
+    PROCEDURE RepSelectionSendOpenEMail@1060004(VAR ReportSelection@1060001 : Record 77;VAR FilterRecord@1060004 : RecordRef;VAR VariantRecord@1060003 : Variant;LanguageCode@1060002 : Code[10];PrintIfNoRecipients@1060000 : Boolean);
+    BEGIN
+      ReportSelection.SETFILTER("Report ID",'<>0');
+      ReportSelection.FINDSET;
+      REPEAT
+        SendOpenEMail(ReportSelection."Report ID",FilterRecord,VariantRecord,LanguageCode,PrintIfNoRecipients,ReportSelection.Usage);
+      UNTIL ReportSelection.NEXT = 0;
+    END;
+
+    PROCEDURE SalesShptHeaderEMailRec@3(VAR SalesShptHeader@1000 : Record 110;PrintIfNoRecipients@1000000004 : Boolean);
+    VAR
+      DocOutput@1004 : Codeunit 6175303;
+      SalesShptHeader2@1000000000 : Record 110;
+      SalesShptHeader3@1003 : Record 110;
+      Window@1002 : Dialog;
+    BEGIN
+      IF GUIALLOWED AND UseSMTP THEN
+        Window.OPEN(Text001);
+
+      SalesShptHeader2.COPY(SalesShptHeader);
+      SalesShptHeader2.FINDSET;
+      REPEAT
+        IF GUIALLOWED AND UseSMTP THEN
+          Window.UPDATE(1,STRSUBSTNO('%1 %2',SalesShptHeader2.TABLECAPTION,SalesShptHeader2."No."));
+        SalesShptHeader3 := SalesShptHeader2;
+        SalesShptHeader3.SETRECFILTER;
+        DocOutput.DocEMailSend(FALSE,SalesShptHeader3,SalesShptHeader2.FIELDNO("Language Code"),SalesShptHeader3.GETVIEW(FALSE));
+      UNTIL SalesShptHeader2.NEXT = 0;
+    END;
+
+    PROCEDURE SalesInvHeaderEMailRec@1(VAR SalesInvHeader@1000000000 : Record 112;PrintIfNoRecipients@1000000005 : Boolean);
+    VAR
+      DocOutput@1003 : Codeunit 6175303;
+      SalesInvHeader2@1000000001 : Record 112;
+      SalesInvHeader3@1002 : Record 112;
+      Window@1000 : Dialog;
+    BEGIN
+      IF GUIALLOWED AND UseSMTP THEN
+        Window.OPEN(Text001);
+
+      SalesInvHeader2.COPY(SalesInvHeader);
+      SalesInvHeader2.FINDSET;
+      REPEAT
+        IF GUIALLOWED AND UseSMTP THEN
+          Window.UPDATE(1,STRSUBSTNO('%1 %2',SalesInvHeader2.TABLECAPTION,SalesInvHeader2."No."));
+        SalesInvHeader3 := SalesInvHeader2;
+        SalesInvHeader3.SETRECFILTER;
+        DocOutput.DocEMailSend(FALSE,SalesInvHeader3,SalesInvHeader2.FIELDNO("Language Code"),SalesInvHeader3.GETVIEW(FALSE));
+      UNTIL SalesInvHeader2.NEXT = 0;
+    END;
+
+    PROCEDURE SalesCrMemoHeaderEMailRec@1000000000(VAR SalesCrMemoHeader@1000 : Record 114;PrintIfNoRecipients@1000000004 : Boolean);
+    VAR
+      DocOutput@1004 : Codeunit 6175303;
+      SalesCrMemoHeader2@1000000000 : Record 114;
+      SalesCrMemoHeader3@1003 : Record 114;
+      Window@1002 : Dialog;
+    BEGIN
+      IF GUIALLOWED AND UseSMTP THEN
+        Window.OPEN(Text001);
+
+      SalesCrMemoHeader2.COPY(SalesCrMemoHeader);
+      SalesCrMemoHeader2.FINDSET;
+      REPEAT
+        IF GUIALLOWED AND UseSMTP THEN
+          Window.UPDATE(1,STRSUBSTNO('%1 %2',SalesCrMemoHeader2.TABLECAPTION,SalesCrMemoHeader2."No."));
+        SalesCrMemoHeader3 := SalesCrMemoHeader2;
+        SalesCrMemoHeader3.SETRECFILTER;
+        DocOutput.DocEMailSend(FALSE,SalesCrMemoHeader3,SalesCrMemoHeader2.FIELDNO("Language Code"),SalesCrMemoHeader3.GETVIEW(FALSE));
+      UNTIL SalesCrMemoHeader2.NEXT = 0;
+    END;
+
+    PROCEDURE ReturnRcptHeaderEMailRec@1000000001(VAR ReturnRcptHeader@1000 : Record 6660;PrintIfNoRecipients@1000000004 : Boolean);
+    VAR
+      DocOutput@1004 : Codeunit 6175303;
+      ReturnRcptHeader2@1000000000 : Record 6660;
+      ReturnRcptHeader3@1003 : Record 6660;
+      Window@1002 : Dialog;
+    BEGIN
+      IF GUIALLOWED AND UseSMTP THEN
+        Window.OPEN(Text001);
+
+      ReturnRcptHeader2.COPY(ReturnRcptHeader);
+      ReturnRcptHeader2.FINDSET;
+      REPEAT
+        IF GUIALLOWED AND UseSMTP THEN
+          Window.UPDATE(1,STRSUBSTNO('%1 %2',ReturnRcptHeader2.TABLECAPTION,ReturnRcptHeader2."No."));
+        ReturnRcptHeader3 := ReturnRcptHeader2;
+        ReturnRcptHeader3.SETRECFILTER;
+        DocOutput.DocEMailSend(FALSE,ReturnRcptHeader3,ReturnRcptHeader2.FIELDNO("Language Code"),ReturnRcptHeader3.GETVIEW(FALSE));
+      UNTIL ReturnRcptHeader2.NEXT = 0;
+    END;
+
+    PROCEDURE IssuedReminderHeaderEMailRec@1060000(VAR IssuedReminderHeader@1060000 : Record 297;PrintIfNoRecipients@1060001 : Boolean);
+    VAR
+      DocOutput@1002 : Codeunit 6175303;
+      IssuedReminderHeader2@1060002 : Record 297;
+      IssuedReminderHeader3@1001 : Record 297;
+      Window@1000 : Dialog;
+    BEGIN
+      IF GUIALLOWED AND UseSMTP THEN
+        Window.OPEN(Text001);
+
+      IssuedReminderHeader2.COPY(IssuedReminderHeader);
+      IssuedReminderHeader2.FINDSET;
+      REPEAT
+        IF GUIALLOWED AND UseSMTP THEN
+          Window.UPDATE(1,STRSUBSTNO('%1 %2',IssuedReminderHeader2.TABLECAPTION,IssuedReminderHeader2."No."));
+        IssuedReminderHeader3 := IssuedReminderHeader2;
+        IssuedReminderHeader3.SETRECFILTER;
+        DocOutput.DocEMailSend(FALSE,IssuedReminderHeader3,IssuedReminderHeader2.FIELDNO("Language Code"),IssuedReminderHeader3.GETVIEW(FALSE));
+      UNTIL IssuedReminderHeader2.NEXT = 0;
+    END;
+
+    PROCEDURE IssuedFinChrgMemoHdrEMailRec@1060001(VAR IssuedFinChrgMemoHeader@1060000 : Record 304;PrintIfNoRecipients@1060001 : Boolean);
+    VAR
+      DocOutput@1002 : Codeunit 6175303;
+      IssuedFinChrgMemoHeader2@1060006 : Record 304;
+      IssuedFinChrgMemoHeader3@1001 : Record 304;
+      Window@1000 : Dialog;
+    BEGIN
+      IF GUIALLOWED AND UseSMTP THEN
+        Window.OPEN(Text001);
+
+      IssuedFinChrgMemoHeader2.COPY(IssuedFinChrgMemoHeader);
+      IssuedFinChrgMemoHeader2.FINDSET;
+      REPEAT
+        IF GUIALLOWED AND UseSMTP THEN
+          Window.UPDATE(1,STRSUBSTNO('%1 %2',IssuedFinChrgMemoHeader2.TABLECAPTION,IssuedFinChrgMemoHeader2."No."));
+        IssuedFinChrgMemoHeader3 := IssuedFinChrgMemoHeader2;
+        IssuedFinChrgMemoHeader3.SETRECFILTER;
+        DocOutput.DocEMailSend(FALSE,IssuedFinChrgMemoHeader3,IssuedFinChrgMemoHeader2.FIELDNO("Language Code"),IssuedFinChrgMemoHeader3.GETVIEW(FALSE));
+      UNTIL IssuedFinChrgMemoHeader2.NEXT = 0;
+    END;
+
+    PROCEDURE ServShptHeaderEMailRec@1160040007(VAR ServShptHeader@1160040001 : Record 5990;PrintIfNoRecipients@1160040000 : Boolean);
+    VAR
+      DocOutput@1002 : Codeunit 6175303;
+      ServShptHeader2@1160040007 : Record 5990;
+      ServShptHeader3@1001 : Record 5990;
+      Window@1000 : Dialog;
+    BEGIN
+      IF GUIALLOWED AND UseSMTP THEN
+        Window.OPEN(Text001);
+
+      ServShptHeader2.COPY(ServShptHeader);
+      ServShptHeader2.FINDSET;
+      REPEAT
+        IF GUIALLOWED AND UseSMTP THEN
+          Window.UPDATE(1,STRSUBSTNO('%1 %2',ServShptHeader2.TABLECAPTION,ServShptHeader2."No."));
+        ServShptHeader3 := ServShptHeader2;
+        ServShptHeader3.SETRECFILTER;
+        DocOutput.DocEMailSend(FALSE,ServShptHeader3,ServShptHeader2.FIELDNO("Language Code"),ServShptHeader3.GETVIEW(FALSE));
+      UNTIL ServShptHeader2.NEXT = 0;
+    END;
+
+    PROCEDURE ServInvHeaderEMailRec@1160040005(VAR ServInvHeader@1160040001 : Record 5992;PrintIfNoRecipients@1160040000 : Boolean);
+    VAR
+      DocOutput@1002 : Codeunit 6175303;
+      ServInvHeader2@1160040006 : Record 5992;
+      ServInvHeader3@1001 : Record 5992;
+      Window@1000 : Dialog;
+    BEGIN
+      IF GUIALLOWED AND UseSMTP THEN
+        Window.OPEN(Text001);
+
+      ServInvHeader2.COPY(ServInvHeader);
+      ServInvHeader2.FINDSET;
+      REPEAT
+        IF GUIALLOWED AND UseSMTP THEN
+          Window.UPDATE(1,STRSUBSTNO('%1 %2',ServInvHeader2.TABLECAPTION,ServInvHeader2."No."));
+        ServInvHeader3 := ServInvHeader2;
+        ServInvHeader3.SETRECFILTER;
+        DocOutput.DocEMailSend(FALSE,ServInvHeader3,ServInvHeader2.FIELDNO("Language Code"),ServInvHeader3.GETVIEW(FALSE));
+      UNTIL ServInvHeader2.NEXT = 0;
+    END;
+
+    PROCEDURE ServCrMemoHeaderEMailRec@1160040006(VAR ServCrMemoHeader@1160040001 : Record 5994;PrintIfNoRecipients@1160040000 : Boolean);
+    VAR
+      DocOutput@1002 : Codeunit 6175303;
+      ServCrMemoHeader2@1160040006 : Record 5994;
+      ServCrMemoHeader3@1001 : Record 5994;
+      Window@1000 : Dialog;
+    BEGIN
+      IF GUIALLOWED AND UseSMTP THEN
+        Window.OPEN(Text001);
+
+      ServCrMemoHeader2.COPY(ServCrMemoHeader);
+      ServCrMemoHeader2.FINDSET;
+      REPEAT
+        IF GUIALLOWED AND UseSMTP THEN
+          Window.UPDATE(1,STRSUBSTNO('%1 %2',ServCrMemoHeader2.TABLECAPTION,ServCrMemoHeader2."No."));
+        ServCrMemoHeader3 := ServCrMemoHeader2;
+        ServCrMemoHeader3.SETRECFILTER;
+        DocOutput.DocEMailSend(FALSE,ServCrMemoHeader3,ServCrMemoHeader2.FIELDNO("Language Code"),ServCrMemoHeader3.GETVIEW(FALSE));
+      UNTIL ServCrMemoHeader2.NEXT = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

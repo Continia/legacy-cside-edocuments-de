@@ -1,0 +1,678 @@
+OBJECT Table 6175280 CDO E-Mail Job
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=15:32:10;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email opgave;
+               DEU=E-Mail Aufgabe;
+               ENU=E-Mail Job;
+               ESP=Proyecto correo electr¢nico;
+               FRA=TÉche e-mail;
+               NLD=E-mailtaak;
+               NOR=E-post jobb;
+               SVE=E-Post Projekt];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Job No.             ;Code10        ;CaptionML=[DAN=Opgavenr.;
+                                                              DEU=Aufgabennr.;
+                                                              ENU=Job No.;
+                                                              ESP=Nß proyecto;
+                                                              FRA=N¯ tÉche;
+                                                              NLD=Taaknr.;
+                                                              NOR=Prosjekt Nr.;
+                                                              SVE=Projekt Nr.];
+                                                   NotBlank=Yes }
+    { 2   ;   ;Table No.           ;Integer       ;OnValidate=BEGIN
+                                                                CALCFIELDS("Table Caption");
+                                                                MODIFY;
+                                                              END;
+
+                                                   CaptionML=[DAN=Tabelnr.;
+                                                              DEU=Tabellennr.;
+                                                              ENU=Table No.;
+                                                              ESP=Nß tabla;
+                                                              FRA=N¯ table;
+                                                              NLD=Tabelnr.;
+                                                              NOR=Tabell nr.;
+                                                              SVE=Tabell Nr.] }
+    { 3   ;   ;Table Caption       ;Text249       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Caption" WHERE (Object Type=CONST(Table),
+                                                                                                                Object ID=FIELD(Table No.)));
+                                                   CaptionML=[DAN=Tabelnavn;
+                                                              DEU=Tabellencaption;
+                                                              ENU=Table Caption;
+                                                              ESP=T°tulo tabla;
+                                                              FRA=LÇgende table;
+                                                              NLD=Tabelbijschrift;
+                                                              NOR=Tabell navn;
+                                                              SVE=Tabellrubrik];
+                                                   Editable=No }
+    { 4   ;   ;Type                ;Option        ;OnValidate=BEGIN
+                                                                CASE Type OF
+                                                                  Type::"E-Mail Queue",Type::"Delete old log entries":
+                                                                    BEGIN
+                                                                      "Table No." := 0;
+                                                                      CLEAR("Table Filter");
+                                                                      "E-Mail Template Code" := '';
+                                                                    END;
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FRA=Type;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              SVE=Typ];
+                                                   OptionCaptionML=[DAN=Email skabelon,Kõr email kõ,slet gamle logposter;
+                                                                    DEU=E-Mail-Vorlage, E-Mail-Warteschlange, Alte ProtokolleintrÑge lîschen;
+                                                                    ENU=E-Mail Template,E-Mail Queue,Delete old log entries;
+                                                                    ESP=Plantilla correo,Cola correo,Eliminar movs. log antiguos;
+                                                                    FRA=Modäle e-mail,File d'attente e-mail,Supprimer anciennes entrÇes journal;
+                                                                    NLD=E-Mail sjabloon, E-Mail de wachtrij, verwijderen oude vermeldingen in het logboek;
+                                                                    NOR=E-post mal,E-post kõ,Slett gamle loggposter;
+                                                                    SVE=E-postmall,E-post kî,Ta bort gamla loggposter];
+                                                   OptionString=E-Mail Template,E-Mail Queue,Delete old log entries }
+    { 5   ;   ;Table               ;Option        ;OnValidate=BEGIN
+                                                                TESTFIELD(Type,Type::"E-Mail Template");
+                                                                CASE Table OF
+                                                                  Table::Customer:
+                                                                    "Table No." := DATABASE::Customer;
+                                                                  Table::"Sales Header":
+                                                                    "Table No." := DATABASE::"Sales Header";
+                                                                  Table::"Sales Shipment Header":
+                                                                    "Table No." := DATABASE::"Sales Shipment Header";
+                                                                  Table::"Sales Invoice Header":
+                                                                    "Table No." := DATABASE::"Sales Invoice Header";
+                                                                  Table::"Sales Credit Memo Header":
+                                                                    "Table No." := DATABASE::"Sales Cr.Memo Header";
+                                                                  Table::"Issued Reminder Header":
+                                                                    "Table No." := DATABASE::"Issued Reminder Header";
+                                                                  Table::"Issued Finance Charge Memo Header":
+                                                                    "Table No." := DATABASE::"Issued Fin. Charge Memo Header";
+                                                                END;
+                                                                IF "Table No." <> xRec."Table No." THEN
+                                                                  CLEAR("Table Filter");
+                                                              END;
+
+                                                   CaptionML=[DAN=Tabel;
+                                                              DEU=Tabelle;
+                                                              ENU=Table;
+                                                              ESP=Tabla;
+                                                              FRA=Table;
+                                                              NLD=Tabel;
+                                                              NOR=Tabell;
+                                                              SVE=Tabell];
+                                                   OptionCaptionML=[DAN=Debitor,Salgshoved,Salgsleverancehoved,Salgsfakturahoved,Salgskreditnotahoved,Udstedt rykkerhoved,Udstedt rentenotahoved;
+                                                                    DEU=Debitor,Verkaufskopf,Verkaufslieferkopf,Verkaufsrechnungskopf,Verkaufsgutschriftskopf,Reg. Mahnungskopf,Reg. Zinsrechnungskopf;
+                                                                    ENU=Customer,Sales Header,Sales Shipment Header,Sales Invoice Header,Sales Credit Memo Header,Issued Reminder Header,Issued Finance Charge Memo Header;
+                                                                    ESP=Cliente,Cabecera ventas,Cabecera albar†n venta,Cabecera factura venta,Cabecera abono venta,Cabecera recordatorio emitido,Cabecera documento interÇs;
+                                                                    FRA=Client,En-Tàte Vente,En-Tàte ExpÇdition de Vente,En-Tàte Facture de Vente,En-Tàte Avoir de Vente,En-Tàte Relances êmises,En-Tàte Factures d'IntÇràts;
+                                                                    NLD=Klant,Verkoopkop,Verkoopverzendingkop,Verkoopfactuurkop,Verkoopcreditnotakop,Verzonden aanmaningkop,Verzonden rentefactuurkop;
+                                                                    NOR=Kunde,Salgshoved,Salg Fõlgeseddelhoved,Salgsfakturahoved,Salgskreditnotahoved,Utstedt Purring hoved,Utstedt Rentenotahoved;
+                                                                    SVE=Kunder,FîrsÑljningshuvud,Utleveranshuvud,FîrsÑljningsfakturahuvud,Kreditnotahuvud,Utskickat bet.pÜminnelsehuvud,Utskickat rÑntefakturahuvud];
+                                                   OptionString=Customer,Sales Header,Sales Shipment Header,Sales Invoice Header,Sales Credit Memo Header,Issued Reminder Header,Issued Finance Charge Memo Header }
+    { 6   ;   ;Enabled             ;Boolean       ;CaptionML=[DAN=Aktiveret;
+                                                              DEU=Aktiviert;
+                                                              ENU=Enabled;
+                                                              ESP=Habilitado;
+                                                              FRA=ActivÇ;
+                                                              NLD=Ingeschakeld;
+                                                              NOR=Aktivert;
+                                                              SVE=Aktiverad] }
+    { 7   ;   ;Description         ;Text50        ;CaptionML=[DAN=Beskrivelse;
+                                                              DEU=Beschreibung;
+                                                              ENU=Description;
+                                                              ESP=Descripci¢n;
+                                                              FRA=Description;
+                                                              NLD=Omschrijving;
+                                                              NOR=Beskrivelse;
+                                                              SVE=Beskrivning] }
+    { 10  ;   ;Table Filter        ;TableFilter   ;TableIDExpr="Table No.";
+                                                   CaptionML=[DAN=Tabelfilter;
+                                                              DEU=Tabellenfilter;
+                                                              ENU=Table Filter;
+                                                              ESP=Filtro tabla;
+                                                              FRA=Filtre table;
+                                                              NLD=Tabelfilter;
+                                                              NOR=Tabell filter;
+                                                              SVE=Tabellfilter] }
+    { 14  ;   ;Disable Check for sent erlier;Boolean;
+                                                   CaptionML=[DAN=Deaktiver check for sendt tidligere;
+                                                              DEU=PrÅfung auf frÅher gesendete Daten deaktivieren;
+                                                              ENU=Disable Check for sent earlier;
+                                                              ESP=Desactivar la comprobaci¢n de correo electr¢nico enviado;
+                                                              FRA=DÇsactiver vÇrification envoi prÇcÇdent;
+                                                              NLD=Check voor eerder gestuurd uitzetten;
+                                                              NOR=Deaktiver sjekk for tidligere sendt;
+                                                              SVE=Inaktivera kontroll fîr skickat tidigare] }
+    { 16  ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   OnValidate=VAR
+                                                                EMailTemplateHeader@1160040000 : Record 6175283;
+                                                              BEGIN
+                                                                TESTFIELD(Type,Type::"E-Mail Template");
+                                                                IF "E-Mail Template Code" <> '' THEN BEGIN
+                                                                  EMailTemplateHeader.GET("E-Mail Template Code");
+                                                                  VALIDATE("Table No.",EMailTemplateHeader."First Table in Report");
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modäle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 20  ;   ;Last run time       ;DateTime      ;CaptionML=[DAN=Sidst kõrt;
+                                                              DEU=Letzte AusfÅhrung;
+                                                              ENU=Last run time;
+                                                              ESP=Èltima hora ejecuci¢n;
+                                                              FRA=Heure deniäre exÇcution;
+                                                              NLD=Laatste keer gelopen;
+                                                              NOR=Sist kjõrt;
+                                                              SVE=Senaste kîrtid];
+                                                   Editable=No }
+    { 30  ;   ;Run on Mondays      ;Boolean       ;CaptionML=[DAN=Aktiver hver mandag;
+                                                              DEU=Am Montag ausfÅhren;
+                                                              ENU=Run on Mondays;
+                                                              ESP=Ejecutar los lunes;
+                                                              FRA=ExÇcuter tout les lundis;
+                                                              NLD=Uitvoeren op Maandag;
+                                                              NOR=Kjõr pÜ mandager;
+                                                              SVE=Kîra pÜ mÜndagar] }
+    { 31  ;   ;Run on Tuesdays     ;Boolean       ;CaptionML=[DAN=Aktiver hver tirsdag;
+                                                              DEU=Am Dienstag ausfÅhren;
+                                                              ENU=Run on Tuesdays;
+                                                              ESP=Ejecutar los martes;
+                                                              FRA=ExÇcuter tout les mardis;
+                                                              NLD=Uitvoeren op Dinsdag;
+                                                              NOR=Kjõr pÜ tirsdager;
+                                                              SVE=Kîr pÜ torsdagar] }
+    { 32  ;   ;Run on Wednesdays   ;Boolean       ;CaptionML=[DAN=Aktiver hver onsdag;
+                                                              DEU=Am Mittwoch ausfÅhren;
+                                                              ENU=Run on Wednesdays;
+                                                              ESP=Ejecutar los miÇrcoles;
+                                                              FRA=ExÇcuter tout les mercredis;
+                                                              NLD=Uitvoeren op Woensdag;
+                                                              NOR=Kjõr pÜ onsdager;
+                                                              SVE=Kîr pÜ onsdagar] }
+    { 33  ;   ;Run on Thursdays    ;Boolean       ;CaptionML=[DAN=Aktiver hver torsdag;
+                                                              DEU=Am Donnerstag ausfÅhren;
+                                                              ENU=Run on Thursdays;
+                                                              ESP=Ejecutar los jueves;
+                                                              FRA=ExÇcuter tout les jeudis;
+                                                              NLD=Uitvoeren op Donderdag;
+                                                              NOR=Kjõr pÜ torsdager;
+                                                              SVE=Kîr pÜ tisdagar] }
+    { 34  ;   ;Run on Fridays      ;Boolean       ;CaptionML=[DAN=Aktiver hver fredag;
+                                                              DEU=Am Freitag ausfÅhren;
+                                                              ENU=Run on Fridays;
+                                                              ESP=Ejecutar los viernes;
+                                                              FRA=ExÇcuter tout les vendredis;
+                                                              NLD=Uitvoeren op Vrijdag;
+                                                              NOR=Kjõr pÜ fredager;
+                                                              SVE=Kîr pÜ fredagar] }
+    { 35  ;   ;Run on Saturdays    ;Boolean       ;CaptionML=[DAN=Aktiver hver lõrdag;
+                                                              DEU=Am Samstag ausfÅhren;
+                                                              ENU=Run on Saturdays;
+                                                              ESP=Ejecutar los s†bados;
+                                                              FRA=ExÇcuter tout les samedis;
+                                                              NLD=Uitvoeren op Zaterdag;
+                                                              NOR=Kjõr pÜ lõrdager;
+                                                              SVE=Kîr pÜ lîrdagar] }
+    { 36  ;   ;Run on Sundays      ;Boolean       ;CaptionML=[DAN=Aktiver hver sõndag;
+                                                              DEU=Am Sonntag ausfÅhren;
+                                                              ENU=Run on Sundays;
+                                                              ESP=Ejecutar los domingos;
+                                                              FRA=ExÇcuter tout les dimanches;
+                                                              NLD=Uitvoeren op Zondag;
+                                                              NOR=Kjõr pÜ sõndager;
+                                                              SVE=Kîr pÜ sîndagar] }
+    { 37  ;   ;Starting Time       ;Time          ;CaptionML=[DAN=Starttidspunkt;
+                                                              DEU=Startzeit;
+                                                              ENU=Starting Time;
+                                                              ESP=Hora inicio;
+                                                              FRA=Heure de dÇbut;
+                                                              NLD=Begintijd;
+                                                              NOR=Starttidspunkt;
+                                                              SVE=Starttid] }
+    { 38  ;   ;Ending Time         ;Time          ;CaptionML=[DAN=Sluttidspunkt;
+                                                              DEU=Zeit Ende;
+                                                              ENU=Ending Time;
+                                                              ESP=Hora fin;
+                                                              FRA=Heure de fin;
+                                                              NLD=Eindtijd;
+                                                              NOR=Sluttidspunkt;
+                                                              SVE=Sluttid] }
+  }
+  KEYS
+  {
+    {    ;Job No.                                 ;Clustered=Yes }
+    {    ;Type                                     }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      Text001@1060001 : TextConst 'DAN=%1 mails blev sat i kõ med %2 %3.;DEU=%1 E-Mails werden mit %2 %3 Åber Warteschlange verschickt.;ENU=%1 mails was queued with %2 %3.;ESP=%1 correos se pusieron en cola con %2 %3.;FRA=%1 e-mails mis en file d''attente avec %2 %3.;NLD=%1 mails zijn in de wachtrij gezet met %2 %3.;NOR=%1 e-poster ble satt i kõ med %2 %3.;SVE=%1 e-post Ñr kîade med %2 %3.';
+
+    [External]
+    PROCEDURE Run@1060001();
+    VAR
+      EMailTemplateHeader@1060003 : Record 6175283;
+      EMailLog@1060014 : Record 6175273;
+      DOQueueEntry@1160040016 : Record 6175282;
+      Cust@1160040007 : Record 18;
+      SalesHeader@1160040006 : Record 36;
+      Vendor@1000 : Record 23;
+      VendorLedgerEntry@1001 : Record 25;
+      PurchaseHeader@1160040010 : Record 38;
+      PurchHeader@1160040008 : Record 38;
+      SalesShptHeader@1160040005 : Record 110;
+      SalesInvHeader@1160040004 : Record 112;
+      SalesCrMemoHeader@1160040003 : Record 114;
+      ReturnReceiptHeader@1005 : Record 6660;
+      PurchRcptHeader@1002 : Record 120;
+      PurchInvHeader@1003 : Record 122;
+      PurchCrMemoHdr@1004 : Record 124;
+      ReturnShipmentHeader@1006 : Record 6650;
+      IssuedReminderHeader@1160040002 : Record 297;
+      IssuedFinChargeMemoHeader@1160040001 : Record 304;
+      ServiceHeader@1160040014 : Record 5900;
+      ServiceContractHeader@1160040015 : Record 5965;
+      ServiceShipmentHeader@1160040011 : Record 5990;
+      ServiceInvoiceHeader@1160040012 : Record 5992;
+      ServiceCrMemoHeader@1160040013 : Record 5994;
+      WarehouseReceiptHeader@1009 : Record 7316;
+      PostedWhseReceiptHeader@1010 : Record 7318;
+      WarehouseShipmentHeader@1011 : Record 7320;
+      PostedWhseShipmentHeader@1012 : Record 7322;
+      WhseInternalPutAwayHeader@1013 : Record 7331;
+      WhseInternalPickHeader@1014 : Record 7333;
+      PostedInvtPutAwayHeader@1015 : Record 7340;
+      PostedInvtPickHeader@1016 : Record 7342;
+      DocOutput@1060002 : Codeunit 6175303;
+      DocOutputQueueMgt@1160040009 : Codeunit 6175286;
+      DOEvents@1007 : Codeunit 6175298;
+      RecRef@1060000 : RecordRef;
+      RecFilter@1060012 : RecordRef;
+      VarRec@1060004 : Variant;
+      RecRefFilter@1060013 : Text[1024];
+      i@1060001 : Integer;
+      LanguageCodeFieldNo@1160040000 : Integer;
+      IsHandled@1008 : Boolean;
+    BEGIN
+      IF NOT RunNow THEN
+        EXIT;
+      LOCKTABLE;
+      CASE Type OF
+        Type::"E-Mail Template":
+          BEGIN
+            TESTFIELD("Table No.");
+            TESTFIELD("E-Mail Template Code");
+            EMailTemplateHeader.GET("E-Mail Template Code");
+            RecRef.OPEN("Table No.");
+            IF FORMAT("Table Filter") <> '' THEN BEGIN
+              RecRefFilter := TableFilter2View(FORMAT("Table Filter"));
+              RecRef.SETVIEW(RecRefFilter);
+            END;
+
+            IF RecRef.FINDFIRST THEN
+              REPEAT
+                LanguageCodeFieldNo := 0;
+                IsHandled := FALSE;
+                DOEvents.OnGetLanguageCodeFieldNo(RecRef,LanguageCodeFieldNo,IsHandled);
+                IF IsHandled THEN BEGIN
+                  IsHandled := FALSE;
+                  DOEvents.OnGetVariantRecord("Table No.",VarRec,IsHandled);
+                  IF NOT IsHandled THEN
+                    ERROR('When using table %1 on a template for E-Mail Jobs, you must implement the event OnGetVariantRecord.',"Table No.");
+                  RecRef.SETRECFILTER;
+                  RecRef.SETTABLE(VarRec);
+                END ELSE BEGIN
+
+                  // Set LanguageCodeFieldNo and VarRec
+                  CASE "Table No." OF
+                    DATABASE::Customer:
+                      BEGIN
+                        RecRef.SETTABLE(Cust);
+                        Cust.SETRECFILTER;
+                        VarRec := Cust;
+                        LanguageCodeFieldNo := Cust.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Sales Header":
+                      BEGIN
+                        RecRef.SETTABLE(SalesHeader);
+                        SalesHeader.SETRECFILTER;
+                        VarRec := SalesHeader;
+                        LanguageCodeFieldNo := SalesHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::Vendor:
+                      BEGIN
+                        RecRef.SETTABLE(Vendor);
+                        Vendor.SETRECFILTER;
+                        VarRec := Vendor;
+                        LanguageCodeFieldNo := Vendor.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Vendor Ledger Entry":
+                      BEGIN
+                        RecRef.SETTABLE(VendorLedgerEntry);
+                        VendorLedgerEntry.SETRECFILTER;
+                        VarRec := VendorLedgerEntry;
+                        LanguageCodeFieldNo := 0;
+                      END;
+                    DATABASE::"Purchase Header":
+                      BEGIN
+                        RecRef.SETTABLE(PurchaseHeader);
+                        PurchaseHeader.SETRECFILTER;
+                        VarRec := PurchaseHeader;
+                        LanguageCodeFieldNo := PurchaseHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Sales Shipment Header":
+                      BEGIN
+                        RecRef.SETTABLE(SalesShptHeader);
+                        SalesShptHeader.SETRECFILTER;
+                        VarRec := SalesShptHeader;
+                        LanguageCodeFieldNo := SalesShptHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Sales Invoice Header":
+                      BEGIN
+                        RecRef.SETTABLE(SalesInvHeader);
+                        SalesInvHeader.SETRECFILTER;
+                        VarRec := SalesInvHeader;
+                        LanguageCodeFieldNo := SalesInvHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Sales Cr.Memo Header":
+                      BEGIN
+                        RecRef.SETTABLE(SalesCrMemoHeader);
+                        SalesCrMemoHeader.SETRECFILTER;
+                        VarRec := SalesCrMemoHeader;
+                        LanguageCodeFieldNo := SalesCrMemoHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Return Receipt Header":
+                      BEGIN
+                        RecRef.SETTABLE(ReturnReceiptHeader);
+                        ReturnReceiptHeader.SETRECFILTER;
+                        VarRec := ReturnReceiptHeader;
+                        LanguageCodeFieldNo := ReturnReceiptHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Purch. Rcpt. Header":
+                      BEGIN
+                        RecRef.SETTABLE(PurchRcptHeader);
+                        PurchRcptHeader.SETRECFILTER;
+                        VarRec := PurchRcptHeader;
+                        LanguageCodeFieldNo := PurchRcptHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Purch. Inv. Header":
+                      BEGIN
+                        RecRef.SETTABLE(PurchInvHeader);
+                        PurchInvHeader.SETRECFILTER;
+                        VarRec := PurchInvHeader;
+                        LanguageCodeFieldNo := PurchInvHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Purch. Cr. Memo Hdr.":
+                      BEGIN
+                        RecRef.SETTABLE(PurchCrMemoHdr);
+                        PurchCrMemoHdr.SETRECFILTER;
+                        VarRec := PurchCrMemoHdr;
+                        LanguageCodeFieldNo := PurchCrMemoHdr.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Return Shipment Header":
+                      BEGIN
+                        RecRef.SETTABLE(ReturnShipmentHeader);
+                        ReturnShipmentHeader.SETRECFILTER;
+                        VarRec := ReturnShipmentHeader;
+                        LanguageCodeFieldNo := ReturnShipmentHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Issued Reminder Header":
+                      BEGIN
+                        RecRef.SETTABLE(IssuedReminderHeader);
+                        IssuedReminderHeader.SETRECFILTER;
+                        VarRec := IssuedReminderHeader;
+                        LanguageCodeFieldNo := IssuedReminderHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Issued Fin. Charge Memo Header":
+                      BEGIN
+                        RecRef.SETTABLE(IssuedFinChargeMemoHeader);
+                        IssuedFinChargeMemoHeader.SETRECFILTER;
+                        VarRec := IssuedFinChargeMemoHeader;
+                        LanguageCodeFieldNo := IssuedFinChargeMemoHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Service Header":
+                      BEGIN
+                        RecRef.SETTABLE(ServiceHeader);
+                        ServiceHeader.SETRECFILTER;
+                        VarRec := ServiceHeader;
+                        LanguageCodeFieldNo := ServiceHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Service Contract Header":
+                      BEGIN
+                        RecRef.SETTABLE(ServiceContractHeader);
+                        ServiceContractHeader.SETRECFILTER;
+                        VarRec := ServiceContractHeader;
+                        LanguageCodeFieldNo := ServiceContractHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Service Shipment Header":
+                      BEGIN
+                        RecRef.SETTABLE(ServiceShipmentHeader);
+                        ServiceShipmentHeader.SETRECFILTER;
+                        VarRec := ServiceShipmentHeader;
+                        LanguageCodeFieldNo := ServiceShipmentHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Service Invoice Header":
+                      BEGIN
+                        RecRef.SETTABLE(ServiceInvoiceHeader);
+                        ServiceInvoiceHeader.SETRECFILTER;
+                        VarRec := ServiceInvoiceHeader;
+                        LanguageCodeFieldNo := ServiceInvoiceHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Service Cr.Memo Header":
+                      BEGIN
+                        RecRef.SETTABLE(ServiceCrMemoHeader);
+                        ServiceCrMemoHeader.SETRECFILTER;
+                        VarRec := ServiceCrMemoHeader;
+                        LanguageCodeFieldNo := ServiceCrMemoHeader.FIELDNO("Language Code");
+                      END;
+                    DATABASE::"Warehouse Receipt Header":
+                      BEGIN
+                        RecRef.SETTABLE(WarehouseReceiptHeader);
+                        WarehouseReceiptHeader.SETRECFILTER;
+                        VarRec := WarehouseReceiptHeader;
+                        LanguageCodeFieldNo := 0;
+                      END;
+                    DATABASE::"Posted Whse. Receipt Header":
+                      BEGIN
+                        RecRef.SETTABLE(PostedWhseReceiptHeader);
+                        PostedWhseReceiptHeader.SETRECFILTER;
+                        VarRec := PostedWhseReceiptHeader;
+                        LanguageCodeFieldNo := 0;
+                      END;
+                    DATABASE::"Warehouse Shipment Header":
+                      BEGIN
+                        RecRef.SETTABLE(WarehouseShipmentHeader);
+                        WarehouseShipmentHeader.SETRECFILTER;
+                        VarRec := WarehouseShipmentHeader;
+                        LanguageCodeFieldNo := 0;
+                      END;
+                    DATABASE::"Posted Whse. Shipment Header":
+                      BEGIN
+                        RecRef.SETTABLE(PostedWhseShipmentHeader);
+                        PostedWhseShipmentHeader.SETRECFILTER;
+                        VarRec := PostedWhseShipmentHeader;
+                        LanguageCodeFieldNo := 0;
+                      END;
+                    DATABASE::"Whse. Internal Put-away Header":
+                      BEGIN
+                        RecRef.SETTABLE(WhseInternalPutAwayHeader);
+                        WhseInternalPutAwayHeader.SETRECFILTER;
+                        VarRec := WhseInternalPutAwayHeader;
+                        LanguageCodeFieldNo := 0;
+                      END;
+                    DATABASE::"Whse. Internal Pick Header":
+                      BEGIN
+                        RecRef.SETTABLE(WhseInternalPickHeader);
+                        WhseInternalPickHeader.SETRECFILTER;
+                        VarRec := WhseInternalPickHeader;
+                        LanguageCodeFieldNo := 0;
+                      END;
+                    DATABASE::"Posted Invt. Put-away Header":
+                      BEGIN
+                        RecRef.SETTABLE(PostedInvtPutAwayHeader);
+                        PostedInvtPutAwayHeader.SETRECFILTER;
+                        VarRec := PostedInvtPutAwayHeader;
+                        LanguageCodeFieldNo := 0;
+                      END;
+                    DATABASE::"Posted Invt. Pick Header":
+                      BEGIN
+                        RecRef.SETTABLE(PostedInvtPickHeader);
+                        PostedInvtPickHeader.SETRECFILTER;
+                        VarRec := PostedInvtPickHeader;
+                        LanguageCodeFieldNo := 0;
+                      END;
+                    ELSE
+                      BEGIN
+                        IsHandled := FALSE;
+                        DOEvents.OnGetVariantRecord("Table No.",VarRec,IsHandled);
+                        IF NOT IsHandled THEN
+                          ERROR('When using table %1 on a template for E-Mail Jobs, you must implement the event OnGetVariantRecord.',"Table No.");
+                        RecRef.SETRECFILTER;
+                        RecRef.SETTABLE(VarRec);
+                        LanguageCodeFieldNo := 0;
+                      END;
+                  END;
+                END;
+                RecRef.RESET;
+                RecRef.SETRECFILTER;
+
+                IF SendMail(EMailTemplateHeader.RecipientsIsEmpty(RecRef),DOQueueEntry.IsInQueue(RecRef,"E-Mail Template Code"),RecRef) THEN BEGIN
+                  //DocEMailMgt.SendSMTPEMail(EMailTemplateHeader."Report-ID",RecRef,VarRec,LanguageCode);
+                  //DocEMailMgt.QueueEMail(EMailTemplateHeader."Report-ID",RecRef,VarRec,LanguageCode);
+                  DocOutput.SetTemplateCodeFilter("E-Mail Template Code");
+                  DocOutput.DocHandle(TRUE,VarRec,LanguageCodeFieldNo,RecRef.GETVIEW(TRUE));
+                  i += 1;
+                END;
+                RecRef.SETVIEW(RecRefFilter);
+              UNTIL RecRef.NEXT = 0;
+            MESSAGE(Text001,i,FIELDCAPTION("E-Mail Template Code"),"E-Mail Template Code");
+          END;
+        Type::"E-Mail Queue":
+          DocOutputQueueMgt.SendQueue(0);
+        Type::"Delete old log entries":
+          IF DT2DATE("Last run time") <> TODAY THEN
+            EMailLog.DeleteOldLogEntries;
+      END;
+      "Last run time" := CURRENTDATETIME;
+      MODIFY;
+      COMMIT;
+    END;
+
+    [External]
+    PROCEDURE RunNow@1() ReturnValue : Boolean;
+    BEGIN
+      IF "Run on Mondays" OR "Run on Tuesdays" OR "Run on Wednesdays" OR "Run on Thursdays" OR "Run on Fridays" OR "Run on Saturdays" OR "Run on Sundays" THEN BEGIN
+        CASE DATE2DWY(WORKDATE,1) OF
+          1: ReturnValue := "Run on Mondays";
+          2: ReturnValue := "Run on Tuesdays";
+          3: ReturnValue := "Run on Wednesdays";
+          4: ReturnValue := "Run on Thursdays";
+          5: ReturnValue := "Run on Fridays";
+          6: ReturnValue := "Run on Saturdays";
+          7: ReturnValue := "Run on Sundays";
+        END;
+      END ELSE
+        ReturnValue := TRUE;
+
+      IF "Starting Time" <> 0T THEN
+        IF TIME < "Starting Time" THEN
+          EXIT(FALSE);
+
+      IF "Ending Time" <> 0T THEN
+        IF TIME > "Ending Time" THEN
+          EXIT(FALSE);
+    END;
+
+    [External]
+    PROCEDURE SendMail@4(RecipientsIsEmpty@1000 : Boolean;IsInQueue@1001 : Boolean;VAR RecRef@1003 : RecordRef) : Boolean;
+    VAR
+      EMailLog@1002 : Record 6175273;
+    BEGIN
+      //IF (NOT RecipientsIsEmpty) AND (NOT IsInQueue) THEN BEGIN
+      IF NOT IsInQueue THEN BEGIN
+        IF "Disable Check for sent erlier" THEN
+          EXIT(TRUE)
+        ELSE
+          IF EMailLog.GetNoOfLog("E-Mail Template Code",RecRef) = 0 THEN
+            EXIT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE TableFilter2View@1060002(TableFilter@1060000 : Text[1024]) TableView : Text[1024];
+    VAR
+      AllObj@1060001 : Record 2000000038;
+      Pos@1060002 : Integer;
+    BEGIN
+      AllObj.GET(AllObj."Object Type"::Table,"Table No.");
+
+      Pos := STRPOS(TableFilter,AllObj."Object Name");
+      IF Pos <> 1 THEN
+        EXIT;
+
+      TableFilter := COPYSTR(TableFilter,STRLEN(AllObj."Object Name") + 3);
+
+      Pos := STRPOS(TableFilter,'=');
+      IF Pos = 0 THEN
+        EXIT;
+
+      TableView := TableView + 'WHERE(';
+
+      WHILE Pos > 0 DO BEGIN
+        TableView := TableView + COPYSTR(TableFilter,1,Pos) + 'FILTER(';
+        TableFilter := COPYSTR(TableFilter,Pos+1);
+
+        IF TableFilter[1] = '"' THEN BEGIN
+          TableFilter := COPYSTR(TableFilter,2);
+          Pos := STRPOS(TableFilter,'"');
+          WHILE Pos > 0 DO BEGIN
+            TableView := TableView + COPYSTR(TableFilter,1,Pos - 1);
+            IF COPYSTR(TableFilter,Pos,2) = '""' THEN BEGIN
+              TableView := TableView + '"';
+              TableFilter := COPYSTR(TableFilter,Pos + 2);
+              Pos := STRPOS(TableFilter,'"');
+            END ELSE BEGIN
+              TableFilter := COPYSTR(TableFilter,Pos + 1);
+              Pos := 0;
+            END;
+          END;
+        END;
+
+        Pos := STRPOS(TableFilter,',');
+        IF Pos = 0 THEN
+          Pos := STRLEN(TableFilter) + 1;
+
+        TableView := TableView + COPYSTR(TableFilter,1,Pos - 1) + ')' + COPYSTR(TableFilter,Pos,1);
+        TableFilter := COPYSTR(TableFilter,Pos + 1);
+        Pos := STRPOS(TableFilter,'=');
+      END;
+
+      TableView := TableView + ')';
+      EXIT;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

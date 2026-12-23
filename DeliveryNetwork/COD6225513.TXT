@@ -1,0 +1,157 @@
+OBJECT Codeunit 6225513 CTS-CDN Import eDoc. Config
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-03-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+            ImportEDocumentConfig;
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      OpenFileDialogTxt@1000 : TextConst 'DAN=V‘lg XML-struktur konfigurationsfilen;DEU=W„hlen Sie die XML-Strukturkonfigurationsdatei;ENU=Select the XML Structure configuration file;ESP=Seleccione el archivo de configuraci¢n de estructura XML;FIN=Valitse XML-rakenteen m„„ritystiedosto;FRA=S‚lectionnez le fichier de configuration de la structure XML;NLD=Selecteer het XML Structuur Configuratiebestand;NOR=Velg konfigurasjonsfilen for XML-strukturen;PLK=Wybierz plik konfiguracyjny struktury XML;SVE=V„lj XML-strukturkonfigurationsfilen;PTG=Selecione o ficheiro de configura‡Æo da estrutura XML';
+      ImportCancelledMsg@1001 : TextConst 'DAN=Import af eFakturering konfigurationen blev afbrudt.;DEU=Der Import der eAbrechnungskonfiguration wurde abgebrochen.;ENU=Import of eBilling configuration was canceled.;ESP=Se cancel¢ la importaci¢n de configuraci¢n de eFacturaci¢n.;FIN=eLaskutuksen m„„ritysten tuonti peruutettiin.;FRA=L''importation de la configuration e-Facturation a ‚t‚ annul‚e.;NLD=Het importeren van de eFacturatie configuratie is geannuleerd.;NOR=Import av eHandel konfigurasjon ble kansellert.;PLK=Import konfiguracji e-fakturowania zostaˆ anulowany.;SVE=Importen av eFaktureringskonfiguration avbr”ts.;PTG=A importa‡Æo da configura‡Æo da eFatura‡Æo foi cancelada.';
+      ConfigurationImportSuccessfullMsg@1003 : TextConst 'DAN=eBilling konfigurationen blev succesfuldt importeret.;DEU=Die eAbrechnungskonfiguration wurde erfolgreich importiert.;ENU=The eBilling configuration was imported successfully.;ESP=Configuraci¢n de eBilling importada correctamente.;FIN=eLaskutuksen m„„ritysten tuonti onnistui.;FRA=La configuration e-Facturation a ‚t‚ import‚e avec succŠs.;NLD=De eFacturatie Configuratie is succesvol ge‹mporteerd.;NOR=eHandel konfigurasjonen ble importert.;PLK=Konfiguracja e-fakturowania zostaˆa pomy˜lnie zaimportowana.;SVE=Konfigurationen f”r eFaktura har importerats framg†ngsrikt.;PTG=A configura‡Æo da eFatura‡Æo foi importada com sucesso.';
+      DataOverwriteConfirmDialogQst@1004 : TextConst 'DAN=Denne handling vil fjerne den nuv‘rende eBilling-konfiguration og importere den nye konfiguration. Vil du forts‘tte?;DEU=Durch diesen Vorgang werden alle aktuellen eAbrechnungskonfigurationen entfernt und die neue Konfiguration importiert. M”chten Sie fortfahren?;ENU=This operation will remove any current eBilling configuration and import the new configuration. Do you want to proceed?;ESP=Esta operaci¢n eliminar  cualquier configuraci¢n de eFacturaci¢n actual e importar  la nueva configuraci¢n. ¨Quiere proceder?;FIN=T„m„ toiminto poistaa kaikki nykyiset verkkolaskutusm„„ritykset ja tuo uudet asetukset. Haluatko edet„?;FRA=Cette op‚ration supprimera toute configuration e-Facturation actuelle et importera la nouvelle configuration. Voulez-vous continuer ?;NLD=Met deze bewerking wordt alle huidige eFacturatie Configuratie verwijderd en wordt de nieuwe configuratie ge‹mporteerd. Wilt u doorgaan?;NOR=Denne handlingen vil fjerne enhver gjeldende eHandel konfigurasjon og importere den nye konfigurasjonen. Vil du fortsette?;PLK=Ta operacja spowoduje usuni©cie bie¾¥cej konfiguracji e-fakturowania i zaimportowanie nowej konfiguracji. Czy chcesz kontynuowa†?;SVE=Denna †tg„rd tar bort alla aktuella eFakturekonfigurationer och importerar den nya konfigurationen. Vill du forts„tta?;PTG=Esta opera‡Æo remover  qualquer configura‡Æo atual de eFatura‡Æo e importar  a nova configura‡Æo. Deseja prosseguir?';
+
+    PROCEDURE ImportEDocumentConfig@2();
+    VAR
+      ClientFilePath@1001 : Text;
+      XmlDoc@1000 : Codeunit 6192820;
+      ReadStream@1003 : InStream;
+    BEGIN
+      UPLOADINTOSTREAM(OpenFileDialogTxt,'','xml files (*.xml)|*.xml|All files (*.*)|*.*',ClientFilePath,ReadStream);
+      IF ClientFilePath = '' THEN BEGIN
+        MESSAGE(ImportCancelledMsg);
+        EXIT;
+      END;
+      IF NOT CONFIRM(DataOverwriteConfirmDialogQst) THEN
+        EXIT;
+
+      XmlDoc.LoadFromStream(ReadStream);
+      ImportEDocumentTablesFromXml(XmlDoc);
+      MESSAGE(ConfigurationImportSuccessfullMsg);
+    END;
+
+    PROCEDURE ImportEDocumentConfigFromFile@1(VAR TempSetupBlob@1002 : TEMPORARY Record 6192868);
+    VAR
+      XmlDoc@1000 : Codeunit 6192820;
+      ReadStream@1003 : InStream;
+    BEGIN
+      TempSetupBlob.Blob.CREATEINSTREAM(ReadStream);
+      XmlDoc.LoadFromStream(ReadStream);
+      ImportEDocumentTablesFromXml(XmlDoc);
+    END;
+
+    PROCEDURE ImportEDocumentTablesFromXml@4(XmlDoc@1001 : Codeunit 6192820);
+    VAR
+      TableXmlNodeList@1000 : Codeunit 6192822;
+      i@1002 : Integer;
+      TableXmlElement@1003 : Codeunit 6225401;
+    BEGIN
+      XmlDoc.SelectNodes(TableXmlNodeList,'Data/Table');
+      FOR i := 0 TO TableXmlNodeList.Count-1 DO BEGIN
+        TableXmlNodeList.GetElementItem(TableXmlElement,i);
+        ImportTableDataFromXml(TableXmlElement);
+      END;
+    END;
+
+    LOCAL PROCEDURE ImportTableDataFromXml@5(TableXmlElement@1003 : Codeunit 6225401);
+    VAR
+      TableRecRef@1004 : RecordRef;
+      i@1007 : Integer;
+      RecordXmlElement@1005 : Codeunit 6225401;
+      TableNo@1000 : Integer;
+      RecordXmlNodeList@1001 : Codeunit 6192822;
+      TempAttribute@1002 : Codeunit 6192823;
+    BEGIN
+      TableXmlElement.GetAttribute(TempAttribute, 'TableNo');
+      EVALUATE(TableNo, TempAttribute.GetValue);
+      IF NOT IsTableCDNConfig(TableNo) THEN
+        EXIT;
+      TableRecRef.OPEN(TableNo);
+      TableRecRef.DELETEALL;
+      TableXmlElement.SelectNodes(RecordXmlNodeList, 'Record');
+      FOR i := 0 TO RecordXmlNodeList.Count-1 DO BEGIN
+        TableRecRef.INIT;
+        RecordXmlNodeList.GetElementItem(RecordXmlElement,i);
+        InsertRecordFromXml(RecordXmlElement,TableRecRef);
+        TableRecRef.INSERT;
+      END;
+    END;
+
+    LOCAL PROCEDURE InsertRecordFromXml@11(RecordXmlElement@1000 : Codeunit 6225401;TableRecRef@1001 : RecordRef);
+    VAR
+      TableFieldRef@1002 : FieldRef;
+      RecordXmlAttributeList@1003 : Codeunit 6192824;
+      RecordXmlAttribute@1005 : Codeunit 6192823;
+      FieldNo@1007 : Integer;
+      i@1004 : Integer;
+      Field@1008 : Record 2000000041;
+      XMLLibrary@1009 : Codeunit 6192819;
+      FieldValue@1010 : Text;
+      BoolValue@1011 : Boolean;
+      TempFile@1012 : Record 6192839;
+      ConvertBase64@1006 : Codeunit 6225399;
+    BEGIN
+      RecordXmlElement.GetAttributes(RecordXmlAttributeList);
+      FOR i := 0 TO RecordXmlAttributeList.Count-1 DO BEGIN
+        RecordXmlAttributeList.Item(RecordXmlAttribute,i);
+        EVALUATE(FieldNo,COPYSTR(RecordXmlAttribute.GetName,6)); // Removing 'Field' word from the Attribute Name
+        FieldValue := RecordXmlAttribute.GetValue;
+        TableFieldRef := TableRecRef.FIELD(FieldNo);
+        Field.GET(TableRecRef.NUMBER,TableFieldRef.NUMBER);
+
+        CASE Field.Type OF
+          Field.Type::Boolean:
+            BEGIN
+              XMLLibrary.TextToBoolean(FieldValue,BoolValue);
+              TableFieldRef.VALUE := BoolValue;
+            END;
+          Field.Type::Text,Field.Type::Code,Field.Type::GUID:
+            TableFieldRef.VALUE := FieldValue;
+          Field.Type::Date:
+            TableFieldRef.VALUE := XMLLibrary.Text2Date(FieldValue);
+          Field.Type::Decimal:
+            TableFieldRef.VALUE := XMLLibrary.Text2Dec(FieldValue);
+          Field.Type::Integer,Field.Type::Option:
+            TableFieldRef.VALUE := XMLLibrary.Text2Int(FieldValue);
+          Field.Type::BLOB:
+            IF FieldValue <> '' THEN BEGIN
+              ConvertBase64.FromBase64String(FieldValue,TempFile);
+              TableFieldRef.VALUE := TempFile.Data;
+            END;
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE IsTableCDNConfig@3(TableNo@1000 : Integer) : Boolean;
+    BEGIN
+      EXIT(TableNo IN [DATABASE::"CTS-CDN XML Structure",
+        DATABASE::"CTS-CDN XML Structure Metadata",
+        DATABASE::"CTS-CDN XML Structure Refs.",
+        DATABASE::"CTS-CDN Advanced Mapping",
+        DATABASE::"CTS-CDN Mapping Keywords",
+        DATABASE::"CTS-CDN XML Structure Setup",
+        DATABASE::"CTS-CDN XML Structure Ext.",
+        DATABASE::"CTS-CDN eDocuments Setup",
+        DATABASE::"CTS-CDN Electronic Format",
+        DATABASE::"CTS-CDN eDoc. Field Config",
+        DATABASE::"CTS-CDN Code List",
+        DATABASE::"CTS-CDN Code List Value",
+        DATABASE::"CTS-CDN eDoc. Response Type",
+        DATABASE::"CTS-CDN eDoc. Line Action"])
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

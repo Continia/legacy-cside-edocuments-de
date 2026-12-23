@@ -1,0 +1,82 @@
+OBJECT Codeunit 6086274 CTS-CDN OIOUBL Chk. Reminder
+{
+  OBJECT-PROPERTIES
+  {
+    Date=23-01-25;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    TableNo=297;
+    OnRun=VAR
+            Handled@1000 : Boolean;
+            CDNCustomerSetup@1001 : Record 6086236;
+          BEGIN
+            OnBeforeCheck(Rec,Handled);
+            IF Handled THEN
+               EXIT;
+
+            ReadCompanyInfo;
+
+            ValidateCompanyInformation;
+            TESTFIELD("Country/Region Code");
+            TESTFIELD(Name);
+            TESTFIELD(Address);
+            TESTFIELD(City);
+            TESTFIELD("Post Code");
+            TESTFIELD(Contact);
+
+            CDNCustomerSetup.GET("Customer No.");
+
+            OnAfterCheck(Rec);
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CompanyInfoRead@1000 : Boolean;
+      CompanyInfo@1003 : Record 79;
+      GLSetup@1002 : Record 98;
+      GLSetupRead@1001 : Boolean;
+
+    PROCEDURE ReadCompanyInfo@1101100003();
+    BEGIN
+      IF NOT CompanyInfoRead THEN BEGIN
+        CompanyInfo.GET;
+        CompanyInfoRead := TRUE;
+      END;
+    END;
+
+    LOCAL PROCEDURE ValidateCompanyInformation@6086004();
+    BEGIN
+      CompanyInfo.TESTFIELD("VAT Registration No.");
+      CompanyInfo.TESTFIELD(Name);
+      CompanyInfo.TESTFIELD(Address);
+      CompanyInfo.TESTFIELD(City);
+      CompanyInfo.TESTFIELD("Post Code");
+      CompanyInfo.TESTFIELD("Country/Region Code");
+      IF CompanyInfo.IBAN = '' THEN BEGIN
+        CompanyInfo.TESTFIELD("Bank Account No.");
+        CompanyInfo.TESTFIELD("Bank Branch No.");
+      END;
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCheck@6086000(IssuedReminderHeader@6086000 : Record 297;VAR Handled@6086001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCheck@6086001(IssuedReminderHeader@6086000 : Record 297);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

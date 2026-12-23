@@ -1,0 +1,436 @@
+OBJECT Page 6175327 CDO Sales Invoice Actions
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=11:26:36;
+    Version List=CDOW111.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Document Output;
+               DEU=Document Output;
+               ENU=Document Output;
+               ESP=Document Output;
+               FRA=Document Output;
+               NLD=Document Output;
+               NOR=Document Output;
+               SVE=Document Output];
+    SourceTable=Table36;
+    PageType=CardPart;
+    OnOpenPage=BEGIN
+                 ShowQueueAction := DOFunctions.IsQueueActive;
+               END;
+
+    OnAfterGetCurrRecord=VAR
+                           SalesInvoiceHeader@1000 : Record 112;
+                         BEGIN
+                           // Draft
+                           DraftInvoiceRecipient := DocOutput.GetRecipientsDescription(Rec,"Language Code");
+                           ActionsEnabled := DraftInvoiceRecipient <> '-';
+                           IF ActionsEnabled THEN
+                             SendActionEnabled := DocOutput.HasRecipients(Rec,"Language Code")
+                           ELSE
+                             SendActionEnabled := FALSE;
+
+                           // Posted
+                           SalesInvoiceHeader.TRANSFERFIELDS(Rec);
+                           InvoiceRecipient := DocOutput.GetRecipientsDescription(SalesInvoiceHeader,"Language Code");
+
+                           // Pro Forma
+                           DocOutput.SetReportSelectionUsage(89); // Pro Forma S. Invoice
+                           ProFormaInvoiceRecipient := DocOutput.GetRecipientsDescription(Rec,"Language Code");
+                           ProFormaActionsEnabled := ProFormaInvoiceRecipient <> '-';
+                           IF ProFormaActionsEnabled THEN
+                             SendProFormaActionEnabled := DocOutput.HasRecipients(Rec,"Language Code")
+                           ELSE
+                             SendProFormaActionEnabled := FALSE;
+                           DocOutput.ClearReportSelectionUsage;
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 2       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 18      ;1   ;ActionGroup;
+                      Name=DraftInvoiceAction;
+                      CaptionML=[DAN=Fakturakladde;
+                                 DEU=Entwurfsrechnung;
+                                 ENU=Draft Invoice;
+                                 ESP=Factura borrador;
+                                 FRA=Facture provisoire;
+                                 NLD=Ontwerp factuur;
+                                 NOR=Fakturakladd;
+                                 SVE=Proformafaktura];
+                      Visible=NOT ActionsAreHidden;
+                      Enabled=ActionsEnabled;
+                      Image=Report2 }
+      { 9       ;2   ;Action    ;
+                      Name=CDOEMailAction;
+                      CaptionML=[DAN=èbn email;
+                                 DEU=E-Mail anzeigen;
+                                 ENU=Open E-Mail;
+                                 ESP=Abrir correo electr¢nico;
+                                 FRA=Ouvrir e-mail;
+                                 NLD=Open E-Mail;
+                                 NOR=èpen e-post;
+                                 SVE=ôppna e-post];
+                      Enabled=ActionsEnabled;
+                      Image=SendEmailPDF;
+                      OnAction=VAR
+                                 SalesHeader@1002 : Record 36;
+                                 DocOutput@1001 : Codeunit 6175303;
+                               BEGIN
+                                 SalesHeader := Rec;
+                                 SalesHeader.SETRECFILTER;
+                                 DocOutput.DocEMailOpen(SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 10      ;2   ;Action    ;
+                      Name=SendEMailAction;
+                      CaptionML=[DAN=Send email;
+                                 DEU=E-Mail senden;
+                                 ENU=Send E-Mail;
+                                 ESP=Enviar correo electr¢nico;
+                                 FRA=Envoyer e-mail;
+                                 NLD=Stuur E-Mail;
+                                 NOR=Send e-post;
+                                 SVE=Skicka e-post];
+                      Enabled=SendActionEnabled;
+                      Image=SendEmailPDF;
+                      OnAction=VAR
+                                 SalesHeader@1001 : Record 36;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 SalesHeader := Rec;
+                                 SalesHeader.SETRECFILTER;
+                                 DocOutput.DocEMailSend(FALSE,SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 7       ;2   ;Action    ;
+                      Name=QueueEMailAction;
+                      CaptionML=[DAN=Send email til kõ;
+                                 DEU=E-Mail Åber Warteschlange;
+                                 ENU=Queue E-Mail;
+                                 ESP=Poner correo electr¢nico en cola;
+                                 FRA=File d'attente e-mail;
+                                 NLD=Wachtrij E-Mail;
+                                 NOR=Sett E-post i kõ;
+                                 SVE=E-post kî];
+                      Visible=ShowQueueAction;
+                      Enabled=ActionsEnabled;
+                      Image=SendEmailPDF;
+                      OnAction=VAR
+                                 SalesHeader@1001 : Record 36;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 SalesHeader := Rec;
+                                 SalesHeader.SETRECFILTER;
+                                 DocOutput.DocEMailSend(TRUE,SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 8       ;2   ;Action    ;
+                      Name=PrintPDFAction;
+                      CaptionML=[DAN=Udskriv PDF;
+                                 DEU=PDF drucken;
+                                 ENU=Print PDF;
+                                 ESP=Imprimir PDF;
+                                 FRA=Imprimer PDF;
+                                 NLD=PDF-bestand afdrukken;
+                                 NOR=Skriv ut PDF;
+                                 SVE=Skriv ut PDF];
+                      Enabled=ActionsEnabled;
+                      Image=PrintAttachment;
+                      OnAction=VAR
+                                 SalesHeader@1001 : Record 36;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 SalesHeader := Rec;
+                                 SalesHeader.SETRECFILTER;
+                                 DocOutput.DocClientPrintPDF(SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(FALSE),TRUE);
+                               END;
+                                }
+      { 19      ;2   ;Action    ;
+                      Name=SavePDFAction;
+                      CaptionML=[DAN=Gem PDF;
+                                 DEU=PDF speichern;
+                                 ENU=Save PDF;
+                                 ESP=Guardar PDF;
+                                 FRA=Sauvegarder PDF;
+                                 NLD=PDF Opslaan;
+                                 NOR=Lagre PDF;
+                                 SVE=Spara PDF];
+                      ToolTipML=[DAN=Gemmer den genererede PDF inklusive baggrunds og flette PDF.;
+                                 DEU=Speichert die generierte PDF inklusive Hintergrund und zusammegefÅhrter PDF Datei.;
+                                 ENU=Saves the generated PDF including the background and merge PDF.;
+                                 ESP=Guarda el PDF generado con los PDFs de fondo y los combinados.;
+                                 FRA=Enregistre le PDF gÇnÇrÇ, y compris le PDF de fond et le PDF de fusion.;
+                                 NLD=Slaat de gegenereerde PDF op, inclusief de achtergrond en samenvoeg-PDF.;
+                                 NOR=Lagrer den genererte PDF-filen inkludert bakgrunnen og flette-PDFen.;
+                                 SVE=Sparar den genererade PDF-filen inklusive bakgrunden och sammanfognings-PDF.];
+                      Enabled=ActionsEnabled;
+                      Image=Save;
+                      OnAction=VAR
+                                 SalesHeader@1002 : Record 36;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 SalesHeader := Rec;
+                                 SalesHeader.SETRECFILTER;
+                                 DocOutput.DocSave(SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 13      ;1   ;ActionGroup;
+                      Name=ProFormaInvoiceAction;
+                      CaptionML=[DAN=Proformafaktura;
+                                 DEU=Proformarechnung;
+                                 ENU=Pro Forma Invoice;
+                                 ESP=Factura proforma;
+                                 FRA=Facture pro forma;
+                                 NLD=Pro Forma Factuur;
+                                 NOR=Proformafaktura;
+                                 SVE=Proforma faktura];
+                      Visible=NOT ActionsAreHidden;
+                      Enabled=ProFormaActionsEnabled;
+                      Image=Report2 }
+      { 17      ;2   ;Action    ;
+                      Name=CDOEMailProFormaAction;
+                      CaptionML=[DAN=èbn email;
+                                 DEU=E-Mail anzeigen;
+                                 ENU=Open E-Mail;
+                                 ESP=Abrir correo electr¢nico;
+                                 FRA=Ouvrir e-mail;
+                                 NLD=Open E-Mail;
+                                 NOR=èpen e-post;
+                                 SVE=ôppna e-post];
+                      Enabled=ProFormaActionsEnabled;
+                      Image=SendEmailPDF;
+                      OnAction=VAR
+                                 SalesHeader@1002 : Record 36;
+                                 DocOutput@1001 : Codeunit 6175303;
+                               BEGIN
+                                 SalesHeader := Rec;
+                                 SalesHeader.SETRECFILTER;
+                                 DocOutput.SetReportSelectionUsage(89); // Pro Forma S. Invoice
+                                 DocOutput.DocEMailOpen(SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 16      ;2   ;Action    ;
+                      Name=SendEMailProFormaAction;
+                      CaptionML=[DAN=Send email;
+                                 DEU=E-Mail senden;
+                                 ENU=Send E-Mail;
+                                 ESP=Enviar correo electr¢nico;
+                                 FRA=Envoyer e-mail;
+                                 NLD=Stuur E-Mail;
+                                 NOR=Send e-post;
+                                 SVE=Skicka e-post];
+                      Enabled=SendProFormaActionEnabled;
+                      Image=SendEmailPDF;
+                      OnAction=VAR
+                                 SalesHeader@1001 : Record 36;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 SalesHeader := Rec;
+                                 SalesHeader.SETRECFILTER;
+                                 DocOutput.SetReportSelectionUsage(89); // Pro Forma S. Invoice
+                                 DocOutput.DocEMailSend(FALSE,SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 15      ;2   ;Action    ;
+                      Name=QueueEMailProFormaAction;
+                      CaptionML=[DAN=Send email til kõ;
+                                 DEU=E-Mail Åber Warteschlange;
+                                 ENU=Queue E-Mail;
+                                 ESP=Poner correo electr¢nico en cola;
+                                 FRA=File d'attente e-mail;
+                                 NLD=Wachtrij E-Mail;
+                                 NOR=Sett E-post i kõ;
+                                 SVE=E-post kî];
+                      Visible=ShowQueueAction;
+                      Enabled=ProFormaActionsEnabled;
+                      Image=SendEmailPDF;
+                      OnAction=VAR
+                                 SalesHeader@1001 : Record 36;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 SalesHeader := Rec;
+                                 SalesHeader.SETRECFILTER;
+                                 DocOutput.SetReportSelectionUsage(89); // Pro Forma S. Invoice
+                                 DocOutput.DocEMailSend(TRUE,SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 14      ;2   ;Action    ;
+                      Name=PrintPDFProFormaAction;
+                      CaptionML=[DAN=Udskriv PDF;
+                                 DEU=PDF drucken;
+                                 ENU=Print PDF;
+                                 ESP=Imprimir PDF;
+                                 FRA=Imprimer PDF;
+                                 NLD=PDF-bestand afdrukken;
+                                 NOR=Skriv ut PDF;
+                                 SVE=Skriv ut PDF];
+                      Enabled=ProFormaActionsEnabled;
+                      Image=PrintAttachment;
+                      OnAction=VAR
+                                 SalesHeader@1001 : Record 36;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 SalesHeader := Rec;
+                                 SalesHeader.SETRECFILTER;
+                                 DocOutput.SetReportSelectionUsage(89); // Pro Forma S. Invoice
+                                 DocOutput.DocClientPrintPDF(SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(FALSE),TRUE);
+                               END;
+                                }
+      { 12      ;2   ;Action    ;
+                      Name=SavePDFProFormaAction;
+                      CaptionML=[DAN=Gem PDF;
+                                 DEU=PDF speichern;
+                                 ENU=Save PDF;
+                                 ESP=Guardar PDF;
+                                 FRA=Sauvegarder PDF;
+                                 NLD=PDF Opslaan;
+                                 NOR=Lagre PDF;
+                                 SVE=Spara PDF];
+                      ToolTipML=[DAN=Gemmer den genererede PDF inklusive baggrunds og flette PDF.;
+                                 DEU=Speichert die generierte PDF inklusive Hintergrund und zusammegefÅhrter PDF Datei.;
+                                 ENU=Saves the generated PDF including the background and merge PDF.;
+                                 ESP=Guarda el PDF generado con los PDFs de fondo y los combinados.;
+                                 FRA=Enregistre le PDF gÇnÇrÇ, y compris le PDF de fond et le PDF de fusion.;
+                                 NLD=Slaat de gegenereerde PDF op, inclusief de achtergrond en samenvoeg-PDF.;
+                                 NOR=Lagrer den genererte PDF-filen inkludert bakgrunnen og flette-PDFen.;
+                                 SVE=Sparar den genererade PDF-filen inklusive bakgrunden och sammanfognings-PDF.];
+                      Enabled=ProFormaActionsEnabled;
+                      Image=Save;
+                      OnAction=VAR
+                                 SalesHeader@1002 : Record 36;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 SalesHeader := Rec;
+                                 SalesHeader.SETRECFILTER;
+                                 DocOutput.SetReportSelectionUsage(89); // Pro Forma S. Invoice
+                                 DocOutput.DocSave(SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 6       ;1   ;ActionGroup;
+                      Name=ActionsAction;
+                      CaptionML=[DAN=Handlinger;
+                                 DEU=Aktionen;
+                                 ENU=Actions;
+                                 ESP=Acciones;
+                                 FRA=Actions;
+                                 NLD=Acties;
+                                 NOR=Handlinger;
+                                 SVE=ètgÑrd];
+                      Visible=NOT ActionsAreHidden;
+                      Image=Action }
+      { 3       ;2   ;Action    ;
+                      Name=PostAndHandleAction;
+                      CaptionML=[DAN=Bogfõr og send/udskriv;
+                                 DEU=Buchen und senden/drucken;
+                                 ENU=Post and send/print;
+                                 ESP=Registrar y enviar/imprimir;
+                                 FRA=Valider et envoyer/imprimer;
+                                 NLD=Boeken en verzenden/afdrukken;
+                                 NOR=Bokfõr og send/skriv ut;
+                                 SVE=Bokfîr och skicka/Skriv ut];
+                      ToolTipML=[DAN=Bogfõrer dokumentet og hÜndterer output for de bogfõrte dokumenter. De bogfõrte dokumenter bliver udskrevet, sendt via email eller sendt som et elektronisk dokument.;
+                                 DEU=Bucht den Beleg und verarbeitet die Ausgabe fÅr die gebuchten Belege. Die gebuchten Dokumente kînnen gedruckt, per E-Mail oder als elektronisches Dokument versendet werden.;
+                                 ENU=Posts the document, and handles the output for the posted documents. The posted documents can be printed, emailed, or sent as an electronic document.;
+                                 ESP=Registra el documento y gestiona la salida de los documentos registrados. Los documentos registrados se pueden imprimir, enviar por eMail o enviar como documento electr¢nico.;
+                                 FRA=Valide le document et gäre la sortie des documents validÇs. Les documents validÇs peuvent àtre imprimÇs, envoyÇs par e-mail ou envoyÇs sous forme de document Çlectronique.;
+                                 NLD=Boekt het document en verwerkt de uitvoer voor de geboekte documenten. De geboekte documenten kunnen worden afgedrukt, per e-mail worden verzonden of als elektronisch document worden verzonden.;
+                                 NOR=Poster dokumentet og hÜndterer utdataene for de bokfõrte dokumentene. De postede dokumentene kan skrives ut, sendes pÜ e-post eller sendes som et elektronisk dokument.;
+                                 SVE=Bokar dokumentet och hanterar utdata fîr de bokfîrda dokumenten. De postade dokumenten kan skrivas ut, e-postas eller skickas som ett elektroniskt dokument.];
+                      Image=PostMail;
+                      OnAction=BEGIN
+                                 CODEUNIT.RUN(CODEUNIT::"CDO Sales-Post and Handle",Rec);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 4   ;1   ;Field     ;
+                Name=DraftInvoiceRecipient;
+                CaptionML=[DAN=Kladdefaktura modtager;
+                           DEU=EmpfÑnger der Entwurfsrechnung;
+                           ENU=Draft Invoice Recipient;
+                           ESP=Destinatario borrador factura;
+                           FRA=Destinataire facture provisoire;
+                           NLD=Ontwerp factuur ontvanger;
+                           NOR=Faktura-utkast mottaker;
+                           SVE=Utkast till fakturamottagaren];
+                SourceExpr=DraftInvoiceRecipient;
+                OnAssistEdit=BEGIN
+                               DocOutput.SetRecipients(Rec,"Language Code");
+                             END;
+                              }
+
+    { 11  ;1   ;Field     ;
+                Name=ProFormaInvoiceRecipient;
+                CaptionML=[DAN=Proformafaktura modtager;
+                           DEU=EmpfÑnger der Proformarechnung;
+                           ENU=Pro Forma Invoice Recipient;
+                           ESP=Destinatario factura proforma;
+                           FRA=Destinataire facture pro-forma;
+                           NLD=Pro Forma factuurontvanger;
+                           NOR=Proformafaktura mottaker;
+                           SVE=Proforma fakturamottagare];
+                SourceExpr=ProFormaInvoiceRecipient;
+                OnAssistEdit=VAR
+                               DocOutput@1000 : Codeunit 6175303;
+                             BEGIN
+                               DocOutput.SetReportSelectionUsage(89); // Pro Forma S. Invoice
+                               DocOutput.SetRecipients(Rec,"Language Code");
+                             END;
+                              }
+
+    { 5   ;1   ;Field     ;
+                Name=InvoiceRecipient;
+                CaptionML=[DAN=Faktura modtager;
+                           DEU=RechnungsempfÑnger;
+                           ENU=Invoice Recipient;
+                           ESP=Destinatario factura;
+                           FRA=Destinataire facture;
+                           NLD=Factuurontvanger;
+                           NOR=Faktura mottaker;
+                           SVE=Fakturamottagare];
+                SourceExpr=InvoiceRecipient;
+                OnAssistEdit=VAR
+                               SalesInvoiceHeader@1000 : Record 112;
+                             BEGIN
+                               SalesInvoiceHeader.TRANSFERFIELDS(Rec);
+                               DocOutput.SetRecipients(SalesInvoiceHeader,"Language Code");
+                             END;
+                              }
+
+  }
+  CODE
+  {
+    VAR
+      DocOutput@1005 : Codeunit 6175303;
+      DOFunctions@1004 : Codeunit 6175299;
+      DraftInvoiceRecipient@1002 : Text;
+      ProFormaInvoiceRecipient@1007 : Text;
+      InvoiceRecipient@1003 : Text;
+      ShowQueueAction@1001 : Boolean;
+      ActionsEnabled@1000 : Boolean;
+      ProFormaActionsEnabled@1008 : Boolean;
+      ActionsAreHidden@1006 : Boolean;
+      SendActionEnabled@1009 : Boolean;
+      SendProFormaActionEnabled@1010 : Boolean;
+
+    [External]
+    PROCEDURE HideActions@1(NewHideActions@1000 : Boolean);
+    BEGIN
+      ActionsAreHidden := NewHideActions;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

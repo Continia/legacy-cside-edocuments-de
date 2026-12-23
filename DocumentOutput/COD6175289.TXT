@@ -1,0 +1,32 @@
+OBJECT Codeunit 6175289 CDO Upgrade to 1.36 - Step 1
+{
+  OBJECT-PROPERTIES
+  {
+    Date=24-09-15;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+            IF EMailRecipient.FINDSET THEN
+              REPEAT
+                EntryNo += 1;
+                EMailRecipient."Entry No." := EntryNo;
+                EMailRecipient.MODIFY;
+              UNTIL EMailRecipient.NEXT = 0;
+            MESSAGE('Continia Document Output - Data upgrade 1.36 - Step 1 is done.');
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      EMailRecipient@1160040000 : Record 6175272;
+      EntryNo@1160040001 : Integer;
+
+    BEGIN
+    END.
+  }
+}
+

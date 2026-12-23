@@ -1,0 +1,94 @@
+OBJECT Page 6175451 CDO Aut. Per. St. Upg. Subform
+{
+  OBJECT-PROPERTIES
+  {
+    Date=06-09-24;
+    Time=12:34:00;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Konfigurer Automatisk periode kontoudtog;
+               DEU=Automatische periodische KontoauszÅge einrichten;
+               ENU=Set up Automatic Period Statement;
+               ESP=Configurar Extracto autom†tico periodo;
+               FRA=Configurer le RelevÇ automatique de pÇriode;
+               NLD=Automatisch Periodiek Afschrift instellen];
+    ApplicationArea=#All;
+    SourceTable=Table6175326;
+    PageType=ListPart;
+    SourceTableTemporary=Yes;
+  }
+  CONTROLS
+  {
+    { 1   ;    ;Container ;
+                Name=Content;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=MainRepeater;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Code }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr="Send statement if" }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Period Start Date Type" }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="Period End Date Type" }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr="Period Date Formula" }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr="Period start day of month" }
+
+    { 9   ;2   ;Field     ;
+                SourceExpr="Sending interval" }
+
+    { 10  ;2   ;Field     ;
+                SourceExpr="Sending interval start day" }
+
+    { 11  ;2   ;Field     ;
+                SourceExpr="Sending interval Weekday" }
+
+    { 12  ;2   ;Field     ;
+                SourceExpr="Do not send if neg. balance" }
+
+    { 13  ;2   ;Field     ;
+                SourceExpr="Change to manual on Fin.Chr.M." }
+
+    { 14  ;2   ;Field     ;
+                SourceExpr="Change to manual on Reminder" }
+
+    { 15  ;2   ;Field     ;
+                SourceExpr="E-Mail Template Code" }
+
+    { 16  ;2   ;Field     ;
+                SourceExpr=Output }
+
+    { 17  ;2   ;Field     ;
+                Name=Description;
+                SourceExpr=GetDescription() }
+
+  }
+  CODE
+  {
+
+    PROCEDURE SetSourceData@2(VAR Source@1000 : Record 6175326);
+    BEGIN
+      IF NOT Source.ISTEMPORARY() THEN
+        EXIT;
+
+      Rec.COPY(Source, TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

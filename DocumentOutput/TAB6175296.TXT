@@ -1,0 +1,122 @@
+OBJECT Table 6175296 CDO Temp Blob
+{
+  OBJECT-PROPERTIES
+  {
+    Date=15-05-20;
+    Time=14:00:00;
+    Version List=CDOW18.00.00.7.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Primary Key         ;Integer       ;CaptionML= }
+    { 2   ;   ;Blob                ;BLOB          ;CaptionML= }
+  }
+  KEYS
+  {
+    {    ;Primary Key                             ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    PROCEDURE ReadAsText@1() ReturnValue : Text;
+    VAR
+      ReadStream@1000 : InStream;
+      TexttLine@1002 : Text;
+      CrLf@1004 : Text[2];
+    BEGIN
+      CrLf[1] := 13;
+      CrLf[2] := 10;
+
+      IF Blob.HASVALUE THEN BEGIN
+        Blob.CREATEINSTREAM(ReadStream,TEXTENCODING::UTF8);
+
+        ReadStream.READTEXT(ReturnValue);
+        WHILE NOT ReadStream.EOS DO BEGIN
+          ReadStream.READTEXT(TexttLine);
+          ReturnValue += CrLf + TexttLine;
+        END;
+      END;
+    END;
+
+    PROCEDURE WriteAsText@2(String@1000 : Text);
+    VAR
+      WriteStream@1001 : OutStream;
+    BEGIN
+      CLEAR(Blob);
+      IF String = '' THEN
+        EXIT;
+
+      Blob.CREATEOUTSTREAM(WriteStream,TEXTENCODING::UTF8);
+      WriteStream.WRITETEXT(String);
+    END;
+
+    PROCEDURE ToBase64String@3() Base64String : Text;
+    VAR
+      ReadStream@1000 : InStream;
+      Convert@1003 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Convert";
+      MemoryStream@1002 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.MemoryStream";
+    BEGIN
+       IF NOT Blob.HASVALUE THEN
+        EXIT('');
+      Blob.CREATEINSTREAM(ReadStream,TEXTENCODING::UTF8);
+      MemoryStream := MemoryStream.MemoryStream;
+      COPYSTREAM(MemoryStream,ReadStream);
+      Base64String := Convert.ToBase64String(MemoryStream.ToArray);
+      MemoryStream.Close;
+    END;
+
+    PROCEDURE FromBase64String@4(Base64String@1000 : Text);
+    VAR
+      WriteStream@1001 : OutStream;
+      Convert@1003 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Convert";
+      MemoryStream@1002 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.MemoryStream";
+      Base64Suffix@1004 : Text[2];
+      ModResult@1005 : Integer;
+    BEGIN
+      CLEAR(Blob);
+      IF Base64String = '' THEN
+        EXIT;
+
+      // For a string to be a valid Base64 string, its length must have a multiple of 4.
+      ModResult := STRLEN(Base64String) MOD 4;
+      CASE ModResult OF
+        2: Base64Suffix := '==';
+        3: Base64Suffix += '=';
+      END;
+      Base64String += Base64Suffix;
+      MemoryStream := MemoryStream.MemoryStream(Convert.FromBase64String(Base64String));
+      Blob.CREATEOUTSTREAM(WriteStream,TEXTENCODING::UTF8);
+      MemoryStream.WriteTo(WriteStream);
+      MemoryStream.Close;
+    END;
+
+    PROCEDURE ImportFromClientFile@6(ClientFileName@1000 : Text) ReturnValue : Text;
+    VAR
+      TempBlob@1001 : Record 99008535;
+      FileMgt@1002 : Codeunit 419;
+    BEGIN
+      ReturnValue := FileMgt.BLOBImport(TempBlob,ClientFileName);
+      Blob := TempBlob.Blob;
+    END;
+
+    PROCEDURE ImportFromServerFile@5(ServerFileName@1000 : Text);
+    VAR
+      TempBlob@1002 : Record 99008535;
+      FileMgt@1001 : Codeunit 419;
+    BEGIN
+      FileMgt.BLOBImportFromServerFile(TempBlob,ServerFileName);
+      Blob := TempBlob.Blob;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

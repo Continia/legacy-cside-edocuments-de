@@ -1,0 +1,274 @@
+OBJECT Codeunit 6225606 CTS-CDN Automations Subscr.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=10-07-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      LicenseMgt@1000 : Codeunit 6086228;
+
+    [EventSubscriber(Codeunit,80,OnAfterPostSalesDoc,"",Skip)]
+    LOCAL PROCEDURE OnAfterPostSalesDoc@6085583(VAR SalesHeader@6085573 : Record 36;VAR GenJnlPostLine@6085574 : Codeunit 12;SalesShptHdrNo@6085575 : Code[20];RetRcpHdrNo@6085576 : Code[20];SalesInvHdrNo@6085577 : Code[20];SalesCrMemoHdrNo@6085578 : Code[20];CommitIsSuppressed@6085579 : Boolean);
+    VAR
+      SalesInvoiceHeader@6085581 : Record 112;
+      SalesCrMemoHeader@1000 : Record 114;
+      ReportSelections@6085584 : Record 77;
+      DocumentHeaderRef@6085582 : RecordRef;
+      PostedDocumentRef@1001 : RecordRef;
+    BEGIN
+      IF (SalesInvHdrNo = '') AND (SalesCrMemoHdrNo = '') THEN
+        EXIT;
+
+      IF NOT LicenseMgt.HasLicenseAccessToEDocuments THEN
+        EXIT;
+
+      DocumentHeaderRef.GETTABLE(SalesHeader);
+      IF NOT DocumentTypeIsSupported(DocumentHeaderRef) THEN
+        EXIT;
+
+      IF NOT AutomationEnabledForCustomerSales(SalesHeader."Bill-to Customer No.") THEN
+        EXIT;
+
+      IF SalesInvHdrNo <> '' THEN
+        IF SalesInvoiceHeader.GET(SalesInvHdrNo) THEN BEGIN
+          PostedDocumentRef.GETTABLE(SalesInvoiceHeader);
+          SendCustomerEDocument(PostedDocumentRef,ReportSelections.Usage::"S.Invoice");
+          EXIT;
+        END;
+
+      IF SalesCrMemoHdrNo <> '' THEN
+        IF SalesCrMemoHeader.GET(SalesCrMemoHdrNo) THEN BEGIN
+          PostedDocumentRef.GETTABLE(SalesCrMemoHeader);
+          SendCustomerEDocument(PostedDocumentRef,ReportSelections.Usage::"S.Cr.Memo");
+          EXIT;
+        END;
+    END;
+
+    [EventSubscriber(Codeunit,5980,OnAfterPostServiceDoc,"",Skip)]
+    LOCAL PROCEDURE OnAfterPostServiceDoc@4(VAR ServiceHeader@1000 : Record 5900;ServShipmentNo@1001 : Code[20];ServInvoiceNo@1002 : Code[20];ServCrMemoNo@1003 : Code[20]);
+    VAR
+      ServiceInvoiceHeader@1005 : Record 5992;
+      ServiceCrMemoHeader@6085573 : Record 5994;
+      ReportSelections@1007 : Record 77;
+      DocumentHeaderRef@6085574 : RecordRef;
+      PostedDocumentRef@1006 : RecordRef;
+    BEGIN
+      IF (ServInvoiceNo = '') AND (ServCrMemoNo = '') THEN
+        EXIT;
+
+      IF NOT LicenseMgt.HasLicenseAccessToEDocuments THEN
+        EXIT;
+
+      DocumentHeaderRef.GETTABLE(ServiceHeader);
+      IF NOT DocumentTypeIsSupported(DocumentHeaderRef) THEN
+        EXIT;
+
+      IF NOT AutomationEnabledForCustomerService(ServiceHeader."Bill-to Customer No.") THEN
+        EXIT;
+
+      IF ServInvoiceNo <> '' THEN
+        IF ServiceInvoiceHeader.GET(ServInvoiceNo) THEN BEGIN
+          PostedDocumentRef.GETTABLE(ServiceInvoiceHeader);
+          SendCustomerEDocument(PostedDocumentRef,ReportSelections.Usage::"SM.Invoice");
+          EXIT;
+        END;
+
+      IF ServCrMemoNo <> '' THEN
+        IF ServiceCrMemoHeader.GET(ServCrMemoNo) THEN BEGIN
+          PostedDocumentRef.GETTABLE(ServiceCrMemoHeader);
+          SendCustomerEDocument(PostedDocumentRef,ReportSelections.Usage::"SM.Credit Memo");
+        END;
+    END;
+
+    [EventSubscriber(Codeunit,415,OnAfterReleasePurchaseDoc,"",Skip)]
+    LOCAL PROCEDURE OnAfterReleasePurchaseDoc@1(VAR PurchaseHeader@1000 : Record 38;PreviewMode@1001 : Boolean;VAR LinesWereModified@1002 : Boolean);
+    VAR
+      ReportSelections@1010 : Record 77;
+      DocumentHeaderRef@1008 : RecordRef;
+    BEGIN
+      IF PreviewMode THEN
+        EXIT;
+
+      IF NOT LicenseMgt.HasLicenseAccessToEDocuments THEN
+        EXIT;
+
+      DocumentHeaderRef.GETTABLE(PurchaseHeader);
+      IF NOT DocumentTypeIsSupported(DocumentHeaderRef) THEN
+        EXIT;
+
+      IF NOT AutomationEnabledForVendorPurchases(PurchaseHeader."Buy-from Vendor No.") THEN
+        EXIT;
+
+      SendVendorEDocument(PurchaseHeader,ReportSelections.Usage::"P.Invoice");
+    END;
+
+    LOCAL PROCEDURE SendCustomerEDocument@6085574(VAR PostedDocumentRef@6085573 : RecordRef;ReportUsage@6085575 : Integer);
+    VAR
+      SalesInvoiceHeader@1000 : Record 112;
+      SalesCrMemoHeader@1001 : Record 114;
+      ServiceInvoiceHeader@1003 : Record 5992;
+      ServiceCrMemoHeader@6085576 : Record 5994;
+      NetworkDocMgt@6085574 : Codeunit 6225516;
+      FieldRef@1002 : FieldRef;
+    BEGIN
+      IF NOT ExistingNetworkDocumentsStatusChecks(PostedDocumentRef) THEN
+        EXIT;
+
+      CASE PostedDocumentRef.NUMBER OF
+        DATABASE::"Sales Invoice Header": NetworkDocMgt.SendCustomerEDocument(ReportUsage,PostedDocumentRef,FORMAT(PostedDocumentRef.FIELD(SalesInvoiceHeader.FIELDNO("No.")).VALUE),
+                                                                              FORMAT(PostedDocumentRef.FIELD(SalesInvoiceHeader.FIELDNO("Bill-to Customer No.")).VALUE),'',
+                                                                              SalesInvoiceHeader.FIELDNO("Bill-to Customer No."),SalesInvoiceHeader.FIELDNO("No."),FALSE);
+        DATABASE::"Sales Cr.Memo Header": NetworkDocMgt.SendCustomerEDocument(ReportUsage,PostedDocumentRef,FORMAT(PostedDocumentRef.FIELD(SalesCrMemoHeader.FIELDNO("No.")).VALUE),
+                                                                              FORMAT(PostedDocumentRef.FIELD(SalesCrMemoHeader.FIELDNO("Bill-to Customer No.")).VALUE),'',
+                                                                              SalesCrMemoHeader.FIELDNO("Bill-to Customer No."),SalesCrMemoHeader.FIELDNO("No."),FALSE);
+        DATABASE::"Service Invoice Header": NetworkDocMgt.SendCustomerEDocument(ReportUsage,PostedDocumentRef,FORMAT(PostedDocumentRef.FIELD(ServiceInvoiceHeader.FIELDNO("No.")).VALUE),
+                                                                                FORMAT(PostedDocumentRef.FIELD(ServiceInvoiceHeader.FIELDNO("Bill-to Customer No.")).VALUE),'',
+                                                                                ServiceInvoiceHeader.FIELDNO("Bill-to Customer No."),ServiceInvoiceHeader.FIELDNO("No."),FALSE);
+        DATABASE::"Service Cr.Memo Header": NetworkDocMgt.SendCustomerEDocument(ReportUsage,PostedDocumentRef,FORMAT(PostedDocumentRef.FIELD(ServiceCrMemoHeader.FIELDNO("No.")).VALUE),
+                                                                                FORMAT(PostedDocumentRef.FIELD(ServiceCrMemoHeader.FIELDNO("Bill-to Customer No.")).VALUE),'',
+                                                                                ServiceCrMemoHeader.FIELDNO("Bill-to Customer No."),ServiceCrMemoHeader.FIELDNO("No."),FALSE);
+      END;
+    END;
+
+    LOCAL PROCEDURE SendVendorEDocument@6085578(VAR PurchaseHeader@1002 : Record 38;ReportUsage@1000 : Integer);
+    VAR
+      NetworkDocMgt@1001 : Codeunit 6225516;
+    BEGIN
+      IF NOT ExistingNetworkDocumentsStatusChecks(PurchaseHeader) THEN
+        EXIT;
+
+      NetworkDocMgt.SendVendorEDocument(ReportUsage,PurchaseHeader,PurchaseHeader."No.",PurchaseHeader."Buy-from Vendor No.",'',PurchaseHeader.FIELDNO("Buy-from Vendor No."),PurchaseHeader.FIELDNO("No."),FALSE);
+    END;
+
+    LOCAL PROCEDURE DocumentTypeIsSupported@6085577(VAR DocumentHeaderRef@6085573 : RecordRef) : Boolean;
+    VAR
+      SalesHeader@6085574 : Record 36;
+      PurchaseHeader@1000 : Record 38;
+      ServiceHeader@6085575 : Record 5900;
+    BEGIN
+      CASE DocumentHeaderRef.NUMBER OF
+        DATABASE::"Sales Header":
+          BEGIN
+            DocumentHeaderRef.SETTABLE(SalesHeader);
+            EXIT(SalesHeader."Document Type" IN [SalesHeader."Document Type"::Order,SalesHeader."Document Type"::Invoice,SalesHeader."Document Type"::"Credit Memo"]);
+          END;
+        DATABASE::"Purchase Header":
+          BEGIN
+            DocumentHeaderRef.SETTABLE(PurchaseHeader);
+            EXIT(PurchaseHeader."Document Type" IN [PurchaseHeader."Document Type"::Order,PurchaseHeader."Document Type"::Invoice]);
+          END;
+        DATABASE::"Service Header":
+          BEGIN
+            DocumentHeaderRef.SETTABLE(ServiceHeader);
+            EXIT(ServiceHeader."Document Type" IN [ServiceHeader."Document Type"::Order,ServiceHeader."Document Type"::Invoice,ServiceHeader."Document Type"::"Credit Memo"]);
+          END;
+      END;
+
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE AutomationEnabledForCustomerSales@6085588(CustomerNo@6085573 : Code[20]) : Boolean;
+    VAR
+      CustomerSetup@6085574 : Record 6086236;
+    BEGIN
+      IF NOT CustomerDocumentSendingProfileCheck(CustomerNo) THEN
+        EXIT(FALSE);
+
+      IF NOT CustomerSetup.GET(CustomerNo) THEN
+        EXIT(FALSE);
+
+      EXIT(CustomerSetup."Send E-Documents Automatically" IN [CustomerSetup."Send E-Documents Automatically"::"Sales Documents",CustomerSetup."Send E-Documents Automatically"::All]);
+    END;
+
+    LOCAL PROCEDURE AutomationEnabledForVendorPurchases@6085589(VendorNo@1000 : Code[20]) : Boolean;
+    VAR
+      VendorSetup@1001 : Record 6086239;
+    BEGIN
+      IF NOT VendorDocumentSendingProfileCheck(VendorNo) THEN
+        EXIT(FALSE);
+
+      IF NOT VendorSetup.GET(VendorNo) THEN
+        EXIT(FALSE);
+
+      EXIT(VendorSetup."Send Purch. Orders Automat.");
+    END;
+
+    LOCAL PROCEDURE AutomationEnabledForCustomerService@14(CustomerNo@6085573 : Code[20]) : Boolean;
+    VAR
+      CustomerSetup@6085574 : Record 6086236;
+    BEGIN
+      IF NOT CustomerDocumentSendingProfileCheck(CustomerNo) THEN
+        EXIT(FALSE);
+
+      IF NOT CustomerSetup.GET(CustomerNo) THEN
+        EXIT(FALSE);
+
+      EXIT(CustomerSetup."Send E-Documents Automatically" IN [CustomerSetup."Send E-Documents Automatically"::"Service Documents",CustomerSetup."Send E-Documents Automatically"::All]);
+    END;
+
+    LOCAL PROCEDURE CustomerDocumentSendingProfileCheck@3(CustomerNo@1000 : Code[20]) : Boolean;
+    VAR
+      DocumentSendingProfile@1001 : Record 60;
+      Handled@1002 : Boolean;
+      ReturnValue@1003 : Boolean;
+    BEGIN
+      DocumentSendingProfile.GetDefaultForCustomer(CustomerNo,DocumentSendingProfile);
+      OnCheckCustomerSendingProfile(DocumentSendingProfile,Handled,ReturnValue);
+      IF Handled THEN
+        EXIT(ReturnValue);
+
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE VendorDocumentSendingProfileCheck@2(VendorNo@1000 : Code[20]) : Boolean;
+    VAR
+      DocumentSendingProfile@1002 : Record 60;
+      Handled@1003 : Boolean;
+      ReturnValue@1001 : Boolean;
+    BEGIN
+      DocumentSendingProfile.GetDefaultForVendor(VendorNo,DocumentSendingProfile);
+      OnCheckVendorSendingProfile(DocumentSendingProfile,Handled,ReturnValue);
+      IF Handled THEN
+        EXIT(ReturnValue);
+
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE ExistingNetworkDocumentsStatusChecks@24(RecordVariant@1000 : Variant) : Boolean;
+    VAR
+      NetworkDocument@1001 : Record 6086229;
+    BEGIN
+      IF NetworkDocument.FindDocumentFromRecord(RecordVariant) THEN
+        IF NetworkDocument.Status IN [NetworkDocument.Status::InProcess,NetworkDocument.Status::Sent,NetworkDocument.Status::Successful] THEN
+          EXIT(FALSE);
+
+      EXIT(TRUE);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnCheckCustomerSendingProfile@5(DocumentSendingProfile@1000 : Record 60;VAR Handled@1001 : Boolean;VAR ReturnValue@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnCheckVendorSendingProfile@6(DocumentSendingProfile@1000 : Record 60;VAR Handled@1002 : Boolean;VAR ReturnValue@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

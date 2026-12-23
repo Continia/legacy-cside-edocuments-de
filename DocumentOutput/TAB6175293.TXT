@@ -1,0 +1,382 @@
+OBJECT Table 6175293 CDO File (dll)
+{
+  OBJECT-PROPERTIES
+  {
+    Date=21-06-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.01.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Document Output filer (dll);
+               DEU=Document Output Datei (dll);
+               ENU=Doc. Output File (dll);
+               ESP=Doc. Output Archivos (dll);
+               FRA=Fichier Doc. Output (dll);
+               NLD=Doc. Output-bestand (dll);
+               NOR=Document Output Fil (dll);
+               SVE=Dok. utdatafiler (dll)];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Entry No.           ;Integer       ;CaptionML=[DAN=L›benr.;
+                                                              DEU=Eintrag Nr.;
+                                                              ENU=Entry No.;
+                                                              ESP=N§ mov.;
+                                                              FRA=Nø ‚criture;
+                                                              NLD=Volgnr.;
+                                                              NOR=L›penr.;
+                                                              SVE=Transaktionsnr.] }
+    { 10  ;   ;File Name           ;Text100       ;CaptionML=[DAN=Filnavn;
+                                                              DEU=Dateiname;
+                                                              ENU=File Name;
+                                                              ESP=Nombre archivo;
+                                                              FRA=Nom fichier;
+                                                              NLD=Bestandsnaam;
+                                                              NOR=Fil navn;
+                                                              SVE=Filnamn] }
+    { 12  ;   ;Use on Clients      ;Boolean       ;CaptionML=[DAN=Bruges p† klienter;
+                                                              DEU=Verwendung auf Clients;
+                                                              ENU=Use on Clients;
+                                                              ESP=Usar en clientes;
+                                                              FRA=Utliisation sur clients;
+                                                              NLD=Gebruik in Clients;
+                                                              NOR=Bruk p† klienter;
+                                                              SVE=Anv„nd p† klienter] }
+    { 14  ;   ;Use on Service Tiers;Boolean       ;CaptionML=[DAN=Bruges p† Service Tiers;
+                                                              DEU=Verwendung auf Service Tier;
+                                                              ENU=Use on Service Tiers;
+                                                              ESP=Uso en niveles de servicio;
+                                                              FRA=Utilisation sur niveaux de service;
+                                                              NLD=Gebruik in Service Tiers;
+                                                              NOR=Bruk p† Service Tiers;
+                                                              SVE=Anv„ndning p† serviceniv†er] }
+    { 20  ;   ;File                ;BLOB          ;CaptionML=[DAN=Fil;
+                                                              DEU=Datei;
+                                                              ENU=File;
+                                                              ESP=Archivo;
+                                                              FRA=Fichier;
+                                                              NLD=Bestand;
+                                                              NOR=Fil;
+                                                              SVE=Fil] }
+    { 21  ;   ;BLOB Size (KB)      ;Integer       ;CaptionML=[DAN=BLOB st›rrelse (KB);
+                                                              DEU=Blob-Gr”áe (KB);
+                                                              ENU=BLOB Size (KB);
+                                                              ESP=Tama¤o BLOB (KB);
+                                                              FRA=Taille BLOB (Ko);
+                                                              NLD=BLOB grootte (KB);
+                                                              NOR=BLOB-st›rrelse (KB);
+                                                              SVE=BLOB storlek] }
+    { 22  ;   ;File Version        ;Text50        ;CaptionML=[DAN=Fil version;
+                                                              DEU=Datei Version;
+                                                              ENU=File Version;
+                                                              ESP=Versi¢n del archivo;
+                                                              FRA=Version fichier;
+                                                              NLD=Bestand versie;
+                                                              NOR=Fil versjon;
+                                                              SVE=Filversion] }
+    { 23  ;   ;Product Version     ;Text50        ;CaptionML=[DAN=Produkt version;
+                                                              DEU=Produktversion;
+                                                              ENU=Product Version;
+                                                              ESP=Versi¢n del producto;
+                                                              FRA=Version du produit;
+                                                              NLD=Product versie;
+                                                              NOR=Program versjon;
+                                                              SVE=Produktversion] }
+  }
+  KEYS
+  {
+    {    ;Entry No.                               ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      CannotCreateText@1003 : TextConst 'DAN=Kan ikke oprette %1;DEU=%1 kann nicht erstellt werden;ENU=Cannot create %1;ESP=No se puede crear %1;FRA=Impossible de cr‚er %1;NLD=Kan %1 niet creeeren;NOR=Kan ikke opprette %1;SVE=Kan inte skapa %1';
+      DownloadText@1000 : TextConst 'DAN=Downloader filer...;DEU=Dateien werden heruntergeladen...;ENU=Downloading files...;ESP=Descargando archivos...;FRA=T‚l‚chargement fichiers...;NLD=Downloaden van de bestanden...;NOR=Nedlaster filer...;SVE=H„mtar filer...';
+      MultiplePaths@1001 : TextConst 'DAN=Filen findes i flere stier til (%1).;DEU=Die Datei ist in mehrere (%1) Pfaden vorhanden.;ENU=The file exists in multiple (%1) paths.;ESP=El archivo existe en varias rutas (%1).;FRA=Le fichier existe dans plusieurs chemins dÉaccŠs (%1).;NLD=Het bestand bestaat in meerdere paden (%1).;NOR=Filen finnes p† flere stier (%1).;SVE=Filen finns i flera (%1) s”kv„gar.';
+
+    [External]
+    PROCEDURE DownloadFiles@25();
+    VAR
+      DocOutputFile@1008 : Record 6175293;
+      DOTempBlob@1009 : Record 6175296;
+      HttpMgt@1012 : Codeunit 6175322;
+      XmlMgt@1013 : Codeunit 6175326;
+      XmlDoc@1004 : Codeunit 6175323;
+      Node@1002 : Codeunit 6175324;
+      XmlFileList@1001 : Codeunit 6175325;
+      XMLFile@1006 : Codeunit 6175324;
+      ServerFileVersionHelper@1011 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Diagnostics.FileVersionInfo";
+      FileMgt@1005 : Codeunit 419;
+      Window@1010 : Dialog;
+      ServerFileName@1003 : Text;
+      i@1007 : Integer;
+    BEGIN
+      Window.OPEN(DownloadText);
+      HttpMgt.DownloadXmlFile(XmlDoc,'https://productsetup.continiaonline.com/api/getfile?filename=Settings6.xml');
+      IF NOT XmlDoc.SelectSingleNode(Node,'Settings/dllSettings/DownloadPath') THEN
+        EXIT;
+
+      IF XmlDoc.SelectNodes(XmlFileList,'Settings/dllSettings/File') THEN BEGIN
+        DocOutputFile.DELETEALL;
+
+        // File
+        FOR i := 1 TO XmlFileList.Count DO BEGIN
+          IF XmlFileList.ItemOf(XMLFile,i) THEN BEGIN
+            DocOutputFile.INIT;
+            DocOutputFile."Entry No." += 1;
+            DocOutputFile."File Name" := XMLFile.GetInnerText;
+            DocOutputFile."Use on Clients" := XMLFile.GetAttributeAsBoolean('Client');
+            DocOutputFile."Use on Service Tiers" := XMLFile.GetAttributeAsBoolean('Server');
+            HttpMgt.DownloadFile(DOTempBlob,Node.GetInnerText + XMLFile.GetInnerText);
+            DocOutputFile.File := DOTempBlob.Blob;
+            DocOutputFile.INSERT;
+
+            ServerFileName := FileMgt.ServerTempFileName('file.dll');
+            DOTempBlob.Blob.EXPORT(ServerFileName);
+            DocOutputFile."BLOB Size (KB)" := DocOutputFile.GetSize;
+            ServerFileVersionHelper := ServerFileVersionHelper.GetVersionInfo(ServerFileName);
+            DocOutputFile."File Version" := ServerFileVersionHelper.FileVersion;
+            DocOutputFile."Product Version" := ServerFileVersionHelper.ProductVersion;
+            DocOutputFile.MODIFY;
+            ERASE(ServerFileName);
+          END;
+        END;
+
+        // VerFile
+        IF XmlDoc.SelectNodes(XmlFileList,'Settings/dllSettings/VerFile') THEN BEGIN
+          FOR i := 1 TO XmlFileList.Count DO BEGIN
+            IF XmlFileList.ItemOf(XMLFile,i) THEN BEGIN
+              DocOutputFile.INIT;
+              DocOutputFile."Entry No." += 1;
+              DocOutputFile."File Name" := XMLFile.GetInnerText;
+              DocOutputFile."Use on Clients" := XMLFile.GetAttributeAsBoolean('Client');
+              DocOutputFile."Use on Service Tiers" := XMLFile.GetAttributeAsBoolean('Server');
+              HttpMgt.DownloadFile(DOTempBlob,Node.GetInnerText + '110' + XMLFile.GetInnerText);
+              DocOutputFile.File := DOTempBlob.Blob;
+              DocOutputFile.INSERT;
+
+              ServerFileName := FileMgt.ServerTempFileName('file.dll');
+              DOTempBlob.Blob.EXPORT(ServerFileName);
+              DocOutputFile."BLOB Size (KB)" := DocOutputFile.GetSize;
+              ServerFileVersionHelper := ServerFileVersionHelper.GetVersionInfo(ServerFileName);
+              DocOutputFile."File Version" := ServerFileVersionHelper.FileVersion;
+              DocOutputFile."Product Version" := ServerFileVersionHelper.ProductVersion;
+              DocOutputFile.MODIFY;
+              ERASE(ServerFileName);
+            END;
+          END;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE OpenClientAddInsFolder@1();
+    BEGIN
+      HYPERLINK(GetClientApplicationPath + 'Add-ins');
+    END;
+
+    LOCAL PROCEDURE GetClientApplicationPath@21() : Text;
+    VAR
+      FileMgt@1001 : Codeunit 419;
+      Assembly@1000 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Reflection.Assembly" RUNONCLIENT;
+    BEGIN
+      EXIT(FileMgt.GetDirectoryName(Assembly.GetExecutingAssembly.Location) + '\');
+    END;
+
+    [External]
+    PROCEDURE GetClientFilePath@4(FileName@1000 : Text;VAR FileVer@1008 : Text;VAR ProdVer@1009 : Text;GetAllPaths@1004 : Boolean) ReturnValue : Text;
+    VAR
+      FileMgt@1007 : Codeunit 419;
+      ClientDirectoryHelper@1001 : DotNet "'mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.Directory" RUNONCLIENT;
+      ClientFileVersionHelper@1010 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Diagnostics.FileVersionInfo" RUNONCLIENT;
+      FileArray@1002 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Array" RUNONCLIENT;
+      SearchOption@1003 : DotNet "'mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.SearchOption" RUNONCLIENT;
+      i@1005 : Integer;
+      CrLf@1006 : Text[2];
+    BEGIN
+      FileVer := '';
+      ProdVer := '';
+
+      FileArray := ClientDirectoryHelper.GetFiles(GetClientApplicationPath,FileName,SearchOption.AllDirectories);
+
+      IF FileArray.Length > 0 THEN BEGIN
+        IF FileArray.Length = 1 THEN BEGIN
+          ClientFileVersionHelper := ClientFileVersionHelper.GetVersionInfo(FileArray.GetValue(0));
+          FileVer := ClientFileVersionHelper.FileVersion;
+          ProdVer := ClientFileVersionHelper.ProductVersion;
+        END;
+
+        ReturnValue := FileMgt.GetDirectoryName(FileArray.GetValue(0));
+        IF FileArray.Length > 1 THEN BEGIN
+          IF GetAllPaths THEN BEGIN
+            CrLf[1] := 13;
+            CrLf[2] := 10;
+            FOR i := 1 TO FileArray.Length - 1 DO
+              ReturnValue += CrLf + FileMgt.GetDirectoryName(FileArray.GetValue(i))
+          END ELSE
+            EXIT(STRSUBSTNO(MultiplePaths,FileArray.Length));
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetServerFilePath@2(FileName@1000 : Text;VAR FileVer@1009 : Text;VAR ProdVer@1008 : Text;GetAllPaths@1004 : Boolean) ReturnValue : Text;
+    VAR
+      FileMgt@1007 : Codeunit 419;
+      ServerDirectoryHelper@1001 : DotNet "'mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.Directory";
+      ServerFileVersionHelper@1010 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Diagnostics.FileVersionInfo";
+      FileArray@1002 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Array";
+      SearchOption@1003 : DotNet "'mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.IO.SearchOption";
+      i@1005 : Integer;
+      CrLf@1006 : Text[2];
+    BEGIN
+      FileVer := '';
+      ProdVer := '';
+
+      FileArray := ServerDirectoryHelper.GetFiles(APPLICATIONPATH,FileName,SearchOption.AllDirectories);
+
+      IF FileArray.Length > 0 THEN BEGIN
+        IF FileArray.Length = 1 THEN BEGIN
+          ServerFileVersionHelper := ServerFileVersionHelper.GetVersionInfo(FileArray.GetValue(0));
+          FileVer := ServerFileVersionHelper.FileVersion;
+          ProdVer := ServerFileVersionHelper.ProductVersion;
+        END;
+
+        ReturnValue := FileMgt.GetDirectoryName(FileArray.GetValue(0));
+        IF FileArray.Length > 1 THEN BEGIN
+          IF GetAllPaths THEN BEGIN
+            CrLf[1] := 13;
+            CrLf[2] := 10;
+            FOR i := 1 TO FileArray.Length - 1 DO
+              ReturnValue += CrLf + FileMgt.GetDirectoryName(FileArray.GetValue(i))
+          END ELSE
+            EXIT(STRSUBSTNO(MultiplePaths,FileArray.Length));
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE InstallClientFiles@3();
+    VAR
+      ClientFileName@1000 : Text;
+    BEGIN
+      StartProcess(CreateClientCmdFile,'',TRUE);
+    END;
+
+    [External]
+    PROCEDURE CreateClientCmdFile@6() : Text;
+    VAR
+      DocOutputFile@1005 : Record 6175293;
+      TempBlob@1006 : Record 99008535;
+      FileMgt@1003 : Codeunit 419;
+      TextFile@1000 : File;
+      ServerFileName@1001 : Text;
+      ClientFileName@1002 : Text;
+      AddInsFolder@1004 : Text;
+    BEGIN
+      ServerFileName := FileMgt.ServerTempFileName('DocumentOutput.txt');
+      TextFile.CREATE(ServerFileName);
+      TextFile.TEXTMODE := TRUE;
+
+      TextFile.WRITE('@Echo off');
+      TextFile.WRITE('Echo Document Output copy dll files...');
+
+      AddInsFolder := GetClientApplicationPath + 'Add-ins\Document Output';
+      IF NOT FileMgt.ClientDirectoryExists(AddInsFolder) THEN
+        TextFile.WRITE('MD "' + AddInsFolder + '"');
+
+      TextFile.WRITE(STRSUBSTNO('echo Add-in folder: %1',AddInsFolder));
+
+      DocOutputFile.SETRANGE("Use on Clients",TRUE);
+      IF DocOutputFile.FINDSET THEN
+        REPEAT
+          ClientFileName := FileMgt.ClientTempFileName('dll');
+          DocOutputFile.CALCFIELDS(File);
+          TempBlob.Blob := DocOutputFile.File;
+          ClientFileName := FileMgt.BLOBExport(TempBlob,ClientFileName,FALSE);
+          IF FileMgt.ClientFileExists(ClientFileName) THEN BEGIN
+            TextFile.WRITE(STRSUBSTNO('echo Installing %1',DocOutputFile."File Name"));
+            TextFile.WRITE(STRSUBSTNO('copy "%1" "%2"',ClientFileName, AddInsFolder + '\' + DocOutputFile."File Name"));
+          END;
+        UNTIL DocOutputFile.NEXT = 0;
+
+      TextFile.WRITE('pause');
+
+      TextFile.CLOSE;
+      ClientFileName := FileMgt.DownloadTempFile(ServerFileName);
+      EXIT(FileMgt.MoveAndRenameClientFile(ClientFileName,'DocumentOutput.cmd',''));
+    END;
+
+    [External]
+    PROCEDURE InstallServerFiles@5();
+    VAR
+      DocOutputFile@1004 : Record 6175293;
+      TempBlob@1003 : Record 99008535;
+      FileMgt@1002 : Codeunit 419;
+      ServerDirectoryHelper@1001 : DotNet "'mscorlib'.System.IO.Directory";
+      ServerFileHelper@1005 : DotNet "'mscorlib'.System.IO.File";
+      ServerFileName@1006 : Text;
+      AddInsFolder@1000 : Text;
+    BEGIN
+      AddInsFolder := APPLICATIONPATH + 'Add-ins\Document Output\';
+
+      IF NOT ServerDirectoryHelper.Exists(AddInsFolder) THEN
+        ServerDirectoryHelper.CreateDirectory(AddInsFolder);
+
+      DocOutputFile.SETRANGE("Use on Service Tiers",TRUE);
+      IF DocOutputFile.FINDSET THEN
+        REPEAT
+          ServerFileName := FileMgt.ServerTempFileName('dll');
+          DocOutputFile.CALCFIELDS(File);
+          TempBlob.Blob := DocOutputFile.File;
+          FileMgt.BLOBExportToServerFile(TempBlob,ServerFileName);
+
+          IF ServerFileHelper.Exists(ServerFileName) THEN
+            ServerFileHelper.Copy(ServerFileName, AddInsFolder + DocOutputFile."File Name");
+        UNTIL DocOutputFile.NEXT = 0;
+      MESSAGE('Done.')
+    END;
+
+    [External]
+    PROCEDURE StartProcess@11(ClientFileName@1002 : Text;Arguments@1003 : Text;Modal@1001 : Boolean);
+    VAR
+      Process@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Diagnostics.Process" RUNONCLIENT;
+      ProcessStartInfo@1004 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Diagnostics.ProcessStartInfo" RUNONCLIENT;
+    BEGIN
+      ProcessStartInfo := ProcessStartInfo.ProcessStartInfo;
+      ProcessStartInfo.FileName := ClientFileName;
+      ProcessStartInfo.Arguments := Arguments;
+      ProcessStartInfo.Verb('runas');
+
+      Process := Process.Start(ProcessStartInfo);
+      IF Modal THEN
+        Process.WaitForExit;
+    END;
+
+    [External]
+    PROCEDURE GetSize@8() : Integer;
+    VAR
+      ReadStream@1000 : InStream;
+      Ch@1001 : Char;
+      i@1002 : Integer;
+    BEGIN
+      CALCFIELDS(File);
+      File.CREATEINSTREAM(ReadStream);
+      WHILE NOT ReadStream.EOS DO BEGIN
+        ReadStream.READ(Ch);
+        i += 1;
+      END;
+      IF i > 0 THEN
+        i := ROUND(i / 1024,1,'>');
+      EXIT(i);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

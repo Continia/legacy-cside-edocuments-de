@@ -1,0 +1,573 @@
+OBJECT Codeunit 6175273 CDO Document-Print Functions
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=11:10:52;
+    Version List=CDOW110.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      DOEMailHandler@1060003 : Codeunit 6175303;
+
+    [External]
+    PROCEDURE "//Document-E-Mail"@4();
+    BEGIN
+    END;
+
+    [External]
+    PROCEDURE EMailSalesHeader@5(SalesHeader@1000 : Record 36);
+    VAR
+      DOSetup@1004 : Record 6175281;
+      ReportSelection@1001 : Record 77;
+    BEGIN
+      DOSetup.GET;
+      SalesHeader.SETRECFILTER;
+      ReportSelection.SETRANGE(Usage,GetSalesDocTypeUsage(SalesHeader));
+      EMailReportSelection(ReportSelection,SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(TRUE),DOSetup.SalesHeaderUseSMTP(SalesHeader));
+    END;
+
+    [External]
+    PROCEDURE EMailPurchHeader@7(PurchHeader@1000 : Record 38);
+    VAR
+      DOSetup@1004 : Record 6175281;
+      ReportSelection@1001 : Record 77;
+    BEGIN
+      DOSetup.GET;
+      PurchHeader.SETRECFILTER;
+      ReportSelection.SETRANGE(Usage,GetPurchDocTypeUsage(PurchHeader));
+      EMailReportSelection(ReportSelection,PurchHeader,PurchHeader.FIELDNO("Language Code"),PurchHeader.GETVIEW(TRUE),DOSetup.PurchaseHeaderUseSMTP(PurchHeader));
+    END;
+
+    [External]
+    PROCEDURE EMailServiceContract@9(ServiceContract@1000 : Record 5965);
+    VAR
+      ReportSelection@1005 : Record 77;
+    BEGIN
+      ServiceContract.SETRECFILTER;
+      ReportSelection.SETRANGE(Usage,GetServContractTypeUsage(ServiceContract));
+      EMailReportSelection(ReportSelection,ServiceContract,ServiceContract.FIELDNO("Language Code"),ServiceContract.GETVIEW(TRUE),FALSE);
+    END;
+
+    [External]
+    PROCEDURE EMailServiceHeader@10(ServiceHeader@1000 : Record 5900);
+    VAR
+      ReportSelection@1003 : Record 77;
+    BEGIN
+      ServiceHeader.SETRECFILTER;
+      ReportSelection.SETRANGE(Usage,GetServHeaderDocTypeUsage(ServiceHeader));
+      EMailReportSelection(ReportSelection,ServiceHeader,ServiceHeader.FIELDNO("Language Code"),ServiceHeader.GETVIEW(TRUE),FALSE);
+    END;
+
+    [External]
+    PROCEDURE EMail@11(ReportUsage@1005 : Integer;RecordVariant@1004 : Variant;ShowDialog@1001 : Boolean) : Boolean;
+    VAR
+      ReportSelection@1008 : Record 77;
+      FilterRecord@1007 : RecordRef;
+      VariantRecord@1006 : Variant;
+    BEGIN
+      EXIT(FALSE);
+    END;
+
+    LOCAL PROCEDURE EMailReportSelection@8(VAR ReportSelection@1005 : Record 77;VariantRecord@1002 : Variant;LanguageCodeFieldNo@1000 : Integer;View@1003 : Text;SMTP@1001 : Boolean);
+    BEGIN
+      ReportSelection.SETFILTER("Report ID",'<>0');
+      IF ReportSelection.FINDSET THEN
+          REPEAT
+            IF SMTP THEN
+              DOEMailHandler.DocEMailSend(FALSE,VariantRecord,LanguageCodeFieldNo,View)
+            ELSE
+              DOEMailHandler.DocEMailOpen(VariantRecord,LanguageCodeFieldNo,View);
+          UNTIL ReportSelection.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE "//Document-Print"@1160040001();
+    BEGIN
+    END;
+
+    [External]
+    PROCEDURE PrintSalesHeader@1060001(VAR SalesHeader@1060001 : Record 36;VAR UseEMail@1060000 : Boolean;StdNAVSendAsEmail@1001 : Boolean;ReportID@1060002 : Integer) : Boolean;
+    VAR
+      EMailTemplate@1000 : Record 6175271;
+    BEGIN
+      IF UseEMail OR StdNAVSendAsEmail THEN BEGIN
+        UseEMail := FALSE;
+        DOEMailHandler.DocEMailOpen(SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE PrintPurchHeader@1060000(VAR PurchHeader@1060000 : Record 38;VAR UseEMail@1060002 : Boolean;ReportID@1060001 : Integer) : Boolean;
+    BEGIN
+      IF UseEMail THEN BEGIN
+        UseEMail := FALSE;
+        DOEMailHandler.DocEMailOpen(PurchHeader,PurchHeader.FIELDNO("Language Code"),PurchHeader.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE PrintBankAccStmt@1060002(VAR BankAccStmt@1060000 : Record 275;VAR UseEMail@1060002 : Boolean;ReportID@1060001 : Integer) : Boolean;
+    BEGIN
+      IF UseEMail THEN BEGIN
+        UseEMail := FALSE;
+        DOEMailHandler.DocEMailOpen(BankAccStmt,0,BankAccStmt.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE PrintCheck@1060003(VAR GenJnlLine@1060000 : Record 81;VAR UseEMail@1060003 : Boolean;ReportID@1060002 : Integer) : Boolean;
+    BEGIN
+      IF UseEMail THEN BEGIN
+        UseEMail := FALSE;
+        DOEMailHandler.DocEMailOpen(GenJnlLine,0,GenJnlLine.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE PrintTransferHeader@1060004(VAR TransHeader@1060000 : Record 5740;VAR UseEMail@1060002 : Boolean;ReportID@1060001 : Integer) : Boolean;
+    BEGIN
+      IF UseEMail THEN BEGIN
+        UseEMail := FALSE;
+        DOEMailHandler.DocEMailOpen(TransHeader,0,TransHeader.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE PrintServiceContract@1060005(VAR ServiceContract@1060000 : Record 5965;VAR UseEMail@1060002 : Boolean;ReportID@1060001 : Integer) : Boolean;
+    VAR
+      FilterRecord@1001 : RecordRef;
+      VariantRecord@1000 : Variant;
+    BEGIN
+      IF UseEMail THEN BEGIN
+        UseEMail := FALSE;
+        FilterRecord.GETTABLE(ServiceContract);
+        VariantRecord := ServiceContract;
+        DOEMailHandler.DocEMailOpen(ServiceContract,ServiceContract.FIELDNO("Language Code"),ServiceContract.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE PrintServiceHeader@1060006(VAR ServiceHeader@1060000 : Record 5900;VAR UseEMail@1060002 : Boolean;ReportID@1060001 : Integer) : Boolean;
+    VAR
+      FilterRecord@1001 : RecordRef;
+      VariantRecord@1000 : Variant;
+    BEGIN
+      IF UseEMail THEN BEGIN
+        UseEMail := FALSE;
+        FilterRecord.GETTABLE(ServiceHeader);
+        VariantRecord := ServiceHeader;
+        DOEMailHandler.DocEMailOpen(ServiceHeader,ServiceHeader.FIELDNO("Language Code"),ServiceHeader.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE PrintAsmHeader@1160040000(VAR AsmHeader@1160040000 : Record 900;VAR UseEMail@1160040002 : Boolean;ReportID@1160040001 : Integer) : Boolean;
+    VAR
+      FilterRecord@1001 : RecordRef;
+      VariantRecord@1000 : Variant;
+    BEGIN
+      IF UseEMail THEN BEGIN
+        UseEMail := FALSE;
+        FilterRecord.GETTABLE(AsmHeader);
+        VariantRecord := AsmHeader;
+        DOEMailHandler.DocEMailOpen(AsmHeader,0,AsmHeader.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE PrintSalesOrder@1060007(VAR SalesHeader@1060001 : Record 36;VAR UseEMail@1060003 : Boolean;ReportID@1060002 : Integer) : Boolean;
+    VAR
+      FilterRecord@1001 : RecordRef;
+      VariantRecord@1000 : Variant;
+    BEGIN
+      IF UseEMail THEN BEGIN
+        UseEMail := FALSE;
+        FilterRecord.GETTABLE(SalesHeader);
+        VariantRecord := SalesHeader;
+        DOEMailHandler.DocEMailOpen(SalesHeader,SalesHeader.FIELDNO("Language Code"),SalesHeader.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE PrintSalesHeaderArch@1000000000(VAR SalesHeaderArch@1000000000 : Record 5107;VAR UseEMail@1000000002 : Boolean;ReportID@1000000001 : Integer) : Boolean;
+    VAR
+      FilterRecord@1001 : RecordRef;
+      VariantRecord@1000 : Variant;
+    BEGIN
+      IF UseEMail THEN BEGIN
+        UseEMail := FALSE;
+        FilterRecord.GETTABLE(SalesHeaderArch);
+        VariantRecord := SalesHeaderArch;
+        DOEMailHandler.DocEMailOpen(SalesHeaderArch,SalesHeaderArch.FIELDNO("Language Code"),SalesHeaderArch.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE PrintPurchHeaderArch@1000000001(VAR PurchHeaderArch@1000000000 : Record 5109;VAR UseEMail@1000000002 : Boolean;ReportID@1000000001 : Integer) : Boolean;
+    VAR
+      FilterRecord@1001 : RecordRef;
+      VariantRecord@1000 : Variant;
+    BEGIN
+      IF UseEMail THEN BEGIN
+        UseEMail := FALSE;
+        DOEMailHandler.DocEMailOpen(PurchHeaderArch,PurchHeaderArch.FIELDNO("Language Code"),PurchHeaderArch.GETVIEW(TRUE));
+        EXIT(FALSE);
+      END ELSE
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE "//Sales-Post + Print"@1060008();
+    BEGIN
+    END;
+
+    [External]
+    PROCEDURE SalesInvHeaderIsSendAsEMail@1060009(VAR SalesInvHeader@1060000 : Record 112;ReportID@1060001 : Integer) : Boolean;
+    BEGIN
+      IF SalesInvHeader.FIND THEN
+        EXIT(IsSendAsEMail(ReportID,SalesInvHeader,SalesInvHeader.FIELDNO("Language Code"),SalesInvHeader.GETVIEW(TRUE)));
+    END;
+
+    [External]
+    PROCEDURE SalesCrMemoHeaderIsSendAsEMail@1060011(VAR SalesCrMemoHeader@1060001 : Record 114;ReportID@1060000 : Integer) : Boolean;
+    BEGIN
+      IF SalesCrMemoHeader.FIND THEN
+        EXIT(IsSendAsEMail(ReportID,SalesCrMemoHeader,SalesCrMemoHeader.FIELDNO("Language Code"),SalesCrMemoHeader.GETVIEW(TRUE)));
+    END;
+
+    [External]
+    PROCEDURE SalesShptHeaderIsSendAsEMail@1060012(VAR SalesShptHeader@1060000 : Record 110;ReportID@1060001 : Integer) : Boolean;
+    BEGIN
+      IF SalesShptHeader.FIND THEN
+        EXIT(IsSendAsEMail(ReportID,SalesShptHeader,SalesShptHeader.FIELDNO("Language Code"),SalesShptHeader.GETVIEW(TRUE)));
+    END;
+
+    [External]
+    PROCEDURE ReturnRcptHeaderIsSendAsEMail@1060013(VAR ReturnRcptHeader@1060000 : Record 6660;ReportID@1060001 : Integer) : Boolean;
+    BEGIN
+      IF ReturnRcptHeader.FIND THEN
+        EXIT(IsSendAsEMail(ReportID,ReturnRcptHeader,ReturnRcptHeader.FIELDNO("Language Code"),ReturnRcptHeader.GETVIEW(TRUE)));
+    END;
+
+    [External]
+    PROCEDURE "//Service-Post + Print"@1160040003();
+    BEGIN
+    END;
+
+    [External]
+    PROCEDURE ServInvHeaderIsSendAsEMail@2(VAR ServInvHeader@1160040000 : Record 5992;ReportID@1160040001 : Integer) : Boolean;
+    BEGIN
+      IF ServInvHeader.FIND THEN
+        EXIT(IsSendAsEMail(ReportID,ServInvHeader,ServInvHeader.FIELDNO("Language Code"),ServInvHeader.GETVIEW(TRUE)));
+    END;
+
+    [External]
+    PROCEDURE ServCrMemoHeaderIsSendAsEMail@1(VAR ServCrMemoHeader@1160040000 : Record 5994;ReportID@1160040001 : Integer) : Boolean;
+    BEGIN
+      IF ServCrMemoHeader.FIND THEN
+        EXIT(IsSendAsEMail(ReportID,ServCrMemoHeader,ServCrMemoHeader.FIELDNO("Language Code"),ServCrMemoHeader.GETVIEW(TRUE)));
+    END;
+
+    [External]
+    PROCEDURE ServShptHeaderIsSendAsEMail@1160040002(VAR ServShptHeader@1160040000 : Record 5990;ReportID@1160040001 : Integer) : Boolean;
+    BEGIN
+      IF ServShptHeader.FIND THEN
+        EXIT(IsSendAsEMail(ReportID,ServShptHeader,ServShptHeader.FIELDNO("Language Code"),ServShptHeader.GETVIEW(TRUE)));
+    END;
+
+    LOCAL PROCEDURE "//Whse.-Post Shipment"@15();
+    BEGIN
+    END;
+
+    [External]
+    PROCEDURE ReturnShipHeaderIsSendAsEMail@1160040005(VAR ReturnShptHeader@1160040001 : Record 6650;ReportID@1160040000 : Integer) : Boolean;
+    BEGIN
+      IF ReturnShptHeader.FIND THEN
+        EXIT(IsSendAsEMail(ReportID,ReturnShptHeader,ReturnShptHeader.FIELDNO("Language Code"),ReturnShptHeader.GETVIEW(TRUE)));
+    END;
+
+    [External]
+    PROCEDURE PurchCrMemoHdrIsSendAsEMail@1160040006(VAR PurchCrMemoHdr@1160040001 : Record 124;ReportID@1160040000 : Integer) : Boolean;
+    BEGIN
+      IF PurchCrMemoHdr.FIND THEN
+        EXIT(IsSendAsEMail(ReportID,PurchCrMemoHdr,PurchCrMemoHdr.FIELDNO("Language Code"),PurchCrMemoHdr.GETVIEW(TRUE)));
+    END;
+
+    [External]
+    PROCEDURE TransShptHeaderIsSendAsEMail@1160040007(VAR TransShptHeader@1160040001 : Record 5744;ReportID@1160040000 : Integer) : Boolean;
+    BEGIN
+      IF TransShptHeader.FIND THEN
+        EXIT(IsSendAsEMail(ReportID,TransShptHeader,0,TransShptHeader.GETVIEW(TRUE)));
+    END;
+
+    LOCAL PROCEDURE IsSendAsEMail@1060010(ReportID@1060000 : Integer;VariantRecord@1060002 : Variant;LanguageCodeFieldNo@1060003 : Integer;TableView@1000 : Text) : Boolean;
+    VAR
+      FilterRecord@1001 : RecordRef;
+    BEGIN
+      FilterRecord.GETTABLE(VariantRecord);
+      IF DOEMailHandler.HasRecipients(VariantRecord,'') THEN BEGIN
+        DOEMailHandler.DocEMailSend(FALSE,VariantRecord,LanguageCodeFieldNo,TableView);
+        EXIT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE "//ReportSelection"@6();
+    BEGIN
+    END;
+
+    LOCAL PROCEDURE GetSalesDocTypeUsage@23(SalesHeader@1000 : Record 36) : Integer;
+    VAR
+      ReportSelections@1001 : Record 77;
+    BEGIN
+      CASE SalesHeader."Document Type" OF
+        SalesHeader."Document Type"::Quote:
+          EXIT(ReportSelections.Usage::"S.Quote");
+        SalesHeader."Document Type"::"Blanket Order":
+          EXIT(ReportSelections.Usage::"S.Blanket");
+        SalesHeader."Document Type"::Order:
+          EXIT(ReportSelections.Usage::"S.Order");
+        SalesHeader."Document Type"::"Return Order":
+          EXIT(ReportSelections.Usage::"S.Return");
+        SalesHeader."Document Type"::Invoice:
+          EXIT(ReportSelections.Usage::"S.Invoice");
+        SalesHeader."Document Type"::"Credit Memo":
+          EXIT(ReportSelections.Usage::"S.Cr.Memo");
+        ELSE
+          ERROR('');
+      END;
+    END;
+
+    LOCAL PROCEDURE GetPurchDocTypeUsage@13(PurchHeader@1000 : Record 38) : Integer;
+    VAR
+      ReportSelections@1001 : Record 77;
+    BEGIN
+      CASE PurchHeader."Document Type" OF
+        PurchHeader."Document Type"::Quote:
+          EXIT(ReportSelections.Usage::"P.Quote");
+        PurchHeader."Document Type"::"Blanket Order":
+          EXIT(ReportSelections.Usage::"P.Blanket");
+        PurchHeader."Document Type"::Order:
+          EXIT(ReportSelections.Usage::"P.Order");
+        PurchHeader."Document Type"::"Return Order":
+          EXIT(ReportSelections.Usage::"P.Return");
+        ELSE
+          ERROR('');
+      END;
+    END;
+
+    LOCAL PROCEDURE GetServContractTypeUsage@21(ServiceContractHeader@1000 : Record 5965) : Integer;
+    VAR
+      ReportSelections@1001 : Record 77;
+    BEGIN
+      CASE ServiceContractHeader."Contract Type" OF
+        ServiceContractHeader."Contract Type"::Quote:
+          EXIT(ReportSelections.Usage::"SM.Contract Quote");
+        ServiceContractHeader."Contract Type"::Contract:
+          EXIT(ReportSelections.Usage::"SM.Contract");
+        ELSE
+          ERROR('');
+      END;
+    END;
+
+    LOCAL PROCEDURE GetServHeaderDocTypeUsage@22(ServiceHeader@1000 : Record 5900) : Integer;
+    VAR
+      ReportSelections@1001 : Record 77;
+    BEGIN
+      CASE ServiceHeader."Document Type" OF
+        ServiceHeader."Document Type"::Quote:
+          EXIT(ReportSelections.Usage::"SM.Quote");
+        ServiceHeader."Document Type"::Order:
+          EXIT(ReportSelections.Usage::"SM.Order");
+        ServiceHeader."Document Type"::Invoice:
+          EXIT(ReportSelections.Usage::"SM.Invoice");
+        ServiceHeader."Document Type"::"Credit Memo":
+          EXIT(ReportSelections.Usage::"SM.Credit Memo");
+        ELSE
+          ERROR('');
+      END;
+    END;
+
+    LOCAL PROCEDURE GetReportID@16(TableNo@1000 : Integer) : Integer;
+    VAR
+      ReportSelection@1001 : Record 77;
+    BEGIN
+      CASE TableNo OF
+        DATABASE::"Sales Shipment Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Shipment");
+        DATABASE::"Sales Invoice Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Invoice");
+        DATABASE::"Return Shipment Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Ret.Shpt.");
+        DATABASE::"Purch. Cr. Memo Hdr.":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Cr.Memo");
+        DATABASE::"Transfer Shipment Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv2);
+        DATABASE::"Service Shipment Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Shipment");
+        DATABASE::"Service Invoice Header":
+          ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Invoice");
+      END;
+      IF ReportSelection.FINDFIRST THEN
+        EXIT(ReportSelection."Report ID");
+    END;
+
+    LOCAL PROCEDURE "//Language"@12();
+    BEGIN
+    END;
+
+    LOCAL PROCEDURE GetLanguageCode@14(RecRef@1000 : RecordRef) : Code[10];
+    VAR
+      SalesHeader@1001 : Record 36;
+      PurchaseHeader@1002 : Record 38;
+      SalesShipmentHeader@1003 : Record 110;
+      SalesInvoiceHeader@1004 : Record 112;
+      SalesCrMemoHeader@1005 : Record 114;
+      PurchRcptHeader@1006 : Record 120;
+      PurchInvHeader@1007 : Record 122;
+      PurchCrMemoHdr@1008 : Record 124;
+      IssuedReminderHeader@1009 : Record 297;
+      IssuedFinChargeMemoHeader@1010 : Record 304;
+      SalesHeaderArchive@1012 : Record 5107;
+      PurchaseHeaderArchive@1013 : Record 5109;
+      ServiceHeader@1014 : Record 5900;
+      ServiceContractHeader@1015 : Record 5965;
+      ServiceShipmentHeader@1016 : Record 5990;
+      ServiceInvoiceHeader@1017 : Record 5992;
+      ServiceCrMemoHeader@1018 : Record 5994;
+      ReturnShipmentHeader@1019 : Record 6650;
+      ReturnReceiptHeader@1020 : Record 6660;
+    BEGIN
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Header":
+          BEGIN
+
+            RecRef.SETTABLE(SalesHeader);
+            EXIT(SalesHeader."Language Code");
+          END;
+        DATABASE::"Purchase Header":
+          BEGIN
+            RecRef.SETTABLE(PurchaseHeader);
+            EXIT(PurchaseHeader."Language Code");
+          END;
+        DATABASE::"Sales Shipment Header":
+          BEGIN
+            RecRef.SETTABLE(SalesShipmentHeader);
+            EXIT(SalesShipmentHeader."Language Code");
+          END;
+        DATABASE::"Sales Invoice Header":
+          BEGIN
+            RecRef.SETTABLE(SalesInvoiceHeader);
+            EXIT(SalesInvoiceHeader."Language Code");
+          END;
+        DATABASE::"Sales Cr.Memo Header":
+          BEGIN
+            RecRef.SETTABLE(SalesCrMemoHeader);
+            EXIT(SalesCrMemoHeader."Language Code");
+          END;
+        DATABASE::"Purch. Rcpt. Header":
+          BEGIN
+            RecRef.SETTABLE(PurchRcptHeader);
+            EXIT(PurchRcptHeader."Language Code");
+          END;
+        DATABASE::"Purch. Inv. Header":
+          BEGIN
+            RecRef.SETTABLE(PurchInvHeader);
+            EXIT(PurchInvHeader."Language Code");
+          END;
+        DATABASE::"Purch. Cr. Memo Hdr.":
+          BEGIN
+            RecRef.SETTABLE(PurchCrMemoHdr);
+            EXIT(PurchCrMemoHdr."Language Code");
+          END;
+        DATABASE::"Issued Reminder Header":
+          BEGIN
+            RecRef.SETTABLE(IssuedReminderHeader);
+            EXIT(IssuedReminderHeader."Language Code");
+          END;
+        DATABASE::"Issued Fin. Charge Memo Header":
+          BEGIN
+            RecRef.SETTABLE(IssuedFinChargeMemoHeader);
+            EXIT(IssuedFinChargeMemoHeader."Language Code");
+          END;
+        DATABASE::"Sales Header Archive":
+          BEGIN
+            RecRef.SETTABLE(SalesHeaderArchive);
+            EXIT(SalesHeaderArchive."Language Code");
+          END;
+        DATABASE::"Purchase Header Archive":
+          BEGIN
+            RecRef.SETTABLE(PurchaseHeaderArchive);
+            EXIT(PurchaseHeaderArchive."Language Code");
+          END;
+        DATABASE::"Service Header":
+          BEGIN
+            RecRef.SETTABLE(ServiceHeader);
+            EXIT(ServiceHeader."Language Code");
+          END;
+        DATABASE::"Service Contract Header":
+          BEGIN
+            RecRef.SETTABLE(ServiceContractHeader);
+            EXIT(ServiceContractHeader."Language Code");
+          END;
+        DATABASE::"Service Shipment Header":
+          BEGIN
+            RecRef.SETTABLE(ServiceShipmentHeader);
+            EXIT(ServiceShipmentHeader."Language Code");
+          END;
+        DATABASE::"Service Invoice Header":
+          BEGIN
+            RecRef.SETTABLE(ServiceInvoiceHeader);
+            EXIT(ServiceInvoiceHeader."Language Code");
+          END;
+        DATABASE::"Service Cr.Memo Header":
+          BEGIN
+            RecRef.SETTABLE(ServiceCrMemoHeader);
+            EXIT(ServiceCrMemoHeader."Language Code");
+          END;
+        DATABASE::"Return Shipment Header":
+          BEGIN
+            RecRef.SETTABLE(ReturnShipmentHeader);
+            EXIT(ReturnShipmentHeader."Language Code");
+          END;
+        DATABASE::"Return Receipt Header":
+          BEGIN
+            RecRef.SETTABLE(ReturnReceiptHeader);
+            EXIT(ReturnReceiptHeader."Language Code");
+          END;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

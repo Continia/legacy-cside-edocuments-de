@@ -1,0 +1,168 @@
+OBJECT Page 6225601 CTS-CDN CodeList ListPart
+{
+  OBJECT-PROPERTIES
+  {
+    Date=25-02-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Kodelistevërdier;
+               DEU=Codelistenwerte;
+               ENU=Code List Values;
+               ESP=Valores lista c¢digos;
+               FIN=Koodiluettelon Arvot;
+               FRA=Valeurs de la liste de code;
+               NLD=Code Lijst waardes;
+               NOR=Kodelisteverdier;
+               PLK=Wartoòci listy kod¢w;
+               SVE=Kodlista vÑrden;
+               PTG=Valores Lista C¢digo];
+    SourceTable=Table6225601;
+    PageType=ListPart;
+    OnAfterGetRecord=BEGIN
+                       GetTranslateToValue();
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 6       ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 8       ;1   ;Action    ;
+                      Name=Clear;
+                      CaptionML=[DAN=Ryd;
+                                 DEU=Lîschen;
+                                 ENU=Clear;
+                                 ESP=Borrar;
+                                 FIN=TyhjennÑ;
+                                 FRA=Effacer;
+                                 NLD=Wissen;
+                                 NOR=Fjern;
+                                 PLK=WyczyòÜ;
+                                 SVE=Rensa;
+                                 PTG=Remover];
+                      Image=Restore;
+                      OnAction=BEGIN
+                                 DeleteTranslationValue;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den unikke identifikation for koden i kodelisten.;
+                           DEU=Gibt den eindeutigen Identifikator fÅr den Code innerhalb der Codeliste an.;
+                           ENU=Specifies the unique identifier for the code within the code list.;
+                           ESP=Especifica el identificador £nico del c¢digo dentro de la lista de c¢digos.;
+                           FIN=MÑÑrittÑÑ koodin yksilîivÑn tunnisteen koodiluettelossa.;
+                           FRA=SpÇcifie l'identifiant unique du code dans la liste des codes.;
+                           NLD=Specificeert de unieke identificatie voor de Code in de Code Lijst.;
+                           NOR=Angir den unike identifikatoren for koden i kodelisten.;
+                           PLK=Okreòla unikatowy identyfikator kodu na liòcie kod¢w.;
+                           SVE=Anger den unika identifieraren fîr koden i kodlistan.;
+                           PTG=Especifica o identificador £nico para o c¢digo da lista de c¢digos.];
+                SourceExpr=Code }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver navnet eller teksten for koden i kodelisten.;
+                           DEU=Gibt den Namen oder die Bezeichnung fÅr den Code innerhalb der Codeliste an.;
+                           ENU=Specifies the name or label for the code within the code list.;
+                           ESP=Especifica el nombre o etiqueta del c¢digo dentro de la lista de c¢digos.;
+                           FIN=MÑÑrittÑÑ koodin nimen tai otsikon koodiluettelossa.;
+                           FRA=SpÇcifie le nom ou le libellÇ du code dans la liste des codes.;
+                           NLD=Specificeert de naam of het label voor de Code in de Codelijst.;
+                           NOR=Angir navnet eller etiketten for koden i kodelisten.;
+                           PLK=Okreòla nazw© lub etykiet© kodu na liòcie kod¢w.;
+                           SVE=Anger namnet eller etiketten fîr koden i kodlistan.;
+                           PTG=Especifica o nome ou r¢tulo do c¢digo na lista de c¢digos.];
+                SourceExpr=Name }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver beskrivelsen for koden i kodelisten.;
+                           DEU=Gibt die Beschreibung fÅr den Code innerhalb der Codeliste an.;
+                           ENU=Specifies the description for the code within the code list.;
+                           ESP=Especifica la descripci¢n del c¢digo dentro de la lista de c¢digos.;
+                           FIN=MÑÑrittÑÑ koodin kuvauksen koodiluettelossa.;
+                           FRA=SpÇcifie la description du code dans la liste des codes.;
+                           NLD=Specificeert de beschrijving van de code in de codelijst.;
+                           NOR=Angir beskrivelsen for koden i kodelisten.;
+                           PLK=Okreòla opis kodu na liòcie kod¢w.;
+                           SVE=Anger beskrivningen fîr koden i kodlistan.;
+                           PTG=Especifica a descriá∆o do c¢digo na lista de c¢digos.];
+                SourceExpr=Description }
+
+    { 7   ;2   ;Field     ;
+                Name=TranslateToValue;
+                CaptionML=[DAN=Oversët til vërdi;
+                           DEU=öbersetze nach Wert;
+                           ENU=Translate To Value;
+                           ESP=Traducir a valor;
+                           FIN=KÑÑnnÑ Arvoon;
+                           FRA=Traduire en valeur;
+                           NLD=Vertalen naar waarde;
+                           NOR=Oversett til verdi;
+                           PLK=Tàumacz do WartoòÜ;
+                           SVE=ôversÑtt till vÑrde;
+                           PTG=Converter para Valor];
+                ToolTipML=[DAN=Specificerer den eksakte vërdi, som kodelisten er oversat til.;
+                           DEU=Gibt den genauen Wert an, in den die Codeliste Åbersetzt wird.;
+                           ENU=Specifies the exact value to which the code list is translated.;
+                           ESP=Especifica el valor exacto al que se traduce la lista de c¢digos.;
+                           FIN=MÑÑrittÑÑ tarkan arvon, johon koodiluettelo kÑÑnnetÑÑn.;
+                           FRA=SpÇcifie la valeur exacte Ö laquelle la liste de codes est traduite.;
+                           NLD=Specificeert de exacte waarde waarnaar de codelijst wordt vertaald.;
+                           NOR=Angir den nõyaktige verdien som kodelisten er oversatt til.;
+                           PLK=Okreòla dokàadn• wartoòÜ, na kt¢r• jest tàumaczona lista kod¢w.;
+                           SVE=Anger det exakta vÑrde som kodlistan îversÑtts till.;
+                           PTG=Especifica o valor exato para o qual a lista de c¢digos Ç convertida.];
+                SourceExpr=TranslateToValue;
+                Editable=FALSE;
+                OnAssistEdit=BEGIN
+                               MapToTranslationValue();
+                             END;
+                              }
+
+  }
+  CODE
+  {
+    VAR
+      TranslateToValue@1000 : Text;
+
+    LOCAL PROCEDURE GetTranslateToValue@2();
+    VAR
+      CodeListTranslMgmt@1000 : Codeunit 6225601;
+    BEGIN
+      CLEAR(TranslateToValue);
+      TranslateToValue := CodeListTranslMgmt.GetTranslateToValue(Rec);
+    END;
+
+    LOCAL PROCEDURE MapToTranslationValue@3();
+    VAR
+      CodeListTranslMgmt@1000 : Codeunit 6225601;
+    BEGIN
+      CodeListTranslMgmt.MapToTranslationValue(Rec);
+      CurrPage.UPDATE(TRUE);
+    END;
+
+    LOCAL PROCEDURE DeleteTranslationValue@1();
+    VAR
+      CodeListTranslMgmt@1000 : Codeunit 6225601;
+    BEGIN
+      CodeListTranslMgmt.ClearTranslateToValue(Rec);
+      CurrPage.UPDATE(TRUE);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

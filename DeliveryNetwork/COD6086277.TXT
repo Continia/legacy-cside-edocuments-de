@@ -1,0 +1,215 @@
+OBJECT Codeunit 6086277 CTS-CDN OIOUBL Chk. Sales Hdr.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=09-09-25;
+    Time=01:00:00;
+    Version List=DNW17.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    TableNo=36;
+    OnRun=VAR
+            Handled@6086000 : Boolean;
+          BEGIN
+            OnBeforeCheck(Rec,Handled);
+            IF Handled THEN
+               EXIT;
+
+            ReadCompanyInfo;
+            ReadGLSetup;
+
+            ValidateCompanyInformation;
+            ValidatePaymentTermsCode(Rec);
+            ValidateBillToCustomer(Rec);
+            CheckLines(Rec);
+
+            TESTFIELD("Sell-to Contact");
+
+            OnAfterCheck(Rec);
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CompanyInfo@1101100002 : Record 79;
+      GLSetup@1101100004 : Record 98;
+      CompanyInfoRead@1101100005 : Boolean;
+      GLSetupRead@1101100006 : Boolean;
+      InvalidGLNErr@1001 : TextConst 'DAN=indeholder ikke et gyldigt 13-cifret GLN-nr.;DEU=enthÑlt keine gÅltige, 13-stellige GLN-Nr.;ENU=does not contain a valid, 13-digit GLN no.;ESP=no contiene un n£mero GLN v†lido de 13 d°gitos.;FIN=ei sisÑllÑ kelvollista 13-numeroista GLN-numeroa.;FRA=ne contient pas de numÇro GLN valide Ö 13 chiffres.;NLD=bevat geen geldig, 13-cijferig GLN-nr.;NOR=inneholder ikke et gyldig, 13-sifret GLN-nr.;PLK=nie zawiera prawidàowego, 13-cyfrowego numeru GLN.;SVE=innehÜller inte ett giltigt, 13-siffrigt GLN-nr.;PTG=n∆o contÇm um nß GLN de 13 d°gitos v†lido.';
+      OIOUBLReqErr@6086004 : TextConst 'DAN=Dette er et krav for alle OIOUBL-dokumenter.;DEU=Dies ist eine Voraussetzung fÅr alle OIOUBL-Dokumente.;ENU=This is a requirement for all OIOUBL documents.;ESP=Este es un requisito para todos los documentos OIOUBL.;FIN=TÑmÑ on vaatimus kaikille OIOUBL-asiakirjoille.;FRA=Ceci est requis pour tous les documents OIOUBL.;NLD=Dit is een vereiste voor alle OIOUBL-documenten.;NOR=Dette er et krav for alle OIOUBL dokumenter.;PLK=Jest to wymaganie dla wszystkich dokument¢w OIOUBL.;SVE=Det hÑr Ñr ett krav fîr alla OIOUBL-dokument.;PTG=Requisito para todos os documentos OIOUBL.';
+      HeaderTestFieldErr@6086000 : TextConst 'DAN="%1 skal have en vërdi i %2: %3=%4. Det kan ikke vëre nul eller tomt.";DEU="%1 muss einen Wert in %2 haben: %3=%4. Es darf nicht Null oder leer sein.";ENU="%1 must have a value in %2: %3=%4. It cannot be zero or empty.";ESP="%1 debe tener un valor en %2: %3=%4. No puede ser cero o vac°o.";FIN="%1 on oltava arvo muodossa %2: %3=%4, =. Se ei voi olla nolla tai tyhjÑ.";FRA="%1 doit avoir une valeur dans %2: %3=%4. Il ne peut pas àtre zÇro ou vide.";NLD="%1 moet een waarde hebben in %2: %3=%4. Het mag niet nul of leeg zijn.";NOR="%1 mÜ ha en verdi i %2: %3=%4. Det kan ikke vëre null eller tomt.";PLK="%1 musi posiadaÜ wartoòÜ w %2: %3=%4. Pole nie moæe zawieraÜ zero oraz byÜ puste.";SVE="%1 mÜste ha ett vÑrde i %2: %3=%4. Det kan inte vara noll eller tomt.";PTG="%1 deve ter um valor em %2: %3=%4. N∆o pode ser zero ou vazio."';
+      LineTestFieldErr@6086001 : TextConst 'DAN="%1 skal have en vërdi i %2: %3=%4, %5=%6. Det kan ikke vëre nul eller tomt.";DEU="%1 muss einen Wert in %2 haben: %3=%4, %5=%6. Es darf nicht Null oder leer sein.";ENU="%1 must have a value in %2: %3=%4, %5=%6. It cannot be zero or empty.";ESP="%1 debe tener un valor en %2: %3=%4, %5=%6. No puede ser cero o vac°o.";FIN="%1 on oltava arvo muodossa %2: %3=%4, %5=%6. Se ei voi olla nolla tai tyhjÑ.";FRA="%1 doit avoir une valeur dans %2: %3=%4, %5=%6. Il ne peut pas àtre zÇro ou vide.";NLD="%1 moet een waarde hebben in %2: %3=%4, %5=%6. Het mag niet nul of leeg zijn.";NOR="%1 mÜ ha en verdi i %2: %3=%4, %5=%6. Det kan ikke vëre null eller tomt.";PLK="%1 musi posiadaÜ wartoòÜ w %2: %3=%4, %5=%6. Pole nie moæe zawieraÜ zero oraz byÜ puste.";SVE="%1 mÜste ha ett vÑrde i %2: %3=%4, %5=%6. Det kan inte vara noll eller tomt.";PTG="%1 deve ter valor em %2: %3=%4, %5=%6. N∆o pode ser zero ou vazio."';
+      TotalAmtErr@6086002 : TextConst 'DAN=Det totale belõb for fakturaen skal vëre stõrre end 0.;DEU=Der Gesamtbetrag der Rechnung muss grî·er als 0 sein.;ENU=The total amount of the invoice must be greater than 0.;ESP=El importe total de la factura debe ser mayor que 0.;FIN=Laskun kokonaissumman on oltava suurempi kuin 0.;FRA=Le montant total de la facture doit àtre supÇrieur Ö 0.;NLD=Het totaalbedrag voor de factuur moet groter zijn dan 0.;NOR=Det totale belõpet for fakturaen mÜ vëre stõrre enn 0.;PLK=Kwota razem dla faktury musi mieÜ wartoòÜ wyæsz• od 0.;SVE=Det totala beloppet fîr fakturan mÜste vara stîrre Ñn 0.;PTG=O valor total para a fatura tem de ser maior que 0.';
+      TotalDiscountAmtErr@6086003 : TextConst 'DAN=Det samlede linjerabatbelõb mÜ ikke vëre negativt.\Det er ikke tilladt for et PEPPOL dokument som mÜske oprettes pÜ baggrund af det bogfõrte dokument.;DEU=Der gesamte Zeilenrabattbetrag fÅr die Rechnung muss 0 oder grî·er sein.;ENU=The total line discount amount for the invoice must be 0 or greater.;ESP=El importe total de descuento de l°nea para la factura debe ser 0 o mayor.;FIN=Laskun rivialennussumman on oltava 0 tai suurempi.;FRA=Le montant total de remise ligne pour la facture doit àtre Çgal ou supÇrieur Ö 0.;NLD=Het totale regelkortingsbedrag voor de factuur moet 0 of hoger zijn.;NOR=Linjens totalrabattbelõp kan ikke vëre negativ.\Dette er ikke tillatt for et PEPPOL-dokument som kan opprettes fra det oppfõrte dokumentet.;PLK=Kwota razem dla faktury musi mieÜ wartoòÜ 0 lub wyæsz•.;SVE=Totalt raderabattbelopp kan inte vara negativt.\Detta Ñr inte tillÜtet fîr ett PEPPOL dokument som kan skapas frÜn det upplagda dokumentet.;PTG=O valor total da linha de desconto para a fatura tem de ser maior ou igual a 0.';
+
+    PROCEDURE ReadCompanyInfo@1101100003();
+    BEGIN
+      IF NOT CompanyInfoRead THEN BEGIN
+        CompanyInfo.GET;
+        CompanyInfoRead := TRUE;
+      END;
+    END;
+
+    PROCEDURE ReadGLSetup@1101100011();
+    BEGIN
+      IF NOT GLSetupRead THEN BEGIN
+        GLSetup.GET;
+        GLSetupRead := TRUE;
+      END;
+    END;
+
+    PROCEDURE IsValidEANNo@1(EAN@1000 : Code[13];AllowEmpty@1101100000 : Boolean) : Boolean;
+    BEGIN
+      CASE TRUE OF
+        EAN = '':
+          EXIT(AllowEmpty);
+        STRLEN(EAN) <> 13:
+          EXIT(FALSE);
+        FORMAT(STRCHECKSUM(COPYSTR(EAN,1,12),'131313131313')) <> FORMAT(EAN[13]):
+          EXIT(FALSE);
+        ELSE
+          EXIT(TRUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE ValidateCompanyInformation@6086004();
+    VAR
+      Handled@6086220 : Boolean;
+    BEGIN
+      OnBeforeValidateCompanyInformation(CompanyInfo,Handled);
+      IF Handled THEN
+        EXIT;
+
+      CompanyInfo.TESTFIELD("VAT Registration No.");
+      CompanyInfo.TESTFIELD(Name);
+      CompanyInfo.TESTFIELD(Address);
+      CompanyInfo.TESTFIELD(City);
+      CompanyInfo.TESTFIELD("Post Code");
+      CompanyInfo.TESTFIELD("Country/Region Code");
+      IF CompanyInfo.IBAN = '' THEN BEGIN
+        CompanyInfo.TESTFIELD("Bank Account No.");
+        CompanyInfo.TESTFIELD("Bank Branch No.");
+      END;
+    END;
+
+    LOCAL PROCEDURE ValidatePaymentTermsCode@8(SalesHeader@1000 : Record 36);
+    VAR
+      Handled@6086220 : Boolean;
+    BEGIN
+      OnBeforeValidatePaymentTermsCode(SalesHeader,Handled);
+      IF Handled THEN
+        EXIT;
+
+      IF SalesHeader."Payment Terms Code" = '' THEN
+        ThrowError(STRSUBSTNO(HeaderTestFieldErr,SalesHeader.FIELDCAPTION("Payment Terms Code"),SalesHeader.TABLECAPTION,
+          SalesHeader.FIELDCAPTION("No."),SalesHeader."No."));
+    END;
+
+    LOCAL PROCEDURE ValidateBillToCustomer@6(SalesHeader@1000 : Record 36);
+    VAR
+      Handled@6086220 : Boolean;
+    BEGIN
+      OnBeforeValidateBillToCustomer(SalesHeader,Handled);
+      IF Handled THEN
+        EXIT;
+
+      IF SalesHeader."Document Type" IN [SalesHeader."Document Type"::Invoice,SalesHeader."Document Type"::Order] THEN
+        SalesHeader.TESTFIELD("Order Date");
+
+      SalesHeader.TESTFIELD("Bill-to Name");
+      SalesHeader.TESTFIELD("Bill-to Address");
+      SalesHeader.TESTFIELD("Bill-to Post Code");
+      SalesHeader.TESTFIELD("Bill-to City");
+      IF SalesHeader."Bill-to Country/Region Code" = '' THEN
+        IF CompanyInfo."Country/Region Code" = '' THEN
+          SalesHeader.TESTFIELD("Bill-to Country/Region Code");
+    END;
+
+    LOCAL PROCEDURE CheckLines@5(SalesHeader@6187471 : Record 36);
+    VAR
+      SalesLine@6187472 : Record 37;
+      TotalAmount@6187479 : Decimal;
+      TotalDiscount@6187478 : Decimal;
+      Handled@1000 : Boolean;
+    BEGIN
+      OnBeforeCheckLines(SalesHeader,Handled);
+      IF Handled THEN
+        EXIT;
+
+      SalesLine.SETRANGE("Document No.",SalesHeader."No.");
+      SalesLine.SETRANGE("Document Type",SalesHeader."Document Type");
+      SalesLine.SETFILTER(Type,'<>%1',SalesLine.Type::" ");
+      IF SalesLine.FINDSET THEN
+        REPEAT
+          IF SalesLine."No." = '' THEN
+            ThrowError(STRSUBSTNO(LineTestFieldErr,SalesLine.FIELDCAPTION("No."),SalesLine.TABLECAPTION,SalesLine.FIELDCAPTION("Document No."),SalesLine."Document No.",
+              SalesLine.FIELDCAPTION("Line No."),SalesLine."Line No."));
+
+          IF SalesLine.Description = '' THEN
+            ThrowError(STRSUBSTNO(LineTestFieldErr,SalesLine.FIELDCAPTION(Description),SalesLine.TABLECAPTION,SalesLine.FIELDCAPTION("Document No."),SalesLine."Document No.",
+              SalesLine.FIELDCAPTION("Line No."),SalesLine."Line No."));
+
+          TotalAmount += SalesLine."Line Amount";
+          TotalDiscount += SalesLine."Line Discount Amount";
+        UNTIL SalesLine.NEXT = 0;
+
+        IF TotalAmount < 0 THEN
+          ThrowError(TotalAmtErr);
+        IF TotalDiscount < 0 THEN
+          ThrowError(TotalDiscountAmtErr);
+    END;
+
+    LOCAL PROCEDURE ThrowError@4(ErrorMessage@1000 : Text[1024]);
+    BEGIN
+      ERROR('%1\\%2',ErrorMessage,OIOUBLReqErr);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCheck@6086000(SalesHeader@6086000 : Record 36;VAR Handled@6086001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterCheck@6086001(SalesHeader@6086000 : Record 36);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeCheckLines@2(SalesHeader@1000 : Record 36;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeValidateCompanyInformation@6086220(CompanyInformation@1000 : Record 79;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeValidatePaymentTermsCode@6086221(SalesHeader@1000 : Record 36;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeValidateExternalDocumentNo@6086222(SalesHeader@1000 : Record 36;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeValidateBillToCustomer@6086223(SalesHeader@1000 : Record 36;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

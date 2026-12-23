@@ -1,0 +1,616 @@
+OBJECT Table 6175289 CDO E-Mail Templ.Imp.Worksht.L
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-12-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Email skabelon import kladdelinje;
+               DEU=E-Mail Vorlage Importvorschlagszeile;
+               ENU=E-Mail Template Import Worksheet Line;
+               ESP=L¡nea hoja importaci¢n plantilla correo electr¢nico;
+               FRA=Ligne feuille importation modŠle e-mail;
+               NLD=E-mailsjabloon importwerkbladregel;
+               NOR=E-post mal innlesning arbeidsark linje;
+               SVE=E-postmall Importera kalkylbladsrad];
+  }
+  FIELDS
+  {
+    { 1   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML= }
+    { 2   ;   ;Language Code       ;Code10        ;TableRelation=Language;
+                                                   CaptionML=[DAN=Sprogkode;
+                                                              DEU=Sprachcode;
+                                                              ENU=Language Code;
+                                                              ESP=C¢digo idioma;
+                                                              FRA=Code langue;
+                                                              NLD=Taalcode;
+                                                              NOR=Spr†kkode;
+                                                              SVE=Spr†kkod] }
+    { 3   ;   ;Template Variant Value Code;Code20 ;CaptionML= }
+    { 7   ;   ;Report-ID           ;Integer       ;CaptionML=;
+                                                   Editable=No }
+    { 8   ;   ;Report Selection Usage;Option      ;CaptionML=[DAN=Rapportvalg;
+                                                              DEU=Berichtsauswahl Nutzung;
+                                                              ENU=Report Selection Usage;
+                                                              ESP=Uso selecci¢n informe;
+                                                              FRA=Utilisation s‚lection ‚tat;
+                                                              NLD=Rapport Selectie Gebruik;
+                                                              NOR=Rapport valg Forbruk;
+                                                              SVE=Rapportval];
+                                                   OptionCaptionML=;
+                                                   OptionString=[ ,S.Quote,S.Order,S.Invoice,S.Cr.Memo,S.Test,P.Quote,P.Order,P.Invoice,P.Cr.Memo,P.Receipt,P.Ret.Shpt.,P.Test,B.Stmt,B.Recon.Test,B.Check,Reminder,Fin.Charge,Rem.Test,F.C.Test,Prod. Order,S.Blanket,P.Blanket,M1,M2,M3,M4,Inv1,Inv2,Inv3,SM.Quote,SM.Order,SM.Invoice,SM.Credit Memo,SM.Contract Quote,SM.Contract,SM.Test,S.Return,P.Return,S.Shipment,S.Ret.Rcpt.,S.Work Order,Invt. Period Test,SM.Shipment,S.Test Prepmt.,P.Test Prepmt.,S.Arch. Quote,S.Arch. Order,P.Arch. Quote,P.Arch. Order,S. Arch. Return Order,P. Arch. Return Order,Asm. Order,P.Assembly Order,S.Order Pick Instruction,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,P.V.Remit.,C.Statement,V.Remittance,JQ,S.Invoice Draft,Pro Forma S. Invoice] }
+    { 10  ;   ;Action              ;Option        ;OnValidate=BEGIN
+                                                                IF NewTemplateExists() THEN BEGIN
+                                                                  IF Action = Action::Create THEN
+                                                                    Action := Action::Replace;
+                                                                END ELSE
+                                                                  IF Action = Action::Replace THEN
+                                                                    Action := Action::Create;
+                                                              END;
+
+                                                   CaptionML=;
+                                                   OptionCaptionML=;
+                                                   OptionString=Create,Replace,Skip }
+    { 11  ;   ;Template Header Exists;Boolean     ;FieldClass=FlowField;
+                                                   CalcFormula=Exist("CDO E-Mail Template Header" WHERE (Code=FIELD(E-Mail Template Code)));
+                                                   CaptionML=;
+                                                   Editable=No }
+    { 12  ;   ;Template Exists     ;Boolean       ;FieldClass=FlowField;
+                                                   CalcFormula=Exist("CDO E-Mail Template Line" WHERE (E-Mail Template Code=FIELD(E-Mail Template Code),
+                                                                                                       Language Code=FIELD(Language Code),
+                                                                                                       Template Variant Value Code=FIELD(Template Variant Value Code)));
+                                                   CaptionML=;
+                                                   Editable=No }
+    { 14  ;   ;Report Exists       ;Boolean       ;FieldClass=FlowField;
+                                                   CalcFormula=Exist(AllObj WHERE (Object Type=CONST(Report),
+                                                                                   Object ID=FIELD(Report-ID)));
+                                                   CaptionML=;
+                                                   Editable=No }
+    { 18  ;   ;New E-Mail Template Code;Code20    ;TableRelation="CDO E-Mail Template Header";
+                                                   OnValidate=BEGIN
+                                                                IF "New E-Mail Template Code" = '' THEN
+                                                                  InitAction
+                                                                ELSE
+                                                                  VALIDATE(Action,Action::Create);
+                                                              END;
+
+                                                   CaptionML= }
+    { 20  ;   ;New Language Code   ;Code10        ;TableRelation=Language;
+                                                   OnValidate=BEGIN
+                                                                IF "New Language Code" = '' THEN
+                                                                  InitAction
+                                                                ELSE
+                                                                  VALIDATE(Action,Action::Create);
+                                                              END;
+
+                                                   CaptionML= }
+  }
+  KEYS
+  {
+    {    ;E-Mail Template Code,Language Code,Template Variant Value Code;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      Text001@1000 : TextConst 'DAN=Downloader skabeloner fra Continia Online...\Land: #1############\Ver.: #2############;DEU=Herunterladen von Vorlagen von Continia Online...\Land:    #1############\Version: #2############;ENU=Downloading Templates from Continia Online...\Country/Region: #1############\Ver.:    #2############;ESP=Descargando plantillas desde Continia Online...\Pa¡s: #1############\Ver.:    #2############;FRA=T‚l‚chargement des modŠles de Continia Online...\Pays : #1############\Ver.:    #2############;NLD=Downloaden sjablonen van Continia Online...\Land: #1############\Ver.:    #2############;NOR=Nedlaster fra Continia Online...\Land: #1############\Ver.:    #2############;SVE=H„mtar mallar fr†n Continia Online...\Land: #1############\Ver.: #2############';
+      Text002@1001 : TextConst 'DAN=Kan ikke oprette %1;DEU=%1 kann nicht erstellt werden;ENU=Cannot create %1;ESP=No se puede crear %1;FRA=Impossible de cr‚er %1;NLD=Kan %1 niet creeeren;NOR=Kan ikke opprette %1;SVE=Kan inte skapa %1';
+      EMailTemplateHeaderTemp@1005 : TEMPORARY Record 6175283;
+      EMailTemplateLineTemp@1004 : TEMPORARY Record 6175284;
+      EMailTemplateMergeFieldTemp@1003 : TEMPORARY Record 6175275;
+      TemplateRecipientSetupTemp@1012 : TEMPORARY Record 6175315;
+      EMailTemplateAttachmentTemp@1002 : TEMPORARY Record 6175274;
+      EMailTemplateLineReportTemp@1011 : TEMPORARY Record 6175307;
+      EmailTemplateMergeTableTemp@1016 : TEMPORARY Record 6175317;
+      MergeTableLinkTemp@1015 : TEMPORARY Record 6175318;
+      MergeTableFieldTemp@1014 : TEMPORARY Record 6175320;
+      MergeTableTopBottomTemp@1013 : TEMPORARY Record 6175321;
+      HtmlTableStyleTemp@1018 : TEMPORARY Record 6175322;
+      HtmlTableStyleLineTemp@1019 : TEMPORARY Record 6175324;
+      MergeMLTextTemp@1017 : TEMPORARY Record 6175319;
+      DOFunctions@1006 : Codeunit 6175299;
+      Text003@1007 : TextConst 'DAN=Download fejl: %1 %2\Fil: %3;DEU=Fehler bei Download: %1 %2\Datei: %3;ENU=Download error: %1 %2\File: %3;ESP=Error de descarga:%1 %2\Archivo: %3;FRA=Erreur de t‚l‚chargementÿ: %1 %2\Fichier: %3;NLD=Downloaderror: %1 %2\Bestand: %3;NOR=Nedlastning feil: %1 %2\File: %3;SVE=Fel vid h„mtning: %1 %2\Fil: %3';
+      Text004@1008 : TextConst 'DAN=%1 oprettet\%2 overskrevet\%3 ignoreret;DEU=%1 Erstellt\%2 Ersetzt\%3 šbersprungen;ENU=%1 Created\%2 Replaced\%3 Skipped;ESP=%1 creado(s)\%2 reemplazado(s)\%3 omitido(s);FRA=%1 Cr‚‚e\%2 Remplac‚\%3 Ignor‚;NLD=%1 aangemaakt\%2 vervangen\%3 overgeslagen;NOR=%1 opprettet\%2 overskrevet\%3 ignoreret;SVE=%1 skapat\%2 ersatt\%3 ignorerat';
+      CouldNotDownload@1009 : TextConst 'DAN=Kunne ikke downloade skabelon fra: %1;DEU=Vorlage konnte nicht von %1 heruntergeladen werden;ENU=Could not download template from: %1;ESP=No se pudo descargar la plantilla de %1;FRA=Impossible de t‚l‚charger modŠle depuisÿ: %1;NLD=Kan sjabloon niet downloaden van: %1;NOR=Kunne ikke laste ned mal fra: %1;SVE=Kunde inte ladda ner mallen fr†n: %1';
+      CountryCode@1010 : Code[10];
+
+    [External]
+    PROCEDURE StartDownload@1();
+    VAR
+      XmlDocument@1001 : Codeunit 6175323;
+      Window@1000 : Dialog;
+    BEGIN
+      Window.OPEN(Text001);
+      Window.UPDATE(1,DOFunctions.GetCountryCode);
+      Window.UPDATE(2,DOFunctions.GetNAVVer);
+
+      IF DownloadXML(XmlDocument) THEN
+        ImportXMLToWorksheet(XmlDocument);
+    END;
+
+    LOCAL PROCEDURE DownloadXML@2(VAR XmlDocument@1000 : Codeunit 6175323) : Boolean;
+    VAR
+      HttpMgt@1004 : Codeunit 6175322;
+      XmlSettingsDoc@1001 : Codeunit 6175323;
+      XmlNode@1002 : Codeunit 6175324;
+      Address@1003 : Text;
+    BEGIN
+      Address :=  HttpMgt.GetTemplateAddress(DOFunctions.GetCountryCode,DOFunctions.GetValidNAVVer);
+      IF Address = '' THEN
+        EXIT(FALSE);
+      IF HttpMgt.TryDownloadXmlFile(XmlDocument,Address) THEN
+        EXIT(TRUE)
+      ELSE
+        MESSAGE(CouldNotDownload,Address);
+    END;
+
+    [External]
+    PROCEDURE SetCurrCountryCode@10(ImportToCountryCode@1000 : Code[10]);
+    BEGIN
+      CountryCode := ImportToCountryCode;
+    END;
+
+    [External]
+    PROCEDURE ImportXMLToWorksheet@4(VAR XmlDocument@1001 : Codeunit 6175323);
+    VAR
+      EMailTemplateImportExport@1000 : Codeunit 6175278;
+    BEGIN
+
+      // Imports templates from xml document into temp tables
+      EMailTemplateImportExport.ImportXmlDocument(
+        XmlDocument,
+        EMailTemplateHeaderTemp,
+        EMailTemplateLineTemp,
+        EMailTemplateMergeFieldTemp,
+        TemplateRecipientSetupTemp,
+        EMailTemplateAttachmentTemp,
+        EMailTemplateLineReportTemp,
+        EmailTemplateMergeTableTemp,
+        MergeTableLinkTemp,
+        MergeTableFieldTemp,
+        MergeTableTopBottomTemp,
+        HtmlTableStyleTemp,
+        HtmlTableStyleLineTemp,
+        MergeMLTextTemp);
+
+      IF EMailTemplateLineTemp.FINDSET THEN
+        REPEAT
+          INIT;
+          EMailTemplateHeaderTemp.GET(EMailTemplateLineTemp."E-Mail Template Code");
+          "E-Mail Template Code" := EMailTemplateLineTemp."E-Mail Template Code";
+          "Language Code" := EMailTemplateLineTemp."Language Code";
+          "Template Variant Value Code" := EMailTemplateLineTemp."Template Variant Value Code";
+          "Report-ID" := EMailTemplateHeaderTemp."Report-ID";
+          "Report Selection Usage" := EMailTemplateHeaderTemp."Report Selection Usage";
+          InitAction();
+          ChangeToNewLanguageCode();
+
+          IF NOT INSERT THEN
+            MODIFY;
+        UNTIL EMailTemplateLineTemp.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE CreateTemplates@5(ShowStatus@1008 : Boolean);
+    VAR
+      EMailTemplateImpWorkshtL@1000 : TEMPORARY Record 6175289;
+      EMailTemplateHeader@1006 : Record 6175283;
+      TemplateCode@1009 : Code[20];
+      Created@1001 : Integer;
+      Replaced@1002 : Integer;
+      Skipped@1007 : Integer;
+    BEGIN
+      EMailTemplateImpWorkshtL.COPY(Rec,TRUE);
+      IF EMailTemplateImpWorkshtL.FINDSET() THEN
+        REPEAT
+          IF EMailTemplateImpWorkshtL."New E-Mail Template Code" <> '' THEN
+            TemplateCode := EMailTemplateImpWorkshtL."New E-Mail Template Code"
+          ELSE
+            TemplateCode := EMailTemplateImpWorkshtL."E-Mail Template Code";
+
+          CASE EMailTemplateImpWorkshtL.Action OF
+            Action::Create:
+              BEGIN
+
+                // Header
+                IF NOT EMailTemplateHeader.GET(TemplateCode) THEN BEGIN
+                  EMailTemplateHeaderTemp.GET(EMailTemplateImpWorkshtL."E-Mail Template Code");
+                  EMailTemplateHeader := EMailTemplateHeaderTemp;
+                  EMailTemplateHeader.Code := TemplateCode;
+                  EMailTemplateHeader.INSERT();
+                END;
+
+                // Lines
+                CreateTemplateLines(TemplateCode,FALSE,EMailTemplateImpWorkshtL);
+
+                // Merge Fields
+                CreateMergeFields(TemplateCode,FALSE,EMailTemplateImpWorkshtL);
+
+                // Merge Tables
+                CreateMergeTables(TemplateCode,FALSE,EMailTemplateImpWorkshtL);
+
+                // Recipients Setup
+                CreateRecipientsSetup(TemplateCode,FALSE,EMailTemplateImpWorkshtL);
+
+                Created += 1;
+              END;
+            Action::Replace:
+              IF EMailTemplateHeader.GET(TemplateCode) THEN BEGIN
+
+                // Header
+                EMailTemplateHeaderTemp.GET(EMailTemplateImpWorkshtL."E-Mail Template Code");
+                EMailTemplateHeader := EMailTemplateHeaderTemp;
+                EMailTemplateHeader.Code := TemplateCode;
+                EMailTemplateHeader.MODIFY();
+
+                // Line
+                CreateTemplateLines(TemplateCode,TRUE,EMailTemplateImpWorkshtL);
+
+                // Merge Fields
+                CreateMergeFields(TemplateCode,TRUE,EMailTemplateImpWorkshtL);
+
+                // Merge Tables
+                CreateMergeTables(TemplateCode,TRUE,EMailTemplateImpWorkshtL);
+
+                // Recipients Setup
+                CreateRecipientsSetup(TemplateCode,TRUE,EMailTemplateImpWorkshtL);
+
+                Replaced += 1;
+              END;
+            Action::Skip:
+              Skipped += 1;
+          END;
+          EMailTemplateImpWorkshtL.DELETE();
+        UNTIL EMailTemplateImpWorkshtL.NEXT() = 0;
+
+      IF ShowStatus THEN
+        MESSAGE(Text004,Created,Replaced,Skipped);
+    END;
+
+    [External]
+    PROCEDURE GetLanguageCode@7() : Code[10];
+    BEGIN
+      IF "New Language Code" <> '' THEN
+        EXIT("New Language Code");
+      EXIT("Language Code");
+    END;
+
+    [External]
+    PROCEDURE TemplateExists@8() : Boolean;
+    BEGIN
+      CALCFIELDS("Template Exists");
+      IF ReportTemplateExists() OR ReportSelectionTemplateExists() OR "Template Exists" THEN
+        EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE NewTemplateExists@6() : Boolean;
+    VAR
+      EMailTemplateLine@1000 : Record 6175284;
+    BEGIN
+      IF ("New E-Mail Template Code" = '') AND ("New Language Code" = '') THEN BEGIN
+        CALCFIELDS("Template Exists");
+        EXIT("Template Exists");
+      END ELSE
+        IF ("New E-Mail Template Code" <> '') AND ("New Language Code" <> '') THEN
+          EXIT(EMailTemplateLine.GET("New E-Mail Template Code","New Language Code","Template Variant Value Code"))
+        ELSE
+          IF "New E-Mail Template Code" <> '' THEN
+            EXIT(EMailTemplateLine.GET("New E-Mail Template Code","Language Code","Template Variant Value Code"))
+          ELSE
+            EXIT(EMailTemplateLine.GET("E-Mail Template Code","New Language Code","Template Variant Value Code"))
+    END;
+
+    LOCAL PROCEDURE ReportTemplateExists@9() : Boolean;
+    VAR
+      EMailTemplateHeader@1000 : Record 6175283;
+    BEGIN
+      IF "Report-ID" = 0 THEN
+        EXIT(FALSE);
+      EMailTemplateHeader.SETRANGE("Report-ID","Report-ID");
+      EXIT(NOT EMailTemplateHeader.ISEMPTY);
+    END;
+
+    LOCAL PROCEDURE ReportSelectionTemplateExists@14() : Boolean;
+    VAR
+      EMailTemplateHeader@1000 : Record 6175283;
+    BEGIN
+      IF "Report Selection Usage" = "Report Selection Usage"::" " THEN
+        EXIT(FALSE);
+      EMailTemplateHeader.SETRANGE("Report Selection Usage","Report Selection Usage");
+      EXIT(NOT EMailTemplateHeader.ISEMPTY);
+    END;
+
+    LOCAL PROCEDURE InitAction@3();
+    VAR
+      AllObj@1000 : Record 2000000038;
+    BEGIN
+      IF TemplateExists() OR ReportSelectionTemplateExists() OR ReportTemplateExists() THEN
+        Action := Action::Skip
+      ELSE BEGIN
+        Action := Action::Create;
+
+        // Check if report exists
+        IF "Report-ID" <> 0 THEN BEGIN
+          AllObj.SETRANGE("Object Type",AllObj."Object Type"::Report);
+          AllObj.SETRANGE("Object ID","Report-ID");
+          IF AllObj.ISEMPTY THEN
+            Action := Action::Skip;
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE ChangeToNewLanguageCode@11();
+    VAR
+      EMailTemplateHeader@1000 : Record 6175283;
+    BEGIN
+      IF CountryCode = '' THEN
+        EXIT;
+      IF "Report-ID" <> 0 THEN
+        EMailTemplateHeader.SETRANGE("Report-ID","Report-ID")
+      ELSE
+        IF "Report Selection Usage" <> "Report Selection Usage"::" " THEN BEGIN
+          EMailTemplateHeader.SETRANGE("Report-ID");
+          EMailTemplateHeader.SETRANGE("Report Selection Usage","Report Selection Usage");
+        END ELSE
+          EXIT;
+
+      IF EMailTemplateHeader.FINDFIRST AND (EMailTemplateHeader.NEXT = 0) THEN BEGIN
+        IF EMailTemplateHeader.Code = "E-Mail Template Code" THEN
+          EXIT;
+        "New E-Mail Template Code" := EMailTemplateHeader.Code;
+        "New Language Code" := GetLanguageCodeFromCountry();
+        Action := Action::Create;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetLanguageCodeFromCountry@19() : Code[10];
+    BEGIN
+      CASE CountryCode OF
+        'AT':
+          EXIT('DEU'); // Austria
+        'AU':
+          EXIT('ENA'); // Australia
+        'BE':
+          EXIT('NLB'); // Belgium
+        'CA':
+          EXIT('ENC'); // Canada
+        'CH':
+          EXIT('DEU'); // Austria
+        'DE':
+          EXIT('DEU'); // Germany
+        'DK':
+          EXIT('DAN'); // Denmark
+        'ES':
+          EXIT('ESP'); // Spain
+        'FI':
+          EXIT('ENU'); // Finland
+        'FR':
+          EXIT('FRA'); // France
+        'GB':
+          EXIT('ENG'); // Great Britan
+        'NO':
+          EXIT('NOR'); // Norway
+        'NL':
+          EXIT('NLD'); // Netherlands
+        'NZ':
+          EXIT('ENZ'); // New Zealand
+        'US':
+          EXIT('ENU'); // USA
+        'SE':
+          EXIT('SVE'); // Sweden
+        'W1':
+          EXIT('ENU'); // Worldwide (English)
+        ELSE
+          EXIT('ENU');
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateTemplateLines@26(TemplateCode@1001 : Code[20];Replace@1000 : Boolean;WorkshtL@1006 : Record 6175289);
+    VAR
+      EMailTemplateLine@1005 : Record 6175284;
+      EMailTemplateAttachment@1003 : Record 6175274;
+      EMailTemplateLineReport@1002 : Record 6175307;
+    BEGIN
+      IF Replace THEN BEGIN
+        EMailTemplateLine.SETRANGE("E-Mail Template Code",TemplateCode);
+        EMailTemplateLine.SETRANGE("Language Code", WorkshtL."Language Code");
+        EMailTemplateLine.SETRANGE("Template Variant Value Code", WorkshtL."Template Variant Value Code");
+        EMailTemplateLine.DELETEALL();
+      END;
+
+      // Line
+      EMailTemplateLineTemp.GET(WorkshtL."E-Mail Template Code",WorkshtL."Language Code",WorkshtL."Template Variant Value Code");
+      EMailTemplateLineTemp.CALCFIELDS("Subject Template","Outlook E-Mail Template","SMTP E-Mail Template","HTML E-Mail Template","Plain Text E-Mail Template","Background PDF","Merge PDF",
+                                        "Background First Page PDF","Background Last Page PDF","Request Page (xml)");
+      EMailTemplateLine := EMailTemplateLineTemp;
+      EMailTemplateLine."E-Mail Template Code" := TemplateCode;
+      IF WorkshtL."New Language Code" <> '' THEN
+        EMailTemplateLine."Language Code" := WorkshtL."New Language Code";
+      EMailTemplateLine.INSERT();
+
+      // Attachments
+      IF Replace THEN BEGIN
+        EMailTemplateAttachment.SETRANGE("E-Mail Template Code",TemplateCode);
+        EMailTemplateAttachment.SETRANGE("Language Code", WorkshtL."Language Code");
+        EMailTemplateAttachment.SETRANGE("Variant Value Code", WorkshtL."Template Variant Value Code");
+        EMailTemplateAttachment.DELETEALL();
+      END;
+
+      EMailTemplateAttachmentTemp.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+      EMailTemplateAttachmentTemp.SETRANGE("Language Code",WorkshtL."Language Code");
+      EMailTemplateAttachmentTemp.SETRANGE("Variant Value Code",WorkshtL."Template Variant Value Code");
+      IF EMailTemplateAttachmentTemp.FINDSET() THEN
+        REPEAT
+          EMailTemplateAttachmentTemp.CALCFIELDS(Attachment);
+          EMailTemplateAttachment := EMailTemplateAttachmentTemp;
+          EMailTemplateAttachment."E-Mail Template Code" := TemplateCode;
+          IF WorkshtL."New Language Code" <> '' THEN
+            EMailTemplateAttachment."Language Code" := WorkshtL."New Language Code";
+          IF NOT EMailTemplateAttachment.INSERT() THEN
+            EMailTemplateAttachment.MODIFY();
+        UNTIL EMailTemplateAttachmentTemp.NEXT() = 0;
+
+      // Reports
+      IF Replace THEN BEGIN
+        EMailTemplateLineReport.SETRANGE("E-Mail Template Code",TemplateCode);
+        EMailTemplateLineReport.SETRANGE("Language Code", WorkshtL."Language Code");
+        EMailTemplateLineReport.SETRANGE("Template Variant Value Code", WorkshtL."Template Variant Value Code");
+        EMailTemplateLineReport.DELETEALL();
+      END;
+
+      EMailTemplateLineReportTemp.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+      EMailTemplateLineReportTemp.SETRANGE("Language Code",WorkshtL."Language Code");
+      EMailTemplateLineReportTemp.SETRANGE("Template Variant Value Code",WorkshtL."Template Variant Value Code");
+      IF EMailTemplateLineReportTemp.FINDSET() THEN
+        REPEAT
+          EMailTemplateLineReportTemp.CALCFIELDS("Request Page (xml)","Background PDF","Merge PDF","Background First Page PDF","Background Last Page PDF");
+          EMailTemplateLineReport := EMailTemplateLineReportTemp;
+          EMailTemplateLineReport."E-Mail Template Code" := TemplateCode;
+          IF WorkshtL."New Language Code" <> '' THEN
+            EMailTemplateLineReport."Language Code" := WorkshtL."New Language Code";
+          IF NOT EMailTemplateLineReport.INSERT() THEN
+            EMailTemplateLineReport.MODIFY();
+        UNTIL EMailTemplateLineReportTemp.NEXT() = 0;
+    END;
+
+    LOCAL PROCEDURE CreateMergeFields@27(TemplateCode@1001 : Code[20];Replace@1002 : Boolean;WorkshtL@1003 : Record 6175289);
+    VAR
+      EMailTemplateMergeField@1000 : Record 6175275;
+    BEGIN
+      IF Replace THEN BEGIN
+        EMailTemplateMergeField.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+        EMailTemplateMergeField.DELETEALL();
+      END;
+
+      // Merge Fields
+      EMailTemplateMergeFieldTemp.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+      IF EMailTemplateMergeFieldTemp.FINDSET() THEN
+        REPEAT
+          EMailTemplateMergeField := EMailTemplateMergeFieldTemp;
+          EMailTemplateMergeField."E-Mail Template Code" := TemplateCode;
+          IF NOT EMailTemplateMergeField.INSERT() THEN
+            EMailTemplateMergeField.MODIFY();
+        UNTIL EMailTemplateMergeFieldTemp.NEXT() = 0;
+    END;
+
+    LOCAL PROCEDURE CreateMergeTables@28(TemplateCode@1004 : Code[20];Replace@1005 : Boolean;WorkshtL@1006 : Record 6175289);
+    VAR
+      EmailTemplateMergeTable@1003 : Record 6175317;
+      MergeTableLink@1002 : Record 6175318;
+      MergeTableField@1001 : Record 6175320;
+      MergeTableTopBottom@1000 : Record 6175321;
+      HtmlTableStyle@1007 : Record 6175322;
+      HtmlTableStyleLine@1008 : Record 6175324;
+      MergeMLText@1009 : Record 6175319;
+    BEGIN
+      IF Replace THEN BEGIN
+        EmailTemplateMergeTable.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+        EmailTemplateMergeTable.DELETEALL();
+      END;
+
+      // Merge Tables
+      EmailTemplateMergeTableTemp.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+      IF EmailTemplateMergeTableTemp.FINDSET() THEN
+        REPEAT
+          EmailTemplateMergeTable := EmailTemplateMergeTableTemp;
+          EmailTemplateMergeTable."E-Mail Template Code" := TemplateCode;
+          IF NOT EmailTemplateMergeTable.INSERT() THEN
+            EmailTemplateMergeTable.MODIFY();
+        UNTIL EmailTemplateMergeTableTemp.NEXT() = 0;
+
+      // Merge Table Links
+      MergeTableLinkTemp.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+      IF MergeTableLinkTemp.FINDSET() THEN
+        REPEAT
+          MergeTableLink := MergeTableLinkTemp;
+          MergeTableLink."E-Mail Template Code" := TemplateCode;
+          IF NOT MergeTableLink.INSERT() THEN
+            MergeTableLink.MODIFY();
+        UNTIL MergeTableLinkTemp.NEXT() = 0;
+
+      // Merge Table Fields
+      MergeTableFieldTemp.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+      IF MergeTableFieldTemp.FINDSET() THEN
+        REPEAT
+          MergeTableField := MergeTableFieldTemp;
+          MergeTableField."E-Mail Template Code" := TemplateCode;
+          IF NOT MergeTableField.INSERT() THEN
+            MergeTableField.MODIFY();
+        UNTIL MergeTableFieldTemp.NEXT() = 0;
+
+      // Mertge Table Top/Bottom rows
+      MergeTableTopBottomTemp.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+      IF MergeTableTopBottomTemp.FINDSET() THEN
+        REPEAT
+          MergeTableTopBottom := MergeTableTopBottomTemp;
+          MergeTableTopBottom."E-Mail Template Code" := TemplateCode;
+          IF NOT MergeTableTopBottom.INSERT() THEN
+            MergeTableTopBottom.MODIFY();
+        UNTIL MergeTableTopBottomTemp.NEXT() = 0;
+
+      // Merge Table Style
+      HtmlTableStyleTemp.SETRANGE(Type,HtmlTableStyleTemp.Type::"E-Mail Template");
+      HtmlTableStyleTemp.SETRANGE(Code,WorkshtL."E-Mail Template Code");
+      IF HtmlTableStyleTemp.FINDSET() THEN
+        REPEAT
+          HtmlTableStyle := HtmlTableStyleTemp;
+          HtmlTableStyle.Code := TemplateCode;
+          IF NOT HtmlTableStyle.INSERT() THEN
+            HtmlTableStyle.MODIFY();
+        UNTIL HtmlTableStyleTemp.NEXT() = 0;
+
+      // Merge Table Style Line
+      HtmlTableStyleLineTemp.SETRANGE(Type,HtmlTableStyleLineTemp.Type::"E-Mail Template");
+      HtmlTableStyleLineTemp.SETRANGE(Code,WorkshtL."E-Mail Template Code");
+      IF HtmlTableStyleLineTemp.FINDSET() THEN
+        REPEAT
+          HtmlTableStyleLine := HtmlTableStyleLineTemp;
+          HtmlTableStyleLine.Code := TemplateCode;
+          IF NOT HtmlTableStyleLine.INSERT() THEN
+            HtmlTableStyleLine.MODIFY();
+        UNTIL HtmlTableStyleLineTemp.NEXT() = 0;
+
+      // Merge ML Text
+      MergeMLTextTemp.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+      IF MergeMLTextTemp.FINDSET() THEN
+        REPEAT
+          MergeMLText := MergeMLTextTemp;
+          MergeMLText."E-Mail Template Code" := TemplateCode;
+          IF NOT MergeMLText.INSERT() THEN
+            MergeMLText.MODIFY();
+        UNTIL MergeMLTextTemp.NEXT() = 0;
+    END;
+
+    LOCAL PROCEDURE CreateRecipientsSetup@53(TemplateCode@1001 : Code[20];Replace@1000 : Boolean;WorkshtL@1003 : Record 6175289);
+    VAR
+      TemplateRecipientSetup@1002 : Record 6175315;
+    BEGIN
+      IF Replace THEN BEGIN
+        TemplateRecipientSetup.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+        TemplateRecipientSetup.DELETEALL();
+      END;
+
+      // Recipients Setup
+      TemplateRecipientSetupTemp.SETRANGE("E-Mail Template Code",WorkshtL."E-Mail Template Code");
+      IF TemplateRecipientSetupTemp.FINDSET() THEN
+        REPEAT
+          TemplateRecipientSetup := TemplateRecipientSetupTemp;
+          TemplateRecipientSetup."E-Mail Template Code" := TemplateCode;
+          IF NOT TemplateRecipientSetup.INSERT() THEN
+            TemplateRecipientSetup.MODIFY();
+        UNTIL TemplateRecipientSetupTemp.NEXT() = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

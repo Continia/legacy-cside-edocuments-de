@@ -1,0 +1,352 @@
+OBJECT Table 6175297 CDO E-Mail Signature
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=09:36:33;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnDelete=VAR
+               EMailSignatureAttach@1000 : Record 6175298;
+             BEGIN
+               EMailSignatureAttach.SETRANGE("Signature Code",Code);
+               EMailSignatureAttach.SETRANGE("Signature Start Date","Start Date");
+               EMailSignatureAttach.DELETEALL;
+             END;
+
+    CaptionML=[DAN=Email signatur;
+               DEU=E-Mail-Signatur;
+               ENU=E-Mail Signature;
+               ESP=Firma de email;
+               FRA=Signature e-mail;
+               NLD=E-mail Handtekening;
+               NOR=E-post signatur;
+               SVE=Epostsignatur];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code20        ;OnValidate=VAR
+                                                                Prefix@1000 : Text;
+                                                              BEGIN
+                                                                // Signature must contain 'SIG-' prefix
+                                                                IF STRPOS(Code, 'SIG-') = 1 THEN
+                                                                  EXIT;
+
+                                                                // Code isn't valid (don't contain 'SIG-').
+                                                                // Check if the code prefix = 'SIG'.
+                                                                // If false -> add 'SIG-' prefix.
+                                                                Prefix := COPYSTR(Code, 1, 3);
+
+                                                                IF Prefix = 'SIG' THEN
+                                                                  Code := INSSTR(Code, '-', 4) // Add '-' after 'SIG' in Code
+                                                                ELSE
+                                                                  Code := INSSTR(Code, 'SIG-', 1);
+                                                              END;
+
+                                                   CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              SVE=Kod];
+                                                   NotBlank=Yes }
+    { 2   ;   ;Start Date          ;Date          ;CaptionML=[DAN=Startdato;
+                                                              DEU=Startdatum;
+                                                              ENU=Start Date;
+                                                              ESP=Fecha inicio;
+                                                              FRA=Date de d‚but;
+                                                              NLD=Begindatum;
+                                                              NOR=Start dato;
+                                                              SVE=Startdatum] }
+    { 4   ;   ;End Date            ;Date          ;CaptionML=[DAN=Slutdato;
+                                                              DEU=Enddatum;
+                                                              ENU=End Date;
+                                                              ESP=Fecha fin;
+                                                              FRA=Date de fin;
+                                                              NLD=Einddatum;
+                                                              NOR=Slutt dato;
+                                                              SVE=Slutdatum] }
+    { 10  ;   ;Description         ;Text80        ;CaptionML=[DAN=Beskrivelse;
+                                                              DEU=Beschreibung;
+                                                              ENU=Description;
+                                                              ESP=Descripci¢n;
+                                                              FRA=Description;
+                                                              NLD=Omschrijving;
+                                                              NOR=Beskrivelse;
+                                                              SVE=Beskrivning] }
+    { 20  ;   ;HTML                ;BLOB          ;CaptionML=[DAN=HTML;
+                                                              DEU=HTML;
+                                                              ENU=HTML;
+                                                              ESP=HTML;
+                                                              FRA=HTML;
+                                                              NLD=HTML;
+                                                              NOR=HTML;
+                                                              SVE=HTML] }
+  }
+  KEYS
+  {
+    {    ;Code,Start Date                         ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      NoDescriptionText@1001 : TextConst 'DAN=Ingen beskrivelse;DEU=Keine Beschreibung;ENU=No description;ESP=Sin descripci¢n;FRA=Pas de description;NLD=Geen omschrijving;NOR=Ingen beskrivelse;SVE=Ingen beskrivning';
+
+    [External]
+    PROCEDURE GetHTML@1() : Text;
+    VAR
+      DOTempBlob@1000 : Record 6175296;
+    BEGIN
+      CALCFIELDS(HTML);
+
+      IF HTML.HASVALUE THEN BEGIN
+        DOTempBlob.Blob := HTML;
+        EXIT(DOTempBlob.ReadAsText());
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetHTML@2(NewHTMLSignature@1000 : Text);
+    VAR
+      DOTempBlob@1001 : Record 6175296;
+    BEGIN
+      DOTempBlob.WriteAsText(NewHTMLSignature);
+      HTML := DOTempBlob.Blob;
+    END;
+
+    [External]
+    PROCEDURE GetPlainText@3() : Text;
+    VAR
+      StringFunctions@1000 : Codeunit 6175320;
+    BEGIN
+      EXIT(StringFunctions.GetPlainTextFromHtml(GetHTML()));
+    END;
+
+    [External]
+    PROCEDURE GetCount@9() : Integer;
+    VAR
+      Signature@1000 : Record 6175297;
+    BEGIN
+      Signature.COPYFILTERS(Rec);
+      Signature.SETRANGE(Code, Code);
+      EXIT(Signature.COUNT)
+    END;
+
+    [External]
+    PROCEDURE GetAttachments@7(VAR Attachment@1000 : Record 6175298);
+    BEGIN
+      Attachment.FilterBySignature(Rec);
+      Attachment.SETFILTER(CID,'<>%1','');
+    END;
+
+    [External]
+    PROCEDURE GetAsXML@4() : Text;
+    VAR
+      SignatureAttachment@1007 : Record 6175298;
+      FileMgt@1006 : Codeunit 419;
+      XmlMgt@1008 : Codeunit 6175326;
+      XmlDoc@1005 : Codeunit 6175323;
+      XmlRoot@1004 : Codeunit 6175324;
+      XmlAttachments@1003 : Codeunit 6175324;
+      XmlNode@1001 : Codeunit 6175324;
+      DOTempBlob@1000 : Record 6175296;
+    BEGIN
+      XmlMgt.CreateXmlDocument(XmlDoc, XmlRoot, 'root');
+
+      // Append singature HTML template
+      DOTempBlob.WriteAsText(GetHTML());
+      XmlRoot.AddNode(XmlNode, 'template');
+      XmlNode.SetInnerText(DOTempBlob.ToBase64String());
+
+      // Append attachments
+      XmlRoot.AddNode(XmlAttachments, 'attachments');
+      AppendAttachmentsToXML(XmlAttachments);
+
+      EXIT(XmlDoc.OuterXml);
+    END;
+
+    [External]
+    PROCEDURE UpdateFromXML@6(XMLString@1008 : Text);
+    VAR
+      SignatureAttachment@1011 : Record 6175298;
+      XmlMgt@1013 : Codeunit 6175326;
+      XmlDoc@1001 : Codeunit 6175323;
+      XmlRootNode@1010 : Codeunit 6175324;
+      XmlAttachments@1007 : Codeunit 6175325;
+      XmlAttachment@1006 : Codeunit 6175324;
+      XmlNode@1014 : Codeunit 6175324;
+      DOTempBlob@1002 : Record 6175296;
+      i@1000 : Integer;
+    BEGIN
+      XmlMgt.LoadXml(XmlDoc, XMLString);
+
+      XmlDoc.SelectSingleNode(XmlRootNode, 'root');
+
+      // Update HTML template
+      IF XmlRootNode.GetNodeAsBlob(DOTempBlob, 'template') THEN
+        SetHTML(DOTempBlob.ReadAsText()); // Save template as plain text
+
+      // Update attachments by deleting all existing and then iterate through each attachment node in the input XML
+      GetAttachments(SignatureAttachment);
+      SignatureAttachment.DELETEALL;
+
+      IF XmlRootNode.SelectNodes(XmlAttachments, 'attachments/attachment') THEN BEGIN
+        IF XmlAttachments.Count > 0 THEN
+          FOR i := 1 TO XmlAttachments.Count DO BEGIN
+            IF XmlAttachments.ItemOf(XmlAttachment, i) THEN BEGIN
+              SignatureAttachment.INIT;
+              SignatureAttachment."Signature Code" := Code;
+              SignatureAttachment."Signature Start Date" := "Start Date";
+
+              IF XmlAttachment.SelectSingleNode(XmlNode, 'cid') THEN
+                SignatureAttachment.CID := XmlNode.GetInnerText;
+
+              IF XmlAttachment.SelectSingleNode(XmlNode, 'type') THEN
+                SignatureAttachment."Content Type" := XmlNode.GetInnerText;
+
+              IF XmlAttachment.SelectSingleNode(XmlNode, 'name') THEN
+                SignatureAttachment."File Name" := XmlNode.GetInnerText;
+
+              IF XmlAttachment.SelectSingleNode(XmlNode, 'encoding') THEN
+                SignatureAttachment.Encoding := XmlNode.GetInnerText;
+
+              IF XmlAttachment.GetNodeAsBlob(DOTempBlob, 'data') THEN BEGIN
+                SignatureAttachment.Attachment := DOTempBlob.Blob;
+                SignatureAttachment.INSERT;
+              END;
+            END;
+          END;
+      END;
+
+      // Apply the changes
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE AppendAttachmentsToXML@14(XmlParent@1000 : Codeunit 6175324);
+    VAR
+      SignatureAttachment@1001 : Record 6175298;
+      XmlAttachment@1003 : Codeunit 6175324;
+      XmlNode@1002 : Codeunit 6175324;
+      FileMgt@1004 : Codeunit 419;
+      DOTempBlob@1006 : Record 6175296;
+    BEGIN
+      GetAttachments(SignatureAttachment);
+
+      IF SignatureAttachment.FINDSET THEN
+        REPEAT
+          SignatureAttachment.CALCFIELDS(Attachment);
+          IF SignatureAttachment.Attachment.HASVALUE THEN BEGIN
+            XmlParent.AddNode(XmlAttachment, 'attachment');
+
+            XmlAttachment.AddNodeWithInnerText(XmlNode, 'cid', SignatureAttachment.CID);
+            XmlAttachment.AddNodeWithInnerText(XmlNode, 'type', SignatureAttachment."Content Type");
+            XmlAttachment.AddNodeWithInnerText(XmlNode, 'name', SignatureAttachment."File Name");
+            XmlAttachment.AddNodeWithInnerText(XmlNode, 'encoding', SignatureAttachment.Encoding);
+
+            DOTempBlob.Blob := SignatureAttachment.Attachment;
+            XmlAttachment.AddNodeWithInnerText(XmlNode, 'data', DOTempBlob.ToBase64String());
+          END;
+        UNTIL SignatureAttachment.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE IsActiveSignature@12() : Boolean;
+    VAR
+      EMailSignature@1000 : Record 6175297;
+    BEGIN
+      IF EMailSignature.FindActiveSignature(Code,WORKDATE) THEN
+        IF EMailSignature."Start Date" = Rec."Start Date" THEN
+          EXIT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE FindActiveSignature@10(CurrCode@1001 : Code[20];CurrDate@1002 : Date) : Boolean;
+    BEGIN
+      SETRANGE(Code,CurrCode);
+      SETFILTER("Start Date",'<=%1',CurrDate);
+      SETFILTER("End Date",'>=%1',CurrDate);
+      IF ISEMPTY THEN
+        SETRANGE("End Date",0D);
+      EXIT(FINDLAST)
+    END;
+
+    [External]
+    PROCEDURE GetActiveDescription@13(CurrCode@1001 : Code[20];CurrDate@1002 : Date) : Text;
+    VAR
+      Signature@1000 : Record 6175297;
+    BEGIN
+      IF Signature.FindActiveSignature(CurrCode,CurrDate) THEN
+        EXIT(Signature.Description)
+      ELSE
+        EXIT(NoDescriptionText);
+    END;
+
+    [External]
+    PROCEDURE FindAllUniqueSignatures@5(Complete@1002 : Boolean) : Boolean;
+    VAR
+      Signature@1000 : Record 6175297;
+    BEGIN
+      EXIT(FindUniqueTempSignatures(0D, FALSE, Complete));
+    END;
+
+    [External]
+    PROCEDURE FindActiveUniqueSignatures@15(CurrDate@1000 : Date) : Boolean;
+    BEGIN
+      EXIT(FindUniqueTempSignatures(CurrDate, TRUE, TRUE));
+    END;
+
+    LOCAL PROCEDURE FindUniqueTempSignatures@11(CurrDate@1000 : Date;ActiveOnly@1003 : Boolean;Complete@1005 : Boolean) : Boolean;
+    VAR
+      Signature@1001 : Record 6175297;
+      FoundSignature@1002 : Record 6175297;
+      SignatureExists@1004 : Boolean;
+    BEGIN
+      IF NOT ISTEMPORARY THEN
+        ERROR('Error. Record must be temporary.');
+      DELETEALL;
+
+      Signature.COPYFILTERS(Rec);
+      IF Signature.FINDSET THEN BEGIN
+        REPEAT
+          Signature.SETRANGE(Code,Signature.Code);
+          SignatureExists := Signature.FINDLAST;
+
+          IF ActiveOnly THEN
+            SignatureExists := FoundSignature.FindActiveSignature(Signature.Code,CurrDate)
+          ELSE
+            FoundSignature := Signature;
+
+          IF SignatureExists THEN BEGIN
+            IF Complete THEN BEGIN
+              FoundSignature.CALCFIELDS(HTML);
+              Rec := FoundSignature;
+
+            END ELSE BEGIN
+              CLEAR(Rec);
+              Rec.Code := FoundSignature.Code;
+              Rec.Description := FoundSignature.Description;
+            END;
+
+            INSERT;
+          END;
+
+          Signature.SETRANGE(Code);
+        UNTIL Signature.NEXT = 0;
+      END;
+
+      EXIT (Rec.COUNT > 0);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

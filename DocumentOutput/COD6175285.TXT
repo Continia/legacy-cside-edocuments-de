@@ -1,0 +1,303 @@
+OBJECT Codeunit 6175285 CDO Open Documents
+{
+  OBJECT-PROPERTIES
+  {
+    Date=21-05-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.24.01;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=Kunne ikke oprette folder til Zip filer.;DEU=Der Ordner fÅr Zip-Dateien kann nicht erstellt werden.;ENU=The Folder for Zip files could not be created.;ESP=La carpeta para los archivos Zip no ha podido ser creada.;FRA=Le dossier pour les fichiers Zip n…a pas pu àtre crÇÇ.;NLD=De folder voor zip-bestanden kon niet worden aangemaakt.;NOR=Mappen for Zip filen kunne ikke lages.;SVE=Mappen fîr Zip-filer kunde ej skapas.';
+      OpenDocFiles@1001 : TEMPORARY Record 6175301;
+      DOFunctions@1000 : Codeunit 6175299;
+
+    [External]
+    PROCEDURE CreateOpenDocFiles@1160040000(VAR DOFile@1002 : Record 6175301;CustNo@1160040000 : Code[20];StartDate@1160040001 : Date;EndDate@1160040002 : Date;FileName@1160040010 : Text;OpenDocFilter@1001 : 'Open documents in period,All open documents,Overdue documents';AttachType@1000 : ' ,Attach as individual files,Attach as one file (zip or pdf),Merge with original document');
+    VAR
+      CustLedgerEntry@1160040003 : Record 21;
+      OpenDocExists@1160040011 : Boolean;
+    BEGIN
+      CustLedgerEntry.SETCURRENTKEY("Customer No.","Posting Date");
+      CustLedgerEntry.SETRANGE("Customer No.",CustNo);
+      CASE OpenDocFilter OF
+        OpenDocFilter::"Open documents in period":
+          CustLedgerEntry.SETRANGE("Posting Date",StartDate,EndDate);
+        OpenDocFilter::"Overdue documents":
+          CustLedgerEntry.SETRANGE("Due Date",0D,WORKDATE);
+      END;
+      CustLedgerEntry.SETRANGE(Open,TRUE);
+      IF CustLedgerEntry.FINDSET THEN BEGIN
+        REPEAT
+          CASE CustLedgerEntry."Document Type" OF
+            CustLedgerEntry."Document Type"::Invoice:
+              OpenDocExists := OpenDocExists OR CreateSalesInvoice(OpenDocFiles,CustLedgerEntry."Document No.");
+            CustLedgerEntry."Document Type"::"Credit Memo":
+              OpenDocExists := OpenDocExists OR CreateCrMemo(OpenDocFiles,CustLedgerEntry."Document No.");
+            CustLedgerEntry."Document Type"::"Finance Charge Memo":
+              OpenDocExists := OpenDocExists OR CreateIssuedFinCharge(OpenDocFiles,CustLedgerEntry."Document No.");
+            CustLedgerEntry."Document Type"::Reminder:
+              OpenDocExists := OpenDocExists OR CreateIssuedReminder(OpenDocFiles,CustLedgerEntry."Document No.");
+          END;
+        UNTIL CustLedgerEntry.NEXT = 0;
+
+        IF OpenDocExists THEN
+          AttachMergeFiles(DOFile,FileName,AttachType);
+      END;
+    END;
+
+    [External]
+    PROCEDURE IssuedRemiderDocs@1160040003(VAR DOFile@1001 : Record 6175301;IssuedReminderNo@1160040003 : Code[20];FileName@1160040000 : Text;AttachType@1002 : ' ,Attach as individual files,Attach as one file (zip or pdf),Merge with original document');
+    VAR
+      IssuedReminderLine@1160040001 : Record 298;
+      FileMgt@1000 : Codeunit 419;
+      OpenDocExists@1160040002 : Boolean;
+    BEGIN
+      IssuedReminderLine.SETRANGE("Reminder No.",IssuedReminderNo);
+      IF IssuedReminderLine.FINDSET THEN BEGIN
+        REPEAT
+          CASE IssuedReminderLine."Document Type" OF
+            IssuedReminderLine."Document Type"::Invoice:
+              OpenDocExists := OpenDocExists OR CreateSalesInvoice(OpenDocFiles,IssuedReminderLine."Document No.");
+            IssuedReminderLine."Document Type"::"Credit Memo":
+              OpenDocExists := OpenDocExists OR CreateCrMemo(OpenDocFiles,IssuedReminderLine."Document No.");
+            IssuedReminderLine."Document Type"::"Finance Charge Memo":
+              OpenDocExists := OpenDocExists OR CreateIssuedFinCharge(OpenDocFiles,IssuedReminderLine."Document No.");
+            IssuedReminderLine."Document Type"::Reminder:
+              OpenDocExists := OpenDocExists OR CreateIssuedReminder(OpenDocFiles,IssuedReminderLine."Document No.");
+          END;
+        UNTIL IssuedReminderLine.NEXT = 0;
+
+        IF OpenDocExists THEN
+          AttachMergeFiles(DOFile,FileName,AttachType);
+      END;
+    END;
+
+    [External]
+    PROCEDURE IssuedFinChargeDocs@1160040004(VAR DOFile@1001 : Record 6175301;IssuedFinChargeNo@1160040003 : Code[20];FileName@1160040000 : Text;AttachType@1002 : ' ,Attach as individual files,Attach as one file (zip or pdf),Merge with original document');
+    VAR
+      IssuedFinChargeMemoLine@1160040001 : Record 305;
+      FileMgt@1000 : Codeunit 419;
+      OpenDocExists@1160040002 : Boolean;
+    BEGIN
+      IssuedFinChargeMemoLine.SETRANGE("Finance Charge Memo No.",IssuedFinChargeNo);
+      IF IssuedFinChargeMemoLine.FINDSET THEN BEGIN
+        REPEAT
+          CASE IssuedFinChargeMemoLine."Document Type" OF
+            IssuedFinChargeMemoLine."Document Type"::Invoice:
+              OpenDocExists := OpenDocExists OR CreateSalesInvoice(OpenDocFiles,IssuedFinChargeMemoLine."Document No.");
+            IssuedFinChargeMemoLine."Document Type"::"Credit Memo":
+              OpenDocExists := OpenDocExists OR CreateCrMemo(OpenDocFiles,IssuedFinChargeMemoLine."Document No.");
+            IssuedFinChargeMemoLine."Document Type"::"Finance Charge Memo":
+              OpenDocExists := OpenDocExists OR CreateIssuedFinCharge(OpenDocFiles,IssuedFinChargeMemoLine."Document No.");
+            IssuedFinChargeMemoLine."Document Type"::Reminder:
+              OpenDocExists := OpenDocExists OR CreateIssuedReminder(OpenDocFiles,IssuedFinChargeMemoLine."Document No.");
+          END;
+        UNTIL IssuedFinChargeMemoLine.NEXT = 0;
+
+        IF OpenDocExists THEN
+          AttachMergeFiles(DOFile,FileName,AttachType);
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateSalesInvoice@1160040006(VAR DOFile@1001 : Record 6175301;InvoiceNo@1160040001 : Code[20]) : Boolean;
+    VAR
+      SalesInvHeader@1160040000 : Record 112;
+      ServiceInvHeader@1000 : Record 5992;
+      ReportSelection@1002 : Record 77;
+      FilterRecord@1003 : RecordRef;
+    BEGIN
+      IF SalesInvHeader.GET(InvoiceNo) THEN BEGIN
+        SalesInvHeader.SETRECFILTER;
+        FilterRecord.GETTABLE(SalesInvHeader);
+        CreateReportSelection(DOFile,FilterRecord,SalesInvHeader."Language Code",ReportSelection.Usage::"S.Invoice");
+        EXIT(TRUE);
+      END ELSE
+        IF ServiceInvHeader.GET(InvoiceNo) THEN BEGIN
+          ServiceInvHeader.SETRECFILTER;
+          FilterRecord.GETTABLE(ServiceInvHeader);
+          CreateReportSelection(DOFile,FilterRecord,ServiceInvHeader."Language Code",ReportSelection.Usage::"SM.Invoice");
+          EXIT(TRUE);
+        END;
+    END;
+
+    LOCAL PROCEDURE CreateCrMemo@1160040008(VAR DOFile@1001 : Record 6175301;CrMemoNo@1160040001 : Code[20]) : Boolean;
+    VAR
+      SalesCrMemoHeader@1160040000 : Record 114;
+      ServiceCrMemoHeader@1000 : Record 5994;
+      ReportSelection@1003 : Record 77;
+      FilterRecord@1002 : RecordRef;
+    BEGIN
+      IF SalesCrMemoHeader.GET(CrMemoNo) THEN BEGIN
+        SalesCrMemoHeader.SETRECFILTER;
+        FilterRecord.GETTABLE(SalesCrMemoHeader);
+        CreateReportSelection(DOFile,FilterRecord,SalesCrMemoHeader."Language Code",ReportSelection.Usage::"S.Cr.Memo");
+        EXIT(TRUE);
+      END ELSE
+        IF ServiceCrMemoHeader.GET(CrMemoNo) THEN BEGIN
+          ServiceCrMemoHeader.SETRECFILTER;
+          FilterRecord.GETTABLE(ServiceCrMemoHeader);
+          CreateReportSelection(DOFile,FilterRecord,ServiceCrMemoHeader."Language Code",ReportSelection.Usage::"SM.Credit Memo");
+          EXIT(TRUE);
+        END;
+    END;
+
+    LOCAL PROCEDURE CreateIssuedReminder@1160040011(VAR DOFile@1000 : Record 6175301;IssuedReminderNo@1160040001 : Code[20]) : Boolean;
+    VAR
+      IssuedReminderHeader@1160040002 : Record 297;
+      ReportSelection@1002 : Record 77;
+      FilterRecord@1001 : RecordRef;
+    BEGIN
+      IF IssuedReminderHeader.GET(IssuedReminderNo) THEN BEGIN
+        IssuedReminderHeader.SETRECFILTER;
+        FilterRecord.GETTABLE(IssuedReminderHeader);
+        CreateReportSelection(DOFile,FilterRecord,IssuedReminderHeader."Language Code",ReportSelection.Usage::Reminder);
+        EXIT(TRUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateIssuedFinCharge@1160040010(VAR DOFile@1000 : Record 6175301;IssuedFinChargeNo@1160040001 : Code[20]) : Boolean;
+    VAR
+      IssuedFinChargeMemoHeader@1160040002 : Record 304;
+      ReportSelection@1002 : Record 77;
+      FilterRecord@1001 : RecordRef;
+    BEGIN
+      IF IssuedFinChargeMemoHeader.GET(IssuedFinChargeNo) THEN BEGIN
+        IssuedFinChargeMemoHeader.SETRECFILTER;
+        FilterRecord.GETTABLE(IssuedFinChargeMemoHeader);
+        CreateReportSelection(DOFile,FilterRecord,IssuedFinChargeMemoHeader."Language Code",ReportSelection.Usage::"Fin.Charge");
+        EXIT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE CreateReportSelection@1(VAR DOFile@1002 : Record 6175301;VAR FilterRecord@1003 : RecordRef;LanguageCode@1005 : Code[10];ReportSelectionUsage@1001 : Integer);
+    VAR
+      EMailTemplateLine@1004 : Record 6175284;
+      ReportSelection@1000 : Record 77;
+      CustomReportLayout@1006 : Code[20];
+    BEGIN
+      ReportSelection.SETRANGE(Usage,ReportSelectionUsage);
+      ReportSelection.SETFILTER("Report ID",'<>0');
+      IF ReportSelection.FINDFIRST() THEN
+        IF EMailTemplateLine.FindTemplateWithReportIDOrReportSelection(ReportSelection.Usage,ReportSelection."Report ID",LanguageCode,FilterRecord) THEN
+          IF NOT CopyPDFFile(DOFile,EMailTemplateLine,FilterRecord) THEN
+            EMailTemplateLine.CreatePDF(DOFile,FilterRecord,ReportSelectionUsage);
+    END;
+
+    LOCAL PROCEDURE AttachMergeFiles@5(VAR DOFile@1001 : Record 6175301;FileName@1002 : Text;AttachType@1000 : ' ,Attach as individual files,Attach as one file (zip or pdf),Merge with original document');
+    BEGIN
+      CASE AttachType OF
+        AttachType::"Attach as individual files":
+          BEGIN
+            MoveOpenDocsToDOFile(DOFile);
+          END;
+        AttachType::"Attach as one file (zip or pdf)":
+          BEGIN
+            CombineFiles(DOFile, FileName);
+          END;
+        AttachType::"Merge with original document":
+          BEGIN
+            IF DOFile.FINDFIRST AND OpenDocFiles.FINDFIRST THEN BEGIN
+              DOFile.CALCFIELDS("File Blob");
+              DOFile.MergeWithPDF(OpenDocFiles);
+              DOFile.MODIFY();
+            END;
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE CombineFiles@9(VAR DOFile@1000 : Record 6175301;FileName@1001 : Text);
+    VAR
+      FileMgt@1002 : Codeunit 419;
+    BEGIN
+      IF OpenDocFiles.ISEMPTY THEN
+        EXIT;
+      CASE LOWERCASE(FileMgt.GetExtension(FileName)) OF
+          'zip':
+              ZipFiles(OpenDocFiles, FileName);
+          'pdf':
+              MergePDFs(OpenDocFiles, FileName);
+      END;
+      MoveOpenDocsToDOFile(DOFile);
+    END;
+
+    LOCAL PROCEDURE MoveOpenDocsToDOFile@6(VAR DOFile@1000 : Record 6175301);
+    BEGIN
+      IF OpenDocFiles.FINDSET() THEN
+        REPEAT
+          DOFile.INIT();
+          DOFile."Entry No." := DOFile.GetNextEntryNo();
+          DOFile.Filename := OpenDocFiles.Filename;
+          DOFile."File type" := OpenDocFiles."File type";
+          OpenDocFiles.CALCFIELDS("File Blob");
+          DOFile."File Blob" := OpenDocFiles."File Blob";
+          DOFile.INSERT();
+          OpenDocFiles.DELETE();
+        UNTIL OpenDocFiles.NEXT() = 0;
+    END;
+
+    [External]
+    PROCEDURE ZipFiles@8(VAR DOFile@1000 : Record 6175301;ZipFilename@1004 : Text);
+    VAR
+      ZipFile@1001 : TEMPORARY Record 6175301;
+    BEGIN
+      IF DOFile.FINDSET THEN BEGIN
+          ZipFile.COPY(DOFile, TRUE);
+          ZipFile.CALCFIELDS("File Blob");
+          ZipFile.CreateZip(DOFile.Filename);
+          ZipFile.Filename := ZipFilename;
+          WHILE DOFile.NEXT = 1 DO BEGIN
+              DOFile.CALCFIELDS("File Blob");
+              ZipFile.AddDOFileToZip(DOFile, DOFile.Filename);
+              DOFile.DELETE;
+          END;
+          ZipFile.MODIFY;
+      END;
+    END;
+
+    [External]
+    PROCEDURE MergePDFs@3(VAR DOFile@1006 : Record 6175301;PdfFileName@1000 : Text);
+    VAR
+      MergedPDFFile@1005 : TEMPORARY Record 6175301;
+    BEGIN
+      IF DOFile.FINDSET THEN BEGIN
+        DOFile.MergeAndReplacePDF(DOFile, PdfFileName);
+        DOFile.INSERT(TRUE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE CopyPDFFile@2(VAR DOFile@1001 : Record 6175301;EMailTemplateLine@1160040000 : Record 6175284;VAR FilterRecord@1160040001 : RecordRef) : Boolean;
+    VAR
+      Folder@1000 : Text;
+      FileName@1160040002 : Text;
+    BEGIN
+      IF EMailTemplateLine.GetPDFPassword(FilterRecord) <> '' THEN
+        EXIT(FALSE); // PDF in Document Folder is without PDF password, and might be digital signed.
+
+      Folder := EMailTemplateLine.GetDocumentFolder(FilterRecord);
+      IF Folder = '' THEN
+        EXIT(FALSE);
+
+      FileName := EMailTemplateLine.GetFileName(FilterRecord);
+
+      IF EXISTS(Folder + FileName) THEN BEGIN
+        DOFile.ImportServerFile(Folder + FileName);
+        DOFile.INSERT(TRUE);
+        EXIT(TRUE);
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

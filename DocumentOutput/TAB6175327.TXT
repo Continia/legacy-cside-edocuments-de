@@ -1,0 +1,92 @@
+OBJECT Table 6175327 CDO Aut. Due Date Statement
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-09-24;
+    Time=09:40:53;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Automatisk forfaldsdato kontoudtog;
+               DEU=Automatischer F„lligkeits-Kontoauszug;
+               ENU=Aut. Due Date Statement;
+               ESP=Extracto autom tico fecha vencimiento;
+               FRA=Relev‚ automatique date d'‚ch‚ance;
+               NLD=Aut. Vervaldatum statement];
+    LookupPageID=Page6175448;
+    DrillDownPageID=Page6175448;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code10        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode];
+                                                   NotBlank=Yes }
+    { 10  ;   ;Send statement if Bal.Due D.F.;DateFormula;
+                                                   CaptionML=[DAN=Send kontoudtog hvis forfalden saldo datoformel;
+                                                              DEU=Kontoauszug Saldo F„lligkeitsdatumsformel;
+                                                              ENU=Send statement if Balance Due Date Formula;
+                                                              ESP=F¢rmula fecha saldo vencido;
+                                                              FRA=Envoyer relev‚ si formule date solde d–;
+                                                              NLD=Verstuur afschrift als saldovervaldatumformule;
+                                                              NOR=Send kontoutdrag hvis forfalt saldo datoformel;
+                                                              SVE=Skicka kontoutdrag om saldo f”rfallodatumformel] }
+    { 30  ;   ;Do not send if neg. balance;Boolean;CaptionML=[DAN=Send ikke hvis negativ saldo;
+                                                              DEU=Nicht senden bei neg. Saldo;
+                                                              ENU=Do not send if negative balance;
+                                                              ESP=No enviar si el saldo es negativo;
+                                                              FRA=Ne pas envoyer si solde n‚gatif;
+                                                              NLD=Niet verzenden als saldo negatief;
+                                                              NOR=Ikke send hvis negativ saldo;
+                                                              SVE=Skicka inte vid negativ saldo] }
+    { 40  ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=Email Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode] }
+    { 42  ;   ;Output              ;Option        ;CaptionML=[DAN=H†ndtering;
+                                                              DEU=Ausgabe;
+                                                              ENU=Output;
+                                                              ESP=Salida;
+                                                              FRA=Output;
+                                                              NLD=Uitvoer;
+                                                              NOR=H†ndtering;
+                                                              SVE=Hantering];
+                                                   OptionCaptionML=[DAN=Kladde,Email;
+                                                                    DEU=Journal,E-Mail;
+                                                                    ENU=Journal,Email;
+                                                                    ESP=Diario,Correo electr¢nico;
+                                                                    FRA=Journal,E-mail;
+                                                                    NLD=Dagboek,E-mail];
+                                                   OptionString=Journal,E-Mail }
+    { 60  ;   ;Request Page (Xml)  ;BLOB          ;CaptionML=[DAN=Anfordring (XML);
+                                                              DEU=Request Page (xml);
+                                                              ENU=Request Page (Xml);
+                                                              ESP=P gina de petici¢n (xml);
+                                                              FRA=Page de demande (XML);
+                                                              NLD=Opstartscherm (xml)] }
+  }
+  KEYS
+  {
+    {    ;Code                                    ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+    { 1   ;DropDown            ;Code                                     }
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

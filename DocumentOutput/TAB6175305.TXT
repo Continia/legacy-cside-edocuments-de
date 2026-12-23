@@ -1,0 +1,192 @@
+OBJECT Table 6175305 CDO Print document
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=13:21:47;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnInsert=VAR
+               DOPrintDocument@1000 : Record 6175305;
+             BEGIN
+               IF DOPrintDocument.FINDLAST THEN
+                 "Entry no." := DOPrintDocument."Entry no." + 1
+               ELSE
+                 "Entry no." := 1;
+             END;
+
+    OnDelete=VAR
+               DOLog@1000 : Record 6175273;
+             BEGIN
+               IF "Log entry no." <> 0 THEN BEGIN
+                 IF DOLog.GET("Log entry no.") THEN
+                   DOLog.DELETE;
+               END;
+             END;
+
+    CaptionML=[DAN=Udskriv dokument;
+               DEU=Dokument drucken;
+               ENU=Print document;
+               ESP=Imprimir documento;
+               FRA=Imprimer document;
+               NLD=Print document;
+               NOR=Skriv ut dokument;
+               SVE=Skriv ut dokument];
+    PasteIsValid=No;
+    LookupPageID=Page6175394;
+    DrillDownPageID=Page6175394;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Entry no.           ;Integer       ;CaptionML=[DAN=Lõbenr.;
+                                                              DEU=Lfd. Nr.;
+                                                              ENU=Entry no.;
+                                                              ESP=Nß entrada.;
+                                                              FRA=N¯ Çcriture;
+                                                              NLD=Volgnr.;
+                                                              NOR=Lõpenr.;
+                                                              SVE=Lîpnr.] }
+    { 10  ;   ;User ID             ;Code50        ;CaptionML=[DAN=Bruger-id;
+                                                              DEU=Benutzer-ID;
+                                                              ENU=UserID;
+                                                              ESP=ID usuario;
+                                                              FRA=ID utilisateur;
+                                                              NLD=Gebruikers ID;
+                                                              NOR=Bruker ID;
+                                                              SVE=AnvÑndar-ID] }
+    { 12  ;   ;Print on computername;Text30       ;CaptionML=[DAN=Udskriv fra computernavn;
+                                                              DEU=Computername fÅr Druck;
+                                                              ENU=Print on computername;
+                                                              ESP=Imprimir en nombredelam†quina;
+                                                              FRA=Imprimer sur nom d'ordinateur;
+                                                              NLD=Afdrukken op computernaam;
+                                                              NOR=Skriv ut fra datamaskinnavn;
+                                                              SVE=Skriv ut pÜ datornamn] }
+    { 14  ;   ;Printername         ;Text250       ;CaptionML=[DAN=Printernavn;
+                                                              DEU=Druckername;
+                                                              ENU=Printername;
+                                                              ESP=Nombre de impresora;
+                                                              FRA=Nom imprimante;
+                                                              NLD=Printernaam;
+                                                              NOR=Skrivernavn;
+                                                              SVE=Skrivarnamn] }
+    { 20  ;   ;Filename            ;Text250       ;CaptionML=[DAN=Filnavn;
+                                                              DEU=Dateiname;
+                                                              ENU=Filename;
+                                                              ESP=Nombre archivo;
+                                                              FRA=Nom fichier;
+                                                              NLD=Bestandsnaam;
+                                                              NOR=Filnavn;
+                                                              SVE=Filnamn] }
+    { 22  ;   ;Filetype            ;Option        ;CaptionML=[DAN=Filtype;
+                                                              DEU=Dateityp;
+                                                              ENU=Filetype;
+                                                              ESP=Tipo de archivo;
+                                                              FRA=Type fichier;
+                                                              NLD=Bestandstype;
+                                                              NOR=Filtype;
+                                                              SVE=Filtyp];
+                                                   OptionCaptionML=;
+                                                   OptionString=Pdf }
+    { 24  ;   ;Filedata            ;BLOB          ;CaptionML=[DAN=Fildata;
+                                                              DEU=Dateidaten;
+                                                              ENU=Filedata;
+                                                              ESP=Archivo de datos;
+                                                              FRA=DonnÇes fichier;
+                                                              NLD=Filedata;
+                                                              NOR=Fildata;
+                                                              SVE=Fildata] }
+    { 30  ;   ;Log entry no.       ;Integer       ;TableRelation="CDO E-Mail Log";
+                                                   CaptionML=[DAN=Log lõbenr.;
+                                                              DEU=Protokoll Posten Nr.;
+                                                              ENU=Log entry no.;
+                                                              ESP=N£mero de entrada de registro.;
+                                                              FRA=Journal n¯ sÇquence;
+                                                              NLD=Logboekinvoer nr.;
+                                                              NOR=Logg lõpenr.;
+                                                              SVE=Loggpost nr.] }
+    { 40  ;   ;Print started       ;DateTime      ;CaptionML=[DAN=Udskrift startet;
+                                                              DEU=Druck gestartet;
+                                                              ENU=Print started;
+                                                              ESP=Impresi¢n iniciada;
+                                                              FRA=Impression dÇmarrÇe;
+                                                              NLD=Het afdrukken is begonnen;
+                                                              NOR=Utskrift startet;
+                                                              SVE=Utskriften startad] }
+    { 42  ;   ;Error message       ;Text250       ;CaptionML=[DAN=Fejlmeddelelse;
+                                                              DEU=Fehlermeldung;
+                                                              ENU=Error message;
+                                                              ESP=Mensaje de error;
+                                                              FRA=Message d…erreur;
+                                                              NLD=Foutmelding;
+                                                              NOR=Feilmelding;
+                                                              SVE=Felmeddelande] }
+    { 44  ;   ;No. of errors       ;Integer       ;CaptionML=[DAN=Antal fejl;
+                                                              DEU=Anzahl der Fehler;
+                                                              ENU=No. of errors;
+                                                              ESP=No. de errores;
+                                                              FRA=Nombre d'erreurs;
+                                                              NLD=Aantal fouten;
+                                                              NOR=Antall feil;
+                                                              SVE=Antal fel] }
+  }
+  KEYS
+  {
+    {    ;Entry no.                               ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE Create@4(VAR DOFile@1000 : Record 6175301;PrintOnComputername@1002 : Text;NewPrinterName@1003 : Text;DOLogEntryNo@1001 : Integer);
+    BEGIN
+      INIT;
+      "User ID" := USERID;
+      "Print on computername" := PrintOnComputername;
+      Printername := NewPrinterName;
+      Filename := DOFile.Filename;
+      Filetype := Filetype::Pdf;
+      Filedata := DOFile."File Blob";
+      "Log entry no." := DOLogEntryNo;
+      INSERT(TRUE);
+    END;
+
+    [External]
+    PROCEDURE SetErrorMessage@2(ErrorMessage@1000 : Text);
+    BEGIN
+      "Error message" := COPYSTR(ErrorMessage,1,MAXSTRLEN("Error message"));
+      "No. of errors" += 1;
+      MODIFY();
+    END;
+
+    [External]
+    PROCEDURE ShowDocument@1();
+    VAR
+      DOFile@1000 : Record 6175301;
+    BEGIN
+      CALCFIELDS(Filedata);
+      IF Filedata.HASVALUE THEN BEGIN
+        DOFile.SetFilename(Filename);
+        DOFile."File Blob" := Filedata;
+        DOFile.ShowSaveFile(FALSE);
+      END;
+    END;
+
+    [External]
+    PROCEDURE RestartPrint@3();
+    BEGIN
+      "Error message" := '';
+      "Print started" := 0DT;
+      MODIFY();
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

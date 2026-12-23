@@ -1,0 +1,102 @@
+OBJECT Codeunit 6086298 CTS-CDN Message Handler
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-09-24;
+    Time=01:00:00;
+    Version List=DNW110.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE ShowMessageOrNotification@1(NotificationText@1000 : Text[1024];ForceMessage@1001 : Boolean);
+    VAR
+      EmptyGuid@6192810 : GUID;
+    BEGIN
+      IF SupportNotifications AND NOT ForceMessage THEN
+        CreateAndSendMessageNotification(NotificationText,EmptyGuid)
+      ELSE
+        SendMessage(NotificationText);
+    END;
+
+    PROCEDURE ShowMsgOrNotificationContext@6192812(NotificationText@1000 : Text[1024];ForceMessage@1001 : Boolean;AdditionalContextId@6192810 : GUID);
+    BEGIN
+      IF SupportNotifications AND NOT ForceMessage THEN
+        CreateAndSendMessageNotification(NotificationText,AdditionalContextId)
+      ELSE
+        SendMessage(NotificationText);
+    END;
+
+    LOCAL PROCEDURE CreateAndSendMessageNotification@2(NotificationText@1000 : Text[1024];AdditionalContextId@6192810 : GUID);
+    VAR
+      MessageNotification@1001 : Notification;
+      NotificationId@6192813 : GUID;
+    BEGIN
+      IF ISNULLGUID(AdditionalContextId) THEN
+        NotificationId := GetMessageNotificationId
+      ELSE
+        NotificationId := AdditionalContextId;
+
+      RecallNotification(NotificationId);
+      IF NotificationText = '' THEN
+        EXIT;
+
+      MessageNotification.ID := NotificationId;
+      MessageNotification.MESSAGE := RemoveNewLineFromMessage(NotificationText);
+      MessageNotification.SCOPE := NOTIFICATIONSCOPE::LocalScope;
+      MessageNotification.SEND;
+    END;
+
+    LOCAL PROCEDURE SendMessage@3(MessageText@1000 : Text[1024]);
+    BEGIN
+      MESSAGE(MessageText);
+    END;
+
+    PROCEDURE GetMessageNotificationId@6192811() : GUID;
+    VAR
+      MessageNotificationId@1000 : GUID;
+    BEGIN
+      EVALUATE(MessageNotificationId,'ce841bb1-a575-405f-bad4-35baa22cd48a');
+      EXIT(MessageNotificationId);
+    END;
+
+    LOCAL PROCEDURE RecallNotification@14(NotificationId@1000 : GUID);
+    VAR
+      NotificationToRecall@1001 : Notification;
+    BEGIN
+      NotificationToRecall.ID := NotificationId;
+      NotificationToRecall.RECALL;
+    END;
+
+    LOCAL PROCEDURE RemoveNewLineFromMessage@6192810(OrginalMessage@6192810 : Text[1024]) CleanMessage : Text[1024];
+    VAR
+      RegExManagement@6192811 : Codeunit 6192845;
+    BEGIN
+      IF OrginalMessage = '' THEN
+        EXIT(OrginalMessage);
+
+      // Remove new lines
+      CleanMessage := RegExManagement.RegexReplace(OrginalMessage,'\\',' ');
+
+      IF STRPOS(OrginalMessage,'\\') <> 0 THEN
+        CleanMessage := RegExManagement.RegexReplace(CleanMessage,'  ',' ');
+    END;
+
+    PROCEDURE SupportNotifications@6192818() : Boolean;
+    VAR
+      VersionManagement@6192810 : Codeunit 6192828;
+    BEGIN
+      EXIT(VersionManagement.NavVersion >= 100000);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

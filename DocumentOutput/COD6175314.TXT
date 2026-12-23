@@ -1,0 +1,434 @@
+OBJECT Codeunit 6175314 CDO UnhandledServicePagesMgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=25-04-20;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.3.01;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      EDocSendQuestion@1000 : TextConst 'DAN=Vil du sende %1 %2 elektronisk?;DEU=M”chten Sie %1 %2 elektronisch senden?;ENU=Do you want to send %1 %2 electronically?;ESP=¨Quieres enviar %1 %2 electr¢nicamente?;FRA=Voulez-vous envoyer %1 %2 par voie ‚lectronique?;NLD=Wilt u %1 %2 elektronisch verzenden?;NOR=Vil du sende %1 %2 elektronisk?;SVE=Vill du skicka %1 %2 elektroniskt?';
+
+    PROCEDURE IsQueueActive@28() : Boolean;
+    VAR
+      DOFunctions@1000 : Codeunit 6175299;
+    BEGIN
+      EXIT(DOFunctions.IsQueueActive);
+    END;
+
+    PROCEDURE ShowPrintAction@29() : Boolean;
+    VAR
+      DOFunctions@1000 : Codeunit 6175299;
+    BEGIN
+      EXIT(DOFunctions.ShowPrintAction);
+    END;
+
+    PROCEDURE "--Service Shipment Header--"@1();
+    BEGIN
+    END;
+
+    PROCEDURE ServiceShipmentHeaderPrintPDF@2(VAR ServiceShipmentHeader@1000 : Record 5990);
+    VAR
+      LocalServiceShipmentHeader@1004 : Record 5990;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+      ShowPrintDialog@1001 : Boolean;
+    BEGIN
+      LocalServiceShipmentHeader.COPY(ServiceShipmentHeader);
+      RecRef.GETTABLE(LocalServiceShipmentHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      ShowPrintDialog := (RecRef.COUNT = 1);
+      DocOutput.DocClientPrintPDF(LocalServiceShipmentHeader,LocalServiceShipmentHeader.FIELDNO("Language Code"),LocalServiceShipmentHeader.GETVIEW(TRUE),ShowPrintDialog); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceShipmentHeaderSaveDoc@30(VAR ServiceShipmentHeader@1000 : Record 5990);
+    VAR
+      LocalServiceShipmentHeader@1004 : Record 5990;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+    BEGIN
+      LocalServiceShipmentHeader.COPY(ServiceShipmentHeader);
+      RecRef.GETTABLE(LocalServiceShipmentHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocSave(LocalServiceShipmentHeader,LocalServiceShipmentHeader.FIELDNO("Language Code"),LocalServiceShipmentHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceShipmentHeaderOpenEMail@24(VAR ServiceShipmentHeader@1004 : Record 5990);
+    VAR
+      LocalServiceShipmentHeader@1003 : Record 5990;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalServiceShipmentHeader.COPY(ServiceShipmentHeader);
+      RecRef.GETTABLE(LocalServiceShipmentHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocEMailOpen(LocalServiceShipmentHeader,LocalServiceShipmentHeader.FIELDNO("Language Code"),LocalServiceShipmentHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceShipmentHeaderPrintEMail@23(VAR ServiceShipmentHeader@1000 : Record 5990);
+    VAR
+      LocalServiceShipmentHeader@1003 : Record 5990;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalServiceShipmentHeader.COPY(ServiceShipmentHeader);
+      RecRef.GETTABLE(LocalServiceShipmentHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocHandle(FALSE,LocalServiceShipmentHeader,LocalServiceShipmentHeader.FIELDNO("Language Code"),LocalServiceShipmentHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceShipmentHeaderSendToQueue@22(VAR ServiceShipmentHeader@1000 : Record 5990);
+    VAR
+      LocalServiceShipmentHeader@1003 : Record 5990;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalServiceShipmentHeader.COPY(ServiceShipmentHeader);
+      RecRef.GETTABLE(LocalServiceShipmentHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocHandle(TRUE,LocalServiceShipmentHeader,LocalServiceShipmentHeader.FIELDNO("Language Code"),LocalServiceShipmentHeader.GETVIEW(TRUE)); // Does not include marks
+    END;
+
+    PROCEDURE ServiceShipmentHeaderSetFilters@21(VAR ServiceShipmentHeader@1005 : Record 5990;NoPrintedFilter@1004 : Text;EMailLogFilter@1003 : Text;OnlyDocWithEMail@1002 : ' ,With E-Mail only,Without E-Mail');
+    VAR
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      ServiceShipmentHeader.CLEARMARKS;
+      ServiceShipmentHeader.MARKEDONLY(FALSE);
+      ServiceShipmentHeader.SETFILTER("No. Printed",NoPrintedFilter);
+      IF (OnlyDocWithEMail <> OnlyDocWithEMail::" ") OR (EMailLogFilter <> '') THEN
+        IF ServiceShipmentHeader.FINDSET THEN BEGIN
+          REPEAT
+            CASE OnlyDocWithEMail OF
+              OnlyDocWithEMail::" ":
+                IF ServiceShipmentHeaderInLogFilter(ServiceShipmentHeader,EMailLogFilter) THEN
+                  ServiceShipmentHeader.MARK(TRUE);
+              OnlyDocWithEMail::"With E-Mail only":
+                IF DocOutput.HasRecipients(ServiceShipmentHeader,ServiceShipmentHeader."Language Code") AND ServiceShipmentHeaderInLogFilter(ServiceShipmentHeader,EMailLogFilter) THEN
+                  ServiceShipmentHeader.MARK(TRUE);
+              OnlyDocWithEMail::"Without E-Mail":
+                IF (NOT DocOutput.HasRecipients(ServiceShipmentHeader,ServiceShipmentHeader."Language Code")) AND ServiceShipmentHeaderInLogFilter(ServiceShipmentHeader,EMailLogFilter) THEN
+                  ServiceShipmentHeader.MARK(TRUE);
+            END;
+          UNTIL ServiceShipmentHeader.NEXT = 0;
+          ServiceShipmentHeader.MARKEDONLY(TRUE);
+        END;
+    END;
+
+    PROCEDURE ServiceShipmentHeaderInLogFilter@20(VAR ServiceShipmentHeader@1002 : Record 5990;EMailLogFilter@1001 : Text) : Boolean;
+    VAR
+      IntegerTemp@1160040000 : TEMPORARY Record 2000000026;
+    BEGIN
+      IntegerTemp.SETFILTER(Number,EMailLogFilter);
+      IntegerTemp.Number := ServiceShipmentHeaderGetLogInfo(ServiceShipmentHeader);
+      IntegerTemp.INSERT;
+      IF NOT IntegerTemp.ISEMPTY THEN
+        EXIT(TRUE);
+      IntegerTemp.DELETE;
+    END;
+
+    PROCEDURE ServiceShipmentHeaderGetLogInfo@19(VAR ServiceShipmentHeader@1001 : Record 5990) : Integer;
+    VAR
+      EMailLog@1060000 : Record 6175273;
+      RecRef@1060001 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceShipmentHeader);
+      EXIT(EMailLog.GetNoOfLog('',RecRef));
+    END;
+
+    PROCEDURE ServiceShipmentHeaderIsInQueue@18(VAR ServiceShipmentHeader@1001 : Record 5990) : Boolean;
+    VAR
+      DOQueueEntry@1160040001 : Record 6175282;
+      RecRef@1160040000 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceShipmentHeader);
+      EXIT(DOQueueEntry.IsInQueue(RecRef,''));
+    END;
+
+    PROCEDURE "--Service Invoice Header--"@3();
+    BEGIN
+    END;
+
+    PROCEDURE ServiceInvoiceHeaderPrintPDF@11(VAR ServiceInvoiceHeader@1000 : Record 5992);
+    VAR
+      LocalServiceInvoiceHeader@1004 : Record 5992;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+      ShowPrintDialog@1001 : Boolean;
+    BEGIN
+      LocalServiceInvoiceHeader.COPY(ServiceInvoiceHeader);
+      RecRef.GETTABLE(LocalServiceInvoiceHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      ShowPrintDialog := (RecRef.COUNT = 1);
+      DocOutput.DocClientPrintPDF(LocalServiceInvoiceHeader,LocalServiceInvoiceHeader.FIELDNO("Language Code"),LocalServiceInvoiceHeader.GETVIEW(TRUE),ShowPrintDialog); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceInvoiceHeaderSaveDoc@31(VAR ServiceInvoiceHeader@1000 : Record 5992);
+    VAR
+      LocalServiceInvoiceHeader@1004 : Record 5992;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+    BEGIN
+      LocalServiceInvoiceHeader.COPY(ServiceInvoiceHeader);
+      RecRef.GETTABLE(LocalServiceInvoiceHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocSave(LocalServiceInvoiceHeader,LocalServiceInvoiceHeader.FIELDNO("Language Code"),LocalServiceInvoiceHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceInvoiceHeaderOpenEMail@10(VAR ServiceInvoiceHeader@1004 : Record 5992);
+    VAR
+      LocalServiceInvoiceHeader@1003 : Record 5992;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalServiceInvoiceHeader.COPY(ServiceInvoiceHeader);
+      RecRef.GETTABLE(LocalServiceInvoiceHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocEMailOpen(LocalServiceInvoiceHeader,LocalServiceInvoiceHeader.FIELDNO("Language Code"),LocalServiceInvoiceHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceInvoiceHeaderPrintEMail@9(VAR ServiceInvoiceHeader@1000 : Record 5992);
+    VAR
+      LocalServiceInvoiceHeader@1003 : Record 5992;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalServiceInvoiceHeader.COPY(ServiceInvoiceHeader);
+      RecRef.GETTABLE(LocalServiceInvoiceHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocHandle(FALSE,LocalServiceInvoiceHeader,LocalServiceInvoiceHeader.FIELDNO("Language Code"),LocalServiceInvoiceHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceInvoiceHeaderCreateElectronicDoc@33(VAR ServiceInvoiceHeader@1000 : Record 5992);
+    VAR
+      LocalServiceInvoiceHeader@1003 : Record 5992;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      IF NOT CONFIRM(EDocSendQuestion,TRUE,ServiceInvoiceHeader.TABLECAPTION,ServiceInvoiceHeader.GETFILTER("No.")) THEN
+        EXIT;
+
+      LocalServiceInvoiceHeader.COPY(ServiceInvoiceHeader);
+      RecRef.GETTABLE(LocalServiceInvoiceHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocCreateElectronicDoc(FALSE,LocalServiceInvoiceHeader,LocalServiceInvoiceHeader.FIELDNO("Language Code"),LocalServiceInvoiceHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceInvoiceHeaderSendToQueue@8(VAR ServiceInvoiceHeader@1000 : Record 5992);
+    VAR
+      LocalServiceInvoiceHeader@1003 : Record 5992;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalServiceInvoiceHeader.COPY(ServiceInvoiceHeader);
+      RecRef.GETTABLE(LocalServiceInvoiceHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocHandle(TRUE,LocalServiceInvoiceHeader,LocalServiceInvoiceHeader.FIELDNO("Language Code"),LocalServiceInvoiceHeader.GETVIEW(TRUE)); // Does not include marks
+    END;
+
+    PROCEDURE ServiceInvoiceHeaderSetFilters@7(VAR ServiceInvoiceHeader@1005 : Record 5992;NoPrintedFilter@1004 : Text;EMailLogFilter@1003 : Text;OnlyDocWithEMail@1002 : ' ,With E-Mail only,Without E-Mail');
+    VAR
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      ServiceInvoiceHeader.CLEARMARKS;
+      ServiceInvoiceHeader.MARKEDONLY(FALSE);
+      ServiceInvoiceHeader.SETFILTER("No. Printed",NoPrintedFilter);
+      IF (OnlyDocWithEMail <> OnlyDocWithEMail::" ") OR (EMailLogFilter <> '') THEN
+        IF ServiceInvoiceHeader.FINDSET THEN BEGIN
+          REPEAT
+            CASE OnlyDocWithEMail OF
+              OnlyDocWithEMail::" ":
+                IF ServiceInvoiceHeaderInLogFilter(ServiceInvoiceHeader,EMailLogFilter) THEN
+                  ServiceInvoiceHeader.MARK(TRUE);
+              OnlyDocWithEMail::"With E-Mail only":
+                IF DocOutput.HasRecipients(ServiceInvoiceHeader,ServiceInvoiceHeader."Language Code") AND ServiceInvoiceHeaderInLogFilter(ServiceInvoiceHeader,EMailLogFilter) THEN
+                  ServiceInvoiceHeader.MARK(TRUE);
+              OnlyDocWithEMail::"Without E-Mail":
+                IF (NOT DocOutput.HasRecipients(ServiceInvoiceHeader,ServiceInvoiceHeader."Language Code")) AND ServiceInvoiceHeaderInLogFilter(ServiceInvoiceHeader,EMailLogFilter) THEN
+                  ServiceInvoiceHeader.MARK(TRUE);
+            END;
+          UNTIL ServiceInvoiceHeader.NEXT = 0;
+          ServiceInvoiceHeader.MARKEDONLY(TRUE);
+        END;
+    END;
+
+    PROCEDURE ServiceInvoiceHeaderInLogFilter@6(VAR ServiceInvoiceHeader@1002 : Record 5992;EMailLogFilter@1001 : Text) : Boolean;
+    VAR
+      IntegerTemp@1160040000 : TEMPORARY Record 2000000026;
+    BEGIN
+      IntegerTemp.SETFILTER(Number,EMailLogFilter);
+      IntegerTemp.Number := ServiceInvoiceHeaderGetLogInfo(ServiceInvoiceHeader);
+      IntegerTemp.INSERT;
+      IF NOT IntegerTemp.ISEMPTY THEN
+        EXIT(TRUE);
+      IntegerTemp.DELETE;
+    END;
+
+    PROCEDURE ServiceInvoiceHeaderGetLogInfo@5(VAR ServiceInvoiceHeader@1001 : Record 5992) : Integer;
+    VAR
+      EMailLog@1060000 : Record 6175273;
+      RecRef@1060001 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceInvoiceHeader);
+      EXIT(EMailLog.GetNoOfLog('',RecRef));
+    END;
+
+    PROCEDURE ServiceInvoiceHeaderIsInQueue@4(VAR ServiceInvoiceHeader@1001 : Record 5992) : Boolean;
+    VAR
+      DOQueueEntry@1160040001 : Record 6175282;
+      RecRef@1160040000 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceInvoiceHeader);
+      EXIT(DOQueueEntry.IsInQueue(RecRef,''));
+    END;
+
+    PROCEDURE "--Service Cr.Memo Header--"@12();
+    BEGIN
+    END;
+
+    PROCEDURE ServiceCrMemoHeaderPrintPDF@27(VAR ServiceCrMemoHeader@1000 : Record 5994);
+    VAR
+      LocalServiceCrMemoHeader@1004 : Record 5994;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+      ShowPrintDialog@1001 : Boolean;
+    BEGIN
+      LocalServiceCrMemoHeader.COPY(ServiceCrMemoHeader);
+      RecRef.GETTABLE(LocalServiceCrMemoHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      ShowPrintDialog := (RecRef.COUNT = 1);
+      DocOutput.DocClientPrintPDF(LocalServiceCrMemoHeader,LocalServiceCrMemoHeader.FIELDNO("Language Code"),LocalServiceCrMemoHeader.GETVIEW(TRUE),ShowPrintDialog); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceCrMemoHeaderSaveDoc@32(VAR ServiceCrMemoHeader@1000 : Record 5994);
+    VAR
+      LocalServiceCrMemoHeader@1004 : Record 5994;
+      RecRef@1003 : RecordRef;
+      DocOutput@1002 : Codeunit 6175303;
+    BEGIN
+      LocalServiceCrMemoHeader.COPY(ServiceCrMemoHeader);
+      RecRef.GETTABLE(LocalServiceCrMemoHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocSave(LocalServiceCrMemoHeader,LocalServiceCrMemoHeader.FIELDNO("Language Code"),LocalServiceCrMemoHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceCrMemoHeaderOpenEMail@26(VAR ServiceCrMemoHeader@1004 : Record 5994);
+    VAR
+      LocalServiceCrMemoHeader@1003 : Record 5994;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalServiceCrMemoHeader.COPY(ServiceCrMemoHeader);
+      RecRef.GETTABLE(LocalServiceCrMemoHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocEMailOpen(LocalServiceCrMemoHeader,LocalServiceCrMemoHeader.FIELDNO("Language Code"),LocalServiceCrMemoHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceCrMemoHeaderPrintEMail@25(VAR ServiceCrMemoHeader@1000 : Record 5994);
+    VAR
+      LocalServiceCrMemoHeader@1003 : Record 5994;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalServiceCrMemoHeader.COPY(ServiceCrMemoHeader);
+      RecRef.GETTABLE(LocalServiceCrMemoHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocHandle(FALSE,LocalServiceCrMemoHeader,LocalServiceCrMemoHeader.FIELDNO("Language Code"),LocalServiceCrMemoHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceCrMemoHeaderCreateElectronicDoc@35(VAR ServiceCrMemoHeader@1000 : Record 5994);
+    VAR
+      LocalServiceCrMemoHeader@1003 : Record 5994;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      IF NOT CONFIRM(EDocSendQuestion,TRUE,ServiceCrMemoHeader.TABLECAPTION,ServiceCrMemoHeader.GETFILTER("No.")) THEN
+        EXIT;
+
+      LocalServiceCrMemoHeader.COPY(ServiceCrMemoHeader);
+      RecRef.GETTABLE(LocalServiceCrMemoHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocCreateElectronicDoc(FALSE,LocalServiceCrMemoHeader,LocalServiceCrMemoHeader.FIELDNO("Language Code"),LocalServiceCrMemoHeader.GETVIEW(TRUE)); // GetView does not include marks
+    END;
+
+    PROCEDURE ServiceCrMemoHeaderSendToQueue@17(VAR ServiceCrMemoHeader@1000 : Record 5994);
+    VAR
+      LocalServiceCrMemoHeader@1003 : Record 5994;
+      RecRef@1002 : RecordRef;
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      LocalServiceCrMemoHeader.COPY(ServiceCrMemoHeader);
+      RecRef.GETTABLE(LocalServiceCrMemoHeader);
+      DocOutput.SetRecRefFilter(RecRef); // Includes Marks
+      DocOutput.DocHandle(TRUE,LocalServiceCrMemoHeader,LocalServiceCrMemoHeader.FIELDNO("Language Code"),LocalServiceCrMemoHeader.GETVIEW(TRUE)); // Does not include marks
+    END;
+
+    PROCEDURE ServiceCrMemoHeaderSetFilters@16(VAR ServiceCrMemoHeader@1005 : Record 5994;NoPrintedFilter@1004 : Text;EMailLogFilter@1003 : Text;OnlyDocWithEMail@1002 : ' ,With E-Mail only,Without E-Mail');
+    VAR
+      DocOutput@1001 : Codeunit 6175303;
+    BEGIN
+      ServiceCrMemoHeader.CLEARMARKS;
+      ServiceCrMemoHeader.MARKEDONLY(FALSE);
+      ServiceCrMemoHeader.SETFILTER("No. Printed",NoPrintedFilter);
+      IF (OnlyDocWithEMail <> OnlyDocWithEMail::" ") OR (EMailLogFilter <> '') THEN
+        IF ServiceCrMemoHeader.FINDSET THEN BEGIN
+          REPEAT
+            CASE OnlyDocWithEMail OF
+              OnlyDocWithEMail::" ":
+                IF ServiceCrMemoHeaderInLogFilter(ServiceCrMemoHeader,EMailLogFilter) THEN
+                  ServiceCrMemoHeader.MARK(TRUE);
+              OnlyDocWithEMail::"With E-Mail only":
+                IF DocOutput.HasRecipients(ServiceCrMemoHeader,ServiceCrMemoHeader."Language Code") AND ServiceCrMemoHeaderInLogFilter(ServiceCrMemoHeader,EMailLogFilter) THEN
+                  ServiceCrMemoHeader.MARK(TRUE);
+              OnlyDocWithEMail::"Without E-Mail":
+                IF (NOT DocOutput.HasRecipients(ServiceCrMemoHeader,ServiceCrMemoHeader."Language Code")) AND ServiceCrMemoHeaderInLogFilter(ServiceCrMemoHeader,EMailLogFilter) THEN
+                  ServiceCrMemoHeader.MARK(TRUE);
+            END;
+          UNTIL ServiceCrMemoHeader.NEXT = 0;
+          ServiceCrMemoHeader.MARKEDONLY(TRUE);
+        END;
+    END;
+
+    PROCEDURE ServiceCrMemoHeaderInLogFilter@15(VAR ServiceCrMemoHeader@1002 : Record 5994;EMailLogFilter@1001 : Text) : Boolean;
+    VAR
+      IntegerTemp@1160040000 : TEMPORARY Record 2000000026;
+    BEGIN
+      IntegerTemp.SETFILTER(Number,EMailLogFilter);
+      IntegerTemp.Number := ServiceCrMemoHeaderGetLogInfo(ServiceCrMemoHeader);
+      IntegerTemp.INSERT;
+      IF NOT IntegerTemp.ISEMPTY THEN
+        EXIT(TRUE);
+      IntegerTemp.DELETE;
+    END;
+
+    PROCEDURE ServiceCrMemoHeaderGetLogInfo@14(VAR ServiceCrMemoHeader@1001 : Record 5994) : Integer;
+    VAR
+      EMailLog@1060000 : Record 6175273;
+      RecRef@1060001 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      EXIT(EMailLog.GetNoOfLog('',RecRef));
+    END;
+
+    PROCEDURE ServiceCrMemoHeaderIsInQueue@13(VAR ServiceCrMemoHeader@1001 : Record 5994) : Boolean;
+    VAR
+      DOQueueEntry@1160040001 : Record 6175282;
+      RecRef@1160040000 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(ServiceCrMemoHeader);
+      EXIT(DOQueueEntry.IsInQueue(RecRef,''));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,712 @@
+OBJECT Page 6175295 CDO Setup Wizard
+{
+  OBJECT-PROPERTIES
+  {
+    Date=26-08-24;
+    Time=14:01:54;
+    Version List=CDOW113.00.00.7.10;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Konfigurer Document Output;
+               DEU=Document Output einrichten;
+               ENU=Set Up Document Output;
+               ESP=Configurar Document Output;
+               FRA=Configurer Document Output;
+               NLD=Document Output instellen];
+    ApplicationArea=#All;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    PageType=NavigatePage;
+    UsageCategory=Administration;
+    OnOpenPage=BEGIN
+                 IF NOT ContiniaCore.IsAppActiveOrAskToActivate(DOCoreEventHandler.GetProductCode,FALSE,FALSE) THEN
+                   ERROR('');
+                 CODEUNIT.RUN(CODEUNIT::"CDO Create Roles");
+                 IF NOT CDOSetup.GET THEN BEGIN
+                   CDOSetup.INIT;
+                   CDOSetup.INSERT;
+                 END;
+
+                 IF NOT CDOSMTPSetup.GET THEN BEGIN
+                   CDOSMTPSetup.INIT;
+                   IF CDOSMTPSetup.CopyFromStdSMTP THEN
+                   CDOSMTPSetup.INSERT;
+                 END;
+
+                 InitCreateJobs;
+                 InitWebServices;
+                 InitSendStatement;
+                 InitDownloadAndInstallAddIns;
+
+                 Saved := TRUE;
+
+                 SetupTypeValidate;
+                 BackEnable := FALSE;
+
+                 CurrStepNo := 0;
+                 ShowStep(TRUE);
+
+                 DownloadTemplates := EMailTemplateHeader.ISEMPTY;
+               END;
+
+    OnQueryClosePage=BEGIN
+                       IF (NOT Saved) OR CurrPage.UserSetupSubPage.PAGE.Changed THEN
+                         IF NOT CONFIRM(Text003,FALSE) THEN
+                           EXIT(FALSE);
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 1160040019;  ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 1160040018;1 ;Action    ;
+                      Name=Back;
+                      CaptionML=[DAN=&Tilbage;
+                                 DEU=&ZurÅck;
+                                 ENU=&Back;
+                                 ESP=&Atr†s;
+                                 FRA=&Retourner;
+                                 NLD=Terug;
+                                 NOR=&Tilbake;
+                                 SVE=&Tillbaka];
+                      Enabled=BackEnable;
+                      InFooterBar=Yes;
+                      Image=PreviousRecord;
+                      OnAction=BEGIN
+                                 ShowStep(FALSE);
+                                 IF SetupType = SetupType::Full THEN
+                                   CurrStepNo := 0
+                                 ELSE
+                                 CurrStepNo -= 1;
+                                 ShowStep(TRUE);
+                                 CurrPage.UPDATE(TRUE);
+                               END;
+                                }
+      { 1160040017;1 ;Action    ;
+                      Name=Next;
+                      CaptionML=[DAN=&Nëste;
+                                 DEU=&NÑchster;
+                                 ENU=&Next;
+                                 ESP=&Siguiente;
+                                 FRA=&Suivant;
+                                 NLD=Volgende;
+                                 NOR=&Neste;
+                                 SVE=NÑsta];
+                      Enabled=NextEnable;
+                      InFooterBar=Yes;
+                      Image=NextRecord;
+                      OnAction=BEGIN
+                                 ShowStep(FALSE);
+                                 IF SetupType = SetupType::Full THEN
+                                   CurrStepNo := 2
+                                 ELSE
+                                 CurrStepNo += 1;
+                                 ShowStep(TRUE);
+                                 CurrPage.UPDATE(TRUE);
+                               END;
+                                }
+      { 1160040016;1 ;Action    ;
+                      Name=Finish;
+                      CaptionML=[DAN=&Udfõr;
+                                 DEU=&Ende;
+                                 ENU=&Finish;
+                                 ESP=Finalizar;
+                                 FRA=&Terminer;
+                                 NLD=Sluiten;
+                                 NOR=&Slutt;
+                                 SVE=Slutfîr];
+                      Enabled=FinishEnable;
+                      InFooterBar=Yes;
+                      Image=Approve;
+                      OnAction=VAR
+                                 EMailTemplImpWorkshtL@1002 : TEMPORARY Record 6175289;
+                                 EMailTemplateImportWorkshPage@1000 : Page 6175321;
+                                 Window@1001 : Dialog;
+                               BEGIN
+                                 CDOSetup.MODIFY;
+                                 IF CDOSMTPSetup.ISEMPTY THEN
+                                   CDOSMTPSetup.INSERT
+                                 ELSE
+                                 CDOSMTPSetup.MODIFY;
+                                 CreateJobs;
+                                 CreateWebServices;
+                                 CreateSendStatementCodes;
+                                 CreateOutputProfiles;
+                                 DownloadAndInstallAddIns;
+                                 IF DownloadTemplates THEN BEGIN
+                                   CASE SetupType OF
+                                     SetupType::Full:
+                                       BEGIN
+                                         EMailTemplImpWorkshtL.StartDownload;
+                                         EMailTemplImpWorkshtL.CreateTemplates(FALSE);
+                                       END;
+                                     SetupType::Custom:
+                                       BEGIN
+                                         EMailTemplateImportWorkshPage.PageStartDownload;
+                                         COMMIT;
+                                         EMailTemplateImportWorkshPage.LOOKUPMODE := TRUE;
+                                         IF EMailTemplateImportWorkshPage.RUNMODAL = ACTION::LookupOK THEN
+                                           EMailTemplateImportWorkshPage.PageCreateTemplates;
+                                       END;
+                                   END;
+                                 END ELSE
+                                   IF TemplateFileName <> '' THEN BEGIN
+                                     EMailTemplateImportWorkshPage.PageImportXMLToWorksheet(XmlDocument);
+                                     COMMIT;
+                                     EMailTemplateImportWorkshPage.LOOKUPMODE := TRUE;
+                                     IF EMailTemplateImportWorkshPage.RUNMODAL = ACTION::LookupOK THEN
+                                       EMailTemplateImportWorkshPage.PageCreateTemplates;
+                                   END;
+
+                                 IF SetupType = SetupType::Custom THEN
+                                   CurrPage.UserSetupSubPage.PAGE.UpdateRecs;
+
+                                 // CDN
+                                 CreateCDNSetup;
+                                 Saved := TRUE;
+                                 CurrPage.CLOSE;
+                               END;
+                                }
+      { 4       ;0   ;ActionContainer;
+                      ActionContainerType=RelatedInformation }
+      { 5       ;1   ;Action    ;
+                      Name=OpenUserSetup;
+                      CaptionML=[DAN=Brugeropsëtning;
+                                 DEU=Benutzereinrichtung;
+                                 ENU=User Setup;
+                                 ESP=Configuraci¢n usuario;
+                                 FRA=Paramätres Utilisateur;
+                                 NLD=Gebruikers setup;
+                                 NOR=Bruker Oppsett;
+                                 SVE=AnvÑndarinstÑllningar];
+                      ToolTipML=[DAN=èbner brugeropsëtning.;
+                                 DEU=ôffnet die Benutzer-Einrichtung.;
+                                 ENU=Opens user setup.;
+                                 ESP=Abra la Configuraci¢n de Usuario.;
+                                 FRA=Ouvre la configuration utilisateur.;
+                                 NLD=Opent gebruikersinstellingen.;
+                                 NOR=èpner brukeroppsett.;
+                                 SVE=ôppnar anvÑndarinstÑllningar.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=User;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 PAGE.RUNMODAL(PAGE::"User Setup");
+                                 CurrPage.UserSetupSubPage.PAGE.CreateUpdateTempRecs;
+                               END;
+                                }
+      { 6       ;1   ;Action    ;
+                      Name=OpenDocOutputSetup;
+                      CaptionML=[DAN=Document Output opsëtning;
+                                 DEU=Document Output Einrichtung;
+                                 ENU=Document Output Setup;
+                                 ESP=Configuraci¢n Document Output;
+                                 FRA=Configuration Document Output;
+                                 NLD=Document Outputinstellingen;
+                                 NOR=Document Output oppsett;
+                                 SVE=Document Output InstÑllningar];
+                      ToolTipML=[DAN=èbner Document Output opsëtning.;
+                                 DEU=ôffnet die Document Output Einrichtung.;
+                                 ENU=Opens Document Output setup.;
+                                 ESP=Abre Configuraci¢n Document Output.;
+                                 FRA=Ouvre la configuration Document Output.;
+                                 NLD=Opent Document Output Instellingen.;
+                                 NOR=èpner Document Output oppsett.;
+                                 SVE=ôppnar Document Output instÑllningar.];
+                      RunObject=Page 6175291;
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Setup;
+                      PromotedCategory=Process }
+      { 7       ;1   ;Action    ;
+                      Name=OpenDocOutputFilesDLL;
+                      CaptionML=[DAN=Document Output filer (dll);
+                                 DEU=Document Output Dateien (dll);
+                                 ENU=Document Output Files (dll);
+                                 ESP=Document Output Archivos (dll);
+                                 FRA=Fichiers Doc.Output (dll);
+                                 NLD=Doc. Output-bestanden (dll);
+                                 NOR=Doc. Output filer (dll);
+                                 SVE=Dokument utdatafiler (dll)];
+                      RunObject=Page 6175333;
+                      Promoted=Yes;
+                      Image=Setup;
+                      PromotedCategory=Process }
+    }
+  }
+  CONTROLS
+  {
+    { 1160040000;0;Container;
+                ContainerType=ContentArea }
+
+    { 10  ;1   ;Group     ;
+                Name=Step0;
+                Visible=Step0Visible;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Opsëtningstyper;
+                                     DEU=Einrichtungsarten;
+                                     ENU=Setup Types;
+                                     ESP=Tipos de configuraci¢n;
+                                     FRA=Type configuration;
+                                     NLD=Installatie types;
+                                     NOR=Oppsett type;
+                                     SVE=InstÑllningstyper] }
+
+    { 1   ;2   ;Group     ;
+                CaptionML=[DAN=Fuld:;
+                           DEU=Voll:;
+                           ENU=Full:;
+                           ESP=Completo:;
+                           FRA=Complet:;
+                           NLD=Volledig:;
+                           NOR=Full:;
+                           SVE=Full:];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Den fulde opsëtning kõrer automatisk gennem hele opsëtningen og opsëtter alle grundlëggende Document Output funktioner.;
+                                     DEU=Das vollstÑndige Setup durchlÑuft das komplette Setup automatisch und richtet alle grundlegenden Funktionen von Document Output ein.;
+                                     ENU="The Full setup will run through the complete setup automatically and setup up all Basic Document Output functionality. ";
+                                     ESP=La configuraci¢n completa se ejecutar† autom†ticamente y configurar† todas las funciones b†sicas de Document Output.;
+                                     FRA=La configuration compläte exÇcutera automatiquement la configuration compläte et configurera toutes les fonctionnalitÇs Document Output de base.;
+                                     NLD=De volledige installatie doorloopt de vcomplete installatie automatisch en stelt alle basisfunctionaliteit voor Document Output in.;
+                                     NOR=Full oppsett vil kjõre gjennom hele oppsettet automatisk og sette opp alle grunnleggende Document Output funksjoner.;
+                                     SVE=Full Setup kîr igenom hela installationen automatiskt och konfigurerar all grundlÑggande Document Output funktioner.] }
+
+    { 12  ;2   ;Group     ;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Dette vil downloade og konfigurere alle Document Output skabeloner og email-signaturer fra Continia Online. Det vil ogsÜ gÜ igennem opsëtningen af Document Output SMTP, oprette job til jobkõposter, oprette job til email-kõ og oprette afsendelseskoder;
+                                     DEU=Dadurch werden alle Document Output Vorlagen und E-Mail-Signaturen von Continia Online heruntergeladen und eingerichtet. Es durchlÑuft auch das SMTP-Setup fÅr Document Output, erstellt Jobs in der Aufgabenwarteschlange, erstellt Jobs fÅr die E-Mail-W;
+                                     ENU="This will Download and setup all Document Output templates and e-mail Signatures from Continia Online. It will also go through the Document Output SMTP setup, Create Jobs for Job Queue Entries, Create Job for E-Mail Queue and Create Send Statement Codes. ";
+                                     ESP=Esto descargar† y configurar† todas las plantillas de Document Output y las firmas de correo electr¢nico desde Continia Online. TambiÇn cubrir† la configuraci¢n SMTP de Document Output, la creaci¢n de trabajos para las entradas de cola de trabajos, l;
+                                     FRA=Ceci tÇlÇchargera et configurera tous les modäles Document Output et les signatures de courrier Çlectronique Ö partir de Continia Online. Il passera Çgalement par la configuration SMTP Document Output, la crÇation des Çcritures pour les files projets;
+                                     NLD="Hiermee worden alle sjablonen voor Document Output en e-mailhandtekeningen van Continia Online gedownload en ingesteld. Het doorloopt ook de SMTP-instellingen voor Document Output, maakt Taken voor de taakwachtrij, maakt Taken voor de e-mailwachtrij ";
+                                     NOR=Dette vil laste ned og sette opp alle Document Output maler og e-post signaturer fra Continia Online. Det ogsÜ gÜ gjennom oppsett av Document Output SMTP, opprette jobb til jobbkõpostene, opprette jobb til e-post kõ og opprette avsendelseskoder.;
+                                     SVE="Detta kommer att ladda ner och konfigurera alla Document Output mallar och e-postsignaturer frÜn Continia Online. Den kommer ocksÜ att gÜ igenom SMTP-konfigurationen fîr Document Output, skapa jobb fîr jobbkîposter, skapa jobb fîr e-postkî och skapa "] }
+
+    { 9   ;2   ;Group     ;
+                CaptionML=[DAN=Tilpasset:;
+                           DEU=Benutzerdefiniert:;
+                           ENU=Custom:;
+                           ESP=Personalizado:;
+                           FRA=PersonnalisÇ:;
+                           NLD=Aangepast:;
+                           NOR=Tilpasset:;
+                           SVE=Anpassad:];
+                GroupType=Group;
+                InstructionalTextML=[DAN=Med tilpasset opsëtning kan Document Output tilpasses brugernes specifikke behov. Du kan vëlge at springe nogle Document Output skabeloner, emailjobs over og fÜ opsëtningen tilpasset.;
+                                     DEU=Mit der benutzerdefinierten Einrichtung kann Document Output an die spezifischen BedÅrfnisse des Benutzers angepasst werden. Sie kînnen dabei individuell entscheiden, welche E-Mail-Vorlagen und AuftrÑge eingerichtet werden sollen.;
+                                     ENU=With the Custom setup, Document Output can be customized for the user's specific needs. you can choose to skip some Document Output templates, E-Mail Jobs and have the setup Customized.;
+                                     ESP=Con la configuraci¢n personalizada, Document Output puede personalizarse para las necesidades espec°ficas del usuario. Puede optar por omitir algunas plantillas de Document Output, trabajos de correo electr¢nico espec°ficos y/o personalizar la config;
+                                     FRA=Avec la configuration personnalisÇe, Document Output peut àtre personnalisÇe pour les besoins spÇcifiques de l'utilisateur. Vous pouvez choisir d'ignorer certains modäles Document Output, feuilles e-mail et personnaliser la configuration.;
+                                     NLD=Met de Aangepaste instelling kan Document Output worden aangepast aan de specifieke behoeften van de gebruiker. U kunt ervoor kiezen om enkele documentuitvoersjablonen en e-mailopdrachten over te slaan en de instellingen op maat te laten aanmaken.;
+                                     NOR=Med tilpasset oppsett kan Document Output tilpasses brukers spesifikke behov. Du kan velge Ü hoppe over noen Document Output maler og noen E-postjobber og fÜ oppsettet tilpasset.;
+                                     SVE=Med anpassad installation kan Document Output anpassas efter anvÑndarens specifika behov. Du kan vÑlja att hoppa îver vissa Document Output mallar, e-postjobb och fÜ instÑllningen anpassad.] }
+
+    { 11  ;2   ;Field     ;
+                OptionCaptionML=[DAN=Fuld,Tilpasset;
+                                 DEU=Komplett,Benutzerdefiniert;
+                                 ENU=Full,Custom;
+                                 ESP=Completo, personalizado;
+                                 FRA=Totale,PersonnalisÇe;
+                                 NLD=Volledig,Aangepast;
+                                 NOR=Full,Tilpasset;
+                                 SVE=Full,Anpassad];
+                SourceExpr=SetupType;
+                OnValidate=BEGIN
+                             SetupTypeValidate;
+                           END;
+                            }
+
+    { 1160040001;1;Group  ;
+                Name=Step1;
+                Visible=Step1Visible;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Indlës skabeloner (XML-opsëtningsfil) for det sprog som skal anvendes.;
+                                     DEU=Importiere Vorlagen (XML-Datei) fÅr die Sprache;
+                                     ENU=Import Templates (XML-file) for the language to be used.;
+                                     ESP=Importar plantillas (archivo XML) para el idioma que desea utilizar.;
+                                     FRA=Importation modäles (fichier XML) pour langue Ö utiliser.;
+                                     NLD=Importeer taalsjablonen ( XML-file);
+                                     NOR=Innles mal (XML) for õnsket sprÜk;
+                                     SVE=Importera mallar (CML-fil) fîr sprÜket som ska anvÑndas.] }
+
+    { 2   ;2   ;Field     ;
+                CaptionML=[DAN=Hente skabeloner fra Continia;
+                           DEU=Vorlagen von Continia herunterladen;
+                           ENU=Download templates from Continia;
+                           ESP=Descargar plantillas de Continia;
+                           FRA=TÇlÇcharger Modäles de Continia;
+                           NLD=Download sjablonen van Continia;
+                           NOR=Last ned maler fra Continia;
+                           SVE=HÑmta mallar frÜn Continia];
+                SourceExpr=DownloadTemplates }
+
+    { 1160040002;2;Field  ;
+                CaptionML=[DAN=Skabelonfilnavn;
+                           DEU=Vorlage Dateiname;
+                           ENU=Template filename;
+                           ESP=Nombre archivo plantilla;
+                           FRA=Nom fichier modäle;
+                           NLD=Sjabloon bestandnaam;
+                           NOR=Mal filnavn;
+                           SVE=Mallfilnamn];
+                SourceExpr=FileMgt.GetFileName(TemplateFileName);
+                OnValidate=BEGIN
+                             Saved := FALSE;
+                           END;
+
+                OnAssistEdit=VAR
+                               XmlMgt@1001 : Codeunit 6175326;
+                               ReadStream@1002 : InStream;
+                             BEGIN
+                               IF UPLOADINTOSTREAM(Text001,'',Text002,TemplateFileName,ReadStream) THEN BEGIN
+                                 XmlMgt.LoadFromInStream(XmlDocument,ReadStream);
+                                 Saved := FALSE;
+                               END;
+                             END;
+                              }
+
+    { 1160040020;2;Group  ;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Skabeloner definerer hvad der skal stÜ i mails samt hvilke flettefelter etc. der skal benyttes.;
+                                     DEU=Vorlagen definieren den Inhalt einer E-Mail (Anschreiben/Text), sowie die Variablen (Seriendruckfelder) die genutzt werden sollen.;
+                                     ENU=Templates defines the text for mails, merge fields etc. used for the mail.;
+                                     ESP=Las plantillas definen el texto para los correos, campos plantilla, etc. utilizados para el correo.;
+                                     FRA=Les modäles dÇfinissent les textes, champs de fusion, etc. utilisÇs pour l'e-mail.;
+                                     NLD=Sjablonen definieren the teksten voor emails, merge velden en meer.;
+                                     NOR=Mal definere teksten for e-poster, flettefelt osv.;
+                                     SVE=Mallar definierar texten fîr e-post, slÜ samman fÑlt etc. anvÑnds fîr e-post.] }
+
+    { 1160040021;2;Group  ;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Det er altid muligt at indlëse nye skabeloner. Dette gõres under ''Afdelinger, Administration, Programopsëtning, Document Output, Skabeloner, Funktion, Import skabelon'';
+                                     DEU=Es ist immer mîgliche neue Vorlagen zu importieren. Dies kann unter ''Abteilung, Administration, Anwendungseinrichtung, Document Output, Einrichtung, Vorlagen, Funktionen, Importiere Vorlagen'' getÑtigt werden.;
+                                     ENU=It is always possible to import new Templates. This is done under ''Departments, Administration, Application Setup, Document Output, Templates, Function, Import Template'';
+                                     ESP=Siempre es posible importar nuevas plantillas. Puede hacerlo desde "Departamentos, Administraci¢n, Configuraci¢n de la aplicaci¢n, Document Output, Plantillas, Funci¢n, Importar plantilla";
+                                     FRA=Il est toujours possible d''importer nouveaux modäles Ö partir d'Administration", "Paramätres Application", "Document Output", "Modäles", "Action", "Importation Modäles";
+                                     NLD=Het is altijd mogelijk nieuwe sjablonen te importeren. Dit kunt u doen via Afdelingen, Administratie, Applicatieinstellingen,Document Output, Sjablonen, Functie, Importeer sjabloon;
+                                     NOR=Det er alltid mulig Ü innlese nye maler. Dette gjõres pÜ menyen ''Avdelinger, Administrasjon, Applikasjonsoppsett, Document Output, Maler, Funksjoner, Innles maler'';
+                                     SVE=Det Ñr alltid mîjligt att importera nya mallar. Detta gîrs under ''Administration, ApplikationsinstÑllningar, Document Output, Mallar, Funktioner, Importra mall''] }
+
+    { 1160040008;1;Group  ;
+                Name=Step2;
+                Visible=Step2Visible;
+                GroupType=Group;
+                InstructionalTextML=[DAN=SMTP opsëtning:;
+                                     DEU=SMTP Einrichtung:;
+                                     ENU=SMTP Setup:;
+                                     ESP=Configuraci¢n SMTP:;
+                                     FRA=Configuration SMTP:;
+                                     NLD=SMTP setup;
+                                     NOR=SMTP oppsett:;
+                                     SVE=SMTP InstÑllningar:] }
+
+    { 1160040009;2;Field  ;
+                SourceExpr=CDOSMTPSetup."SMTP Server Address";
+                CaptionClass='3,' + CDOSMTPSetup.FIELDCAPTION("SMTP Server Address");
+                OnValidate=BEGIN
+                             Saved := FALSE;
+                           END;
+                            }
+
+    { 1160040015;2;Field  ;
+                SourceExpr=CDOSMTPSetup."From E-Mail Address";
+                CaptionClass='3,' + CDOSMTPSetup.FIELDCAPTION("From E-Mail Address");
+                OnValidate=BEGIN
+                             Saved := FALSE;
+                           END;
+                            }
+
+    { 1160040010;2;Field  ;
+                SourceExpr=CDOSMTPSetup.Authentication;
+                CaptionClass='3,' + CDOSMTPSetup.FIELDCAPTION(Authentication);
+                OnValidate=BEGIN
+                             Saved := FALSE;
+                           END;
+                            }
+
+    { 1160040011;2;Field  ;
+                SourceExpr=CDOSMTPSetup."User ID";
+                CaptionClass='3,' + CDOSMTPSetup.FIELDCAPTION("User ID");
+                OnValidate=BEGIN
+                             Saved := FALSE;
+                           END;
+                            }
+
+    { 1160040012;2;Field  ;
+                ExtendedDatatype=Masked;
+                SourceExpr=CDOSMTPSetup.Password;
+                CaptionClass='3,' + CDOSMTPSetup.FIELDCAPTION(Password);
+                OnValidate=BEGIN
+                             Saved := FALSE;
+                           END;
+                            }
+
+    { 1160040013;2;Field  ;
+                SourceExpr=CDOSMTPSetup."Use SSL";
+                CaptionClass='3,' + CDOSMTPSetup.FIELDCAPTION("Use SSL");
+                OnValidate=BEGIN
+                             Saved := FALSE;
+                           END;
+                            }
+
+    { 1160040014;2;Field  ;
+                SourceExpr=CDOSMTPSetup.Port;
+                CaptionClass='3,' + CDOSMTPSetup.FIELDCAPTION(Port);
+                OnValidate=BEGIN
+                             Saved := FALSE;
+                           END;
+                            }
+
+    { 1160040022;1;Group  ;
+                Name=Step3;
+                Visible=Step3Visible;
+                GroupType=Group }
+
+    { 1160040023;2;Part   ;
+                Name=UserSetupSubPage;
+                PagePartID=Page6175298 }
+
+    { 1160040024;1;Group  ;
+                Name=Step4;
+                Visible=Step4Visible;
+                GroupType=Group;
+                InstructionalTextML=[DAN=Opret opgaver:;
+                                     DEU=Jobs erstellen:;
+                                     ENU=Create Jobs:;
+                                     ESP=Crear proyectos:;
+                                     FRA=CrÇer tÉches:;
+                                     NLD=Maak projecten aan:;
+                                     NOR=Opprett jobb:;
+                                     SVE=Skapa projekt:] }
+
+    { 1160040025;2;Field  ;
+                CaptionML=[DAN=Opret opgavekõpost;
+                           DEU=Aufgabenwarteschlangenposten erstellen;
+                           ENU=Create Job Queue Entry;
+                           ESP=Crear mov. cola proyecto;
+                           FRA=CrÇer Çcriture file d'attente des travaux;
+                           NLD=Maak wachtrijpost aan;
+                           NOR=Opprett jobb kõ post;
+                           SVE=Skapa jobbkîtransaktion];
+                SourceExpr=CreateJobQueueEntry }
+
+    { 1160040026;2;Field  ;
+                CaptionML=[DAN=Opret email Job til email kõ;
+                           DEU=E-Mail Job fÅr Warteschlange erstellen;
+                           ENU=Create E-Mail Job for E-Mail Queue;
+                           ESP=Crear proyecto para mov. cola proyecto correo electr¢nico;
+                           FRA=CrÇer tÉche e-mail pour file d'attente e-mail.;
+                           NLD=Maak e-mailtaak aan voor e-mailwachtrij;
+                           NOR=Opprett e-post jobb for e-post kõ;
+                           SVE=Skapa E-post Projekt fîr E-postkî];
+                SourceExpr=CreateEMailJob }
+
+    { 3   ;2   ;Field     ;
+                CaptionML=[DAN=Dan send kontoudtog koder;
+                           DEU=Auszugscodes erstellen;
+                           ENU=Create Send Statement Codes;
+                           ESP=Crear env°o c¢digos extracto;
+                           FRA=CrÇer envoi code relevÇ;
+                           NLD=Verstuur afschriftcode;
+                           NOR=Send kontoutdrag kode;
+                           SVE=Skicka kontoutdragskod];
+                SourceExpr=CreateSendStatement }
+
+    { 8   ;2   ;Field     ;
+                CaptionML=[DAN=Opret email log web service;
+                           DEU=E-Mail-Protokoll Web Service erstellen;
+                           ENU=Create E-Mail Log Web Service;
+                           ESP=Crear registro correo web service;
+                           FRA=CrÇer journal de e-mail service web;
+                           NLD=Aanmaken E-Mail Log Web Service;
+                           NOR=Opprett e-post logg webtjeneste;
+                           SVE=Skapa e-mail log web serevice];
+                SourceExpr=CreateWebServiceEMailLog }
+
+    { 14  ;2   ;Field     ;
+                CaptionML=[DAN=Hent og Installer klient tilfõjelsesprogrammer;
+                           DEU=Client Add-ins herunterladen und installieren;
+                           ENU=Download and install Client Add-ins;
+                           ESP=Descargar e instalar Add-ins de cliente;
+                           FRA=TÇlÇchargement et installation composants clients;
+                           NLD=Download en installeer client add-ins;
+                           NOR=Download og installer klient app;
+                           SVE=HÑmta och installera klienttillÑgg];
+                SourceExpr=DownloadAddIns }
+
+  }
+  CODE
+  {
+    VAR
+      EMailTemplateHeader@1002 : Record 6175283;
+      CDOSetup@1160040003 : Record 6175281;
+      CDOSMTPSetup@1160040002 : Record 6175278;
+      ContiniaCore@1011 : Codeunit 6192833;
+      XmlDocument@1006 : Codeunit 6175323;
+      EMailTemplateImportExport@1160040001 : Codeunit 6175278;
+      DOCoreEventHandler@1012 : Codeunit 6175317;
+      FileMgt@1005 : Codeunit 419;
+      SetupData@1010 : Codeunit 6175338;
+      TemplateFileName@1160040000 : Text[1024];
+      CurrStepNo@1160040019 : Integer;
+      Step0Visible@1008 : Boolean;
+      Step1Visible@1160040009 : Boolean;
+      Step2Visible@1160040008 : Boolean;
+      Step3Visible@1160040007 : Boolean;
+      Step4Visible@1160040006 : Boolean;
+      Step5Visible@1160040010 : Boolean;
+      FinishEnable@1160040005 : Boolean;
+      BackEnable@1160040004 : Boolean;
+      NextEnable@1160040020 : Boolean;
+      Saved@1160040021 : Boolean;
+      Text001@1160040024 : TextConst 'DAN=Indlës skabelon;DEU=Importiere Vorlage;ENU=Import template;ESP=Importar plantilla;FRA=Importation modäle;NLD=Importeer sjabloon;NOR=Importer mal;SVE=Importera mall';
+      Text002@1160040023 : TextConst 'DAN=XML Filer (*.xml)|*.xml|Alle filer (*.*)|*.*;DEU=XML Files (*.xml)|*.xml|All Files (*.*)|*.*;ENU=XML Files (*.xml)|*.xml|All Files (*.*)|*.*;ESP=Archivos XML (*.xml)|*.xml|Todos los archivos (*.*)|*.*;FRA=Fichiers XML (*.xml)|*.xml|Tous les fichiers (*.*)|*.*;NLD=XML Files (*.xml)|*.xml|All Files (*.*)|*.*;NOR=XML Files (*.xml)|*.xml|All Files (*.*)|*.*;SVE=XML Filer (*.xml)|*.xml|Alla Filer (*.*)|*.*';
+      Text003@1160040022 : TextConst 'DAN=índringer er ikke gemt. Vil du annulere ëndringer?;DEU=Mîchten sie beenden ohne zu speichern?;ENU=Do you want to exit without saving?;ESP=®Quiere salir sin guardar los cambios?;FRA=Vous voulez quitter sans enregistrer les modificationsˇ?;NLD=Wilt u afsluiten zonder opteslaan;NOR=Vil du lukke uten Ü lagre?;SVE=Avsluta utan att spara?';
+      Text004@1160040025 : TextConst 'DAN=Indlëser skabeloner...;DEU=Importiere Vorlagen¥;ENU=Importing templates...;ESP=Importando plantillas...;FRA=Importation de modäles...;NLD=Bezig met importeren van sjablonen;NOR=Importerer maler¥;SVE=Importera mallar¥';
+      CreateJobQueueEntry@1160040011 : Boolean;
+      CreateEMailJob@1160040012 : Boolean;
+      CreateSendStatement@1003 : Boolean;
+      CreateWebServiceEMailLog@1004 : Boolean;
+      DownloadTemplates@1001 : Boolean;
+      DownloadAddIns@1000 : Boolean;
+      SetupType@1007 : 'Full,Custom';
+
+    LOCAL PROCEDURE ShowStep@2(Visible@1001 : Boolean);
+    BEGIN
+      CASE CurrStepNo OF
+        0:
+          BEGIN
+            Step0Visible := Visible;
+            BackEnable := NOT Visible;
+          END;
+        1: // Import templates
+          Step1Visible := Visible;
+        2: // SMTP Setup
+          BEGIN
+          Step2Visible := Visible;
+            IF SetupType = SetupType::Full THEN BEGIN
+              NextEnable := NOT Visible;
+              FinishEnable := Visible;
+            END;
+          END;
+        3: // User Setup
+          Step3Visible := Visible;
+        4: // Job Queue
+          BEGIN
+            Step4Visible := Visible;
+            NextEnable := NOT Visible;
+            FinishEnable := Visible;
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE SetupTypeValidate@7();
+    BEGIN
+      IF (SetupType = SetupType::Full) AND CDOSMTPSetup.GET THEN BEGIN
+        NextEnable := FALSE;
+        FinishEnable := TRUE;
+      END ELSE BEGIN
+        NextEnable := TRUE;
+        FinishEnable := FALSE;
+      END;
+    END;
+
+    LOCAL PROCEDURE InitCreateJobs@1160040000();
+    VAR
+      JobQueueEntry@1160040000 : Record 472;
+      EMailJob@1160040001 : Record 6175280;
+    BEGIN
+      IF JobQueueEntry.READPERMISSION THEN BEGIN
+        JobQueueEntry.SETRANGE("Object Type to Run",JobQueueEntry."Object Type to Run"::Codeunit);
+        JobQueueEntry.SETRANGE("Object ID to Run",CODEUNIT::"CDO NAV App.ServerE-MailJobMgt");
+        CreateJobQueueEntry := JobQueueEntry.ISEMPTY;
+
+        JobQueueEntry.SETRANGE("Object ID to Run",CODEUNIT::"CDO Send Cust. Statement Mgt.");
+        IF JobQueueEntry.ISEMPTY THEN
+          CreateJobQueueEntry := TRUE;
+      END;
+
+      EMailJob.SETRANGE(Type,EMailJob.Type::"E-Mail Queue");
+      CreateEMailJob := EMailJob.ISEMPTY;
+    END;
+
+    LOCAL PROCEDURE CreateJobs@1160040005();
+    BEGIN
+      IF CreateJobQueueEntry THEN
+        SetupData.CreateJobQueueEntries();
+
+      IF CreateEMailJob THEN
+        SetupData.CreateEMailJobs();
+    END;
+
+    [External]
+    PROCEDURE InitWebServices@6();
+    VAR
+      WebService@1000 : Record 2000000076;
+    BEGIN
+      WebService.SETRANGE("Object Type",WebService."Object Type"::Codeunit);
+      WebService.SETRANGE("Object ID",CODEUNIT::"CDO Web Service E-Mail Log");
+      CreateWebServiceEMailLog := WebService.ISEMPTY;
+    END;
+
+    [External]
+    PROCEDURE CreateWebServices@5();
+    VAR
+      WebService@1000 : Record 2000000076;
+    BEGIN
+      IF CreateWebServiceEMailLog THEN BEGIN
+        WebService.INIT;
+        WebService."Object Type" := WebService."Object Type"::Codeunit;
+        WebService."Object ID" := CODEUNIT::"CDO Web Service E-Mail Log";
+        WebService."Service Name" := 'DocOutputMailLog';
+        WebService.Published := TRUE;
+        WebService.INSERT;
+      END;
+    END;
+
+    LOCAL PROCEDURE InitDownloadAndInstallAddIns@3();
+    VAR
+      AddIn@1000 : Record 2000000069;
+    BEGIN
+      DownloadAddIns := (NOT AddIn.GET('Continia.DocumentOutput.Outlook','98e41474e7af1717','')) OR (NOT AddIn.GET('Continia.DocumentOutput.HtmlEditor','a200f6a15861727e','2.0.4.0'));
+    END;
+
+    LOCAL PROCEDURE DownloadAndInstallAddIns@1();
+    BEGIN
+      IF DownloadAddIns THEN
+        CODEUNIT.RUN(CODEUNIT::"CDO Download and Create AddIns");
+    END;
+
+    [External]
+    PROCEDURE InitSendStatement@1160040004();
+    VAR
+      SendCustStatement@1160040000 : Record 6175285;
+    BEGIN
+      CreateSendStatement := SendCustStatement.ISEMPTY;
+    END;
+
+    [External]
+    PROCEDURE CreateSendStatementCodes@1160040003();
+    BEGIN
+      IF CreateSendStatement THEN
+        SetupData.CreateSendStatementCodes();
+    END;
+
+    LOCAL PROCEDURE CreateOutputProfiles@9();
+    BEGIN
+      SetupData.CreateOutputProfiles();
+    END;
+
+    [External]
+    PROCEDURE CreateCDNSetup@4();
+    BEGIN
+      SetupData.CreateCDNSetup();
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,266 @@
+OBJECT Codeunit 6086235 CTS-CDN Localization Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-07-24;
+    Time=01:00:00;
+    Version List=DNW13.70.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      LocalizationMgt@1000 : Codeunit 6192827;
+
+    PROCEDURE GetCompanyIdentifier@2(CompanyInfo@1000 : Record 79;IdType@1006 : Record 6086224;UseIdType@1007 : Boolean) : Text[250];
+    VAR
+      IsoMgt@6086220 : Codeunit 6086233;
+      RecRef@1001 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      IdentifierFieldNo@1003 : Integer;
+      CountryCode@6086221 : Code[10];
+      ReturnCompanyID@1004 : Text[250];
+      Handled@1005 : Boolean;
+    BEGIN
+      OnBeforeGetCompanyID(ReturnCompanyID,Handled);
+      IF Handled THEN
+        EXIT(ReturnCompanyID);
+
+      OnBeforeGetCompanyIDForIDType(IdType,ReturnCompanyID,Handled);
+      IF Handled THEN
+        EXIT(ReturnCompanyID);
+
+      CountryCode := IsoMgt.GetCountryCodeISO31661(CompanyInfo."Country/Region Code");
+      IF CountryCode = '' THEN
+        CountryCode := LocalizationMgt.Localization;
+
+      CASE CountryCode OF
+        'AU':
+          IdentifierFieldNo := 11620;
+        'NZ':
+            IdentifierFieldNo := 90;
+        'BE':
+            IdentifierFieldNo := 11310;
+        'FR':
+          BEGIN
+            IF IdType.IsSIRETType AND UseIdType THEN
+              IdentifierFieldNo := 20
+            ELSE
+              IdentifierFieldNo := 19;
+          END;
+        ELSE
+          IdentifierFieldNo := 19;
+      END;
+
+      OnAfterFindIDFieldCompany(IdentifierFieldNo);
+
+      RecRef.GETTABLE(CompanyInfo);
+      IF NOT RecRef.FIELDEXIST(IdentifierFieldNo) THEN BEGIN
+        IdentifierFieldNo := 19;
+        IF NOT RecRef.FIELDEXIST(IdentifierFieldNo) THEN
+          EXIT('');
+      END;
+
+      FieldRef := RecRef.FIELD(IdentifierFieldNo);
+      EXIT(FieldRef.VALUE);
+    END;
+
+    PROCEDURE GetCustomerIdentifier@3(Customer@1003 : Record 18;IdType@1006 : Record 6086224;UseIdType@1007 : Boolean) : Text[250];
+    VAR
+      IsoMgt@6086221 : Codeunit 6086233;
+      RecRef@1002 : RecordRef;
+      FieldRef@1001 : FieldRef;
+      IdentifierFieldNo@1000 : Integer;
+      CountryCode@6086220 : Code[10];
+      ReturnCustomerID@1004 : Text[250];
+      Handled@1005 : Boolean;
+    BEGIN
+      OnBeforeGetCustomerID(Customer,ReturnCustomerID,Handled);
+      IF Handled THEN
+        EXIT(ReturnCustomerID);
+
+      OnBeforeGetCustomerIDForIDType2(IdType,Customer,ReturnCustomerID,UseIdType,Handled);
+      IF Handled THEN
+        EXIT(ReturnCustomerID);
+
+      CountryCode := IsoMgt.GetCountryCodeISO31661(Customer."Country/Region Code");
+      IF CountryCode = '' THEN
+        CountryCode := LocalizationMgt.Localization;
+
+      CASE CountryCode OF
+        'AU':
+          IdentifierFieldNo := 11620;
+        'NZ':
+            IdentifierFieldNo := 90;
+        'BE':
+            IdentifierFieldNo := 11310;
+        'FR':
+          BEGIN
+            IF IdType.IsSIRETType AND UseIdType THEN
+              IdentifierFieldNo := 25
+            ELSE
+              IdentifierFieldNo := 86;
+          END;
+        ELSE
+          IdentifierFieldNo := 86;
+      END;
+
+      OnAfterFindIDFieldCustomer(Customer,IdentifierFieldNo);
+
+      RecRef.GETTABLE(Customer);
+      IF NOT RecRef.FIELDEXIST(IdentifierFieldNo) THEN BEGIN
+        IdentifierFieldNo := 86;
+        IF NOT RecRef.FIELDEXIST(IdentifierFieldNo) THEN
+          EXIT('');
+      END;
+
+      FieldRef := RecRef.FIELD(IdentifierFieldNo);
+      EXIT(FieldRef.VALUE);
+    END;
+
+    PROCEDURE GetVendorIdentifier@6228600(Vendor@1003 : Record 23) : Text[250];
+    VAR
+      IsoMgt@6086221 : Codeunit 6086233;
+      RecRef@1002 : RecordRef;
+      FieldRef@1001 : FieldRef;
+      IdentifierFieldNo@1000 : Integer;
+      CountryCode@6086220 : Code[10];
+      ReturnCustomerID@1004 : Text[250];
+      Handled@1005 : Boolean;
+    BEGIN
+      CountryCode := IsoMgt.GetCountryCodeISO31661(Vendor."Country/Region Code");
+      IF CountryCode = '' THEN
+        CountryCode := LocalizationMgt.Localization;
+      CASE CountryCode OF
+        'AU':
+          IdentifierFieldNo := 11620;
+        'NZ':
+            IdentifierFieldNo := 90;
+        'BE':
+            IdentifierFieldNo := 11310;
+        ELSE
+          IdentifierFieldNo := 86;
+      END;
+
+      RecRef.GETTABLE(Vendor);
+      IF NOT RecRef.FIELDEXIST(IdentifierFieldNo) THEN BEGIN
+        IdentifierFieldNo := 86;
+        IF NOT RecRef.FIELDEXIST(IdentifierFieldNo) THEN
+          EXIT('');
+      END;
+
+      FieldRef := RecRef.FIELD(IdentifierFieldNo);
+      EXIT(FieldRef.VALUE);
+    END;
+
+    PROCEDURE GetCompanySIRETNo@1(CompanyInfo@1000 : Record 79) SIRETNo : Text;
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1001 : FieldRef;
+      IdentifierFieldNo@1003 : Integer;
+      Handled@1004 : Boolean;
+    BEGIN
+      OnBeforeGetCompanySIRETNo(SIRETNo,Handled);
+      IF Handled THEN
+        EXIT(SIRETNo);
+
+      IF CompanyInfo."Country/Region Code" <> 'FR' THEN
+        EXIT;
+
+      IdentifierFieldNo := 20;
+      RecRef.GETTABLE(CompanyInfo);
+      IF NOT RecRef.FIELDEXIST(IdentifierFieldNo) THEN
+        EXIT('');
+
+      FieldRef := RecRef.FIELD(IdentifierFieldNo);
+      EXIT(FieldRef.VALUE);
+    END;
+
+    PROCEDURE GetCustomerSIRETNo@16(Customer@1000 : Record 18) SIRETNo : Text;
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1001 : FieldRef;
+      IdentifierFieldNo@1003 : Integer;
+      Handled@1004 : Boolean;
+    BEGIN
+      OnBeforeGetCustomerSIRETNo(Customer,SIRETNo,Handled);
+      IF Handled THEN
+        EXIT(SIRETNo);
+
+      IF Customer."Country/Region Code" <> 'FR' THEN
+        EXIT;
+
+      IdentifierFieldNo := 25;
+      RecRef.GETTABLE(Customer);
+      IF NOT RecRef.FIELDEXIST(IdentifierFieldNo) THEN
+        EXIT('');
+
+      FieldRef := RecRef.FIELD(IdentifierFieldNo);
+      EXIT(FieldRef.VALUE);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCompanyID@7(VAR CompanyIdentifier@1000 : Text[250];VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCustomerID@8(Customer@1000 : Record 18;VAR CustomerIdentifier@1001 : Text[250];VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCompanyIDForIDType@9(IDType@1002 : Record 6086224;VAR CompanyIdentifier@1000 : Text[250];VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCustomerIDForIDType@4(IDType@1003 : Record 6086224;Customer@1000 : Record 18;VAR CustomerIdentifier@1001 : Text[250];VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+      // [Obsolete('Replaced by OnBeforeGetCustomerIDForIDType2','6.1')]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCustomerIDForIDType2@6086220(VAR IDType@1003 : Record 6086224;Customer@1000 : Record 18;VAR CustomerIdentifier@1001 : Text[250];VAR UseIdType@6086220 : Boolean;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterFindIDFieldCustomer@5(Customer@1001 : Record 18;VAR IdentifierFieldNo@1000 : Integer);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnAfterFindIDFieldCompany@6(VAR IdentifierFiledNo@1000 : Integer);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCompanySIRETNo@10(VAR SIRETNo@1000 : Text;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetCustomerSIRETNo@11(Customer@1001 : Record 18;VAR SIRETNo@1000 : Text;VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

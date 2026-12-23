@@ -1,0 +1,621 @@
+OBJECT Codeunit 6086239 CTS-CDN DO Page Helpers
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=15:43:43;
+    Version List=DNW17.00.00.25.04x;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CDNDOMgt@1000 : Codeunit 6086225;
+      NoParticipationIDTypeErr@1001 : TextConst '@@@=No Participation ID Type found with Recipient ID Type GLN;DAN=Ingen %1 fundet med %2 %3.;DEU=Es wurde keine %1 fÅr %2 %3 gefunden.;ENU=No %1 found with %2 %3.;ESP=No se encuentra %1 con %2 %3.;FIN=Numero %1 ei lîytynyt yhdessÑ %2 %3.;FRA=Aucun %1 trouvÇ avec %2 %3.;NLD=Geen %1 gevonden met %2 %3.;NOR=Ingen %1 funnet med %2 %3.;PLK=Nie znaleziono %1 z %2 %3.;SVE=Ingen %1 hittades med %2 %3.;PTG=Nenhum %1 encontrado com %2 %3.';
+      SavedNetworkName@6086000 : Text[50];
+      LocalizationManagement@6086220 : Codeunit 6192827;
+
+    [External]
+    PROCEDURE UpdateCDNFieldsVisibility@12(VAR ShowCDNParticip@1000 : Boolean;VAR ShowCDNGroup@1001 : Boolean);
+    BEGIN
+      // [External]
+      ShowCDNParticip := ShowCDNParticipation;
+      ShowCDNGroup := TRUE;
+    END;
+
+    [External]
+    PROCEDURE UpdateParticipInfo@2(FromRecord@1000 : Variant;VAR IdTypeId@1001 : Integer;VAR IdTypeDisplayName@1002 : Text[1024];VAR IdValue@1003 : Text[1024];VAR ParticipDisplayName@1004 : Text[1024];VAR ValueEditable@1017 : Boolean;VAR TypeIdEditable@1018 : Boolean);
+    VAR
+      RecRef@1013 : RecordRef;
+      IdType@1012 : Record 6086224;
+      CompanyInfo@1011 : Record 79;
+      Customer@1016 : Record 18;
+      Participation@1022 : Record 6086225;
+      ParticipationMgt@6086200 : Codeunit 6086222;
+      DOMgt@1023 : Codeunit 6086225;
+      CDNLocalizationMgt@6086220 : Codeunit 6086235;
+      RecId@1010 : RecordID;
+      IDTypeField@1009 : FieldRef;
+      IDTypeIDField@1008 : FieldRef;
+      IDValueField@1007 : FieldRef;
+      CustomerNoField@1014 : FieldRef;
+      ParticipGuidField@1019 : FieldRef;
+      TypeOption@1006 : 'VAT,GLN,Other';
+      IsReceiver@1005 : Boolean;
+      CustomerNo@1015 : Code[20];
+      ParticipationGUID@1020 : GUID;
+      EmptyGUID@1021 : GUID;
+      SalesExportCodeunitID@1024 : Integer;
+      SalesExportCUField@1025 : FieldRef;
+      CDNCustomerSetup@6086222 : Record 6086236;
+      CDNConfigMgt@6086221 : Codeunit 6086236;
+      ElectronicFormatField@1026 : FieldRef;
+      ElectronicFormatCode@1027 : Code[10];
+      ElectronicFormat@1028 : Record 6086250;
+    BEGIN
+      // [External]
+      IF NOT FromRecord.ISRECORD THEN
+        EXIT;
+
+      RecRef.GETTABLE(FromRecord);
+      RecId := RecRef.RECORDID;
+      IF RecId.TABLENO = GetCDOEDocSendCodeTableNo THEN BEGIN
+        IDTypeField := RecRef.FIELD(200); // Sender Type
+        IDTypeIDField := RecRef.FIELD(201); // Sender Custom ID Type ID
+        IDValueField := RecRef.FIELD(202); // Sender Custom ID Value
+        ParticipGuidField := RecRef.FIELD(203); // Participation GUID
+        SalesExportCUField := RecRef.FIELD(24); // Sales Invoice Export ID
+        SalesExportCodeunitID := SalesExportCUField.VALUE;
+        ParticipationGUID := ParticipGuidField.VALUE;
+        IsReceiver := FALSE;
+      END ELSE
+        IF RecId.TABLENO = GetCDNCustomerSetupTableNo THEN BEGIN
+          IDTypeField := RecRef.FIELD(210); // Receiver Type
+          IDTypeIDField := RecRef.FIELD(211); // Receiver Custom ID Type ID
+          IDValueField := RecRef.FIELD(212); // Receiver Custom ID Value
+          CustomerNoField := RecRef.FIELD(1); // Customer No.
+          ElectronicFormatField := RecRef.FIELD(10); // Electronic Format
+          ElectronicFormatCode := ElectronicFormatField.VALUE;
+
+          CustomerNo := CustomerNoField.VALUE;
+
+          IsReceiver := TRUE;
+          IF (ElectronicFormatCode = '') AND (DOMgt.GetCDOCustomerOutputProfile(CustomerNo) = '') THEN BEGIN
+            ValueEditable := FALSE;
+            TypeIdEditable := FALSE;
+            IdTypeId := 0;
+            IdValue := '';
+            IdTypeDisplayName := '';
+            EXIT;
+          END;
+        END;
+
+      TypeOption := IDTypeField.VALUE;
+      IdTypeId := IDTypeIDField.VALUE;
+      IdValue := IDValueField.VALUE;
+
+      IF SavedNetworkName <> '' THEN
+        IdType."Network Name" := SavedNetworkName
+      ELSE
+        IdType."Network Name" := GetNetworkNameFrom(SalesExportCodeunitID,FALSE);
+
+      IF IdType."Network Name" = '' THEN
+        EXIT;
+
+      ParticipDisplayName := '';
+      IF NOT IsReceiver AND (ParticipationGUID <> EmptyGUID) THEN BEGIN
+        Participation.SETCURRENTKEY("CDN GUID");
+        Participation.SETRANGE("CDN GUID",ParticipationGUID);
+        IF Participation.FINDFIRST THEN
+          ParticipDisplayName := Participation.GetDisplayName;
+      END;
+
+      ValueEditable := FALSE;
+      TypeIdEditable := FALSE;
+
+      CASE TypeOption OF
+        TypeOption::VAT :
+          BEGIN
+            IF (IdTypeId = 0) OR (IdValue = '') THEN BEGIN
+              IF CustomerNo = '' THEN BEGIN
+                CompanyInfo.GET;
+                IdType.GetVATIdTypeForCountry(CompanyInfo."Country/Region Code",IdType."Network Name",FALSE);
+                IdValue := CDNLocalizationMgt.GetCompanyIdentifier(CompanyInfo,IdType,FALSE);
+
+                DOMgt.ValidateEndPointID(IdType,IdValue,CompanyInfo."Country/Region Code");
+              END ELSE BEGIN
+                Customer.GET(CustomerNo);
+                IdType.GetVATIdTypeForCountry(Customer."Country/Region Code",IdType."Network Name",FALSE);
+                IdValue := CDNLocalizationMgt.GetCustomerIdentifier(Customer,IdType,FALSE);
+
+                DOMgt.ValidateEndPointID(IdType,IdValue,Customer."Country/Region Code");
+              END;
+
+              IdTypeDisplayName := IdType."Scheme ID";
+
+              IdTypeId := IdType."System ID";
+              ParticipationMgt.ValidateIdentifierValue2(IdType,IdValue,IdType."Network Name");
+            END;
+          END;
+        TypeOption::GLN :
+          BEGIN
+            IF (IdTypeId = 0) OR (IdValue = '') THEN BEGIN
+              IdType.GetGLNType(IdType."Network Name");
+              IdTypeId := IdType."System ID";
+              IdTypeDisplayName := IdType."Scheme ID";
+              IF CustomerNo = '' THEN BEGIN
+                CompanyInfo.GET;
+                IF CDNDOMgt.CompanyInfoGLNFieldExists AND (IdValue = '')  THEN
+                  IdValue := CDNDOMgt.GetCompanyInfoGLN(CompanyInfo)
+                ELSE
+                  ValueEditable := TRUE;
+              END ELSE BEGIN
+                IF CDNDOMgt.CustomerGLNFieldExists AND (IdValue = '') THEN BEGIN
+                  Customer.GET(CustomerNo);
+                  IdValue := CDNDOMgt.GetCustomerGLN(Customer);
+                END ELSE
+                  ValueEditable := TRUE;
+              END;
+            END;
+          END;
+        TypeOption::Other:
+          BEGIN
+            ValueEditable := TRUE;
+            TypeIdEditable := TRUE;
+
+            IF IdType.GET(IdTypeId) THEN
+              IdTypeDisplayName := IdType."Scheme ID";
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ValidateParticipInfoVariant@3(VAR FromRecord@1006 : Variant;IdTypeDisplayName@1005 : Text[250];VAR NewIdTypeId@1002 : Integer;VAR NewIdValue@1004 : Text[250]);
+    VAR
+      RecRef@1003 : RecordRef;
+      ParticipantIDType@1011 : Record 6086224;
+      IdType@6085573 : Record 6086224;
+      CompanyInfo@6085574 : Record 79;
+      ParticipationMgt@6086200 : Codeunit 6086222;
+      RecId@1007 : RecordID;
+      IDTypeField@1008 : FieldRef;
+      IDTypeIDField@1009 : FieldRef;
+      IDValueField@1010 : FieldRef;
+      TypeOption@1000 : 'VAT,GLN,Custom';
+      IsReceiver@1001 : Boolean;
+      OriginalIdValue@1012 : Text;
+    BEGIN
+      // [External]
+      OriginalIdValue := NewIdValue;
+      IF NOT FromRecord.ISRECORD THEN
+        EXIT;
+
+      RecRef.GETTABLE(FromRecord);
+      RecId := RecRef.RECORDID;
+      IF RecId.TABLENO = GetCDOEDocSendCodeTableNo THEN BEGIN
+        IDTypeField := RecRef.FIELD(200); // Sender Type
+        IDTypeIDField := RecRef.FIELD(201); // Sender Custom ID Type ID
+        IDValueField := RecRef.FIELD(202); // Sender Custom ID Value
+        IsReceiver := FALSE;
+      END ELSE
+        IF RecId.TABLENO = GetCDNCustomerSetupTableNo THEN BEGIN
+          IDTypeField := RecRef.FIELD(210); // Receiver Type
+          IDTypeIDField := RecRef.FIELD(211); // Receiver Custom ID Type ID
+          IDValueField := RecRef.FIELD(212); // Receiver Custom ID Value
+          IsReceiver := TRUE;
+        END;
+
+      TypeOption := IDTypeField.VALUE;
+
+      IF (IdTypeDisplayName = '') AND (TypeOption = TypeOption::Custom) THEN
+        NewIdTypeId := 0
+      ELSE BEGIN
+        IF SavedNetworkName <> '' THEN
+          ParticipantIDType.SETRANGE("Network Name",SavedNetworkName);
+
+        ParticipantIDType.SETRANGE("Scheme ID",IdTypeDisplayName);
+        IF ParticipantIDType.FINDFIRST THEN BEGIN
+          NewIdTypeId := ParticipantIDType."System ID";
+        END ELSE BEGIN
+          ParticipantIDType.SETFILTER("Scheme ID",STRSUBSTNO('@*%1*',IdTypeDisplayName));
+          IF ParticipantIDType.FINDFIRST THEN
+            NewIdTypeId := ParticipantIDType."System ID"
+          ELSE
+            ERROR(STRSUBSTNO(NoParticipationIDTypeErr,ParticipantIDType.TABLECAPTION,ParticipantIDType.FIELDCAPTION("Scheme ID"),IdTypeDisplayName));
+        END;
+      END;
+
+      IF NewIdTypeId <> 0 THEN BEGIN
+        IdType.GET(NewIdTypeId);
+        ParticipationMgt.ValidateIdentifierValue2(IdType,NewIdValue,SavedNetworkName);
+      END;
+
+      CASE TypeOption OF
+        TypeOption::VAT:
+          BEGIN
+            IF (NewIdValue = '') THEN BEGIN
+              IDValueField.VALUE := NewIdValue;
+              RecRef.SETTABLE(FromRecord);
+            END;
+          END;
+        TypeOption::GLN:
+          BEGIN
+            IF (IsReceiver AND NOT CDNDOMgt.CustomerGLNFieldExists) OR
+              (NOT IsReceiver AND NOT CDNDOMgt.CompanyInfoGLNFieldExists) OR
+              (NewIdValue = '') THEN
+            BEGIN
+              IDValueField.VALUE := NewIdValue;
+              RecRef.SETTABLE(FromRecord);
+            END;
+          END;
+        TypeOption::Custom:
+          BEGIN
+            IDTypeIDField.VALUE := NewIdTypeId;
+            IDValueField.VALUE := OriginalIdValue;
+            RecRef.SETTABLE(FromRecord);
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ValidateParticipDisplayInfo@8(ParticipationDisplayName@1000 : Text[1024];VAR ParticipantType@1004 : 'VAT,GLN,Custom';VAR IdTypeId@1002 : Integer;VAR IdValue@1003 : Text[250]);
+    BEGIN
+      // [External]
+      IF ParticipationDisplayName = '' THEN BEGIN
+        ParticipantType := ParticipantType::Custom;
+        IdTypeId := 0;
+        IdValue := '';
+      END;
+    END;
+
+    [External]
+    PROCEDURE IdTypeLookup@6085576(VAR Text@6085573 : Text[50];VAR TypeID@1000 : Integer;VAR SchemeID@1001 : Text[50]);
+    VAR
+      ParticipantIDType@6085575 : Record 6086224;
+      ParticipIDTypeList@6085574 : Page 6086223;
+    BEGIN
+      // [External]
+      ParticipantIDType.SETRANGE(Enabled,TRUE);
+      ParticipantIDType.FilterOutDisabled();
+      IF SavedNetworkName <> '' THEN
+        ParticipantIDType.SETRANGE("Network Name",SavedNetworkName);
+      ParticipIDTypeList.SETTABLEVIEW(ParticipantIDType);
+      IF Text <> '' THEN BEGIN
+        ParticipantIDType.SETRANGE("Scheme ID",Text);
+        IF ParticipantIDType.FINDFIRST THEN
+          ParticipIDTypeList.SETRECORD(ParticipantIDType)
+        ELSE BEGIN
+          ParticipantIDType.SETFILTER("Scheme ID",STRSUBSTNO('@*%1*',Text));
+          ParticipIDTypeList.SETTABLEVIEW(ParticipantIDType);
+        END;
+      END;
+
+      ParticipIDTypeList.LOOKUPMODE(TRUE);
+
+      IF ParticipIDTypeList.RUNMODAL = ACTION::LookupOK THEN BEGIN
+        ParticipIDTypeList.GETRECORD(ParticipantIDType);
+
+        Text := ParticipantIDType."Scheme ID";
+        TypeID := ParticipantIDType."System ID";
+        SchemeID := ParticipantIDType."Scheme ID";
+      END;
+    END;
+
+    [External]
+    PROCEDURE IdTypeLookupSender@13(VAR Text@6085573 : Text[50];VAR TypeID@1000 : Integer;VAR SchemeID@1001 : Text[50]);
+    VAR
+      ParticipantIDType@6085575 : Record 6086224;
+      ParticipIDTypeList@6085574 : Page 6086223;
+    BEGIN
+      // [External]
+      IF SavedNetworkName <> '' THEN
+        ParticipantIDType.SETRANGE("Network Name",SavedNetworkName);
+      ParticipIDTypeList.SETTABLEVIEW(ParticipantIDType);
+      IF Text <> '' THEN BEGIN
+        ParticipantIDType.SETRANGE("Scheme ID",Text);
+        IF ParticipantIDType.FINDFIRST THEN
+          ParticipIDTypeList.SETRECORD(ParticipantIDType)
+        ELSE BEGIN
+          ParticipantIDType.SETFILTER("Scheme ID",STRSUBSTNO('@*%1*',Text));
+          ParticipIDTypeList.SETTABLEVIEW(ParticipantIDType);
+        END;
+      END;
+
+      ParticipIDTypeList.LOOKUPMODE(TRUE);
+
+      IF ParticipIDTypeList.RUNMODAL = ACTION::LookupOK THEN BEGIN
+        ParticipIDTypeList.GETRECORD(ParticipantIDType);
+
+        Text := ParticipantIDType."Scheme ID";
+        TypeID := ParticipantIDType."System ID";
+        SchemeID := ParticipantIDType."Scheme ID";
+      END;
+    END;
+
+    LOCAL PROCEDURE GetCDOEDocSendCodeTableNo@9() : Integer;
+    BEGIN
+      EXIT(6175299);
+    END;
+
+    LOCAL PROCEDURE GetCDNCustomerSetupTableNo@17() : Integer;
+    BEGIN
+      EXIT(DATABASE::"CTS-CDN Customer Setup");
+    END;
+
+    PROCEDURE GetSalesExportCUForOIOUBL@6086002() : Integer;
+    BEGIN
+      EXIT(CODEUNIT::"CTS-CDN OIOUBL Export Inv."); // CTS-CDN OIOUBL Export Inv.
+    END;
+
+    [External]
+    PROCEDURE ShowCDNParticipation@7() Show : Boolean;
+    VAR
+      CDNParticipation@1000 : Record 6086225;
+      EmptyGUID@1001 : GUID;
+    BEGIN
+      // [External]
+      Show := TRUE;
+
+      IF NOT IsCDNActive THEN
+        Show := FALSE;
+
+      CDNParticipation.SETFILTER("CDN GUID",'<>%1',EmptyGUID);
+      CDNParticipation.SETRANGE("Registration Status",CDNParticipation."Registration Status"::Connected);
+      IF CDNParticipation.ISEMPTY THEN
+        Show := TRUE;
+    END;
+
+    [External]
+    PROCEDURE IsCDNActive@6() CDNActive : Boolean;
+    VAR
+      CDNNetwork@1000 : Record 6086221;
+      CDNParticipationIDType@1001 : Record 6086224;
+      CDNNetworkProfile@1002 : Record 6086222;
+      EmptyGUID@1003 : GUID;
+    BEGIN
+      // [External]
+      CDNActive := TRUE;
+
+      IF CDNNetwork.ISEMPTY THEN
+        CDNActive := FALSE;
+
+      CDNParticipationIDType.SETFILTER("CDN GUID",'<>%1',EmptyGUID);
+      IF CDNParticipationIDType.ISEMPTY THEN
+        CDNActive := FALSE;
+
+      CDNNetworkProfile.SETFILTER("CDN GUID",'<>%1',EmptyGUID);
+      IF CDNNetworkProfile.ISEMPTY THEN
+        CDNActive := FALSE;
+    END;
+
+    [External]
+    PROCEDURE HasDeliveryCodeunit@11(FromRecord@1000 : Variant) : Boolean;
+    VAR
+      RecRef@1001 : RecordRef;
+      RecId@1002 : RecordID;
+      InvDeliveryField@1003 : FieldRef;
+      CrMDeliveryField@1004 : FieldRef;
+      InvDeliveryID@1005 : Integer;
+      CrMDeliveryID@1006 : Integer;
+    BEGIN
+      // [External]
+      IF NOT FromRecord.ISRECORD THEN
+        EXIT;
+
+      RecRef.GETTABLE(FromRecord);
+      RecId := RecRef.RECORDID;
+      IF RecId.TABLENO = GetCDOEDocSendCodeTableNo THEN BEGIN
+        InvDeliveryField := RecRef.FIELD(26); // Sales Invoice Delivery Codeunit ID
+        CrMDeliveryField := RecRef.FIELD(36); // Credit Memo Delivery Codeunit ID
+        InvDeliveryID := InvDeliveryField.VALUE;
+        CrMDeliveryID := CrMDeliveryField.VALUE;
+        IF (InvDeliveryID = CODEUNIT::"CTS-CDN E-Doc. Inv. Delivery") OR
+          (CrMDeliveryID = CODEUNIT::"CTS-CDN E-Doc. Cr.M. Delivery")
+        THEN
+          EXIT(TRUE);
+      END;
+
+      EXIT(FALSE);
+    END;
+
+    [External]
+    PROCEDURE ValidateDeliveryCodeunit@16(FromRecord@1000 : Variant);
+    VAR
+      RecRef@1002 : RecordRef;
+      RecId@1001 : RecordID;
+      ParticipGuidField@1003 : FieldRef;
+      EmptyGUID@1004 : GUID;
+    BEGIN
+      // [External]
+      IF NOT FromRecord.ISRECORD THEN
+        EXIT;
+
+      RecRef.GETTABLE(FromRecord);
+      RecId := RecRef.RECORDID;
+      IF RecId.TABLENO = GetCDOEDocSendCodeTableNo THEN BEGIN
+        IF NOT HasDeliveryCodeunit(FromRecord) THEN BEGIN
+          ParticipGuidField.VALUE := EmptyGUID;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE CDNParticipationLookup2@15(VAR Text@6085573 : Text[1024];VAR ParticipationDisplayName@1002 : Text;VAR ParticipationGUID@1000 : GUID) : Boolean;
+    VAR
+      CDNParticipStatusList@6085574 : Page 6086226;
+      CDNParticipation@6085575 : Record 6086225;
+      CDNIDType@1003 : Record 6086224;
+    BEGIN
+      // [External]
+      CDNParticipation.FILTERGROUP(2);
+      CDNParticipation.SETRANGE("Registration Status",CDNParticipation."Registration Status"::Connected);
+      CDNParticipation.SETRANGE("Has Outbound Profile",TRUE);
+      CDNParticipation.SETFILTER("Network Name",SavedNetworkName);
+      CDNParticipation.FILTERGROUP(0);
+
+      CDNParticipStatusList.SETTABLEVIEW(CDNParticipation);
+      IF Text <> '' THEN BEGIN
+        CDNParticipation.SETCURRENTKEY("CDN GUID");
+        CDNParticipation.SETRANGE("CDN GUID",ParticipationGUID);
+        IF CDNParticipation.FINDFIRST THEN
+          CDNParticipStatusList.SETRECORD(CDNParticipation);
+      END;
+
+      CDNParticipStatusList.LOOKUPMODE(TRUE);
+
+      IF CDNParticipStatusList.RUNMODAL = ACTION::LookupOK THEN BEGIN
+        CDNParticipStatusList.GETRECORD(CDNParticipation);
+
+        Text := CDNParticipation.GetDisplayName;
+        ParticipationDisplayName := Text;
+        ParticipationGUID := CDNParticipation."CDN GUID";
+        EXIT(TRUE);
+      END;
+
+      EXIT(FALSE);
+    END;
+
+    [External]
+    PROCEDURE GetNetworkNameFrom@6086001(SalesExportCodeunitID@6086000 : Integer;Save@6086220 : Boolean) NetworkName : Text[30];
+    BEGIN
+      // [External]
+      IF SalesExportCodeunitID = GetSalesExportCUForOIOUBL THEN
+        NetworkName := 'nemhandel'
+      ELSE
+        NetworkName := 'peppol';
+
+      IF Save THEN
+        SavedNetworkName := NetworkName;
+    END;
+
+    [External]
+    PROCEDURE SetNetworkName@19(NewNetworkName@1000 : Text[30]);
+    BEGIN
+      // [External]
+      SavedNetworkName := NewNetworkName;
+    END;
+
+    [External]
+    PROCEDURE IsSendCodeZugferd@4(CustomerNo@1000 : Code[20];EDocSendCode@1001 : Code[20]) : Boolean;
+    VAR
+      CustomerSetup@1002 : Record 6086236;
+      RecRef@1003 : RecordRef;
+      FilterFieldRef@1004 : FieldRef;
+      FieldRef@1005 : FieldRef;
+      SalesInvExportCU@1006 : Integer;
+    BEGIN
+      // [External]
+      IF EDocSendCode = '' THEN
+        EXIT(FALSE);
+
+      CustomerSetup.SETRANGE("Customer No.",CustomerNo);
+      CustomerSetup.SETRANGE("CII Version",CustomerSetup."CII Version"::Zugferd);
+      IF CustomerSetup.ISEMPTY THEN
+        EXIT(FALSE);
+
+      RecRef.OPEN(GetCDOEDocSendCodeTableNo);
+      FilterFieldRef := RecRef.FIELD(1);
+      FilterFieldRef.SETRANGE(EDocSendCode);
+      IF RecRef.FINDFIRST THEN;
+
+      FieldRef := RecRef.FIELD(24); // Sales Invoice Export ID
+      SalesInvExportCU := FieldRef.VALUE;
+
+      EXIT(SalesInvExportCU = GetCIIInvExportCodeunit);
+    END;
+
+    PROCEDURE SetCustomValues@10(VAR CDNCustomerSetup@1000 : Record 6086236);
+    VAR
+      Customer@1001 : Record 18;
+      RecRef@1002 : RecordRef;
+      UseGLNField@1003 : FieldRef;
+      UseGLN@1004 : Boolean;
+    BEGIN
+      Customer.GET(CDNCustomerSetup."Customer No.");
+      // Set GLN Values
+      IF Customer.GLN <> '' THEN BEGIN
+        RecRef.GETTABLE(Customer);
+        IF RecRef.FIELDEXIST(95) THEN BEGIN
+          UseGLNField := RecRef.FIELD(95); // Use GLN in Electronic Document (Microsoft OIOUBL Extension)
+          UseGLN := UseGLNField.VALUE;
+          IF UseGLN THEN BEGIN
+            CDNCustomerSetup."Use GLN for Party Legal Ident." := TRUE;
+            CDNCustomerSetup."CDN Receiver Type" := CDNCustomerSetup."CDN Receiver Type"::GLN;
+          END;
+        END;
+      END;
+
+      IF LocalizationManagement.Localization = 'DE' THEN
+        CDNCustomerSetup."CII Version" := CDNCustomerSetup."CII Version"::Zugferd;
+    END;
+
+    [External]
+    PROCEDURE GetZugferdParameters@5(CustomerNo@1004 : Code[20];FilterRecord@1009 : RecordRef;VAR Conformance@1003 : Text;VAR Filename@1002 : Text;VAR DocType@1001 : Text;VAR DocVersion@1000 : Text);
+    VAR
+      CustomerSetup@1005 : Record 6086236;
+      DocumentID@1006 : Text;
+      IsHandled@1007 : Boolean;
+      NetworkProfile@1008 : TEMPORARY Record 6086222;
+      RecID@1010 : RecordID;
+    BEGIN
+      // [External]
+      OnGetZugferdParameters(CustomerNo,Conformance,Filename,DocType,DocVersion,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
+      CustomerSetup.GET(CustomerNo);
+
+      DocumentID := CustomerSetup.GetCIIDocumentID;
+      NetworkProfile."Document Identifier" := DocumentID;
+      DocVersion := NetworkProfile.GetDocumentCustomizationId;
+      WHILE STRPOS(DocVersion,'_') > 0 DO
+        DocVersion := COPYSTR(DocVersion,STRPOS(DocVersion,'_')+1);
+
+      Filename := CustomerSetup."CII Embedded Filename";
+      IF Filename = '' THEN
+        Filename := 'xrechnung.xml';
+
+      Conformance := 'XRECHNUNG';
+
+      RecID := FilterRecord.RECORDID;
+      DocType := GetZugferdDocTypeFromTable(RecID.TABLENO);
+    END;
+
+    LOCAL PROCEDURE GetCIIInvExportCodeunit@1() : Integer;
+    BEGIN
+      EXIT(CODEUNIT::"CTS-CDN CII Inv.");
+    END;
+
+    LOCAL PROCEDURE GetZugferdDocTypeFromTable@22(TableNo@1000 : Integer) DocumentType : Text;
+    VAR
+      IsHandled@1001 : Boolean;
+    BEGIN
+      OnGetZugferdDocTypeFromTable(TableNo,DocumentType,IsHandled);
+      IF IsHandled THEN
+        EXIT(DocumentType);
+
+      DocumentType := 'INVOICE'; // From the documentation the DocumentType should always be INVOICE.
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnGetZugferdParameters@14(CustomerNo@1004 : Code[20];VAR Conformance@1003 : Text;VAR Filename@1002 : Text;VAR DocType@1001 : Text;VAR DocVersion@1000 : Text;VAR Handled@1005 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnGetZugferdDocTypeFromTable@23(TableNo@1000 : Integer;VAR DocumentType@1002 : Text;VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

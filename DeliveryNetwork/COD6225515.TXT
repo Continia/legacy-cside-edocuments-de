@@ -1,0 +1,1945 @@
+OBJECT Codeunit 6225515 CTS-CDN Variant Data Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=09-09-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE GetTableNo@55(Rec@1000 : Variant) : Integer;
+    VAR
+      RecRef@1001 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      EXIT(RecRef.NUMBER);
+    END;
+
+    PROCEDURE GetRecordId@52(Rec@1000 : Variant;VAR RecordId@1004 : RecordID);
+    VAR
+      RecRef@1001 : RecordRef;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      RecordId := RecRef.RECORDID;
+    END;
+
+    PROCEDURE GetDocumentNo@7(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(3); // No.
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetDocumentType@20(Rec@1000 : Variant) : Integer;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Integer;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(1); // Type
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GeteBillingType@19(Rec@1000 : Variant) : Integer;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+      eBillingHeader@1004 : Record 6225510;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header", DATABASE::"Service Invoice Header":
+              EXIT(eBillingHeader.Type::Invoice);
+        DATABASE::"Sales Cr.Memo Header", DATABASE::"Service Cr.Memo Header":
+              EXIT(eBillingHeader.Type::CreditMemo);
+
+      END;
+    END;
+
+    PROCEDURE GeteOrderType@29(Rec@1000 : Variant) : Integer;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+      PurchaseHeader@1005 : Record 38;
+      SalesHeader@1006 : Record 36;
+      eOrderHeader@1004 : Record 6225512;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Purchase Header":
+          BEGIN
+            PurchaseHeader := Rec;
+            IF PurchaseHeader."Document Type" = PurchaseHeader."Document Type"::Order THEN
+              EXIT(eOrderHeader.Type::Order);
+          END;
+        DATABASE::"Sales Header":
+          BEGIN
+            SalesHeader := Rec;
+            IF SalesHeader."Document Type" = SalesHeader."Document Type"::Order THEN
+              EXIT(eOrderHeader.Type::Order);
+          END;
+
+      END;
+    END;
+
+    PROCEDURE GetVATRegistrationNo@60(Rec@1000 : Variant) : Text[50];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[50];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(70); // VAT Registration No.
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetBillToCustomer@3(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(4); // Bill-to Customer No/Vendor No.
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetBillToCustomerName@6086220(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(5); // Bill-to/Pay-to Name
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetBillToCustomerAddress@6086222(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(7); // Bill-to/Pay-to Address
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetBillToCustomerAddress2@6086223(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(8); // Bill-to/Pay-to Address 2
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetBillToCustomerCity@6086224(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(9); // Bill-to/Pay-to City
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetPaymentDiscount@72(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+          DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+          DATABASE::"Service Invoice Header",DATABASE::"Service Cr.Memo Header",
+          DATABASE::"Purch. Cr. Memo Hdr.":
+              BEGIN
+                  FieldRef := RecRef.FIELD(25); // Payment Discount %
+                  Value := FieldRef.VALUE;
+                  EXIT(Value);
+              END;
+      END;
+    END;
+
+    PROCEDURE GetBillToCustomerPostCode@6086225(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(85); // Bill-to/Pay-to Post Code
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetBillToCustomerCountryRegion@6086226(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(87); // Bill-to/Pay-to  Country/Region Code
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetSellToCustomer@32(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(2); // Sell-to Customer No
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetSellToCustomerName@6086231(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(79); // Sell-to/Buy From Name
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetSellToCustomerAddress@6086230(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(81); // Sell-to/Buy From Address
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetSellToCustomerAddress2@6086229(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(82); // Sell-to/Buy Address 2
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetSellToCustomerCity@6086228(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(83); // Sell-to/Buy Address City
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetSellToCustomerPostCode@6086227(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(88); // Sell-to/Buy Address Post Code
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetSellToCustomerCountryRegion@6086221(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.":
+            BEGIN
+              FieldRef := RecRef.FIELD(90); // Sell-to/Buy Address Country/Region Code
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetSellToContactNo@33(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(5052); // Sell-to Contact No.
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetBuyFromVendor@62(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Purchase Header",DATABASE::"Purch. Inv. Header",
+        DATABASE::"Purch. Cr. Memo Hdr.",DATABASE::"Purch. Rcpt. Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(2); // Buy-From Vendor No
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetShipToCode@38(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(12); // Ship-to Code
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetShipToName@40(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(13); // Ship-to Name
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetShipToAddress@41(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(15); // Ship-to Address
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetShipToAddress2@42(Rec@1000 : Variant) : Text[50];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[50];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(16); // Ship-to Address 2
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetShipToCity@43(Rec@1000 : Variant) : Text[30];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Text[30];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(17); // Ship-to City
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetShipToPostCode@44(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(91); // Ship-to Post Code
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetShipToCountryRegion@45(Rec@1000 : Variant) : Code[10];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[10];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(93); // Ship-to Country Region
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetShipmentMethodCode@27(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(27); // Shipment Method Code
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetPostingDate@10(Rec@1000 : Variant) : Date;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Date;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(20); // Posting Date
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetDueDate@11(Rec@1000 : Variant) : Date;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Date;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(24); // Due Date
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetRequestedReceiptDate@23(Rec@1000 : Variant) : Date;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Date;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(5790); // Requested Receipt/Delivery Date
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetPromisedReceiptDate@26(Rec@1000 : Variant) : Date;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Date;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(5791); // Promised Receipt/Delivery Date
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetCurrencyCode@12(Rec@1000 : Variant) : Code[10];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[10];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(32); // Currency Code
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetExternalDocumentNo@13(Rec@1000 : Variant) : Code[35];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[35];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Cr.Memo Header", DATABASE::"Service Invoice Header",
+        DATABASE::"Sales Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(100); // External Document No.
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetYourReference@59(Rec@1000 : Variant) : Text[35];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[35];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(11); // Your Reference
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetOrderNo@14(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",
+        DATABASE::"Service Invoice Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(44); // Order No.
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetShipmentDate@22(Rec@1000 : Variant) : Date;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Date;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(21); // Shipment Date
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetAmount@24(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(60); // Amount
+              FieldRef.CALCFIELD;
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetAmountInclVAT@25(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(61); // Amount Incl. VAT
+              FieldRef.CALCFIELD;
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetSalesPersonCode@31(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(43); //Sales Purchase Person Code
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetPaymentTermsCode@49(Rec@1000 : Variant) : Code[10];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[10];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Sales Header",DATABASE::"Purchase Header":
+            BEGIN
+              FieldRef := RecRef.FIELD(23); // Payment Terms Code
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetDocumentLines@18(DocHeader@1000 : Variant;VAR DocLines@1001 : RecordRef) Found : Boolean;
+    VAR
+      RecRef@1005 : RecordRef;
+      FieldRef@1004 : FieldRef;
+      LineRef@1003 : RecordRef;
+      FilterFieldRef@1002 : FieldRef;
+      DocNo@1006 : Code[20];
+      DocType@1009 : Integer;
+    BEGIN
+      RecRef.GETTABLE(DocHeader);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(3); // No.
+            DocNo := FieldRef.VALUE;
+
+            LineRef.OPEN(DATABASE::"Sales Invoice Line");
+            FilterFieldRef := LineRef.FIELD(3); // Document No.
+            FilterFieldRef.SETRANGE(DocNo);
+            IF LineRef.FINDSET THEN BEGIN
+              DocLines := LineRef;
+              Found := TRUE;
+            END;
+          END;
+        DATABASE::"Sales Cr.Memo Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(3); // No.
+            DocNo := FieldRef.VALUE;
+
+            LineRef.OPEN(DATABASE::"Sales Cr.Memo Line");
+            FilterFieldRef := LineRef.FIELD(3); // Document No.
+            FilterFieldRef.SETRANGE(DocNo);
+            IF LineRef.FINDSET THEN BEGIN
+              DocLines := LineRef;
+              Found := TRUE;
+            END;
+          END;
+        DATABASE::"Service Invoice Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(3); // No.
+            DocNo := FieldRef.VALUE;
+
+            LineRef.OPEN(DATABASE::"Service Invoice Line");
+            FilterFieldRef := LineRef.FIELD(3); // Document No.
+            FilterFieldRef.SETRANGE(DocNo);
+            IF LineRef.FINDSET THEN BEGIN
+              DocLines := LineRef;
+              Found := TRUE;
+            END;
+
+          END;
+         DATABASE::"Service Cr.Memo Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(3); // No.
+            DocNo := FieldRef.VALUE;
+
+            LineRef.OPEN(DATABASE::"Service Cr.Memo Line");
+            FilterFieldRef := LineRef.FIELD(3); // Document No.
+            FilterFieldRef.SETRANGE(DocNo);
+            IF LineRef.FINDSET THEN BEGIN
+              DocLines := LineRef;
+              Found := TRUE;
+            END;
+
+          END;
+        DATABASE::"Purchase Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(1); // Document Type.
+            DocType := FieldRef.VALUE;
+            FieldRef := RecRef.FIELD(3); // No.
+            DocNo := FieldRef.VALUE;
+
+            LineRef.OPEN(DATABASE::"Purchase Line");
+            FilterFieldRef := LineRef.FIELD(1); // Document Type.
+            FilterFieldRef.SETRANGE(DocType);
+            FilterFieldRef := LineRef.FIELD(3); // Document No.
+            FilterFieldRef.SETRANGE(DocNo);
+
+            IF LineRef.FINDSET THEN BEGIN
+              DocLines := LineRef;
+              Found := TRUE;
+            END;
+          END;
+
+        DATABASE::"Sales Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(1); // Document Type.
+            DocType := FieldRef.VALUE;
+            FieldRef := RecRef.FIELD(3); // No.
+            DocNo := FieldRef.VALUE;
+
+            LineRef.OPEN(DATABASE::"Sales Line");
+            FilterFieldRef := LineRef.FIELD(1); // Document Type.
+            FilterFieldRef.SETRANGE(DocType);
+            FilterFieldRef := LineRef.FIELD(3); // Document No.
+            FilterFieldRef.SETRANGE(DocNo);
+
+            IF LineRef.FINDSET THEN BEGIN
+              DocLines := LineRef;
+              Found := TRUE;
+            END;
+          END;
+      END;
+    END;
+
+    PROCEDURE GetVATBusPostingGrp@58(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header",DATABASE::"Sales Cr.Memo Header",
+        DATABASE::"Service Invoice Header", DATABASE::"Service Cr.Memo Header",
+        DATABASE::"Purchase Header",DATABASE::"Sales Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(116); // VAT Bus. Posting Group
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GoToDocumentLine@39(VAR DocLines@1001 : RecordRef;DocLineNo@1000 : Integer) Found : Boolean;
+    VAR
+      LineNoFieldRef@1004 : FieldRef;
+      DocLinesRecId@1002 : RecordID;
+    BEGIN
+      IF NOT DocLines.FINDFIRST THEN
+        EXIT(FALSE);
+      CASE DocLines.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            LineNoFieldRef := DocLines.FIELD(4); // Line No.
+            LineNoFieldRef.VALUE := DocLineNo;
+            IF DocLines.FIND() THEN BEGIN
+              DocLinesRecId := DocLines.RECORDID;
+              DocLines.GET(DocLinesRecId);
+              EXIT(TRUE)
+            END;
+          END;
+      END;
+      EXIT(FALSE);
+    END;
+
+    PROCEDURE GetDocumentLinesWithDiscount@56(DocHeader@1000 : Variant;VAR DocLines@1001 : RecordRef) Found : Boolean;
+    VAR
+      RecRef@1005 : RecordRef;
+      FieldRef@1004 : FieldRef;
+      LineRef@1003 : RecordRef;
+      FilterFieldRef@1002 : FieldRef;
+      DocNo@1006 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(DocHeader);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(3); // No.
+            DocNo := FieldRef.VALUE;
+
+            LineRef.OPEN(DATABASE::"Sales Invoice Line");
+            FilterFieldRef := LineRef.FIELD(3); // Document No.
+            FilterFieldRef.SETRANGE(DocNo);
+            FilterFieldRef := LineRef.FIELD(69); // Inv. Discount Amount.
+            FilterFieldRef.SETFILTER('<>%1',0);
+
+            IF LineRef.FINDSET THEN BEGIN
+              DocLines := LineRef;
+              Found := TRUE;
+            END;
+          END;
+        DATABASE::"Sales Cr.Memo Header":
+          BEGIN
+          END;
+        DATABASE::"Service Invoice Header":
+          BEGIN
+
+          END;
+         DATABASE::"Service Cr.Memo Header":
+          BEGIN
+
+          END;
+        DATABASE::"Purchase Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(3); // No.
+            DocNo := FieldRef.VALUE;
+
+            LineRef.OPEN(DATABASE::"Purchase Line");
+            FilterFieldRef := LineRef.FIELD(3); // Document No.
+            FilterFieldRef.SETRANGE(DocNo);
+            FilterFieldRef := LineRef.FIELD(69); // Inv. Discount Amount.
+            FilterFieldRef.SETFILTER('<>%1',0);
+
+            IF LineRef.FINDSET THEN BEGIN
+              DocLines := LineRef;
+              Found := TRUE;
+            END;
+          END;
+
+        DATABASE::"Sales Header":
+          BEGIN
+
+          END;
+      END;
+    END;
+
+    PROCEDURE GetUNCL1001Code@17(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+      PurchaseHeader@1004 : Record 38;
+      SalesHeader@1005 : Record 36;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Purchase Header":
+          BEGIN
+            PurchaseHeader := Rec;
+            IF PurchaseHeader."Document Type" = PurchaseHeader."Document Type"::Order THEN
+              EXIT('220');
+          END;
+        DATABASE::"Sales Header":
+          BEGIN
+            SalesHeader := Rec;
+            IF SalesHeader."Document Type" = SalesHeader."Document Type"::Order THEN
+              EXIT('220');
+          END;
+        DATABASE::"Sales Invoice Header",DATABASE::"Service Invoice Header":
+          EXIT('380');
+        DATABASE::"Sales Cr.Memo Header",DATABASE::"Service Cr.Memo Header":
+          EXIT('381');
+      END;
+    END;
+
+    PROCEDURE GetLineCount@1(Rec@1000 : Variant) : Integer;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      LineRef@1002 : RecordRef;
+      DocNoFieldRef@1004 : FieldRef;
+      SalesCrMemoHeader@1005 : Record 114;
+      SalesCrMemoLine@1006 : Record 115;
+      DocNo@1007 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(3); // No.
+            DocNo := FieldRef.VALUE;
+
+            LineRef.OPEN(DATABASE::"Sales Invoice Line");
+            DocNoFieldRef := LineRef.FIELD(3); // Document No.
+            DocNoFieldRef.SETRANGE(DocNo);
+            IF LineRef.FINDSET THEN
+              REPEAT
+              UNTIL LineRef.NEXT = 0;
+          END;
+        DATABASE::"Sales Cr.Memo Header":
+          BEGIN
+            SalesCrMemoHeader := Rec;
+            SalesCrMemoLine.SETRANGE("Document No.",SalesCrMemoHeader."No.");
+            EXIT(SalesCrMemoLine.COUNT);
+          END;
+        DATABASE::"Service Invoice Header":
+          BEGIN
+
+          END;
+         DATABASE::"Service Cr.Memo Header":
+          BEGIN
+
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineLineNo@8(Rec@1000 : Variant) : Integer;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Integer;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(4); // Line No.
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineLineAmount@2(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(103); // Line Amount
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineAmountInclVAT@75(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(30); // Amount Incl. VAT
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineAmount@77(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(29); // Amount
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineVATBaseAmount@76(Rec@1003 : Variant) : Decimal;
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1001 : FieldRef;
+      Value@1000 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+          DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+          DATABASE::"Service Invoice Line",DATABASE::"Service Cr.Memo Line":
+              BEGIN
+                  FieldRef := RecRef.FIELD(99); // VAT Base Amount
+                  Value := FieldRef.VALUE;
+                  EXIT(Value);
+              END;
+      END;
+    END;
+
+    PROCEDURE GetLineTaxCategory@4(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(84); // Tax Category
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineTaxGroupCode@73(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(87); // Tax Group Code
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineVATPercent@5(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(25); // VAT %
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineQuantityBase@6(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(5415); // Quantity Base
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineQtyPerUOM@53(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(5404); // Qty. per Unit of Measure
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineLineDiscountAmount@9(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(28); // Line Discount Amount
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineInvoiceDiscountAmount@57(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(69); // Line Discount Amount
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineLineDiscountPercent@63(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(27); // Line Discount Percent
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineOrderLineNo@15(Rec@1000 : Variant) : Integer;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Integer;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(66); // Order Line No.
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineLineVATProdPostingGrp@16(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(90); // VAT Prod. Posting Group
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineVATIdentifier@65(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(106); // VAT Identifier
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineType@35(Rec@1000 : Variant) : Integer;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Integer;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(5); // Type
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineNo@48(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(6); // No.
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineDesc@51(Rec@1000 : Variant) : Text[100];
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Text[100];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(11); // Description
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineUoM@50(Rec@1000 : Variant) : Code[10];
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Code[10];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(5407); // Unit of Measure Code
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineQuantity@64(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(15); // Quantity
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineUnitPrice@66(Rec@1000 : Variant) : Decimal;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line", DATABASE::"Service Cr.Memo Line",
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(22); // Unit Price
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLinePartialDelivery@21(Rec@1000 : Variant) : Boolean;
+    VAR
+      RecRef@1005 : RecordRef;
+      FieldRef@1004 : FieldRef;
+      Value@1003 : Decimal;
+      LineQty@1001 : Decimal;
+      LineQtyToShip@1002 : Decimal;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Purchase Line",DATABASE::"Sales Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(15); // Quantity
+            LineQty := FieldRef.VALUE;
+            FieldRef := RecRef.FIELD(5418); // Qty. to Ship (Base)
+            LineQtyToShip := FieldRef.VALUE;
+            IF LineQty = LineQtyToShip THEN
+              EXIT(FALSE)
+            ELSE
+              EXIT(TRUE);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineVATPostingSetup@54(Rec@1000 : Variant;VAR VATPostingSetup@1003 : Record 325);
+    VAR
+      RecRef@1005 : RecordRef;
+      FieldRef@1004 : FieldRef;
+      VATBusPostingGroup@1001 : Code[20];
+      VATProdPostingGroup@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Purchase Line",DATABASE::"Purch. Inv. Line",DATABASE::"Purch. Cr. Memo Line",
+        DATABASE::"Sales Line",DATABASE::"Sales Invoice Line",DATABASE::"Sales Cr.Memo Line",
+        DATABASE::"Service Invoice Line",DATABASE::"Service Cr.Memo Line":
+          BEGIN
+            VATBusPostingGroup := RecRef.FIELD(89).VALUE; // VAT Bus. Posting Group
+            VATProdPostingGroup := RecRef.FIELD(90).VALUE; // VAT Prod. Posting Group
+            IF VATPostingSetup.GET(VATBusPostingGroup,VATProdPostingGroup) THEN
+              EXIT;
+          END;
+      END;
+    END;
+
+    PROCEDURE GetLineRequestedReceiptDate@69(Rec@1000 : Variant) : Date;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Date;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Line",DATABASE::"Purchase Line":
+            BEGIN
+              FieldRef := RecRef.FIELD(5790); // Requested Receipt/Delivery Date
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    PROCEDURE GetLinePromisedReceiptDate@68(Rec@1000 : Variant) : Date;
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Date;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Line",DATABASE::"Purchase Line":
+            BEGIN
+              FieldRef := RecRef.FIELD(5791); // Promised Receipt/Delivery Date
+              Value := FieldRef.VALUE;
+              EXIT(Value);
+            END;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetPartyInformation@28();
+    BEGIN
+    END;
+
+    PROCEDURE GetPartyCountry@30(PartyVariant@1000 : Variant) CountryCode : Code[20];
+    VAR
+      RecRef@1002 : RecordRef;
+      FieldRef@1001 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(PartyVariant);
+      CASE RecRef.NUMBER OF
+        DATABASE::Customer,DATABASE::Vendor:
+          BEGIN
+            FieldRef := RecRef.FIELD(35); // Country
+            CountryCode := FieldRef.VALUE;
+            EXIT(CountryCode);
+          END;
+        DATABASE::"Company Information":
+          BEGIN
+            FieldRef := RecRef.FIELD(36); // Country
+            CountryCode := FieldRef.VALUE;
+            EXIT(CountryCode);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetXMLStructure@34(ElectronicFormatCode@1000 : Code[20];RecordVariant@1001 : Variant) StructureCode : Code[20];
+    VAR
+      RecRef@1002 : RecordRef;
+      PurchHeader@1003 : Record 38;
+      SalesHeader@1004 : Record 36;
+      SalesInvHeader@1006 : Record 112;
+      SalesCrMemoHeader@1008 : Record 114;
+      ServiceInvHeader@1007 : Record 5992;
+      ServiceCrMemoHeader@1009 : Record 5994;
+      XMLStructureSetup@1005 : Record 6225504;
+    BEGIN
+      IF ElectronicFormatCode = '' THEN
+        EXIT;
+
+      XMLStructureSetup.SETRANGE("Electronic Format",ElectronicFormatCode);
+
+      RecRef.GETTABLE(RecordVariant);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Purchase Header":
+          BEGIN
+            PurchHeader := RecordVariant;
+            CASE PurchHeader."Document Type" OF
+              PurchHeader."Document Type"::Order:
+                BEGIN
+                  XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eOrder);
+                  XMLStructureSetup.SETRANGE("eOrder Document Type",XMLStructureSetup."eOrder Document Type"::Order);
+                  IF NOT XMLStructureSetup.FINDFIRST THEN
+                    GetAlternativeXMLStructure(XMLStructureSetup);
+                END;
+              PurchHeader."Document Type"::"Return Order":
+                BEGIN
+                  XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eOrder);
+                  XMLStructureSetup.SETRANGE("eOrder Document Type",XMLStructureSetup."eOrder Document Type"::ReturnOrder);
+                  IF NOT XMLStructureSetup.FINDFIRST THEN
+                    GetAlternativeXMLStructure(XMLStructureSetup);
+                END;
+              PurchHeader."Document Type"::Invoice:
+                BEGIN
+                  XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eBilling);
+                  XMLStructureSetup.SETRANGE("eBilling Document Type",XMLStructureSetup."eBilling Document Type"::Invoice);
+                  IF NOT XMLStructureSetup.FINDFIRST THEN
+                    GetAlternativeXMLStructure(XMLStructureSetup);
+                END;
+              PurchHeader."Document Type"::"Credit Memo":
+                BEGIN
+                  XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eBilling);
+                  XMLStructureSetup.SETRANGE("eBilling Document Type",XMLStructureSetup."eBilling Document Type"::CreditMemo);
+                  IF NOT XMLStructureSetup.FINDFIRST THEN
+                    GetAlternativeXMLStructure(XMLStructureSetup);
+                END;
+            END;
+          END;
+        DATABASE::"Sales Header":
+          BEGIN
+            SalesHeader := RecordVariant;
+            CASE SalesHeader."Document Type" OF
+              SalesHeader."Document Type"::Order:
+                BEGIN
+                  XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eOrder);
+                  XMLStructureSetup.SETRANGE("eOrder Document Type",XMLStructureSetup."eOrder Document Type"::Order);
+                  IF NOT XMLStructureSetup.FINDFIRST THEN
+                    GetAlternativeXMLStructure(XMLStructureSetup);
+                END;
+              SalesHeader."Document Type"::"Return Order":
+                BEGIN
+                  XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eOrder);
+                  XMLStructureSetup.SETRANGE("eOrder Document Type",XMLStructureSetup."eOrder Document Type"::ReturnOrder);
+                  IF NOT XMLStructureSetup.FINDFIRST THEN
+                    GetAlternativeXMLStructure(XMLStructureSetup);
+                END;
+              SalesHeader."Document Type"::Invoice:
+                BEGIN
+                  XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eBilling);
+                  XMLStructureSetup.SETRANGE("eOrder Document Type",XMLStructureSetup."eOrder Document Type"::Order);
+                  IF NOT XMLStructureSetup.FINDFIRST THEN
+                    GetAlternativeXMLStructure(XMLStructureSetup);
+                END;
+              SalesHeader."Document Type"::"Credit Memo":
+                BEGIN
+                  XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eBilling);
+                  XMLStructureSetup.SETRANGE("eOrder Document Type",XMLStructureSetup."eOrder Document Type"::ReturnOrder);
+                  IF NOT XMLStructureSetup.FINDFIRST THEN
+                    GetAlternativeXMLStructure(XMLStructureSetup);
+                END;
+            END;
+          END;
+        DATABASE::"Sales Invoice Header",DATABASE::"Service Invoice Header":
+          BEGIN
+            XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eBilling);
+            XMLStructureSetup.SETRANGE("eBilling Document Type",XMLStructureSetup."eBilling Document Type"::Invoice);
+            IF NOT XMLStructureSetup.FINDFIRST THEN
+              GetAlternativeXMLStructure(XMLStructureSetup);
+          END;
+        DATABASE::"Sales Cr.Memo Header",DATABASE::"Service Cr.Memo Header":
+          BEGIN
+            XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eBilling);
+            XMLStructureSetup.SETRANGE("eBilling Document Type",XMLStructureSetup."eBilling Document Type"::CreditMemo);
+            IF NOT XMLStructureSetup.FINDFIRST THEN
+              GetAlternativeXMLStructure(XMLStructureSetup);
+          END;
+      END;
+
+      StructureCode := XMLStructureSetup.Code;
+    END;
+
+    LOCAL PROCEDURE GetAlternativeXMLStructure@67(VAR XMLStructureSetup@1000 : Record 6225504);
+    VAR
+      AlternativXMLStructureSetup@1002 : Record 6225504;
+      ElectronicFormat@6086220 : Record 6086250;
+    BEGIN
+      IF ElectronicFormat.GET(XMLStructureSetup.GETFILTER("Electronic Format")) THEN BEGIN
+        XMLStructureSetup.SETRANGE("Electronic Format",ElectronicFormat."Alternative Electronic Format");
+        XMLStructureSetup.FINDFIRST;
+      END;
+    END;
+
+    PROCEDURE GetEDocumentType@37(eDocHeader@1000 : Variant) : Integer;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Integer;
+    BEGIN
+      RecRef.GETTABLE(eDocHeader);
+      CASE RecRef.NUMBER OF
+        DATABASE::"CTS-CDN eBilling Header",DATABASE::"CTS-CDN eOrder Header",
+        DATABASE::"CTS-CDN eOrder Response Header", DATABASE::"CTS-CDN eDocument Resp. Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(1); // Type
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetEDocumentNo@46(eDocHeader@1000 : Variant) : Code[30];
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Code[30];
+    BEGIN
+      RecRef.GETTABLE(eDocHeader);
+      CASE RecRef.NUMBER OF
+        DATABASE::"CTS-CDN eBilling Header",DATABASE::"CTS-CDN eOrder Header",
+        DATABASE::"CTS-CDN eOrder Response Header", DATABASE::"CTS-CDN eDocument Resp. Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(2); // No.
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetELineLineNo@6225652(eDocHeader@1000 : Variant) : Integer;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Integer;
+    BEGIN
+      RecRef.GETTABLE(eDocHeader);
+      CASE RecRef.NUMBER OF
+        DATABASE::"CTS-CDN eBilling Line",DATABASE::"CTS-CDN eOrder Line",
+        DATABASE::"CTS-CDN eOrder Response Line", DATABASE::"CTS-CDN eDocument Resp. Line":
+          BEGIN
+            FieldRef := RecRef.FIELD(3); // Line No.
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetEDocumentXMLStructure@36(eDocHeader@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(eDocHeader);
+      CASE RecRef.NUMBER OF
+        DATABASE::"CTS-CDN eBilling Header",DATABASE::"CTS-CDN eOrder Header",
+        DATABASE::"CTS-CDN eOrder Response Header", DATABASE::"CTS-CDN eDocument Resp. Header":
+          BEGIN
+            FieldRef := RecRef.FIELD(3); // XML Structure Code
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetRelatedTableType@47(eDocHeader@1000 : Variant) : Integer;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Integer;
+    BEGIN
+      RecRef.GETTABLE(eDocHeader);
+      CASE RecRef.NUMBER OF
+        DATABASE::"CTS-CDN Party Information",DATABASE::"CTS-CDN Party Identification",
+        DATABASE::"CTS-CDN Party Tax Scheme":
+          BEGIN
+            FieldRef := RecRef.FIELD(6); // Type
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+      END;
+    END;
+
+    PROCEDURE GetOrderLineInfoFromtInboundOrder@61(DocLine@1000 : Variant;eOrderLineFieldNo@1008 : Integer) : Text;
+    VAR
+      RecRef@1001 : RecordRef;
+      RecRef2@1009 : RecordRef;
+      SalesOrderNoFieldRef@1002 : FieldRef;
+      SalesOrderLineNoFieldRef@1003 : FieldRef;
+      SalesOrderNo@1004 : Code[20];
+      SalesOrderLineNo@1005 : Integer;
+      TempSalesOrderLine@1006 : TEMPORARY Record 37;
+      eOrderLine@1007 : Record 6225513;
+      FieldRef2@1010 : FieldRef;
+    BEGIN
+      RecRef.GETTABLE(DocLine);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Invoice Line":
+          BEGIN
+            SalesOrderNoFieldRef := RecRef.FIELD(65);
+            SalesOrderLineNoFieldRef := RecRef.FIELD(66);
+            SalesOrderNo := SalesOrderNoFieldRef.VALUE;
+            SalesOrderLineNo := SalesOrderLineNoFieldRef.VALUE;
+            IF (SalesOrderNo <> '') AND (SalesOrderLineNo <> 0) THEN BEGIN
+              TempSalesOrderLine."Document Type" := TempSalesOrderLine."Document Type"::Order;
+              TempSalesOrderLine."Document No." := SalesOrderNo;
+              TempSalesOrderLine."Line No." := SalesOrderLineNo;
+              TempSalesOrderLine.INSERT;
+              eOrderLine.SETRANGE("Business Doc. Line ID",TempSalesOrderLine.RECORDID);
+              IF eOrderLine.FINDFIRST THEN BEGIN
+                RecRef2.GETTABLE(eOrderLine);
+                FieldRef2 := RecRef2.FIELD(eOrderLineFieldNo);
+                EXIT(FORMAT(FieldRef2.VALUE));
+              END;
+            END;
+          END;
+      END;
+    END;
+
+    PROCEDURE GetAppliesToDocType@71(Rec@1000 : Variant) : Integer;
+    VAR
+      RecRef@1003 : RecordRef;
+      FieldRef@1002 : FieldRef;
+      Value@1001 : Integer;
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Cr.Memo Header",DATABASE::"Purch. Cr. Memo Hdr.":
+          BEGIN
+            FieldRef := RecRef.FIELD(52); // Applies To Doc Type
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+        END;
+    END;
+
+    PROCEDURE GetAppliesToDocNo@70(Rec@1000 : Variant) : Code[20];
+    VAR
+      RecRef@1001 : RecordRef;
+      FieldRef@1003 : FieldRef;
+      Value@1002 : Code[20];
+    BEGIN
+      RecRef.GETTABLE(Rec);
+      CASE RecRef.NUMBER OF
+        DATABASE::"Sales Cr.Memo Header",DATABASE::"Purch. Cr. Memo Hdr.":
+          BEGIN
+            FieldRef := RecRef.FIELD(53); // Applies To Doc No.
+            Value := FieldRef.VALUE;
+            EXIT(Value);
+          END;
+        END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

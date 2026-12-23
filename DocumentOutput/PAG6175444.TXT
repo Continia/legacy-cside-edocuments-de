@@ -1,0 +1,102 @@
+OBJECT Page 6175444 CDO Html Colors
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-12-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.9.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Html farver;
+               DEU=Html Farben;
+               ENU=Html Colors;
+               ESP=Html Colors;
+               FRA=Couleurs HTML;
+               NLD=HTML-kleuren;
+               NOR=Html farger;
+               SVE=Html f„rger];
+    LinksAllowed=No;
+    SourceTable=Table6175323;
+    SourceTableView=SORTING(Sort Order);
+    PageType=List;
+    OnOpenPage=BEGIN
+                 CreateColors();
+               END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           CurrPage.WebPageViewer.SetContent(GetHtml(Color,Name));
+                         END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="Color Code" }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr=Name }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr=Color }
+
+    { 5   ;1   ;Field     ;
+                Name=WebPageViewer;
+                ControlAddIn=[Microsoft.Dynamics.Nav.Client.WebPageViewer;PublicKeyToken=31bf3856ad364e35] }
+
+  }
+  CODE
+  {
+    VAR
+      WebPageViewerReady@1000 : Boolean;
+
+    LOCAL PROCEDURE GetHtml@2(Color@1000 : Text;Name@1001 : Text) Html : Text;
+    VAR
+      TextColor@1002 : Text;
+    BEGIN
+      IF "White Text" THEN
+        TextColor := 'white'
+      ELSE
+        TextColor := 'black';
+      Html += '<body>';
+      Html += '  <table style="border: 0;">';
+      Html += '  <tr>';
+      IF Color <> '' THEN
+        Html += STRSUBSTNO('<td style="text-align:center;border-radius: 8px;width:260px;color:%1;background-color: %2;"><br><br>%3<br><br><br><br></td>',TextColor,Color,Name)
+      ELSE
+        Html += STRSUBSTNO('<td style="text-align:center;border-radius: 8px;width:260px;color:%1;background-color: %2;"><br><br>%2<br><br><br><br></td>',TextColor,Name);
+      Html += '  </tr>';
+      Html += '</table>';
+      Html += '</body>';
+    END;
+
+    EVENT WebPageViewer@-5::ControlAddInReady@11(callbackUrl@1000 : Text);
+    BEGIN
+      WebPageViewerReady := TRUE;
+      CurrPage.WebPageViewer.SetContent(GetHtml(Color,Name))
+    END;
+
+    EVENT WebPageViewer@-5::DocumentReady@12();
+    BEGIN
+    END;
+
+    EVENT WebPageViewer@-5::Callback@13(data@1000 : Text);
+    BEGIN
+    END;
+
+    EVENT WebPageViewer@-5::Refresh@14(callbackUrl@1000 : Text);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

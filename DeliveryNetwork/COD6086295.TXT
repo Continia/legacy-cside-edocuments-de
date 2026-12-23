@@ -1,0 +1,173 @@
+OBJECT Codeunit 6086295 CTS-CDN Job Queue Scheduler
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-09-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      MetadataJobDescrTxt@6085574 : TextConst 'DAN=eDokument metadata-opdatering.;DEU=eDocuments Metadatenaktualisierung.;ENU=eDocuments metadata update.;ESP=Actualizaci¢n de metadatos eDocuments.;FIN=eDocumentin metatietojen p„ivitys.;FRA=Mise … jour des m‚tadonn‚es eDocuments.;NLD=Update van eDocuments-metagegevens.;NOR=eDocuments metadata oppdatering.;PLK=Aktualizacja metadanych e-Dokumenty.;SVE=eDokuments metadatauppdatering.;PTG=Atualiza‡Æo de metadados de eDocumentos.';
+      DocumentUpdateJobDescrTxt@6085573 : TextConst 'DAN=eDokument dokumentopdatering.;DEU=eDocuments Dokumentenaktualisierung.;ENU=eDocuments document update.;ESP=Actualizaci¢n de documentos eDocuments.;FIN=eDocumentti-asiakirjan p„ivitys.;FRA=Mise … jour du document eDocuments.;NLD=eDocuments-documentupdate.;NOR=eDocuments dokumentoppdatering.;PLK=Aktualizacja dokumentu e-Dokumenty.;SVE=eDokuments dokumentuppdatering.;PTG=Atualiza‡Æo de eDocumentos.';
+      eDocReceivingCapabilitiesUpdateJobDescrTxt@1000 : TextConst 'DAN=Opdatering af eDocuments-modtagerfunktioner.;DEU=eDocuments Empfangsm”glichkeiten-Aktualisierung.;ENU=eDocuments receiving capabilities update.;ESP=Actualizaci¢n de las capacidades de recepci¢n de eDocuments.;FIN=eDokumenttien vastaanottoominaisuuksien p„ivitys.;FRA=Mise … jour des capacit‚s de r‚ception des eDocuments.;NLD=Update van de ontvangstmogelijkheden voor eDocumenten.;NOR=Oppdatering av eDocuments mottaksfunksjoner.;PLK=Aktualizacja mo¾liwo˜ci odbioru e-dokument¢w.;SVE=eDokument tar emot kapacitetsuppdatering.;PTG=Atualiza‡Æo dos recursos de recebimento de eDocumentos.';
+
+    PROCEDURE EnableJobQueue@6085575(ObjectType@6085574 : Option;ObjectId@6085573 : Integer);
+    VAR
+      JobQueueMgt@6085575 : Codeunit 6086291;
+    BEGIN
+      ScheduleJob(ObjectType,ObjectId);
+    END;
+
+    PROCEDURE DisableJobQueue@6085583(ObjectType@6085574 : Option;ObjectId@6085573 : Integer);
+    VAR
+      JobQueueMgt@6085577 : Codeunit 6086291;
+    BEGIN
+      JobQueueMgt.DeleteJobQueue(ObjectType,ObjectId);
+    END;
+
+    LOCAL PROCEDURE ScheduleJob@6085573(ObjectType@6085574 : Option;ObjectId@6085573 : Integer);
+    VAR
+      JobQueueEntry@6085575 : Record 472;
+    BEGIN
+      IF ObjectType = JobQueueEntry."Object Type to Run"::Codeunit THEN
+        CASE ObjectId OF
+          CODEUNIT::"CTS-CDN Metadata Update Job": ScheduleMetadataUpdateJob;
+          CODEUNIT::"CTS-CDN Document Update Job": ScheduleDocumentUpdateJob;
+          CODEUNIT::"CTS-CDN Upd. eDoc. Rec. Capab.": ScheduleParticipationCacheUpdateJob;
+        END;
+    END;
+
+    LOCAL PROCEDURE ScheduleMetadataUpdateJob@6085577();
+    VAR
+      JobQueueEntry@6085573 : Record 472;
+      JobQueueMgt@6085574 : Codeunit 6086291;
+      JobQueueAccessMgt@6085575 : Codeunit 6086292;
+    BEGIN
+      IF NOT JobQueueAccessMgt.UserHasRequiredMetadataUpdatePermissions THEN
+        EXIT;
+
+      JobQueueEntry.SETRANGE("Object Type to Run",JobQueueEntry."Object Type to Run"::Codeunit);
+      JobQueueEntry.SETRANGE("Object ID to Run",CODEUNIT::"CTS-CDN Metadata Update Job");
+      JobQueueEntry.SETRANGE("Recurring Job",TRUE);
+      IF JobQueueEntry.FINDFIRST THEN BEGIN
+        IF JobQueueEntry.Status IN [JobQueueEntry.Status::Error] THEN BEGIN
+          JobQueueMgt.LogJobQueueError(JobQueueEntry,'1014');
+          JobQueueEntry.Restart;
+        END;
+        EXIT;
+      END;
+
+      CreateAndStartMetadataUpdateJob(JobQueueEntry);
+      JobQueueMgt.LogJobQueueCreation(JobQueueEntry,'1015');
+    END;
+
+    LOCAL PROCEDURE ScheduleDocumentUpdateJob@6085578();
+    VAR
+      JobQueueEntry@6085573 : Record 472;
+      JobQueueMgt@6085574 : Codeunit 6086291;
+      JobQueueAccessMgt@6085575 : Codeunit 6086292;
+    BEGIN
+      IF NOT JobQueueAccessMgt.UserHasRequiredDocumentUpdatePermissions THEN
+        EXIT;
+
+      JobQueueEntry.SETRANGE("Object Type to Run",JobQueueEntry."Object Type to Run"::Codeunit);
+      JobQueueEntry.SETRANGE("Object ID to Run",CODEUNIT::"CTS-CDN Document Update Job");
+      JobQueueEntry.SETRANGE("Recurring Job",TRUE);
+      IF JobQueueEntry.FINDFIRST THEN BEGIN
+        IF JobQueueEntry.Status IN [JobQueueEntry.Status::Error] THEN BEGIN
+          JobQueueMgt.LogJobQueueError(JobQueueEntry,'1014');
+          JobQueueEntry.Restart;
+        END;
+        EXIT;
+      END;
+
+      CreateAndStartDocumentUpdateJob(JobQueueEntry);
+      JobQueueMgt.LogJobQueueCreation(JobQueueEntry,'1015');
+    END;
+
+    LOCAL PROCEDURE ScheduleParticipationCacheUpdateJob@1();
+    VAR
+      JobQueueEntry@6085573 : Record 472;
+      JobQueueMgt@6085574 : Codeunit 6086291;
+      JobQueueAccessMgt@6085575 : Codeunit 6086292;
+    BEGIN
+      IF NOT JobQueueAccessMgt.UserHasRequiredDocumentUpdatePermissions THEN
+        EXIT;
+
+      JobQueueEntry.SETRANGE("Object Type to Run",JobQueueEntry."Object Type to Run"::Codeunit);
+      JobQueueEntry.SETRANGE("Object ID to Run",CODEUNIT::"CTS-CDN Upd. eDoc. Rec. Capab.");
+      JobQueueEntry.SETRANGE("Recurring Job",TRUE);
+      IF JobQueueEntry.FINDFIRST THEN BEGIN
+        IF JobQueueEntry.Status IN [JobQueueEntry.Status::Error] THEN BEGIN
+          JobQueueMgt.LogJobQueueError(JobQueueEntry,'1014');
+          JobQueueEntry.Restart;
+        END;
+        EXIT;
+      END;
+
+      CreateAndStartParticipationCacheUpdateJob(JobQueueEntry);
+      JobQueueMgt.LogJobQueueCreation(JobQueueEntry,'1015');
+    END;
+
+    LOCAL PROCEDURE CreateAndStartMetadataUpdateJob@6085576(VAR JobQueueEntry@6085573 : Record 472);
+    VAR
+      JobQueueMgt@6085575 : Codeunit 6086291;
+      RunFrequency@6085574 : 'Never,Daily,Weekly,Monthly';
+      JQStartingTime@6085576 : Time;
+      NextRunDateFormula@6085577 : DateFormula;
+    BEGIN
+      JQStartingTime := JobQueueMgt.GetRandomJQTime(180000T,050000T);
+      EVALUATE(NextRunDateFormula,'<1D>');
+
+      JobQueueMgt.CreateRecurringJobQueueEntry(JobQueueEntry,JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Metadata Update Job",0);
+      JobQueueEntry.Description := MetadataJobDescrTxt;
+      JobQueueEntry."Starting Time" := JQStartingTime;
+      JobQueueEntry."Next Run Date Formula" := NextRunDateFormula;
+      JobQueueEntry."Earliest Start Date/Time" := CREATEDATETIME(CALCDATE(NextRunDateFormula,TODAY),JQStartingTime);
+
+      CODEUNIT.RUN(CODEUNIT::"Job Queue - Enqueue",JobQueueEntry);
+    END;
+
+    LOCAL PROCEDURE CreateAndStartDocumentUpdateJob@6085582(VAR JobQueueEntry@6085573 : Record 472);
+    VAR
+      JobQueueMgt@6085574 : Codeunit 6086291;
+    BEGIN
+      JobQueueMgt.CreateRecurringJobQueueEntry(JobQueueEntry,JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Document Update Job",30);
+      JobQueueEntry."Earliest Start Date/Time" := CURRENTDATETIME;
+      JobQueueEntry.Description := DocumentUpdateJobDescrTxt;
+
+      CODEUNIT.RUN(CODEUNIT::"Job Queue - Enqueue",JobQueueEntry);
+    END;
+
+    LOCAL PROCEDURE CreateAndStartParticipationCacheUpdateJob@5(VAR JobQueueEntry@6085573 : Record 472);
+    VAR
+      JobQueueMgt@1003 : Codeunit 6086291;
+      RunFrequency@1002 : 'Never,Daily,Weekly,Monthly';
+      JQStartingTime@1001 : Time;
+      NextRunDateFormula@1000 : DateFormula;
+    BEGIN
+      JQStartingTime := JobQueueMgt.GetRandomJQTime(180000T,050000T);
+      EVALUATE(NextRunDateFormula,'<2W>');
+
+      JobQueueMgt.CreateRecurringJobQueueEntry(JobQueueEntry,JobQueueEntry."Object Type to Run"::Codeunit,CODEUNIT::"CTS-CDN Upd. eDoc. Rec. Capab.",0);
+      JobQueueEntry.Description := eDocReceivingCapabilitiesUpdateJobDescrTxt;
+      JobQueueEntry."Starting Time" := JQStartingTime;
+      JobQueueEntry."Next Run Date Formula" := NextRunDateFormula;
+      JobQueueEntry."Earliest Start Date/Time" := CREATEDATETIME(CALCDATE(NextRunDateFormula,TODAY),JQStartingTime);
+
+      CODEUNIT.RUN(CODEUNIT::"Job Queue - Enqueue",JobQueueEntry);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

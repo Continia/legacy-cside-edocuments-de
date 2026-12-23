@@ -1,0 +1,847 @@
+OBJECT Codeunit 6252181 CTS-CDN eCandidates Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=26-08-25;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.05;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      StatusTxt@1000 : TextConst '@@@=Param 1 is a susbstr showing progress (xx of yy). Param 2 is the customer / vendor name.;ENU=Progress:\#1########\#2#######################################';
+      BatchConnectStatusTxt@1001 : TextConst '@@@=Param 1 is how many candidates were connected. Param 2 is the total potential no. of candidates.;ENU=%1 of %2 eCandidates were connected.';
+      EmptyGuid@1002 : GUID;
+
+    PROCEDURE LoadCandidates@1();
+    VAR
+      Customer@1000 : Record 18;
+      Vendor@1001 : Record 23;
+    BEGIN
+      OnBeforeLoadCandidates(Customer,Vendor);
+
+      IF Customer.FINDSET THEN
+        REPEAT
+          AddCandidate(DATABASE::Customer, Customer."No.",Customer.Name);
+        UNTIL Customer.NEXT = 0;
+
+      //Vendors are not supported if CDO is the only configured product
+      IF  eDocumentsIsConfigured THEN
+        IF Vendor.FINDSET THEN
+          REPEAT
+            AddCandidate(DATABASE::Vendor, Vendor."No.",Vendor.Name);
+          UNTIL Vendor.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE AddCandidate@2(SourceTableNo@1000 : Integer;SourceNo@1001 : Code[20];SourceName@1002 : Text[100]);
+    VAR
+      eCandidates@1003 : Record 6252181;
+      CLE@1004 : Record 21;
+      VLE@1005 : Record 25;
+      CustomerSetup@1006 : Record 6086236;
+      VendorSetup@1010 : Record 6086239;
+      Customer@1007 : Record 18;
+      Vendor@1008 : Record 23;
+      PurchaseHeader@1009 : Record 38;
+      Handled@1011 : Boolean;
+    BEGIN
+      IF eCandidates.GET(SourceTableNo,SourceNo) THEN
+        EXIT;
+
+      OnBeforeAddCandidate(SourceTableNo,SourceNo,SourceName,Handled);
+      IF Handled THEN
+        EXIT;
+
+      eCandidates."Source Table No." := SourceTableNo;
+      eCandidates."Source No." := SourceNo;
+      eCandidates.Name := SourceName;
+      CASE TRUE OF
+        SourceTableNo = DATABASE::Customer:
+          BEGIN
+            CLE.SETRANGE("Posting Date",GetFromDate,TODAY);
+            CLE.SETFILTER("Document Type",'%1|%2',CLE."Document Type"::Invoice,CLE."Document Type"::"Credit Memo");
+            CLE.SETRANGE("Customer No.",SourceNo);
+            eCandidates."No. Of Transactions" := CLE.COUNT;
+            IF CustomerSetup.GET(SourceNo) THEN
+              IF (CustomerSetup."Electronic Format" <> '') AND (CustomerSetup."Participation GUID" <> EmptyGuid) THEN
+                eCandidates.Status := eCandidates.Status::Connected;
+            Customer.GET(SourceNo);
+            eCandidates."Country/Region Code" := Customer."Country/Region Code";
+            eCandidates."Global Dimension 1 Code" := Customer."Global Dimension 1 Code";
+            eCandidates."Global Dimension 2 Code" := Customer."Global Dimension 2 Code";
+            eCandidates."VAT Bus. Posting Group" := Customer."VAT Bus. Posting Group";
+          END;
+        SourceTableNo = DATABASE::Vendor:
+          BEGIN
+            VLE.SETRANGE("Posting Date",GetFromDate,TODAY);
+            VLE.SETRANGE("Vendor No.",SourceNo);
+            VLE.SETFILTER("Document Type",'%1|%2',VLE."Document Type"::Invoice,VLE."Document Type"::"Credit Memo");
+            PurchaseHeader.SETRANGE("Document Type", PurchaseHeader."Document Type"::Order);
+            PurchaseHeader.SETRANGE("Buy-from Vendor No.",SourceNo);
+            PurchaseHeader.SETRANGE("Posting Date",GetFromDate,TODAY);
+            eCandidates."No. Of Transactions" := VLE.COUNT + PurchaseHeader.COUNT;
+            IF VendorSetup.GET(SourceNo) THEN
+              IF (VendorSetup."Electronic Format" <> '') AND (VendorSetup."Participation GUID" <> EmptyGuid) THEN
+                eCandidates.Status := eCandidates.Status::Connected;
+            Vendor.GET(SourceNo);
+            eCandidates."Country/Region Code" := Vendor."Country/Region Code";
+            eCandidates."Global Dimension 1 Code" := Vendor."Global Dimension 1 Code";
+            eCandidates."Global Dimension 2 Code" := Vendor."Global Dimension 2 Code";
+            eCandidates."VAT Bus. Posting Group" := Vendor."VAT Bus. Posting Group";
+          END;
+      END;
+
+      eCandidates.INSERT;
+    END;
+
+    LOCAL PROCEDURE GetFromDate@4() : Date;
+    BEGIN
+      EXIT(CALCDATE('<-1Y>',TODAY));
+    END;
+
+    PROCEDURE UpdateCapabilitiesForCandidates@6();
+    VAR
+      eCandidates@1000 : Record 6252181;
+      N_Total@1001 : Integer;
+      N_current@1002 : Integer;
+      DialogWindow@1004 : Dialog;
+    BEGIN
+      eCandidates.SETFILTER(Status,'%1|%2|%3', eCandidates.Status::New, eCandidates.Status::"Not Registered", eCandidates.Status::"Can Connect");
+      OnBeforeUpdateCapabilitiesForCandidates(eCandidates);
+
+      N_current := 1;
+      N_Total := eCandidates.COUNT;
+      IF GUIALLOWED THEN
+        DialogWindow.OPEN(StatusTxt);
+      IF eCandidates.FINDSET THEN
+        REPEAT
+          UpdateCapabilitiesForCandidate(eCandidates);
+          IF GUIALLOWED THEN BEGIN
+            DialogWindow.UPDATE(1,FORMAT(N_current) + ' of ' + FORMAT(N_Total));
+            DialogWindow.UPDATE(2,eCandidates.Name);
+          END;
+          N_current += 1;
+        UNTIL eCandidates.NEXT = 0;
+      IF GUIALLOWED THEN
+        DialogWindow.CLOSE;
+    END;
+
+    LOCAL PROCEDURE UpdateCapabilitiesForCandidate@3(VAR eCandidate@1000 : Record 6252181);
+    VAR
+      eCandidatesIdValues@1004 : Record 6252182;
+      ParticipCacheMgt@1001 : Codeunit 6225522;
+    BEGIN
+      CreateIdValuesForeCandidate(eCandidate);
+      eCandidatesIdValues.FilterToeCandidate(eCandidate, FALSE);
+
+      IF eCandidatesIdValues.FINDSET THEN
+        REPEAT
+          IF NOT ParticipationExistInCache(eCandidatesIdValues."ID Type System ID",eCandidatesIdValues."ID Value") THEN BEGIN
+            ParticipCacheMgt.SetSuppressError(TRUE);
+            ParticipCacheMgt.UpdateSingleParticipationCache(eCandidatesIdValues."ID Type System ID",eCandidatesIdValues."ID Value");
+          END;
+          IF ParticipationExistInCache(eCandidatesIdValues."ID Type System ID",eCandidatesIdValues."ID Value") THEN BEGIN
+            eCandidatesIdValues.Registered := TRUE;
+            eCandidatesIdValues.MODIFY;
+          END;
+        UNTIL eCandidatesIdValues.NEXT = 0;
+
+      eCandidatesIdValues.SETRANGE(Registered,TRUE);
+      IF eCandidatesIdValues.ISEMPTY THEN
+        eCandidate.Status := eCandidate.Status::"Not Registered"
+      ELSE
+        eCandidate.Status := eCandidate.Status::"Can Connect";
+
+      eCandidate."Last Checked" := CURRENTDATETIME;
+      eCandidate."Connected Network" := GetConnectionDetails(eCandidate);
+      eCandidate.MODIFY;
+    END;
+
+    LOCAL PROCEDURE GetConnectionDetails@8(eCandidate@1000 : Record 6252181) ConnectionSummery : Text[250];
+    VAR
+      eCandidatesIdValues@1001 : Record 6252182;
+      Network@1002 : Record 6086221;
+      RegisteredIDValues@1003 : Text;
+    BEGIN
+      eCandidatesIdValues.SETRANGE("Source Table No.", eCandidate."Source Table No.");
+      eCandidatesIdValues.SETRANGE("Source No.",eCandidate."Source No.");
+      eCandidatesIdValues.SETRANGE(Registered,TRUE);
+      Network.SETRANGE(Disabled,FALSE);
+      IF Network.FINDSET THEN
+        REPEAT
+          RegisteredIDValues := '';
+          eCandidatesIdValues.SETRANGE("Network Name",Network.Name);
+          IF eCandidatesIdValues.FINDSET THEN
+            REPEAT
+              eCandidatesIdValues.CALCFIELDS("ID Type Scheme ID");
+              RegisteredIDValues += ' ' + eCandidatesIdValues."ID Type Scheme ID" + ' = ' + eCandidatesIdValues."ID Value";
+            UNTIL eCandidatesIdValues.NEXT = 0;
+          IF RegisteredIDValues <> '' THEN
+            ConnectionSummery += Network.Name + ': ' + RegisteredIDValues + ', ';
+        UNTIL Network.NEXT = 0;
+
+      IF STRLEN(ConnectionSummery) > 0 THEN
+        ConnectionSummery := COPYSTR(ConnectionSummery, 1, STRLEN(ConnectionSummery)-2);
+    END;
+
+    LOCAL PROCEDURE CreateIdValuesForeCandidate@10(eCandidate@1000 : Record 6252181);
+    VAR
+      Customer@1002 : Record 18;
+      Vendor@1003 : Record 23;
+      ParticipationIDType@1006 : Record 6086224;
+      Network@1007 : Record 6086221;
+      TempPossibleeCandidateIdValues@1001 : TEMPORARY Record 6252182;
+      eCandidateIDValues@1009 : Record 6252182;
+      CDNLocalizationMgt@1005 : Codeunit 6086235;
+      ParticipationMgt@1008 : Codeunit 6086222;
+      IDValue@1004 : Text[250];
+    BEGIN
+      eCandidateIDValues.FilterToeCandidate(eCandidate, FALSE);
+      IF NOT eCandidateIDValues.ISEMPTY THEN
+        eCandidateIDValues.DELETEALL;
+
+      Network.SETRANGE(Disabled,FALSE);
+      IF Network.FINDSET THEN
+        REPEAT
+          CASE TRUE OF
+            eCandidate."Source Table No." = DATABASE::Customer:
+              BEGIN
+                IDValue := '';
+                IF NOT Customer.GET(eCandidate."Source No.") THEN
+                  EXIT;
+                IF ParticipationIDType.GetVATIdTypeForCountry2(Customer."Country/Region Code", Network.Name, FALSE) THEN BEGIN
+                  IDValue := CDNLocalizationMgt.GetCustomerIdentifier(Customer, ParticipationIDType,TRUE);
+                  IF IDValue <> '' THEN
+                    ParticipationMgt.ValidateIdentifierValue2(ParticipationIDType, IDValue, Network.Name)
+                END;
+                IF IDValue <> '' THEN
+                  AddPossibleIdValuesToTemp(eCandidate,ParticipationIDType."System ID",IDValue,TempPossibleeCandidateIdValues);
+                IF ParticipationIDType.GetGLNType2(Network.Name,FALSE) THEN
+                  IDValue := Customer.GLN;
+                IF IDValue <> '' THEN
+                  AddPossibleIdValuesToTemp(eCandidate,ParticipationIDType."System ID",IDValue,TempPossibleeCandidateIdValues);
+              END;
+            eCandidate."Source Table No." = DATABASE::Vendor:
+              BEGIN
+                IDValue := '';
+                IF NOT Vendor.GET(eCandidate."Source No.") THEN
+                  EXIT;
+                IF ParticipationIDType.GetVATIdTypeForCountry2(Vendor."Country/Region Code", Network.Name, FALSE) THEN BEGIN
+                  IDValue := CDNLocalizationMgt.GetVendorIdentifier(Vendor);
+                  IF IDValue <> '' THEN
+                    ParticipationMgt.ValidateIdentifierValue2(ParticipationIDType, IDValue, Network.Name);
+                END;
+                IF IDValue <> '' THEN
+                  AddPossibleIdValuesToTemp(eCandidate,ParticipationIDType."System ID",IDValue,TempPossibleeCandidateIdValues);
+                IF ParticipationIDType.GetGLNType2(Network.Name,FALSE) THEN
+                  IDValue := Vendor.GLN;
+                IF IDValue <> '' THEN
+                  AddPossibleIdValuesToTemp(eCandidate,ParticipationIDType."System ID",IDValue,TempPossibleeCandidateIdValues);
+              END;
+          END;
+        UNTIL Network.NEXT = 0;
+
+      IF TempPossibleeCandidateIdValues.FINDSET THEN
+        REPEAT
+          eCandidateIDValues.INIT;
+          eCandidateIDValues.TRANSFERFIELDS(TempPossibleeCandidateIdValues,TRUE);
+          eCandidateIDValues.INSERT;
+        UNTIL TempPossibleeCandidateIdValues.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE AddPossibleIdValuesToTemp@14(eCandidate@1001 : Record 6252181;IDTypeSystemID@1002 : Integer;IDValue@1003 : Text[250];VAR PossibleeCandidateIdValues@1000 : TEMPORARY Record 6252182);
+    BEGIN
+      PossibleeCandidateIdValues."ID Type System ID" := IDTypeSystemID;
+      PossibleeCandidateIdValues."ID Value":= IDValue;
+      PossibleeCandidateIdValues."Source Table No." := eCandidate."Source Table No.";
+      PossibleeCandidateIdValues."Source No." := eCandidate."Source No.";
+      IF NOT PossibleeCandidateIdValues.INSERT THEN
+        PossibleeCandidateIdValues.MODIFY;
+    END;
+
+    PROCEDURE eCandidatesCleanUp@7();
+    VAR
+      eCandidates@1000 : Record 6252181;
+      eCandidatesIdValues@1001 : Record 6252182;
+      CustomerSetup@1002 : Record 6086236;
+      VendorSetup@1003 : Record 6086239;
+    BEGIN
+      // Not referenced in UI
+      eCandidates.DELETEALL;
+      eCandidatesIdValues.DELETEALL;
+      CustomerSetup.DELETEALL;
+      VendorSetup.DELETEALL;
+    END;
+
+    LOCAL PROCEDURE ParticipationExistInCache@11(IDTypeSystemID@1001 : Integer;IDValue@1002 : Text[250]) : Boolean;
+    VAR
+      PartProfRelCache@1000 : Record 6225620;
+    BEGIN
+      PartProfRelCache.SETRANGE("Participation ID Type Sys. ID",IDTypeSystemID);
+      PartProfRelCache.SETRANGE("Participation ID Value",IDValue);
+      PartProfRelCache.SETRANGE("Participation Does Not Exist",FALSE);
+      EXIT(NOT PartProfRelCache.ISEMPTY);
+    END;
+
+    PROCEDURE eCandidatesSingleConnect@13(VAR eCandidates@1000 : Record 6252181);
+    VAR
+      ConnecteCandidates@1001 : Page 6252183;
+      ConnectCandidateParameters@1002 : Codeunit 6252182;
+      ElectronicFormat@1003 : Code[30];
+      FromParticipationGuid@1004 : GUID;
+      ReceiverTypeInt@1010 : Integer;
+      SendAutomatically@1006 : Integer;
+      AlwaysUseSelectedIDType@1007 : Boolean;
+      OutputProfile@1008 : Code[20];
+      ProductCode@1009 : Code[10];
+    BEGIN
+      eCandidates.SETRANGE(Status,eCandidates.Status::"Can Connect");
+      ConnecteCandidates.SeteCandidateFilter(eCandidates);
+      IF ConnecteCandidates.RUNMODAL = ACTION::OK THEN BEGIN
+        ConnectCandidateParameters.ClearAll();
+        ConnecteCandidates.GetParameters(ConnectCandidateParameters);
+        eCandidates.FINDSET;
+        CASE ConnectCandidateParameters.GetProductCode() OF
+          'EDOCS': ConfigureIneDocuments(eCandidates, ConnectCandidateParameters, ConnectCandidateParameters.GetReceiverType());
+          'CDO': ConfigureInDocumentOutput(eCandidates, ConnectCandidateParameters.GetOutputProfile(), ConnectCandidateParameters.GetReceiverType());
+        ELSE
+          ERROR('');
+        END;
+      END;
+    END;
+
+    PROCEDURE eCandidatesBatchConnect@5(VAR eCandidates@1000 : Record 6252181);
+    VAR
+      ConnecteCandidates@1001 : Page 6252183;
+      ConnectCandidateParameters@1002 : Codeunit 6252182;
+      ElectronicFormat@1003 : Code[30];
+      FromParticipationGuid@1004 : GUID;
+      ReceiverType@1005 : Integer;
+      CurrentReceiverType@1012 : Integer;
+      SendAutomatically@1006 : Integer;
+      AlwaysUseSelectedIDType@1007 : Boolean;
+      nTotal@1008 : Integer;
+      nSuccess@1009 : Integer;
+      OutputProfile@1011 : Code[20];
+      ProductCode@1010 : Code[10];
+    BEGIN
+      eCandidates.SETRANGE(Status,eCandidates.Status::"Can Connect");
+      ConnecteCandidates.SeteCandidateFilter(eCandidates);
+      IF ConnecteCandidates.RUNMODAL = ACTION::OK THEN BEGIN
+        ConnectCandidateParameters.ClearAll();
+        ConnecteCandidates.GetParameters(ConnectCandidateParameters);
+        nTotal := eCandidates.COUNT;
+        IF eCandidates.FINDSET THEN
+          REPEAT
+            CurrentReceiverType := ConnectCandidateParameters.GetReceiverType();
+            IF eCandidateCanBatchConnect(eCandidates, ConnectCandidateParameters, CurrentReceiverType) THEN
+              CASE ConnectCandidateParameters.GetProductCode() OF
+                'EDOCS':
+                  IF ConfigureIneDocuments(eCandidates,ConnectCandidateParameters,CurrentReceiverType) THEN
+                    nSuccess += 1;
+                'CDO':
+                  IF ConfigureInDocumentOutput(eCandidates,OutputProfile,CurrentReceiverType) THEN
+                    nSuccess += 1;
+              ELSE
+                ERROR('');
+              END;
+
+          UNTIL eCandidates.NEXT = 0;
+      END;
+      IF nTotal > 0 THEN
+        MESSAGE(BatchConnectStatusTxt,nSuccess,nTotal);
+    END;
+
+    PROCEDURE ConfigureIneDocuments@9(VAR eCandidate@1000 : Record 6252181;VAR ConnectCandidateParameters@1015 : Codeunit 6252182;CurrentReceiverType@1006 : Integer) Success : Boolean;
+    VAR
+      CustomerSetup@1005 : Record 6086236;
+      Customer@1009 : Record 18;
+      Vendor@1013 : Record 23;
+      DocumentSendingProfile@1012 : Record 60;
+      VendorSetup@1003 : Record 6086239;
+      eCandidateIdValues@1008 : Record 6252182;
+      FieldRef@1010 : FieldRef;
+      RecRef@1011 : RecordRef;
+      Handled@1014 : Boolean;
+    BEGIN
+      OnBeforeConfigureIneDocuments(eCandidate,ConnectCandidateParameters,Handled);
+      IF Handled THEN
+        EXIT;
+
+      IF ValideDocumentSetupExist(eCandidate) THEN BEGIN
+        eCandidate.Status := eCandidate.Status::Connected;
+        eCandidate.MODIFY();
+        EXIT(TRUE);
+      END;
+
+      eCandidateIdValues.FilterToeCandidate(eCandidate, TRUE);
+      IF (eCandidateIdValues.COUNT > 1) AND (NOT ConnectCandidateParameters.GetAlwaysUseSelectedIDType()) THEN
+        EXIT;
+
+      RecRef.GETTABLE(DocumentSendingProfile);
+
+      CASE TRUE OF
+        RecRef.FIELDEXIST(6086221): FieldRef := RecRef.FIELD(6086221); //c/side
+        RecRef.FIELDEXIST(6225501): FieldRef := RecRef.FIELD(6225501); //al
+        ELSE
+          EXIT;
+      END;
+
+      FieldRef.SETRANGE(TRUE);
+      RecRef.FINDFIRST;
+      FieldRef := RecRef.FIELD(1);
+
+      CASE eCandidate."Source Table No." OF
+        DATABASE::Customer:
+          BEGIN
+            IF NOT CustomerSetup.GET(eCandidate."Source No.") THEN BEGIN
+              CustomerSetup.VALIDATE("Customer No.",eCandidate."Source No.");
+              CustomerSetup.INSERT(TRUE);
+            END;
+            CustomerSetup.VALIDATE("Customer Name",eCandidate.Name);
+            CustomerSetup.VALIDATE("Electronic Format",ConnectCandidateParameters.GetElectronicFormat());
+            CustomerSetup."Participation GUID" :=  ConnectCandidateParameters.GetFromParticipationGuid();
+            CustomerSetup."Send E-Documents Automatically" := ConnectCandidateParameters.GetCustomerSendAutomatically();
+            CustomerSetup.VALIDATE("CDN Receiver Type",CurrentReceiverType);
+            CustomerSetup.MODIFY(TRUE);
+
+            Customer.GET(eCandidate."Source No.");
+            Customer.VALIDATE("Document Sending Profile",FORMAT(FieldRef.VALUE));
+            Customer.MODIFY;
+          END;
+        DATABASE::Vendor:
+          BEGIN
+            IF NOT VendorSetup.GET(eCandidate."Source No.") THEN BEGIN
+              VendorSetup.VALIDATE("Vendor No.",eCandidate."Source No.");
+              VendorSetup.INSERT(TRUE);
+            END;
+            VendorSetup.VALIDATE("Vendor Name",eCandidate.Name);
+            VendorSetup.VALIDATE("Electronic Format",ConnectCandidateParameters.GetElectronicFormat());
+            VendorSetup."Participation GUID" := ConnectCandidateParameters.GetFromParticipationGuid();
+            VendorSetup.VALIDATE("Vendor ID Type",CurrentReceiverType);
+            VendorSetup.MODIFY(TRUE);
+
+            Vendor.GET(eCandidate."Source No.");
+            Vendor.VALIDATE("Document Sending Profile",FORMAT(FieldRef.VALUE));
+            Vendor.MODIFY;
+          END
+      END;
+
+      eCandidate.Status := eCandidate.Status::Connected;
+      eCandidate.MODIFY;
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE ConfigureInDocumentOutput@26(VAR eCandidate@1000 : Record 6252181;OutputProfile@1001 : Code[20];ReceiverType@1002 : Integer) Success : Boolean;
+    VAR
+      CustomerSetup@1003 : Record 6086236;
+      CDOCustomerSetupRecRef@1004 : RecordRef;
+      CustomerRecRef@1008 : RecordRef;
+      CDOCustomerSetupCustomerNoFieldRef@1006 : FieldRef;
+      CDOCustomerSetupOutputProfileFieldRef@1007 : FieldRef;
+      CustomerNoFieldRef@1009 : FieldRef;
+      CustomerOutputProfileFieldRef@1010 : FieldRef;
+      Handled@1005 : Boolean;
+    BEGIN
+      OnBeforeConfigureInDocumentOutput(eCandidate,OutputProfile,ReceiverType,Handled);
+      IF Handled THEN
+        EXIT;
+
+      IF eCandidate."Source Table No." <> DATABASE::Customer THEN
+        EXIT(FALSE);
+
+      IF NOT CustomerSetup.GET(eCandidate."Source No.") THEN BEGIN
+        CustomerSetup.VALIDATE("Customer No.",eCandidate."Source No.");
+        CustomerSetup.INSERT(TRUE);
+      END;
+
+      CustomerSetup.VALIDATE("Customer Name",eCandidate.Name);
+      CustomerSetup.VALIDATE("CDN Receiver Type",ReceiverType);
+      CustomerSetup.MODIFY(TRUE);
+
+      eCandidate.Status := eCandidate.Status::Connected;
+      eCandidate.MODIFY;
+
+      CustomerRecRef.OPEN(18);
+      IF CustomerRecRef.FIELDEXIST(6175271) THEN BEGIN
+        //Output Profile is stored on the Customer record
+        CustomerNoFieldRef := CustomerRecRef.FIELD(1);
+        CustomerNoFieldRef.SETRANGE(eCandidate."Source No.");
+        CustomerRecRef.FINDFIRST;
+        CustomerOutputProfileFieldRef := CustomerRecRef.FIELD(6175271);
+        CustomerOutputProfileFieldRef.VALIDATE(OutputProfile);
+        CustomerRecRef.MODIFY(TRUE);
+      END ELSE BEGIN
+        //Output Profile is stored on CDO Customer Setup record
+        CDOCustomerSetupRecRef.OPEN(6175286);
+        CDOCustomerSetupCustomerNoFieldRef := CDOCustomerSetupRecRef.FIELD(1);
+        CDOCustomerSetupCustomerNoFieldRef.SETFILTER(eCandidate."Source No.");
+        IF CDOCustomerSetupRecRef.FINDFIRST THEN
+          BEGIN
+            CDOCustomerSetupOutputProfileFieldRef := CDOCustomerSetupRecRef.FIELD(52);
+            CDOCustomerSetupOutputProfileFieldRef.VALIDATE(OutputProfile);
+            CDOCustomerSetupRecRef.MODIFY(TRUE);
+          END
+        ELSE
+          BEGIN
+            CDOCustomerSetupCustomerNoFieldRef.VALIDATE(eCandidate."Source No.");
+            CDOCustomerSetupOutputProfileFieldRef := CDOCustomerSetupRecRef.FIELD(52);
+            CDOCustomerSetupOutputProfileFieldRef.VALIDATE(OutputProfile);
+            CDOCustomerSetupRecRef.INSERT(TRUE);
+          END;
+        CDOCustomerSetupRecRef.CLOSE;
+
+      END;
+      CustomerRecRef.CLOSE;
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE ShowSource@15(eCandidate@1000 : Record 6252181);
+    VAR
+      Customer@1001 : Record 18;
+      Vendor@1002 : Record 23;
+    BEGIN
+      CASE eCandidate."Source Table No." OF
+        DATABASE::Customer:
+          BEGIN
+            Customer.GET(eCandidate."Source No.");
+            PAGE.RUN(PAGE::"Customer Card",Customer);
+          END;
+        DATABASE::Vendor:
+          BEGIN
+            Vendor.GET(eCandidate."Source No.");
+            PAGE.RUN(PAGE::"Vendor Card",Vendor);
+          END;
+      END;
+    END;
+
+    PROCEDURE SuggestSendFromParticipation@18(eCandidates@1003 : Record 6252181;IsSingleConnect@1005 : Boolean;VAR TempParticipation@1004 : TEMPORARY Record 6086225) ParticipationGuid : GUID;
+    VAR
+      Participation@1002 : Record 6086225;
+      eCandidatesIdValues@1000 : Record 6252182;
+    BEGIN
+      IF IsSingleConnect THEN BEGIN
+        eCandidatesIdValues.FilterToeCandidate(eCandidates, TRUE);
+        IF eCandidatesIdValues.FINDSET THEN
+          REPEAT
+            eCandidatesIdValues.CALCFIELDS("Network Name");
+            Participation.SETRANGE("Registration Status", Participation."Registration Status"::Connected);
+            Participation.SETRANGE("Network Name",eCandidatesIdValues."Network Name");
+            IF Participation.FINDSET THEN
+              REPEAT
+                TempParticipation := Participation;
+                IF TempParticipation.INSERT THEN;
+              UNTIL Participation.NEXT  = 0;
+          UNTIL eCandidatesIdValues.NEXT = 0;
+
+          IF (TempParticipation.COUNT = 1) AND TempParticipation.FINDFIRST THEN
+            EXIT(TempParticipation."CDN GUID");
+      END ELSE BEGIN
+        Participation.SETRANGE("Registration Status", Participation."Registration Status"::Connected);
+        IF (Participation.COUNT = 1) AND Participation.FINDFIRST THEN BEGIN
+          TempParticipation := Participation;
+          IF TempParticipation.INSERT THEN;
+          EXIT(Participation."CDN GUID");
+        END;
+      END;
+    END;
+
+    PROCEDURE SuggestDocumentFormat@17(IsSingleConnect@1003 : Boolean;FromParticipationGUID@1002 : GUID;VAR eCandidatesFiltered@1004 : Record 6252181) ElectronicFormat : Code[30];
+    VAR
+      Participation@1000 : Record 6086225;
+      TempXMLStructureSetup@1001 : TEMPORARY Record 6225504;
+      ElectronicFormatRec@1005 : Record 6086250;
+    BEGIN
+      IF IsSingleConnect THEN BEGIN
+        GetSupportedXmlStructuresFromeCandidate(eCandidatesFiltered,FromParticipationGUID,TempXMLStructureSetup);
+        TempXMLStructureSetup.SETRANGE("Electronic Document Type",TempXMLStructureSetup."Electronic Document Type"::eBilling);
+        TempXMLStructureSetup.SETRANGE("eBilling Document Type",TempXMLStructureSetup."eBilling Document Type"::Invoice);
+        IF (TempXMLStructureSetup.COUNT = 1) AND (TempXMLStructureSetup.FINDFIRST) THEN BEGIN
+          ElectronicFormat := TempXMLStructureSetup."Electronic Format";
+          EXIT;
+        END;
+      END ELSE BEGIN
+        Participation.SETRANGE("CDN GUID",FromParticipationGUID);
+        IF NOT Participation.FINDFIRST THEN
+          EXIT;
+
+        Participation.SETRANGE("CDN GUID",FromParticipationGUID);
+        Participation.FINDFIRST;
+        ElectronicFormatRec.SETRANGE("Network Name",Participation."Network Name");
+        IF (ElectronicFormatRec.COUNT = 1) AND ElectronicFormatRec.FINDFIRST THEN
+          ElectronicFormat := ElectronicFormatRec.Code
+      END;
+    END;
+
+    LOCAL PROCEDURE GetSupportedXmlStructuresFromeCandidate@16(eCandidates@1000 : Record 6252181;SendFromParticipationGuid@1002 : GUID;VAR TempXMLStructureSetup@1007 : TEMPORARY Record 6225504);
+    VAR
+      XMLStructNetProf@1005 : Record 6225509;
+      PartProfRelCache@1004 : Record 6225620;
+      eCandidatesIdValues@1006 : Record 6252182;
+      XMLStructureSetup@1001 : Record 6225504;
+      Participation@1003 : Record 6086225;
+    BEGIN
+      Participation.SETRANGE("CDN GUID",SendFromParticipationGuid);
+      IF NOT Participation.FINDFIRST THEN
+        EXIT;
+
+      eCandidatesIdValues.CALCFIELDS("Network Name");
+      eCandidatesIdValues.FilterToeCandidate(eCandidates, TRUE);
+      eCandidatesIdValues.SETRANGE("Network Name",Participation."Network Name");
+      IF eCandidatesIdValues.FINDSET THEN
+        REPEAT
+          PartProfRelCache.SETRANGE(Disabled,FALSE);
+          PartProfRelCache.SETRANGE("Participation Does Not Exist",FALSE);
+          PartProfRelCache.SETRANGE("Participation ID Type Sys. ID",eCandidatesIdValues."ID Type System ID");
+          PartProfRelCache.SETRANGE("Participation ID Value",eCandidatesIdValues."ID Value");
+          IF PartProfRelCache.FINDSET THEN
+            REPEAT
+              XMLStructNetProf.SETRANGE("Network Profile System Id",PartProfRelCache."Network Profile ID");
+              IF XMLStructNetProf.FINDSET THEN
+                REPEAT
+                  IF XMLStructureSetup.GET(XMLStructNetProf."XML Structure Code") THEN BEGIN
+                    TempXMLStructureSetup := XMLStructureSetup;
+                    IF TempXMLStructureSetup.INSERT THEN;
+                  END;
+                UNTIL XMLStructNetProf.NEXT = 0;
+            UNTIL PartProfRelCache.NEXT = 0;
+        UNTIL eCandidatesIdValues.NEXT = 0
+    END;
+
+    PROCEDURE SuggestIDType@19(eCandidate@1001 : Record 6252181) IDType : Code[10];
+    VAR
+      eCandidatesIdValues@1000 : Record 6252182;
+    BEGIN
+      eCandidatesIdValues.CALCFIELDS("ID Type Scheme ID");
+      eCandidatesIdValues.FilterToeCandidate(eCandidate, TRUE);
+      IF eCandidatesIdValues.COUNT > 1 THEN
+        EXIT('');
+
+      //Handle GLN
+      eCandidatesIdValues.SETRANGE("ID Type Scheme ID", 'GLN');
+      IF eCandidatesIdValues.COUNT = 1 THEN
+        IF eCandidate."Source Table No." IN [DATABASE::Customer, DATABASE::Vendor] THEN
+          EXIT('GLN')
+        ELSE
+          EXIT('');
+
+      //Handle VAT ID Types
+      eCandidatesIdValues.SETFILTER("ID Type Scheme ID", '<>%1', 'GLN');
+      IF eCandidatesIdValues.COUNT = 1 THEN
+        IF eCandidate."Source Table No." IN [DATABASE::Customer, DATABASE::Vendor] THEN
+          EXIT('VAT')
+        ELSE
+          EXIT('');
+    END;
+
+    PROCEDURE GetConnectUsingProduct@20(VAR TempApp@1000 : TEMPORARY Record 6192818);
+    BEGIN
+      IF eDocumentsIsConfigured THEN BEGIN
+        TempApp.Code := 'EDOCS';
+        TempApp.Name := 'Continia eDocuments';
+        IF TempApp.INSERT THEN;
+      END;
+
+      IF DocumentOutputIsConfigured THEN BEGIN
+        TempApp.Code := 'CDO';
+        TempApp.Name := 'Continia Document Output';
+        IF TempApp.INSERT THEN;
+      END;
+    END;
+
+    LOCAL PROCEDURE eDocumentsIsConfigured@21() : Boolean;
+    VAR
+      CDNLicenseMgt@1001 : Codeunit 6086228;
+      XMLStructureSetupRecRef@1000 : RecordRef;
+    BEGIN
+      IF NOT CDNLicenseMgt.HasLicenseAccessToEDocuments THEN
+        EXIT(FALSE);
+
+      IF NOT TryOpenRecRef(6225501) THEN
+        EXIT(FALSE);
+
+      XMLStructureSetupRecRef.OPEN(6225501);
+      IF XMLStructureSetupRecRef.ISEMPTY THEN
+        EXIT(FALSE);
+
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE DocumentOutputIsConfigured@23() : Boolean;
+    VAR
+      TempOutputProfiles@1001 : TEMPORARY Record 6252183;
+      CDNLicenseMgt@1004 : Codeunit 6086228;
+      OutputProfileRecRef@1000 : RecordRef;
+    BEGIN
+      IF NOT CDNLicenseMgt.HasLicenseAccessToDO THEN
+        EXIT;
+
+      IF NOT TryOpenRecRef(6175300) THEN
+        EXIT(FALSE);
+
+      OutputProfileRecRef.OPEN(6175300);
+
+      IF NOT OutputProfileRecRef.READPERMISSION THEN
+        EXIT;
+
+      GetOutputProfiles(TempOutputProfiles);
+      IF TempOutputProfiles.ISEMPTY THEN
+        EXIT(FALSE);
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE GetOutputProfiles@24(VAR TempOutputProfiles@1000 : Record 6252183);
+    VAR
+      OutputProfileRecRef@1001 : RecordRef;
+      OutputProfileEdocFieldRef@1003 : FieldRef;
+      OutputProfileCodeFieldRef@1006 : FieldRef;
+      EdocSendCodeRecRef@1002 : RecordRef;
+      EdocSendCodeCodeFieldRef@1004 : FieldRef;
+      EdocSendCodeParticipationGUIDFieldRef@1005 : FieldRef;
+      EdocSendDescriptionFieldRef@1007 : FieldRef;
+    BEGIN
+      IF NOT TryOpenRecRef(6175300) THEN
+        EXIT;
+
+      OutputProfileRecRef.OPEN(6175300);
+      OutputProfileEdocFieldRef := OutputProfileRecRef.FIELD(18);
+      OutputProfileEdocFieldRef.SETFILTER('<>%1','');
+      IF OutputProfileRecRef.FINDSET THEN
+        REPEAT
+          EdocSendCodeRecRef.OPEN(6175299);
+          EdocSendCodeCodeFieldRef := EdocSendCodeRecRef.FIELD(1);
+          EdocSendCodeCodeFieldRef.SETFILTER(FORMAT(OutputProfileEdocFieldRef.VALUE));
+          IF EdocSendCodeRecRef.FINDFIRST THEN BEGIN
+            EdocSendCodeParticipationGUIDFieldRef := EdocSendCodeRecRef.FIELD(203);
+            IF FORMAT(EdocSendCodeParticipationGUIDFieldRef.VALUE) <> FORMAT(EmptyGuid) THEN BEGIN
+              OutputProfileCodeFieldRef := OutputProfileRecRef.FIELD(1);
+              EdocSendDescriptionFieldRef := EdocSendCodeRecRef.FIELD(5);
+
+              TempOutputProfiles.Code := FORMAT(OutputProfileCodeFieldRef.VALUE);
+              TempOutputProfiles.Description := FORMAT(EdocSendDescriptionFieldRef.VALUE);
+              TempOutputProfiles."Participation CDN Guid" := FORMAT(EdocSendCodeParticipationGUIDFieldRef.VALUE);
+              IF TempOutputProfiles.INSERT THEN;
+            END;
+          END;
+          EdocSendCodeRecRef.CLOSE;
+        UNTIL OutputProfileRecRef.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE eCandidateCanBatchConnect@25(eCandidate@1000 : Record 6252181;VAR ConnectCandidateParameters@1004 : Codeunit 6252182;VAR ReceiverType@1002 : Integer) : Boolean;
+    VAR
+      eCandidateIdValues@1001 : Record 6252182;
+      ParticipationIDTypeGLN@1003 : Record 6086224;
+      ParticipationIDTypeVAT@1007 : Record 6086224;
+      Participation@1005 : Record 6086225;
+      ReceiverTypeOption@1006 : 'VAT,GLN,Automatic';
+    BEGIN
+      Participation.SETRANGE("CDN GUID",ConnectCandidateParameters.GetFromParticipationGuid());
+      IF NOT Participation.FINDFIRST THEN
+        EXIT(FALSE);
+
+      eCandidateIdValues.FilterToeCandidate(eCandidate, TRUE);
+      IF (eCandidateIdValues.COUNT > 1) THEN
+        EXIT(FALSE);
+
+      IF NOT eCandidateIdValues.FINDFIRST THEN
+        EXIT(FALSE);
+
+      //Translate Receiver Type automatic into GLN or VAT
+      ParticipationIDTypeGLN.GetGLNType2(Participation."Network Name",FALSE);
+      ParticipationIDTypeVAT.GetVATIdTypeForCountry2(eCandidate."Country/Region Code",Participation."Network Name",FALSE);
+
+      CASE eCandidateIdValues."ID Type System ID" OF
+        ParticipationIDTypeGLN."System ID": ReceiverType := ReceiverTypeOption::GLN;
+        ParticipationIDTypeVAT."System ID": ReceiverType := ReceiverTypeOption::VAT;
+      ELSE
+        EXIT(FALSE);
+      END;
+
+      //Determine if the selcted Electronic Format is supported by the eCandidate
+      IF ConnectCandidateParameters.GetProductCode() = 'EDOCS' THEN
+        IF NOT eCandidateSupportElectronicFormat(eCandidate, ConnectCandidateParameters.GetFromParticipationGuid(), ConnectCandidateParameters.GetElectronicFormat()) THEN
+          EXIT(FALSE);
+
+      EXIT(TRUE);
+    END;
+
+    PROCEDURE eCandidateSupportElectronicFormat@29(eCandidate@1003 : Record 6252181;FromParticipationGuid@1002 : GUID;ElectronicFormat@1000 : Code[30]) : Boolean;
+    VAR
+      TempXMLStructureSetup@1001 : TEMPORARY Record 6225504;
+    BEGIN
+      GetSupportedXmlStructuresFromeCandidate(eCandidate,FromParticipationGuid,TempXMLStructureSetup);
+      TempXMLStructureSetup.SETRANGE("Electronic Document Type",TempXMLStructureSetup."Electronic Document Type"::eBilling);
+      TempXMLStructureSetup.SETRANGE("eBilling Document Type",TempXMLStructureSetup."eBilling Document Type"::Invoice);
+      TempXMLStructureSetup.SETRANGE("Electronic Format",ElectronicFormat);
+      EXIT(NOT TempXMLStructureSetup.ISEMPTY);
+    END;
+
+    [TryFunction]
+    LOCAL PROCEDURE TryOpenRecRef@22(TableID@1000 : Integer);
+    VAR
+      RecRef@1001 : RecordRef;
+    BEGIN
+      RecRef.OPEN(TableID);
+      RecRef.CLOSE;
+    END;
+
+    LOCAL PROCEDURE ValideDocumentSetupExist@28(eCandidate@1000 : Record 6252181) : Boolean;
+    VAR
+      CustomerSetup@1001 : Record 6086236;
+      VendorSetup@1002 : Record 6086239;
+    BEGIN
+      CASE eCandidate."Source Table No." OF
+        DATABASE::Customer:
+          BEGIN
+            IF NOT CustomerSetup.GET(eCandidate."Source No.") THEN
+              EXIT(FALSE);
+            IF (CustomerSetup."Participation GUID" <> EmptyGuid) AND (CustomerSetup."Electronic Format" <> '') THEN
+              EXIT(TRUE);
+          END;
+        DATABASE::Vendor:
+          BEGIN
+            IF NOT VendorSetup.GET(eCandidate."Source No.") THEN
+              EXIT(FALSE);
+            IF (VendorSetup."Participation GUID" <> EmptyGuid) AND (VendorSetup."Electronic Format" <> '') THEN
+              EXIT(TRUE);
+          END;
+      END;
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeLoadCandidates@12(VAR Customer@1000 : Record 18;VAR Vendor@1001 : Record 23);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeUpdateCapabilitiesForCandidates@27(VAR eCandidate@1000 : Record 6252181);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeAddCandidate@30(SourceTableNo@1002 : Integer;SourceNo@1001 : Code[20];SourceName@1000 : Text[100];VAR Handled@1003 : Boolean);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeConfigureIneDocuments@32(VAR eCandidate@1005 : Record 6252181;VAR ConnectCandidateParameters@1004 : Codeunit 6252182;VAR Handled@1006 : Boolean);
+    BEGIN
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeConfigureInDocumentOutput@34(VAR eCandidate@1002 : Record 6252181;VAR OutputProfile@1001 : Code[20];VAR ReceiverType@1000 : Integer;VAR Handled@1003 : Boolean);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

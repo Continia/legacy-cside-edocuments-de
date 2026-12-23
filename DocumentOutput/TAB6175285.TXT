@@ -1,0 +1,133 @@
+OBJECT Table 6175285 CDO Send Customer Statement
+{
+  OBJECT-PROPERTIES
+  {
+    Date=21-03-19;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Send debitor kontoudtog;
+               DEU=Kontoauszugversand Einrichtung;
+               ENU=Send Customer Statement;
+               ESP=Enviar extracto cliente;
+               FRA=Envoyer relev‚ client;
+               NLD=Verstuur klantafschrift;
+               NOR=Send Kunde kontoutdrag;
+               SVE=Skicka kontoutdrag (f”r kund)];
+    LookupPageID=Page6175317;
+    DrillDownPageID=Page6175317;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code10        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              SVE=Kod] }
+    { 10  ;   ;Send statement if   ;Option        ;CaptionML=[DAN=Send kontoudtog hvis;
+                                                              DEU=Kontoauszug senden bei;
+                                                              ENU=Send statement if;
+                                                              ESP=Enviar extracto si;
+                                                              FRA=Envoyer relev‚ si;
+                                                              NLD=Verstuur afschrift als;
+                                                              NOR=Send kontoutdrag hvis;
+                                                              SVE=Skicka kontoutdrag om];
+                                                   OptionCaptionML=[DAN=Poster i perioden,Saldo,Forfaldensaldo,Poster i perioden eller saldo,Poster i perioden eller forfaldensaldo;
+                                                                    DEU=Posten in Periode,Saldo,F„lliger Saldo,Posten in Periode oder Saldo,Posten in Periode oder f„lliger Saldo;
+                                                                    ENU=Entries in period,Balance,Balance Due,Entries in period or Balance,Entries in period or Balance Due;
+                                                                    ESP=Movs. en periodo,Saldo,Saldo vencido,Movs. en periodo o Saldo,Movs. en periodo o Saldo vencido;
+                                                                    FRA=Ecritures dans p‚riode,Solde,Solde ‚chu,Ecritures dans p‚riode ou Solde,Ecritures dans la p‚riode ou Solde ‚chu;
+                                                                    NLD=Posten in periode,Saldo,Saldo vervallen,Posten in periode of saldo,Posten in periode of saldo vervallen;
+                                                                    NOR=Poster i periode,Saldo,Forfalt saldo,Poster i periode eller saldo,Poster i periode eller forfalt saldo;
+                                                                    SVE=Transaktioner i perioden,Saldo,F”rfallet saldo,Transaktioner i perioden eller Saldo,Transaktioner i perioden eller F”rfallet saldo];
+                                                   OptionString=Entries in period,Balance,Balance Due,Entries in period or Balance,Entries in period or Balance Due }
+    { 11  ;   ;Period Date Formula ;DateFormula   ;CaptionML=[DAN=Periode datoformel;
+                                                              DEU=Periode Datumsformel;
+                                                              ENU=Period Date Formula;
+                                                              ESP=F¢rmula fecha periodo;
+                                                              FRA=Formule p‚riode date;
+                                                              NLD=Periodedatumformule;
+                                                              NOR=Periode datoformel;
+                                                              SVE=Period datumformel] }
+    { 12  ;   ;Send statement if Bal.Due D.F.;DateFormula;
+                                                   CaptionML=[DAN=Send kontoudtog hvis forfalden saldo datoformel;
+                                                              DEU=Kontoauszug Saldo F„lligkeitsdatumsformel;
+                                                              ENU=Send statement if Balance Due Date Formula;
+                                                              ESP=F¢rmula fecha saldo vencido;
+                                                              FRA=Envoyer relev‚ si formule date solde d–;
+                                                              NLD=Verstuur afschrift als saldovervaldatumformule;
+                                                              NOR=Send kontoutdrag hvis forfalt saldo datoformel;
+                                                              SVE=Skicka kontoutdrag om saldo f”rfallodatumformel] }
+    { 14  ;   ;Do not send if neg. balance;Boolean;CaptionML=[DAN=Send ikke hvis negativ saldo;
+                                                              DEU=Nicht senden bei neg. Saldo;
+                                                              ENU=Do not send if negative balance;
+                                                              ESP=No enviar si el saldo es negativo;
+                                                              FRA=Ne pas envoyer si solde n‚gatif;
+                                                              NLD=Niet verzenden als saldo negatief;
+                                                              NOR=Ikke send hvis negativ saldo;
+                                                              SVE=Skicka inte vid negativ saldo] }
+    { 20  ;   ;Change to manual on Fin.Chr.M.;Boolean;
+                                                   CaptionML=[DAN=Skift til manuel ved rentenota;
+                                                              DEU=Zinsrechnungen manuell verarbeiten;
+                                                              ENU=Change to manual on Finance Charge Memo;
+                                                              ESP=Cambiar a manual en el doc. inter‚s;
+                                                              FRA=Changer vers manuellement sur Factures d'Int‚rˆts;
+                                                              NLD=Wijzig naar handmatig op rentefactuur;
+                                                              NOR=Endre til manuell ved rentenota;
+                                                              SVE=Žndra till manuell vid r„ntefaktura] }
+    { 21  ;   ;Change to manual on Reminder;Boolean;
+                                                   CaptionML=[DAN=Skift til manuel ved rykker;
+                                                              DEU=Mahnungen manuell verarbeiten;
+                                                              ENU=Change to manual on Reminder;
+                                                              ESP=Cambiar a manual en recordatorio;
+                                                              FRA=Changer vers Manuellement sur Rappel;
+                                                              NLD=Wijzig naar handmatig op herinnering;
+                                                              NOR=Endre til manuell ved purring;
+                                                              SVE=Žndra till manuell vid p†minnelse] }
+    { 26  ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 30  ;   ;Output              ;Option        ;CaptionML=[DAN=H†ndtering;
+                                                              DEU=Ausgabe;
+                                                              ENU=Output;
+                                                              ESP=Salida;
+                                                              FRA=Output;
+                                                              NLD=Uitvoer;
+                                                              NOR=H†ndtering;
+                                                              SVE=Hantering];
+                                                   OptionCaptionML=[DAN=Kladde,Email;
+                                                                    DEU=Journal,E-Mail;
+                                                                    ENU=Journal,E-Mail;
+                                                                    ESP=Diario,Correo electr¢nico;
+                                                                    FRA=Journal,E-mail;
+                                                                    NLD=Journaal,E-mail;
+                                                                    NOR=Journal,e-post;
+                                                                    SVE=Journal,E-post];
+                                                   OptionString=Journal,E-Mail }
+  }
+  KEYS
+  {
+    {    ;Code                                    ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

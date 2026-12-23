@@ -1,0 +1,237 @@
+OBJECT Page 6175340 CDO Posted Return Receipt Act.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=10:10:31;
+    Version List=CDOW17.00.00.7.04;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Document Output;
+               DEU=Document Output;
+               ENU=Document Output;
+               ESP=Document Output;
+               FRA=Document Output;
+               NLD=Document Output;
+               NOR=Document Output;
+               SVE=Document Output];
+    SourceTable=Table6660;
+    PageType=CardPart;
+    OnOpenPage=BEGIN
+                 ShowQueueAction := DOFunctions.IsQueueActive;
+                 ShowPrintPDFAction := DOFunctions.ShowPrintAction;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       Recipient := DocOutput.GetRecipientsDescription(Rec,"Language Code");;
+
+                       ActionsEnabled := Recipient <> '-';
+                       IF ActionsEnabled THEN
+                         SendActionEnabled := DocOutput.HasRecipients(Rec,"Language Code")
+                       ELSE
+                         SendActionEnabled := FALSE;
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 2       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 8       ;1   ;ActionGroup;
+                      Name=ActionsAction;
+                      CaptionML=[DAN=Handlinger;
+                                 DEU=Aktionen;
+                                 ENU=Actions;
+                                 ESP=Acciones;
+                                 FRA=Actions;
+                                 NLD=Acties;
+                                 NOR=Handlinger;
+                                 SVE=ètgÑrd];
+                      Image=Action }
+      { 7       ;2   ;Action    ;
+                      Name=CDOEMailAction;
+                      CaptionML=[DAN=èbn email;
+                                 DEU=E-Mail anzeigen;
+                                 ENU=Open E-Mail;
+                                 ESP=Abrir correo electr¢nico;
+                                 FRA=Ouvrir e-mail;
+                                 NLD=Open E-Mail;
+                                 NOR=èpen e-post;
+                                 SVE=ôppna e-post];
+                      ToolTipML=[DAN=èbner emailen med den genererede email fra skabelonen og eventuelle vedhëftede filer.;
+                                 DEU=ôffnet die E-Mail mit dem generierten E-Mail-Text aus der Vorlage und der angehÑngten AuftragsbestÑtigung.;
+                                 ENU=Opens the email with the generated email body from the template, and the order confirmation attached.;
+                                 ESP=Abre el eMail con el cuerpo del correo electr¢nico generado a partir de la plantilla y la confirmaci¢n de pedido adjunta.;
+                                 FRA=Ouvre l'e-mail avec le corps de l'e-mail gÇnÇrÇ Ö partir du modäle et la confirmation de commande jointe.;
+                                 NLD=Opent de e-mail met de gegenereerde e-mailtekst uit de sjabloon en voegte de orderbevestiging toe.;
+                                 NOR=èpner e-posten med den genererte e-postteksten fra malen, og ordrebekreftelsen vedlagt.;
+                                 SVE=ôppnar e-postmeddelandet med den genererade e-posttexten frÜn mallen och bestÑllningsbekrÑftelsen bifogad.];
+                      Enabled=ActionsEnabled;
+                      Image=SendEmailPDF;
+                      OnAction=VAR
+                                 ReturnReceiptHeader@1002 : Record 6660;
+                                 DocOutput@1001 : Codeunit 6175303;
+                               BEGIN
+                                 ReturnReceiptHeader := Rec;
+                                 ReturnReceiptHeader.SETRECFILTER;
+                                 DocOutput.DocEMailOpen(ReturnReceiptHeader,ReturnReceiptHeader.FIELDNO("Language Code"),ReturnReceiptHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 11      ;2   ;Action    ;
+                      Name=SendEMailAction;
+                      CaptionML=[DAN=Send email;
+                                 DEU=E-Mail senden;
+                                 ENU=Send E-Mail;
+                                 ESP=Enviar correo electr¢nico;
+                                 FRA=Envoyer e-mail;
+                                 NLD=Stuur E-Mail;
+                                 NOR=Send e-post;
+                                 SVE=Skicka e-post];
+                      ToolTipML=[DAN=Sender emailen med den genererede email fra skabelonen og eventuelle vedhëftede filer.;
+                                 DEU=Sendet die E-Mail mit dem generierten E-Mail-Text aus der Vorlage und beinhalteten AnhÑngen.;
+                                 ENU=Sends the email with the generated email body from the template and included attachments.;
+                                 ESP=Env°a el eMail con el cuerpo del correo electr¢nico generado a partir de la plantilla y sus archivos adjuntos.;
+                                 FRA=Envoie l'e-mail avec le corps de l'e-mail gÇnÇrÇ Ö partir du modäle et les piäces jointes incluses.;
+                                 NLD=Verzendt de e-mail met de gegenereerde e-mailtekst van de sjabloon en de bijgevoegde bijlagen.;
+                                 NOR=Sender e-posten med den genererte e-postteksten fra malen, og eventuelle vedlegg.;
+                                 SVE=Skickar e-postmeddelandet med den genererade e-posttexten frÜn mallen och bifogade bilagor.];
+                      Enabled=SendActionEnabled;
+                      Image=SendEmailPDF;
+                      OnAction=VAR
+                                 ReturnReceiptHeader@1001 : Record 6660;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 ReturnReceiptHeader := Rec;
+                                 ReturnReceiptHeader.SETRECFILTER;
+                                 DocOutput.DocEMailSend(FALSE,ReturnReceiptHeader,ReturnReceiptHeader.FIELDNO("Language Code"),ReturnReceiptHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 10      ;2   ;Action    ;
+                      Name=QueueEMailAction;
+                      CaptionML=[DAN=Send email til kõ;
+                                 DEU=E-Mail Åber Warteschlange;
+                                 ENU=Queue E-Mail;
+                                 ESP=Poner correo electr¢nico en cola;
+                                 FRA=File d'attente e-mail;
+                                 NLD=Wachtrij E-Mail;
+                                 NOR=Sett E-post i kõ;
+                                 SVE=E-post kî];
+                      ToolTipML=[DAN=Sender dokumentet til Document Output kõen.;
+                                 DEU=Sendet das Dokument an die Document Output Warteschlange.;
+                                 ENU=Sends the document to the document output queue.;
+                                 ESP=Env°a el documento a la cola de salida de documentos.;
+                                 FRA=Envoie le document Ö la file d'attente Document Output.;
+                                 NLD=Verzendt het document naar de Document output wachtrij.;
+                                 NOR=Sender dokumentet til Document Output kõen.;
+                                 SVE=Skickar dokumentet till Document Output kîn.];
+                      Visible=ShowQueueAction;
+                      Enabled=ActionsEnabled;
+                      Image=SendEmailPDF;
+                      OnAction=VAR
+                                 ReturnReceiptHeader@1001 : Record 6660;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 ReturnReceiptHeader := Rec;
+                                 ReturnReceiptHeader.SETRECFILTER;
+                                 DocOutput.DocEMailSend(TRUE,ReturnReceiptHeader,ReturnReceiptHeader.FIELDNO("Language Code"),ReturnReceiptHeader.GETVIEW(FALSE));
+                               END;
+                                }
+      { 9       ;2   ;Action    ;
+                      Name=PrintPDFAction;
+                      CaptionML=[DAN=Udskriv PDF;
+                                 DEU=PDF drucken;
+                                 ENU=Print PDF;
+                                 ESP=Imprimir PDF;
+                                 FRA=Imprimer PDF;
+                                 NLD=PDF-bestand afdrukken;
+                                 NOR=Skriv ut PDF;
+                                 SVE=Skriv ut PDF];
+                      ToolTipML=[DAN=Udskriver den genererede PDF inklusive baggrunds og flette PDF.;
+                                 DEU=Druckt die generierte PDF inklusive Hintergrund und zusammegefÅhrter PDF Datei.;
+                                 ENU=Prints the generated PDF including the background and merge PDF.;
+                                 ESP=Imprime el PDF generado con los PDFs de fondo y los combinados.;
+                                 FRA=Imprime le PDF gÇnÇrÇ, y compris le PDF de fond et le PDF fusionnÇ.;
+                                 NLD=Drukt de gegenereerde PDF af, inclusief de achtergrond en samenvoeg-PDF.;
+                                 NOR=Skriver ut den genererte PDF-filen inkludert bakgrunns- og flette-PDF.;
+                                 SVE=Skriver ut den genererade PDF-filen inklusive bakgrunds- och sammanfognings-PDF.];
+                      Visible=ShowPrintPDFAction;
+                      Enabled=ActionsEnabled;
+                      Image=PrintAttachment;
+                      OnAction=VAR
+                                 ReturnReceiptHeader@1001 : Record 6660;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 ReturnReceiptHeader := Rec;
+                                 ReturnReceiptHeader.SETRECFILTER;
+                                 DocOutput.DocClientPrintPDF(ReturnReceiptHeader,ReturnReceiptHeader.FIELDNO("Language Code"),ReturnReceiptHeader.GETVIEW(FALSE),TRUE);
+                               END;
+                                }
+      { 3       ;2   ;Action    ;
+                      Name=SavePDFAction;
+                      CaptionML=[DAN=Gem PDF;
+                                 DEU=PDF speichern;
+                                 ENU=Save PDF;
+                                 ESP=Guardar PDF;
+                                 FRA=Sauvegarder PDF;
+                                 NLD=PDF Opslaan;
+                                 NOR=Lagre PDF;
+                                 SVE=Spara PDF];
+                      ToolTipML=[DAN=Gemmer den genererede PDF inklusive baggrunds og flette PDF.;
+                                 DEU=Speichert die generierte PDF inklusive Hintergrund und zusammegefÅhrter PDF Datei.;
+                                 ENU=Saves the generated PDF including the background and merge PDF.;
+                                 ESP=Guarda el PDF generado con los PDFs de fondo y los combinados.;
+                                 FRA=Enregistre le PDF gÇnÇrÇ, y compris le PDF de fond et le PDF de fusion.;
+                                 NLD=Slaat de gegenereerde PDF op, inclusief de achtergrond en samenvoeg-PDF.;
+                                 NOR=Lagrer den genererte PDF-filen inkludert bakgrunnen og flette-PDFen.;
+                                 SVE=Sparar den genererade PDF-filen inklusive bakgrunden och sammanfognings-PDF.];
+                      Enabled=ActionsEnabled;
+                      Image=Save;
+                      OnAction=VAR
+                                 ReturnReceiptHeader@1002 : Record 6660;
+                                 DocOutput@1000 : Codeunit 6175303;
+                               BEGIN
+                                 ReturnReceiptHeader := Rec;
+                                 ReturnReceiptHeader.SETRECFILTER;
+                                 DocOutput.DocSave(ReturnReceiptHeader,ReturnReceiptHeader.FIELDNO("Language Code"),ReturnReceiptHeader.GETVIEW(FALSE));
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 4   ;1   ;Field     ;
+                Name=Recipient;
+                CaptionML=[DAN=Modtager;
+                           DEU=EmpfÑnger;
+                           ENU=Recipient;
+                           ESP=Destinatario;
+                           FRA=Destinataire;
+                           NLD=Ontvanger;
+                           NOR=Mottaker;
+                           SVE=Mottagare];
+                SourceExpr=Recipient;
+                OnAssistEdit=BEGIN
+                               DocOutput.SetRecipients(Rec,"Language Code");
+                             END;
+                              }
+
+  }
+  CODE
+  {
+    VAR
+      DocOutput@1002 : Codeunit 6175303;
+      DOFunctions@1001 : Codeunit 6175299;
+      Recipient@1004 : Text;
+      ShowQueueAction@1005 : Boolean;
+      ShowPrintPDFAction@1003 : Boolean;
+      ActionsEnabled@1000 : Boolean;
+      SendActionEnabled@1006 : Boolean;
+
+    BEGIN
+    END.
+  }
+}
+

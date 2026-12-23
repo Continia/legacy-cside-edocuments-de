@@ -1,0 +1,173 @@
+OBJECT Table 6086237 CTS-CDN Document Receipt
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-12-24;
+    Time=01:00:00;
+    Version List=DNW13.70.00.25.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Dokumentkvittering;
+               DEU=Empfangsbeleg;
+               ENU=Document Receipt;
+               ESP=Recibo de documento;
+               FIN=Asiakirjan kuitti;
+               FRA=Reáu de document;
+               NLD=Documentontvangst;
+               NOR=Dokumentmottak;
+               PLK=Przyj©cie dokumentu;
+               SVE=Dokumentkvitto;
+               PTG=Recibo de Documento];
+  }
+  FIELDS
+  {
+    { 1   ;   ;System ID           ;Integer       ;AutoIncrement=Yes;
+                                                   CaptionML=[DAN=System-id;
+                                                              DEU=System ID;
+                                                              ENU=System ID;
+                                                              ESP=ID de sistema;
+                                                              FIN=JÑrjestelmÑn tunnus;
+                                                              FRA=ID systäme;
+                                                              NLD=Systeem-ID;
+                                                              NOR=System-ID;
+                                                              PLK=Identyfikator systemu;
+                                                              SVE=System-ID;
+                                                              PTG=ID Sistema] }
+    { 2   ;   ;Document ID         ;Integer       ;CaptionML=[DAN=Dokument-id;
+                                                              DEU=Beleg ID;
+                                                              ENU=Document ID;
+                                                              ESP=ID de documento;
+                                                              FIN=Asiakirjatunnus;
+                                                              FRA=ID document;
+                                                              NLD=Document-ID;
+                                                              NOR=Dokument-ID;
+                                                              PLK=Ident. dokumentu;
+                                                              SVE=Document-Id;
+                                                              PTG=ID Documento] }
+    { 3   ;   ;Type                ;Option        ;CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FIN=Tyyppi;
+                                                              FRA=Type;
+                                                              ITA=Tipo;
+                                                              NLD=Soort;
+                                                              NOR=Type;
+                                                              PLK=Typ;
+                                                              SVE=Typ;
+                                                              PTG=Tipo];
+                                                   OptionCaptionML=[DAN=Succes,Fejl;
+                                                                    DEU=Erfolg,Fehler;
+                                                                    ENU=Success,Error;
+                                                                    ESP=êxito,Error;
+                                                                    FIN=Menestys,Virhe;
+                                                                    FRA=Succäs,Erreur;
+                                                                    NLD=Succes,Fout;
+                                                                    NOR=Suksess,feil;
+                                                                    PLK=Success,Error;
+                                                                    SVE=Lyckad,Fel;
+                                                                    PTG=Sucesso,Erro];
+                                                   OptionString=Success,Error }
+    { 4   ;   ;Error Code          ;Code20        ;CaptionML=[DAN=Fejlkode;
+                                                              DEU=Fehlercode;
+                                                              ENU=Error Code;
+                                                              ESP=C¢digo de error;
+                                                              FIN=Virhekoodi;
+                                                              FRA=Code erreur;
+                                                              NLD=Foutcode;
+                                                              NOR=Feil kode;
+                                                              PLK=Kod bà©du;
+                                                              SVE=Felkod;
+                                                              PTG=C¢d. Erro] }
+    { 5   ;   ;Error Message       ;Text250       ;CaptionML=[DAN=Fejlmeddelelse;
+                                                              DEU=Fehlermeldung;
+                                                              ENU=Error Message;
+                                                              ESP=Mensaje de error;
+                                                              FIN=Virhesanoma;
+                                                              FRA=Message erreur;
+                                                              NLD=Foutbericht;
+                                                              NOR=Feilmelding;
+                                                              PLK=Komunikat o bà©dzie;
+                                                              SVE=Felmeddelande;
+                                                              PTG=Mensagem de erro] }
+    { 10  ;   ;XML File            ;BLOB          ;CaptionML=[DAN=XML-fil;
+                                                              DEU=XML-Datei;
+                                                              ENU=XML File;
+                                                              ESP=Archivo XML;
+                                                              FIN=XML-tiedosto;
+                                                              FRA=Fichier XML;
+                                                              NLD=XML Bestand;
+                                                              NOR=XML-fil;
+                                                              PLK=Plik XML;
+                                                              SVE=XML-fil;
+                                                              PTG=Ficheiro XML] }
+    { 20  ;   ;CDN GUID            ;GUID          ;CaptionML=[DAN=CDN GUID;
+                                                              DEU=CDN-GUID;
+                                                              ENU=CDN GUID;
+                                                              ESP=CDN GUID;
+                                                              FIN=CDN GUID;
+                                                              FRA=GUID CDN;
+                                                              NLD=CDN-GUID;
+                                                              NOR=CDN GUID;
+                                                              PLK=CDN GUID;
+                                                              SVE=CDN GUID;
+                                                              PTG=GUID CDN] }
+    { 21  ;   ;Created             ;DateTime      ;CaptionML=[DAN=Oprettet dato/klokkeslët;
+                                                              DEU=Erstellt;
+                                                              ENU=Created Date-Time;
+                                                              ESP=Fecha/hora de creaci¢n;
+                                                              FIN=LuontipÑivÑmÑÑrÑ ja -aika;
+                                                              FRA=Date-Heure crÇation;
+                                                              NLD=Datum/Tijd aangemaakt;
+                                                              NOR=Opprettet dato/klokkeslett;
+                                                              PLK=Utworzono dzie‰-godzina;
+                                                              SVE=Skapat datum/tid;
+                                                              PTG=Data/Hora Criaá∆o] }
+  }
+  KEYS
+  {
+    {    ;System ID                               ;Clustered=Yes }
+    {    ;CDN GUID                                 }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE GetGUIDAsText@35() : Text[36];
+    BEGIN
+      // [External]
+      EXIT(DELCHR(Rec."CDN GUID",'<>','{}'))
+    END;
+
+    PROCEDURE OpenXmlFile@1();
+    VAR
+      CDNFileMgt@1000 : Codeunit 6086238;
+      TempBlob@1001 : TEMPORARY Record 6192868;
+      Success@1002 : Boolean;
+    BEGIN
+      TempBlob.INIT;
+      Rec.CALCFIELDS("XML File");
+      TempBlob.Blob := Rec."XML File";
+      CDNFileMgt.SaveFileWithDialog(TempBlob,GetGUIDAsText + '.xml','Download','File (*.xml)|*.xml',Success);
+    END;
+
+    PROCEDURE FindReceiptsByDocumentCDNGuid@2(CDNGuid@1000 : GUID);
+    VAR
+      Document@1001 : Record 6086229;
+    BEGIN
+      RESET;
+      IF NOT Document.FindDocumentByGUID(CDNGuid) THEN
+        SETRANGE("System ID",0)
+      ELSE
+        SETRANGE("Document ID",Document."System ID");
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

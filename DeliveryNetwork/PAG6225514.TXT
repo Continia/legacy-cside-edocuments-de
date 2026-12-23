@@ -1,0 +1,61 @@
+OBJECT Page 6225514 CTS-CDN eBilling Response SubP
+{
+  OBJECT-PROPERTIES
+  {
+    Date=16-09-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=eFakturering svar;
+               DEU=eAbrechnungsantwort;
+               ENU=eBilling Response;
+               ESP=Respuesta eFacturaci¢n;
+               FIN=eLaskutuksen Vastaus;
+               FRA=R‚ponse e-Facturation;
+               NLD=eFacturatie Respons;
+               NOR=eHandelssvar;
+               PLK=Odpowied« na e-fakturowanie;
+               SVE=eFakturasvar;
+               PTG=Resposta de eFatura‡Æo];
+    SourceTable=Table6225516;
+    PageType=ListPart;
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="Issue Date" }
+
+    { 4   ;2   ;Field     ;
+                Name=Response Code;
+                SourceExpr="Response CodeList Code";
+                OnDrillDown=VAR
+                              eBillingRespHeader@1000 : Record 6225516;
+                            BEGIN
+                              // eBillingRespHeader.FILTERGROUP(2);
+                              // eBillingRespHeader.SETRANGE("No.","No.");
+                              // eBillingRespHeader.SETRANGE(Type,Type);
+                              // PAGE.RUN(PAGE::"CTS-CDN eBilling Response Card",eBillingRespHeader);
+                            END;
+                             }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Document Status" }
+
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

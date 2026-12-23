@@ -1,0 +1,329 @@
+OBJECT Table 6175326 CDO Automatic Period Statement
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-09-24;
+    Time=09:40:47;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Automatisk Periodeopg›relse;
+               DEU=Automatischer periodischer Kontoauszug;
+               ENU=Automatic Period Statement;
+               ESP=Extracto autom tico periodo;
+               FRA=Relev‚ automatique de p‚riode;
+               NLD=Automatisch Periodiek Afschrift];
+    LookupPageID=Page6175447;
+    DrillDownPageID=Page6175447;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code10        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode];
+                                                   NotBlank=Yes }
+    { 10  ;   ;Send statement if   ;Option        ;CaptionML=[DAN=Send kontoudtog hvis;
+                                                              DEU=Kontoauszug senden bei;
+                                                              ENU=Send statement if;
+                                                              ESP=Enviar extracto si;
+                                                              FRA=Envoyer relev‚ si;
+                                                              NLD=Verstuur afschrift als;
+                                                              NOR=Send kontoutdrag hvis;
+                                                              SVE=Skicka kontoutdrag om];
+                                                   OptionCaptionML=[DAN=Poster i perioden,Saldo,Forfaldensaldo,Poster i perioden eller saldo,Poster i perioden eller forfaldensaldo;
+                                                                    DEU=Posten in Periode,Saldo,F„lliger Saldo,Posten in Periode oder Saldo,Posten in Periode oder f„lliger Saldo;
+                                                                    ENU=Entries in period,Balance,Balance Due,Entries in period or Balance,Entries in period or Balance Due;
+                                                                    ESP=Movs. en periodo,Saldo,Saldo vencido,Movs. en periodo o Saldo,Movs. en periodo o Saldo vencido;
+                                                                    FRA=Ecritures dans p‚riode,Solde,Solde ‚chu,Ecritures dans p‚riode ou Solde,Ecritures dans la p‚riode ou Solde ‚chu;
+                                                                    NLD=Posten in periode,Saldo,Saldo vervallen,Posten in periode of saldo,Posten in periode of saldo vervallen;
+                                                                    NOR=Poster i periode,Saldo,Forfalt saldo,Poster i periode eller saldo,Poster i periode eller forfalt saldo;
+                                                                    SVE=Transaktioner i perioden,Saldo,F”rfallet saldo,Transaktioner i perioden eller Saldo,Transaktioner i perioden eller F”rfallet saldo];
+                                                   OptionString=Entries in period,Balance,Balance due,Entries in period or balance,Entries in period or balance due }
+    { 14  ;   ;Period Start Date Type;Option      ;CaptionML=[DAN=Periode Startdato Type;
+                                                              DEU=Periodenstartdatum Art;
+                                                              ENU=Period Start Date Type;
+                                                              ESP=Tipo Fecha de Inicio del Per¡odo;
+                                                              FRA=Type de date de d‚but de p‚riode;
+                                                              NLD=Periode Startdatum Type];
+                                                   OptionString=Date formula,,,First open entry Date }
+    { 16  ;   ;Period End Date Type;Option        ;CaptionML=[DAN=Periode Slutdato Type;
+                                                              DEU=Periodenenddatum Art;
+                                                              ENU=Period End Date Type;
+                                                              ESP=Tipo Fecha de Finalizaci¢n del Per¡odo;
+                                                              FRA=Type de date de fin de p‚riode;
+                                                              NLD=Periode Einddatum Type];
+                                                   OptionString=Date formula,,,Last entry date,,,Last open entry date,,,,Last bank posting date }
+    { 20  ;   ;Period Date Formula ;DateFormula   ;CaptionML=[DAN=Periode datoformel;
+                                                              DEU=Periode Datumsformel;
+                                                              ENU=Period Date Formula;
+                                                              ESP=F¢rmula fecha periodo;
+                                                              FRA=Formule p‚riode de date;
+                                                              NLD=Periodedatumformule;
+                                                              NOR=Periode datoformel;
+                                                              SVE=Period datumformel] }
+    { 21  ;   ;Period start day of month;Integer  ;CaptionML=[DAN=Periode start dag i m†neden;
+                                                              DEU=Tag des Periodenbeginns im Monat;
+                                                              ENU=Period start day of month;
+                                                              ESP=D¡a del mes de inicio del per¡odo;
+                                                              FRA=P‚riode jour de d‚but du mois;
+                                                              NLD=Periode startdag van de maand];
+                                                   MinValue=0;
+                                                   MaxValue=31;
+                                                   BlankZero=Yes }
+    { 22  ;   ;Sending interval    ;DateFormula   ;CaptionML=[DAN=Afsendelsesinterval;
+                                                              DEU=Sendeintervall;
+                                                              ENU=Sending interval;
+                                                              ESP=Intervalo de env¡os;
+                                                              FRA=Intervalle d'envoi;
+                                                              NLD=Verzendinterval] }
+    { 23  ;   ;Sending interval start day;Integer ;CaptionML=[DAN=Sende tidsinterval startdag for m†neden;
+                                                              DEU=Sendeintervall Starttag im Monat;
+                                                              ENU=Sending interval start day of month;
+                                                              ESP=D¡a del mes de inicio del intervalo de env¡os;
+                                                              FRA=Intervalle d'envoi du jour de d‚but du mois;
+                                                              NLD=Verzend interval startdag van de maand];
+                                                   MinValue=0;
+                                                   MaxValue=31;
+                                                   BlankZero=Yes }
+    { 25  ;   ;Sending interval Weekday;Option    ;CaptionML=[DAN=Afsendelsesinterval ugedag;
+                                                              DEU=Sendeintervall Wochentag;
+                                                              ENU=Sending interval Weekday;
+                                                              ESP=D¡a de la semana de intervalo de env¡os;
+                                                              FRA=Intervalle d'envoi du jour de la semaine;
+                                                              NLD=Verzend interval Weekdag];
+                                                   OptionString=[ ,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday] }
+    { 30  ;   ;Do not send if neg. balance;Boolean;CaptionML=[DAN=Send ikke hvis negativ saldo;
+                                                              DEU=Nicht senden bei neg. Saldo;
+                                                              ENU=Do not send if negative balance;
+                                                              ESP=No enviar si el saldo es negativo;
+                                                              FRA=Ne pas envoyer si solde n‚gatif;
+                                                              NLD=Niet verzenden als saldo negatief;
+                                                              NOR=Ikke send hvis negativ saldo;
+                                                              SVE=Skicka inte vid negativ saldo] }
+    { 34  ;   ;Change to manual on Fin.Chr.M.;Boolean;
+                                                   CaptionML=[DAN=Skift til manuel ved rentenota;
+                                                              DEU=Zinsrechnungen manuell verarbeiten;
+                                                              ENU=Change to manual on Finance Charge Memo;
+                                                              ESP=Cambiar a manual en el doc. inter‚s;
+                                                              FRA=Changer vers manuellement sur Factures d'Int‚rˆts;
+                                                              NLD=Wijzig naar handmatig op rentefactuur;
+                                                              NOR=Endre til manuell ved rentenota;
+                                                              SVE=Žndra till manuell vid r„ntefaktura] }
+    { 36  ;   ;Change to manual on Reminder;Boolean;
+                                                   CaptionML=[DAN=Skift til manuel ved rykker;
+                                                              DEU=Mahnungen manuell verarbeiten;
+                                                              ENU=Change to manual on Reminder;
+                                                              ESP=Cambiar a manual en recordatorio;
+                                                              FRA=Changer vers Manuellement sur Rappel;
+                                                              NLD=Wijzig naar handmatig op herinnering;
+                                                              NOR=Endre til manuell ved purring;
+                                                              SVE=Žndra till manuell vid p†minnelse] }
+    { 40  ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=Email Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode] }
+    { 42  ;   ;Output              ;Option        ;CaptionML=[DAN=H†ndtering;
+                                                              DEU=Ausgabe;
+                                                              ENU=Output;
+                                                              ESP=Salida;
+                                                              FRA=Output;
+                                                              NLD=Uitvoer;
+                                                              NOR=H†ndtering;
+                                                              SVE=Hantering];
+                                                   OptionCaptionML=[DAN=Kladde,Email;
+                                                                    DEU=Journal,E-Mail;
+                                                                    ENU=Journal,Email;
+                                                                    ESP=Diario,Correo electr¢nico;
+                                                                    FRA=Journal,E-mail;
+                                                                    NLD=Dagboek,E-mail];
+                                                   OptionString=Journal,E-Mail }
+    { 60  ;   ;Request Page (Xml)  ;BLOB          ;CaptionML=[DAN=Anfordring (XML);
+                                                              DEU=Request Page (xml);
+                                                              ENU=Request Page (Xml);
+                                                              ESP=P gina de petici¢n (xml);
+                                                              FRA=Page de demande (XML);
+                                                              NLD=Opstartscherm (xml)] }
+  }
+  KEYS
+  {
+    {    ;Code                                    ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+    { 1   ;DropDown            ;Code                                     }
+  }
+  CODE
+  {
+
+    PROCEDURE GetDescription@1() : Text;
+    BEGIN
+      IF ("Sending interval Weekday" > "Sending interval Weekday"::" ") AND ("Sending interval start day" > 0) THEN
+         EXIT(STRSUBSTNO('Send Statement on the first %1 on or after the %2 day of the month, every %3 if customer has %4, %5',"Sending interval Weekday","Sending interval start day","Sending interval", "Send statement if",GetPeriodDescription(0D)))
+      ELSE
+        IF "Sending interval Weekday" > "Sending interval Weekday"::" " THEN
+          EXIT(STRSUBSTNO('Send Statement on %1 every %2 if customer has %3, %4',"Sending interval Weekday","Sending interval", "Send statement if",GetPeriodDescription(0D)))
+        ELSE
+          IF "Sending interval start day" > 0 THEN
+            EXIT(STRSUBSTNO('Send Statement on day %1 every %2 if customer has %3, %4',"Sending interval start day","Sending interval", "Send statement if",GetPeriodDescription(0D)))
+          ELSE
+            EXIT(STRSUBSTNO('Send Statement every %1 if customer has %2, %3',"Sending interval", "Send statement if",GetPeriodDescription(0D)));
+    END;
+
+    PROCEDURE GetPeriodDescription@2(SendingDate@1000 : Date) : Text;
+    VAR
+      StartDate@1001 : Date;
+      EndDate@1002 : Date;
+    BEGIN
+      CASE "Period Start Date Type" OF
+        "Period Start Date Type"::"Date formula":
+          IF SendingDate = 0D THEN
+            EXIT(STRSUBSTNO('Period: %1',"Period Date Formula"))
+          ELSE BEGIN
+            GetPeriodDates(StartDate,EndDate,SendingDate,'');
+            EXIT(STRSUBSTNO('Period: %1 - %2',StartDate ,EndDate));
+          END;
+        "Period Start Date Type"::"First open entry Date":
+          EXIT(STRSUBSTNO('Period: %1 until %2',"Period Start Date Type","Period End Date Type"));
+      END;
+    END;
+
+    PROCEDURE GetPeriodDates@4(VAR StartDate@1000 : Date;VAR EndDate@1001 : Date;SendingDate@1002 : Date;CustomerNo@1005 : Code[20]);
+    VAR
+      BankAccountLedgerEntry@1006 : Record 271;
+      CustLedgerEntry@1004 : Record 21;
+      CurrDate@1003 : Date;
+    BEGIN
+      IF SendingDate = 0D THEN
+        EXIT;
+
+      CASE "Period End Date Type" OF
+        "Period End Date Type"::"Date formula":
+          BEGIN
+            TESTFIELD("Period Start Date Type","Period Start Date Type"::"Date formula");
+            TESTFIELD("Period Date Formula");
+          END;
+        "Period End Date Type"::"Last bank posting date":
+          BEGIN
+            CustLedgerEntry.SETCURRENTKEY("Customer No.","Posting Date");
+            CustLedgerEntry.SETRANGE("Customer No.",CustomerNo);
+            CustLedgerEntry.SETRANGE("Bal. Account Type",CustLedgerEntry."Bal. Account Type"::"Bank Account");
+            CustLedgerEntry.SETFILTER("Bal. Account No.",'<>%1','');
+            IF CustLedgerEntry.FINDLAST THEN BEGIN
+              BankAccountLedgerEntry.SETCURRENTKEY("Bank Account No.","Posting Date");
+              BankAccountLedgerEntry.SETRANGE("Bank Account No.",CustLedgerEntry."Bal. Account No.");
+              IF BankAccountLedgerEntry.FINDLAST() THEN
+                EndDate := BankAccountLedgerEntry."Posting Date";
+            END;
+          END;
+        "Period End Date Type"::"Last entry date":
+          BEGIN
+            CustLedgerEntry.SETCURRENTKEY("Customer No.","Posting Date");
+            CustLedgerEntry.SETRANGE("Customer No.",CustomerNo);
+            IF CustLedgerEntry.FINDLAST() THEN
+              EndDate := CustLedgerEntry."Posting Date";
+          END;
+        "Period End Date Type"::"Last open entry date":
+          BEGIN
+            CustLedgerEntry.SETCURRENTKEY("Customer No.","Posting Date");
+            CustLedgerEntry.SETRANGE("Customer No.",CustomerNo);
+            CustLedgerEntry.SETRANGE(Open,TRUE);
+            IF CustLedgerEntry.FINDLAST() THEN
+              EndDate := CustLedgerEntry."Posting Date";
+          END;
+      END;
+
+      CASE "Period Start Date Type" OF
+        "Period Start Date Type"::"Date formula":
+          BEGIN
+            TESTFIELD("Period End Date Type","Period End Date Type"::"Date formula");
+            TESTFIELD("Period Date Formula");
+            GetCalcPeriodDates(StartDate,EndDate,SendingDate);
+          END;
+        "Period Start Date Type"::"First open entry Date":
+          BEGIN
+            CustLedgerEntry.SETCURRENTKEY("Customer No.","Posting Date");
+            CustLedgerEntry.SETRANGE("Customer No.",CustomerNo);
+            CustLedgerEntry.SETRANGE(Open,TRUE);
+            IF CustLedgerEntry.FINDFIRST() THEN
+              StartDate := CustLedgerEntry."Posting Date";
+          END;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetCalcPeriodDates@5(VAR StartDate@1000 : Date;VAR EndDate@1001 : Date;SendingDate@1002 : Date);
+    VAR
+      CurrDate@1003 : Date;
+    BEGIN
+      IF SendingDate = 0D THEN
+        EXIT;
+
+      IF FORMAT("Period Date Formula") = '' THEN
+        EXIT;
+
+      EndDate := SendingDate;
+
+      IF "Period start day of month" > 0 THEN
+        CurrDate := DMY2DATE("Period start day of month",DATE2DMY(EndDate,2),DATE2DMY(EndDate,3))
+      ELSE
+        CurrDate := EndDate;
+      WHILE CALCDATE("Period Date Formula",CurrDate) > EndDate DO
+        IF "Period start day of month" > 0 THEN
+          CurrDate := DMY2DATE("Period start day of month",DATE2DMY(CurrDate - 1,2),DATE2DMY(CurrDate - 1,3))
+        ELSE
+        CurrDate -= 1;
+      StartDate := CurrDate;
+
+      IF "Period start day of month" > 0 THEN
+        EndDate := CALCDATE("Period Date Formula",StartDate) - 1
+      ELSE
+        EndDate -= 1;
+    END;
+
+    PROCEDURE NextSendingDate@3(CurrDate@1000 : Date) ReturnDate : Date;
+    VAR
+      MonthNo@1001 : Integer;
+      Year@1002 : Integer;
+      i@1003 : Integer;
+    BEGIN
+      ReturnDate := CurrDate;
+      IF "Sending interval start day" > 0 THEN BEGIN
+        IF DATE2DMY(ReturnDate,1) >= "Sending interval start day" THEN BEGIN
+          MonthNo := DATE2DMY(ReturnDate,2) + 1;
+          Year := DATE2DMY(ReturnDate,3);
+          IF MonthNo > 12 THEN BEGIN
+            MonthNo := 1;
+            Year += 1;
+          END;
+          ReturnDate := DMY2DATE("Sending interval start day",MonthNo,Year);
+        END;
+
+        WHILE (ReturnDate < CurrDate) AND (i < 1000) DO BEGIN
+          i += 1;
+          ReturnDate := CALCDATE("Sending interval",ReturnDate);
+        END;
+        IF DATE2DMY(ReturnDate,1) <> "Sending interval start day" THEN
+          ReturnDate := DMY2DATE("Sending interval start day",DATE2DMY(ReturnDate,2),DATE2DMY(ReturnDate,3));
+      END ELSE BEGIN
+        ReturnDate := CALCDATE("Sending interval",CurrDate);
+      END;
+
+      IF "Sending interval Weekday" > "Sending interval Weekday"::" " THEN BEGIN
+        WHILE DATE2DWY(ReturnDate,1) <> "Sending interval Weekday" DO
+          ReturnDate += 1;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

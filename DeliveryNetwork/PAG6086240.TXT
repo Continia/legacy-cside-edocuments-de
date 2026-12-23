@@ -1,0 +1,152 @@
+OBJECT Page 6086240 CTS-CDN Outgo. Doc. Activities
+{
+  OBJECT-PROPERTIES
+  {
+    Date=13-12-23;
+    Time=01:00:00;
+    Version List=DNW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Continia Delivery Network;
+               DEU=Continia Delivery Network;
+               ENU=Continia Delivery Network;
+               ESP=Continia Delivery Network;
+               FIN=Continia Delivery Network;
+               FRA=Continia Delivery Network;
+               NLD=Continia Delivery Network;
+               NOR=Continia Delivery Network;
+               PLK=Continia Delivery Network;
+               SVE=Continia Delivery Network;
+               PTG=Continia Delivery Network];
+    SourceTable=Table6086240;
+    PageType=CardPart;
+    SourceTableTemporary=Yes;
+    RefreshOnActivate=Yes;
+    OnOpenPage=BEGIN
+                 RESET;
+                 IF NOT GET THEN BEGIN
+                   INIT;
+                   INSERT;
+                 END;
+
+                 SETFILTER("Last Week DateTime Filter",'%1..%2',CREATEDATETIME(CALCDATE('<-1W>',TODAY),TIME),CURRENTDATETIME);
+
+                 IF Failed = 0 THEN
+                   FailedColor := 'Favorable'
+                 ELSE
+                   FailedColor := 'Unfavorable';
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;    ;Container ;
+                Name=Content;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=OutgoingNetworkDocuments;
+                CaptionML=[DAN=UdgÜende netvërksdokumenter;
+                           DEU=Gesendete Netzwerkdokumente;
+                           ENU=Outgoing Network Documents;
+                           ESP=Documentos de red salientes;
+                           FIN=LÑhtevÑt verkkoasiakirjat;
+                           FRA=Documents rÇseau sortants;
+                           NLD=Uitgaande Netwerkdocument;
+                           NOR=UtgÜende Nettverksdokument;
+                           PLK=Wychodz•ce dokumenty sieciowe;
+                           SVE=UtgÜende NÑtverksdokument;
+                           PTG=Documentos de rede de sa°da];
+                GroupType=CueGroup }
+
+    { 3   ;2   ;Field     ;
+                CaptionML=[DAN=Under behandling;
+                           DEU=In Bearbeitung;
+                           ENU=In Process;
+                           ESP=En proceso;
+                           FIN=Tyîn Alla;
+                           FRA=En cours;
+                           NLD=In verwerking;
+                           NOR=I arbeid;
+                           PLK=Przetwarzanie;
+                           SVE=PÜgÜende;
+                           PTG=Em Execuá∆o];
+                ToolTipML=[DAN=Angiver de dokumenter, der er i gang med at blive valideret og sendt.;
+                           DEU=Gibt die Dokumente an, die gerade validiert und gesendet werden.;
+                           ENU=Specifies the documents that are in process of being validated and sent.;
+                           ESP=Especifica los documentos que se encuentran en proceso de validaci¢n y env°o.;
+                           FIN=MÑÑrittÑÑ asiakirjat, joita tarkistetaan ja lÑhetetÑÑn.;
+                           FRA=SpÇcifie les documents en cours de validation et d'envoi.;
+                           NLD=Specificeert de documenten die momenteel worden gevalideerd en verzonden.;
+                           NOR=Spesifiserer dokumentene som er i ferd med Ü bli validert og sendt.;
+                           PLK=Okreòla dokumenty, kt¢re s• w trakcie sprawdzania i wysyàania.;
+                           SVE=Anger de dokument som hÜller pÜ att valideras och skickas.;
+                           PTG=Especifica os documentos que est∆o em processo de validaá∆o e envio.];
+                SourceExpr="In Process";
+                DrillDownPageID=CTS-CDN Outgoing Document List }
+
+    { 4   ;2   ;Field     ;
+                CaptionML=[DAN=Mislykket;
+                           DEU=Fehlgeschlagen;
+                           ENU=Failed;
+                           ESP=Fallo;
+                           FIN=EpÑonnistui;
+                           FRA=êchouÇ;
+                           NLD=Mislukt;
+                           NOR=Mislykket;
+                           PLK=Niepowodzenie;
+                           SVE=Misslyckades;
+                           PTG=Falha];
+                ToolTipML=[DAN=Angiver de dokumenter, der fik fejl ved validering.;
+                           DEU=Gibt die Dokumente an, deren Validierung fehlgeschlagen ist.;
+                           ENU=Specifies the documents that failed validation.;
+                           ESP=Especifica los documentos que no superaron la validaci¢n.;
+                           FIN=MÑÑrittÑÑ asiakirjat, joiden tarkistus epÑonnistui.;
+                           FRA=SpÇcifie les documents dont la validation a ÇchouÇ.;
+                           NLD=Specificeert de documenten waarvan de validatie is mislukt.;
+                           NOR=Spesifiserer dokumentene som mislyktes i valideringen.;
+                           PLK=Okreòla dokumenty, kt¢re nie przeszày weryfikacji.;
+                           SVE=Anger de dokument som misslyckades med valideringen.;
+                           PTG=Especifica os documentos cuja validaá∆o falhou.];
+                SourceExpr=Failed;
+                DrillDownPageID=CTS-CDN Outgoing Document List;
+                StyleExpr=FailedColor }
+
+    { 5   ;2   ;Field     ;
+                CaptionML=[DAN=Sent sidste uge;
+                           DEU=Gesendet letzte Woche;
+                           ENU=Sent Last Week;
+                           ESP=Enviados la semana pasada;
+                           FIN=LÑhetetty Viime Viikolla;
+                           FRA=EnvoyÇ semaine derniäre;
+                           NLD=Vorige week verzonden;
+                           NOR=Sendt forrige uke;
+                           PLK=Wysàano w zeszàym tygodniu;
+                           SVE=Skickat fîrra veckan;
+                           PTG=Enviado na semana passada];
+                ToolTipML=[DAN=Angiver de dokumenter, der er blevet sendt i den sidste uge.;
+                           DEU=Gibt die Dokumente an, die in der letzten Woche gesendet wurden.;
+                           ENU=Specifies the documents that have been sent in the last week.;
+                           ESP=Especifica los documentos que se han enviado en la £ltima semana.;
+                           FIN=MÑÑrittÑÑ asiakirjat, jotka on lÑhetetty viimeisen viikon aikana.;
+                           FRA=SpÇcifie les documents qui ont ÇtÇ envoyÇs la semaine derniäre.;
+                           NLD=Specificeert de documenten die de afgelopen week zijn verzonden.;
+                           NOR=Spesifiserer dokumentene som er sendt den siste uken.;
+                           PLK=Okreòla dokumenty, kt¢re zostaày wysàane w ostatnim tygodniu.;
+                           SVE=Anger de dokument som har skickats den senaste veckan.;
+                           PTG=Especifica os documentos enviados na £ltima semana.];
+                SourceExpr="Sent Last Week";
+                DrillDownPageID=CTS-CDN Outgoing Document List }
+
+  }
+  CODE
+  {
+    VAR
+      FailedColor@1000 : Text;
+
+    BEGIN
+    END.
+  }
+}
+

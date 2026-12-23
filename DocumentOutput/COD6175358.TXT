@@ -1,0 +1,153 @@
+OBJECT Codeunit 6175358 CDO Create Sales Source Docs.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=12-03-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.24.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    [EventSubscriber(Codeunit,80,OnAfterFinalizePostingOnBeforeCommit,"",Skip,Skip)]
+    LOCAL PROCEDURE OnAfterFinalizePostingOnBeforeCommit@1(VAR SalesHeader@1007 : Record 36;VAR SalesShipmentHeader@1006 : Record 110;VAR SalesInvoiceHeader@1005 : Record 112;VAR SalesCrMemoHeader@1004 : Record 114;VAR ReturnReceiptHeader@1003 : Record 6660;VAR GenJnlPostLine@1002 : Codeunit 12;CommitIsSuppressed@1001 : Boolean;PreviewMode@1000 : Boolean);
+    VAR
+      DOSetup@1008 : Record 6175281;
+    BEGIN
+      IF PreviewMode THEN
+        EXIT;
+
+      IF CommitIsSuppressed THEN
+        EXIT;
+
+      IF NOT DOSetup.GET() THEN
+        EXIT;
+
+      IF NOT DOSetup."Create Sales Source Documents" THEN
+        EXIT;
+
+      IF SalesInvoiceHeader."No." <> '' THEN
+        CreateSalesInvoiceSourceDocument(SalesInvoiceHeader);
+
+      IF SalesCrMemoHeader."No." <> '' THEN
+        CreateSalesCrMemoSourceDocument(SalesCrMemoHeader);
+    END;
+
+    LOCAL PROCEDURE CreateSalesInvoiceSourceDocument@5(VAR SalesInvoiceHeader@1003 : Record 112);
+    VAR
+      ReportSelection@1000 : Record 77;
+      RecordFilter@1001 : RecordRef;
+    BEGIN
+      SalesInvoiceHeader.SETRECFILTER();
+      RecordFilter.GETTABLE(SalesInvoiceHeader);
+      CreateWithReportSelection(RecordFilter,ReportSelection.Usage::"S.Invoice",'C'+ SalesInvoiceHeader."Bill-to Customer No.",SalesInvoiceHeader."No.",SalesInvoiceHeader."Posting Date");
+    END;
+
+    LOCAL PROCEDURE CreateSalesCrMemoSourceDocument@10(VAR SalesCrMemoHeader@1003 : Record 114);
+    VAR
+      ReportSelection@1000 : Record 77;
+      RecordFilter@1001 : RecordRef;
+    BEGIN
+      SalesCrMemoHeader.SETRECFILTER();
+      RecordFilter.GETTABLE(SalesCrMemoHeader);
+      CreateWithReportSelection(RecordFilter,ReportSelection.Usage::"S.Invoice",'C'+ SalesCrMemoHeader."Bill-to Customer No.",SalesCrMemoHeader."No.",SalesCrMemoHeader."Posting Date");
+    END;
+
+    LOCAL PROCEDURE CreateWithReportSelection@4(RecordFilter@1003 : RecordRef;ReportSelectionUsage@1000 : Integer;CustomerVendorNo@1008 : Code[21];DocumentNo@1009 : Code[10];PostingDate@1011 : Date);
+    VAR
+      ReportSelection@1007 : Record 77;
+      IncomingDocument@1010 : Record 130;
+      IncomingDocumentAttachment@1005 : Record 133;
+      ImportAttachmentIncDoc@1004 : Codeunit 134;
+      WriteStream@1002 : OutStream;
+      FileName@1001 : Text;
+      DummyRecordID@1006 : RecordID;
+    BEGIN
+      ReportSelection.SETRANGE(Usage,ReportSelectionUsage);
+      ReportSelection.SETFILTER("Report ID",'>0');
+      IF ReportSelection.FINDSET() THEN
+        REPEAT
+          CLEAR(IncomingDocumentAttachment.Content);
+          IncomingDocumentAttachment.Content.CREATEOUTSTREAM(WriteStream);
+
+          CreatePDF(WriteStream,ReportSelection.Usage,ReportSelection."Report ID",RecordFilter,CustomerVendorNo);
+          IF IncomingDocumentAttachment.Content.HASVALUE THEN BEGIN
+            FileName := STRSUBSTNO('Digital Document %1',DocumentNo);
+            CreateIncomingDocument(IncomingDocumentAttachment,IncomingDocument,RecordFilter,PostingDate,DocumentNo,FileName);
+            CreateIncomingDocumentAttachment(IncomingDocumentAttachment,IncomingDocument,FileName);
+          END;
+        UNTIL ReportSelection.NEXT() = 0
+    END;
+
+    LOCAL PROCEDURE CreatePDF@3(WriteStream@1001 : OutStream;ReportSelectionUsage@1008 : Integer;ReportID@1006 : Integer;RecordFilter@1002 : RecordRef;CustomerVendorNo@1010 : Code[21]);
+    VAR
+      ReportLayoutSelection@1009 : Record 9651;
+      ReportLayoutMangement@1005 : Codeunit 6175284;
+      ReportLayout@1004 : Text;
+      ResetLayout@1003 : Boolean;
+      ReportCreated@1000 : Boolean;
+    BEGIN
+      ReportLayout := ReportLayoutMangement.GetCustomReportLayout(ReportID,CustomerVendorNo,ReportSelectionUsage);
+
+      IF ReportLayout = '' THEN
+        ReportLayoutSelection.SetTempLayoutSelected('')
+      ELSE BEGIN
+        ResetLayout := TRUE;
+        ReportLayoutSelection.SetTempLayoutSelected(ReportLayout);
+      END;
+
+      ReportCreated := REPORT.SAVEAS(ReportID,'',REPORTFORMAT::Pdf,WriteStream,RecordFilter);
+
+      IF ResetLayout THEN
+        ReportLayoutSelection.SetTempLayoutSelected('');
+    END;
+
+    LOCAL PROCEDURE CreateIncomingDocument@24(VAR IncomingDocumentAttachment@1009 : Record 133;VAR IncomingDocument@1001 : Record 130;VAR RecordFilter@1005 : RecordRef;PostingDate@1000 : Date;DocNo@1002 : Code[20];Description@1004 : Text[100]);
+    VAR
+      RelatedRecord@1003 : Variant;
+    BEGIN
+      CLEAR(IncomingDocument);
+      IncomingDocument.INIT;
+      CASE RecordFilter.NUMBER OF
+        DATABASE::"Sales Invoice Header":
+          IncomingDocument."Document Type" := IncomingDocument."Document Type"::"Sales Invoice";
+        DATABASE::"Sales Cr.Memo Header":
+          IncomingDocument."Document Type" := IncomingDocument."Document Type"::"Sales Credit Memo";
+      END;
+      IncomingDocument."Document No." := DocNo;
+      IncomingDocument."Posting Date" := PostingDate;
+      IncomingDocument."Posted Date-Time" := CURRENTDATETIME;
+      IncomingDocument."Related Record ID" := RecordFilter.RECORDID;
+      IncomingDocument.Posted := TRUE;
+      IncomingDocument.Status := IncomingDocument.Status::Posted;
+      IncomingDocument.Processed := TRUE;
+      IncomingDocument.Released := TRUE;
+      IncomingDocument."Released Date-Time" := CURRENTDATETIME;
+      IncomingDocument."Released By User ID" := USERSECURITYID;
+      IncomingDocument.Description := Description;
+      IncomingDocument.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE CreateIncomingDocumentAttachment@12(VAR IncomingDocumentAttachment@1000 : Record 133;VAR IncomingDocument@1001 : Record 130;FileName@1002 : Text[250]);
+    BEGIN
+      IncomingDocumentAttachment."Incoming Document Entry No." := IncomingDocument."Entry No.";
+      IncomingDocumentAttachment."Line No." := 10000;
+      IncomingDocumentAttachment.VALIDATE("File Extension",'pdf');
+      IncomingDocumentAttachment.Name := FileName;
+      IncomingDocumentAttachment."Document No." := IncomingDocument."Document No.";
+      IncomingDocumentAttachment."Posting Date" := IncomingDocument."Posting Date";
+      IncomingDocumentAttachment.INSERT(TRUE);
+      IncomingDocumentAttachment.OnAttachBinaryFile();
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

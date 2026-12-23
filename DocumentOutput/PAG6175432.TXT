@@ -1,0 +1,483 @@
+OBJECT Page 6175432 CDO Move Logs
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-11-24;
+    Time=16:25:07;
+    Version List=CDOW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Flyt log;
+               DEU=Protokolle verschieben;
+               ENU=Move logs;
+               ESP=Move logs;
+               FRA=DÇplacer les journaux;
+               NLD=Logboeken verplaatsen;
+               NOR=Flytt logger;
+               SVE=Flytta loggar];
+    ApplicationArea=#All;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table2000000026;
+    DataCaptionExpr='';
+    PageType=Card;
+    UsageCategory=Administration;
+    OnInit=BEGIN
+             Rec.SETFILTER(Number, '0');
+           END;
+
+    OnOpenPage=BEGIN
+                 IsOnPrem := TRUE;
+                 // RefreshStatus() is called in 'OnAfterGetRecord'
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       RefreshStatus();
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 18      ;    ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 19      ;1   ;Action    ;
+                      Name=Start moving logs;
+                      CaptionML=[DAN=Begynd at flytte logs;
+                                 DEU=Protokolle verschieben starten;
+                                 ENU=Start moving logs;
+                                 ESP=Start moving logs;
+                                 FRA=Commencer Ö dÇplacer les journaux;
+                                 NLD=Begin met verplaatsen van de logs;
+                                 NOR=Begynn Ü flytte logger;
+                                 SVE=Bîrja flytta loggar];
+                      ToolTipML=ENU=Executes the Start moving logs action.;
+                      Promoted=Yes;
+                      Enabled=BackgroundJobExists = FALSE;
+                      PromotedIsBig=Yes;
+                      Image=Start;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=VAR
+                                 LogManagement@1002 : Codeunit 6175319;
+                                 EmailJob@1000 : Record 6175280;
+                                 JobQueueEntry@1001 : Record 472;
+                               BEGIN
+                                 IF MoveProgress = 1 THEN BEGIN // Progress is between 0 and 1. 1 = 100% = All logs have been moved
+                                     MESSAGE(STRSUBSTNO(TextNoLogsToMoveLogs, DOSetup."Log Storage Type"));
+                                     EXIT;
+                                 END;
+
+                                 // Ensure that no "Delete old log entries" e-mail job is enabled.
+                                 EmailJob.SETFILTER(Type, '%1', EmailJob.Type::"Delete old log entries");
+                                 EmailJob.SETFILTER(Enabled, '%1', TRUE);
+                                 IF (EmailJob.FINDFIRST()) THEN
+                                   ERROR(DeleteOldLogEntriesError);
+
+                                 // Check if the backgorund job already exist.
+                                 IF BackgroundJobExists THEN BEGIN
+                                   CASE BackgroundJobQueueEntry.Status OF
+                                     BackgroundJobQueueEntry.Status::Ready:
+                                       MESSAGE(TextBackgroundTaskScheduled);
+                                     BackgroundJobQueueEntry.Status::"In Process":
+                                       MESSAGE(TextBackgroundTaskRunning);
+                                     ELSE
+                                       MESSAGE(TextBackgroundTaskExists, BackgroundJobQueueEntry.Status);
+                                   END;
+
+                                   EXIT;
+                                 END;
+
+                                 IF NOT CONFIRM(TextConfirmMoveAllLogs, FALSE, DOSetup."Log Storage Type") THEN
+                                   EXIT;
+
+                                 IF PerformMovementInBackground THEN BEGIN
+                                   IF NOT TASKSCHEDULER.CANCREATETASK() THEN
+                                     ERROR(JobQueueEntryPermissionError);
+                                   IF NOT (JobQueueEntry.READPERMISSION() AND JobQueueEntry.WRITEPERMISSION()) THEN
+                                     ERROR(JobQueueEntryPermissionError);
+
+                                   JobQueueEntry.INIT();
+                                   CLEAR(JobQueueEntry.ID);
+                                   JobQueueEntry."Object Type to Run" := JobQueueEntry."Object Type to Run"::Codeunit;
+                                   JobQueueEntry."Object ID to Run" := CODEUNIT::"CDO Move Logs Task";
+                                   JobQueueEntry.Description := 'Move Document Output Logs';
+                                   CODEUNIT.RUN(CODEUNIT::"Job Queue - Enqueue", JobQueueEntry);
+                                   COMMIT();
+                                   RefreshStatus();
+                                   MESSAGE(TextBackgroundTaskCreated);
+                                   EXIT;
+                                 END;
+
+
+                                 // Not a background task -> confirm the movement
+                                 LogManagement.MoveLogs(FALSE);
+                                 CurrPage.CLOSE();
+                               END;
+                                }
+      { 4       ;1   ;Action    ;
+                      Name=UpdateStatus;
+                      CaptionML=ENU=Update status;
+                      ToolTipML=ENU=Updates the status (if move logs is running in the background).;
+                      Promoted=Yes;
+                      Visible=BackgroundJobExists = true;
+                      Enabled=BackgroundJobExists = true;
+                      PromotedIsBig=Yes;
+                      Image=Refresh;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 RefreshStatus();
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;    ;Container ;
+                ContainerType=ContentArea }
+
+    { 7   ;1   ;Group     ;
+                Name=BackgroundJobStatusGroup;
+                CaptionML=[DAN=Baggrundsjob;
+                           DEU=Hintergrundprozesse;
+                           ENU=Background job;
+                           ESP=Background job;
+                           FRA=TÉche de fond;
+                           NLD=Achtergrond taak;
+                           NOR=Bakgrunnsjobb;
+                           SVE=Bakgrundsjobb];
+                Visible=BackgroundJobExists = TRUE;
+                GroupType=Group }
+
+    { 6   ;2   ;Field     ;
+                Name=BackgroundJobExists;
+                CaptionML=[DAN=Eksisterer;
+                           DEU=Existiert;
+                           ENU=Exists;
+                           ESP=Exists;
+                           FRA=Existe;
+                           NLD=Bestaat;
+                           NOR=Eksisterer;
+                           SVE=Existerar];
+                ToolTipML=[DAN=Angiver, om der findes et baggrundsjob.;
+                           DEU=Gibt an, ob ein Hintergrundjob vorhanden ist.;
+                           ENU=Specifies if a background job exists.;
+                           ESP=Specifies if a background job exists.;
+                           FRA=SpÇcifie si une tÉche de fond existe.;
+                           NLD=Geeft aan of er een achtergrondtaak bestaat.;
+                           NOR=Angir om det finnes en bakgrunnsjobb.;
+                           SVE=Anger om det finns ett bakgrundsjobb.];
+                SourceExpr=BackgroundJobExists;
+                Enabled=FALSE;
+                Editable=FALSE }
+
+    { 5   ;2   ;Field     ;
+                Name=BackgroundJobStatus;
+                CaptionML=[DAN=Status;
+                           DEU=Status;
+                           ENU=Status;
+                           ESP=Estado;
+                           FRA=Statut;
+                           NLD=Status;
+                           NOR=Status;
+                           SVE=Status];
+                ToolTipML=[DAN=Angiver den aktuelle status for baggrundsjobbet.;
+                           DEU=Gibt den aktuellen Status des Hintergrundjobs an.;
+                           ENU=Specifies the current status of the background job.;
+                           ESP=Specifies the current status of the background job.;
+                           FRA=SpÇcifie l'Çtat actuel du travail de fond.;
+                           NLD=Specificeert de huidige status van de achtergrondtaak.;
+                           NOR=Angir gjeldende status for bakgrunnsjobben.;
+                           SVE=Anger aktuell status fîr bakgrundsjobbet.];
+                SourceExpr=BackgroundJobQueueEntry.Status;
+                Enabled=FALSE;
+                Editable=FALSE }
+
+    { 17  ;1   ;Group     ;
+                Name=Status;
+                CaptionML=[DAN=Status;
+                           DEU=Status;
+                           ENU=Status;
+                           ESP=Estado;
+                           FRA=Statut;
+                           NLD=Status;
+                           NOR=Status;
+                           SVE=Status];
+                GroupType=Group }
+
+    { 16  ;2   ;Field     ;
+                Name=SelectedStorageType;
+                CaptionML=[DAN=Valgt lagertype;
+                           DEU=AusgewÑhlte Speicheroption;
+                           ENU=Selected storage option;
+                           ESP=Selected storage option;
+                           FRA=Option de stockage sÇlectionnÇe;
+                           NLD=Geselecteerde opslagoptie;
+                           NOR=Valgt lagringsalternativ;
+                           SVE=Valt lagringsalternativ];
+                ToolTipML=[DAN=Angiver den valgte lagerindstilling fra DO Setup.;
+                           DEU=Gibt die ausgewÑhlte Speicheroption aus dem DO-Setup an;
+                           ENU=Specifies the selected storage option from DO Setup;
+                           ESP=Specifies the selected storage option from DO Setup;
+                           FRA=SpÇcifie l'option de stockage sÇlectionnÇe Ö partir de la configuration DO;
+                           NLD=Specificeert de geselecteerde opslagoptie uit DO Setup;
+                           NOR=Angir det valgte lagringsalternativet fra Document Output oppsett;
+                           SVE=Anger det valda lagringsalternativet frÜn DO instÑllningar];
+                SourceExpr=DOSetup."Log Storage Type";
+                Enabled=FALSE;
+                Editable=FALSE }
+
+    { 14  ;2   ;Field     ;
+                Name=TotalLogs;
+                CaptionML=[DAN=Loglinjer der skal behandles;
+                           DEU=Zu verarbeitende Protokolle;
+                           ENU=Logs to process;
+                           ESP=Logs to process;
+                           FRA=Journaux Ö traiter;
+                           NLD=Logs om te verwerken;
+                           NOR=Logger som skal behandles;
+                           SVE=Loggar att bearbeta];
+                ToolTipML=[DAN=Angiver det samlede antal loglinjer, der skal behandles.;
+                           DEU=Gibt die Gesamtzahl der zu verarbeitenden Protokolle an;
+                           ENU=Specifies the total number of logs to process;
+                           ESP=Specifies the total number of logs to process;
+                           FRA=SpÇcifie le nombre total de journaux Ö traiter;
+                           NLD=Hiermee wordt het totale aantal logs opgegeven;
+                           NOR=Angir det totale antallet logger som skal behandles;
+                           SVE=Anger totala antalet loggar som ska bearbetas];
+                SourceExpr=TotalLogs;
+                Enabled=FALSE;
+                Editable=FALSE }
+
+    { 15  ;2   ;Group     ;
+                Name=MigrationGroup;
+                Visible=TotalLogsMissingMigration > 0;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 13  ;3   ;Field     ;
+                Name=TotalLogsMissingMigration;
+                CaptionML=[DAN=Log mangler migrering;
+                           DEU=Protokolle mit fehlender Migration;
+                           ENU=Logs missing migration;
+                           ESP=Logs missing migration;
+                           FRA=Journaux migration manquante;
+                           NLD=Logs met ontbrekende migratie;
+                           NOR=Logger mangler migrering;
+                           SVE=Loggar saknar migrering];
+                ToolTipML=[DAN=Angiver antallet af loglinjer, der skal flyttes.;
+                           DEU=Gibt die Anzahl der Protokolle an, die migriert werden mÅssen;
+                           ENU=Specifies the number of logs that must be migrated;
+                           ESP=Specifies the number of logs that must be migrated;
+                           FRA=SpÇcifie le nombre de journaux qui doivent àtre migrÇs;
+                           NLD=Specificeert het aantal logs dat gemigreerd dient te worden;
+                           NOR=Angir antall logger som mÜ migreres;
+                           SVE=Anger antalet loggar som mÜste migreras];
+                SourceExpr=TotalLogsMissingMigration;
+                Enabled=FALSE;
+                Editable=FALSE }
+
+    { 12  ;2   ;Field     ;
+                Name=TotalLogsInDatabase;
+                CaptionML=[DAN=Log gemt i databasen;
+                           DEU=In der Datenbank gespeicherte Protokolle;
+                           ENU=Logs stored in database;
+                           ESP=Logs stored in database;
+                           FRA=Journaux stockÇs dans la base de donnÇes;
+                           NLD=Logs opgeslagen in de database;
+                           NOR=Logger lagret i databasen;
+                           SVE=Loggar lagrade i databasen];
+                ToolTipML=[DAN=Angiver antallet af loglinjer, der i õjeblikket er gemt i databasen.;
+                           DEU=Gibt die Anzahl der Protokolle an, die derzeit in der Datenbank gespeichert sind;
+                           ENU=Specifies the number of logs that is currently stored in the database;
+                           ESP=Specifies the number of logs that is currently stored in the database;
+                           FRA=SpÇcifie le nombre de journaux actuellement stockÇs dans la base de donnÇes;
+                           NLD=Specificeert het aantal logs dat momenteel in de database is opgeslagen;
+                           NOR=Angir antall logger som er lagret i databasen;
+                           SVE=Anger antalet loggar som fîr nÑrvarande Ñr lagrade i databasen];
+                SourceExpr=TotalLogsInDatabase;
+                Enabled=FALSE;
+                Editable=FALSE }
+
+    { 11  ;2   ;Field     ;
+                Name=TotalLogsInAzure;
+                CaptionML=[DAN=Log gemt i Azure;
+                           DEU=In Azure gespeicherte Protokolle;
+                           ENU=Logs stored in Azure;
+                           ESP=Logs stored in Azure;
+                           FRA=Journaux stockÇs dans Azure;
+                           NLD=Logs opgeslagen in Azure;
+                           NOR=Logger lagret i Azure;
+                           SVE=Loggar lagrade i Azure];
+                ToolTipML=[DAN=Angiver antallet af loglinjer, der i õjeblikket er gemt i Azure Blob Storage;
+                           DEU=Gibt die Anzahl der Protokolle an, die derzeit im Azure Blob Storage gespeichert sind;
+                           ENU=Specifies the number of logs that is currently stored in Azure Blob Storage;
+                           ESP=Specifies the number of logs that is currently stored in Azure Blob Storage;
+                           FRA=SpÇcifie le nombre de journaux actuellement stockÇs dans Azure Blob Storage;
+                           NLD=Hiermee geeft u het aantal logs op dat momenteel is opgeslagen in Azure Blob Storage;
+                           NOR=Angir antall logger som for õyeblikket er lagret i Azure Blob Lagring;
+                           SVE=Anger antalet loggar som fîr nÑrvarande lagras i Azure Blob Storage];
+                SourceExpr=TotalLogsInAzure;
+                Enabled=FALSE;
+                Editable=FALSE }
+
+    { 10  ;2   ;Group     ;
+                Name=OnPremGroup;
+                Visible=IsOnPrem = TRUE;
+                GroupType=Group;
+                ShowCaption=No }
+
+    { 9   ;3   ;Field     ;
+                Name=TotalLogsInFileSystem;
+                CaptionML=[DAN=Log gemt pÜ filsystemet;
+                           DEU=Im Dateisystem gespeicherte Protokolle;
+                           ENU=Logs stored in file system;
+                           ESP=Logs stored in file system;
+                           FRA=Journaux stockÇs dans le systäme de fichiers;
+                           NLD=Logs opgeslagen in het bestandssysteem;
+                           NOR=Logger lagret i filsystem;
+                           SVE=Loggar lagrade i filsystemet];
+                ToolTipML=[DAN=Angiver antallet af loglinjer, der i õjeblikket er gemt pÜ filsystemet;
+                           DEU=Gibt die Anzahl der Protokolle an, die derzeit im Dateisystem gespeichert sind;
+                           ENU=Specifies the number of logs that is currently stored in the file system;
+                           ESP=Specifies the number of logs that is currently stored in the file system;
+                           FRA=SpÇcifie le nombre de journaux actuellement stockÇs dans le systäme de fichiers;
+                           NLD=Specificeert het aantal logs dat momenteel in het bestandssysteem is opgeslagen;
+                           NOR=Angir antall logger som for õyeblikket er lagret i filsystemet;
+                           SVE=Anger antalet loggar som fîr nÑrvarande Ñr lagrade i filsystemet];
+                SourceExpr=TotalLogsInFileSystem;
+                Enabled=FALSE;
+                Editable=FALSE }
+
+    { 8   ;2   ;Field     ;
+                Name=MoveProgress;
+                CaptionML=[DAN=Flytte status;
+                           DEU=Fortschritt Verschieben;
+                           ENU=Move progress;
+                           ESP=Move progress;
+                           FRA=Progression du dÇplacement;
+                           NLD=Verplaatsings voortgang;
+                           NOR=Flytt fremdrift;
+                           SVE=Flytta fîrlopp];
+                ToolTipML=[DAN=Angiver status for flytning af loglinjer til den valgte lagerindstilling.;
+                           DEU=Gibt den Fortschritt der Verschiebung/Migration von Protokollen zur ausgewÑhlten Speicheroption an;
+                           ENU=Specifies the progress of moving/migrating logs to the selected storage option;
+                           ESP=Specifies the progress of moving/migrating logs to the selected storage option;
+                           FRA=SpÇcifie la progression du dÇplacement/migration des journaux vers l'option de stockage sÇlectionnÇe;
+                           NLD=Specificeert de voortgang van het verplaatsen/migreren van logs naar de geselecteerde opslagoptie;
+                           NOR=Angir fremdriften for flytting/migrering av logger til det valgte lagringsalternativet;
+                           SVE=Anger fîrloppet fîr att flytta/migrera loggar till det valda lagringsalternativet];
+                SourceExpr=MoveProgress;
+                AutoFormatType=10;
+                AutoFormatExpr='<precision, 1:0><standard format,0>%';
+                Enabled=FALSE;
+                Editable=FALSE }
+
+    { 3   ;1   ;Group     ;
+                Name=Options;
+                CaptionML=[DAN=Indstillinger;
+                           DEU=Optionen;
+                           ENU=Options;
+                           ESP=Opciones;
+                           FRA=Options;
+                           NLD=Opties;
+                           NOR=Valg;
+                           SVE=Val];
+                Visible=BackgroundJobExists = FALSE;
+                GroupType=Group }
+
+    { 2   ;2   ;Field     ;
+                Name=MoveInBackground;
+                CaptionML=[DAN=Udfõr flytning af log i baggrundsjob;
+                           DEU=Protokollverschiebung im Hintergrund durchfÅhren;
+                           ENU=Perform movement in a background job;
+                           ESP=Perform movement in a background job;
+                           FRA=Effectuer un mouvement en tÉche de fond;
+                           NLD=Verplaatsing uitvoeren in een achtergrondtaak;
+                           NOR=Utfõr flytting i en bakgrunnsjobb;
+                           SVE=Utfîr rîrelse i ett bakgrundsjobb];
+                ToolTipML=[DAN=Angiver, om flytningen af log skal kõre i et baggrundsjob.;
+                           DEU=Gibt an, ob das Verschieben in einem Hintergrundjob ausgefÅhrt werden soll.;
+                           ENU=Specifies if the movement process should run in a background job.;
+                           ESP=Specifies if the movement process should run in a background job.;
+                           FRA=SpÇcifie si le processus de dÇplacement doit s'exÇcuter en tÉche de fond.;
+                           NLD=Geeft aan of het verplaatsingsproces in een achtergrondtaak moet worden uitgevoerd.;
+                           NOR=Angir om bevegelsen skal kjõre i bakgrunnsjobb.;
+                           SVE=Anger om rîrelseprocessen ska kîras i ett bakgrundsjobb.];
+                SourceExpr=PerformMovementInBackground }
+
+  }
+  CODE
+  {
+    VAR
+      DOSetup@1011 : Record 6175281;
+      IsOnPrem@1010 : Boolean;
+      TotalLogs@1009 : Integer;
+      TotalLogsMissingMigration@1008 : Integer;
+      TotalLogsInDatabase@1007 : Integer;
+      TotalLogsInAzure@1006 : Integer;
+      TotalLogsInFileSystem@1005 : Integer;
+      MoveProgress@1004 : Decimal;
+      DOLog@1003 : Record 6175273;
+      PerformMovementInBackground@1002 : Boolean;
+      BackgroundJobQueueEntry@1001 : Record 472;
+      BackgroundJobExists@1000 : Boolean;
+      TextNoLogsToMoveLogs@1018 : TextConst 'DAN=Alle logfiler er allerede blevet flyttet til %1.;DEU=Alle Protokolle wurden bereits nach %1verschoben.;ENU=All logs have already been moved to %1.;ESP=All logs have already been moved to %1.;FRA=Tous les journaux ont dÇjÖ ÇtÇ dÇplacÇs vers %1.;NLD=Alle logbestanden zijn al verplaatst naar %1.;NOR=Alle logger er allerede flyttet til %1.;SVE=Alla loggar har redan flyttats till %1.';
+      TextConfirmMoveAllLogs@1017 : TextConst 'DAN=Bekrëft, at du ikke vil flytte alle loggede emails og vedhëftede filer til %1? Dette kan tage noget tid.;DEU=BestÑtigen Sie, dass Sie alle protokollierten E-Mails und AnhÑnge nach %1 verschieben mîchten? Dies kann einige Zeit dauern.;ENU=Confirm that you wan''t to move all logged e-mails and attachments to %1? This might take some time.;ESP=Confirm that you wan''t to move all logged e-mails and attachments to %1? This might take some time.;FRA=Confirmez que vous ne souhaitez pas dÇplacer tous les e-mails et piäces jointes enregistrÇs vers %1ˇ? Cela pourrait prendre un certain temps.;NLD=Bevestig dat u alle gelogde e-mails en bijlagen naar %1 wilt verplaatsen? Dit kan enige tijd duren.;NOR=Bekreft at du vil flytte alle loggede e-poster og vedlegg til %1? Dette kan ta litt tid.;SVE=BekrÑfta att du inte vill flytta alla loggade e-postmeddelanden och bilagor till %1? Detta kan ta lite tid.';
+      TextBackgroundTaskScheduled@1016 : TextConst 'DAN=Et baggrundsjob er allerede planlagt.;DEU=Es wurde bereits ein Hintergrundjob eingeplant.;ENU=A background job has already been scheduled.;ESP=A background job has already been scheduled.;FRA=Une tÉche de fond a dÇjÖ ÇtÇ planifiÇe.;NLD=Er is al een achtergrondtaak gepland.;NOR=En bakgrunnsjobb er allerede planlagt.;SVE=Ett bakgrundsjobb har redan schemalagts.';
+      TextBackgroundTaskRunning@1015 : TextConst 'DAN=Et baggrundsjob kõrer allerede.;DEU=Ein Hintergrundjob wird bereits ausgefÅhrt.;ENU=A background job is already running.;ESP=A background job is already running.;FRA=Une tÉche de fond est dÇjÖ en cours d''exÇcution.;NLD=Er wordt al een achtergrondtaak uitgevoerd.;NOR=En bakgrunnsjobb kjõrer allerede.;SVE=Ett bakgrundsjobb kîrs redan.';
+      TextBackgroundTaskExists@1014 : TextConst 'DAN=Der findes allerede et baggrundsjob. Den aktuelle status er: %1.;DEU=Es existiert bereits ein Hintergrundjob. Der aktuelle Status ist: %1.;ENU=A background job already exists. The current status is: %1.;ESP=A background job already exists. The current status is: %1.;FRA=Une tÉche de fond existe dÇjÖ. Le statut actuel est : %1.;NLD=Er bestaat al een achtergrondtaak. De huidige status is: %1.;NOR=En bakgrunnsjobb finnes allerede. Gjeldende status er: %1.;SVE=Ett bakgrundsjobb finns redan. Aktuell status Ñr: %1.';
+      TextBackgroundTaskCreated@1013 : TextConst 'DAN=Der er oprettet et baggrundsjob. Du kan tjekke status under jobkõposter.;DEU=Ein Hintergrundjob wurde erstellt. Sie kînnen den Status in der Job-Warteschlange ÅberprÅfen.;ENU=A background job has been created. You can check the status under job queue entries.;ESP=A background job has been created. You can check the status under job queue entries.;FRA=Une tÉche de fond a ÇtÇ crÇÇe. Vous pouvez vÇrifier le statut sous les Çcritures file d''attente.;NLD=Er is een achtergrondtaak gemaakt. U kunt de status controleren onder Taakwachtrijposten.;NOR=En bakgrunnsjobb er opprettet. Du kan sjekke status under jobbkõoppfõringer.;SVE=Ett bakgrundsjobb har skapats. Du kan kontrollera status under jobbkîposter.';
+      TextBackgroundJobRefreshStatusAndProgress@1012 : TextConst 'DAN=Opdater status og fremskridt;DEU=Status und Fortschritt aktualisieren;ENU=Refesh status and progress;ESP=Refesh status and progress;FRA=Actualiser le statut et la progression;NLD=Vernieuw de status en voortgang;NOR=Oppdater status og fremdrift;SVE=Uppdatera status och framsteg';
+      JobQueueEntryPermissionError@1020 : TextConst 'ENU=You don''t have permission to create a job queue entry.';
+      DeleteOldLogEntriesError@1019 : TextConst 'ENU=A ''delete old log entries'' e-mail job is enabled. It must be disabled before you can move logs.';
+
+    LOCAL PROCEDURE RefreshStatus@16();
+    BEGIN
+      // Check if the job is already scheduled or running.
+      BackgroundJobQueueEntry.SETRANGE("Object Type to Run", BackgroundJobQueueEntry."Object Type to Run"::Codeunit);
+      BackgroundJobQueueEntry.SETRANGE("Object ID to Run", CODEUNIT::"CDO Move Logs Task");
+      BackgroundJobExists := BackgroundJobQueueEntry.FINDFIRST();
+
+      // Find all logs missing migration
+      DOLog.SETRANGE("Stored At", DOLog."Stored At"::"Not Set");
+      TotalLogsMissingMigration := DOLog.COUNT;
+
+      // Find all logs stored in database
+      DOLog.SETRANGE("Stored At", DOLog."Stored At"::Database);
+      TotalLogsInDatabase := DOLog.COUNT;
+
+      // Find all logs stored in Azure Blob Storage
+      DOLog.SETRANGE("Stored At", DOLog."Stored At"::"Azure Blob Storage");
+      TotalLogsInAzure := DOLog.COUNT;
+
+
+      // Find total logs stored in file system
+      IF IsOnPrem THEN BEGIN
+        DOLog.SETRANGE("Stored At", DOLog."Stored At"::"File System");
+        TotalLogsInFileSystem := DOLog.COUNT;
+      END;
+
+      TotalLogs := TotalLogsMissingMigration + TotalLogsInDatabase + TotalLogsInAzure + TotalLogsInFileSystem;
+
+      // If no logs is found then don't calculate progress
+      IF TotalLogs = 0 THEN
+        EXIT;
+
+      DOSetup.GET();
+      CASE DOSetup."Log Storage Type" OF
+        DOSetup."Log Storage Type"::"File System":
+          MoveProgress := TotalLogsInFileSystem / TotalLogs;
+        DOSetup."Log Storage Type"::"Azure Blob Storage":
+          MoveProgress := TotalLogsInAzure / TotalLogs;
+        ELSE
+          MoveProgress := TotalLogsInDatabase / TotalLogs;
+      END;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

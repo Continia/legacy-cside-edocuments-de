@@ -1,0 +1,1360 @@
+OBJECT Page 6175313 CDO Page Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=21-03-19;
+    Time=14:00:00;
+    Version List=CDOW113.00.00.6.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Doc. Output Page opsëtning;
+               DEU=Document Output Einrichtung;
+               ENU=Doc. Output Page Setup;
+               ESP=Configuraci¢n p†gina Document Output;
+               FRA=Page configuration Document Output;
+               NLD=Doc. Output pagina setup;
+               NOR=Document Output sideoppsett;
+               SVE=Doc. Output InstÑllningssida];
+    ApplicationArea=#All;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    LinksAllowed=No;
+    SourceTable=Table6175288;
+    PageType=List;
+    UsageCategory=Administration;
+    ShowFilter=No;
+    OnOpenPage=BEGIN
+                 WorkingFolder := 'C:\temp\';
+                 GetServerInfo;
+                 FinSqlPath := GetApplicationPath + '\finsql.exe';
+                 Languages := GetLanguages;
+                 CountryCode := DOFunctions.GetCountryCode;
+                 NAVVer := DOFunctions.GetNAVVer;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       ObjectName := GetObjectName;
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 10      ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 30      ;1   ;Action    ;
+                      CaptionML=[DAN=Download XML;
+                                 DEU=XML Herunterladen;
+                                 ENU=Download XML;
+                                 ESP=Descargar XML;
+                                 FRA=TÇlÇcharger XML;
+                                 NLD=Download XML;
+                                 NOR=Last ned XML;
+                                 SVE=HÑmta XML];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Web;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 Window@1001 : Dialog;
+                                 Filename@1000 : Text;
+                               BEGIN
+                                 Window.OPEN('Status: #1##################');
+                                 Window.UPDATE(1,'Downloading');
+                                 Filename := WorkingFolder + 'CDO Pages.xml';
+                                 DownloadXML(Filename);
+                                 Window.UPDATE(1,'Importing');
+                                 ImportXML(Filename);
+                                 Window.UPDATE(1,'Analysing');
+                                 Filename := WorkingFolder + 'Objects.txt';
+                                 ExportObjectsToFile(Filename,FALSE);
+                                 AnalyseObjects(Filename);
+                               END;
+                                }
+      { 19      ;1   ;Action    ;
+                      CaptionML=[DAN=Importer XML;
+                                 DEU=XML importieren;
+                                 ENU=Import XML;
+                                 ESP=Importar XML;
+                                 FRA=Importation XML;
+                                 NLD=Importeer XML;
+                                 NOR=Innles xml;
+                                 SVE=Importera XML];
+                      Image=Import;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 FileMgt@1000 : Codeunit 419;
+                                 FileName@1001 : Text;
+                               BEGIN
+                                 FileName := FileMgt.OpenFileDialog('Open Objects stub xml file.','*.xml','');
+                                 ImportXML(FileName);
+                               END;
+                                }
+      { 21      ;1   ;Action    ;
+                      CaptionML=[DAN=Gem FOB (Backup);
+                                 DEU=FOB speichern (Backup);
+                                 ENU=Save FOB (Backup);
+                                 ESP=Guardar FOB (Backup);
+                                 FRA=Sauvegarder FOB (backup);
+                                 NLD=Bewaar FOB (backup);
+                                 NOR=Save FOB (Backup);
+                                 SVE=Spara FOB (Backup)];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Save;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 ExportObjectsToFile(WorkingFolder + 'Objects (Backup).fob',FALSE);
+                               END;
+                                }
+      { 11      ;1   ;Action    ;
+                      CaptionML=[DAN=Analyserer kode;
+                                 DEU=Code analysieren;
+                                 ENU=Analyse code;
+                                 ESP=Analizar c¢digo;
+                                 FRA=Analyser code;
+                                 NLD=Analyse;
+                                 NOR=Analyser;
+                                 SVE=Analys kod];
+                      Image=Troubleshoot;
+                      OnAction=VAR
+                                 Window@1000 : Dialog;
+                               BEGIN
+                                 Window.OPEN('Analysing...');
+                                 ExportObjectsToFile(WorkingFolder + 'Objects.txt',FALSE);
+                                 AnalyseObjects(WorkingFolder + 'Objects.txt');
+                               END;
+                                }
+      { 24      ;1   ;Action    ;
+                      CaptionML=[DAN=Spring over alle;
+                                 DEU=Alle Åberspringen;
+                                 ENU=Skip All;
+                                 ESP=Omitir todo;
+                                 FRA=Ignorer Tout;
+                                 NLD=Alle overslaan;
+                                 NOR=Hopp over alle;
+                                 SVE=Hoppa îver alla];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=CancelAllLines;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 MODIFYALL("Create Type","Create Type"::Skip);
+                               END;
+                                }
+      { 25      ;1   ;Action    ;
+                      CaptionML=[DAN=Erstat alle;
+                                 DEU=Alle ersetzen;
+                                 ENU=Replace All;
+                                 ESP=Reemplazar todos;
+                                 FRA=Tout remplacer;
+                                 NLD=Alles vervangen;
+                                 NOR=Erstatt alle;
+                                 SVE=ErsÑtt alla];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=ChangeToLines;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 ObjectStub@1000 : Record 6175288;
+                               BEGIN
+                                 ObjectStub.COPY(Rec);
+                                 IF ObjectStub.FINDSET THEN
+                                   REPEAT
+                                     IF ObjectStub.Exists THEN
+                                       ObjectStub."Create Type" := "Create Type"::Replace
+                                     ELSE
+                                       ObjectStub."Create Type" := "Create Type"::Insert;
+                                     ObjectStub.MODIFY;
+                                   UNTIL ObjectStub.NEXT = 0;
+                               END;
+                                }
+      { 26      ;1   ;Action    ;
+                      CaptionML=[DAN=Fjern alle;
+                                 DEU=Alle lîschen;
+                                 ENU=Remove All;
+                                 ESP=Eliminar todos;
+                                 FRA=Tout supprimer;
+                                 NLD=Verwijder alle;
+                                 NOR=Fjern alle;
+                                 SVE=Ta bort alla];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Delete;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 ObjectStub@1000 : Record 6175288;
+                               BEGIN
+                                 ObjectStub.COPY(Rec);
+                                 IF ObjectStub.FINDSET THEN
+                                   REPEAT
+                                     IF ObjectStub.Exists THEN
+                                       ObjectStub."Create Type" := "Create Type"::Remove
+                                     ELSE
+                                       ObjectStub."Create Type" := "Create Type"::Skip;
+                                     ObjectStub.MODIFY;
+                                   UNTIL ObjectStub.NEXT = 0;
+                               END;
+                                }
+      { 12      ;1   ;Action    ;
+                      CaptionML=[DAN=Importer og kompiler ëndringer;
+                                 DEU=Importieren und énderungen kompilieren;
+                                 ENU=Import and Compile Changes;
+                                 ESP=Importar y compilar cambios;
+                                 FRA=Importater et compiler modifications;
+                                 NLD=Importeer en compileer veranderingen;
+                                 NOR=Innles og kompiler endringer;
+                                 SVE=Importera och kompilera fîrÑndringar];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=ApprovalSetup;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 Window@1000 : Dialog;
+                               BEGIN
+                                 Window.OPEN('Importing and Compiling...');
+                                 ExportObjectsToFile(WorkingFolder + 'Objects.txt',TRUE);
+                                 CreateNewObjectFile(WorkingFolder + 'Objects.txt',WorkingFolder + 'NewObjects.txt');
+                                 ImportNewObjectFile(WorkingFolder + 'NewObjects.txt');
+                                 // Analyse again
+                                 ExportObjectsToFile(WorkingFolder + 'Objects.txt',FALSE);
+                                 AnalyseObjects(WorkingFolder + 'Objects.txt');
+                               END;
+                                }
+      { 23      ;1   ;Action    ;
+                      CaptionML=[DAN=Vis arbejdsmappe;
+                                 DEU=Zeige Arbeitsverzeichnis;
+                                 ENU=Show Working Folder;
+                                 ESP=Mostrar carpeta de trabajo;
+                                 FRA=Afficher dossier de travail;
+                                 NLD=Toon werkmap;
+                                 NOR=Vis arbeidsmappe;
+                                 SVE=Visa arbetsmapp];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=BOMVersions;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 HYPERLINK(WorkingFolder);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 14  ;1   ;Group     ;
+                CaptionML=[DAN=Opsëtning;
+                           DEU=Einrichtung;
+                           ENU=Setup;
+                           ESP=Configuraci¢n;
+                           FRA=Configuration;
+                           NLD=Instellingen;
+                           NOR=Oppsett;
+                           SVE=InstÑllningar];
+                GroupType=Group }
+
+    { 20  ;2   ;Field     ;
+                CaptionML=[DAN=Arbejdsmappe;
+                           DEU=Arbeitsverzeichnis;
+                           ENU=Working Folder;
+                           ESP=Carpeta de trabajo;
+                           FRA=Dossier travail;
+                           NLD=Werkmap;
+                           NOR=Arbeidsmappe;
+                           SVE=Arbetsmapp];
+                SourceExpr=WorkingFolder }
+
+    { 22  ;2   ;Field     ;
+                CaptionML=[DAN=Sprog (CaptionML);
+                           DEU=Sprachen (CaptionML);
+                           ENU=Languages (CaptionML);
+                           ESP=Idiomas (CaptionML);
+                           FRA=Langues (CaptionML);
+                           NLD=Talen (meertalige tekst);
+                           NOR=SprÜk (verdiML);
+                           SVE=SprÜk (Rubrik flersprÜkig)];
+                SourceExpr=Languages;
+                Editable=FALSE }
+
+    { 31  ;2   ;Field     ;
+                CaptionML=[DAN=Landekode;
+                           DEU=LÑndercode;
+                           ENU=Country Code;
+                           ESP=C¢digo pa°s;
+                           FRA=Code pays;
+                           NLD=Landcode;
+                           NOR=Land kode;
+                           SVE=Landskod];
+                SourceExpr=CountryCode;
+                Importance=Additional }
+
+    { 18  ;2   ;Field     ;
+                CaptionML=[DAN=NAV Version;
+                           DEU=NAV Version;
+                           ENU=NAV Version;
+                           ESP=Versi¢n NAV;
+                           FRA=Version NAV;
+                           NLD=NAV-versie;
+                           NOR=NAV Versjon;
+                           SVE=NAV-version];
+                SourceExpr=NAVVer }
+
+    { 13  ;2   ;Field     ;
+                CaptionML=[DAN=Finsql.exe sti;
+                           DEU=Pfad finsql.exe;
+                           ENU=Finsql.exe path;
+                           ESP=Ruta finsql.exe;
+                           FRA=Chemin Finsql.exe;
+                           NLD=Pad naar Finsql.exe;
+                           NOR=Finsql.exe path;
+                           SVE=SîkvÑg till Finsql.exe];
+                SourceExpr=FinSqlPath;
+                Importance=Additional }
+
+    { 15  ;2   ;Field     ;
+                CaptionML=[DAN=SQL Server;
+                           DEU=SQL Server;
+                           ENU=SQL Server;
+                           ESP=SQL Server;
+                           FRA=Serveur SMTP;
+                           NLD=SQL Server;
+                           NOR=SQL Server;
+                           SVE=SQL Server];
+                SourceExpr=ServerName;
+                Importance=Additional }
+
+    { 16  ;2   ;Field     ;
+                CaptionML=[DAN=Database;
+                           DEU=Datenbank;
+                           ENU=Database;
+                           ESP=Base de datos;
+                           FRA=Base de donnÇes;
+                           NLD=Database;
+                           NOR=Database;
+                           SVE=Databas];
+                SourceExpr=DatabaseName;
+                Importance=Additional }
+
+    { 29  ;2   ;Field     ;
+                CaptionML=[DAN=Bruger navn;
+                           DEU=Benutzername;
+                           ENU=Username;
+                           ESP=Nombre usuario;
+                           FRA=Identifiant;
+                           NLD=Gebruikersnaam;
+                           NOR=Brukernavn;
+                           SVE=AnvÑndarnamn];
+                SourceExpr=UserName;
+                Importance=Additional;
+                OnValidate=BEGIN
+                             CurrPage.UPDATE(FALSE);
+                           END;
+                            }
+
+    { 32  ;2   ;Field     ;
+                ExtendedDatatype=Masked;
+                CaptionML=[DAN=Adgangskode;
+                           DEU=Passwort;
+                           ENU=Password;
+                           ESP=Contrase§a;
+                           FRA=Mot de passe;
+                           NLD=Wachtwoord;
+                           NOR=Passord;
+                           SVE=Lîsenord];
+                SourceExpr=Password;
+                Importance=Additional;
+                OnValidate=BEGIN
+                             CurrPage.UPDATE(FALSE);
+                           END;
+                            }
+
+    { 28  ;2   ;Field     ;
+                CaptionML=[DAN=Prëfiks for Action ikoner;
+                           DEU=Prefix fÅr Action Captions;
+                           ENU=Prefix for Action Captions;
+                           ESP=Prefijo para t°tulos acciones;
+                           FRA=PrÇfixe pour lÇgendes action;
+                           NLD=Voorvoegsel voor actiebijschriften;
+                           NOR=Prefiks for handlingsikoner;
+                           SVE=Prefix fîr FÑltrubrik];
+                SourceExpr=ActionCaptionPrefix;
+                OnValidate=BEGIN
+                             CurrPage.UPDATE(FALSE);
+                           END;
+                            }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 17  ;2   ;Field     ;
+                SourceExpr="Create Type" }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr=Exists }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr="Page Stub Type";
+                Editable=False }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr=ID;
+                Editable=False }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="ENU Caption";
+                Editable=False }
+
+    { 9   ;2   ;Field     ;
+                SourceExpr="Object Type";
+                Editable=False }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="Object ID";
+                Editable=False }
+
+    { 7   ;2   ;Field     ;
+                CaptionML=[DAN=Objekt navn;
+                           DEU=Objekt Name;
+                           ENU=Object Name;
+                           ESP=Nombre objeto;
+                           FRA=Nom objet;
+                           NLD=Objectnaam;
+                           NOR=Objekt;
+                           SVE=Objektsnamn];
+                SourceExpr=ObjectName;
+                Editable=False }
+
+    { 27  ;2   ;Field     ;
+                SourceExpr=Comment }
+
+    { 34  ;2   ;Field     ;
+                SourceExpr="Insert After ID" }
+
+    { 35  ;2   ;Field     ;
+                SourceExpr="Insert Before ID" }
+
+    { 33  ;2   ;Field     ;
+                SourceExpr="Has New Stub Before" }
+
+    { 36  ;2   ;Field     ;
+                SourceExpr="Has New Stub After" }
+
+  }
+  CODE
+  {
+    VAR
+      DOFunctions@1011 : Codeunit 6175299;
+      WorkingFolder@1005 : Text;
+      ServerName@1001 : Text;
+      DatabaseName@1002 : Text;
+      FinSqlPath@1000 : Text;
+      ObjectName@1003 : Text;
+      Text001@1006 : TextConst 'DAN=Kan ikke oprette %1;DEU=%1 kann nicht erstellt werden;ENU=Cannot create %1;ESP=No se puede crear %1;FRA=Impossible de crÇer %1;NLD=Kan %1 niet creeeren;NOR=Kan ikke opprette %1;SVE=Kan inte skapa %1';
+      Text002@1007 : TextConst 'DAN=XML fejl %1;DEU=XML Fehler %1;ENU=XML Error %1;ESP=Error XML %1;FRA=%1 erreur XML;NLD=XML-fout %1;NOR=XML feil %1;SVE=XML-fel %1';
+      Text003@1004 : TextConst 'DAN=There was nothing to insert.;DEU=Es gibt nichts einzufÅgen.;ENU=There was nothing to insert.;ESP=No hab°a nada para insertar.;FRA=Il y avait rien Ö insÇrer.;NLD=Er was niets om in te voegen.;NOR=Det var ikke noe Ü sette inn.;SVE=Det fanns inget att infoga.';
+      Languages@1008 : Text;
+      ActionCaptionPrefix@1015 : Text[10];
+      UserName@1014 : Text;
+      Password@1013 : Text;
+      CountryCode@1009 : Code[2];
+      NAVVer@1010 : Code[250];
+      Text004@1012 : TextConst 'DAN=Kan ikke oprette automation - Microsoft XML, v6.0;DEU=Automation Microsoft XML, v6.0 kann nicht erstellt werden;ENU=Can not create automation - Microsoft XML, v6.0;ESP=No se puede crear automation - Microsoft XML, v6.0;FRA=Impossible de crÇer l''automatisation - Microsoft XML, v6.0;NLD=Kan automation - Microsoft XML, v6.0 niet aanmaken.;NOR=Kan ikke opprette automasjon - Microsoft XML, v6.0;SVE=Kan inte ska automatisering - Microsoft XML, v6.0';
+
+    [External]
+    PROCEDURE GetPageFilter@15(OnlyChangeObjects@1001 : Boolean) ReturnValue : Text;
+    VAR
+      ObjectStub@1000 : Record 6175288;
+    BEGIN
+      ObjectStub.SETRANGE("Object Type","Object Type"::Page);
+      IF OnlyChangeObjects THEN
+        ObjectStub.SETFILTER("Create Type",'%1|%2|%3',"Create Type"::Insert,"Create Type"::Replace,"Create Type"::Remove);
+      IF ObjectStub.FINDSET THEN
+        REPEAT
+          IF ReturnValue = '' THEN
+            ReturnValue := FORMAT(ObjectStub."Object ID")
+          ELSE
+            ReturnValue += '|' + FORMAT(ObjectStub."Object ID");
+          ObjectStub.SETRANGE("Object ID",ObjectStub."Object ID");
+          ObjectStub.FINDLAST;
+          ObjectStub.SETRANGE("Object ID");
+        UNTIL ObjectStub.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE ExportObjectsToFile@4(ClientFileName@1005 : Text;OnlyChangeObjects@1003 : Boolean);
+    VAR
+      FileMgt@1004 : Codeunit 419;
+      LogFileName@1001 : Text;
+      Filter@1002 : Text;
+      Arguments@1000 : Text;
+    BEGIN
+      LogFileName := WorkingFolder + 'ObjectsLog.txt';
+      IF FileMgt.ClientFileExists(ClientFileName) THEN
+        FileMgt.DeleteClientFile(ClientFileName);
+      IF GetPageFilter(OnlyChangeObjects) = '' THEN
+        EXIT;
+
+      Filter := STRSUBSTNO('"Type=Page;ID=%1"',GetPageFilter(OnlyChangeObjects));
+      Arguments := STRSUBSTNO('servername="%1", database="%2", command=exportobjects, file="%3",filter=%4, logfile="%5"',ServerName,DatabaseName,ClientFileName,Filter,LogFileName);
+      IF UserName <> '' THEN
+        Arguments += STRSUBSTNO(', username=%1, password=%2, ntauthentication=0',UserName,Password);
+      StartProcess(FinSqlPath,Arguments,TRUE);
+      ShowLogFile(LogFileName);
+    END;
+
+    [External]
+    PROCEDURE AnalyseObjects@9(ClientFileName@1002 : Text);
+    VAR
+      FileMgt@1004 : Codeunit 419;
+      TextFile@1000 : File;
+      ReadStream@1001 : InStream;
+      WriteStream@1003 : OutStream;
+    BEGIN
+      MODIFYALL("Create Type","Create Type"::"Not analysed");
+      MODIFYALL(Exists,FALSE);
+      MODIFYALL(Comment,'');
+      TextFile.OPEN(FileMgt.UploadFileSilent(ClientFileName));
+      TextFile.CREATEINSTREAM(ReadStream);
+      ReadObjectFile(WriteStream,ReadStream,TRUE);
+      TextFile.CLOSE;
+    END;
+
+    [External]
+    PROCEDURE CreateNewObjectFile@2(ClientFileName@1000 : Text;NewClientFileName@1001 : Text);
+    VAR
+      FileMgt@1006 : Codeunit 419;
+      OldTextFile@1003 : File;
+      NewTextFile@1005 : File;
+      ReadStream@1002 : InStream;
+      WriteStream@1004 : OutStream;
+      ServerFileName@1007 : Text;
+    BEGIN
+      IF FileMgt.ClientFileExists(ClientFileName) THEN BEGIN
+        OldTextFile.OPEN(FileMgt.UploadFileSilent(ClientFileName));
+        OldTextFile.CREATEINSTREAM(ReadStream);
+        ServerFileName := FileMgt.ServerTempFileName('txt');
+        NewTextFile.CREATE(ServerFileName);
+        NewTextFile.CREATEOUTSTREAM(WriteStream);
+        ReadObjectFile(WriteStream,ReadStream,FALSE);
+        OldTextFile.CLOSE;
+        NewTextFile.CLOSE;
+        FileMgt.DownloadToFile(ServerFileName,NewClientFileName);
+      END ELSE
+        FileMgt.DeleteClientFile(NewClientFileName);
+    END;
+
+    [External]
+    PROCEDURE ImportNewObjectFile@17(ClientFileName@1000 : Text);
+    VAR
+      FileMgt@1002 : Codeunit 419;
+      LogFileName@1001 : Text;
+      Arguments@1003 : Text;
+    BEGIN
+      IF NOT FileMgt.ClientFileExists(ClientFileName) THEN
+        ERROR(Text003);
+      LogFileName := WorkingFolder + '\ObjectsLog.txt';
+
+      Arguments := STRSUBSTNO('servername="%1", database="%2", command=importobjects, file="%3", ImportAction=overwrite, logfile="%4"',ServerName,DatabaseName,ClientFileName,LogFileName);
+      IF UserName <> '' THEN
+        Arguments += STRSUBSTNO(', username=%1, password=%2, ntauthentication=0',UserName,Password);
+      StartProcess(FinSqlPath,Arguments,TRUE);
+      ShowLogFile(LogFileName);
+
+
+      Arguments := STRSUBSTNO('servername="%1", database="%2", Command=CompileObjects, filter="Type=Page;Version List=*%3*;Compiled=0", logfile="%4"',ServerName,DatabaseName,COPYSTR(Version,1,3),LogFileName);
+      IF UserName <> '' THEN
+        Arguments += STRSUBSTNO(', username=%1, password=%2, ntauthentication=0',UserName,Password);
+      StartProcess(FinSqlPath,Arguments,TRUE);
+      ShowLogFile(LogFileName);
+    END;
+
+    [External]
+    PROCEDURE StartProcess@11(ClientFileName@1002 : Text;Arguments@1003 : Text;Modal@1001 : Boolean);
+    VAR
+      Process@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Diagnostics.Process" RUNONCLIENT;
+    BEGIN
+      Process := Process.Start(ClientFileName,Arguments);
+      IF Modal THEN
+        Process.WaitForExit;
+    END;
+
+    [External]
+    PROCEDURE ShowLogFile@20(ClientFileName@1000 : Text);
+    VAR
+      FileMgt@1001 : Codeunit 419;
+      ReadStream@1004 : InStream;
+      TextFile@1002 : File;
+      TextLine@1003 : Text;
+    BEGIN
+      IF NOT FileMgt.ClientFileExists(ClientFileName) THEN
+        EXIT;
+
+      TextFile.TEXTMODE(TRUE);
+      TextFile.OPEN(FileMgt.UploadFileSilent(ClientFileName));
+      TextFile.CREATEINSTREAM(ReadStream);
+      ReadStream.READTEXT(TextLine);
+      TextFile.CLOSE;
+      ERROR(TextLine);
+    END;
+
+    [External]
+    PROCEDURE GetServerInfo@5();
+    VAR
+      ActiveSession@1001 : Record 2000000110;
+      XMLDoc@1007 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+      XMLNode@1003 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      InstanceName@1002 : Text;
+    BEGIN
+      ActiveSession.GET(SERVICEINSTANCEID,SESSIONID);
+      DatabaseName := ActiveSession."Database Name";
+
+      XMLDoc := XMLDoc.XmlDocument;
+      IF ISNULL(XMLDoc) THEN
+        ERROR(Text004);
+
+      XMLDoc.Load(APPLICATIONPATH + 'CustomSettings.config');
+
+      XMLNode := XMLDoc.SelectSingleNode('appSettings/add[@key=''DatabaseServer'']');
+      IF NOT ISNULL(XMLNode) THEN
+        ServerName := XMLNode.GetAttribute('value');
+
+      XMLNode := XMLDoc.SelectSingleNode('appSettings/add[@key=''DatabaseInstance'']');
+      IF NOT ISNULL(XMLNode) THEN
+        InstanceName := XMLNode.GetAttribute('value');
+      IF InstanceName <> '' THEN
+        ServerName += '\' + InstanceName;
+    END;
+
+    [External]
+    PROCEDURE GetObjectName@16() : Text;
+    VAR
+      Object@1000 : Record 2000000001;
+    BEGIN
+      IF Object.GET("Object Type",'',"Object ID") THEN
+        EXIT(Object.Name);
+    END;
+
+    [External]
+    PROCEDURE DownloadXML@25(ClientFileName@1001 : Text);
+    VAR
+      WebClient@1000 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Net.WebClient";
+      XMLDoc@1004 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+      XMLElement@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      FileMgt@1005 : Codeunit 419;
+      ServerFileName@1003 : Text;
+    BEGIN
+      WebClient := WebClient.WebClient;
+      IF ISNULL(WebClient) THEN
+        ERROR(Text001,'WebClient');
+
+      ServerFileName := FileMgt.ServerTempFileName('Settings3.xml');
+      WebClient.DownloadFile('https://productsetup.continiaonline.com/api/getfile?filename=Settings3.xml',ServerFileName);
+
+      XMLDoc := XMLDoc.XmlDocument;
+      IF ISNULL(XMLDoc) THEN
+        ERROR(Text001,'XmlDocument');
+      XMLDoc.Load(ServerFileName);
+      XMLElement := XMLDoc.SelectSingleNode('Settings/PageStubSettings/DownloadPath');
+
+      ServerFileName := FileMgt.ServerTempFileName('pages.xml');
+      WebClient.DownloadFile(XMLElement.InnerText + 'PageSetup/CDO%20' + CountryCode + NAVVer + '%20Pages%202.35.xml',ServerFileName);
+      FileMgt.DownloadToFile(ServerFileName,ClientFileName);
+    END;
+
+    [External]
+    PROCEDURE ImportXML@1000000021(ClientFileName@1000000013 : Text);
+    VAR
+      ObjectStub@1004 : Record 6175288;
+      FileMgt@1001 : Codeunit 419;
+      XMLDoc@1000000001 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+      XMLActionList@1000000008 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeList";
+      XMLAction@1000000000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      XMLFactBoxList@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeList";
+      XMLFactBox@1006 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      XMLMLCaption@1003 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      XMLMLCaption2@1005 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+      XMLNodeList@1000000010 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeList";
+      XMLNode@1000000007 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      XMLNode2@1000000012 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      ServerFileName@1000 : Text;
+      i@1000000009 : Integer;
+      x@1000000011 : Integer;
+      Void@1000000006 : Boolean;
+    BEGIN
+      IF ClientFileName = '' THEN
+        EXIT;
+
+      ObjectStub.DELETEALL;
+
+      XMLDoc := XMLDoc.XmlDocument;
+      IF ISNULL(XMLDoc) THEN
+        ERROR(Text001,'XmlDocument');
+
+      XMLDoc.Load(FileMgt.UploadFileSilent(ClientFileName));
+
+      XMLActionList := XMLDoc.SelectNodes('Stubs/Action');
+      IF XMLActionList.Count = 0 THEN
+        ERROR(Text002,ClientFileName);
+
+      FOR i := 0 TO XMLActionList.Count - 1 DO BEGIN
+        XMLAction := XMLActionList.ItemOf(i);
+        IF NOT ISNULL(XMLAction) THEN BEGIN
+          ObjectStub.INIT;
+          XMLMLCaption := XMLAction.SelectSingleNode('CaptionML');
+
+          EVALUATE(ObjectStub."Object Type", XMLAction.GetAttribute('ObjectType'));
+          EVALUATE(ObjectStub."Object ID", XMLAction.GetAttribute('ObjectID'));
+          ObjectStub."Page Stub Type" := "Page Stub Type"::Action;
+          EVALUATE(ObjectStub."Insert After ID", XMLAction.GetAttribute('AfterID'));
+          EVALUATE(ObjectStub."Insert Before ID", XMLAction.GetAttribute('BeforeID'));
+          EVALUATE(ObjectStub.ID, XMLAction.GetAttribute('ID'));
+          ObjectStub.Version := XMLAction.GetAttribute('Version');
+          ObjectStub."ENU Caption" := XMLMLCaption.GetAttribute('ENU');
+
+          ObjectStub.SetXML(XMLAction.OuterXml);
+
+          ObjectStub."Create Type" := "Create Type"::"Not analysed";
+          ObjectStub.INSERT;
+        END;
+      END;
+
+
+      XMLFactBoxList := XMLDoc.SelectNodes('Stubs/FactBox');
+      FOR i := 0 TO XMLFactBoxList.Count - 1 DO BEGIN
+        XMLFactBox := XMLFactBoxList.ItemOf(i);
+        IF NOT ISNULL(XMLFactBox) THEN BEGIN
+          ObjectStub.INIT;
+          XMLMLCaption := XMLFactBox.SelectSingleNode('CaptionML');
+
+          EVALUATE(ObjectStub."Object Type", XMLFactBox.GetAttribute('ObjectType'));
+          EVALUATE(ObjectStub."Object ID", XMLFactBox.GetAttribute('ObjectID'));
+          ObjectStub."Page Stub Type" := "Page Stub Type"::FactBox;
+          EVALUATE(ObjectStub."Insert After ID", XMLFactBox.GetAttribute('AfterID'));
+          EVALUATE(ObjectStub."Insert Before ID", XMLFactBox.GetAttribute('BeforeID'));
+          EVALUATE(ObjectStub.ID, XMLFactBox.GetAttribute('ID'));
+          ObjectStub.Version := XMLFactBox.GetAttribute('Version');
+
+          IF NOT ISNULL(XMLMLCaption) THEN
+            ObjectStub."ENU Caption" := XMLMLCaption.GetAttribute('ENU');
+
+          ObjectStub.SetXML(XMLFactBox.OuterXml);
+
+          ObjectStub."Create Type" := "Create Type"::"Not analysed";
+          ObjectStub.INSERT;
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetApplicationPath@21() : Text;
+    VAR
+      FileMgt@1001 : Codeunit 419;
+      Assembly@1000 : DotNet "'mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Reflection.Assembly" RUNONCLIENT;
+    BEGIN
+      EXIT(FileMgt.GetDirectoryName(Assembly.GetExecutingAssembly.Location));
+    END;
+
+    LOCAL PROCEDURE GetLanguages@23() ReturnValue : Text;
+    VAR
+      LanguageArray@1001 : ARRAY [20] OF Text[3];
+      i@1000 : Integer;
+    BEGIN
+      GetLanguagesArray(LanguageArray);
+
+      i := 1;
+      WHILE LanguageArray[i] <> '' DO BEGIN
+        IF i = 1 THEN
+          ReturnValue := LanguageArray[i]
+        ELSE
+          ReturnValue += ', ' + LanguageArray[i];
+        i += 1;
+      END;
+    END;
+
+    LOCAL PROCEDURE GetLanguagesArray@24(VAR LanguageArray@1000 : ARRAY [20] OF Text[3]);
+    BEGIN
+      LanguageArray[1] := 'ENU';
+      CASE DOFunctions.GetCountryCode OF
+        'AU': BEGIN
+                LanguageArray[2] := 'DEA';
+                LanguageArray[3] := 'FRB';
+              END;
+
+        'BE': BEGIN
+                LanguageArray[2] := 'NLB';
+                LanguageArray[3] := 'FRB';
+              END;
+        'CH': BEGIN
+                LanguageArray[2] := 'DES';
+                LanguageArray[3] := 'ITS';
+              END;
+        'DE': LanguageArray[2] := 'DEU';
+        'DK': LanguageArray[2] := 'DAN';
+        'ES': LanguageArray[2] := 'ESP';
+        'FR': LanguageArray[2] := 'FRA';
+        'GB': LanguageArray[2] := 'ENG';
+        'IS': LanguageArray[2] := 'ISL';
+        'IT': LanguageArray[2] := 'ITA';
+        'NA': BEGIN
+                LanguageArray[2] := 'ENC';
+                LanguageArray[3] := 'FRC';
+                LanguageArray[4] := 'ESM';
+              END;
+        'NL': LanguageArray[2] := 'NLD';
+        'NO': LanguageArray[2] := 'NOR';
+        'NZ': LanguageArray[2] := 'NZD';
+        'SE': LanguageArray[2] := 'SVE';
+        'W1': BEGIN
+              END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ">>Object"@13();
+    BEGIN
+    END;
+
+    [External]
+    PROCEDURE ReadObjectFile@12(VAR WriteStream@1005 : OutStream;VAR ReadStream@1000 : InStream;Analyse@1006 : Boolean);
+    VAR
+      Object@1004 : Record 2000000001;
+      TextLine@1001 : Text;
+      ObjectType@1002 : Text;
+      ObjectID@1003 : Integer;
+    BEGIN
+      WHILE NOT ReadStream.EOS DO BEGIN
+        ReadStream.READTEXT(TextLine);
+        IF NOT Analyse THEN
+          WriteStream.WRITETEXT(TextLine + CrLf);
+
+        IF StartsWith(TextLine,'OBJECT') THEN BEGIN
+          CLEAR(Object);
+          CutAtSeperator(TextLine,' ');
+          EVALUATE(Object.Type,CutAtSeperator(TextLine,' '));
+          EVALUATE(Object.ID,CutAtSeperator(TextLine,' '));
+          Object.Name := TextLine;
+
+          ReadObject(WriteStream,ReadStream,Analyse,Object);
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ReadObject@14(VAR WriteStream@1003 : OutStream;VAR ReadStream@1000 : InStream;Analyse@1004 : Boolean;Object@1002 : Record 2000000001);
+    VAR
+      TextLine@1001 : Text;
+    BEGIN
+      ReadStream.READTEXT(TextLine);
+      IF NOT Analyse THEN
+        WriteStream.WRITETEXT(TextLine + CrLf);
+
+      IF TextLine <> '{' THEN
+        ERROR('Object begin identifier not found.');
+
+      WHILE NOT ReadStream.EOS DO BEGIN
+        ReadStream.READTEXT(TextLine);
+        IF NOT Analyse THEN
+          WriteStream.WRITETEXT(TextLine + CrLf);
+
+        IF TextLine = '}' THEN
+          EXIT; // Object end identifier.
+
+        IF StartsWith(TextLine,'  OBJECT-PROPERTIES') THEN
+          ReadObjectProperties(WriteStream,ReadStream,Analyse,Object)
+        ELSE
+          IF StartsWith(TextLine,'  PROPERTIES') THEN
+            ReadProperties(WriteStream,ReadStream,Analyse,2,0,Object)
+          ELSE
+            IF StartsWith(TextLine,'  CONTROLS') THEN
+              ReadControls(WriteStream,ReadStream,Analyse,2,Object)
+      END;
+    END;
+
+    LOCAL PROCEDURE ReadObjectProperties@18(VAR WriteStream@1003 : OutStream;VAR ReadStream@1000 : InStream;Analyse@1005 : Boolean;VAR Object@1004 : Record 2000000001);
+    VAR
+      TextLine@1002 : Text;
+      VersionList@1001 : Text;
+      ModifiedFound@1006 : Boolean;
+    BEGIN
+      ReadStream.READTEXT(TextLine);
+      IF NOT Analyse THEN
+        WriteStream.WRITETEXT(TextLine + CrLf);
+
+      IF TextLine <> '  {' THEN
+        ERROR('Object-Properties begin identifier not found.');
+
+      WHILE NOT ReadStream.EOS DO BEGIN
+        ReadStream.READTEXT(TextLine);
+
+        IF TextLine = '  }' THEN BEGIN
+          IF NOT Analyse THEN
+            WriteStream.WRITETEXT(TextLine + CrLf);
+          EXIT; // Object-properties end identifier.
+        END;
+
+        IF StartsWith(DELCHR(TextLine,'<',' '),'Date=') THEN BEGIN
+          EVALUATE(Object.Date,DELCHR(COPYSTR(TextLine,10),'<>','[];'));
+          TextLine := COPYSTR(TextLine,1,9) + FORMAT(TODAY) + ';'
+        END ELSE
+          IF StartsWith(DELCHR(TextLine,'<',' '),'Time=') THEN BEGIN
+            EVALUATE(Object.Time,DELCHR(COPYSTR(TextLine,10),'<>','[];'));
+            TextLine := COPYSTR(TextLine,1,9) + FORMAT(TIME) + ';'
+          END ELSE
+            IF StartsWith(DELCHR(TextLine,'<',' '),'Modified=') THEN BEGIN
+              Object.Modified := UPPERCASE(COPYSTR(TextLine,14,1)) = 'Y';
+              TextLine := COPYSTR(TextLine,1,13) + 'Yes' + ';';
+              ModifiedFound := TRUE;
+            END ELSE
+              IF StartsWith(DELCHR(TextLine,'<',' '),'Version List=') THEN BEGIN
+                VersionList := DELCHR(COPYSTR(TextLine,18),'>',';');
+                Object."Version List" := VersionList;
+                VersionList := UpdateVersionList(VersionList,Object);
+                TextLine := COPYSTR(TextLine,1,17) + VersionList + ';';
+
+                IF (NOT ModifiedFound) AND (NOT Analyse) THEN
+                  WriteStream.WRITETEXT('    Modified=Yes;');
+              END;
+        IF NOT Analyse THEN
+          WriteStream.WRITETEXT(TextLine + CrLf);
+      END;
+    END;
+
+    [External]
+    PROCEDURE UpdateVersionList@28(CurrVersionList@1002 : Text;Object@1001 : Record 2000000001) : Text;
+    VAR
+      ObjectStub@1000 : Record 6175288;
+      Product@1003 : Text;
+    BEGIN
+      ObjectStub.SETRANGE("Object Type",Object.Type);
+      ObjectStub.SETRANGE("Object ID",Object.ID);
+      ObjectStub.SETFILTER("Create Type",'%1|%2',ObjectStub."Create Type"::Insert,ObjectStub."Create Type"::Replace);
+      IF ObjectStub.FINDSET THEN BEGIN
+        Product := COPYSTR(ObjectStub.Version,1,3);
+        IF STRPOS(CurrVersionList,Product) > 0 THEN BEGIN // Product in Version List
+
+        END ELSE BEGIN
+          CurrVersionList += ',' + ObjectStub.Version;
+        END;
+      END;
+      EXIT(CurrVersionList);
+    END;
+
+    LOCAL PROCEDURE ReadProperties@3(VAR WriteStream@1003 : OutStream;VAR ReadStream@1000 : InStream;Analyse@1007 : Boolean;BlankSpace@1004 : Integer;DataitemNo@1006 : Integer;Object@1001 : Record 2000000001);
+    VAR
+      TextLine@1002 : Text;
+      BlankSpaceText@1005 : Text;
+    BEGIN
+      BlankSpaceText := PADSTR('',BlankSpace);
+
+      ReadStream.READTEXT(TextLine);
+      IF NOT Analyse THEN
+        WriteStream.WRITETEXT(TextLine + CrLf);
+
+      IF TextLine <> BlankSpaceText + '{' THEN
+        ERROR('Properties begin identifier not found.');
+
+      WHILE NOT ReadStream.EOS DO BEGIN
+        ReadStream.READTEXT(TextLine);
+        IF NOT Analyse THEN
+          WriteStream.WRITETEXT(TextLine + CrLf);
+
+        IF TextLine = BlankSpaceText + '}' THEN
+          EXIT; // Properties end identifier.
+
+        IF (STRLEN(TextLine) > BlankSpace + 2) AND (TextLine[BlankSpace + 3] <> ' ') THEN BEGIN
+          IF DELCHR(CutAtSeperator(TextLine,'=')) = 'ActionList' THEN
+            ReadActionList(WriteStream,ReadStream,Analyse,BlankSpace + 2,Object);
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE ReadActionList@10(VAR WriteStream@1009 : OutStream;VAR ReadStream@1001 : InStream;Analyse@1010 : Boolean;BlankSpace@1005 : Integer;Object@1004 : Record 2000000001);
+    VAR
+      ObjectStub@1003 : Record 6175288;
+      ObjectStubAfter@1015 : Record 6175288;
+      TextLine@1002 : Text;
+      TextLine2@1012 : Text;
+      IndentationText@1008 : Text;
+      BlankSpaceText@1006 : Text;
+      ActionID@1000 : Integer;
+      Indentation@1014 : Integer;
+      InsertAfterThisAction@1013 : Integer;
+      RemoveAction@1011 : Boolean;
+    BEGIN
+      BlankSpaceText := PADSTR('',BlankSpace);
+      ReadStream.READTEXT(TextLine);
+      IF NOT Analyse THEN
+        WriteStream.WRITETEXT(TextLine + CrLf);
+
+      IF TextLine <> BlankSpaceText + '{' THEN
+        ERROR('ActionList begin identifier not found.');
+
+      WHILE NOT ReadStream.EOS DO BEGIN
+        ReadStream.READTEXT(TextLine);
+
+        IF TextLine = BlankSpaceText + '}' THEN BEGIN
+          IF NOT Analyse THEN BEGIN
+            IF InsertAfterThisAction <> 0 THEN
+              WriteNewAction(WriteStream,ObjectStubAfter,Indentation);
+            WriteStream.WRITETEXT(TextLine + CrLf);
+          END;
+          EXIT; // ActionList end identifier.
+        END;
+        TextLine2 := TextLine;
+
+
+        IF StartsWith(TextLine2,BlankSpaceText + '  {') THEN BEGIN  // Start Action
+          RemoveAction := FALSE;
+          TextLine2 := COPYSTR(TextLine2,BlankSpace + 4);
+
+          EVALUATE(ActionID, DELCHR(CutAtSeperator(TextLine2,';'),'<>'));
+          IF InsertAfterThisAction = 0 THEN BEGIN
+            IndentationText := DELCHR(CutAtSeperator(TextLine2,';'),'<>');
+            IF IndentationText = '' THEN
+              IndentationText := '0';
+            EVALUATE(Indentation, IndentationText);
+          END;
+
+          ObjectStub.SETRANGE("Object Type",Object.Type);
+          ObjectStub.SETRANGE("Object ID",Object.ID);
+
+          IF Analyse THEN BEGIN // Analyse
+            IF ObjectStub.FINDSET THEN
+              REPEAT
+                IF (ObjectStub."Create Type" = "Create Type"::"Not analysed") AND
+                   ((ActionID = ObjectStub."Insert After ID") OR (ActionID = ObjectStub."Insert Before ID"))
+                THEN BEGIN
+                  ObjectStub."Create Type" := "Create Type"::Insert;
+                  IF (ActionID = ObjectStub."Insert After ID") THEN
+                    ObjectStub.Comment := 'Insert after Action ID: ' + FORMAT(ActionID)
+                  ELSE
+                    IF (ActionID = ObjectStub."Insert Before ID") THEN
+                      ObjectStub.Comment := 'Insert before Action ID: ' + FORMAT(ActionID);
+
+                  IF ObjectStub."Original Date" = 0D THEN BEGIN
+                    //ObjectStub."Original Date" := Object.Date;
+                    //ObjectStub."Original Time" := Object.Time;
+                    //ObjectStub."Original Modified" := Object.Modified;
+                    //ObjectStub."Original Version List" := Object."Version List";
+                  END;
+                  ObjectStub.MODIFY;
+                END;
+
+                IF ActionID = ObjectStub.ID THEN BEGIN
+                  ObjectStub.Exists := TRUE;
+                  ObjectStub.Comment := '';
+                  ObjectStub."Create Type" := "Create Type"::Skip;
+                  ObjectStub.MODIFY;
+                END;
+
+              UNTIL ObjectStub.NEXT = 0;
+          END ELSE BEGIN // Write new stubs
+            IF ObjectStub.FINDSET THEN
+              REPEAT
+                CASE ObjectStub."Create Type" OF
+                  ObjectStub."Create Type"::Insert: // Insert
+                    BEGIN
+                      IF ObjectStub.ID = InsertAfterThisAction THEN BEGIN
+                        InsertAfterThisAction := 0;
+                        IF ActionID = ObjectStub.ID THEN BEGIN // Exists (Not analysed!)
+                          ObjectStub."Create Type" := "Create Type"::"Not analysed";
+                          ObjectStub.MODIFY;
+                        END ELSE
+                          WriteNewAction(WriteStream,ObjectStub,Indentation);
+                      END ELSE
+                        IF ActionID = ObjectStub."Insert After ID" THEN BEGIN
+                          InsertAfterThisAction := ObjectStub.ID;
+                          ObjectStubAfter := ObjectStub;
+                        END ELSE
+                          IF ActionID = ObjectStub."Insert Before ID" THEN
+                            WriteNewAction(WriteStream,ObjectStub,Indentation);
+                    END;
+                  ObjectStub."Create Type"::Replace: // Replace
+                    BEGIN
+                      IF ActionID = ObjectStub.ID THEN BEGIN
+                        RemoveAction := TRUE;
+                        WriteNewAction(WriteStream,ObjectStub,Indentation);
+                      END;
+                    END;
+                  ObjectStub."Create Type"::Remove: // Remove
+                    IF ActionID = ObjectStub.ID THEN
+                      RemoveAction := TRUE;
+                END;
+              UNTIL ObjectStub.NEXT = 0;
+
+            IF NOT RemoveAction THEN
+              WriteStream.WRITETEXT(TextLine + CrLf);
+          END;
+        END ELSE BEGIN // Action properties
+          IF (NOT Analyse) AND (NOT RemoveAction) THEN
+            WriteStream.WRITETEXT(TextLine + CrLf);
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ReadControls@22(VAR WriteStream@1005 : OutStream;VAR ReadStream@1004 : InStream;Analyse@1003 : Boolean;BlankSpace@1001 : Integer;Object@1000 : Record 2000000001);
+    VAR
+      ObjectStub@1011 : Record 6175288;
+      ObjectStubAfter@1010 : Record 6175288;
+      TextLine@1008 : Text;
+      TextLine2@1013 : Text;
+      ControlType@1015 : Text;
+      BlankSpaceText@1006 : Text;
+      IndentationText@1002 : Text;
+      ControlID@1014 : Integer;
+      Indentation@1012 : Integer;
+      InsertAfterThisControl@1009 : Integer;
+      RemoveControl@1007 : Boolean;
+    BEGIN
+      BlankSpaceText := PADSTR('',BlankSpace);
+      ReadStream.READTEXT(TextLine);
+      IF NOT Analyse THEN
+        WriteStream.WRITETEXT(TextLine + CrLf);
+
+      IF TextLine <> BlankSpaceText + '{' THEN
+        ERROR('Controls begin identifier not found.');
+
+      WHILE NOT ReadStream.EOS DO BEGIN
+        ReadStream.READTEXT(TextLine);
+
+        IF TextLine = BlankSpaceText + '}' THEN BEGIN // Controls end identifier.
+          IF NOT Analyse THEN BEGIN
+            IF InsertAfterThisControl <> 0 THEN
+              WriteNewControl(WriteStream,ObjectStubAfter,Indentation);
+            WriteStream.WRITETEXT(TextLine + CrLf);
+          END;
+          EXIT;
+        END;
+
+        TextLine2 := TextLine;
+
+        IF StartsWith(TextLine2,BlankSpaceText + '  {') THEN BEGIN  // Start Control
+          RemoveControl := FALSE;
+          TextLine2 := COPYSTR(TextLine2,BlankSpace + 4);
+
+          EVALUATE(ControlID, DELCHR(CutAtSeperator(TextLine2,';'),'<>'));
+          IF InsertAfterThisControl = 0 THEN BEGIN
+            IndentationText := DELCHR(CutAtSeperator(TextLine2,';'),'<>');
+            IF IndentationText = '' THEN
+              IndentationText := '0';
+            EVALUATE(Indentation, IndentationText);
+          END;
+
+          ControlType := DELCHR(CutAtSeperator(TextLine2,';'),'<>');
+          IF ControlType IN ['Container','Group'] THEN
+            Indentation += 1;
+
+          ObjectStub.SETRANGE("Object Type",Object.Type);
+          ObjectStub.SETRANGE("Object ID",Object.ID);
+
+          IF Analyse THEN BEGIN // Analyse
+            IF ObjectStub.FINDSET THEN
+              REPEAT
+                IF (ObjectStub."Create Type" = "Create Type"::"Not analysed") AND
+                   ((ControlID = ObjectStub."Insert After ID") OR (ControlID = ObjectStub."Insert Before ID"))
+                THEN BEGIN
+                  ObjectStub."Create Type" := "Create Type"::Insert;
+                  IF (ControlID = ObjectStub."Insert After ID") THEN BEGIN
+                    ObjectStub.Comment := 'Insert after Action ID: ' + FORMAT(ControlID);
+                    ObjectStub.CALCFIELDS("Has New Stub After");
+                    IF ObjectStub."Has New Stub After" THEN
+                      InsertStubAfter(ObjectStub."Object Type",ObjectStub."Object ID",ObjectStub.ID);
+                  END ELSE BEGIN
+                    ObjectStub.CALCFIELDS("Has New Stub Before");
+                    IF (ControlID = ObjectStub."Insert Before ID") AND (ObjectStub."Has New Stub Before" = FALSE) THEN
+                      ObjectStub.Comment := 'Insert before Action ID: ' + FORMAT(ControlID);
+                  END;
+                  IF ObjectStub."Original Date" = 0D THEN BEGIN
+                    //ObjectStub."Original Date" := Object.Date;
+                    //ObjectStub."Original Time" := Object.Time;
+                    //ObjectStub."Original Modified" := Object.Modified;
+                    //ObjectStub."Original Version List" := Object."Version List";
+                  END;
+                  ObjectStub.MODIFY;
+                END;
+
+                IF ControlID = ObjectStub.ID THEN BEGIN
+                  ObjectStub.Exists := TRUE;
+                  ObjectStub.Comment := '';
+                  ObjectStub."Create Type" := "Create Type"::Skip;
+                  ObjectStub.MODIFY;
+                END;
+
+              UNTIL ObjectStub.NEXT = 0;
+          END ELSE BEGIN // Write new stubs
+            IF ObjectStub.FINDSET THEN
+              REPEAT
+                CASE ObjectStub."Create Type" OF
+                  ObjectStub."Create Type"::Insert: // Insert
+                    BEGIN
+                      IF ObjectStub.ID = InsertAfterThisControl THEN BEGIN
+                        InsertAfterThisControl := 0;
+                        IF ControlID = ObjectStub.ID THEN BEGIN // Exists (Not analysed!)
+                          ObjectStub."Create Type" := "Create Type"::"Not analysed";
+                          ObjectStub.MODIFY;
+                        END ELSE
+                          WriteNewControl(WriteStream,ObjectStub,Indentation);
+                      END ELSE
+                        IF ControlID = ObjectStub."Insert After ID" THEN BEGIN
+                          InsertAfterThisControl := ObjectStub.ID;
+                          ObjectStubAfter := ObjectStub;
+                        END ELSE BEGIN
+                          ObjectStub.CALCFIELDS("Has New Stub Before");
+                          IF (ControlID = ObjectStub."Insert Before ID") AND (ObjectStub."Has New Stub Before" = FALSE) THEN
+                            WriteNewControl(WriteStream,ObjectStub,Indentation);
+                        END;
+                    END;
+                  ObjectStub."Create Type"::Replace: // Replace
+                    BEGIN
+                      IF ControlID = ObjectStub.ID THEN BEGIN
+                        RemoveControl := TRUE;
+                        WriteNewControl(WriteStream,ObjectStub,Indentation);
+                      END;
+                    END;
+                  ObjectStub."Create Type"::Remove: // Remove
+                    IF ControlID = ObjectStub.ID THEN
+                      RemoveControl := TRUE;
+                END;
+              UNTIL ObjectStub.NEXT = 0;
+
+            IF NOT RemoveControl THEN
+              WriteStream.WRITETEXT(TextLine + CrLf);
+          END;
+        END ELSE BEGIN // Control properties
+          IF (NOT Analyse) AND (NOT RemoveControl) THEN
+            WriteStream.WRITETEXT(TextLine + CrLf);
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE WriteNewAction@19(VAR WriteStream@1000 : OutStream;VAR ObjectStub@1001 : Record 6175288;Indentation@1002 : Integer);
+    VAR
+      LanguageArray@1003 : ARRAY [30] OF Text[3];
+      i@1004 : Integer;
+    BEGIN
+      ObjectStub.FIND;
+      IF ObjectStub."Create Type" = ObjectStub."Create Type"::"Not analysed" THEN
+        EXIT;
+      ObjectStub."Create Type" := ObjectStub."Create Type"::"Not analysed";
+      ObjectStub.MODIFY;
+
+      WriteStream.WRITETEXT(STRSUBSTNO('      { #1######;#2##;Action    ;',ObjectStub.ID,Indentation) + CrLf);
+
+      WriteStream.WRITETEXT('                      CaptionML=[');
+      WriteStream.WRITETEXT('ENU=' + ActionCaptionPrefix + ObjectStub.GetCaptionML('ENU'));
+
+      GetLanguagesArray(LanguageArray);
+      i := 2;
+      WHILE LanguageArray[i] <> '' DO BEGIN
+        IF ObjectStub.GetCaptionML(LanguageArray[i]) <> '' THEN
+          WriteStream.WRITETEXT(';' + CrLf + PADSTR('',33) + LanguageArray[i] + '=' + ActionCaptionPrefix + ObjectStub.GetCaptionML(LanguageArray[i]));
+        i += 1;
+      END;
+
+      WriteStream.WRITETEXT('];' + CrLf);
+
+      WriteStream.WRITETEXT(ObjectStub.GetPoperties);
+    END;
+
+    [External]
+    PROCEDURE WriteNewControl@26(VAR WriteStream@1000 : OutStream;VAR ObjectStub@1001 : Record 6175288;Indentation@1002 : Integer);
+    VAR
+      LanguageArray@1003 : ARRAY [30] OF Text[3];
+      i@1004 : Integer;
+    BEGIN
+      ObjectStub.FIND;
+      IF ObjectStub."Create Type" = ObjectStub."Create Type"::"Not analysed" THEN
+        EXIT;
+      ObjectStub."Create Type" := ObjectStub."Create Type"::"Not analysed";
+      ObjectStub.MODIFY;
+
+      WriteStream.WRITETEXT(STRSUBSTNO('    { #1######;#2##;Part   ;',ObjectStub.ID,Indentation) + CrLf);
+
+      IF ObjectStub.GetCaptionML('ENU') <> '' THEN BEGIN
+        WriteStream.WRITETEXT('                    CaptionML=[');
+        WriteStream.WRITETEXT('ENU=' + ObjectStub.GetCaptionML('ENU'));
+
+        GetLanguagesArray(LanguageArray);
+        i := 2;
+        WHILE LanguageArray[i] <> '' DO BEGIN
+          IF ObjectStub.GetCaptionML(LanguageArray[i]) <> '' THEN
+            WriteStream.WRITETEXT(';' + CrLf + PADSTR('',31) + LanguageArray[i] + '=' + ObjectStub.GetCaptionML(LanguageArray[i]));
+          i += 1;
+        END;
+
+        WriteStream.WRITETEXT('];' + CrLf);
+      END;
+
+      WriteStream.WRITETEXT(ObjectStub.GetPoperties);
+
+      ObjectStub.CALCFIELDS("Has New Stub After");
+      IF ObjectStub."Has New Stub After" THEN BEGIN
+        ObjectStub.SETRANGE("Object Type",ObjectStub."Object Type");
+        ObjectStub.SETRANGE("Object ID",ObjectStub."Object ID");
+        ObjectStub.SETRANGE("Insert After ID",ObjectStub.ID);
+        ObjectStub.FINDFIRST;
+        IF ObjectStub."Create Type" IN[ObjectStub."Create Type"::Insert,ObjectStub."Create Type"::Replace] THEN
+          WriteNewControl(WriteStream,ObjectStub,Indentation);
+      END;
+    END;
+
+    [External]
+    PROCEDURE InsertStubAfter@33(ObjectType@1001 : Integer;ObjectID@1002 : Integer;ID@1003 : Integer);
+    VAR
+      ObjectStub@1000 : Record 6175288;
+    BEGIN
+      ObjectStub.SETRANGE("Object Type",ObjectType);
+      ObjectStub.SETRANGE("Object ID",ObjectID);
+      ObjectStub.SETRANGE("Insert After ID",ID);
+      ObjectStub.FINDFIRST;
+      IF ObjectStub."Create Type" = "Create Type"::"Not analysed"  THEN BEGIN
+        ObjectStub."Create Type" := "Create Type"::Insert;
+        ObjectStub.Comment := 'Insert after Action ID: ' + FORMAT(ID);
+        ObjectStub.MODIFY;
+      END;
+      ObjectStub.CALCFIELDS("Has New Stub After");
+      IF ObjectStub."Has New Stub After" THEN
+        InsertStubAfter(ObjectStub."Object Type",ObjectStub."Object ID",ObjectStub.ID);
+    END;
+
+    [External]
+    PROCEDURE ">>String"@7();
+    BEGIN
+    END;
+
+    [External]
+    PROCEDURE StartsWith@8(TextLine@1000 : Text;CompareText@1001 : Text) : Boolean;
+    BEGIN
+      EXIT(COPYSTR(TextLine,1,STRLEN(CompareText)) = CompareText);
+    END;
+
+    [External]
+    PROCEDURE CutAtSeperator@6(VAR String@1000 : Text;Seperator@1003 : Text[1]) ReturnValue : Text;
+    VAR
+      i@1002 : Integer;
+    BEGIN
+      IF STRPOS(String,Seperator) > 0 THEN BEGIN
+        ReturnValue := COPYSTR(String,1,STRPOS(String,Seperator) - 1);
+        String := COPYSTR(String,STRPOS(String,Seperator) + 1);
+      END ELSE BEGIN
+        ReturnValue := String;
+        String := '';
+      END;
+    END;
+
+    [External]
+    PROCEDURE CrLf@1() ReturnValue : Text[2];
+    BEGIN
+      ReturnValue[1] := 13;
+      ReturnValue[2] := 10;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

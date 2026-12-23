@@ -1,0 +1,180 @@
+OBJECT Table 6175319 CDO Merge ML Text
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-01-25;
+    Time=11:00:43;
+    Version List=CDOW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Flette ML-tekst;
+               DEU=ML-Text zusammenfÅhren;
+               ENU=Merge ML Text;
+               ESP=Merge ML Text;
+               FRA=Fusionner le texte ML;
+               NLD=ML tekst samenvoegen;
+               NOR=Flett ML Tekst;
+               SVE=Sammanfoga ML text];
+  }
+  FIELDS
+  {
+    { 1   ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=E-Mail Template Code;
+                                                              ESP=C¢digo plantilla correo electr¢nico;
+                                                              FRA=Code modäle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-Post mall kod] }
+    { 2   ;   ;Type                ;Option        ;CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FRA=Type;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              SVE=Typ];
+                                                   OptionCaptionML=;
+                                                   OptionString=Merge Field,Merge Table Field,Merge Table Top/Bottom }
+    { 3   ;   ;Merge Table Number  ;Integer       ;CaptionML=[DAN=Flette tabel nr.;
+                                                              DEU=Seriendrucktabelle Nummer;
+                                                              ENU=Merge Table Number;
+                                                              ESP=Merge Table Number;
+                                                              FRA=Fusionner le numÇro de table;
+                                                              NLD=Samenvoeg Tabel Nummer;
+                                                              NOR=Flett Tabell nummer;
+                                                              SVE=SlÜ samman tabellnummer];
+                                                   MinValue=1;
+                                                   MaxValue=9999;
+                                                   NotBlank=Yes }
+    { 4   ;   ;Merge Field Number  ;Integer       ;CaptionML=[DAN=Flette feltnr.;
+                                                              DEU=Seriendruckfeld Nr.;
+                                                              ENU=Merge Field Number;
+                                                              ESP=Merge Field Number;
+                                                              FRA=NumÇro de champ de fusion;
+                                                              NLD=Samenvoeg Veld Nummer;
+                                                              NOR=Flett Feltnummer;
+                                                              SVE=SlÜ samman fÑltnummer] }
+    { 10  ;   ;Row Type            ;Integer       ;CaptionML=[DAN=Rëkketype;
+                                                              DEU=Zeilentyp;
+                                                              ENU=Row Type;
+                                                              ESP=Row Type;
+                                                              FRA=Type ligne;
+                                                              NLD=Rij type;
+                                                              NOR=Radtype;
+                                                              SVE=Radtyp] }
+    { 12  ;   ;Row No.             ;Integer       ;CaptionML=[DAN=Rëkkenr.;
+                                                              DEU=Zeilennr.;
+                                                              ENU=Row No.;
+                                                              ESP=Row No.;
+                                                              FRA=N¯ ligne;
+                                                              NLD=Rijnr.;
+                                                              NOR=Rad nr.;
+                                                              SVE=Radnr.] }
+    { 14  ;   ;Column No.          ;Integer       ;CaptionML=[DAN=Kolonne nr.;
+                                                              DEU=Spaltennr.;
+                                                              ENU=Column No.;
+                                                              ESP=Column No.;
+                                                              FRA=N¯ colonne;
+                                                              NLD=Kolomnr.;
+                                                              NOR=Kolonnenr.;
+                                                              SVE=Kolumnnr.] }
+    { 20  ;   ;Language Code       ;Code10        ;TableRelation=Language;
+                                                   CaptionML=[DAN=Sprogkode;
+                                                              DEU=Sprachcode;
+                                                              ENU=Language Code;
+                                                              ESP=C¢digo idioma;
+                                                              FRA=Code langue;
+                                                              NLD=Taalcode;
+                                                              NOR=SprÜkkode;
+                                                              SVE=SprÜkkod] }
+    { 22  ;   ;Text                ;Text250       ;CaptionML=[DAN=Tekst;
+                                                              DEU=Text;
+                                                              ENU=Text;
+                                                              ESP=Texto;
+                                                              FRA=Texte;
+                                                              NLD=Tekst;
+                                                              NOR=Tekst;
+                                                              SVE=Text] }
+  }
+  KEYS
+  {
+    {    ;E-Mail Template Code,Type,Merge Table Number,Merge Field Number,Row No.,Column No.,Language Code;
+                                                   Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE SetMergeFieldFilter@3(EmailTemplateMergeField@1000 : Record 6175275);
+    BEGIN
+      SETRANGE("E-Mail Template Code",EmailTemplateMergeField."E-Mail Template Code");
+      SETRANGE(Type,Type::"Merge Field");
+      SETRANGE("Merge Field Number",EmailTemplateMergeField.Number);
+    END;
+
+    [External]
+    PROCEDURE SetMergeTableFieldFilter@2(MergeTableField@1000 : Record 6175320);
+    BEGIN
+      SETRANGE("E-Mail Template Code",MergeTableField."E-Mail Template Code");
+      SETRANGE(Type,Type::"Merge Table Field");
+      SETRANGE("Merge Table Number",MergeTableField."Merge Table Number");
+      SETRANGE("Merge Field Number",MergeTableField.Number);
+    END;
+
+    [External]
+    PROCEDURE SetMergeTableTopBottomFilter@1(MergeTableTopBottom@1000 : Record 6175321);
+    BEGIN
+      SETRANGE("E-Mail Template Code",MergeTableTopBottom."E-Mail Template Code");
+      SETRANGE(Type,Type::"Merge Field");
+      SETRANGE("Merge Table Number",MergeTableTopBottom."Merge Table Number");
+      SETRANGE("Merge Field Number",MergeTableTopBottom."Merge Field No.");
+      SETRANGE("Row No.",MergeTableTopBottom."Row No.");
+      SETRANGE("Column No.",MergeTableTopBottom."Column No.");
+    END;
+
+    [External]
+    PROCEDURE ExportAsXmlNode@4(VAR XmlMergeMLTextNode@1001 : Codeunit 6175324;VAR EMailTemplateHeader@1004 : Record 6175283);
+    VAR
+      DOEvents@1003 : Codeunit 6175298;
+    BEGIN
+      XmlMergeMLTextNode.SetAttribute('Type',Type);
+      XmlMergeMLTextNode.SetAttribute('MergeTableNumber',"Merge Table Number");
+      XmlMergeMLTextNode.SetAttribute('MergeFieldNumber',"Merge Field Number");
+      XmlMergeMLTextNode.SetAttribute('RowNo',"Row No.");
+      XmlMergeMLTextNode.SetAttribute('ColumnNo',"Column No.");
+      XmlMergeMLTextNode.SetAttribute('LanguageCode',"Language Code");
+      XmlMergeMLTextNode.SetAttribute('RowType',"Row Type");
+      XmlMergeMLTextNode.SetAttribute('Text',Text);
+
+      DOEvents.OnExportMergeMLText(XmlMergeMLTextNode,Rec,EMailTemplateHeader);
+    END;
+
+    [External]
+    PROCEDURE ImportFromXmlNode@5(VAR XmlMergeMLTextNode@1001 : Codeunit 6175324;VAR EMailTemplateHeader@1000 : Record 6175283);
+    VAR
+      DOEvents@1002 : Codeunit 6175298;
+    BEGIN
+      "E-Mail Template Code" := EMailTemplateHeader.Code;
+      Type := XmlMergeMLTextNode.GetAttributeAsInteger('Type');
+      "Merge Table Number" := XmlMergeMLTextNode.GetAttributeAsInteger('MergeTableNumber');
+      "Merge Field Number" := XmlMergeMLTextNode.GetAttributeAsInteger('MergeFieldNumber');
+      "Row No." := XmlMergeMLTextNode.GetAttributeAsInteger('RowNo');
+      "Column No." := XmlMergeMLTextNode.GetAttributeAsInteger('ColumnNo');
+      "Language Code" := XmlMergeMLTextNode.GetAttribute('LanguageCode');
+      "Row Type" := XmlMergeMLTextNode.GetAttributeAsInteger('RowType');
+      Text := XmlMergeMLTextNode.GetAttribute('Text');
+
+      DOEvents.OnImportMergeMLText(XmlMergeMLTextNode,Rec,EMailTemplateHeader);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

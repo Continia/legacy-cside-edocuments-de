@@ -1,0 +1,137 @@
+OBJECT Codeunit 6086291 CTS-CDN Job Queue Mgt.
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-09-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      JobErrorStateTxt@6085573 : TextConst '@@@={Locked};ENU=eDocuments job error state.';
+      JobCreatedTxt@6085574 : TextConst '@@@={Locked};ENU=eDocuments job created.';
+      JobFeatureNameTxt@6085575 : TextConst '@@@={Locked};ENU=eDocuments job queue.';
+
+    PROCEDURE CreateRecurringJobQueueEntry@6085573(VAR JobQueueEntry@1003 : Record 472;ObjectTypeToRun@1002 : Option;ObjectIdToRun@1001 : Integer;NoofMinutesBetweenRuns@6085573 : Integer);
+    BEGIN
+      JobQueueEntry.SETRANGE("Object Type to Run",ObjectTypeToRun);
+      JobQueueEntry.SETRANGE("Object ID to Run",ObjectIdToRun);
+      JobQueueEntry.SETRANGE("Recurring Job",TRUE);
+      IF NOT JobQueueEntry.ISEMPTY THEN
+        EXIT;
+
+      JobQueueEntry.InitRecurringJob(NoofMinutesBetweenRuns);
+      JobQueueEntry."Object Type to Run" := ObjectTypeToRun;
+      JobQueueEntry."Object ID to Run" := ObjectIdToRun;
+    END;
+
+    PROCEDURE GetRandomJQTime@6085583(FromTime@6085573 : Time;ToTime@6085574 : Time) : Time;
+    VAR
+      RandomMs@6085575 : Integer;
+      TimeInDay@6085577 : Time;
+      RandomTime@6085576 : Time;
+    BEGIN
+      IF FromTime = ToTime THEN
+        EXIT(FromTime);
+
+      TimeInDay := 235959T;
+
+      IF FromTime > ToTime THEN
+        RandomMs := RANDOM(TimeInDay - ToTime - ABS(ToTime - FromTime))
+      ELSE
+        RandomMs := RANDOM(ToTime - FromTime);
+
+      EVALUATE(RandomTime,FORMAT(FromTime + RandomMs));
+      EXIT(RandomTime);
+    END;
+
+    PROCEDURE LogJobQueueError@6085592(JobQueueEntry@6085573 : Record 472;EventId@6085581 : Text);
+    VAR
+      JobQueueLogEntry@1001 : Record 474;
+      FeatureTelemetry@6085578 : Codeunit 6192800;
+      NAVAppMgt@6085576 : Codeunit 6192846;
+      TelemetryDimensions@6085577 : Codeunit 6192809;
+      CurrentLanguage@6085575 : Integer;
+    BEGIN
+      JobQueueLogEntry.SETRANGE(ID,JobQueueEntry.ID);
+      IF NOT JobQueueLogEntry.FINDLAST THEN
+        EXIT;
+
+      CurrentLanguage := GLOBALLANGUAGE;
+      GLOBALLANGUAGE(NAVAppMgt.GetDefaultApplicationLanguageId);
+
+      TelemetryDimensions.Add('ObjectTypeToRun',FORMAT(JobQueueEntry."Object Type to Run"));
+      TelemetryDimensions.Add('ObjectIdToRun',FORMAT(JobQueueEntry."Object ID to Run"));
+      TelemetryDimensions.Add('JobQueueErrorMessage',JobQueueLogEntry.GetErrorCallStack);
+      TelemetryDimensions.Add('JobQueueIsRecurring',FORMAT(JobQueueEntry."Recurring Job"));
+      TelemetryDimensions.Add('JobQueueEarliestStartDateTime',FORMAT(JobQueueEntry."Earliest Start Date/Time",0,9)); // UTC Time
+      TelemetryDimensions.Add('JobQueueScheduledTaskId',FORMAT(JobQueueEntry."System Task ID",0,4));
+      FeatureTelemetry.LogUsage2(EventId,JobFeatureNameTxt,JobErrorStateTxt,TelemetryDimensions,'eDocuments');
+
+      GLOBALLANGUAGE(CurrentLanguage);
+    END;
+
+    PROCEDURE LogJobQueueCreation@6085606(JobQueueEntry@6085574 : Record 472;EventId@6085575 : Text);
+    VAR
+      FeatureTelemetry@6085573 : Codeunit 6192800;
+      TelemetryDimensions@6085576 : Codeunit 6192809;
+      NAVAppMgt@6085578 : Codeunit 6192846;
+      CurrentLanguage@6085577 : Integer;
+    BEGIN
+      JobQueueEntry.SETRANGE(ID,JobQueueEntry.ID);
+      IF NOT JobQueueEntry.FINDLAST THEN
+        EXIT;
+
+      CurrentLanguage := GLOBALLANGUAGE;
+      GLOBALLANGUAGE(NAVAppMgt.GetDefaultApplicationLanguageId);
+
+      TelemetryDimensions.Add('ObjectTypeToRun',FORMAT(JobQueueEntry."Object Type to Run"));
+      TelemetryDimensions.Add('ObjectIdToRun',FORMAT(JobQueueEntry."Object ID to Run"));
+      FeatureTelemetry.LogUsage2(EventId,JobFeatureNameTxt,JobCreatedTxt,TelemetryDimensions,'eDocuments');
+
+      GLOBALLANGUAGE(CurrentLanguage);
+    END;
+
+    PROCEDURE JobQueueExists@6085577(ObjectTypeToRun@6085574 : Option;ObjectIdToRun@6085573 : Integer) : Boolean;
+    VAR
+      JobQueueEntry@6085575 : Record 472;
+    BEGIN
+      JobQueueEntry.SETRANGE("Object Type to Run",ObjectTypeToRun);
+      JobQueueEntry.SETRANGE("Object ID to Run",ObjectIdToRun);
+      JobQueueEntry.SETRANGE("Recurring Job",TRUE);
+      EXIT(NOT JobQueueEntry.ISEMPTY);
+    END;
+
+    PROCEDURE DeleteJobQueue@6085580(ObjectTypeToDelete@6085574 : Option;ObjectIdToDelete@6085573 : Integer);
+    VAR
+      JobQueueManagement@6085575 : Codeunit 456;
+    BEGIN
+      JobQueueManagement.DeleteJobQueueEntries(ObjectTypeToDelete,ObjectIdToDelete);
+    END;
+
+    PROCEDURE GetJobStatus@6085575(ObjectType@6085574 : Option;ObjectId@6085573 : Integer) : Text;
+    VAR
+      JobQueueEntry@6085575 : Record 472;
+    BEGIN
+      JobQueueEntry.SETRANGE("Object Type to Run",ObjectType);
+      JobQueueEntry.SETRANGE("Object ID to Run",ObjectId);
+      JobQueueEntry.SETRANGE("Recurring Job",TRUE);
+      IF JobQueueEntry.ISEMPTY THEN
+        EXIT('');
+
+      JobQueueEntry.FINDLAST;
+      EXIT(FORMAT(JobQueueEntry.Status));
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

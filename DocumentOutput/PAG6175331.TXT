@@ -1,0 +1,198 @@
+OBJECT Page 6175331 CDO E-MailTemplateAttachm.Part
+{
+  OBJECT-PROPERTIES
+  {
+    Date=01-07-24;
+    Time=09:25:34;
+    Version List=CDOW114.00.00.9.01.04;
+  }
+  PROPERTIES
+  {
+    Editable=Yes;
+    CaptionML=[DAN=Linje vedhëftede filer;
+               DEU=Zeilenanhang;
+               ENU=Line Attachment;
+               ESP=Line Attachment;
+               FRA=Piäce jointe ligne;
+               NLD=Regel Bijlage;
+               NOR=Linje vedlegg;
+               SVE=Radbilaga];
+    InsertAllowed=No;
+    SourceTable=Table6175274;
+    PageType=ListPart;
+    ShowFilter=No;
+    OnAfterGetRecord=BEGIN
+                       CIDText := CID;
+                       FileName := "File Name";
+                     END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           CIDText := CID;
+                           FileName := "File Name";
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 9       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 10      ;1   ;Action    ;
+                      Name=ImportAttachmentAction;
+                      CaptionML=[DAN=Import;
+                                 DEU=Importieren;
+                                 ENU=Import;
+                                 ESP=Importar;
+                                 FRA=Importer;
+                                 NLD=Importeren;
+                                 NOR=Innles;
+                                 SVE=Importera];
+                      ToolTipML=[DAN=Importerer en ny vedhëftet fil til denne skabelonlinje.;
+                                 DEU=Importiert einen neuen Anhang fÅr diese Vorlagenzeile.;
+                                 ENU=Imports a new attachment for this template line.;
+                                 ESP=Importa un nuevo archivo adjunto para esta l°nea de plantilla.;
+                                 FRA=Importe une nouvelle piäce jointe pour cette ligne de modäle.;
+                                 NLD=Importeert een nieuwe bijlage voor deze sjabloonregel.;
+                                 NOR=Importerer nytt vedlegg for denne mallinjen.;
+                                 SVE=Importerar en ny bilaga fîr den hÑr mallraden.];
+                      Visible=FALSE;
+                      Image=Import;
+                      OnAction=BEGIN
+                                 ImportAttachmentFromClient;
+                               END;
+                                }
+      { 12      ;1   ;Action    ;
+                      Name=ShowAttachmentAction;
+                      CaptionML=[DAN=Vis;
+                                 DEU=Anzeigen;
+                                 ENU=Show;
+                                 ESP=Mostrar;
+                                 FRA=Afficher;
+                                 NLD=Toon;
+                                 NOR=Vis;
+                                 SVE=Visa];
+                      ToolTipML=[DAN=èbner vedhëftede filer for denne skabelonlinje.;
+                                 DEU=ôffnet die AnhÑnge fÅr diese Vorlagenzeile.;
+                                 ENU=Opens the attachments for this template line.;
+                                 ESP=Abre los adjuntos de esta l°nea de plantilla.;
+                                 FRA=Ouvre les piäces jointes pour cette ligne de modäle.;
+                                 NLD=Opent de bijlagen voor deze sjabloonregel.;
+                                 NOR=èpner vedleggene for denne mallinjen.;
+                                 SVE=ôppnar bilagorna fîr den hÑr mallraden.];
+                      Image=View;
+                      OnAction=BEGIN
+                                 OpenAttachment;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                ToolTipML=[DAN=Angiver den kode, der relaterer til tabellen Email skabelon.;
+                           DEU=Gibt den Code an, der sich auf die E-Mail-Vorlagentabelle bezieht.;
+                           ENU=Specifies the code that relates to the E-Mail Template table.;
+                           ESP=Especifica el c¢digo que relaciona con la tabla de plantillas de correo electr¢nico.;
+                           FRA=SpÇcifie le code qui se rapporte Ö la table Modäle e-mail.;
+                           NLD=Specificeert de code die betrekking heeft op de E-mailsjabloontabel.;
+                           NOR=Angir koden som er relatert til tabellen for e-postmal.;
+                           SVE=Anger koden som Ñr relaterad till tabellen fîr e-postmall.];
+                SourceExpr="E-Mail Template Code";
+                Visible=FALSE;
+                Editable=FALSE }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                ToolTipML=[DAN=Angiver det sprog, der skal bruges.;
+                           DEU=Gibt die zu verwendende Sprache an.;
+                           ENU=Specifies the language to be used.;
+                           ESP=Especifica el idioma a utilizar.;
+                           FRA=SpÇcifie la langue Ö utiliser.;
+                           NLD=Specificeert de te gebruiken taal.;
+                           NOR=Angir sprÜkkoden.;
+                           SVE=Anger vilket sprÜk som ska anvÑndas.];
+                SourceExpr="Language Code";
+                Visible=FALSE;
+                Editable=FALSE }
+
+    { 5   ;2   ;Field     ;
+                Name=5;
+                ToolTipML=[DAN=Angiver den dimensionsvërdi, der er angivet i feltet Dimension kode, eller koden for tabellen, der er angivet i Skabelon variant felt nr.;
+                           DEU=Gibt den im Dimensionscode angegebenen Dimensionswert oder den Code der Tabelle, der im Vorlagenvariante Wert Feld angegeben ist, an.;
+                           ENU=Specifies the dimension value specified in the Dimension Code field or the code of the table specified in Template Variant Field No.;
+                           ESP=Especifica el valor de dimensi¢n especificado en C¢digo de dimensi¢n, o el c¢digo de la tabla especificada en No. de campo de variante de plantilla.;
+                           FRA=SpÇcifie la valeur de l'axe analytique spÇcifiÇe dans le champ Code Axe analytique, ou le code de la table spÇcifiÇ dans le champ N¯ champ dynamique.;
+                           NLD=Specificeert de dimensiewaarde die is opgegeven in het Dimensiecode veld, of de code van de tabel die is opgegeven in Sjabloonvariantveldnr.;
+                           NOR=Angir dimensjonsverdien som er spesifisert i Dimensjonskode, eller koden til tabellen spesifisert i Mal Variant Feltnr.;
+                           SVE=Anger dimensionsvÑrdet som anges i fÑltet Dimension Code eller koden fîr tabellen som anges i Template Variant Field No.];
+                SourceExpr="Variant Value Code";
+                Visible=FALSE;
+                Editable=FALSE }
+
+    { 6   ;2   ;Field     ;
+                Name=6;
+                ToolTipML=[DAN=Angiver linjens unikke lõbenummer.;
+                           DEU=Gibt die eindeutige Nummer des Datensatzes an.;
+                           ENU=Specifies the unique number of the record.;
+                           ESP=Especifica el n£mero un°voco del registro.;
+                           FRA=SpÇcifie le numÇro unique de l'enregistrement.;
+                           NLD=Specificeert het unieke nummer van het record.;
+                           NOR=Angir det unike nummeret pÜ posten.;
+                           SVE=Anger postens unika nummer.];
+                SourceExpr="Entry No.";
+                Visible=FALSE;
+                Editable=FALSE }
+
+    { 7   ;2   ;Field     ;
+                Name=FileNameControl;
+                CaptionML=[DAN=Filnavn;
+                           DEU=Dateiname;
+                           ENU=File Name;
+                           ESP=Nombre archivo;
+                           FRA=Nom fichier;
+                           NLD=Bestandsnaam;
+                           NOR=Fil navn;
+                           SVE=Filnamn];
+                SourceExpr=FileName;
+                OnValidate=BEGIN
+                             "File Name" := FileName;
+                             CurrPage.SAVERECORD;
+                           END;
+                            }
+
+    { 8   ;2   ;Field     ;
+                Name=CIDTextControl;
+                CaptionML=[DAN=CID;
+                           DEU=CID;
+                           ENU=CID;
+                           ESP=CID;
+                           FRA=CID;
+                           NLD=CID;
+                           NOR=CID;
+                           SVE=CID];
+                SourceExpr=CIDText;
+                Visible=FALSE;
+                OnValidate=BEGIN
+                             CID := CIDText;
+                             CurrPage.SAVERECORD;
+                           END;
+                            }
+
+  }
+  CODE
+  {
+    VAR
+      FileName@1001 : Text;
+      CIDText@1000 : Text;
+
+    BEGIN
+    END.
+  }
+}
+

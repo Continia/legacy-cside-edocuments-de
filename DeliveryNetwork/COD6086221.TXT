@@ -1,0 +1,1787 @@
+OBJECT Codeunit 6086221 CTS-CDN API Interface
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-26;
+    Time=15:54:33;
+    Version List=DNW13.70.00.25.05x;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6086229=m,
+                TableData 6086237=im,
+                TableData 6225620=d;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      CDNAPIUrlMgt@1000 : Codeunit 6086220;
+      Http@1001 : Codeunit 6192812;
+      PageSize@1002 : Integer;
+      Initialized@1003 : Boolean;
+      ShowError@6085573 : Boolean;
+      UnexpectedAPIError@6085575 : TextConst 'DAN=Der opstod en uventet fejl under kommunikation med Continia Delivery Network API.;DEU=Bei der Kommunikation mit der Continia Delivery Network-API ist ein unerwarteter Fehler aufgetreten.;ENU=There was an unexpected error while communicating with the Continia Delivery Network API.;ESP=Hubo un error inesperado al comunicarse con la API de Continia Delivery Network.;FIN=Continia Delivery Network API: n kanssa kommunikoitaessa tapahtui odottamaton virhe.;FRA=Une erreur inattendue s''est produite lors de la communication avec l''API Continia Delivery Network.;NLD=Er is een onverwachte fout opgetreden tijdens de communicatie met de Continia Delivery Network API.;NOR=Det oppstod en uventet feil under kommunikasjonen med Continia Delivery Network API.;PLK=Wyst•pià nieoczekiwany bà•d podczas nawi•zywania poà•czenia z interfejsem API Continia Delivery Network.;SVE=Det uppstod ett ovÑntat fel under kommunikationen med Continia Delivery Network API.;PTG=Ocorreu um erro inesperado durante a comunicaá∆o com a API Continia Delivery Network.';
+      Error500Txt@6085583 : TextConst 'DAN=Continia Delivery Network API returnerede fõlgende systemfejl: Fejlkode %1 - %2;DEU=Die Continia Delivery Network-API hat den folgenden Systemfehler zurÅckgegeben: Fehlercode %1 - %2;ENU=The Continia Delivery Network API returned the following system error: Error Code %1 - %2;ESP=La API de Continia Delivery Network devolvi¢ el siguiente error de sistema: C¢digo de error %1 - %2;FIN=Continia Delivery Network API palautti seuraavan jÑrjestelmÑvirheen: Virhekoodi %1 - %2;FRA=L''API Continia Delivery Network a renvoyÇ l''erreur systäme suivante: Code d'' erreur %1 - %2;NLD=Het Continia Delivery Network API heeft de volgende fout geretourneerd: Foutcode %1 - %2;NOR=API for Continia Delivery Network returnerte fõlgende systemfeil: Feilkode %1 - %2;PLK=Interfejs API Continia Delivery Network zwr¢cià nast©puj•cy bà•d systemowy: Kod bà©du %1 - %2;SVE=API: et fîr Continia Delivery Network returnerade fîljande systemfel: Felkod %1 - %2;PTG=A API Continia Delivery Network devolveu o seguinte erro de sistema: C¢digo de erro %1 - %2';
+      APIError@6085576 : TextConst 'DAN=Continia Delivery Network API returnerede fõlgende systemfejl: Fejlkode %1 - %2;DEU=Die Continia Delivery Network-API hat den folgenden Fehler zurÅckgegeben: Fehlercode %1 - %2;ENU=The Continia Delivery Network API returned the following error: Error Code %1 - %2;ESP=La API de Continia Delivery Network devolvi¢ el siguiente error: C¢digo de error %1 - %2;FIN=Continia Delivery Network API palautti seuraavan virheen: Virhekoodi %1 - %2;FRA=L''API Continia Delivery Network a renvoyÇ l''erreur suivante: Code d'' erreur %1 - %2;NLD=De Continia Delivery Network API heeft de volgende fout geretourneerd: Foutcode %1 - %2;NOR=API for Continia Delivery Network returnerte fõlgende feil: Feilkode %1 - %2;PLK=Interfejs API Continia Delivery Network zwr¢cià nast©puj•cy bà•d: Kod bà©du %1 - %2;SVE=API: et fîr Continia Delivery Network returnerade fîljande fel: Felkod %1 - %2;PTG=A API Continia Delivery Network devolveu o seguinte erro: C¢digo de erro %1 - %2';
+      Participation@6085580 : TextConst 'DAN=Deltagelse;DEU=Teilnahme;ENU=Participation;ESP=Participaci¢n;FIN=Osallistuminen;FRA=Participation;NLD=Participation;NOR=Deltakelse;PLK=Uczestnictwo;SVE=Deltagande;PTG=Participaá∆o';
+      GuidNotNullErr@6085579 : TextConst 'DAN=%1 GUID mÜ ikke vëre nul.;DEU=%1 GUID darf nicht null/leer sein.;ENU=%1 GUID cannot be null.;ESP=%1 GUID no puede ser nulo.;FIN=%1 GUID ei voi olla nolla.;FRA=%1 GUID ne peut pas àtre nul.;NLD=%1 GUID mag niet nul zijn.;NOR=%1 GUID kan ikke vëre null.;PLK=%1 GUID nie moæe zawieraÜ wartoòci zerowej.;SVE=%1 GUID kan inte vara noll.;PTG=%1 GUID n∆o pode ser nulo.';
+      Timeout@6085581 : Integer;
+      XMLBlobNotDownloadedErr@6085584 : TextConst 'DAN=Der opstod et problem med at downloade XML-filen til et af de modtagede netvërksdokumenter.;DEU=Beim Herunterladen der XML-Datei eines der empfangenen Netzwerkdokumente ist ein Problem aufgetreten.;ENU=There was a problem downloading the XML file for one of the received network documents.;ESP=Hubo un problema al descargar el archivo XML para uno de los documentos recibidos.;FIN=Yhden vastaanotetun verkkoasiakirjan XML-tiedoston lataamisessa oli ongelma.;FRA=Un probläme est survenu lors du tÇlÇchargement du fichier XML pour l''un des documents rÇseau reáus.;NLD=Er is een probleem opgetreden bij het downloaden van het XML-bestand voor een van de ontvangen netwerkdocumenten.;NOR=Det oppsto et problem under nedlasting av XML-filen for et av de mottatte nettverksdokumentene.;PLK=Wyst•pià problem z pobieraniem pliku XML dla jednego z odebranych dokument¢w sieciowych.;SVE=Det gick inte att ladda ner XML-filen fîr ett av de mottagna nÑtverksdokumenten.;PTG=Ocorreu um problema no download do ficheiro XML de um dos documentos de rede recebidos.';
+      ShowErrorSet@1004 : Boolean;
+
+    PROCEDURE IsCDNOnline@6085597() : Boolean;
+    VAR
+      XmlDoc@6085573 : Codeunit 6192820;
+      HttpStatusCode@6085574 : Integer;
+    BEGIN
+      Timeout := 10;
+      Initialize;
+      Http.GetDocument(CDNAPIUrlMgt.NetworksUrl,ShowError,XmlDoc);
+      HttpStatusCode := Http.GetStatusCode;
+      IF HttpStatusCode = 200 THEN
+        EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    PROCEDURE GETAllNetworks@1();
+    VAR
+      XmlDoc@1000 : Codeunit 6192820;
+    BEGIN
+      Initialize;
+
+      Http.GetDocument(CDNAPIUrlMgt.NetworksUrl,ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      CreateNetworks(XmlDoc);
+    END;
+
+    PROCEDURE CreateNetworks@4(VAR XmlDoc@1000 : Codeunit 6192820);
+    VAR
+      NodeList@1001 : Codeunit 6192822;
+      i@1002 : Integer;
+      Node@1004 : Codeunit 6192821;
+      Node2@1005 : Codeunit 6192821;
+      CDNNetwork@1006 : Record 6086221;
+      NetworkName@1007 : Text[30];
+      NetworkDescription@1008 : Text[250];
+      NetworkDisplayName@1009 : Text[20];
+      Insert@1010 : Boolean;
+    BEGIN
+      XmlDoc.SelectNodes(NodeList,'/networks/network');
+      FOR i := 0 TO NodeList.Count - 1 DO BEGIN
+        NodeList.GetItem(Node,i);
+        Node.SelectSingleNode(Node2,'network_name');
+        NetworkName := Node2.GetInnerText;
+
+        Node.SelectSingleNode(Node2,'description');
+        NetworkDescription := Node2.GetInnerText;
+
+        Node.SelectSingleNode(Node2,'display_name');
+        NetworkDisplayName := Node2.GetInnerText;
+
+        IF NetworkName <> '' THEN BEGIN
+          Insert := FALSE;
+          IF NOT CDNNetwork.GET(NetworkName) THEN BEGIN
+            CDNNetwork.INIT;
+            Insert := TRUE;
+          END;
+
+          CDNNetwork.VALIDATE(Name,NetworkName);
+          CDNNetwork.VALIDATE(Description,NetworkDescription);
+          CDNNetwork.VALIDATE("Display Name",NetworkDisplayName);
+          CDNNetwork.VALIDATE(Disabled,FALSE);
+
+          IF Insert THEN
+            CDNNetwork.INSERT(TRUE)
+          ELSE
+            CDNNetwork.MODIFY(TRUE);
+        END;
+      END;
+    END;
+
+    PROCEDURE GETAllNetworkIdTypes@8();
+    VAR
+      XmlDoc@1000 : Codeunit 6192820;
+      CDNNetwork@1002 : Record 6086221;
+      IsLastPage@1003 : Boolean;
+      CurrPage@1004 : Integer;
+    BEGIN
+      Initialize;
+
+      CDNNetwork.SETRANGE(Disabled,FALSE);
+      IF CDNNetwork.FINDSET THEN
+        REPEAT
+          CurrPage := 0;
+          IsLastPage := FALSE;
+          WHILE NOT IsLastPage DO BEGIN
+            CurrPage += 1;
+            Http.GetDocument(CDNAPIUrlMgt.NetworkIdTypesUrl(CDNNetwork.Name,CurrPage,PageSize),ShowError,XmlDoc);
+            HandleAPIError(XmlDoc);
+            IsLastPage := ReadNetworkIdTypesResponse(XmlDoc,CDNNetwork.Name,CurrPage,PageSize);
+          END;
+        UNTIL CDNNetwork.NEXT = 0;
+    END;
+
+    PROCEDURE ReadNetworkIdTypesResponse@7(VAR XmlDoc@1000 : Codeunit 6192820;NetworkName@1011 : Text[30];Page@1013 : Integer;PageSize@1014 : Integer) IsLastPage : Boolean;
+    VAR
+      NodeList@1001 : Codeunit 6192822;
+      Node@1004 : Codeunit 6192821;
+      i@1002 : Integer;
+    BEGIN
+      IsLastPage := FALSE;
+
+      XmlDoc.SelectNodes(NodeList,'/network_id_types/network_id_type');
+      IF NodeList.Count < PageSize THEN
+        IsLastPage := TRUE;
+
+      FOR i := 0 TO NodeList.Count - 1 DO BEGIN
+        NodeList.GetItem(Node,i);
+        CreateNetworkIdTypes(NetworkName,Node);
+      END;
+    END;
+
+    PROCEDURE CreateNetworkIdTypes@31(NetworkName@1002 : Text[30];VAR NetworkIdTypeNode@1000 : Codeunit 6192821);
+    VAR
+      CDNParticipantIdType@1001 : Record 6086224;
+      Node@1004 : Codeunit 6192821;
+      Insert@1010 : Boolean;
+      TypeId@1007 : Text[50];
+      Description@1008 : Text[100];
+      SchemeId@1009 : Text[50];
+      SysId@1012 : GUID;
+      DefaultInCountry@6085573 : Code[10];
+      VATInCountry@6085574 : Code[10];
+      IsICDCode@1003 : Boolean;
+      Enabled@6086220 : Boolean;
+      DisabledDate@1005 : DateTime;
+    BEGIN
+      NetworkIdTypeNode.SelectSingleNode(Node,'code_iso6523-1');
+      TypeId := Node.GetInnerText;
+
+      NetworkIdTypeNode.SelectSingleNode(Node,'description');
+      Description := Node.GetInnerText;
+
+      NetworkIdTypeNode.SelectSingleNode(Node,'scheme_id');
+      SchemeId := Node.GetInnerText;
+
+      NetworkIdTypeNode.SelectSingleNode(Node,'default_in_country_iso3166');
+      DefaultInCountry := '';
+      IF NOT Node.IsClear THEN
+        DefaultInCountry := Node.GetInnerText;
+
+      NetworkIdTypeNode.SelectSingleNode(Node,'vat_in_country_iso3166');
+      VATInCountry := '';
+      IF NOT Node.IsClear THEN
+        VATInCountry := Node.GetInnerText;
+
+      NetworkIdTypeNode.SelectSingleNode(Node,'icd_code');
+      IsICDCode := FALSE;
+      IF NOT Node.IsClear THEN BEGIN
+        IF LOWERCASE(Node.InnerText) = 'true' THEN
+          IsICDCode := TRUE;
+      END;
+
+      Enabled := TRUE;
+      IF NetworkIdTypeNode.SelectSingleNode(Node,'enabled') THEN BEGIN
+        IF NOT Node.IsClear THEN BEGIN
+          IF LOWERCASE(Node.InnerText) = 'false' THEN
+            Enabled := FALSE;
+        END;
+      END;
+
+      CLEAR(DisabledDate);
+      IF NetworkIdTypeNode.SelectSingleNode(Node,'disabled_date') THEN
+        IF NOT Node.IsClear THEN
+          EVALUATE(DisabledDate,Node.InnerText,9);
+
+      NetworkIdTypeNode.SelectSingleNode(Node,'network_id_type_id');
+      SysId := EvaluateGuid(Node.GetInnerText);
+
+      IF NOT ISNULLGUID(SysId) THEN BEGIN
+        Insert := FALSE;
+        CDNParticipantIdType.SETRANGE("CDN GUID",SysId);
+        IF NOT CDNParticipantIdType.FINDFIRST THEN BEGIN
+          CDNParticipantIdType.SETRANGE("CDN GUID");
+          CDNParticipantIdType.SETRANGE("Network Name",NetworkName);
+          CDNParticipantIdType.SETRANGE("Identifier Type ID",TypeId);
+          IF NOT CDNParticipantIdType.FINDFIRST THEN BEGIN
+            CDNParticipantIdType.INIT;
+            CDNParticipantIdType."System ID" := 0;
+            Insert := TRUE;
+          END;
+        END;
+
+        CDNParticipantIdType.VALIDATE("CDN GUID",SysId);
+        CDNParticipantIdType.VALIDATE("Network Name",NetworkName);
+        CDNParticipantIdType.VALIDATE("Identifier Type ID",TypeId);
+        CDNParticipantIdType.VALIDATE(Description,Description);
+        CDNParticipantIdType.VALIDATE("Scheme ID",SchemeId);
+        CDNParticipantIdType.VALIDATE("Default in Country",DefaultInCountry);
+        CDNParticipantIdType.VALIDATE("VAT in Country",VATInCountry);
+        CDNParticipantIdType.VALIDATE("ICD Code",IsICDCode);
+        CDNParticipantIdType.VALIDATE(Default,FALSE);
+        CDNParticipantIdType.VALIDATE(Enabled,Enabled);
+        CDNParticipantIdType.VALIDATE("Disabled Date",DisabledDate);
+
+        IF (DefaultInCountry <> '') AND (DefaultInCountry = GetCurrentCountryCode) THEN
+          CDNParticipantIdType.VALIDATE(Default,TRUE);
+
+        IF Insert THEN
+          CDNParticipantIdType.INSERT(TRUE)
+        ELSE
+          CDNParticipantIdType.MODIFY(TRUE);
+      END;
+    END;
+
+    PROCEDURE GETAllNetworkProfiles@16();
+    VAR
+      XmlDoc@1000 : Codeunit 6192820;
+      CDNNetwork@1002 : Record 6086221;
+      IsLastPage@1004 : Boolean;
+      CurrPage@1003 : Integer;
+    BEGIN
+      Initialize;
+
+      CDNNetwork.SETRANGE(Disabled,FALSE);
+      IF CDNNetwork.FINDSET THEN
+        REPEAT
+          CurrPage := 0;
+          IsLastPage := FALSE;
+          WHILE NOT IsLastPage DO BEGIN
+            CurrPage += 1;
+            Http.GetDocument(CDNAPIUrlMgt.NetworkProfilesUrl(CDNNetwork.Name,CurrPage,PageSize),ShowError,XmlDoc);
+            HandleAPIError(XmlDoc);
+
+            IsLastPage := ReadNetworkProfilesResponse(XmlDoc,CDNNetwork.Name,CurrPage,PageSize);
+          END;
+
+        UNTIL CDNNetwork.NEXT = 0;
+    END;
+
+    PROCEDURE ReadNetworkProfilesResponse@15(VAR XmlDoc@1000 : Codeunit 6192820;NetworkName@1011 : Text[30];Page@1013 : Integer;PageSize@1010 : Integer) IsLastPage : Boolean;
+    VAR
+      NodeList@1001 : Codeunit 6192822;
+      Node@1004 : Codeunit 6192821;
+      i@1002 : Integer;
+    BEGIN
+      IsLastPage := FALSE;
+
+      XmlDoc.SelectNodes(NodeList,'/network_profiles/network_profile');
+      IF NodeList.Count < PageSize THEN
+        IsLastPage := TRUE;
+
+      FOR i := 0 TO NodeList.Count - 1 DO BEGIN
+        NodeList.GetItem(Node,i);
+        CreateNetworkProfilesAndGroups(NetworkName,Node);
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateNetworkProfilesAndGroups@32(NetworkName@1011 : Text[30];VAR NetworkProfileNode@1014 : Codeunit 6192821);
+    VAR
+      CDNNetworkProfile@1000 : Record 6086222;
+      Node@1004 : Codeunit 6192821;
+      ProcessIdentifier@1009 : Text[250];
+      DocumentIdentifier@1007 : Text[250];
+      Description@1008 : Text[250];
+      SysId@1012 : GUID;
+      Insert@1003 : Boolean;
+      GroupCode@6085574 : Code[30];
+      GroupDescription@6085573 : Text[250];
+      Mandatory@1001 : Boolean;
+      MandatoryForCountry@1002 : Code[50];
+      Enabled@6086220 : Boolean;
+      DisabledDate@1005 : DateTime;
+    BEGIN
+      NetworkProfileNode.SelectSingleNode(Node,'process_identifier');
+      ProcessIdentifier := Node.GetInnerText;
+
+      NetworkProfileNode.SelectSingleNode(Node,'document_identifier');
+      DocumentIdentifier := Node.GetInnerText;
+
+      NetworkProfileNode.SelectSingleNode(Node,'description');
+      Description := Node.GetInnerText;
+
+      NetworkProfileNode.SelectSingleNode(Node,'network_profile_id');
+      SysId := EvaluateGuid(Node.GetInnerText);
+
+      NetworkProfileNode.SelectSingleNode(Node,'mandatory');
+      Mandatory := FALSE;
+      IF NOT Node.IsClear THEN
+        IF LOWERCASE(Node.GetInnerText) = 'true' THEN
+          Mandatory := TRUE;
+
+      MandatoryForCountry := '';
+      NetworkProfileNode.SelectSingleNode(Node,'mandatory_in_country_iso3166');
+      IF NOT Node.IsClear THEN
+        MandatoryForCountry := Node.GetInnerText;
+
+      NetworkProfileNode.SelectSingleNode(Node,'group_name');
+      GroupCode := '';
+      IF NOT Node.IsClear THEN
+        GroupCode := Node.GetInnerText;
+
+      NetworkProfileNode.SelectSingleNode(Node,'group_description');
+      IF NOT Node.IsClear THEN
+        GroupDescription := Node.GetInnerText;
+
+      Enabled := TRUE;
+      IF NetworkProfileNode.SelectSingleNode(Node,'enabled') THEN BEGIN
+        IF NOT Node.IsClear THEN
+          IF LOWERCASE(Node.GetInnerText) = 'false' THEN
+            Enabled := FALSE;
+      END;
+
+      CLEAR(DisabledDate);
+      IF NetworkProfileNode.SelectSingleNode(Node,'disabled_date') THEN
+        IF NOT Node.IsClear THEN
+          EVALUATE(DisabledDate,Node.InnerText,9);
+
+      IF NOT ISNULLGUID(SysId) THEN BEGIN
+        CreateUpdateNetworkProfileGrp(GroupCode,GroupDescription,NetworkName);
+
+        Insert := FALSE;
+        CDNNetworkProfile.SETRANGE("CDN GUID",SysId);
+        IF NOT CDNNetworkProfile.FINDFIRST THEN BEGIN
+          CDNNetworkProfile.SETRANGE("CDN GUID");
+          CDNNetworkProfile.SETRANGE("Network Name",NetworkName);
+          CDNNetworkProfile.SETRANGE("Process Identifier",ProcessIdentifier);
+          CDNNetworkProfile.SETRANGE("Document Identifier",DocumentIdentifier);
+          IF NOT CDNNetworkProfile.FINDFIRST THEN BEGIN
+            CDNNetworkProfile.INIT;
+            CDNNetworkProfile."System ID" := 0;
+            Insert := TRUE;
+          END;
+        END;
+
+        CDNNetworkProfile.VALIDATE("CDN GUID",SysId);
+        CDNNetworkProfile.VALIDATE("Network Name",NetworkName);
+        CDNNetworkProfile.VALIDATE(Description,Description);
+        CDNNetworkProfile.VALIDATE("Process Identifier",ProcessIdentifier);
+        CDNNetworkProfile.VALIDATE("Document Identifier",DocumentIdentifier);
+        CDNNetworkProfile.VALIDATE("Network Profile Group Code",GroupCode);
+        CDNNetworkProfile.VALIDATE(Mandatory,Mandatory);
+        CDNNetworkProfile.VALIDATE("Mandatory for Country",MandatoryForCountry);
+        CDNNetworkProfile.VALIDATE(Enabled,Enabled);
+        CDNNetworkProfile.VALIDATE("Disabled Date",DisabledDate);
+
+        CDNNetworkProfile.VALIDATE("Filter Code",FORMAT(CDNNetworkProfile."System ID"));
+
+        IF Insert THEN
+          CDNNetworkProfile.INSERT(TRUE)
+        ELSE
+          CDNNetworkProfile.MODIFY(TRUE);
+      END;
+    END;
+
+    LOCAL PROCEDURE CreateUpdateNetworkProfileGrp@6085586(Code@6085573 : Code[30];Description@6085574 : Text[250];NetworkName@6085577 : Text[30]);
+    VAR
+      CDNNetworkProfileGroup@6085575 : Record 6086223;
+      ShouldInsert@6085576 : Boolean;
+    BEGIN
+      IF Code = '' THEN
+        EXIT;
+
+      ShouldInsert := FALSE;
+
+      CDNNetworkProfileGroup.SETRANGE("Network Name",NetworkName);
+      CDNNetworkProfileGroup.SETRANGE(Code,Code);
+      IF NOT CDNNetworkProfileGroup.FINDFIRST THEN BEGIN
+        CDNNetworkProfileGroup.INIT;
+        CDNNetworkProfileGroup.VALIDATE(Code,Code);
+        CDNNetworkProfileGroup.VALIDATE("Network Name",NetworkName);
+        ShouldInsert := TRUE;
+      END;
+
+      CDNNetworkProfileGroup.VALIDATE(Description,Description);
+
+      IF ShouldInsert THEN
+        CDNNetworkProfileGroup.INSERT(TRUE)
+      ELSE
+        CDNNetworkProfileGroup.MODIFY(TRUE);
+    END;
+
+    PROCEDURE GETParticipationLookups@6085594(VAR XmlDoc@6085577 : Codeunit 6192820;NetworkName@6085573 : Text[30];IdType@6085575 : Text[4];IdValue@6085576 : Text[50]);
+    VAR
+      Core@1001 : Codeunit 6192833;
+      APIInterfaceEvents@1000 : Codeunit 6086286;
+      Handled@1002 : Boolean;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforeGETParticipationLookups(XmlDoc,NetworkName,IdType,IdValue,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      Http.GetDocument(CDNAPIUrlMgt.ParticipationLookupsUrl(NetworkName,IdType,IdValue),ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+    END;
+
+    PROCEDURE GETParticipations@9();
+    VAR
+      CDNNetwork@1002 : Record 6086221;
+      XmlDoc@1003 : Codeunit 6192820;
+      IsLastPage@1001 : Boolean;
+      CurrPage@1000 : Integer;
+      Core@1006 : Codeunit 6192833;
+      APIInterfaceEvents@1005 : Codeunit 6086286;
+      Handled@1004 : Boolean;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforeGETParticipations(Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      CDNNetwork.SETRANGE(Disabled,FALSE);
+      IF CDNNetwork.FINDSET THEN
+        REPEAT
+          CurrPage := 0;
+          IsLastPage := FALSE;
+          WHILE NOT IsLastPage DO BEGIN
+            CurrPage += 1;
+            Http.GetDocument(CDNAPIUrlMgt.NetworkParticipationsUrl(CDNNetwork.Name,CurrPage,PageSize),ShowError,XmlDoc);
+            HandleAPIError(XmlDoc);
+            IsLastPage := ReadParticipationsResponse(XmlDoc,CDNNetwork.Name,CurrPage,PageSize);
+          END;
+
+        UNTIL CDNNetwork.NEXT = 0;
+    END;
+
+    PROCEDURE ReadParticipationsResponse@21(VAR XmlDoc@1003 : Codeunit 6192820;NetworkName@1002 : Text[30];Page@1001 : Integer;PageSize@1000 : Integer) IsLastPage : Boolean;
+    VAR
+      NodeList@1006 : Codeunit 6192822;
+      Node@1005 : Codeunit 6192821;
+      i@1004 : Integer;
+    BEGIN
+      IsLastPage := FALSE;
+
+      XmlDoc.SelectNodes(NodeList,'/participations/participation');
+      IF NodeList.Count < PageSize THEN
+        IsLastPage := TRUE;
+
+      FOR i := 0 TO NodeList.Count - 1 DO BEGIN
+        NodeList.GetItem(Node,i);
+        CreateUpdateParticipation(NetworkName,Node);
+      END;
+    END;
+
+    PROCEDURE CreateUpdateParticipation@26(NetworkName@1001 : Text[30];VAR ParticipationNode@1000 : Codeunit 6192821);
+    VAR
+      CDNParticipation@6085577 : Record 6086225;
+      CDNParticipantIdType@6085576 : Record 6086224;
+      Node@6085575 : Codeunit 6192821;
+      IdValue@6085579 : Text[50];
+      SysId@6085574 : GUID;
+      NetworkIdTypeId@6085573 : GUID;
+      Insert@6085578 : Boolean;
+    BEGIN
+      ParticipationNode.SelectSingleNode(Node,'participation_id');
+      SysId := EvaluateGuid(Node.GetInnerText);
+
+      // Get Network Id Type CDN GUID
+      ParticipationNode.SelectSingleNode(Node,'network_id_type_id');
+      NetworkIdTypeId := EvaluateGuid(Node.InnerText);
+
+      // Find the ParticipantIdType
+      CDNParticipantIdType.SETRANGE("CDN GUID",NetworkIdTypeId);
+      IF NOT CDNParticipantIdType.FINDFIRST THEN
+        EXIT;
+
+      ParticipationNode.SelectSingleNode(Node,'network_id_value');
+      IdValue := Node.InnerText;
+
+      IF NOT ISNULLGUID(SysId) THEN BEGIN
+        Insert := FALSE;
+        CDNParticipation.SETRANGE("CDN GUID",SysId);
+        IF NOT CDNParticipation.FINDFIRST THEN BEGIN
+          CDNParticipation.INIT;
+          CDNParticipation.VALIDATE("Network Name",NetworkName);
+          CDNParticipation.VALIDATE("Identifier Type ID",CDNParticipantIdType."System ID");
+          CDNParticipation.VALIDATE("Identifier Value",IdValue);
+          CDNParticipation.VALIDATE("CDN GUID",SysId);
+          Insert := TRUE;
+        END ELSE
+          IF CDNParticipation."Identifier Value" <> IdValue THEN
+            RenameParticipationIdentifierValue(CDNParticipation,IdValue);
+
+        ParticipationNode.SelectSingleNode(Node,'company_name');
+        CDNParticipation.VALIDATE("Company Name",Node.InnerText);
+        ParticipationNode.SelectSingleNode(Node,'vat_registration_no');
+        CDNParticipation.VALIDATE("VAT Registration No.",Node.InnerText);
+        ParticipationNode.SelectSingleNode(Node,'address');
+        CDNParticipation.VALIDATE(Address,Node.InnerText);
+        ParticipationNode.SelectSingleNode(Node,'post_code');
+        CDNParticipation.VALIDATE("Post Code",Node.InnerText);
+        ParticipationNode.SelectSingleNode(Node,'country_code_iso3166');
+        CDNParticipation.VALIDATE("Country/Region Code",Node.InnerText);
+        ParticipationNode.SelectSingleNode(Node,'registrant_name');
+        CDNParticipation.VALIDATE("Your Name",Node.InnerText);
+        ParticipationNode.SelectSingleNode(Node,'contact_name');
+        CDNParticipation.VALIDATE("Contact Name",Node.InnerText);
+        ParticipationNode.SelectSingleNode(Node,'contact_phone');
+        CDNParticipation.VALIDATE("Contact Phone No.",Node.InnerText);
+        ParticipationNode.SelectSingleNode(Node,'contact_email');
+        CDNParticipation.VALIDATE("Contact Email",Node.InnerText);
+
+        ParticipationNode.SelectSingleNode(Node,'status');
+        CDNParticipation.ValidateCDNStatus(Node.InnerText);
+
+        ParticipationNode.SelectSingleNode(Node,'publish_in_registry');
+        IF LOWERCASE(Node.InnerText) = 'true' THEN
+          CDNParticipation."Publish in Registry" := TRUE
+        ELSE
+          CDNParticipation."Publish in Registry" := FALSE;
+
+        IF ParticipationNode.SelectSingleNode(Node,'published_in_registry') THEN
+           CDNParticipation.VALIDATE("Published in Registry",LOWERCASE(Node.InnerText()) = 'true');
+
+        CDNParticipation.VALIDATE("Publish in Registry");
+        ParticipationNode.SelectSingleNode(Node,'created_utc');
+        EVALUATE(CDNParticipation.Created,Node.InnerText,9);
+        ParticipationNode.SelectSingleNode(Node,'updated_utc');
+        EVALUATE(CDNParticipation.Updated,Node.InnerText,9);
+
+        ParticipationNode.SelectSingleNode(Node,'timestamp');
+        CDNParticipation.VALIDATE("CDN Timestamp",Node.InnerText);
+
+        IF Insert THEN
+          CDNParticipation.INSERT(TRUE)
+        ELSE
+          CDNParticipation.MODIFY(TRUE);
+      END;
+    END;
+
+    PROCEDURE RenameParticipationIdentifierValue@25(VAR CDNParticipation@1000 : Record 6086225;NewIdentifierValue@1001 : Text[50]);
+    VAR
+      CDNParticipProfileRel@1002 : Record 6086226;
+      CDNPartProfRelCache@1003 : Record 6225620;
+      TargetParticipation@1004 : Record 6086225;
+    BEGIN
+      IF (NewIdentifierValue = '') OR (NewIdentifierValue = CDNParticipation."Identifier Value") THEN
+        EXIT;
+      IF TargetParticipation.GET(CDNParticipation."Network Name",CDNParticipation."Identifier Type ID",NewIdentifierValue) THEN
+        EXIT;
+
+      CDNParticipProfileRel.SETRANGE("Network Name",CDNParticipation."Network Name");
+      CDNParticipProfileRel.SETRANGE("Participation Identifier Type",CDNParticipation."Identifier Type ID");
+      CDNParticipProfileRel.SETRANGE("Participation Identifier Value",CDNParticipation."Identifier Value");
+      WHILE CDNParticipProfileRel.FINDFIRST() DO
+        CDNParticipProfileRel.RENAME(
+          CDNParticipation."Network Name",
+          CDNParticipation."Identifier Type ID",
+          NewIdentifierValue,
+          CDNParticipProfileRel."Profile System ID");
+
+      CDNPartProfRelCache.SETRANGE("Participation ID Type Sys. ID",CDNParticipation."Identifier Type ID");
+      CDNPartProfRelCache.SETRANGE("Participation ID Value",CDNParticipation."Identifier Value");
+      CDNPartProfRelCache.DELETEALL();
+
+      CDNParticipation.RENAME(CDNParticipation."Network Name",CDNParticipation."Identifier Type ID",NewIdentifierValue);
+    END;
+
+    PROCEDURE GETSpecificParticipation@11(NetworkName@6085574 : Text[30];VAR CDNParticipation@6085573 : Record 6086225);
+    VAR
+      XmlDoc@6085575 : Codeunit 6192820;
+      ParticipNode@6086200 : Codeunit 6192821;
+      Handled@1000 : Boolean;
+      Core@1001 : Codeunit 6192833;
+      APIInterfaceEvents@1002 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforeGETSpecificParticipation(NetworkName,CDNParticipation,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      Http.GetDocument(CDNAPIUrlMgt.ParticipationUrl(NetworkName,CDNParticipation."CDN GUID"),ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      XmlDoc.SelectSingleNode(ParticipNode,'/participation');
+
+      CreateUpdateParticipation(NetworkName,ParticipNode);
+      CDNParticipation.RESET();
+      CDNParticipation.SETRANGE("CDN GUID",CDNParticipation."CDN GUID");
+      CDNParticipation.FINDFIRST();
+    END;
+
+    PROCEDURE POSTParticipation@3(VAR Participation@1000 : Record 6086225);
+    VAR
+      XmlDoc@1004 : Codeunit 6192820;
+      Handled@1001 : Boolean;
+      Core@1002 : Codeunit 6192833;
+      APIInterfaceEvents@1003 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforePostParticipation(Participation,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      CreateParticipationRequest(Participation,XmlDoc,FALSE,FALSE);
+
+      Http.PostDocument(CDNAPIUrlMgt.NetworkParticipationsUrl(Participation."Network Name",0,0),ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      ReadPostParticipationResponse(XmlDoc,Participation."Network Name");
+    END;
+
+    PROCEDURE PATCHParticipation@6085588(VAR Participation@1000 : Record 6086225;Suspended@6086200 : Boolean);
+    VAR
+      XmlDoc@1004 : Codeunit 6192820;
+      HttpActions@1002 : 'PUT,POST,DELETE,GET,PATCH,HEAD';
+      Handled@1001 : Boolean;
+      Core@1003 : Codeunit 6192833;
+      APIInterfaceEvents@1005 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforePATCHParticipation(Participation,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      CreateParticipationRequest(Participation,XmlDoc,TRUE,Suspended);
+      Http.PatchDocument(CDNAPIUrlMgt.ParticipationUrl(Participation."Network Name",Participation."CDN GUID"),ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      ReadPatchParticipationResponse(XmlDoc,Participation."Network Name");
+    END;
+
+    PROCEDURE CreateParticipationRequest@20(VAR Participation@1004 : Record 6086225;VAR XmlDoc@1005 : Codeunit 6192820;Patch@6085573 : Boolean;Suspended@6086200 : Boolean);
+    VAR
+      CDNParticipantIDType@1003 : Record 6086224;
+      XmlNode@1002 : Codeunit 6192821;
+      XmlNode2@1001 : Codeunit 6192821;
+      XmlLibrary@1000 : Codeunit 6192819;
+    BEGIN
+      CDNParticipantIDType.GET(Participation."Identifier Type ID");
+
+      XmlLibrary.CreateUTF8XmlDOM(XmlDoc,'participation');
+      XmlDoc.GetDocumentElement(XmlNode);
+
+      XmlDoc.CreateElement(XmlNode2,'address');
+      XmlNode2.SetInnerText(Participation.Address);
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'company_name');
+      XmlNode2.SetInnerText(Participation."Company Name");
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'contact_email');
+      XmlNode2.SetInnerText(Participation."Contact Email");
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'contact_name');
+      XmlNode2.SetInnerText(Participation."Contact Name");
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'contact_phone');
+      XmlNode2.SetInnerText(Participation."Contact Phone No.");
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'country_code_iso3166');
+      XmlNode2.SetInnerText(Participation."Country/Region Code");
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'network_id_type_id');
+      XmlNode2.SetInnerText(CDNAPIUrlMgt.GetGUIDAsText(CDNParticipantIDType."CDN GUID"));
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'network_id_value');
+      XmlNode2.SetInnerText(Participation."Identifier Value");
+      XmlNode.AppendChild(XmlNode2);
+
+      IF Patch THEN BEGIN
+        XmlDoc.CreateElement(XmlNode2,'participation_id');
+        XmlNode2.SetInnerText(CDNAPIUrlMgt.GetGUIDAsText(Participation."CDN GUID"));
+        XmlNode.AppendChild(XmlNode2);
+      END;
+
+      XmlDoc.CreateElement(XmlNode2,'post_code');
+      XmlNode2.SetInnerText(Participation."Post Code");
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'publish_in_registry');
+      IF Participation."Publish in Registry" THEN
+        XmlNode2.SetInnerText('true')
+      ELSE
+        XmlNode2.SetInnerText('false');
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'registrant_name');
+      XmlNode2.SetInnerText(Participation."Your Name");
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'status');
+      XmlNode2.SetInnerText(Participation.GetParticipApiStatusEnumValue(Suspended));
+      XmlNode.AppendChild(XmlNode2);
+
+      IF Patch THEN BEGIN
+        XmlDoc.CreateElement(XmlNode2,'timestamp');
+        XmlNode2.SetInnerText(Participation."CDN Timestamp");
+        XmlNode.AppendChild(XmlNode2);
+      END;
+
+      XmlDoc.CreateElement(XmlNode2,'vat_registration_no');
+      XmlNode2.SetInnerText(Participation."VAT Registration No.");
+      XmlNode.AppendChild(XmlNode2);
+    END;
+
+    PROCEDURE ReadPostParticipationResponse@6085573(VAR XmlDoc@6085574 : Codeunit 6192820;NetworkName@6085573 : Text[30]);
+    VAR
+      ParticipationNode@6085575 : Codeunit 6192821;
+    BEGIN
+      XmlDoc.SelectSingleNode(ParticipationNode,'/participation');
+      CreateUpdateParticipation(NetworkName,ParticipationNode);
+    END;
+
+    PROCEDURE ReadPatchParticipationResponse@6085585(VAR XmlDoc@6085574 : Codeunit 6192820;NetworkName@6085573 : Text[30]);
+    VAR
+      ParticipationNode@6085575 : Codeunit 6192821;
+    BEGIN
+      XmlDoc.SelectSingleNode(ParticipationNode,'/participation');
+      CreateUpdateParticipation(NetworkName,ParticipationNode);
+    END;
+
+    PROCEDURE DELETEParticipation@6085578(VAR CDNParticipation@6085573 : Record 6086225);
+    VAR
+      XmlDoc@6085575 : Codeunit 6192820;
+      Participation@6085576 : Record 6086225;
+      ParticipProfileRel@1001 : Record 6086226;
+      HttpStatusCode@1000 : Integer;
+      Handled@1002 : Boolean;
+      Core@1003 : Codeunit 6192833;
+      APIInterfaceEvents@1004 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforeDELETEParticipation(CDNParticipation,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      Http.Delete(CDNAPIUrlMgt.ParticipationUrl(CDNParticipation."Network Name",CDNParticipation."CDN GUID"),ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      HttpStatusCode := Http.GetStatusCode;
+      IF HttpStatusCode = 200 THEN BEGIN
+        CDNParticipation.DELETE(TRUE);
+        CDNParticipation.FilterProfileRelations(ParticipProfileRel);
+        ParticipProfileRel.DELETEALL(TRUE);
+      END ELSE
+        IF HttpStatusCode = 202 THEN BEGIN
+          CDNParticipation.VALIDATE("Registration Status",CDNParticipation."Registration Status"::Disabled);
+          CDNParticipation.MODIFY(TRUE);
+        END;
+    END;
+
+    PROCEDURE GETParticipationProfiles@10(NetworkName@6085574 : Text[30];ParticipationGuid@6085573 : GUID);
+    VAR
+      XmlDoc@6085575 : Codeunit 6192820;
+      IsLastPage@6085577 : Boolean;
+      CurrPage@6085576 : Integer;
+      Handled@1000 : Boolean;
+      Core@1001 : Codeunit 6192833;
+      APIInterfaceEvents@1002 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforeGETParticipationProfiles(NetworkName,ParticipationGuid,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+      CurrPage := 0;
+      IsLastPage := FALSE;
+      WHILE NOT IsLastPage DO BEGIN
+        CurrPage += 1;
+        Http.GetDocument(CDNAPIUrlMgt.ParticipationProfilesUrl(NetworkName,ParticipationGuid,CurrPage,PageSize),ShowError,XmlDoc);
+        HandleAPIError(XmlDoc);
+        IsLastPage := ReadParticipationProfilesResp(XmlDoc,NetworkName,ParticipationGuid,CurrPage,PageSize,FALSE);
+      END;
+    END;
+
+    PROCEDURE ReadParticipationProfilesResp@6085575(VAR XmlDoc@1003 : Codeunit 6192820;NetworkName@1002 : Text[30];ParticipationGuid@6085573 : GUID;Page@1001 : Integer;PageSize@1000 : Integer;SingleProfile@6085574 : Boolean) IsLastPage : Boolean;
+    VAR
+      NodeList@1006 : Codeunit 6192822;
+      Node@1005 : Codeunit 6192821;
+      i@1004 : Integer;
+      XmlPath@6085575 : Text[1024];
+    BEGIN
+      IsLastPage := FALSE;
+      IF SingleProfile THEN
+        XmlPath := '/participation_profile'
+      ELSE
+        XmlPath := '/participation_profiles/participation_profile';
+
+
+      XmlDoc.SelectNodes(NodeList,XmlPath);
+      IF NodeList.Count < PageSize THEN
+        IsLastPage := TRUE;
+
+      FOR i := 0 TO NodeList.Count - 1 DO BEGIN
+        NodeList.GetItem(Node,i);
+        CreateUpdateParticipProfiles(NetworkName,ParticipationGuid,Node);
+      END;
+    END;
+
+    PROCEDURE CreateUpdateParticipProfiles@6085579(NetworkName@1001 : Text[30];ParticipationGuid@6085580 : GUID;VAR ParticipationNode@1000 : Codeunit 6192821);
+    VAR
+      CDNParticipation@6085576 : Record 6086225;
+      CDNParticipProfileRel@6085577 : Record 6086226;
+      CDNNetworkProfile@6085581 : Record 6086222;
+      Node@6085575 : Codeunit 6192821;
+      IdValue@6085579 : Text[50];
+      SysId@6085574 : GUID;
+      NetworkIdTypeId@6085573 : GUID;
+      ShouldInsert@6085578 : Boolean;
+    BEGIN
+      IF ISNULLGUID(ParticipationGuid) THEN
+        ERROR(STRSUBSTNO(GuidNotNullErr,Participation));
+
+      CDNParticipation.SETRANGE("CDN GUID",ParticipationGuid);
+      CDNParticipation.FINDFIRST;
+
+      ParticipationNode.SelectSingleNode(Node,'network_profile_id');
+      NetworkIdTypeId := EvaluateGuid(Node.InnerText);
+
+      CDNNetworkProfile.SETRANGE("CDN GUID",NetworkIdTypeId);
+      CDNNetworkProfile.FINDFIRST;
+
+      ParticipationNode.SelectSingleNode(Node,'participation_profile_id');
+      SysId := EvaluateGuid(Node.InnerText);
+
+      ShouldInsert := FALSE;
+
+      CDNParticipProfileRel.RESET;
+      CDNParticipProfileRel.SETRANGE("Network Name",NetworkName);
+      CDNParticipProfileRel.SETRANGE("Participation Identifier Type",CDNParticipation."Identifier Type ID");
+      CDNParticipProfileRel.SETRANGE("Participation Identifier Value",CDNParticipation."Identifier Value");
+      CDNParticipProfileRel.SETRANGE("Profile System ID",CDNNetworkProfile."System ID");
+      IF NOT CDNParticipProfileRel.FINDFIRST THEN BEGIN
+        ShouldInsert := TRUE;
+        CDNParticipProfileRel.INIT;
+        CDNParticipProfileRel.VALIDATE("Network Name",NetworkName);
+        CDNParticipProfileRel.VALIDATE("Participation Identifier Type",CDNParticipation."Identifier Type ID");
+        CDNParticipProfileRel.VALIDATE("Participation Identifier Value",CDNParticipation."Identifier Value");
+        CDNParticipProfileRel.VALIDATE("Profile System ID",CDNNetworkProfile."System ID");
+      END;
+
+      CDNParticipProfileRel.VALIDATE("CDN GUID",SysId);
+
+      ParticipationNode.SelectSingleNode(Node,'direction');
+      CDNParticipProfileRel.ValidateCDNDirection(Node.InnerText);
+      ParticipationNode.SelectSingleNode(Node,'created_utc');
+      EVALUATE(CDNParticipProfileRel.Created,Node.InnerText,9);
+      ParticipationNode.SelectSingleNode(Node,'updated_utc');
+      EVALUATE(CDNParticipProfileRel.Updated,Node.InnerText,9);
+      ParticipationNode.SelectSingleNode(Node,'disabled_utc');
+      IF NOT Node.IsClear THEN
+        EVALUATE(CDNParticipProfileRel.Disabled,Node.InnerText,9)
+      ELSE
+        CLEAR(CDNParticipProfileRel.Disabled);
+
+      CDNParticipProfileRel.VALIDATE(Disabled);
+
+      IF ShouldInsert THEN
+        CDNParticipProfileRel.INSERT(TRUE)
+      ELSE
+        CDNParticipProfileRel.MODIFY(TRUE);
+    END;
+
+    PROCEDURE GETSpecificParticipProfile@6085577(NetworkName@6085574 : Text[30];ParticipationGuid@6085573 : GUID;NetworkProfileGuid@6085576 : GUID);
+    VAR
+      XmlDoc@6085575 : Codeunit 6192820;
+    BEGIN
+      Initialize;
+
+      Http.GetDocument(CDNAPIUrlMgt.ParticipationProfileUrl(NetworkName,ParticipationGuid,NetworkProfileGuid),ShowError,XmlDoc);
+
+      HandleAPIError(XmlDoc);
+      ReadParticipationProfilesResp(XmlDoc,NetworkName,ParticipationGuid,1,1,FALSE);
+    END;
+
+    PROCEDURE POSTParticipationNetworks@6(VAR CDNParticipProfileRel@6085576 : Record 6086226);
+    VAR
+      CDNParticipation@6085574 : Record 6086225;
+      XmlDoc@6085573 : Codeunit 6192820;
+      Handled@1000 : Boolean;
+      Core@1001 : Codeunit 6192833;
+      APIInterfaceEvents@1002 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforePOSTParticipationNetworks(CDNParticipProfileRel,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      CDNParticipProfileRel.GetParticipation(CDNParticipation);
+
+      CreatePostParticipProfileReq(CDNParticipProfileRel,XmlDoc);
+
+      Http.PostDocument(CDNAPIUrlMgt.ParticipationProfilesUrl(CDNParticipation."Network Name",CDNParticipation."CDN GUID",0,0),
+        ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      ReadParticipationProfilesResp(XmlDoc,CDNParticipation."Network Name",CDNParticipation."CDN GUID",0,0,TRUE);
+    END;
+
+    PROCEDURE CreatePostParticipProfileReq@6085574(VAR CDNParticipProfileRel@6085573 : Record 6086226;VAR XmlDoc@6085575 : Codeunit 6192820);
+    VAR
+      CDNNetworkProfile@6085578 : Record 6086222;
+      XmlNode@6085577 : Codeunit 6192821;
+      XmlNode2@6085576 : Codeunit 6192821;
+      XmlLibrary@6085574 : Codeunit 6192819;
+    BEGIN
+      XmlLibrary.CreateUTF8XmlDOM(XmlDoc,'participation_profile');
+      XmlDoc.GetDocumentElement(XmlNode);
+
+      XmlDoc.CreateElement(XmlNode2,'direction');
+      XmlNode2.SetInnerText(CDNParticipProfileRel.GetParticipAPIDirectionEnum);
+      XmlNode.AppendChild(XmlNode2);
+
+      CDNNetworkProfile.GET(CDNParticipProfileRel."Profile System ID");
+
+      XmlDoc.CreateElement(XmlNode2,'network_profile_id');
+      XmlNode2.SetInnerText(CDNAPIUrlMgt.GetGUIDAsText(CDNNetworkProfile."CDN GUID"));
+      XmlNode.AppendChild(XmlNode2);
+    END;
+
+    PROCEDURE PATCHParticipationNetworks@6086200(VAR CDNParticipProfileRel@6085576 : Record 6086226);
+    VAR
+      CDNParticipation@6085574 : Record 6086225;
+      XmlDoc@6085573 : Codeunit 6192820;
+      Handled@1002 : Boolean;
+      Core@1001 : Codeunit 6192833;
+      APIInterfaceEvents@1000 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforePATCHParticipationNetworks(CDNParticipProfileRel,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      CDNParticipProfileRel.GetParticipation(CDNParticipation);
+      CreatePostParticipProfileReq(CDNParticipProfileRel,XmlDoc);
+      Http.PatchDocument(CDNAPIUrlMgt.ParticipationProfileUrl(CDNParticipation."Network Name",CDNParticipation."CDN GUID",
+        CDNParticipProfileRel."CDN GUID"),ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      ReadParticipationProfilesResp(XmlDoc,CDNParticipation."Network Name",CDNParticipation."CDN GUID",0,0,TRUE);
+    END;
+
+    PROCEDURE DELETEParticipationNetworks@6085580(VAR CDNParticipProfileRel@6085580 : Record 6086226);
+    VAR
+      XmlDoc@6085575 : Codeunit 6192820;
+      CDNParticipation@6085573 : Record 6086225;
+      CDNNetworkProfile@6085579 : Record 6086222;
+      Url@1000 : Text[1024];
+      Handled@1001 : Boolean;
+      Core@1003 : Codeunit 6192833;
+      APIInterfaceEvents@1002 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforeDELETEParticipationNetworks(CDNParticipProfileRel,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      CDNParticipProfileRel.GetParticipation(CDNParticipation);
+      CDNNetworkProfile.SETRANGE("System ID",CDNParticipProfileRel."Profile System ID");
+      CDNNetworkProfile.FINDFIRST;
+
+      Url := CDNAPIUrlMgt.ParticipationProfileUrl(CDNParticipProfileRel."Network Name",CDNParticipation."CDN GUID",
+        CDNNetworkProfile."CDN GUID");
+
+      Http.Delete(Url,ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      CDNParticipProfileRel.VALIDATE(Disabled,CREATEDATETIME(TODAY,TIME));
+      CDNParticipProfileRel.MODIFY(TRUE);
+    END;
+
+    PROCEDURE GETDocument@6085590(VAR CDNDocument@6085576 : Record 6086229);
+    VAR
+      XmlDoc@6085575 : Codeunit 6192820;
+    BEGIN
+      Initialize;
+
+      Http.GetDocument(CDNAPIUrlMgt.NetworkDocumentUrl(CDNDocument."Network Name",CDNDocument."CDN GUID"),ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      ReadDocumentResponse(XmlDoc,CDNDocument);
+    END;
+
+    PROCEDURE GETParticipationDocuments@6085591(VAR Participation@6085576 : Record 6086225;Incoming@1001 : Boolean);
+    VAR
+      XmlDoc@6085575 : Codeunit 6192820;
+      IsLastPage@6085574 : Boolean;
+      CurrPage@6085573 : Integer;
+      CDNDocument@1000 : Record 6086229;
+      Url@1002 : Text[1024];
+      Handled@1003 : Boolean;
+      Core@1004 : Codeunit 6192833;
+      APIInterfaceEvents@1005 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforeGETParticipationDocuments(Participation,Incoming,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      CurrPage := 0;
+      IsLastPage := FALSE;
+      WHILE NOT IsLastPage DO BEGIN
+        CurrPage += 1;
+        Url := CDNAPIUrlMgt.ParticipationDocumentsUrl(Participation."Network Name",Participation."CDN GUID",CurrPage,PageSize,
+          0DT,Incoming);
+        Http.GetDocument(Url,ShowError,XmlDoc);
+        HandleAPIError(XmlDoc);
+        IsLastPage := ReadMultipleDocumentsResponse(XmlDoc,Participation."Network Name",CurrPage,PageSize,Incoming);
+      END;
+      COMMIT;
+    END;
+
+    PROCEDURE ReadDocumentResponse@6085592(VAR XmlDoc@6085573 : Codeunit 6192820;VAR CDNDocument@6085577 : Record 6086229);
+    VAR
+      DocumentNode@6085574 : Codeunit 6192821;
+      RootNodeName@1000 : Text;
+    BEGIN
+      XmlDoc.SelectSingleNode(DocumentNode,'/document');
+      ReadDocumentNode(DocumentNode,CDNDocument,TRUE,RootNodeName);
+      CDNDocument.MODIFY(TRUE);
+    END;
+
+    PROCEDURE ReadMultipleDocumentsResponse@6085603(VAR XmlDoc@6085573 : Codeunit 6192820;NetworkName@6085575 : Text[30];Page@6085576 : Integer;PageSize@6085577 : Integer;Incoming@1002 : Boolean) IsLastPage : Boolean;
+    VAR
+      CDNDocument@1000 : Record 6086229;
+      ParticipProfileRel@1001 : Record 6086226;
+      DocumentNodeList@6085582 : Codeunit 6192822;
+      DocumentNode@6085574 : Codeunit 6192821;
+      TempNode@6085579 : Codeunit 6192821;
+      DocumentCDNGuid@6085580 : GUID;
+      NewDocument@6085581 : Boolean;
+      i@6085583 : Integer;
+      RootNodeName@1003 : Text;
+      ApplicationResponseDocCategoryCode@1004 : Code[20];
+    BEGIN
+      IsLastPage := FALSE;
+      XmlDoc.SelectNodes(DocumentNodeList,'/documents/document');
+      IF DocumentNodeList.Count < PageSize THEN
+        IsLastPage := TRUE;
+
+      ParticipProfileRel.SETCURRENTKEY("CDN GUID");
+
+      FOR i := 0 TO DocumentNodeList.Count - 1 DO BEGIN
+        DocumentNodeList.GetItem(DocumentNode,i);
+
+        NewDocument := FALSE;
+
+        DocumentNode.SelectSingleNode(TempNode,'document_id');
+        DocumentCDNGuid := EvaluateGuid(TempNode.InnerText);
+        CDNDocument.SETCURRENTKEY("CDN GUID");
+        CDNDocument.SETRANGE("CDN GUID",DocumentCDNGuid);
+        CDNDocument.LOCKTABLE;
+        IF CDNDocument.ISEMPTY THEN BEGIN
+          CDNDocument.INIT;
+          CDNDocument."System ID" := 0;
+          CDNDocument."Network Name" := NetworkName;
+          NewDocument := TRUE;
+        END ELSE
+          CDNDocument.FINDFIRST;
+
+        IF Incoming AND NOT NewDocument THEN BEGIN
+            UpdateDocumentFromXMLNode(DocumentNode,CDNDocument);
+            CDNDocument.MODIFY();
+        END;
+
+        IF Incoming AND CDNDocument."CDC Processed" THEN BEGIN
+          CDNDocument."CDC Processed" := FALSE;
+          CDNDocument.MODIFY();
+        END;
+
+        // Skip all if it's an incoming document and already in the DB
+        IF NOT Incoming OR NewDocument THEN BEGIN
+          ReadDocumentNode(DocumentNode,CDNDocument,NOT NewDocument,RootNodeName);
+
+          IF CDNDocument.Direction = CDNDocument.Direction::Incoming THEN BEGIN
+            IF ParticipProfileRel."CDN GUID" <> CDNDocument."Particip. Profile Rel. GUID" THEN BEGIN
+              ParticipProfileRel.SETRANGE("CDN GUID",CDNDocument."Particip. Profile Rel. GUID");
+              IF ParticipProfileRel.FINDFIRST THEN;
+            END;
+            CDNDocument.VALIDATE("Doc. Cat. Code",ParticipProfileRel."DC Document Category");
+            IF (CDNDocument."Network Name" = 'nemhandel') AND (RootNodeName = 'ApplicationResponse') THEN
+              IF (TryGetApplicationResponseDocCategory(ApplicationResponseDocCategoryCode)) THEN
+                CDNDocument.VALIDATE("Doc. Cat. Code",ApplicationResponseDocCategoryCode)
+          END;
+
+          IF NewDocument THEN
+            CDNDocument.INSERT(TRUE)
+          ELSE
+            CDNDocument.MODIFY(TRUE);
+        END;
+      END;
+    END;
+
+    PROCEDURE ReadDocumentNode@6085600(VAR DocumentNode@6085573 : Codeunit 6192821;VAR CDNDocument@6085574 : Record 6086229;ReadOnlyStatusInfo@6085576 : Boolean;VAR RootNodeName@1000 : Text);
+    VAR
+      TempNode@6085575 : Codeunit 6192821;
+      ParticipantIDType@6085577 : Record 6086224;
+      TempIdTypeGuid@6085578 : GUID;
+      ParticipProfileRel@6085580 : Record 6086226;
+      IncomingDoc@1001 : Boolean;
+      DocumentStatus@1002 : Integer;
+    BEGIN
+      IF NOT ReadOnlyStatusInfo THEN BEGIN
+        DocumentNode.SelectSingleNode(TempNode,'participation_profile_id');
+        CDNDocument.VALIDATE("Particip. Profile Rel. GUID",EvaluateGuid(TempNode.InnerText));
+
+        ParticipProfileRel.RESET;
+        ParticipProfileRel.SETRANGE("CDN GUID",CDNDocument."Particip. Profile Rel. GUID");
+        ParticipProfileRel.FINDFIRST;
+
+        CDNDocument.VALIDATE("Network Profile ID",ParticipProfileRel."Profile System ID");
+
+        DocumentNode.SelectSingleNode(TempNode,'receiver_network_id_type_id');
+        TempIdTypeGuid := EvaluateGuid(TempNode.InnerText);
+        ParticipantIDType.FindByGUID(TempIdTypeGuid,TRUE);
+        CDNDocument.VALIDATE("Receiver ID Type ID",ParticipantIDType."System ID");
+
+        DocumentNode.SelectSingleNode(TempNode,'receiver_network_id_value');
+        CDNDocument.VALIDATE("Receiver ID Value",TempNode.InnerText);
+
+        DocumentNode.SelectSingleNode(TempNode,'sender_network_id_type_id');
+        TempIdTypeGuid := EvaluateGuid(TempNode.InnerText);
+        ParticipantIDType.FindByGUID(TempIdTypeGuid,TRUE);
+        CDNDocument.VALIDATE("Sender ID Type ID",ParticipantIDType."System ID");
+
+        DocumentNode.SelectSingleNode(TempNode,'sender_network_id_value');
+        CDNDocument.VALIDATE("Sender ID Value",TempNode.InnerText);
+
+        DocumentNode.SelectSingleNode(TempNode,'direction');
+        CDNDocument.ValidateCDNDirection(TempNode.InnerText);
+
+        IF CDNDocument.Direction = CDNDocument.Direction::Incoming THEN
+          CDNDocument.VALIDATE(Status,CDNDocument.Status::Successful);
+
+        DocumentNode.SelectSingleNode(TempNode,'xml_document/file_token');
+        SplitFileUrl(TempNode.InnerText,CDNDocument."XML File Base Url",CDNDocument."XML File Token");
+        CDNDocument.VALIDATE("XML File Base Url");
+        CDNDocument.VALIDATE("XML File Token");
+
+        DocumentNode.SelectSingleNode(TempNode,'xml_envelope/file_token');
+        IF NOT TempNode.IsClear THEN BEGIN
+          SplitFileUrl(TempNode.InnerText,CDNDocument."Transport XML File Base Url",CDNDocument."Transport XML File Token");
+          CDNDocument.VALIDATE("Transport XML File Base Url");
+          CDNDocument.VALIDATE("Transport XML File Token");
+        END;
+
+        DocumentNode.SelectSingleNode(TempNode,'document_id');
+        CDNDocument.VALIDATE("CDN GUID",EvaluateGuid(TempNode.InnerText));
+
+        DocumentNode.SelectSingleNode(TempNode,'created_utc');
+        EVALUATE(CDNDocument.Created,TempNode.InnerText,9);
+        CDNDocument.VALIDATE(Created);
+      END;
+
+      DocumentNode.SelectSingleNode(TempNode,'updated_utc');
+      EVALUATE(CDNDocument.Updated,TempNode.InnerText,9);
+      CDNDocument.VALIDATE(Updated);
+
+      DocumentNode.SelectSingleNode(TempNode,'status');
+      CDNDocument.ValidateCDNStatus(TempNode.InnerText);
+
+      IF DocumentNode.SelectSingleNode(TempNode,'root_node_name') THEN
+        RootNodeName := TempNode.InnerText;
+    END;
+
+    LOCAL PROCEDURE UpdateDocumentFromXMLNode@23(VAR DocumentNode@1001 : Codeunit 6192821;VAR Document@1000 : Record 6086229);
+    VAR
+      TempNode@1002 : Codeunit 6192821;
+    BEGIN
+      DocumentNode.SelectSingleNode(TempNode, 'xml_document/file_token');
+      SplitFileUrl(TempNode.InnerText, Document."XML File Base Url", Document."XML File Token");
+      Document.VALIDATE("XML File Base Url");
+      Document.VALIDATE("XML File Token");
+
+      DocumentNode.SelectSingleNode(TempNode, 'xml_envelope/file_token');
+      IF NOT TempNode.IsClear THEN BEGIN
+          SplitFileUrl(TempNode.InnerText, Document."Transport XML File Base Url", Document."Transport XML File Token");
+          Document.VALIDATE("Transport XML File Base Url");
+          Document.VALIDATE("Transport XML File Token");
+      END;
+
+      DocumentNode.SelectSingleNode(TempNode, 'updated_utc');
+      EVALUATE(Document.Updated, TempNode.InnerText, 9);
+      Document.VALIDATE(Updated);
+
+      DocumentNode.SelectSingleNode(TempNode, 'status');
+      Document.ValidateCDNStatus(TempNode.InnerText);
+    END;
+
+    PROCEDURE GETParticipationDocumentsCount@6086220(VAR Participation@6085576 : Record 6086225;Incoming@1001 : Boolean) DocumentCount : Integer;
+    VAR
+      XmlDoc@6085575 : Codeunit 6192820;
+      Url@1002 : Text[1024];
+      DocumentCountNode@6086220 : Codeunit 6192821;
+      Handled@1000 : Boolean;
+      Core@1003 : Codeunit 6192833;
+      APIInterfaceEvents@1004 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforeGETParticipationDocumentsCount(Participation,Incoming,DocumentCount,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      Url := CDNAPIUrlMgt.ParticipDocumentsCountUrl(Participation."Network Name",Participation."CDN GUID",Incoming);
+      Http.GetDocument(Url,ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      IF NOT XmlDoc.SelectSingleNode(DocumentCountNode,'/document_count/count') THEN
+        EXIT;
+
+      IF DocumentCountNode.IsClear THEN
+        EXIT;
+
+      IF NOT EVALUATE(DocumentCount,DocumentCountNode.InnerText,9) THEN
+        EXIT;
+    END;
+
+    PROCEDURE GETParticipationProfileDocumentsCount@36(VAR Participation@6085576 : Record 6086225;ParticipProfileRel@1004 : Record 6086226;Incoming@1001 : Boolean) DocumentCount : Integer;
+    VAR
+      XmlDoc@6085575 : Codeunit 6192820;
+      Url@1002 : Text[1024];
+      DocumentCountNode@6086220 : Codeunit 6192821;
+      Handled@1000 : Boolean;
+      Core@1003 : Codeunit 6192833;
+      APIInterfaceEvents@1005 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforeGETParticipationProfileDocumentsCount(Participation,ParticipProfileRel,Incoming,DocumentCount,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      Url := CDNAPIUrlMgt.ParticipProfileDocumentsCountUrl(Participation."Network Name",Participation."CDN GUID",ParticipProfileRel."CDN GUID",Incoming);
+      Http.GetDocument(Url,ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      IF NOT XmlDoc.SelectSingleNode(DocumentCountNode,'/document_count/count') THEN
+        EXIT;
+
+      IF DocumentCountNode.IsClear THEN
+        EXIT;
+
+      IF NOT EVALUATE(DocumentCount,DocumentCountNode.InnerText,9) THEN
+        EXIT;
+    END;
+
+    PROCEDURE POSTDocument@6085583(VAR CDNDocument@6085574 : Record 6086229);
+    VAR
+      XmlDoc@6085573 : Codeunit 6192820;
+    BEGIN
+      Initialize;
+
+      CreatePostDocumentRequest(CDNDocument,XmlDoc);
+      Http.PostDocument(CDNAPIUrlMgt.NetworkDocumentsUrl(CDNDocument."Network Name",0,0),ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      ReadPostDocumentResponse(XmlDoc,CDNDocument);
+    END;
+
+    PROCEDURE CreatePostDocumentRequest@6085584(VAR CDNDocument@6085573 : Record 6086229;VAR XmlDoc@6085574 : Codeunit 6192820);
+    VAR
+      CDNParticipProfileRel@6085578 : Record 6086226;
+      CDNReceiverIDType@6085579 : Record 6086224;
+      XmlNode@6085577 : Codeunit 6192821;
+      XmlNode2@6085576 : Codeunit 6192821;
+      XmlNode3@6085580 : Codeunit 6192821;
+      XmlLibrary@6085575 : Codeunit 6192819;
+      ReadStream@6085581 : InStream;
+    BEGIN
+      XmlLibrary.CreateUTF8XmlDOM(XmlDoc,'document');
+      XmlDoc.GetDocumentElement(XmlNode);
+
+      XmlDoc.CreateElement(XmlNode2,'document_id');
+      XmlNode2.SetInnerText(CDNAPIUrlMgt.GetGUIDAsText(CDNDocument."CDN GUID"));
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'document_instance');
+      XmlNode2.SetInnerText(CDNDocument.GetDocumentInstance);
+      XmlNode.AppendChild(XmlNode2);
+
+      CDNReceiverIDType.GET(CDNDocument."Receiver ID Type ID");
+
+      XmlDoc.CreateElement(XmlNode2,'participation_profile_id');
+      XmlNode2.SetInnerText(CDNAPIUrlMgt.GetGUIDAsText(CDNDocument.GetParticipProfileRelationId));
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'receiver_network_id_type_id');
+      XmlNode2.SetInnerText(CDNAPIUrlMgt.GetGUIDAsText(CDNReceiverIDType."CDN GUID"));
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'receiver_network_id_value');
+      XmlNode2.SetInnerText(CDNDocument."Receiver ID Value");
+      XmlNode.AppendChild(XmlNode2);
+
+      XmlDoc.CreateElement(XmlNode2,'xml_document');
+      XmlDoc.CreateElement(XmlNode3,'base64_data');
+
+      CDNDocument.CALCFIELDS("XML File");
+      CDNDocument."XML File".CREATEINSTREAM(ReadStream);
+      XmlNode3.LoadBase64Stream(ReadStream);
+
+      XmlNode2.AppendChild(XmlNode3);
+      XmlNode.AppendChild(XmlNode2);
+    END;
+
+    PROCEDURE ReadPostDocumentResponse@6085587(VAR XmlDoc@6085574 : Codeunit 6192820;VAR CDNDocument@6085581 : Record 6086229);
+    VAR
+      DocumentNode@6085575 : Codeunit 6192821;
+      TempNode@6085576 : Codeunit 6192821;
+      ParticipationGuid@6085577 : GUID;
+      CDNParticipation@6085578 : Record 6086225;
+      CDNReceiverIDType@6085579 : Record 6086224;
+      DocumentStatus@6085573 : Text[1024];
+    BEGIN
+      XmlDoc.SelectSingleNode(DocumentNode,'/document');
+
+      DocumentNode.SelectSingleNode(TempNode,'document_id');
+      CDNDocument.VALIDATE("CDN GUID",EvaluateGuid(TempNode.InnerText));
+
+      DocumentNode.SelectSingleNode(TempNode,'created_utc');
+      EVALUATE(CDNDocument.Created,TempNode.InnerText,9);
+      CDNDocument.VALIDATE(Created);
+
+      DocumentNode.SelectSingleNode(TempNode,'updated_utc');
+      EVALUATE(CDNDocument.Updated,TempNode.InnerText,9);
+      CDNDocument.VALIDATE(Updated);
+
+      DocumentNode.SelectSingleNode(TempNode,'status');
+      IF NOT TempNode.IsClear THEN
+        DocumentStatus := TempNode.InnerText;
+
+      CDNDocument.ValidateCDNStatus(DocumentStatus);
+
+      IF CDNDocument.Status = CDNDocument.Status::Draft THEN
+        CDNDocument.Status := CDNDocument.Status::InProcess;
+
+      CDNDocument.MODIFY(TRUE);
+    END;
+
+    PROCEDURE DELETEDocument@12(CDNDocument@1000 : Record 6086229);
+    VAR
+      XmlDoc@1001 : Codeunit 6192820;
+      Core@1002 : Codeunit 6192833;
+    BEGIN
+      IF Core.IsDemo THEN
+        EXIT;
+      Initialize;
+
+      Http.Delete(CDNAPIUrlMgt.NetworkDocumentUrl(CDNDocument."Network Name",CDNDocument."CDN GUID"),ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+    END;
+
+    PROCEDURE GETDocumentReceipts@17();
+    VAR
+      CDNNetwork@1001 : Record 6086221;
+      XmlDoc@6085575 : Codeunit 6192820;
+      IsLastPage@6085574 : Boolean;
+      CurrPage@6085573 : Integer;
+      CDNDocument@1000 : Record 6086229;
+      TempCDNDocToUpdate@6086220 : TEMPORARY Record 6086229;
+      Core@1002 : Codeunit 6192833;
+    BEGIN
+      IF Core.IsDemo THEN
+        EXIT;
+      Initialize;
+
+      TempCDNDocToUpdate.DELETEALL;
+
+      CDNNetwork.SETRANGE(Disabled,FALSE);
+      IF CDNNetwork.FINDSET THEN
+        REPEAT
+          CurrPage := 0;
+          IsLastPage := FALSE;
+          WHILE NOT IsLastPage DO BEGIN
+            CurrPage += 1;
+            Http.GetDocument(CDNAPIUrlMgt.DocumentReceiptsUrl(CDNNetwork.Name,CurrPage,PageSize),ShowError,XmlDoc);
+            HandleAPIError(XmlDoc);
+            IsLastPage := ReadDocReceiptsResponse(XmlDoc,CDNNetwork.Name,CurrPage,PageSize,TempCDNDocToUpdate);
+          END;
+          COMMIT;
+        UNTIL CDNNetwork.NEXT = 0;
+
+      // Update CDN with the documents where we received a receipt
+      IF TempCDNDocToUpdate.FINDSET() THEN
+        REPEAT
+          DELETEDocument(TempCDNDocToUpdate);
+        UNTIL TempCDNDocToUpdate.NEXT() = 0;
+    END;
+
+    PROCEDURE ReadDocReceiptsResponse@19(VAR XmlDoc@6085573 : Codeunit 6192820;NetworkName@6085575 : Text[30];Page@6085576 : Integer;PageSize@6085577 : Integer;VAR TempCDNDocToUpdate@6086220 : TEMPORARY Record 6086229) IsLastPage : Boolean;
+    VAR
+      ReceiptsNodeList@6085582 : Codeunit 6192822;
+      ReceiptNode@6085574 : Codeunit 6192821;
+      i@6085583 : Integer;
+    BEGIN
+      IsLastPage := FALSE;
+      XmlDoc.SelectNodes(ReceiptsNodeList,'/document_receipts/document_receipt');
+      IF ReceiptsNodeList.Count < PageSize THEN
+        IsLastPage := TRUE;
+
+      FOR i := 0 TO ReceiptsNodeList.Count - 1 DO BEGIN
+        ReceiptsNodeList.GetItem(ReceiptNode,i);
+        CreateDocReceipts(ReceiptNode,TempCDNDocToUpdate);
+      END;
+    END;
+
+    PROCEDURE CreateDocReceipts@14(VAR ReceiptNode@1000 : Codeunit 6192821;VAR TempCDNDocToUpdate@6086220 : TEMPORARY Record 6086229);
+    VAR
+      DocReceipt@1005 : Record 6086237;
+      Document@1006 : Record 6086229;
+      TempNode@1004 : Codeunit 6192821;
+      ReceiptGuid@1003 : GUID;
+      DocumentGuid@1002 : GUID;
+      SuccessResp@1007 : Boolean;
+      FileUrl@1008 : Text[1024];
+    BEGIN
+      ReceiptNode.SelectSingleNode(TempNode,'document_id');
+      DocumentGuid := EvaluateGuid(TempNode.InnerText);
+
+      ReceiptNode.SelectSingleNode(TempNode,'receipt_id');
+      ReceiptGuid := EvaluateGuid(TempNode.InnerText);
+      DocReceipt.SETRANGE("CDN GUID",ReceiptGuid);
+      IF NOT DocReceipt.ISEMPTY THEN BEGIN
+        // If the receipt is received again, that means that the document was not marked as processed/deleted
+        Document.SETCURRENTKEY("CDN GUID");
+        Document.SETRANGE("CDN GUID",DocumentGuid);
+        IF Document.FINDFIRST THEN BEGIN
+          TempCDNDocToUpdate.TRANSFERFIELDS(Document);
+          IF TempCDNDocToUpdate.INSERT() THEN;
+        END;
+
+        COMMIT;
+        EXIT;
+      END;
+
+      DocReceipt.INIT;
+      DocReceipt."System ID" := 0;
+      DocReceipt."CDN GUID" := ReceiptGuid;
+
+      Document.SETCURRENTKEY("CDN GUID");
+      Document.SETRANGE("CDN GUID",DocumentGuid);
+      IF NOT Document.FINDFIRST THEN
+        EXIT;
+
+      DocReceipt.VALIDATE("Document ID",Document."System ID");
+
+      ReceiptNode.SelectSingleNode(TempNode,'success_response');
+      SuccessResp := FALSE;
+      IF NOT TempNode.IsClear THEN
+        IF LOWERCASE(TempNode.InnerText) = 'true' THEN
+          SuccessResp := TRUE;
+
+      IF SuccessResp THEN
+        DocReceipt.VALIDATE(Type,DocReceipt.Type::Success)
+      ELSE BEGIN
+        DocReceipt.VALIDATE(Type,DocReceipt.Type::Error);
+
+        ReceiptNode.SelectSingleNode(TempNode,'error_code');
+        IF NOT TempNode.IsClear THEN
+          DocReceipt.VALIDATE("Error Code",TempNode.InnerText);
+
+        ReceiptNode.SelectSingleNode(TempNode,'error_message');
+        IF NOT TempNode.IsClear THEN
+          DocReceipt.VALIDATE("Error Message",COPYSTR(TempNode.InnerText,1,MAXSTRLEN(DocReceipt."Error Message")));
+      END;
+
+      ReceiptNode.SelectSingleNode(TempNode,'xml_receipt/file_token');
+      DownloadReceiptXml(DocReceipt,TempNode.InnerText);
+
+      ReceiptNode.SelectSingleNode(TempNode,'created_utc');
+      EVALUATE(DocReceipt.Created,TempNode.InnerText,9);
+      DocReceipt.VALIDATE(Created);
+
+      DocReceipt.INSERT(TRUE);
+      COMMIT;
+
+      // add document to the list of documents to be updated
+      TempCDNDocToUpdate.TRANSFERFIELDS(Document);
+      IF TempCDNDocToUpdate.INSERT() THEN;
+    END;
+
+    LOCAL PROCEDURE DownloadReceiptXml@18(VAR Receipt@1000 : Record 6086237;Url@1001 : Text[1024]);
+    VAR
+      WriteStream@1002 : OutStream;
+      CDNFileMgt@1160040000 : Codeunit 6086238;
+    BEGIN
+      CLEAR(WriteStream);
+      Receipt."XML File".CREATEOUTSTREAM(WriteStream);
+      CDNFileMgt.DownloadToStream(Url,WriteStream);
+    END;
+
+    PROCEDURE GETKYCDocumentation@6085601(Participation@6085573 : Record 6086225);
+    VAR
+      XmlDoc@6085574 : Codeunit 6192820;
+      Handled@1000 : Boolean;
+      Core@1001 : Codeunit 6192833;
+      APIInterfaceEvents@1002 : Codeunit 6086286;
+    BEGIN
+      IF NOT Core.IsProd() THEN BEGIN
+        APIInterfaceEvents.OnBeforeGETKYCDocumentation(Participation,Handled);
+        IF Handled OR Core.IsDemo() THEN
+          EXIT;
+      END;
+      Initialize;
+
+      Http.GetDocument(CDNAPIUrlMgt.KYCDocumentationUrl(Participation."Network Name",Participation."CDN GUID"),ShowError,XmlDoc);
+      HandleAPIError(XmlDoc);
+
+      ReadKYCDocumentation(Participation."CDN GUID",XmlDoc);
+    END;
+
+    PROCEDURE ReadKYCDocumentation@6085604(ParticipationGUID@6085573 : GUID;VAR XmlDoc@6085574 : Codeunit 6192820);
+    VAR
+      RegComment@1000 : Record 6086238;
+      KYCDocNodeList@6085575 : Codeunit 6192822;
+      KYCDocNode@6085576 : Codeunit 6192821;
+      i@6085577 : Integer;
+    BEGIN
+      XmlDoc.SelectNodes(KYCDocNodeList,'/kyc_documentations/kyc_documentation');
+
+      RegComment.SETRANGE("Participation GUID",ParticipationGUID);
+      RegComment.DELETEALL;
+
+      FOR i := 0 TO KYCDocNodeList.Count - 1 DO BEGIN
+        KYCDocNodeList.GetItem(KYCDocNode,i);
+        CreateKYCDocumentation(ParticipationGUID,KYCDocNode);
+      END;
+    END;
+
+    PROCEDURE CreateKYCDocumentation@6085605(ParticipationGUID@1001 : GUID;VAR KYCDocNode@1000 : Codeunit 6192821);
+    VAR
+      RegComment@1002 : Record 6086238;
+      TempNode@1003 : Codeunit 6192821;
+    BEGIN
+      RegComment.INIT;
+      RegComment."Entry No." := 0;
+      RegComment.VALIDATE("Participation GUID",ParticipationGUID);
+
+      KYCDocNode.SelectSingleNode(TempNode,'comment');
+      IF NOT TempNode.IsClear THEN
+        RegComment.VALIDATE(Comment,TempNode.InnerText);
+
+      KYCDocNode.SelectSingleNode(TempNode,'created_utc');
+      EVALUATE(RegComment.Created,TempNode.InnerText,9);
+      RegComment.VALIDATE(Created);
+
+      RegComment.INSERT(TRUE);
+    END;
+
+    LOCAL PROCEDURE "--- Helpers ---"@6085581();
+    BEGIN
+    END;
+
+    LOCAL PROCEDURE Initialize@13();
+    BEGIN
+      ValidateCredentials;
+
+      IF Initialized THEN
+        EXIT;
+      IF Timeout > 0 THEN
+        Http.Timeout(Timeout);
+
+      Http.AddRequestHeader('Accept','application/xml;charset=utf-8');
+      Http.AddRequestHeader('Content-Type','application/xml');
+      Http.AddRequestHeader('Authorization','Bearer ' + GetAccessToken);
+      Http.SetUseTls12(TRUE); //Only available from NAV7.0
+
+      PageSize := 100;
+
+      IF NOT ShowErrorSet THEN
+        ShowError := TRUE;
+
+      Initialized := TRUE;
+    END;
+
+    LOCAL PROCEDURE GetAccessToken@2() : Text[1024];
+    VAR
+      Core@1000 : Codeunit 6192833;
+    BEGIN
+      EXIT(Core.RequestAccessToken(FALSE));
+    END;
+
+    LOCAL PROCEDURE GetCurrentCountryCode@6085598() : Code[10];
+    VAR
+      CompanyInformation@6085573 : Record 79;
+      ISOCodeMgt@6086220 : Codeunit 6086233;
+    BEGIN
+      CompanyInformation.GET;
+      EXIT(ISOCodeMgt.GetCountryCodeISO31661(CompanyInformation."Country/Region Code"));
+    END;
+
+    PROCEDURE GetCSCHttp@6085576(VAR ToHttp@6085573 : Codeunit 6192812);
+    BEGIN
+      ToHttp := Http;
+    END;
+
+    PROCEDURE HandleAPIError@6085596(VAR XmlDoc@6085573 : Codeunit 6192820);
+    VAR
+      HttpStatusCode@6085575 : Integer;
+      HttpResponse@6085574 : Text[1024];
+    BEGIN
+      HttpStatusCode := Http.GetStatusCode;
+      IF HttpStatusCode IN [200,201,202] THEN
+        EXIT;
+
+      IF Http.GetResponseResult <> '' THEN
+        XmlDoc.LoadXml(Http.GetResponseResult);
+
+      ReadErrorResponse(XmlDoc,HttpStatusCode);
+    END;
+
+    PROCEDURE ReadErrorResponse@6085582(VAR XmlDoc@6085573 : Codeunit 6192820;HttpStatusCode@1000 : Integer);
+    VAR
+      ErrorCodeNode@6085574 : Codeunit 6192821;
+      ErrorMessageNode@6085577 : Codeunit 6192821;
+    BEGIN
+      IF NOT ShowError THEN
+        EXIT;
+
+      IF XmlDoc.IsEmpty THEN
+        ERROR(UnexpectedAPIError);
+
+      XmlDoc.SelectSingleNode(ErrorCodeNode,'/error/code');
+      XmlDoc.SelectSingleNode(ErrorMessageNode,'/error/message');
+
+      IF ErrorCodeNode.IsClear THEN
+        ERROR(UnexpectedAPIError);
+
+      TranslateCDNErrorCode(HttpStatusCode,ErrorCodeNode.InnerText,ErrorMessageNode.InnerText);
+    END;
+
+    PROCEDURE SetShowError@6085589(NewShowError@6085573 : Boolean);
+    BEGIN
+      ShowError := NewShowError;
+      ShowErrorSet := TRUE;
+    END;
+
+    LOCAL PROCEDURE ValidateCredentials@6085593() : Boolean;
+    VAR
+      Core@1000 : Codeunit 6192833;
+      CredentialMgnt@1001 : Codeunit 6192863;
+    BEGIN
+      IF NOT Core.HasClientCredentials(FALSE) THEN
+        EXIT(FALSE);
+    END;
+
+    PROCEDURE SetTimeout@6085595(NewTimeout@6085573 : Integer);
+    BEGIN
+      Timeout := NewTimeout;
+    END;
+
+    LOCAL PROCEDURE TranslateCDNErrorCode@6085599(HttpStatusCode@1000 : Integer;Code@6085573 : Text[1024];Message@6085574 : Text[1024]);
+    VAR
+      ErrMsg@6085575 : Text[1024];
+    BEGIN
+      CASE HttpStatusCode OF
+        500,501:
+          ErrMsg := STRSUBSTNO(Error500Txt,Code,Message);
+        400,401,402,404:
+          ErrMsg := STRSUBSTNO(APIError,Code,Message);
+      END;
+
+      IF ErrMsg <> '' THEN
+        ERROR(ErrMsg)
+      ELSE BEGIN
+        LogErrorTelemetry(HttpStatusCode,Code,Message);
+        ERROR(UnexpectedAPIError);
+      END;
+    END;
+
+    PROCEDURE SplitFileUrl@22(OriginalURL@1000 : Text[1024];VAR BaseURL@1001 : Text[1024];VAR Token@1002 : Text[1024]);
+    VAR
+      SplitCharPos@1003 : Integer;
+    BEGIN
+      SplitCharPos := STRPOS(OriginalURL,'?');
+      IF (SplitCharPos > 0) AND ((STRLEN(OriginalURL) - SplitCharPos) <= 250 ) THEN BEGIN
+        BaseURL := COPYSTR(OriginalURL,1,SplitCharPos - 1);
+        Token := COPYSTR(OriginalURL,SplitCharPos);
+      END ELSE BEGIN
+        // Fallback
+        BaseURL := COPYSTR(OriginalURL,1,250);
+        Token := COPYSTR(OriginalURL,251);
+      END;
+    END;
+
+    PROCEDURE EvaluateGuid@1160040000(GuidTxt@1160040000 : Text[1024]) SystemGUID : GUID;
+    BEGIN
+      SystemGUID := STRSUBSTNO('{%1}',GuidTxt);
+    END;
+
+    LOCAL PROCEDURE FormatDateTimeToDate@33(FormatDateTime@1000 : Text) Date : Date;
+    VAR
+      NewDateTime@1001 : Text;
+      DummyDateTime@1002 : DateTime;
+    BEGIN
+      NewDateTime := COPYSTR(FormatDateTime,1,4)
+      + '-' + COPYSTR(FormatDateTime,6,2)
+      + '-' + COPYSTR(FormatDateTime,9,2)
+      + ' ' + COPYSTR(FormatDateTime,12,2)
+      + ':' + COPYSTR(FormatDateTime,15,2)
+      + ':' + COPYSTR(FormatDateTime,18,2);
+      IF EVALUATE(DummyDateTime, NewDateTime) THEN
+        Date := DT2DATE(DummyDateTime);
+    END;
+
+    LOCAL PROCEDURE LogErrorTelemetry@5(HttpStatusCode@1000 : Integer;Code@1001 : Text;Message@1002 : Text);
+    VAR
+      TelemetryManagement@1003 : Codeunit 6192808;
+      TelemetryDictionary@1004 : Codeunit 6192809;
+    BEGIN
+      TelemetryDictionary.Add('HTTPStatusCode',FORMAT(HttpStatusCode));
+      TelemetryDictionary.Add('ErrorCode',Code);
+      TelemetryManagement.LogError2('1027','Unexpected CDN API Error','eDocuments',Message,TelemetryDictionary);
+    END;
+
+    [TryFunction]
+    LOCAL PROCEDURE TryGetApplicationResponseDocCategory@27(VAR DocCategoryCode@1001 : Code[20]);
+    VAR
+      XMLStructureSetup@1000 : Record 6225504;
+      TemplateRef@1003 : RecordRef;
+      FieldRef@1004 : FieldRef;
+    BEGIN
+      XMLStructureSetup.SETRANGE("Electronic Document Type",XMLStructureSetup."Electronic Document Type"::eDocumentResponse);
+      XMLStructureSetup.SETRANGE("eDocument Resp. Doc. Type",XMLStructureSetup."eDocument Resp. Doc. Type"::Invoice);
+      XMLStructureSetup.FINDFIRST;
+
+      TemplateRef.OPEN(6085579);
+      FieldRef := TemplateRef.FIELD(1); // "No."
+      FieldRef.SETRANGE(XMLStructureSetup."XML Ident. Template No.");
+      TemplateRef.FINDFIRST;
+      FieldRef := TemplateRef.FIELD(2); // "Category Code"
+      DocCategoryCode := FieldRef.VALUE;
+      IF DocCategoryCode = '' THEN
+        ERROR('');
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

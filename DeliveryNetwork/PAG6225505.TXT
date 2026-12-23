@@ -1,0 +1,117 @@
+OBJECT Page 6225505 CTS-CDN Struct. References
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-12-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=XML-strukturreferencer;
+               DEU=XML-Strukturreferenzen;
+               ENU=XML Structure References;
+               ESP=Referencias estructura XML;
+               FIN=XML-Rakenneviitteet;
+               FRA=RÇfÇrences structures XML;
+               NLD=XML-structuurreferenties;
+               NOR=XML-strukturreferanser;
+               PLK=Odwoàania do struktury XML;
+               SVE=XML-strukturreferenser;
+               PTG=Referàncias de estrutura XML];
+    SourceTable=Table6225502;
+    PageType=List;
+    OnOpenPage=BEGIN
+                 IF Rec.ISTEMPORARY THEN
+                   CurrPage.EDITABLE(FALSE);
+               END;
+
+    OnNewRecord=VAR
+                  XMLStructure@1000 : Record 6225501;
+                  EmptyGUID@1001 : GUID;
+                BEGIN
+                  IF "Related Entry ID" <> EmptyGUID THEN BEGIN
+                    XMLStructure.GET("Related Entry ID");
+                    "XML Structure Code" := XMLStructure.Code;
+                  END;
+                END;
+
+  }
+  CONTROLS
+  {
+    { 6225500;0;Container ;
+                ContainerType=ContentArea }
+
+    { 6225501;1;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 6225502;2;Field     ;
+                ToolTipML=[DAN=Angiver, om den aktuelle XML-strukturreference er en valideringsregel, en kodeliste eller et eksempel.;
+                           DEU=Gibt an, ob die aktuelle XML-Strukturreferenz eine öberprÅfungsregel, eine Codeliste oder ein Beispiel ist.;
+                           ENU=Specifies if the current XML structure reference is a validation rule,a code list or an example.;
+                           ESP=Especifica si la referencia actual de estructura XML es una regla de validaci¢n, una lista de c¢digos o un ejemplo.;
+                           FIN=MÑÑrittÑÑ, onko nykyinen XML-rakenteen viite validointisÑÑntî,koodiluettelo vai esimerkki.;
+                           FRA=SpÇcifie si la rÇfÇrence de structure XML actuelle est une rägle de validation, une liste de codes ou un exemple.;
+                           NLD=Specificeert of de huidige XML Structuur Referentie een validatieregel, een codelijst of een voorbeeld is.;
+                           NOR=Angir om den gjeldende XML-strukturreferansen er en valideringsregel, en kodeliste eller et eksempel.;
+                           PLK=Okreòla, czy bieæ•ce odwoàanie do struktury XML jest reguà• poprawnoòci, list• kod¢w czy przykàadem.;
+                           SVE=Anger om den aktuella XML-strukturreferensen Ñr en valideringsregel, en kodlista eller ett exempel.;
+                           PTG=Especifica se a referància da estrutura XML atual Ç uma regra de validaá∆o, uma lista de c¢digos ou um exemplo.];
+                SourceExpr=Type }
+
+    { 6225503;2;Field     ;
+                ToolTipML=[DAN=Angiver koden for XML-strukturvalideringsreglen, kodelisten eller eksemplet.;
+                           DEU=Gibt den Code der XML-Struktur öberprÅfungsregel, Codeliste oder Beispiel an.;
+                           ENU=Specifies the code of the XML structure validation rule, code list or example.;
+                           ESP=Especifica el c¢digo de la regla de validaci¢n de estructura XML, lista de c¢digos o ejemplo.;
+                           FIN=MÑÑrittÑÑ XML-rakenteen validointisÑÑnnîn, koodiluettelon tai esimerkin koodin.;
+                           FRA=SpÇcifie le code de la rägle de validation de la structure XML, de la liste de codes ou de l'exemple.;
+                           NLD=Specificeert de code van de XML Structuurvalidatieregel, codelijst of voorbeeld.;
+                           NOR=Angir koden til XML-strukturvalideringsregelen, kodelisten eller eksempelet.;
+                           PLK=Okreòla kod reguày poprawnoòci struktury XML, list© kod¢w lub przykàad.;
+                           SVE=Anger koden fîr XML-strukturvalideringsregeln, kodlistan eller exemplet.;
+                           PTG=Especifica c¢digo da regra de validaá∆o da estrutura XML, lista de c¢digos ou exemplo.];
+                SourceExpr=ID }
+
+    { 6225504;2;Field     ;
+                ToolTipML=[DAN=Angiver beskrivelsen af XML-strukturvalideringsreglen, kodelisten eller eksemplet.;
+                           DEU=Gibt die Beschreibung der XML-Struktur öberprÅfungsregel, Codeliste oder Beispiel an.;
+                           ENU=Specifies the description of the XML structure validation rule, code list or example.;
+                           ESP=Especifica la descripci¢n de la regla de validaci¢n de estructura XML, lista de c¢digos o ejemplo.;
+                           FIN=MÑÑrittÑÑ XML-rakenteen validointisÑÑnnîn, koodiluettelon tai esimerkin kuvauksen.;
+                           FRA=SpÇcifie la description de la rägle de validation de la structure XML, de la liste de codes ou de l'exemple.;
+                           NLD=Specificeert de beschrijving van de XML Structuurvalidatieregel, codelijst of voorbeeld.;
+                           NOR=Angir beskrivelsen av XML-strukturvalideringsregelen, kodelisten eller eksempelet.;
+                           PLK=Okreòla opis reguày poprawnoòci struktury XML, list© kod¢w lub przykàad.;
+                           SVE=Anger beskrivningen fîr XML-strukturvalideringsregeln, kodlistan eller exemplet.;
+                           PTG=Especifica a descriá∆o da regra de validaá∆o da estrutura XML, lista de c¢digos ou exemplo.];
+                SourceExpr=Name }
+
+    { 3   ;1   ;Part      ;
+                Name=CodeListValueListPart;
+                CaptionML=[DAN=Vërdier;
+                           DEU=Werte;
+                           ENU=Values;
+                           ESP=Valores;
+                           FIN=Arvot;
+                           FRA=Valeurs;
+                           NLD=Waarden;
+                           NOR=Verdier;
+                           PLK=Wartoòci;
+                           SVE=VÑrden;
+                           PTG=Valores];
+                SubPageLink=Code List ID=FIELD(ID);
+                PagePartID=Page6225601;
+                Editable=FALSE;
+                PartType=Page }
+
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

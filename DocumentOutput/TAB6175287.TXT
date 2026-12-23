@@ -1,0 +1,297 @@
+OBJECT Table 6175287 CDO Statement Journal Line
+{
+  OBJECT-PROPERTIES
+  {
+    Date=02-10-24;
+    Time=11:44:50;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Kontoudtogskladde;
+               DEU=Auszug Buch.-Blattzeile;
+               ENU=Statement Journal Line;
+               ESP=L¡nea diario extracto;
+               FRA=Ligne journal relev‚ client;
+               NLD=Afschriftjournaalregel;
+               NOR=Kontoutdragslinje;
+               SVE=Rapport Journalrad];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code10        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              SVE=Kod] }
+    { 2   ;   ;Line No.            ;Integer       ;CaptionML=[DAN=Linjenr.;
+                                                              DEU=Zeilennr.;
+                                                              ENU=Line No.;
+                                                              ESP=N§ l¡nea;
+                                                              FRA=Nø ligne;
+                                                              NLD=Regelnr.;
+                                                              NOR=Linje nr.;
+                                                              SVE=Radnr.] }
+    { 8   ;   ;Type                ;Option        ;CaptionML=[DAN=Type;
+                                                              DEU=Art;
+                                                              ENU=Type;
+                                                              ESP=Tipo;
+                                                              FRA=Type;
+                                                              NLD=Type;
+                                                              NOR=Type;
+                                                              SVE=Typ];
+                                                   OptionCaptionML=;
+                                                   OptionString=Period,Balance Due }
+    { 10  ;   ;Customer No.        ;Code20        ;TableRelation=Customer;
+                                                   OnValidate=BEGIN
+                                                                CreatePDF;
+                                                              END;
+
+                                                   CaptionML=[DAN=Debitornr.;
+                                                              DEU=Debitor Nr.;
+                                                              ENU=Customer No.;
+                                                              ESP=N§ cliente;
+                                                              FRA=Nø client;
+                                                              NLD=Klantnr.;
+                                                              NOR=Kunde nr.;
+                                                              SVE=Kundnr.] }
+    { 12  ;   ;Customer Name       ;Text100       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Customer.Name WHERE (No.=FIELD(Customer No.)));
+                                                   CaptionML=[DAN=Debitornavn;
+                                                              DEU=Debitorname;
+                                                              ENU=Customer Name;
+                                                              ESP=Nombre cliente;
+                                                              FRA=Nom client;
+                                                              NLD=Klantnaam;
+                                                              NOR=Kunde navn;
+                                                              SVE=Kundnamn] }
+    { 14  ;   ;Start Date          ;Date          ;OnValidate=BEGIN
+                                                                CreatePDF;
+                                                              END;
+
+                                                   CaptionML=[DAN=Startdato;
+                                                              DEU=Startdatum;
+                                                              ENU=Start Date;
+                                                              ESP=Fecha inicio;
+                                                              FRA=Date de d‚but;
+                                                              NLD=Begindatum;
+                                                              NOR=Start dato;
+                                                              SVE=Startdatum] }
+    { 15  ;   ;End Date            ;Date          ;OnValidate=BEGIN
+                                                                CreatePDF;
+                                                              END;
+
+                                                   CaptionML=[DAN=Slutdato;
+                                                              DEU=Enddatum;
+                                                              ENU=End Date;
+                                                              ESP=Fecha fin;
+                                                              FRA=Date de fin;
+                                                              NLD=Einddatum;
+                                                              NOR=Slutt dato;
+                                                              SVE=Slutdatum] }
+    { 16  ;   ;Planned Sending Date;Date          ;CaptionML=[DAN=Planlagt afsendelsesdato;
+                                                              DEU=Geplantes Sendedatum;
+                                                              ENU=Planned Sending Date;
+                                                              ESP=Fecha env¡o planificada;
+                                                              FRA=Date d'exp‚dition planifi‚e;
+                                                              NLD=Geplande verzenddatum] }
+    { 18  ;   ;E-Mail Template Code;Code20        ;TableRelation="CDO E-Mail Template Header";
+                                                   OnValidate=BEGIN
+                                                                CreatePDF;
+                                                              END;
+
+                                                   CaptionML=[DAN=Email skabelonkode;
+                                                              DEU=E-Mail-Vorlagencode;
+                                                              ENU=Email Template Code;
+                                                              ESP=Email Template Code;
+                                                              FRA=Code modŠle e-mail;
+                                                              NLD=E-mailsjablooncode;
+                                                              NOR=E-post mal kode;
+                                                              SVE=E-postmallkod] }
+    { 20  ;   ;Statement PDF       ;BLOB          ;CaptionML=[DAN=Kontoudtog PDF;
+                                                              DEU=Kontoauszug PDF;
+                                                              ENU=Statement PDF;
+                                                              ESP=PDF extracto;
+                                                              FRA=PDF Relev‚;
+                                                              NLD=Afschrift-PDF;
+                                                              NOR=Kontoutdrag PDF;
+                                                              SVE=Kontoutdrag PDF] }
+    { 21  ;   ;PDF Filename        ;Text250       ;CaptionML=[DAN=PDF filnavn;
+                                                              DEU=PDF Dateiname;
+                                                              ENU=PDF Filename;
+                                                              ESP=Nombre archivo PDF;
+                                                              FRA=Nom du fichier PDF;
+                                                              NLD=PDF-bestandsnaam;
+                                                              NOR=PDF Filnavn;
+                                                              SVE=PDF-filnamn] }
+  }
+  KEYS
+  {
+    {    ;Code,Line No.                           ;Clustered=Yes }
+    {    ;Customer No.,Start Date                  }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE RecExists@1160040003() : Boolean;
+    VAR
+      StatementJournalLine@1160040000 : Record 6175287;
+    BEGIN
+      StatementJournalLine.SETCURRENTKEY("Customer No.","Start Date");
+      StatementJournalLine.SETRANGE("Customer No.","Customer No.");
+      StatementJournalLine.SETRANGE("Start Date","Start Date");
+      StatementJournalLine.SETRANGE("End Date","End Date");
+      StatementJournalLine.SETRANGE("E-Mail Template Code","E-Mail Template Code");
+      EXIT(NOT StatementJournalLine.ISEMPTY);
+    END;
+
+    [External]
+    PROCEDURE CreatePDF@1160040000();
+    VAR
+      Cust@1160040004 : Record 18;
+      DOFile@1002 : TEMPORARY Record 6175301;
+      EMailTemplateHeader@1004 : Record 6175283;
+      EMailTemplateLine@1160040000 : Record 6175284;
+      DOSetup@1001 : Record 6175281;
+      EMailTemplateMgt@1160040005 : Codeunit 6175296;
+      RecRef@1160040002 : RecordRef;
+      ReportParameters@1000 : Text;
+      ReportID@1003 : Integer;
+    BEGIN
+      IF ("Customer No." = '') OR ("Start Date" = 0D) OR ("End Date" = 0D) OR ("E-Mail Template Code" = '')  THEN
+        EXIT;
+
+      Cust.GET("Customer No.");
+      Cust.SETRECFILTER;
+      Cust.SETRANGE("Date Filter","Start Date","End Date");
+      RecRef.GETTABLE(Cust);
+
+      IF EMailTemplateMgt.FindTemplateWithCode(EMailTemplateLine,"E-Mail Template Code",Cust."Language Code",RecRef) THEN BEGIN
+        EMailTemplateHeader.GET("E-Mail Template Code");
+        ReportID := EMailTemplateHeader.GetFirstReportId();
+
+        IF ReportID > 0 THEN BEGIN
+          // IF EMailTemplateLine."Show Request Page" AND GUIALLOWED THEN
+          //   ReportParameters := REPORT.RUNREQUESTPAGE(ReportID,EMailTemplateLine.GetRequestPage)
+          // ELSE
+          //   ReportParameters := EMailTemplateLine.GetRequestPage;
+
+          DOSetup.GET;
+          IF (DOSetup.GetCustStatementReportNo(FALSE) > 0) AND (ReportID = DOSetup.GetCustStatementReportNo(FALSE)) THEN BEGIN
+            ReportParameters := EMailTemplateMgt.SetCustomerStatementDates(ReportParameters,RecRef);
+
+            IF EMailTemplateLine.CreatePDF(DOFile,RecRef,85) THEN BEGIN // C.Statement
+              "PDF Filename" := EMailTemplateLine.GetFileName(RecRef);
+              "Statement PDF" := DOFile."File Blob";
+            END ELSE BEGIN
+              "PDF Filename" := '';
+              CLEAR("Statement PDF");
+            END;
+          END;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE ShowPDF@1160040001();
+    VAR
+      ReadStream@1000 : InStream;
+    BEGIN
+      CALCFIELDS("Statement PDF");
+      IF "Statement PDF".HASVALUE THEN BEGIN
+        "Statement PDF".CREATEINSTREAM(ReadStream);
+        DOWNLOADFROMSTREAM(ReadStream,'','','',"PDF Filename");
+      END;
+    END;
+
+    [External]
+    PROCEDURE SendMail@1160040002(UseSMTP@1160040004 : Boolean;UseHandleDoc@1002 : Boolean;DeleteJnlLine@1000 : Boolean);
+    VAR
+      Cust@1160040005 : Record 18;
+      EMailTemplateLine@1160040001 : Record 6175284;
+      DOCustSetup@1160040006 : Record 6175286;
+      DOFile@1003 : TEMPORARY Record 6175301;
+      InfoTemp@1001 : TEMPORARY Record 6192860;
+      EMailTemplateMgt@1160040000 : Codeunit 6175296;
+      FilterRecord@1160040002 : RecordRef;
+      VariantRecord@1160040003 : Variant;
+    BEGIN
+      IF ("Customer No." = '') OR ("Start Date" = 0D) OR ("End Date" = 0D) OR ("E-Mail Template Code" = '')  THEN
+        EXIT;
+
+      IF NOT "Statement PDF".HASVALUE THEN
+        EXIT;
+
+      DOFile.SetFilename("PDF Filename");
+      DOFile."File Blob" := "Statement PDF";
+      DOFile.INSERT(TRUE);
+
+      Cust.GET("Customer No.");
+      Cust.SETRECFILTER;
+      Cust.SETRANGE("Date Filter","Start Date","End Date");
+      FilterRecord.GETTABLE(Cust);
+      VariantRecord := Cust;
+
+      IF EMailTemplateMgt.FindTemplateWithCode(EMailTemplateLine,"E-Mail Template Code",Cust."Language Code",FilterRecord) THEN BEGIN
+        EMailTemplateMgt.SetOpenMailModal(TRUE);
+
+        CASE Rec.Type OF
+          Rec.Type::Period:
+            BEGIN
+              InfoTemp.Key := 'DOCTYPE';
+              InfoTemp.Value := 'PeriodStatement';
+              InfoTemp.INSERT();
+            END;
+          Rec.Type::"Balance Due":
+            BEGIN
+              InfoTemp.Key := 'DOCTYPE';
+              InfoTemp.Value := 'BalanceDueStatement';
+              InfoTemp.INSERT();
+            END;
+        END;
+
+        InfoTemp.Key := 'SENDDATE';
+        InfoTemp.Value := FORMAT(Rec."Planned Sending Date", 0, 9);
+        InfoTemp.INSERT();
+
+        IF EMailTemplateMgt.CreateAndSendMailWithInfo(EMailTemplateLine,FilterRecord,VariantRecord,DOFile,UseSMTP,UseHandleDoc,85,InfoTemp) THEN BEGIN // C.Statement
+          IF DOCustSetup.GET("Customer No.") THEN BEGIN
+            CASE Type OF
+              Type::Period:
+                BEGIN
+                  DOCustSetup."Last per.statement start date" := "Start Date";
+                  DOCustSetup."Last per.statement end date" := "End Date";
+                END;
+              Type::"Balance Due":
+                BEGIN
+                  DOCustSetup."Last bal.due statem.start date" := "Start Date";
+                  DOCustSetup."Last bal.due statem. end date" := "End Date";
+                END;
+            END;
+            DOCustSetup.MODIFY;
+          END;
+          IF DeleteJnlLine THEN
+            DELETE;
+        END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE HasPDF@1() : Boolean;
+    BEGIN
+      CALCFIELDS("Statement PDF");
+      EXIT("Statement PDF".HASVALUE());
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

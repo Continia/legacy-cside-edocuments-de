@@ -1,0 +1,212 @@
+OBJECT Report 6175272 CDO Create PDF files
+{
+  OBJECT-PROPERTIES
+  {
+    Date=28-06-24;
+    Time=08:27:14;
+    Version List=CDOW18.00.00.3.21;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+    ProcessingOnly=Yes;
+    OnPreReport=BEGIN
+                  DOSetup.GET;
+                  //DOSetup.TESTFIELD("Document Folder");
+                END;
+
+  }
+  DATASET
+  {
+    { 1   ;    ;DataItem;CDO E-Mail Template Line;
+               DataItemTable=Table6175284;
+               OnAfterGetRecord=BEGIN
+                                  CALCFIELDS("First Table in Report");
+                                END;
+
+               ReqFilterFields=E-Mail Template Code,Language Code }
+
+    { 2   ;1   ;DataItem;Sales Shipment Header;
+               DataItemTable=Table110;
+               OnPreDataItem=VAR
+                               SalesShipmentHeader@1000 : Record 110;
+                             BEGIN
+                               IF "CDO E-Mail Template Line"."First Table in Report" <> DATABASE::"Sales Shipment Header" THEN
+                                 CurrReport.BREAK;
+
+                               IF FINDFIRST THEN BEGIN
+                                 SalesShipmentHeader := "Sales Shipment Header";
+                                 SalesShipmentHeader.SETRECFILTER;
+                                 FilterRecord.GETTABLE(SalesShipmentHeader);
+                                 IF "CDO E-Mail Template Line".GetDocumentFolder(FilterRecord) = '' THEN
+                                   CurrReport.BREAK;
+                               END;
+                             END;
+
+               OnAfterGetRecord=VAR
+                                  SalesShipmentHeader@1000 : Record 110;
+                                BEGIN
+                                  SalesShipmentHeader := "Sales Shipment Header";
+                                  SalesShipmentHeader.SETRECFILTER;
+                                  FilterRecord.GETTABLE(SalesShipmentHeader);
+                                  VariantRecord := SalesShipmentHeader;
+                                  CreatePDF("CDO E-Mail Template Line",FilterRecord,VariantRecord);
+                                END;
+
+               ReqFilterFields=No.,Sell-to Customer No. }
+
+    { 3   ;1   ;DataItem;Sales Invoice Header;
+               DataItemTable=Table112;
+               OnPreDataItem=VAR
+                               SalesInvoiceHeader@1000 : Record 112;
+                             BEGIN
+                               IF "CDO E-Mail Template Line"."First Table in Report" <> DATABASE::"Sales Invoice Header" THEN
+                                 CurrReport.BREAK;
+
+                               IF FINDFIRST THEN BEGIN
+                                 SalesInvoiceHeader := "Sales Invoice Header";
+                                 SalesInvoiceHeader.SETRECFILTER;
+                                 FilterRecord.GETTABLE(SalesInvoiceHeader);
+                                 IF "CDO E-Mail Template Line".GetDocumentFolder(FilterRecord) = '' THEN
+                                   CurrReport.BREAK;
+                               END;
+                             END;
+
+               OnAfterGetRecord=VAR
+                                  SalesInvoiceHeader@1000 : Record 112;
+                                BEGIN
+                                  SalesInvoiceHeader := "Sales Invoice Header";
+                                  SalesInvoiceHeader.SETRECFILTER;
+                                  FilterRecord.GETTABLE(SalesInvoiceHeader);
+                                  VariantRecord := SalesInvoiceHeader;
+                                  CreatePDF("CDO E-Mail Template Line",FilterRecord,VariantRecord);
+                                END;
+
+               ReqFilterFields=No.,Bill-to Customer No. }
+
+    { 4   ;1   ;DataItem;Sales Cr.Memo Header;
+               DataItemTable=Table114;
+               OnPreDataItem=VAR
+                               SalesCrMemoHeader@1000 : Record 114;
+                             BEGIN
+                               IF "CDO E-Mail Template Line"."First Table in Report" <> DATABASE::"Sales Cr.Memo Header" THEN
+                                 CurrReport.BREAK;
+
+                               IF FINDFIRST THEN BEGIN
+                                 SalesCrMemoHeader := "Sales Cr.Memo Header";
+                                 SalesCrMemoHeader.SETRECFILTER;
+                                 FilterRecord.GETTABLE(SalesCrMemoHeader);
+                                 IF "CDO E-Mail Template Line".GetDocumentFolder(FilterRecord) = '' THEN
+                                   CurrReport.BREAK;
+                               END;
+                             END;
+
+               OnAfterGetRecord=VAR
+                                  SalesCrMemoHeader@1000 : Record 114;
+                                BEGIN
+                                  SalesCrMemoHeader := "Sales Cr.Memo Header";
+                                  SalesCrMemoHeader.SETRECFILTER;
+                                  FilterRecord.GETTABLE(SalesCrMemoHeader);
+                                  VariantRecord := SalesCrMemoHeader;
+                                  CreatePDF("CDO E-Mail Template Line",FilterRecord,VariantRecord);
+                                END;
+
+               ReqFilterFields=No.,Bill-to Customer No. }
+
+    { 6   ;1   ;DataItem;Issued Reminder Header;
+               DataItemTable=Table297;
+               OnPreDataItem=VAR
+                               IssuedReminderHeader@1000 : Record 297;
+                             BEGIN
+                               IF "CDO E-Mail Template Line"."First Table in Report" <> DATABASE::"Issued Reminder Header" THEN
+                                 CurrReport.BREAK;
+
+                               IF FINDFIRST THEN BEGIN
+                                 IssuedReminderHeader := "Issued Reminder Header";
+                                 IssuedReminderHeader.SETRECFILTER;
+                                 FilterRecord.GETTABLE(IssuedReminderHeader);
+                                 IF "CDO E-Mail Template Line".GetDocumentFolder(FilterRecord) = '' THEN
+                                   CurrReport.BREAK;
+                               END;
+                             END;
+
+               OnAfterGetRecord=VAR
+                                  IssuedReminderHeader@1000 : Record 297;
+                                BEGIN
+                                  IssuedReminderHeader := "Issued Reminder Header";
+                                  IssuedReminderHeader.SETRECFILTER;
+                                  FilterRecord.GETTABLE(IssuedReminderHeader);
+                                  VariantRecord := IssuedReminderHeader;
+                                  CreatePDF("CDO E-Mail Template Line",FilterRecord,VariantRecord);
+                                END;
+
+               ReqFilterFields=No.,Customer No. }
+
+    { 5   ;1   ;DataItem;Issued Fin. Charge Memo Header;
+               DataItemTable=Table304;
+               OnPreDataItem=VAR
+                               IssuedFinChargeMemoHeader@1000 : Record 304;
+                             BEGIN
+                               IF "CDO E-Mail Template Line"."First Table in Report" <> DATABASE::"Issued Fin. Charge Memo Header" THEN
+                                 CurrReport.BREAK;
+
+                               IF FINDFIRST THEN BEGIN
+                                 IssuedFinChargeMemoHeader := "Issued Fin. Charge Memo Header";
+                                 IssuedFinChargeMemoHeader.SETRECFILTER;
+                                 FilterRecord.GETTABLE(IssuedFinChargeMemoHeader);
+                                 IF "CDO E-Mail Template Line".GetDocumentFolder(FilterRecord) = '' THEN
+                                   CurrReport.BREAK;
+                               END;
+                             END;
+
+               OnAfterGetRecord=VAR
+                                  IssuedFinChargeMemoHeader@1000 : Record 304;
+                                BEGIN
+                                  IssuedFinChargeMemoHeader := "Issued Fin. Charge Memo Header";
+                                  IssuedFinChargeMemoHeader.SETRECFILTER;
+                                  FilterRecord.GETTABLE(IssuedFinChargeMemoHeader);
+                                  VariantRecord := IssuedFinChargeMemoHeader;
+                                  CreatePDF("CDO E-Mail Template Line",FilterRecord,VariantRecord);
+                                END;
+
+               ReqFilterFields=No.,Customer No. }
+
+  }
+  REQUESTPAGE
+  {
+    PROPERTIES
+    {
+    }
+    CONTROLS
+    {
+    }
+  }
+  LABELS
+  {
+  }
+  CODE
+  {
+    VAR
+      DOSetup@1000 : Record 6175281;
+      FilterRecord@1002 : RecordRef;
+      VariantRecord@1003 : Variant;
+
+    PROCEDURE CreatePDF@1(EMailTemplateLine@1000 : Record 6175284;VAR FilterRecord@1001 : RecordRef;VAR VariantRecord@1002 : Variant);
+    VAR
+      DOFile@1003 : Record 6175301;
+      ServerFilename@1004 : Text;
+    BEGIN
+      ServerFilename := EMailTemplateLine.GetDocumentFolder(FilterRecord) + EMailTemplateLine.GetFileName(FilterRecord);
+      IF NOT EXISTS(ServerFilename) THEN
+          IF EMailTemplateLine.CreatePDF(DOFile, FilterRecord, 0) THEN
+              DOFile.ExportServerFile(ServerFilename);
+    END;
+
+    BEGIN
+    END.
+  }
+  RDLDATA
+  {
+  }
+}
+

@@ -1,0 +1,137 @@
+OBJECT Report 6175277 CDO Update Customer Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=28-08-24;
+    Time=12:30:30;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+    ProcessingOnly=Yes;
+  }
+  DATASET
+  {
+    { 1   ;    ;DataItem;Customer            ;
+               DataItemTable=Table18;
+               OnAfterGetRecord=VAR
+                                  SaveChange@1000 : Boolean;
+                                BEGIN
+                                  CLEAR(DOCustSetup);
+                                  RecExists := DOCustSetup.GET("No.");
+                                  IF RecExists THEN BEGIN
+                                    IF (DOCustSetup."Automatic Documents" = '') OR ChangeExisting THEN BEGIN
+                                      DOCustSetup."Automatic Documents" := AutomaticDocumentCode;
+                                      DOCustSetup.VALIDATE("Automatic statement",AutomaticStatement);
+                                      SaveChange := TRUE;
+                                    END;
+                                    IF (DOCustSetup."Send Statement Code" = '') OR ChangeExisting THEN BEGIN
+                                      DOCustSetup.VALIDATE("Automatic statement",AutomaticStatement);
+                                      DOCustSetup."Send Statement Code" := SendSatementCode;
+                                      DOCustSetup."First statement start date" := FirstStatementStartDate;
+                                      SaveChange := TRUE;
+                                    END;
+                                    IF (DOCustSetup."Send Code" = '') OR ChangeExisting THEN BEGIN
+                                      DOCustSetup."Send Code" := OutputProfile;
+                                      SaveChange := TRUE;
+                                    END;
+                                    IF SaveChange THEN BEGIN
+                                      SaveChange := FALSE;
+                                      DOCustSetup.MODIFY(TRUE)
+                                    END;
+                                  END ELSE BEGIN
+                                    DOCustSetup.INIT;
+                                    DOCustSetup."Customer No." := "No.";
+                                    DOCustSetup."Automatic Documents" := AutomaticDocumentCode;
+                                    DOCustSetup."Automatic statement" := AutomaticStatement;
+                                    DOCustSetup."Send Statement Code" := SendSatementCode;
+                                    DOCustSetup."First statement start date" := FirstStatementStartDate;
+                                    DOCustSetup."Send Code" := OutputProfile;
+                                    DOCustSetup.INSERT(TRUE);
+                                  END;
+                                END;
+
+               ReqFilterFields=No.,Customer Posting Group,Country/Region Code,Currency Code }
+
+  }
+  REQUESTPAGE
+  {
+    PROPERTIES
+    {
+    }
+    CONTROLS
+    {
+      { 1160040000;0;Container;
+                  ContainerType=ContentArea }
+
+      { 1160040001;1;Group  ;
+                  CaptionML=[DAN=Indstillinger;
+                             DEU=Optionen;
+                             ENU=Options;
+                             ESP=Opciones;
+                             FRA=Options;
+                             NLD=Opties;
+                             NOR=Valg;
+                             SVE=Val];
+                  GroupType=Group }
+
+      { 1   ;2   ;Field     ;
+                  SourceExpr=OutputProfile;
+                  CaptionClass='3,' + DOCustSetup.FIELDCAPTION("Send Code");
+                  TableRelation="CDO Send Code" }
+
+      { 2   ;2   ;Field     ;
+                  SourceExpr=AutomaticDocumentCode;
+                  CaptionClass='3,' + DOCustSetup.FIELDCAPTION("Automatic Documents");
+                  TableRelation="CDO Automatic Document" }
+
+      { 1160040002;2;Field  ;
+                  SourceExpr=AutomaticStatement;
+                  CaptionClass='3,' + DOCustSetup.FIELDCAPTION("Automatic statement") }
+
+      { 1160040003;2;Field  ;
+                  SourceExpr=SendSatementCode;
+                  CaptionClass='3,' + DOCustSetup.FIELDCAPTION("Send Statement Code");
+                  TableRelation="CDO Send Customer Statement" }
+
+      { 1160040005;2;Field  ;
+                  SourceExpr=FirstStatementStartDate;
+                  CaptionClass='3,' + DOCustSetup.FIELDCAPTION("First statement start date") }
+
+      { 1160040004;2;Field  ;
+                  CaptionML=[DAN=’ndre eksisterende setup;
+                             DEU=Vorhandene Einrichtung anpassen;
+                             ENU=Change Existing setup;
+                             ESP=Cambiar la configuraci¢n existente;
+                             FRA=Modifier la configuration existante;
+                             NLD=Wijzig bestaande instellingen;
+                             NOR=Endre eksisterende oppsett;
+                             SVE=Žndra existerande inst„llningar];
+                  SourceExpr=ChangeExisting }
+
+    }
+  }
+  LABELS
+  {
+  }
+  CODE
+  {
+    VAR
+      DOCustSetup@1160040001 : Record 6175286;
+      AutomaticStatement@1160040004 : 'Manual,Automatic';
+      AutomaticDocumentCode@1001 : Code[10];
+      SendSatementCode@1160040000 : Code[10];
+      OutputProfile@1000 : Code[20];
+      FirstStatementStartDate@1160040003 : Date;
+      RecExists@1160040002 : Boolean;
+      ChangeExisting@1160040005 : Boolean;
+
+    BEGIN
+    END.
+  }
+  RDLDATA
+  {
+  }
+}
+

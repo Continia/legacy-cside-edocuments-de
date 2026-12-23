@@ -1,0 +1,860 @@
+OBJECT Page 6175343 CDO E-Mail
+{
+  OBJECT-PROPERTIES
+  {
+    Date=16-06-23;
+    Time=14:00:00;
+    Version List=CDOW110.00.00.8.01.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Document Output email;
+               DEU=Document Output E-Mail;
+               ENU=Document Output E-Mail;
+               ESP=Document Output E-mail;
+               FRA=E-mail Document Output;
+               NLD=Doc. Output E-mail;
+               NOR=Document Output E-post;
+               SVE=Doc. Output E-mail];
+    LinksAllowed=No;
+    DataCaptionExpr=GetCaption;
+    PromotedActionCategoriesML=[DAN=Post,Prioritet,Vis/skjul;
+                                DEU=E-Mail,Wichtigkeit,Ein-/Ausblenden;
+                                ENU=Mail,Importance,Show/Hide;
+                                ESP=Correo, Importancia, Mostrar / Ocultar;
+                                FRA=E-mail,Importance,Afficher/Masquer;
+                                NLD=E-mail,Belang,Weergeven/Verbergen;
+                                NOR=E-post,Prioritet,Vis/Skjul;
+                                SVE=Mail,Betydelse,Visa/D”lj];
+    ShowFilter=No;
+    OnQueryClosePage=BEGIN
+                       IF EMailIsEditable AND (NOT IsSent) THEN
+                         IF NOT CONFIRM(CancelEmail) THEN
+                           EXIT(FALSE);
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 9       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 10      ;1   ;Action    ;
+                      Name=SendEMail;
+                      ShortCutKey=Ctrl+S;
+                      CaptionML=[DAN=Send;
+                                 DEU=Senden;
+                                 ENU=Send;
+                                 ESP=Enviar;
+                                 FRA=Envoyer;
+                                 NLD=Verzend;
+                                 NOR=Send;
+                                 SVE=Skicka];
+                      ToolTipML=[DAN=Sender emailen med den genererede email fra skabelonen og eventuelle vedh‘ftede filer.;
+                                 DEU=Sendet die E-Mail mit dem generierten E-Mail-Text aus der Vorlage und beinhalteten Anh„ngen.;
+                                 ENU=Sends the email with the generated email body from the template and included attachments.;
+                                 ESP=Env¡a el eMail con el cuerpo del correo electr¢nico generado a partir de la plantilla y sus archivos adjuntos.;
+                                 FRA=Envoie l'e-mail avec le corps de l'e-mail g‚n‚r‚ … partir du modŠle et les piŠces jointes incluses.;
+                                 NLD=Verzendt de e-mail met de gegenereerde e-mailtekst van de sjabloon en de bijgevoegde bijlagen.;
+                                 NOR=Sender e-posten med den genererte e-postteksten fra malen, og eventuelle vedlegg.;
+                                 SVE=Skickar e-postmeddelandet med den genererade e-posttexten fr†n mallen och bifogade bilagor.];
+                      Promoted=Yes;
+                      Enabled=EMailIsEditable;
+                      PromotedIsBig=Yes;
+                      Image=SendMail;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 IF EditorInitCompleted AND MailBodyIsHtmlFormatted THEN // Init is only completed if the message is shown.
+                                   CurrPage.BodyHTMLMessage.RequestSaveEmailTemplate(TRUE,FALSE,FALSE)
+                                 ELSE
+                                   SendMail();
+                               END;
+                                }
+      { 20      ;1   ;Action    ;
+                      Name=ReSend;
+                      CaptionML=[DAN=Gensend;
+                                 DEU=Erneut senden;
+                                 ENU=Resend;
+                                 ESP=Reenviar;
+                                 FRA=Renvoyer;
+                                 NLD=Opnieuw versturen;
+                                 NOR=Send igjen;
+                                 SVE=Skicka igen];
+                      ToolTipML=[DAN=Viser emailen s† den kan sendes igen.;
+                                 DEU=Zeigt die E-Mail zum erneuten Versenden an.;
+                                 ENU=Shows the email ready for resending it.;
+                                 ESP=Muestra el eMail listo para reenviarlo.;
+                                 FRA=Affiche l'e-mail prˆt … ˆtre renvoy‚.;
+                                 NLD=Toont dat de e-mail gereed is om deze opnieuw te verzenden.;
+                                 NOR=Viser e-posten s† den kan sendes p† nytt.;
+                                 SVE=Visar e-postmeddelandet redo att skickas igen.];
+                      Promoted=Yes;
+                      Visible=NOT EMailIsEditable;
+                      Enabled=EditorInitCompleted;
+                      PromotedIsBig=Yes;
+                      Image=Email;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 EMailIsEditable := TRUE;
+                                 CurrPage.BodyHTMLMessage.EnableEditing(EMailIsEditable);
+                               END;
+                                }
+      { 30      ;1   ;Action    ;
+                      Name=Reply;
+                      CaptionML=[DAN=Svar;
+                                 DEU=Antworten;
+                                 ENU=Reply;
+                                 ESP=Respuesta;
+                                 FRA=R‚ponse;
+                                 NLD=Antwoorden;
+                                 NOR=Svar;
+                                 SVE=Svar];
+                      Promoted=Yes;
+                      Visible=NOT EMailIsEditable;
+                      Enabled=EditorInitCompleted;
+                      PromotedIsBig=Yes;
+                      Image=Email;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 Reply;
+                               END;
+                                }
+      { 14      ;1   ;Action    ;
+                      Name=High;
+                      CaptionML=;
+                      Promoted=Yes;
+                      Visible=ShowImportance;
+                      Enabled=(Importance <> 2) AND EMailIsEditable;
+                      Image=Overdue;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 Importance := Importance::High;
+                                 DOEMail.SetImportance(Importance);
+                               END;
+                                }
+      { 16      ;1   ;Action    ;
+                      Name=Normal;
+                      CaptionML=;
+                      Promoted=Yes;
+                      Visible=ShowImportance;
+                      Enabled=(Importance <> 1) AND EMailIsEditable;
+                      Image=SourceDocLine;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 Importance := Importance::Normal;
+                                 DOEMail.SetImportance(Importance);
+                               END;
+                                }
+      { 18      ;1   ;Action    ;
+                      Name=Low;
+                      CaptionML=;
+                      Promoted=Yes;
+                      Visible=ShowImportance;
+                      Enabled=(Importance <> 0) AND EMailIsEditable;
+                      Image=MoveDown;
+                      PromotedCategory=Process;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 Importance := Importance::Low;
+                                 DOEMail.SetImportance(Importance);
+                               END;
+                                }
+      { 19      ;1   ;Action    ;
+                      Name=ShowFrom;
+                      CaptionML=[DAN=Fra;
+                                 DEU=Von;
+                                 ENU=From;
+                                 ESP=Desde;
+                                 FRA=Exp‚diteur;
+                                 NLD=Van;
+                                 NOR=Fra;
+                                 SVE=Fr†n];
+                      ToolTipML=[DAN=Viser fra emailadressen.;
+                                 DEU=Zeigt die Absender-E-Mail-Adresse an.;
+                                 ENU=Shows the from email address.;
+                                 ESP=Muestra la direcci¢n de env¡o del eMail.;
+                                 FRA=Affiche l'adresse e-mail de l'exp‚diteur.;
+                                 NLD=Toont het Van e-mailadres.;
+                                 NOR=Viser fra e-post adresse.;
+                                 SVE=Visar fr†n-e-postadressen.];
+                      Promoted=Yes;
+                      Enabled=ShowFromAddressAction;
+                      Image=Addresses;
+                      PromotedCategory=Report;
+                      PromotedOnly=Yes;
+                      OnAction=BEGIN
+                                 ShowFromAddress := NOT ShowFromAddress;
+                               END;
+                                }
+      { 27      ;1   ;ActionGroup;
+                      CaptionML=[DAN=Egenskaber;
+                                 DEU=Eigenschaften;
+                                 ENU=Properties;
+                                 ESP=Propiedades;
+                                 FRA=Propri‚t‚s;
+                                 NLD=Eigenschappen;
+                                 NOR=Egenskaper;
+                                 SVE=Egenskaper] }
+      { 8       ;2   ;Action    ;
+                      Name=DeliveryReciptOn;
+                      CaptionML=[DAN=Leveringskvittering - til;
+                                 DEU=Empfangsbest„tigung an;
+                                 ENU=Delivery Receipt On;
+                                 ESP=Recibo de entrega activado;
+                                 FRA=Activer accus‚ de r‚ception;
+                                 NLD=Ontvangstbewijs voor levering staat aan;
+                                 NOR=Leveringsbekreftelse p†;
+                                 SVE=Leveranskvitto p†];
+                      Visible=UsesAzureApp;
+                      Enabled=DeliveryReceipt;
+                      Image=ReOpen;
+                      OnAction=BEGIN
+                                 DeliveryReceipt := NOT DeliveryReceipt;
+                                 DOEMail.SetIsDeliveryReceiptRequested(DeliveryReceipt);
+                               END;
+                                }
+      { 22      ;2   ;Action    ;
+                      Name=DeliveryReciptOff;
+                      CaptionML=[DAN=Leveringskvittering - fra;
+                                 DEU=Empfangsbest„tigung aus;
+                                 ENU=Delivery Receipt Off;
+                                 ESP=Recibo de entrega desactivado;
+                                 FRA=D‚sactiver accus‚ de r‚ception;
+                                 NLD=Ontvangstbewijs voor levering staat uit;
+                                 NOR=Leveringsbekreftelse av;
+                                 SVE=Leveranskvitto Av];
+                      Visible=UsesAzureApp;
+                      Enabled=NOT DeliveryReceipt;
+                      Image=ReopenCancelled;
+                      OnAction=BEGIN
+                                 DeliveryReceipt := NOT DeliveryReceipt;
+                                 DOEMail.SetIsDeliveryReceiptRequested(DeliveryReceipt);
+                               END;
+                                }
+      { 26      ;2   ;Action    ;
+                      Name=ReadReciptOn;
+                      CaptionML=[DAN=L‘sekvittering - til;
+                                 DEU=Empfangsbest„tigung aus;
+                                 ENU=Read Receipt On;
+                                 ESP=Encender confirmaci¢n de lectura;
+                                 FRA=Accus‚ de lecture activ‚;
+                                 NLD=Leesbevestiging aan;
+                                 NOR=Lesebekreftelse av;
+                                 SVE=L„skvitto p†];
+                      Visible=UsesAzureApp;
+                      Enabled=ReadReceipt;
+                      Image=ReOpen;
+                      OnAction=BEGIN
+                                 ReadReceipt := NOT ReadReceipt;
+                                 DOEMail.SetIsReadReceiptRequested(ReadReceipt);
+                               END;
+                                }
+      { 25      ;2   ;Action    ;
+                      Name=ReadReciptOff;
+                      CaptionML=[DAN=L‘sekvittering - fra;
+                                 DEU=Empfangsbest„tigung an;
+                                 ENU=Read Receipt Off;
+                                 ESP=Apagar confirmaci¢n de lectura;
+                                 FRA=Accus‚ de lecture d‚sactiv‚;
+                                 NLD=Leesbevestiging uit;
+                                 NOR=Lesebekreftelse p†;
+                                 SVE=L„skvitto Av];
+                      Visible=UsesAzureApp;
+                      Enabled=NOT ReadReceipt;
+                      Image=ReopenCancelled;
+                      OnAction=BEGIN
+                                 ReadReceipt := NOT ReadReceipt;
+                                 DOEMail.SetIsReadReceiptRequested(ReadReceipt);
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 13  ;1   ;Group     ;
+                Name=FromUserSetup;
+                CaptionML=[DAN=Fra;
+                           DEU=Von;
+                           ENU=From;
+                           ESP=Desde;
+                           FRA=Exp‚diteur;
+                           NLD=Van;
+                           NOR=Fra;
+                           SVE=Fr†n];
+                Visible=ShowFromAddress AND (FromAddressLookup = FromAddressLookup::"User Setup");
+                Editable=EMailIsEditable;
+                GroupType=Group }
+
+    { 21  ;2   ;Field     ;
+                Name=UserSetup;
+                CaptionML=[DAN=Brugerops‘tning;
+                           DEU=Benutzereinrichtung;
+                           ENU=User Setup;
+                           ESP=Configuraci¢n usuario;
+                           FRA=ParamŠtres Utilisateur;
+                           NLD=Gebruikers setup;
+                           NOR=Bruker Oppsett;
+                           SVE=Anv„ndarinst„llningar];
+                SourceExpr=FromAddressUserSetup;
+                TableRelation="User Setup";
+                OnValidate=VAR
+                             UserSetup@1000 : Record 91;
+                           BEGIN
+                             IF  FromAddressUserSetup <> '' THEN BEGIN
+                               UserSetup.GET(FromAddressUserSetup);
+                               FromAddress := UserSetup."E-Mail";
+                             END ELSE
+                               FromAddress := '';
+                             IF FromAddress = '' THEN
+                               FromAddress := InitFromAddress;
+                             DOEMail.SetFromAddress(FromAddress);
+                           END;
+                            }
+
+    { 37  ;2   ;Field     ;
+                Name=FromAddressUserSetupField;
+                CaptionML=[DAN=Fra adresse;
+                           DEU=Von Adresse;
+                           ENU=From address;
+                           ESP=Desde direcci¢n;
+                           FRA=Adresse exp‚diteur;
+                           NLD=Van adres;
+                           NOR=Fra Adresse;
+                           SVE=Fr†n Adress];
+                SourceExpr=FromAddress;
+                Editable=FALSE }
+
+    { 29  ;1   ;Group     ;
+                Name=FromSalesperson;
+                CaptionML=[DAN=Fra;
+                           DEU=Von;
+                           ENU=From;
+                           ESP=Desde;
+                           FRA=Exp‚diteur;
+                           NLD=Van;
+                           NOR=Fra;
+                           SVE=Fr†n];
+                Visible=ShowFromAddress AND FromAddressSalespersonVisible;
+                GroupType=Group }
+
+    { 23  ;2   ;Field     ;
+                Name=Salesperson;
+                CaptionML=[DAN=S‘lger;
+                           DEU=Verk„ufer;
+                           ENU=Salesperson;
+                           ESP=Vendedor;
+                           FRA=Vendeur;
+                           NLD=Verkoper;
+                           NOR=Selger;
+                           SVE=S„ljare];
+                SourceExpr=FromAddressSalesperson;
+                TableRelation=Salesperson/Purchaser;
+                OnValidate=VAR
+                             Salesperson@1000 : Record 13;
+                           BEGIN
+                             IF FromAddressSalesperson <> '' THEN BEGIN
+                               Salesperson.GET(FromAddressSalesperson);
+                               FromAddress := Salesperson."E-Mail";
+                             END ELSE
+                               FromAddress := '';
+                             IF FromAddress = '' THEN
+                               FromAddress := InitFromAddress;
+                             DOEMail.SetFromAddress(FromAddress);
+                           END;
+                            }
+
+    { 38  ;2   ;Field     ;
+                Name=FromAddressSalesPersonField;
+                CaptionML=[DAN=Fra adresse;
+                           DEU=Von Adresse;
+                           ENU=From address;
+                           ESP=Desde direcci¢n;
+                           FRA=Adresse exp‚diteur;
+                           NLD=Van adres;
+                           NOR=Fra Adresse;
+                           SVE=Fr†n Adress];
+                SourceExpr=FromAddress;
+                Editable=FALSE }
+
+    { 31  ;1   ;Group     ;
+                Name=FromAddressSmtpGr;
+                CaptionML=[DAN=Fra;
+                           DEU=Von;
+                           ENU=From;
+                           ESP=Desde;
+                           FRA=Exp‚diteur;
+                           NLD=Van;
+                           NOR=Fra;
+                           SVE=Fr†n];
+                Visible=ShowFromAddress AND FromAddressDOSmtpVisible;
+                GroupType=Group }
+
+    { 28  ;2   ;Field     ;
+                Name=FromAddressSmtp;
+                CaptionML=[DAN=Fra adresse;
+                           DEU=Von Adresse;
+                           ENU=From address;
+                           ESP=Desde direcci¢n;
+                           FRA=Adresse exp‚diteur;
+                           NLD=Van adres;
+                           NOR=Fra Adresse;
+                           SVE=Fr†n Adress];
+                SourceExpr=FromAddress;
+                Enabled=FromAddressLookup = FromAddressLookup::Fixed;
+                OnValidate=BEGIN
+                             DOEMail.SetFromAddress(FromAddress);
+                           END;
+
+                OnLookup=VAR
+                           DOSMTPSetup@1000 : Record 6175278;
+                         BEGIN
+                           IF PAGE.RUNMODAL(PAGE::"CDO From E-Mail Address",DOSMTPSetup) = ACTION::LookupOK THEN BEGIN
+                             FromAddress := DOSMTPSetup."From E-Mail Address";
+                             DOEMail.SetFromAddress(FromAddress);
+                           END;
+                         END;
+                          }
+
+    { 32  ;1   ;Group     ;
+                Name=FromAddressAzureGr;
+                CaptionML=[DAN=Fra;
+                           DEU=Von;
+                           ENU=From;
+                           ESP=Desde;
+                           FRA=Exp‚diteur;
+                           NLD=Van;
+                           NOR=Fra;
+                           SVE=Fr†n];
+                Visible=ShowFromAddress AND FromAddressAzureAppVisible;
+                GroupType=Group }
+
+    { 24  ;2   ;Field     ;
+                Name=FromAddressAzure;
+                CaptionML=[DAN=Fra adresse;
+                           DEU=Von Adresse;
+                           ENU=From address;
+                           ESP=Desde direcci¢n;
+                           FRA=Adresse exp‚diteur;
+                           NLD=Van adres;
+                           NOR=Fra Adresse;
+                           SVE=Fr†n Adress];
+                SourceExpr=FromAddress;
+                OnValidate=BEGIN
+                             DOEMail.SetFromAddress(FromAddress);
+                           END;
+                            }
+
+    { 7   ;1   ;Group     ;
+                Name=Recipients;
+                CaptionML=[DAN=Modtagere;
+                           DEU=Empf„nger;
+                           ENU=Recipients;
+                           ESP=Destinatarios;
+                           FRA=Destinataires;
+                           NLD=Ontvangers;
+                           NOR=Mottakere;
+                           SVE=Mottagare];
+                Editable=EMailIsEditable;
+                GroupType=Group }
+
+    { 6   ;2   ;Group     ;
+                GroupType=Group;
+                Layout=Columns }
+
+    { 2   ;3   ;Field     ;
+                Name=ToRecipients;
+                CaptionML=[DAN=Til;
+                           DEU=An;
+                           ENU=To;
+                           ESP=Para;
+                           FRA=·;
+                           NLD=Aan;
+                           NOR=Til;
+                           SVE=Till];
+                SourceExpr=ToRecipients;
+                OnValidate=BEGIN
+                             DOEMail.SetToRecipients(ToRecipients);
+                           END;
+                            }
+
+    { 3   ;3   ;Field     ;
+                Name=Cc;
+                CaptionML=[DAN=Cc;
+                           DEU=Cc;
+                           ENU=Cc;
+                           ESP=Cc;
+                           FRA=CC;
+                           NLD=Cc;
+                           NOR=Cc;
+                           SVE=Cc];
+                SourceExpr=CcRecipients;
+                Importance=Additional;
+                OnValidate=BEGIN
+                             DOEMail.SetCcRecipients(CcRecipients);
+                           END;
+                            }
+
+    { 4   ;3   ;Field     ;
+                Name=Bcc;
+                CaptionML=[DAN=Bcc;
+                           DEU=Bcc;
+                           ENU=Bcc;
+                           ESP=Bcc;
+                           FRA=BCC;
+                           NLD=Bcc;
+                           NOR=Bcc;
+                           SVE=Bcc];
+                SourceExpr=BccRecipients;
+                Importance=Additional;
+                OnValidate=BEGIN
+                             DOEMail.SetBccRecipients(BccRecipients);
+                           END;
+                            }
+
+    { 36  ;2   ;Group     ;
+                Name=FixedRecipients;
+                CaptionML=[DAN=Faste modtagere;
+                           DEU=Fester Empf„nger;
+                           ENU=Fixed recipients;
+                           ESP=Destinatarios fijos;
+                           FRA=Destinataires fixes;
+                           NLD=Vaste ontvangers;
+                           NOR=Faste mottakere;
+                           SVE=Fasta mottagare];
+                Visible=ShowFixedRecipients;
+                GroupType=Group;
+                Layout=Columns }
+
+    { 35  ;3   ;Field     ;
+                Name=FixedCc;
+                CaptionML=[DAN=Fast cc;
+                           DEU=Fest Cc;
+                           ENU=Fixed cc;
+                           ESP=CC fijo;
+                           FRA=CC fixe;
+                           NLD=Vaste cc;
+                           NOR=Fast cc;
+                           SVE=Fast cc];
+                SourceExpr=FixedCcRecipients;
+                Importance=Additional }
+
+    { 34  ;3   ;Field     ;
+                Name=FixedBcc;
+                CaptionML=[DAN=Fast bcc;
+                           DEU=Fest Bcc;
+                           ENU=Fixed bcc;
+                           ESP=CCO fijo;
+                           FRA=BCC Fixe;
+                           NLD=Vaste bcc;
+                           NOR=Fast bcc;
+                           SVE=Fast bcc];
+                SourceExpr=FixedBccRecipients;
+                Importance=Additional }
+
+    { 17  ;1   ;Field     ;
+                Name=Subject;
+                CaptionML=[DAN=Emne;
+                           DEU=Betreff;
+                           ENU=Subject;
+                           ESP=Asunto;
+                           FRA=Sujet;
+                           NLD=Onderwerp;
+                           NOR=Emne;
+                           SVE=Subject];
+                SourceExpr=Subject;
+                Editable=EMailIsEditable;
+                OnValidate=BEGIN
+                             DOEMail.SetSubject(Subject);
+                           END;
+                            }
+
+    { 5   ;1   ;Group     ;
+                CaptionML=[DAN=Besked;
+                           DEU=Nachricht;
+                           ENU=Message;
+                           ESP=Mensaje;
+                           FRA=Message;
+                           NLD=Bericht;
+                           NOR=Melding;
+                           SVE=Meddelande];
+                GroupType=Group }
+
+    { 15  ;2   ;Field     ;
+                Name=BodyHTMLMessage;
+                CaptionML=[DAN=Body HTML Message;
+                           DEU=Body HTML Nachricht;
+                           ENU=Body HTML Message;
+                           ESP=Cuerpo mensaje HTML;
+                           FRA=Contenu message HTML;
+                           NLD=HTML- bericht scherm;
+                           NOR=Body HTML melding;
+                           SVE=HTML-meddelandetext];
+                ToolTipML=[DAN=Angiver et preview af emailen.;
+                           DEU=Gibt eine Vorschau auf die E-Mail-Nachricht.;
+                           ENU=Specifies a preview of the email message.;
+                           ESP=Especifica una vista previa del mensaje de correo electr¢nico.;
+                           FRA=Sp‚cifie un aper‡u du mail.;
+                           NLD=Hiermee geeft u een voorbeeld van het e-mailbericht.;
+                           NOR=Spesifisere forh†ndsvisning av e-post.;
+                           SVE=Anger en f”rhandsgranskning av e-postmeddelandet.];
+                ApplicationArea=#Basic,#Suite;
+                Visible=MailBodyIsHtmlFormatted;
+                MultiLine=Yes;
+                ControlAddIn=[Continia.DocumentOutput.HtmlEditor;PublicKeyToken=a200f6a15861727e];
+                ShowCaption=No }
+
+    { 33  ;2   ;Field     ;
+                Name=PlainTextMailBody;
+                SourceExpr=MailBody;
+                Visible=NOT MailBodyIsHtmlFormatted;
+                MultiLine=Yes;
+                ShowCaption=No }
+
+    { 11  ;0   ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 12  ;1   ;Part      ;
+                Name=EMailAttachmentFactBox;
+                PagePartID=Page6175344;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      DOFile@1000 : TEMPORARY Record 6175301;
+      DOEMail@1001 : Codeunit 6175280;
+      InitFromAddress@1003 : Text;
+      FromAddress@1004 : Text;
+      FromAddressUserSetup@1005 : Code[50];
+      FromAddressSalesperson@1006 : Code[20];
+      ToRecipients@1007 : Text;
+      CcRecipients@1008 : Text;
+      BccRecipients@1009 : Text;
+      FixedCcRecipients@1033 : Text;
+      FixedBccRecipients@1034 : Text;
+      ShowFixedRecipients@1035 : Boolean;
+      Subject@1010 : Text;
+      MailBody@1011 : Text;
+      Importance@1012 : 'Low,Normal,High';
+      MailBodyIsHtmlFormatted@1017 : Boolean;
+      ShowImportance@1013 : Boolean;
+      DeliveryReceipt@1028 : Boolean;
+      ReadReceipt@1029 : Boolean;
+      IsSent@1014 : Boolean;
+      ShowFromAddressAction@1015 : Boolean;
+      ShowFromAddress@1016 : Boolean;
+      EMailIsEditable@1018 : Boolean;
+      CancelEmail@1019 : TextConst 'DAN=Vil du annullere denne mail?;DEU=Sind Sie sicher, dass Sie diese Mail abbrechen m”chten?;ENU=Are you sure you want to cancel this mail?;ESP=¨Est  seguro que desea cancelar este correo?;FRA=Etes vous s–re de vouloir annuler cet e-mail?;NLD=Weet u zeker dat u deze mail wilt annuleren?;NOR=Er du sikker du vil slette denne e-posten?;SVE=Žr du s„ker p† att du vill radera detta mejl?';
+      FromAddressLookup@1020 : 'Fixed,User Setup,Salesperson,Use From E-Mail Address Field';
+      ReplyFromName@1021 : Text;
+      ReplyFromAddress@1022 : Text;
+      ReplySubjectText@1023 : TextConst 'DAN=SV:;DEU=AW:;ENU=RE:;ESP=RE:;FRA=R‚p:;NLD=MET BETREKKING TOT:;NOR=SV:;SVE=RE:';
+      ReplySentDateTime@1024 : DateTime;
+      EditorInitCompleted@1025 : Boolean;
+      FromAddressSalespersonVisible@1026 : Boolean;
+      FromAddressAzureAppVisible@1030 : Boolean;
+      UsesAzureApp@1027 : Boolean;
+      FromAddressDOSmtpVisible@1031 : Boolean;
+      UsesDOSmtp@1032 : Boolean;
+
+    PROCEDURE SetEMailCU@2(VAR NewDOEMail@1000 : Codeunit 6175280);
+    VAR
+      UserSetup@1003 : Record 91;
+      Salesperson@1001 : Record 13;
+      IsFixedFromAddressLookup@1002 : Boolean;
+    BEGIN
+      DOEMail := NewDOEMail;
+      EMailIsEditable := TRUE;
+      UsesDOSmtp := DOEMail.GetUseDOSmtp();
+      UsesAzureApp := DOEMail.GetAzureApp();
+
+      FromAddress := DOEMail.GetFromAddress();
+      InitFromAddress := FromAddress;
+      ShowFromAddress := DOEMail.GetShowFromAddress();
+      IF ShowFromAddress THEN
+        ShowFromAddressAction := TRUE
+      ELSE
+        ShowFromAddressAction := DOEMail.GetCanShowFromAddress();
+
+      // From Address Lookup
+      FromAddressLookup := DOEMail.GetFromAddressLookup();
+      IsFixedFromAddressLookup := FromAddressLookup = FromAddressLookup::Fixed;
+
+      // From Address - User Setup
+      IF FromAddressLookup = FromAddressLookup::"User Setup" THEN BEGIN
+        UserSetup.SETRANGE("E-Mail", FromAddress);
+        IF UserSetup.FINDFIRST() AND (UserSetup.NEXT() = 0) THEN
+          FromAddressUserSetup := UserSetup."User ID";
+      END;
+
+      // From Address - Salesperson
+      FromAddressSalespersonVisible := (FromAddressLookup IN[FromAddressLookup::Salesperson,FromAddressLookup::"Use From E-Mail Address Field"]);
+      IF FromAddressSalespersonVisible AND (FromAddress <> '') THEN BEGIN
+        Salesperson.SETRANGE("E-Mail",FromAddress);
+        IF Salesperson.FINDFIRST() AND (Salesperson.NEXT() = 0) THEN
+          FromAddressSalesperson := Salesperson.Code;
+      END;
+
+      ShowFromAddressAction := DOEMail.GetCanShowFromAddress;
+
+      FromAddressDOSmtpVisible := IsFixedFromAddressLookup AND UsesDOSmtp; // DO SMTP is only used in OnPrem
+      FromAddressAzureAppVisible := IsFixedFromAddressLookup AND UsesAzureApp;
+
+      // Recipients
+      ToRecipients := DOEMail.GetToRecipients();
+      CcRecipients := DOEMail.GetCcRecipients();
+      BccRecipients := DOEMail.GetBccRecipients();
+      FixedCcRecipients := DOEMail.GetFixedCcRecipients();
+      FixedBccRecipients := DOEMail.GetFixedBccRecipients();
+      ShowFixedRecipients := ((FixedCcRecipients <> '') OR (FixedBccRecipients <> ''));
+
+      // Subject and Body
+      Subject := DOEMail.GetSubject();
+      MailBody := DOEMail.GetMailBody();
+      MailBodyIsHtmlFormatted := DOEMail.GetMailBodyIsHtmlFormatted();
+
+      // Options
+      Importance := DOEMail.GetImportance();
+      ShowImportance := DOEMail.GetShowImportance();
+      DeliveryReceipt := DOEMail.GetIsDeliveryReceiptRequested();
+      ReadReceipt := DOEMail.GetIsReadReceiptRequested();
+
+      DOEMail.SetAttachmentsCopy(DOFile);
+      CurrPage.EMailAttachmentFactBox.PAGE.SetDOFiles(DOFile);
+    END;
+
+    LOCAL PROCEDURE SendMail@6();
+    BEGIN
+      DOEMail.Send();
+      IsSent := TRUE;
+      CurrPage.CLOSE;
+    END;
+
+    PROCEDURE SetEMailIsEditable@4(NewEMailIsEditable@1000 : Boolean);
+    BEGIN
+      EMailIsEditable := NewEMailIsEditable;
+    END;
+
+    PROCEDURE SetOpenFromLog@3(Log@1000 : Record 6175273);
+    VAR
+      EMailTemplateHeader@1001 : Record 6175283;
+      EMailTemplateLine@1003 : Record 6175284;
+      DOSMTPSetup@1002 : Record 6175278;
+      RecRef@1004 : RecordRef;
+    BEGIN
+      ReplyFromAddress := Log."From E-Mail Address";
+      ReplySentDateTime := Log."Date Time";
+      EMailTemplateHeader.GET(Log."E-Mail Template Code");
+
+      IF ReplyFromAddress = '' THEN BEGIN
+        DOSMTPSetup.GET(Log."SMTP Server");
+        DOSMTPSetup.TESTFIELD("From E-Mail Address");
+        ReplyFromName := DOSMTPSetup."From E-Mail Name";
+        ReplyFromAddress := DOSMTPSetup."From E-Mail Address";
+      END;
+
+      IF NOT EMailTemplateLine.GET(Log."E-Mail Template Code",Log."Language Code",Log."Template Variant Value Code") THEN
+        IF NOT EMailTemplateLine.GET(Log."E-Mail Template Code",Log."Language Code",'') THEN
+          IF NOT EMailTemplateLine.GET(Log."E-Mail Template Code",'',Log."Template Variant Value Code") THEN
+            EMailTemplateLine.GET(Log."E-Mail Template Code",'','');
+
+      IF RecRef.GET(Log."Record ID") THEN BEGIN
+        RecRef.SETRECFILTER;
+        DOEMail.SetLogInfo(EMailTemplateHeader,EMailTemplateLine,RecRef);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetCaption@1() ReturnValue : Text;
+    BEGIN
+      ReturnValue := 'E-Mail';
+      IF Importance <> Importance::Normal THEN
+        ReturnValue += STRSUBSTNO(' - Priority %1', Importance);
+      IF DeliveryReceipt THEN
+        ReturnValue += ' - Delivery Receipt';
+      IF ReadReceipt THEN
+        ReturnValue += ' - Read Receipt';
+    END;
+
+    LOCAL PROCEDURE Reply@8() : Boolean;
+    VAR
+      BodyPos@1000 : Integer;
+    BEGIN
+      BodyPos := STRPOS(MailBody,'<body>');
+      IF BodyPos = 0 THEN
+        EXIT(FALSE);
+
+      IF COPYSTR(Subject,1,3) <> ReplySubjectText THEN
+        Subject := ReplySubjectText + ' ' + Subject;
+
+      MailBody := DOEMail.GetMailBody;
+      MailBody := INSSTR(MailBody,GetReplyHtml,BodyPos + 7);
+      DOEMail.SetMailBody(MailBody);
+
+      EMailIsEditable := TRUE;
+      //CurrPage.BodyHTMLMessage.SetHTML(MailBody);
+      CurrPage.BodyHTMLMessage.SetEmailTemplate(DOEMail.GetMailBodyAndCIDAttachemntsAsXmlDocument,FALSE);
+      CurrPage.BodyHTMLMessage.EnableEditing(EMailIsEditable);
+      EXIT(TRUE);
+    END;
+
+    LOCAL PROCEDURE GetReplyHtml@12() : Text;
+    BEGIN
+      EXIT(STRSUBSTNO(
+        '<div><p> <br></p></div>' +
+        '<div style=''border:none;border-top:solid #E1E1E1 1.0pt;border-bottom: solid #E1E1E1 1.0pt;padding:3.0pt 0cm 0cm 0cm''>' +
+            '<b>%1</b> &lt;%2&gt; <br>' +
+            '<b>%3</b> %4<br>' +
+            '<b>%5</b> &lt;%6&gt;<br>' +
+            '<b>%7</b> %8' +
+        '</div>','From:',ReplyFromAddress,'Sent:',ReplySentDateTime,'To:',DOEMail.GetToRecipients,'Subject: ',DOEMail.GetSubject)
+      );
+    END;
+
+    EVENT BodyHTMLMessage@-15::InitCompleted@7();
+    BEGIN
+      CurrPage.BodyHTMLMessage.EnableEditing(EMailIsEditable);
+      IF DOEMail.UseXml THEN
+        CurrPage.BodyHTMLMessage.SetEmailTemplate(DOEMail.GetMailBodyAndCIDAttachemntsAsXmlDocument,FALSE)
+      ELSE
+        CurrPage.BodyHTMLMessage.SetHTML(MailBody);
+      EditorInitCompleted := TRUE;
+    END;
+
+    EVENT BodyHTMLMessage@-15::OnSaveHTML@8(htmlString@1000 : Text);
+    BEGIN
+    END;
+
+    EVENT BodyHTMLMessage@-15::OnSaveEmailTemplate@9(emailTemplateString@1000 : Text);
+    BEGIN
+      DOEMail.SetMailBodyAndCIDAttachemntsWithXml(emailTemplateString);
+      SendMail;
+    END;
+
+    EVENT BodyHTMLMessage@-15::OnHTMLChanged@10(htmlString@1000 : Text);
+    BEGIN
+    END;
+
+    EVENT BodyHTMLMessage@-15::OnAttachmentsAdded@11(attachmentsString@1000 : Text);
+    BEGIN
+    END;
+
+    BEGIN
+    {
+      BodyHTMLMessage::InitCompleted()
+      IF DOEMail.UseXml THEN
+        CurrPage.BodyHTMLMessage.SetEmailTemplate(DOEMail.GetMailBodyAndCIDAttachemntsAsXmlDocument,FALSE)
+      ELSE
+        CurrPage.BodyHTMLMessage.SetHTML(MailBody);
+
+      BodyHTMLMessage::OnSaveEmailTemplate(emailTemplateString : Text)
+      DOEMail.SetMailBodyAndCIDAttachemntsWithXml(emailTemplateString);
+      SendMail;
+    }
+    END.
+  }
+}
+

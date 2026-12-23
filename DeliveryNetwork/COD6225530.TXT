@@ -1,0 +1,1166 @@
+OBJECT Codeunit 6225530 CTS-CDN Validate EDocument
+{
+  OBJECT-PROPERTIES
+  {
+    Date=08-11-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    Permissions=TableData 6225510=m,
+                TableData 6225512=m,
+                TableData 6225514=m,
+                TableData 6225516=m,
+                TableData 6225560=id;
+    OnRun=VAR
+            CTSCDNeBillingHeader@6086220 : Record 6225510;
+          BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      ValueIsMandatoryTxt@1000 : TextConst '@@@="%1 = Field Name";DAN=%1 krëves.;DEU=%1 ist obligatorisch.;ENU=%1 is mandatory.;ESP=%1 es obligatorio.;FIN=%1 on pakollinen.;FRA=%1 est obligatoire.;NLD=%1 is verplicht.;NOR=%1 er obligatorisk.;PLK=Pole %1  jest obowi•zkowe.;SVE=%1 Ñr obligatoriskt.;PTG=%1 Ç mandat¢rio.';
+      CDNVariantDataMgt@1001 : Codeunit 6225515;
+      LineValueIsMandatoryTxt@1002 : TextConst '@@@="%1 = Field Name";DAN=%1 krëves for linje %2.;DEU=%1 ist fÅr die Zeile %2 obligatorisch.;ENU=%1 is mandatory for line %2.;ESP=%1 es obligatorio para la l°nea %2.;FIN=%1 on pakollinen riville %2.;FRA=%1 est obligatoire pour la ligne %2.;NLD=%1 is verplicht voor regel %2.;NOR=%1 er obligatorisk for linje %2.;PLK=%1 jest obowi•zkowe dla wiersza %2.;SVE=%1 Ñr obligatoriskt fîr rad %2.;PTG=%1 Ç obrigat¢rio para a linha %2.';
+      CDNIsoMgt@1004 : Codeunit 6086233;
+      eDocRecStatusOpt@1005 : Record 6225512;
+      PartyRecOpt@1006 : Record 6225530;
+
+    PROCEDURE IsDocumentValid@5(VAR eDocHeader@1000 : Variant) IsValid : Boolean;
+    VAR
+      ValidationLog@1002 : Record 6225560;
+      eDocHeaderRefRec@1001 : RecordRef;
+      eTableManagement@1003 : Codeunit 6225510;
+      IsHandled@1004 : Boolean;
+    BEGIN
+      OnBeforeIsDocumentValid(eDocHeader,IsValid,IsHandled);
+      IF IsHandled THEN
+        EXIT(IsValid);
+
+      eDocHeaderRefRec.GETTABLE(eDocHeader);
+      ValidationLog.SETRANGE("Header Record ID",eDocHeaderRefRec.RECORDID);
+      ValidationLog.DELETEALL;
+
+      ValidateEDocument(eDocHeader);
+
+      IsValid := ValidationLog.ISEMPTY();
+      IF IsValid THEN
+        eTableManagement.SetDocumentStatus(eDocHeaderRefRec,eDocRecStatusOpt."Document Status"::Valid)
+      ELSE
+        eTableManagement.SetDocumentStatus(eDocHeaderRefRec,eDocRecStatusOpt."Document Status"::NotValid);
+      eDocHeaderRefRec.MODIFY;
+      eDocHeaderRefRec.SETTABLE(eDocHeader);
+    END;
+
+    LOCAL PROCEDURE ValidateEDocument@2(eDocHeader@1000 : Variant);
+    VAR
+      XMLStructureCode@1001 : Code[20];
+      TempCombinedXmlStructure@1002 : TEMPORARY Record 6225501;
+      XMLStructureMgt@1003 : Codeunit 6225501;
+      eDocHeaderRecRef@1004 : RecordRef;
+    BEGIN
+      eDocHeaderRecRef.GETTABLE(eDocHeader);
+      XMLStructureCode := CDNVariantDataMgt.GetEDocumentXMLStructure(eDocHeader);
+      XMLStructureMgt.GetCombinedExtensionStructure(TempCombinedXmlStructure,XMLStructureCode);
+
+      ValidateMandatoryFields(eDocHeaderRecRef,TempCombinedXmlStructure);
+      CountrySpecificValidation(eDocHeader,XMLStructureCode);
+
+      ValidateXRechnungRules(eDocHeader,XMLStructureCode);
+    END;
+
+    LOCAL PROCEDURE ValidateMandatoryFields@6086239(eDocHeaderRecRef@1001 : RecordRef;VAR TempCombinedXmlStructure@1007 : TEMPORARY Record 6225501);
+    VAR
+      RecRef@6086222 : RecordRef;
+      eDocLineRecRef@1003 : RecordRef;
+      eDocumentTableMgt@1002 : Codeunit 6225510;
+      eDocumentType@1004 : Integer;
+      eDocumentNo@1005 : Code[30];
+      RecordIsMandatory@1000 : Boolean;
+      eDocLineNo@1006 : Integer;
+    BEGIN
+      // Validate Mandatory Fields 1-1
+      TempCombinedXmlStructure.RESET;
+      TempCombinedXmlStructure.SETCURRENTKEY(Sequence);
+      TempCombinedXmlStructure.SETRANGE("Minimum Occurrence",1);
+      TempCombinedXmlStructure.SETFILTER("Field No.",'<>%1',0);
+      eDocumentType := eDocumentTableMgt.GetDocumentType(eDocHeaderRecRef);
+      eDocumentNo := eDocumentTableMgt.GetDocumentNo(eDocHeaderRecRef);
+      IF TempCombinedXmlStructure.FINDSET THEN
+        REPEAT
+          RecRef.OPEN(TempCombinedXmlStructure."Table No.");
+          IF TempCombinedXmlStructure."Line Child Node" THEN BEGIN
+            eDocLineRecRef.OPEN(eDocumentTableMgt.GetLineTableNoRef(eDocHeaderRecRef));
+            eDocumentTableMgt.SetDocumentHeaderFilter(eDocLineRecRef,eDocHeaderRecRef.RECORDID.TABLENO,eDocumentType,eDocumentNo);
+            IF eDocLineRecRef.FINDSET THEN
+              REPEAT
+                eDocLineNo := eDocumentTableMgt.GetDocumentLineNo(eDocLineRecRef);
+                FilterRecord(RecRef,eDocumentType,eDocumentNo,eDocLineNo,eDocHeaderRecRef.NUMBER,RecordIsMandatory,TempCombinedXmlStructure);
+                IF RecRef.FINDSET THEN
+                  ValidateFieldForEachRecord(eDocHeaderRecRef,RecRef,TempCombinedXmlStructure)
+                ELSE IF RecordIsMandatory THEN BEGIN
+                  RecRef.CLOSE;
+                  RecRef.OPEN(TempCombinedXmlStructure."Table No.",TRUE);
+                  RecRef.INIT;
+                  FilterRecord(RecRef,eDocumentType,eDocumentNo,eDocLineNo,eDocHeaderRecRef.NUMBER,RecordIsMandatory,TempCombinedXmlStructure);
+                  AssignFilterValues(RecRef);
+                  RecRef.INSERT;
+                  ValidateFieldForEachRecord(eDocHeaderRecRef,RecRef,TempCombinedXmlStructure);
+                END;
+              UNTIL eDocLineRecRef.NEXT = 0;
+            eDocLineRecRef.CLOSE();
+          END ELSE BEGIN
+            FilterRecord(RecRef,eDocumentType,eDocumentNo,0,eDocHeaderRecRef.NUMBER,RecordIsMandatory,TempCombinedXmlStructure);
+            IF RecRef.FINDSET THEN
+              ValidateFieldForEachRecord(eDocHeaderRecRef,RecRef,TempCombinedXmlStructure)
+            ELSE IF RecordIsMandatory THEN BEGIN
+              RecRef.CLOSE;
+              RecRef.OPEN(TempCombinedXmlStructure."Table No.",TRUE);
+              RecRef.INIT;
+              FilterRecord(RecRef,eDocumentType,eDocumentNo,0,eDocHeaderRecRef.NUMBER,RecordIsMandatory,TempCombinedXmlStructure);
+              AssignFilterValues(RecRef);
+              RecRef.INSERT;
+              ValidateFieldForEachRecord(eDocHeaderRecRef,RecRef,TempCombinedXmlStructure);
+            END;
+          END;
+          RecRef.CLOSE;
+        UNTIL TempCombinedXmlStructure.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE ValidateFieldForEachRecord@4(eDocHeaderRecRef@1005 : RecordRef;VAR RecRef@1001 : RecordRef;VAR TempCombinedXmlStructure@1002 : TEMPORARY Record 6225501);
+    VAR
+      CreateLog@1000 : Boolean;
+      TempMandatoryXmlStructure@1003 : TEMPORARY Record 6225501;
+      ErrorMsg@1004 : Text;
+    BEGIN
+      REPEAT
+        CreateLog := FALSE;
+        IF NOT TempCombinedXmlStructure."Empty Value is Valid" THEN
+          CreateLog := NOT HasValue(RecRef,TempCombinedXmlStructure."Field No.");
+
+        IF CreateLog THEN BEGIN
+          GetHighestMandatoryStructureEntry(TempCombinedXmlStructure,TempMandatoryXmlStructure);
+          IF NOT AnyValueUnderParentEntry(RecRef,TempCombinedXmlStructure,TempMandatoryXmlStructure) THEN
+            CreateLog := FALSE
+        END;
+
+        IF CreateLog THEN BEGIN
+          TempCombinedXmlStructure.CALCFIELDS("Field Name");
+          CASE RecRef.NUMBER OF
+            DATABASE::"CTS-CDN eOrder Line",DATABASE::"CTS-CDN eBilling Line",DATABASE::"CTS-CDN eOrder Response Line",DATABASE::"CTS-CDN eDocument Resp. Line":
+              ErrorMsg := STRSUBSTNO(LineValueIsMandatoryTxt,TempCombinedXmlStructure."Field Name",FORMAT(CDNVariantDataMgt.GetELineLineNo(RecRef)));
+            ELSE
+              ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,TempCombinedXmlStructure."Field Name",TempCombinedXmlStructure.Code);
+          END;
+          LogValidation(eDocHeaderRecRef,RecRef,TempCombinedXmlStructure.Code,ErrorMsg,TempCombinedXmlStructure."Entry ID",'');
+        END;
+      UNTIL RecRef.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE FilterRecord@59(VAR RecRef@1003 : RecordRef;eDocumentType@1001 : Integer;eDocumentNo@1000 : Code[30];eDocLineNo@1007 : Integer;HeaderTableNo@1004 : Integer;VAR RecordIsMandatory@1006 : Boolean;VAR TempCombinedXmlStructure@1005 : TEMPORARY Record 6225501);
+    VAR
+      eDocumentTableMgt@1002 : Codeunit 6225510;
+    BEGIN
+      IF eDocumentTableMgt.IsEDocHeaderRec(RecRef) THEN
+        eDocumentTableMgt.SetDocumentHeaderFilter(RecRef,HeaderTableNo,eDocumentType,eDocumentNo)
+      ELSE BEGIN
+        IF TempCombinedXmlStructure."Line Child Node" THEN BEGIN
+          IF eDocLineNo = 0 THEN
+            eDocumentTableMgt.SetDocumentAllLinesFilter(RecRef,HeaderTableNo,eDocumentType,eDocumentNo)
+          ELSE
+            eDocumentTableMgt.SetDocumentLineFilter(RecRef,HeaderTableNo,eDocumentType,eDocumentNo,eDocLineNo);
+        END ELSE
+          eDocumentTableMgt.SetDocumentLineFilter(RecRef,HeaderTableNo,eDocumentType,eDocumentNo,0);
+      END;
+      ApplyParentAdvMappingFilter(TempCombinedXmlStructure,RecRef,RecordIsMandatory);
+    END;
+
+    LOCAL PROCEDURE AssignFilterValues@10(VAR RecRef@1000 : RecordRef);
+    VAR
+      i@1001 : Integer;
+      FieldRef@1002 : FieldRef;
+      FilterValue@1003 : Text;
+    BEGIN
+      FOR i := 1 TO RecRef.FIELDCOUNT DO BEGIN
+        FieldRef := RecRef.FIELDINDEX(i);
+        FilterValue := FieldRef.GETFILTER();
+        IF (FilterValue <> '') AND (FilterValue <> '''''') THEN
+          EVALUATE(FieldRef,FilterValue);
+      END;
+    END;
+
+    LOCAL PROCEDURE CountrySpecificValidation@1(eDocHeader@1000 : Variant;XMLStructureCode@1001 : Code[20]);
+    BEGIN
+      IF IsSupplierCountryNL(eDocHeader,XMLStructureCode) THEN BEGIN
+        NLR001Validation(eDocHeader,XMLStructureCode); // NL-R-001
+        NLR002Validation(eDocHeader,XMLStructureCode); // NL-R-002
+        NLR003Validation(eDocHeader,XMLStructureCode); // NL-R-003
+        NLR007Validation(eDocHeader,XMLStructureCode); // NL-R-007
+        NLR008Validation(eDocHeader,XMLStructureCode); // NL-R-008
+        NLR009Validation(eDocHeader,XMLStructureCode); // NL-R-009
+
+        IF IsCustomerCountryNL(eDocHeader,XMLStructureCode) THEN BEGIN
+          NLR004Validation(eDocHeader,XMLStructureCode); // NL-R-004
+          NLR005Validation(eDocHeader,XMLStructureCode); // NL-R-005
+        END;
+
+        IF IsTaxRepresentativeCountryNL(eDocHeader,XMLStructureCode) THEN BEGIN
+          NLR006Validation(eDocHeader,XMLStructureCode); // NL-R-006
+        END;
+      END;
+    END;
+
+    LOCAL PROCEDURE ValidateXRechnungRules@47(eDocHeader@1001 : Variant;XMLStructureCode@1000 : Code[20]);
+    BEGIN
+      BRDE001Validation(eDocHeader,XMLStructureCode);
+      BRDE002Validation(eDocHeader,XMLStructureCode);
+      BRDE003Validation(eDocHeader,XMLStructureCode);
+      BRDE004Validation(eDocHeader,XMLStructureCode);
+      BRDE005Validation(eDocHeader,XMLStructureCode);
+      BRDE006Validation(eDocHeader,XMLStructureCode);
+      BRDE007Validation(eDocHeader,XMLStructureCode);
+      BRDE008Validation(eDocHeader,XMLStructureCode);
+      BRDE009Validation(eDocHeader,XMLStructureCode);
+      BRDE015Validation(eDocHeader,XMLStructureCode);
+    END;
+
+    LOCAL PROCEDURE ApplyParentAdvMappingFilter@622530(VAR TempCombinedXmlStructure@1004 : TEMPORARY Record 6225501;VAR RecRef@1000 : RecordRef;VAR RecordIsMandatory@1001 : Boolean);
+    VAR
+      TempCombinedParentXMLStructure@1005 : TEMPORARY Record 6225501;
+      AdvancedMapping@1002 : Record 6225503;
+      FieldRef@1003 : FieldRef;
+    BEGIN
+      RecordIsMandatory := FALSE;
+
+      TempCombinedParentXMLStructure.COPY(TempCombinedXmlStructure,TRUE);
+      TempCombinedParentXMLStructure.RESET;
+      IF NOT FindETableRecXmlStructureEntry(TempCombinedParentXMLStructure,TempCombinedXmlStructure."Entry ID",RecRef.NUMBER) THEN
+        EXIT;
+      RecordIsMandatory := TempCombinedParentXMLStructure."Minimum Occurrence" > 0;
+      AdvancedMapping.SETRANGE("Related Entry ID",TempCombinedParentXMLStructure."Entry ID");
+      AdvancedMapping.SETRANGE("Table No.",RecRef.NUMBER);
+      IF AdvancedMapping.FINDSET THEN
+        REPEAT
+            FieldRef := RecRef.FIELD(AdvancedMapping."Field No.");
+            CASE UPPERCASE(FORMAT(FieldRef.TYPE)) OF
+              'INTEGER','OPTION':
+                FieldRef.SETRANGE(AdvancedMapping."Fixed Value (Integer)");
+          END;
+        UNTIL AdvancedMapping.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE FindETableRecXmlStructureEntry@12(VAR TempCombinedParentXMLStructure@1000 : TEMPORARY Record 6225501;EntryId@1001 : GUID;TableNo@1002 : Integer) Found : Boolean;
+    BEGIN
+      IF NOT TempCombinedParentXMLStructure.GET(EntryId) THEN
+        EXIT(FALSE);
+      IF (TempCombinedParentXMLStructure."Table No." = TableNo) AND (TempCombinedParentXMLStructure."Field No." = 0) THEN
+        EXIT(TRUE);
+      EXIT(FindETableRecXmlStructureEntry(TempCombinedParentXMLStructure,TempCombinedParentXMLStructure."Parent Entry ID",TableNo));
+    END;
+
+    LOCAL PROCEDURE HasValue@8(RecRef@1000 : RecordRef;FieldNo@1002 : Integer) HasValue : Boolean;
+    VAR
+      FieldRef@1001 : FieldRef;
+      TempInt@1007 : Integer;
+      TempText@1006 : Text;
+      TempDeci@1005 : Decimal;
+      TempBool@1004 : Boolean;
+      TempDate@1003 : Date;
+      TempDateTime@1008 : DateTime;
+    BEGIN
+      FieldRef := RecRef.FIELD(FieldNo);
+      CASE UPPERCASE(FORMAT(FieldRef.TYPE)) OF
+        'INTEGER':
+          BEGIN
+            TempInt := FieldRef.VALUE;
+            HasValue := TempInt <> 0;
+          END;
+        'DECIMAL':
+          BEGIN
+            TempDeci := FieldRef.VALUE;
+            HasValue := TempDeci <> 0;
+          END;
+        'TEXT','CODE':
+          BEGIN
+            TempText := FieldRef.VALUE;
+            HasValue := TempText <> '';
+          END;
+        'DATE':
+          BEGIN
+            TempDate := FieldRef.VALUE;
+            HasValue := TempDate <> 0D;
+          END;
+        'DATETIME':
+          BEGIN
+            TempDateTime := FieldRef.VALUE;
+            HasValue := TempDateTime <> 0DT;
+          END;
+        'BOOLEAN':
+          HasValue := TRUE;
+      END;
+    END;
+
+    LOCAL PROCEDURE LogValidation@6086235(eDocHeaderRefRec@1000 : RecordRef;RecRef@1002 : RecordRef;XMLStructureCode@1001 : Code[20];ErrorMsg@6086222 : Text[250];XMLStructureEntryId@6086230 : GUID;ValidationRule@1004 : Text[50]);
+    VAR
+      ValidationLog@6086220 : Record 6225560;
+    BEGIN
+      ValidationLog.INIT;
+      ValidationLog."Header Record ID" := eDocHeaderRefRec.RECORDID;
+      ValidationLog."Related Record ID" := RecRef.RECORDID;
+      ValidationLog."Created Date Time" := CURRENTDATETIME;
+      ValidationLog."XML Structure" := XMLStructureCode;
+      ValidationLog."XML Structure Entry ID" := XMLStructureEntryId;
+      ValidationLog."Error Message" := ErrorMsg;
+      ValidationLog."Validation Rule" := ValidationRule;
+      ValidationLog.INSERT;
+    END;
+
+    LOCAL PROCEDURE GetHighestMandatoryStructureEntry@16(VAR TempCombinedXmlStructure@1000 : TEMPORARY Record 6225501;VAR TempMandatoryXmlStructure@1001 : TEMPORARY Record 6225501);
+    VAR
+      TempProcessingXmlStructure@1002 : TEMPORARY Record 6225501;
+    BEGIN
+      CLEAR(TempMandatoryXmlStructure);
+      TempProcessingXmlStructure.COPY(TempCombinedXmlStructure,TRUE);
+      TempProcessingXmlStructure.RESET;
+
+      TempProcessingXmlStructure.GET(TempCombinedXmlStructure.RECORDID);
+      REPEAT
+        IF TempProcessingXmlStructure."Minimum Occurrence" = 0 THEN
+          EXIT;
+        TempMandatoryXmlStructure := TempProcessingXmlStructure;
+      UNTIL NOT TempProcessingXmlStructure.GET(TempProcessingXmlStructure."Parent Entry ID");
+    END;
+
+    LOCAL PROCEDURE AnyValueUnderParentEntry@9(SourceRecRef@1008 : RecordRef;VAR TempCombinedXmlStructure@1000 : TEMPORARY Record 6225501;TempMandatoryXmlStructure@1001 : TEMPORARY Record 6225501) : Boolean;
+    VAR
+      TempCombinedParentXmlStructure@1002 : TEMPORARY Record 6225501;
+      TempCombinedWorkXmlStructure@1006 : TEMPORARY Record 6225501;
+      XMLStructureMgt@1003 : Codeunit 6225501;
+      EmptyGuid@1004 : GUID;
+      BranchUntilSequenceNo@1005 : Integer;
+      RecRef@1007 : RecordRef;
+      eDocumentTableMgt@1009 : Codeunit 6225510;
+      RecordIsMandatory@1010 : Boolean;
+    BEGIN
+      TempCombinedParentXmlStructure.COPY(TempCombinedXmlStructure,TRUE);
+      TempCombinedParentXmlStructure.RESET;
+      TempCombinedWorkXmlStructure.COPY(TempCombinedXmlStructure,TRUE);
+      TempCombinedWorkXmlStructure.RESET;
+
+      IF TempMandatoryXmlStructure."Parent Entry ID" = EmptyGuid THEN
+        EXIT(TRUE); // If root node then making assumption that it has a value
+
+      TempCombinedParentXmlStructure.GET(TempMandatoryXmlStructure."Parent Entry ID");
+      BranchUntilSequenceNo := XMLStructureMgt.GetLastNodeSequenceUnderNode(TempCombinedParentXmlStructure);
+
+      TempCombinedWorkXmlStructure.SETCURRENTKEY(Sequence);
+      TempCombinedWorkXmlStructure.SETRANGE(Sequence,TempCombinedParentXmlStructure.Sequence,BranchUntilSequenceNo);
+      TempCombinedWorkXmlStructure.SETFILTER("Field No.",'<>%1',0);
+      TempCombinedWorkXmlStructure.SETFILTER(Type,'<>%1',TempCombinedWorkXmlStructure.Type::Attribute);
+
+      IF NOT TempCombinedWorkXmlStructure.FINDSET THEN
+        EXIT(FALSE);
+      REPEAT
+        RecRef.OPEN(TempCombinedWorkXmlStructure."Table No.");
+        IF RecRef.NUMBER = SourceRecRef.NUMBER THEN BEGIN
+          IF NOT SourceRecRef.ISTEMPORARY THEN BEGIN // Temporary is when the real record does not exist
+            RecRef.GET(SourceRecRef.RECORDID);
+            IF HasValue(RecRef,TempCombinedWorkXmlStructure."Field No.") OR TempCombinedWorkXmlStructure."Empty Value is Valid" THEN
+              EXIT(TRUE);
+          END;
+        END ELSE BEGIN
+          FilterRecord(RecRef,eDocumentTableMgt.GetDocumentType(SourceRecRef),eDocumentTableMgt.GetDocumentNo(SourceRecRef),eDocumentTableMgt.GetDocumentLineNo(SourceRecRef),
+            eDocumentTableMgt.GetDocumentHeaderTableNo(SourceRecRef),RecordIsMandatory,TempCombinedWorkXmlStructure);
+          IF RecRef.FINDSET THEN
+            REPEAT
+              IF HasValue(RecRef,TempCombinedWorkXmlStructure."Field No.") OR TempCombinedWorkXmlStructure."Empty Value is Valid"  THEN
+                EXIT(TRUE);
+            UNTIL RecRef.NEXT = 0;
+        END;
+
+        RecRef.CLOSE();
+      UNTIL TempCombinedWorkXmlStructure.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE IsSupplierCountryNL@19(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]) : Boolean;
+    VAR
+      PartyInformation@1001 : Record 6225530;
+    BEGIN
+      PartyInformation.SETRANGE("Header Table No.",CDNVariantDataMgt.GetTableNo(eDocHeader));
+      PartyInformation.SETRANGE("Header Type",CDNVariantDataMgt.GetEDocumentType(eDocHeader));
+      PartyInformation.SETRANGE("Document No.",CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+      PartyInformation.SETRANGE("Document Line No.",0);
+      PartyInformation.SETRANGE(Type,PartyInformation.Type::AccountingSupplier);
+      PartyInformation.SETRANGE("Country Code",GetNLISO);
+      IF NOT PartyInformation.ISEMPTY THEN
+        EXIT(TRUE)
+    END;
+
+    LOCAL PROCEDURE IsCustomerCountryNL@20(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]) : Boolean;
+    VAR
+      PartyInformation@1001 : Record 6225530;
+    BEGIN
+      PartyInformation.SETRANGE("Header Table No.",CDNVariantDataMgt.GetTableNo(eDocHeader));
+      PartyInformation.SETRANGE("Header Type",CDNVariantDataMgt.GetEDocumentType(eDocHeader));
+      PartyInformation.SETRANGE("Document No.",CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+      PartyInformation.SETRANGE("Document Line No.",0);
+      PartyInformation.SETRANGE(Type,PartyInformation.Type::AccountingCustomer);
+      PartyInformation.SETRANGE("Country Code",GetNLISO);
+      IF NOT PartyInformation.ISEMPTY THEN
+        EXIT(TRUE)
+    END;
+
+    LOCAL PROCEDURE IsTaxRepresentativeCountryNL@45(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]) : Boolean;
+    VAR
+      PartyInformation@1001 : Record 6225530;
+    BEGIN
+      PartyInformation.SETRANGE("Header Table No.",CDNVariantDataMgt.GetTableNo(eDocHeader));
+      PartyInformation.SETRANGE("Header Type",CDNVariantDataMgt.GetEDocumentType(eDocHeader));
+      PartyInformation.SETRANGE("Document No.",CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+      PartyInformation.SETRANGE("Document Line No.",0);
+      PartyInformation.SETRANGE(Type,PartyInformation.Type::TaxRepresentative);
+      PartyInformation.SETRANGE("Country Code",GetNLISO);
+      IF NOT PartyInformation.ISEMPTY THEN
+        EXIT(TRUE)
+    END;
+
+    LOCAL PROCEDURE GetNLISO@7() : Code[2];
+    BEGIN
+      EXIT('NL');
+    END;
+
+    LOCAL PROCEDURE NLR001Validation@3(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1003 : Codeunit 6225510;
+      XMLStructureRefs@1008 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1010 : Codeunit 701;
+      eDocHdrRecRef@1011 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'NL-R-001');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'NL-R-001');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE NLR002Validation@14(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'NL-R-002');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingSupplier);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'NL-R-002');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE NLR003Validation@23(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'NL-R-003');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingSupplier);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'NL-R-003');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE NLR004Validation@11(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'NL-R-004');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingCustomer);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'NL-R-004');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE NLR005Validation@15(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'NL-R-005');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingCustomer);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF NOT (TempText IN ['0106','0190']) THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'NL-R-005');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE NLR006Validation@35(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'NL-R-006');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::TaxRepresentative);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'NL-R-006');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE NLR007Validation@48(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      PaymentMeans@1009 : Record 6225534;
+      DataType@1012 : Codeunit 701;
+      eDocHdrRecRef@1011 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempDeci@1006 : Decimal;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'NL-R-007');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) = 'DECIMAL' THEN
+                  TempDeci := FieldRef.VALUE;
+
+                IF TempDeci <> 0 THEN BEGIN
+                  PaymentMeans.SETRANGE("Header Table No.",CDNVariantDataMgt.GetTableNo(eDocHeader));
+                  PaymentMeans.SETRANGE("Header Type",CDNVariantDataMgt.GetEDocumentType(eDocHeader));
+                  PaymentMeans.SETRANGE("Document No.",CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+                  IF PaymentMeans.ISEMPTY THEN BEGIN
+                    ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,PaymentMeans.TABLECAPTION,XMLStructure.Code);
+                    DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'NL-R-007');
+                  END;
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE NLR008Validation@55(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      PaymentMeans@1009 : Record 6225534;
+      DataType@1012 : Codeunit 701;
+      eDocHdrRecRef@1011 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempDeci@1006 : Decimal;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'NL-R-008');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            RecRef.OPEN(XMLStructure."Table No.");
+            PaymentMeans.SETRANGE("Header Table No.",CDNVariantDataMgt.GetTableNo(eDocHeader));
+            PaymentMeans.SETRANGE("Header Type",CDNVariantDataMgt.GetEDocumentType(eDocHeader));
+            PaymentMeans.SETRANGE("Document No.",CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            PaymentMeans.SETFILTER(Code,'30|48|49|57|58|59');
+            IF PaymentMeans.ISEMPTY THEN BEGIN
+              ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,PaymentMeans.TABLECAPTION,XMLStructure.Code);
+              DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+              LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'NL-R-008');
+            END;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE NLR009Validation@60(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      PaymentMeans@1009 : Record 6225534;
+      DataType@1014 : Codeunit 701;
+      eDocHdrRecRef@1013 : RecordRef;
+      RecRef@1002 : RecordRef;
+      RecRef2@1010 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+      BuyerOrderNo@6085573 : Text;
+      BuyerOrderNoFieldRef@6085574 : FieldRef;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'NL-R-009');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  IF TempText = '' THEN
+                    TempText := FieldRef.VALUE;
+                  IF TempText <> '' THEN BEGIN
+                    RecRef2.GETTABLE(eDocHeader);
+                    BuyerOrderNoFieldRef := RecRef2.FIELD(150); // Buyer Order No
+                    BuyerOrderNo := BuyerOrderNoFieldRef.VALUE;
+                    IF BuyerOrderNo = '' THEN BEGIN
+                      ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,BuyerOrderNoFieldRef.CAPTION,XMLStructure.Code);
+                      DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                      LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'NL-R-009');
+                    END;
+                  END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE BRDE001Validation@6(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      PaymentMeans@1009 : Record 6225534;
+      DataType@1014 : Codeunit 701;
+      eDocHdrRecRef@1013 : RecordRef;
+      RecRef@1002 : RecordRef;
+      RecRef2@1010 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      FieldRef2@1011 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'BR-DE-001');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            RecRef.OPEN(XMLStructure."Table No.");
+            PaymentMeans.SETRANGE("Header Table No.",CDNVariantDataMgt.GetTableNo(eDocHeader));
+            PaymentMeans.SETRANGE("Header Type",CDNVariantDataMgt.GetEDocumentType(eDocHeader));
+            PaymentMeans.SETRANGE("Document No.",CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            IF PaymentMeans.ISEMPTY THEN BEGIN
+              ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,PaymentMeans.TABLECAPTION,XMLStructure.Code);
+              DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+              LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'BR-DE-001');
+            END;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE BRDE002Validation@24(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'BR-DE-002');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingSupplier);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'BR-DE-002');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE BRDE003Validation@27(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'BR-DE-003');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingSupplier);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'BR-DE-003');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE BRDE004Validation@28(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'BR-DE-004');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingSupplier);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'BR-DE-004');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE BRDE005Validation@31(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'BR-DE-005');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingSupplier);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'BR-DE-005');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE BRDE006Validation@32(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'BR-DE-006');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingSupplier);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'BR-DE-006');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE BRDE007Validation@33(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'BR-DE-007');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingSupplier);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'BR-DE-007');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE BRDE008Validation@39(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'BR-DE-008');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingCustomer);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'BR-DE-008');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE BRDE009Validation@42(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'BR-DE-009');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingCustomer);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'BR-DE-009');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE BRDE015Validation@13(eDocHeader@1000 : Variant;XMLStructureCode@1004 : Code[20]);
+    VAR
+      eTableManagement@1008 : Codeunit 6225510;
+      XMLStructureRefs@1003 : Record 6225502;
+      XMLStructure@1001 : Record 6225501;
+      DataType@1011 : Codeunit 701;
+      eDocHdrRecRef@1010 : RecordRef;
+      RecRef@1002 : RecordRef;
+      FieldRef@1005 : FieldRef;
+      TempText@1006 : Text;
+      ErrorMsg@1007 : Text;
+    BEGIN
+      XMLStructureRefs.SETRANGE(ID,'BR-DE-015');
+      XMLStructureRefs.SETRANGE("XML Structure Code",XMLStructureCode);
+      IF XMLStructureRefs.FINDSET THEN
+        REPEAT
+          IF XMLStructure.GET(XMLStructureRefs."Related Entry ID") THEN BEGIN
+            XMLStructure.CALCFIELDS("Field Name");
+            RecRef.OPEN(XMLStructure."Table No.");
+            eTableManagement.SetDocumentHeaderFilter(RecRef,0,CDNVariantDataMgt.GetEDocumentType(eDocHeader),CDNVariantDataMgt.GetEDocumentNo(eDocHeader));
+            FieldRef := RecRef.FIELD(6); // Party Type
+            FieldRef.SETRANGE(PartyRecOpt.Type::AccountingCustomer);
+            IF RecRef.FINDSET THEN
+              REPEAT
+                FieldRef := RecRef.FIELD(XMLStructure."Field No.");
+                IF UPPERCASE(FORMAT(FieldRef.TYPE)) IN ['TEXT','CODE'] THEN
+                  TempText := FieldRef.VALUE;
+                IF TempText = '' THEN BEGIN
+                  ErrorMsg := STRSUBSTNO(ValueIsMandatoryTxt,XMLStructure."Field Name",XMLStructure.Code);
+                  DataType.GetRecordRef(eDocHeader,eDocHdrRecRef);
+                  LogValidation(eDocHdrRecRef,RecRef,XMLStructure.Code,ErrorMsg,XMLStructure."Entry ID",'BR-DE-015');
+                END;
+              UNTIL RecRef.NEXT = 0;
+            RecRef.CLOSE;
+          END;
+        UNTIL XMLStructureRefs.NEXT = 0;
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeIsDocumentValid@6225001(eDocHeader@1000 : Variant;VAR IsValid@1002 : Boolean;VAR Handled@1001 : Boolean);
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

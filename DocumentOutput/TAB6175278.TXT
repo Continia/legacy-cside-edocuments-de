@@ -1,0 +1,221 @@
+OBJECT Table 6175278 CDO SMTP Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=28-02-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.01.02;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Document Output SMTP Opsëtning;
+               DEU=Document Output SMTP-Einricht.;
+               ENU=Document Output SMTP Setup;
+               ESP=Configuraci¢n SMTP Document Output;
+               FRA=Configuration SMTP Document Output;
+               NLD=Document Output SMTP-instellingen;
+               NOR=Document Output SMTP oppsett;
+               SVE=Document Output SMTP instÑllningar];
+    LookupPageID=Page6175293;
+    DrillDownPageID=Page6175293;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code10        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              SVE=Kod] }
+    { 2   ;   ;SMTP Server Address ;Text250       ;CaptionML=[DAN=SMTP Server adresse;
+                                                              DEU=SMTP Serveradresse;
+                                                              ENU=SMTP Server Address;
+                                                              ESP=Direcci¢n servidor SMTP;
+                                                              FRA=Adresse serveur SMTP;
+                                                              NLD=SMTP serveradres;
+                                                              NOR=SMTP Server Adresse;
+                                                              SVE=SMTP Server Adress] }
+    { 3   ;   ;Authentication      ;Option        ;OnValidate=BEGIN
+                                                                IF Authentication = Authentication::Anonymous THEN BEGIN
+                                                                  "User ID" := '';
+                                                                  Password := '';
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Godkendelse;
+                                                              DEU=Authentifizierung;
+                                                              ENU=Authentication;
+                                                              ESP=Autenticaci¢n;
+                                                              FRA=Authentification;
+                                                              NLD=Authenticatie;
+                                                              NOR=Godkjenning;
+                                                              SVE=Autentisering];
+                                                   OptionCaptionML=[DAN=Anonymt,NTLM,Grundlëggende;
+                                                                    DEU=Anonym,NTLM,Standard;
+                                                                    ENU=Anonymous,NTLM,Basic;
+                                                                    ESP=An¢nimo,NTLM,B†sico;
+                                                                    FRA=Anonyme, NTLM, Basic;
+                                                                    NLD=Anoniem,NTLM,Basic;
+                                                                    NOR=Anonym,NTLM,Basis;
+                                                                    SVE=Anonym,NTLM,Basic];
+                                                   OptionString=Anonymous,NTLM,Basic }
+    { 4   ;   ;User ID             ;Text80        ;OnValidate=BEGIN
+                                                                IF (STRPOS("User ID",'@') > 0) AND ("From E-Mail Address" = '') THEN
+                                                                  "From E-Mail Address" := "User ID";
+                                                              END;
+
+                                                   CaptionML=[DAN=Bruger-id;
+                                                              DEU=Benutzer-ID;
+                                                              ENU=User ID;
+                                                              ESP=ID usuario;
+                                                              FRA=ID utilisateur;
+                                                              NLD=Gebruikers ID;
+                                                              NOR=Bruker ID;
+                                                              SVE=AnvÑndar-ID] }
+    { 5   ;   ;Password            ;Text80        ;ExtendedDatatype=Masked;
+                                                   CaptionML=[DAN=Adgangskode;
+                                                              DEU=Passwort;
+                                                              ENU=Password;
+                                                              ESP=Contrase§a;
+                                                              FRA=Mot de passe;
+                                                              NLD=Wachtwoord;
+                                                              NOR=Passord;
+                                                              SVE=Lîsenord] }
+    { 6   ;   ;Use SSL             ;Boolean       ;OnValidate=BEGIN
+                                                                IF "Use SSL" THEN BEGIN
+                                                                  IF (Port = 0) OR (Port = 25) THEN
+                                                                    Port := 465;
+                                                                END ELSE
+                                                                  IF Port = 465 THEN
+                                                                    Port := 0;
+                                                              END;
+
+                                                   CaptionML=[DAN=Brug SSl;
+                                                              DEU=Benutze SSL;
+                                                              ENU=Use SSL;
+                                                              ESP=Usar SSL;
+                                                              FRA=Utiliser SSL;
+                                                              NLD=Gebruik SSL;
+                                                              NOR=Bruk SSL;
+                                                              SVE=AnvÑnd SSL] }
+    { 7   ;   ;Port                ;Integer       ;CaptionML=[DAN=Port;
+                                                              DEU=Port;
+                                                              ENU=Port;
+                                                              ESP=Puerto;
+                                                              FRA=Port;
+                                                              NLD=Poort;
+                                                              NOR=Port;
+                                                              SVE=Port];
+                                                   MinValue=0;
+                                                   BlankZero=Yes }
+    { 8   ;   ;Connection Timeout (sec);Integer   ;CaptionML=[DAN=Connection Timeout (sec);
+                                                              DEU=Verbind. ZeitÅberschreit. (s);
+                                                              ENU=Connection Timeout (sec);
+                                                              ESP=Tiempo de espera conexi¢n (seg);
+                                                              FRA=DÇlai de connexion (sec);
+                                                              NLD=Connectie timeout (sec);
+                                                              NOR=Connection Timeout (sek);
+                                                              SVE=Connection Timeout (sec)];
+                                                   MinValue=0;
+                                                   BlankZero=Yes }
+    { 9   ;   ;From E-Mail Address ;Text80        ;CaptionML=[DAN=Fra email adresse;
+                                                              DEU=Von E-Mail Adresse;
+                                                              ENU=From E-Mail Address;
+                                                              ESP=Correo electr¢nico remitente;
+                                                              FRA=Adresse expÇditeur;
+                                                              NLD=Van emailadres;
+                                                              NOR=Fra E-post adresse;
+                                                              SVE=AvsÑndare E-post adress] }
+    { 10  ;   ;From E-Mail Name    ;Text50        ;CaptionML=[DAN=Fra email navn;
+                                                              DEU=Absender Name;
+                                                              ENU=From E-Mail Name;
+                                                              ESP=Nombre remitente;
+                                                              FRA=Nom expÇditeur;
+                                                              NLD=Van e-mailnaam;
+                                                              NOR=Fra e-post navn;
+                                                              SVE=FrÜn E-post namn] }
+    { 20  ;   ;Max. no. of mails per minute;Integer;
+                                                   CaptionML=[DAN=Max. antal emails pr. minut;
+                                                              DEU=Max. Anzahl von E-Mails pro Minute;
+                                                              ENU=Max. no. of mails per minute;
+                                                              ESP=Max. No. de correos por minuto;
+                                                              FRA=Nombre max. de mails par minute;
+                                                              NLD=Max. aantal emails per minuut;
+                                                              NOR=Maks antall e-poster per minutt;
+                                                              SVE=Max antal mail per minut];
+                                                   MinValue=0;
+                                                   MaxValue=99999;
+                                                   BlankZero=Yes }
+    { 30  ;   ;Protocol            ;Option        ;CaptionML=;
+                                                   OptionCaptionML=;
+                                                   OptionString=Default,,,,TLS 1.1,TLS 1.2,TLS 1.3 }
+  }
+  KEYS
+  {
+    {    ;Code                                    ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+    { 1   ;DropDown            ;From E-Mail Address,From E-Mail Name     }
+  }
+  CODE
+  {
+    VAR
+      TestEMailSubject@1001 : TextConst 'DAN=Document Output test email.;DEU=Doc. Output E-Mail Test.;ENU=Doc. Ouput test e-mail.;ESP=Doc. Output E-mail de prueba.;FRA=E-mail test Doc. Output.;NLD=Doc. Output test E-mail.;NOR=Document Output test e-post.;SVE=Document Output test e-mail.';
+      TestEMailBody@1000 : TextConst 'DAN=Dette er en Document Output test email. Oprettet den %1.;DEU=Dies ist eine Document Output Test E-Mail erstellt %1.;ENU=This is a Doc. Ouput test e-mail created %1.;ESP=Este es un correo electr¢nico de prueba de Document Output, creado %1.;FRA=Ceci est un e-mail test Doc. Output crÇÇ %1.;NLD=Er is een Doc. Output test-e-mail aangemaakt %1.;NOR=Dette er en Document Output test e-post. Opprettet den %1.;SVE=Det hÑr Ñr ett Doc. Ouput test e-post skapat %1.';
+
+    [External]
+    PROCEDURE GetFromAddress@2() : Text[1024];
+    BEGIN
+      IF ("From E-Mail Name"  <> '') AND ("From E-Mail Address" <> '') THEN
+        EXIT(STRSUBSTNO('"%1" <%2>',"From E-Mail Name","From E-Mail Address"))
+      ELSE
+        EXIT("From E-Mail Address");
+    END;
+
+    [External]
+    PROCEDURE UseCredentials@1() : Boolean;
+    BEGIN
+      EXIT(("User ID" <> '') OR (Password <> ''));
+    END;
+
+    [External]
+    PROCEDURE CopyFromStdSMTP@3() : Boolean;
+    VAR
+      SMTPMailSetup@1000 : Record 409;
+    BEGIN
+      IF SMTPMailSetup.GET THEN BEGIN
+        "SMTP Server Address" := SMTPMailSetup."SMTP Server";
+        Authentication := SMTPMailSetup.Authentication;
+        "User ID" := SMTPMailSetup."User ID";
+        Password := SMTPMailSetup.GetPassword;
+        IF SMTPMailSetup."SMTP Server Port" <> 25 THEN
+          Port := SMTPMailSetup."SMTP Server Port";
+        "Use SSL" := SMTPMailSetup."Secure Connection";
+        EXIT("SMTP Server Address" <> '');
+      END;
+    END;
+
+    [External]
+    PROCEDURE OpenTestEMail@4();
+    VAR
+      DOEMail@1000 : Codeunit 6175280;
+      DOEMailPage@1001 : Page 6175343;
+    BEGIN
+      DOEMail.Init;
+      DOEMail.SetSubject(TestEMailSubject);
+      DOEMail.SetMailBody(STRSUBSTNO(TestEMailBody,TODAY));
+      DOEMail.SetFromAddressWithDOSMTPSetup(Code);
+      DOEMail.SetShowFromAddress(TRUE);
+
+      DOEMailPage.SetEMailCU(DOEMail);
+      DOEMailPage.RUN;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

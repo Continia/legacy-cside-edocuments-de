@@ -1,0 +1,221 @@
+OBJECT Table 6175292 CDO Page - Default filter
+{
+  OBJECT-PROPERTIES
+  {
+    Date=19-08-24;
+    Time=09:33:30;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Page No.            ;Integer       ;CaptionML=[DAN=Sidenr.;
+                                                              DEU=Seitennr.;
+                                                              ENU=Page No.;
+                                                              ESP=N§ p gina.;
+                                                              FRA=Nø page;
+                                                              NLD=Paginanummer;
+                                                              NOR=Sidenr.;
+                                                              SVE=Sidnr.] }
+    { 10  ;   ;Table No.           ;Integer       ;CaptionML=[DAN=Tabelnr.;
+                                                              DEU=Tabellennr.;
+                                                              ENU=Table No.;
+                                                              ESP=N§ tabla;
+                                                              FRA=Nø table;
+                                                              NLD=Tabelnr.;
+                                                              NOR=Tabell nr.;
+                                                              SVE=Tabell Nr.] }
+    { 16  ;   ;Page Filter         ;TableFilter   ;TableIDExpr="Table No.";
+                                                   CaptionML=[DAN=Side filter;
+                                                              DEU=Seitenfilter;
+                                                              ENU=Page Filter;
+                                                              ESP=Filtro de p gina;
+                                                              FRA=Filtre page;
+                                                              NLD=Paginafilter;
+                                                              NOR=Side filter;
+                                                              SVE=Sidfilter] }
+    { 20  ;   ;E-Mail Log Filter   ;Text30        ;CaptionML=[DAN=Email log filter;
+                                                              DEU=E-Mail-Protokoll Filter;
+                                                              ENU=E-Mail Log Filter;
+                                                              ESP=Filtro de registro de correo electr¢nico;
+                                                              FRA=Filtre journal e-mail;
+                                                              NLD=E-Mail log filter;
+                                                              NOR=E-post logg filter;
+                                                              SVE=E-post loggfilter] }
+    { 24  ;   ;Only Documents With E-Mail;Integer ;CaptionML= }
+    { 28  ;   ;View (Blob)         ;BLOB          ;CaptionML= }
+    { 30  ;   ;Show E-Mail         ;Boolean       ;CaptionML=[DAN=Vis Email;
+                                                              DEU=Zeige E-Mail;
+                                                              ENU=Show E-Mail;
+                                                              ESP=Mostrar correo electr¢nico;
+                                                              FRA=Afficher e-mail;
+                                                              NLD=Toon email;
+                                                              NOR=Vis E-post;
+                                                              SVE=Visa e-post] }
+    { 31  ;   ;Show Print          ;Boolean       ;CaptionML=[DAN=Til udskrift;
+                                                              DEU=Druck anzeigen;
+                                                              ENU=Show Print;
+                                                              ESP=Mostrar impresi¢n;
+                                                              FRA=Afficher impression;
+                                                              NLD=Toon afdruk;
+                                                              NOR=Vis utskrift;
+                                                              SVE=Visa utskrift] }
+    { 32  ;   ;Show E-Document     ;Boolean       ;CaptionML=[DAN=Vis e-dokument;
+                                                              DEU=E-Document anzeigen;
+                                                              ENU=Show E-Document;
+                                                              ESP=Mostrar documento electr¢nico;
+                                                              FRA=Afficher document ‚lectronique;
+                                                              NLD=Toon E-document;
+                                                              NOR=Vis E-dokument;
+                                                              SVE=Visa e-dokument] }
+  }
+  KEYS
+  {
+    {    ;Page No.                                ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=Standard filter %1 er gemt.;DEU=Standard-Filter %1 wird gespeichert.;ENU=Default filter %1 is saved.;ESP=Filtro por defecto %1 se ha guardado.;FRA=Filtre par d‚faut %1 est enregistr‚.;NLD=Standaard filter %1 wordt opgeslagen.;NOR=Standard filter %1 er lagret.;SVE=Standard filter %1 sparad.';
+
+    [External]
+    PROCEDURE SetPageView@1160040000(PageNo@1160040002 : Integer;NewView@1160040001 : Variant;EMailLogFilter@1160040004 : Text[30];OnlyDocWithEMailFilter@1160040005 : Integer);
+    VAR
+      RecRef@1000 : RecordRef;
+    BEGIN
+      "Page No." := PageNo;
+
+      IF NewView.ISRECORD THEN BEGIN
+        RecRef.GETTABLE(NewView);
+        "Table No." := RecRef.NUMBER;
+
+        // Remove MarkedOnly
+        NewView := RecRef.GETVIEW(FALSE);
+        RecRef.RESET;
+        RecRef.SETVIEW(NewView);
+
+        SetViewBlob(NewView);
+        NewView := RecRef.GETFILTERS;
+
+        RecRef.CLOSE;
+      END ELSE
+        IF NewView.ISTEXT THEN
+          SetViewBlob(NewView);
+
+      "E-Mail Log Filter" := EMailLogFilter;
+      "Only Documents With E-Mail" := OnlyDocWithEMailFilter;
+      IF NOT INSERT THEN
+        MODIFY;
+
+      IF FORMAT(NewView) <> '' THEN
+        NewView := FORMAT(NewView) + ', ';
+
+      IF "E-Mail Log Filter" <> '' THEN
+        NewView := FORMAT(NewView) + STRSUBSTNO('%1: %2, ',FIELDCAPTION("E-Mail Log Filter"),"E-Mail Log Filter");
+
+      NewView := FORMAT(NewView) + STRSUBSTNO('%1: %2', FIELDCAPTION("Only Documents With E-Mail"),"Only Documents With E-Mail");
+
+      MESSAGE(Text001,NewView);
+    END;
+
+    [External]
+    PROCEDURE GetPageView@1160040002(PageNo@1160040001 : Integer;VAR EMailLogFilter@1160040003 : Text[30];VAR OnlyDocWithEMailFilter@1160040002 : Option) : Text;
+    BEGIN
+      IF GET(PageNo) THEN BEGIN
+        EMailLogFilter := "E-Mail Log Filter";
+        OnlyDocWithEMailFilter := "Only Documents With E-Mail";
+        EXIT(GetViewBlob);
+      END;
+    END;
+
+    [External]
+    PROCEDURE SetPageView2@1(PageNo@1002 : Integer;NewView@1001 : Variant;EMailLogFilter@1000 : Text[30];ShowEMail@1005 : Boolean;ShowPrint@1004 : Boolean;ShowEDoc@1003 : Boolean);
+    VAR
+      RecRef@1006 : RecordRef;
+    BEGIN
+      "Page No." := PageNo;
+
+      IF NewView.ISRECORD THEN BEGIN
+        RecRef.GETTABLE(NewView);
+        "Table No." := RecRef.NUMBER;
+
+        // Remove MarkedOnly
+        NewView := RecRef.GETVIEW(FALSE);
+        RecRef.RESET;
+        RecRef.SETVIEW(NewView);
+
+        SetViewBlob(NewView);
+        NewView := RecRef.GETFILTERS;
+
+        RecRef.CLOSE;
+      END ELSE
+        IF NewView.ISTEXT THEN
+          SetViewBlob(NewView);
+
+      "E-Mail Log Filter" := EMailLogFilter;
+      "Show E-Mail" := ShowEMail;
+      "Show Print" := ShowPrint;
+      "Show E-Document" := ShowEDoc;
+
+      IF NOT INSERT THEN
+        MODIFY;
+
+      IF FORMAT(NewView) <> '' THEN
+        NewView := FORMAT(NewView) + ', ';
+
+      IF "E-Mail Log Filter" <> '' THEN
+        NewView := FORMAT(NewView) + STRSUBSTNO('%1: %2, ',FIELDCAPTION("E-Mail Log Filter"),"E-Mail Log Filter");
+
+      NewView := FORMAT(NewView) + STRSUBSTNO('%1: %2, %3: %4, %5: %6',
+        FIELDCAPTION("Show E-Mail"),"Show E-Mail",
+        FIELDCAPTION("Show Print"),"Show Print",
+        FIELDCAPTION("Show E-Document"),"Show E-Document");
+
+      MESSAGE(Text001,NewView);
+    END;
+
+    [External]
+    PROCEDURE GetPageView2@4(PageNo@1001 : Integer;VAR EMailLogFilter@1000 : Text[30];VAR ShowEMail@1004 : Boolean;VAR ShowPrint@1003 : Boolean;VAR ShowEDoc@1002 : Boolean) : Text;
+    BEGIN
+      IF GET(PageNo) THEN BEGIN
+        EMailLogFilter := "E-Mail Log Filter";
+        ShowEMail := "Show E-Mail";
+        ShowPrint := "Show Print";
+        ShowEDoc := "Show E-Document";
+        EXIT(GetViewBlob);
+      END ELSE BEGIN
+        ShowEMail := TRUE;
+        ShowPrint := TRUE;
+        ShowEDoc := TRUE;
+      END;
+    END;
+
+    LOCAL PROCEDURE SetViewBlob@5(NewView@1000 : Text);
+    VAR
+      WriteStream@1001 : OutStream;
+    BEGIN
+      CLEAR("View (Blob)");
+      "View (Blob)".CREATEOUTSTREAM(WriteStream);
+      WriteStream.WRITETEXT(NewView);
+    END;
+
+    LOCAL PROCEDURE GetViewBlob@6() TextLine : Text;
+    VAR
+      ReadStream@1000 : InStream;
+    BEGIN
+      CALCFIELDS("View (Blob)");
+      "View (Blob)".CREATEINSTREAM(ReadStream);
+      ReadStream.READTEXT(TextLine);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

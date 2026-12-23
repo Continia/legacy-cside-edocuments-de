@@ -1,0 +1,366 @@
+OBJECT Page 6175297 CDO Queue Entry
+{
+  OBJECT-PROPERTIES
+  {
+    Date=21-08-24;
+    Time=16:05:15;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Document Output k›;
+               DEU=Doc. Output Warteschl.-Posten;
+               ENU=Document Output Queue Entry;
+               ESP=Mov. cola Document Output;
+               FRA=Ecriture file dÉattente Document Output;
+               NLD=Document Output wachtrijpost;
+               NOR=Document Output k› post;
+               SVE=Document Output transaktionsk”];
+    ApplicationArea=#All;
+    InsertAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6175282;
+    PageType=List;
+    UsageCategory=Lists;
+    OnOpenPage=BEGIN
+                 DOSetup.GET;
+                 ShowNoRetriesLeft := DOSetup."Max. no. of document retries" > 0;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       LineStyleText := '';
+                       NoRetriesLeft := -1;
+
+                       IF "No. of retries" = 0 THEN
+                         EXIT;
+
+                       IF DOSetup."Max. no. of document retries" > 0 THEN BEGIN
+                         NoRetriesLeft := DOSetup."Max. no. of document retries" - "No. of retries";
+
+                         IF NoRetriesLeft < 0 THEN
+                           NoRetriesLeft := 0;
+
+                         IF NoRetriesLeft = 0 THEN
+                           LineStyleText := 'Unfavorable'
+                         ELSE
+                           IF NoRetriesLeft < DOSetup."Max. no. of document retries" THEN
+                             LineStyleText := 'Ambiguous';
+                       END;
+                     END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           ErrorActionEnabled := Error;
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 1160040013;  ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 1160040010;1 ;Action    ;
+                      Name=StartAction;
+                      CaptionML=[DAN=Start afsendelse;
+                                 DEU=Dispatcher starten;
+                                 ENU=Start Dispatcher;
+                                 ESP=Iniciar distribuidor;
+                                 FRA=Ex‚cuter r‚partiteur;
+                                 NLD=Start verwerker;
+                                 NOR=Start utsendelse;
+                                 SVE=Starta Spedit”r];
+                      ToolTipML=[DAN=Begynder at afvikle k›en.;
+                                 DEU=Startet die Ausfhrung der Warteschlangeneintr„ge.;
+                                 ENU=Starts running the queue entries.;
+                                 ESP=Comienza a ejecutar las entradas de la cola.;
+                                 FRA=D‚marre l'ex‚cution des ‚critures de la file d'attente.;
+                                 NLD=Begint met het uitvoeren van de wachtrijvermeldingen.;
+                                 NOR=Starter † kj›re k›oppf›ringene.;
+                                 SVE=B”rjar k”ra k”posterna.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Start;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 DocOutputQueueMgt@1160040000 : Codeunit 6175286;
+                               BEGIN
+                                 DocOutputQueueMgt.SendQueue(-1);
+                               END;
+                                }
+      { 1160040011;1 ;Action    ;
+                      Name=DeleteAction;
+                      CaptionML=[DAN=Slet alle;
+                                 DEU=Alle l”schen;
+                                 ENU=Delete all;
+                                 ESP=Eliminar todo;
+                                 FRA=Tout supprimer;
+                                 NLD=Verwijder alles;
+                                 NOR=Slett alt;
+                                 SVE=Ta bort allt];
+                      ToolTipML=[DAN=Sletter alle k› linjer.;
+                                 DEU=L”scht alle Warteschlangeneintr„ge.;
+                                 ENU=Deletes all the queue entries.;
+                                 ESP=Borra todas las entradas de la cola.;
+                                 FRA=Supprime toutes les ‚critures de la file d'attente.;
+                                 NLD=Verwijdert alle wachtrijvermeldingen.;
+                                 NOR=Sletter alle k›-oppf›ringene.;
+                                 SVE=Tar bort alla k”poster.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Delete;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 IF CONFIRM(Text001, FALSE) THEN
+                                   DELETEALL;
+                               END;
+                                }
+      { 2       ;1   ;Action    ;
+                      Name=ShowRecordAction;
+                      CaptionML=[DAN=Vis post;
+                                 DEU=Datensatz anzeigen;
+                                 ENU=Show record;
+                                 ESP=Mostrar registro;
+                                 FRA=Afficher enregistrement;
+                                 NLD=Toon record;
+                                 NOR=Vis post;
+                                 SVE=Visa post];
+                      ToolTipML=[DAN=Viser dokumentet, til denne k› linje.;
+                                 DEU=Zeigt das Dokument, fr das dieser Eintrag generiert wird.;
+                                 ENU=Shows the document, this entry is generated for.;
+                                 ESP=Muestra el documento para el que se genera esta entrada.;
+                                 FRA=Affiche le document pour lequel cette ‚criture est g‚n‚r‚e.;
+                                 NLD=Toont het document waarvoor dit item is gegenereerd.;
+                                 NOR=Viser dokumentet, denne k›-oppf›ringen er generert for.;
+                                 SVE=Visar dokumentet som denna post genereras f”r.];
+                      Promoted=Yes;
+                      Image=Card;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 ShowEntry;
+                               END;
+                                }
+      { 6       ;1   ;Action    ;
+                      Name=ShowErrorAction;
+                      CaptionML=[DAN=Vis fejl meddelelse;
+                                 DEU=Fehler anzeigen;
+                                 ENU=Show error;
+                                 ESP=Mostrar error;
+                                 FRA=Afficher erreur;
+                                 NLD=Toon fouten;
+                                 NOR=Vis feil;
+                                 SVE=Visa fel];
+                      ToolTipML=[DAN=Viser fejlmeddelelsen for denne linje.;
+                                 DEU=Zeigt die Fehlermeldung fr diesen Posten an.;
+                                 ENU=Shows the error message for the queue entry.;
+                                 ESP=Muestra el mensaje de error para esta entrada de la cola.;
+                                 FRA=Affiche le message d'erreur pour l'‚criture file d'attente.;
+                                 NLD=Toont het foutbericht voor het wachtrij-item.;
+                                 NOR=Viser feilmeldingen for k›oppf›ringen.;
+                                 SVE=Visar felmeddelandet f”r k”posten.];
+                      Promoted=Yes;
+                      Enabled=ErrorActionEnabled;
+                      Image=Error;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 MESSAGE(Rec.GetErrorMessage());
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1160040008;0;Container;
+                ContainerType=ContentArea }
+
+    { 1160040009;1;Group  ;
+                Name=Lines;
+                Editable=FALSE;
+                GroupType=Repeater }
+
+    { 1160040000;2;Field  ;
+                Name=1160040000;
+                ToolTipML=[DAN=Angiver linjens unikke l›benummer.;
+                           DEU=Gibt die eindeutige Nummer des Datensatzes an.;
+                           ENU=Specifies the unique number of the record.;
+                           ESP=Especifica el n£mero un¡voco del registro.;
+                           FRA=Sp‚cifie le num‚ro unique de l'enregistrement.;
+                           NLD=Specificeert het unieke nummer van het record.;
+                           NOR=Angir det unike nummeret p† posten.;
+                           SVE=Anger postens unika nummer.];
+                SourceExpr="Entry No." }
+
+    { 1160040001;2;Field  ;
+                Name=1160040001;
+                ToolTipML=[DAN=Angiver den kode, der relaterer til tabellen Email skabelon.;
+                           DEU=Gibt den Code an, der sich auf die E-Mail-Vorlagentabelle bezieht.;
+                           ENU=Specifies the code that relates to the E-Mail Template table.;
+                           ESP=Especifica el c¢digo que relaciona con la tabla de plantillas de correo electr¢nico.;
+                           FRA=Sp‚cifie le code qui se rapporte … la table ModŠle e-mail.;
+                           NLD=Specificeert de code die betrekking heeft op de E-mailsjabloontabel.;
+                           NOR=Angir koden som er relatert til tabellen for e-postmal.;
+                           SVE=Anger koden som „r relaterad till tabellen f”r e-postmall.];
+                SourceExpr="E-Mail Template Code" }
+
+    { 1160040002;2;Field  ;
+                Name=1160040002;
+                ToolTipML=[DAN=Angiver det sprog, der skal bruges.;
+                           DEU=Gibt die zu verwendende Sprache an.;
+                           ENU=Specifies the language to be used.;
+                           ESP=Especifica el idioma a utilizar.;
+                           FRA=Sp‚cifie la langue … utiliser.;
+                           NLD=Specificeert de te gebruiken taal.;
+                           NOR=Angir spr†kkoden.;
+                           SVE=Anger vilket spr†k som ska anv„ndas.];
+                SourceExpr="Language Code" }
+
+    { 1160040003;2;Field  ;
+                Name=1160040003;
+                ToolTipML=[DAN=Angiver id p† den bruger der oprettede k› linjen.;
+                           DEU=Gibt die ID des Benutzers an, der den Warteschlangenposten erstellt hat.;
+                           ENU=Specifies the ID of the user who created the queue entry.;
+                           ESP=Especifica el ID del usuario que cre¢ la entrada en la cola.;
+                           FRA=Sp‚cifie l'ID utilisateur qui a cr‚‚ l'‚criture de la file d'attente.;
+                           NLD=Specificeert de ID van de gebruiker die de wachtrij ingave heeft gemaakt.;
+                           NOR=Angir ID p† brukeren som opprettet jobk›-posten.;
+                           SVE=Anger ID f”r anv„ndaren som skapade k”posten.];
+                SourceExpr="User ID" }
+
+    { 1160040004;2;Field  ;
+                Name=1160040004;
+                ToolTipML=[DAN=Angiver dato og klokkesl‘t for, hvorn†r k› linjen blev oprettet.;
+                           DEU=Gibt das Datum und die Uhrzeit an, zu dem der Warteschlangenposten erstellt wurde.;
+                           ENU=Specifies the date and time for when the queue entry was created.;
+                           ESP=Especifica la fecha y la hora en la que se cre¢ el movimiento en la cola.;
+                           FRA=Sp‚cifie la date et l'heure de cr‚ation de l'‚criture de file d'attente.;
+                           NLD=Specificeert de datum en tijd waarop de wachtrij ingave is gemaakt.;
+                           NOR=Angir dato og klokkeslett n†r jobbk›-posten ble opprettet.;
+                           SVE=Anger datum och tid f”r n„r k”posten skapades.];
+                SourceExpr="Date Time" }
+
+    { 1160040005;2;Field  ;
+                Name=1160040005;
+                SourceExpr=FORMAT("Record ID");
+                CaptionClass='3,' + FIELDCAPTION("Record ID") }
+
+    { 4   ;2   ;Field     ;
+                Name=4;
+                BlankZero=Yes;
+                SourceExpr="No. of retries";
+                StyleExpr=LineStyleText }
+
+    { 5   ;2   ;Field     ;
+                Name=5;
+                CaptionML=[DAN=Fors›g tilbage;
+                           DEU=Wiederholungen brig;
+                           ENU=Retries left;
+                           ESP=Intentos restantes;
+                           FRA=Tentatives restantes;
+                           NLD=Resterende pogingen;
+                           NOR=Gjenst†ende fors›k;
+                           SVE=terf”rs”k kvar];
+                BlankNumbers=BlankNeg;
+                SourceExpr=NoRetriesLeft;
+                Visible=ShowNoRetriesLeft;
+                StyleExpr=LineStyleText }
+
+    { 1160040012;2;Field  ;
+                Name=1160040012;
+                ToolTipML=[DAN=Angiver, at k› linjen fejlede, da den blev fors›gt udf›rt.;
+                           DEU=Gibt an, dass der Warteschlangeneintrag bei der Ausfhrung zu einem Fehler gefhrt hat.;
+                           ENU=Specifies that the queue entry resulted in an error when it was executed.;
+                           ESP=Especifica que la entrada de la cola termin¢ en error cuando se ejecut¢.;
+                           FRA=Sp‚cifie que l'‚criture de la file d'attente a g‚n‚r‚ une erreur lors de son ex‚cution.;
+                           NLD=Geeft aan dat de wachtrij-ingave resulteerde in een fout toen het werd uitgevoerd.;
+                           NOR=Angir at jobbk›posten resulterte i en feil da den ble utf›rt.;
+                           SVE=Anger att k”posten resulterade i ett fel n„r den k”rdes.];
+                SourceExpr=Error }
+
+    { 1160040014;2;Field  ;
+                Name=1160040014;
+                ToolTipML=[DAN=Angiver den fejlmeddelelse, der blev genereret, da k› linjen blev fors›gt udf›rt.;
+                           DEU=Gibt die Fehlermeldung an, die generiert wurde, als der Warteschlangenposten ausgefhrt wurde.;
+                           ENU=Specifies the error message generated when the queue entry was executed.;
+                           ESP=Especifica el mensaje de error generado cuando se ejecut¢ la entrada de la cola.;
+                           FRA=Sp‚cifie le message d'erreur g‚n‚r‚ lors de l'ex‚cution de l'‚criture file d'attente.;
+                           NLD=Geeft het foutbericht aan dat werd gegenereerd toen de wachtrij-ingave werd uitgevoerd.;
+                           NOR=Angir feilmeldingen som ble generert da jobbk›posten ble utf›rt.;
+                           SVE=Anger felmeddelandet som genererades n„r k”posten k”rdes.];
+                SourceExpr="Error message";
+                Style=Unfavorable }
+
+    { 1160040015;2;Field  ;
+                Name=1160040015;
+                ToolTipML=[DAN=Angiver dato/klokkesl‘t for hvorn†r fejlen opstod.;
+                           DEU=Gibt das Datum/die Uhrzeit an, wann der Fehler aufgetreten ist.;
+                           ENU=Specifies the date/time for when the error occurred.;
+                           ESP=Especifica la fecha/hora en que ocurri¢ el error.;
+                           FRA=Sp‚cifie la date/heure … laquelle l'erreur s'est produite.;
+                           NLD=Specificeert de datum/tijd waarop de fout is opgetreden.;
+                           NOR=Angir dato/klokkeslett for n†r feilen oppsto.;
+                           SVE=Anger datum/tid f”r n„r felet intr„ffade.];
+                SourceExpr="Error Date Time";
+                Style=Unfavorable }
+
+    { 1160040006;2;Field  ;
+                Name=1160040006;
+                ToolTipML=[DAN=Angiver det tabelnummer, der skal bruges med denne k› linje.;
+                           DEU=Gibt die Tabellennummer an, die mit diesem Warteschlangenposten verwendet wird.;
+                           ENU=Specifies the table number used with this queue entry.;
+                           ESP=Especifica el n£mero de tabla utilizada con esta entrada de cola.;
+                           FRA=Sp‚cifie le num‚ro de table utilis‚ avec cette ‚criture de file d'attente.;
+                           NLD=Specificeert het tabelnummer dat bij deze wachtrij ingave wordt gebruikt.;
+                           NOR=Angir tabellnummeret som brukes med denne jobbk›posten.;
+                           SVE=Anger tabellnumret som anv„nds med denna k”post.];
+                SourceExpr="Table No." }
+
+    { 1160040007;2;Field  ;
+                Name=1160040007;
+                ToolTipML=[DAN=Angiver det filter, der skal bruges med denne k› linje.;
+                           DEU=Gibt den Filter an, der mit diesem Warteschlangenposten verwendet wird.;
+                           ENU=Specifies the filter used with this queue entry.;
+                           ESP=Especifica el filtro utilizado con esta entrada de cola.;
+                           FRA=Sp‚cifie le filtre utilis‚ avec cette ‚criture de file d'attente.;
+                           NLD=Specificeert het filter dat bij deze wachtrij ingave wordt gebruikt.;
+                           NOR=Angir filteret som brukes med denne jobbk›posten.;
+                           SVE=Anger filtret som anv„nds med denna k”post.];
+                SourceExpr=Filter }
+
+    { 1   ;2   ;Field     ;
+                Name=1;
+                ToolTipML=[DAN=Angiver v‘rdien af feltet, der er indtastet i Kombiner dokumenter p† skabelonen. Dette vil typisk v‘re Fakturer-til-kundenr.;
+                           DEU=Gibt den Wert des Felds an, das in Dokumente zusammenfgen in der Vorlage eingegeben wurde. Dies ist in der Regel die Debitorennummer des Rechnungsempf„ngers.;
+                           ENU=Specifies the value of the field entered in Combine Documents on the template. This will typically be the Bill-to Customer No.;
+                           ESP=Specifies the value of the field entered in Combine Documents on the template. This will typically be the Bill-to Customer No.;
+                           FRA=Sp‚cifie la valeur du champ saisi dans Combiner documents sur le modŠle. Il s'agira g‚n‚ralement du num‚ro du client factur‚.;
+                           NLD=Specificeert de waarde van het veld dat is ingevoerd in Samenvoegen Documenten op de sjabloon. Dit is doorgaans het Facturen-Aan nummer van de klant.;
+                           NOR=Angir verdien til feltet som er angitt i Combine Documents p† malen. Dette vil vanligvis v‘re Faktura-til-kundenr.;
+                           SVE=Anger v„rdet p† f„ltet som anges i Kombinera Dokument p† mallen. Detta kommer vanligtvis att vara Faktureringskundnr.];
+                SourceExpr="Combine Documents to one PDF";
+                Visible=FALSE }
+
+    { 3   ;2   ;Field     ;
+                Name=3;
+                ToolTipML=[DAN=Angiver et k›rselsnummer, hvis k›en bruges til at sende kontoudtog.;
+                           DEU=Gibt eine Stapelnummer an, wenn die Warteschlange zum Senden von Kontoauszugen verwendet wird.;
+                           ENU=Specifies a batch number if the queue is used for sending statements.;
+                           ESP=Especifica un n£mero de lote si la cola se usa para enviar extractos.;
+                           FRA=Sp‚cifie un num‚ro de lot si la file d'attente est utilis‚e pour envoyer des relev‚s.;
+                           NLD=Specificeert een batchnummer als de wachtrij wordt gebruikt voor het verzenden van Afschriften.;
+                           NOR=Angir et batchnummer hvis k›en brukes til † sende kontoutdrag.;
+                           SVE=Anger ett batchnummer om k”n anv„nds f”r att skicka kontoutdrag.];
+                SourceExpr="Batch No.";
+                Visible=FALSE }
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040001 : TextConst 'DAN=Du er ved at nulstille Document Output k›en, vil du fors‘tte?;DEU=M”chten Sie wirklich alle Eintr„ge aus der Warteschlange l”schen?;ENU=Are you sure you want to delete all Document Output Queue Entries?;ESP=¨Est  seguro que desea eliminar todos los movimientos encolados de Document Output?;FRA=Etes vous s–re de vouloir supprimer tous %1?;NLD=Weet u zeker dat u alle Document Output wachtrij posten wilt verwijderen?';
+      DOSetup@1002 : Record 6175281;
+      LineStyleText@1000 : Text;
+      NoRetriesLeft@1001 : Integer;
+      ShowNoRetriesLeft@1003 : Boolean;
+      ErrorActionEnabled@1004 : Boolean;
+
+    BEGIN
+    END.
+  }
+}
+

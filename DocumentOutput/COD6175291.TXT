@@ -1,0 +1,242 @@
+OBJECT Codeunit 6175291 CDO Create Roles
+{
+  OBJECT-PROPERTIES
+  {
+    Date=04-09-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.02.02;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+            //CreateXML;
+            CreateUserRoles;
+            IF NOT ISNULL(XMLDoc) THEN
+              XMLDoc.Save('D:\CDOPermissions.xml');
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      Void@1160040000 : Boolean;
+      XMLDoc@1002 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlDocument";
+      XMLPermissionSets@1001 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      XMLPermissionSet@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+
+    [External]
+    PROCEDURE CreateUserRoles@1160040000();
+    VAR
+      UserRole@1160040000 : Record 2000000004;
+      P@1160040001 : ' ,Yes,Indirect';
+    BEGIN
+
+      // CDO-ALL
+      UserRole."Role ID" := 'CDO-ALL';
+      UserRole.Name := 'CDO - All users.';
+      Void := UserRole.INSERT;
+      CreateXMLPermissionSet(UserRole."Role ID",UserRole.Name);
+
+      CreatePermission(UserRole."Role ID",6175271,P::Yes,P::" ",P::" ",P::" "); // CDO E-Mail Template
+      CreatePermission(UserRole."Role ID",6175272,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Recipient
+      CreatePermission(UserRole."Role ID",6175273,P::Indirect,P::Indirect,P::Indirect,P::Indirect); // CDO E-Mail Log
+      CreatePermission(UserRole."Role ID",6175274,P::Yes,P::" ",P::" ",P::" "); // CDO E-Mail Template Attachment
+      CreatePermission(UserRole."Role ID",6175275,P::Yes,P::" ",P::" ",P::" "); // CDO E-Mail Template MergeField
+      CreatePermission(UserRole."Role ID",6175276,P::Yes,P::" ",P::" ",P::" "); // CDO Document Group
+      CreatePermission(UserRole."Role ID",6175277,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Codeunit Parameter
+      CreatePermission(UserRole."Role ID",6175278,P::Yes,P::" ",P::" ",P::" "); // CDO SMTP Setup
+      CreatePermission(UserRole."Role ID",6175280,P::Yes,P::" ",P::" ",P::" "); // CDO E-Mail Job
+      CreatePermission(UserRole."Role ID",6175281,P::Yes,P::" ",P::" ",P::" "); // CDO Setup
+      CreatePermission(UserRole."Role ID",6175282,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Queue Entry
+
+      CreatePermission(UserRole."Role ID",6175283,P::Yes,P::" ",P::Indirect,P::" "); // CDO E-Mail Template Header
+      CreatePermission(UserRole."Role ID",6175284,P::Yes,P::" ",P::" ",P::" "); // CDO E-Mail Template Line
+      CreatePermission(UserRole."Role ID",6175285,P::Yes,P::" ",P::" ",P::" "); // CDO Send Customer Statement
+      CreatePermission(UserRole."Role ID",6175286,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Customer Setup
+      CreatePermission(UserRole."Role ID",6175287,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Statement Journal Line
+
+      CreatePermission(UserRole."Role ID",6175288,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Object Stub
+
+      CreatePermission(UserRole."Role ID",6175289,P::Yes,P::" ",P::" ",P::" "); // CDO E-Mail Templ.Imp.Worksht.L
+      CreatePermission(UserRole."Role ID",6175290,P::Yes,P::" ",P::" ",P::" "); // CDO E-Mail Recipient Template
+      CreatePermission(UserRole."Role ID",6175291,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Cust.Template Setup
+      CreatePermission(UserRole."Role ID",6175292,P::Yes,P::" ",P::" ",P::" "); // CDO Page - Default filter
+      CreatePermission(UserRole."Role ID",6175293,P::Yes,P::" ",P::" ",P::" "); // CDO File (dll)
+      CreatePermission(UserRole."Role ID",6175294,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Vendor Setup
+      CreatePermission(UserRole."Role ID",6175295,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Vendor Template Setup
+      CreatePermission(UserRole."Role ID",6175296,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Temp Blob
+      CreatePermission(UserRole."Role ID",6175297,P::Yes,P::" ",P::" ",P::" "); // CDO E-Mail Signature
+      CreatePermission(UserRole."Role ID",6175298,P::Yes,P::" ",P::" ",P::" "); // CDO E-Mail Signature Attach.
+      CreatePermission(UserRole."Role ID",6175299,P::Yes,P::" ",P::" ",P::" "); // CDO E-Document Send Code
+      CreatePermission(UserRole."Role ID",6175300,P::Yes,P::" ",P::" ",P::" "); // CDO Send Code
+      CreatePermission(UserRole."Role ID",6175301,P::Yes,P::" ",P::" ",P::" "); // CDO File
+      CreatePermission(UserRole."Role ID",6175302,P::Indirect,P::Indirect,P::Indirect,P::Indirect); // CDO Log Attachment
+      CreatePermission(UserRole."Role ID",6175305,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Print document
+
+      CreatePermission(UserRole."Role ID",6175307,P::Yes,P::" ",P::" ",P::" "); // CDO E-Mail Templ. Line Report
+      CreatePermission(UserRole."Role ID",6175308,P::Yes,P::" ",P::" ",P::" "); // CDO Azure Application Setup
+      CreatePermission(UserRole."Role ID",6175309,P::Yes,P::" ",P::" ",P::" "); // CDO Azure User(E-Mail) Account
+      CreatePermission(UserRole."Role ID",6175315,P::Yes,P::Indirect,P::" ",P::" "); // CDO Template Recipient Setup
+
+      // CDO-LOG
+      UserRole."Role ID" := 'CDO-LOG';
+      UserRole.Name := 'CDO - Read the log.';
+      Void := UserRole.INSERT;
+      CreateXMLPermissionSet(UserRole."Role ID",UserRole.Name);
+
+      CreatePermission(UserRole."Role ID",6175273,P::Yes,P::" ",P::" ",P::" "); // E-Mail Log
+      CreatePermission(UserRole."Role ID",6175302,P::Yes,P::" ",P::" ",P::" "); // CDO Log Attachment
+
+      // CDO-SUPER
+      UserRole."Role ID" := 'CDO-SUPER';
+      UserRole.Name := 'CDO - Super user.';
+      Void := UserRole.INSERT;
+      CreateXMLPermissionSet(UserRole."Role ID",UserRole.Name);
+
+      CreatePermission(UserRole."Role ID",6175271,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Template
+      CreatePermission(UserRole."Role ID",6175272,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Recipient
+      CreatePermission(UserRole."Role ID",6175273,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Log
+      CreatePermission(UserRole."Role ID",6175274,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Template Attachment
+      CreatePermission(UserRole."Role ID",6175275,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Template MergeField
+      CreatePermission(UserRole."Role ID",6175276,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Document Group
+      CreatePermission(UserRole."Role ID",6175277,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Codeunit Parameter
+      CreatePermission(UserRole."Role ID",6175278,P::Yes,P::Yes,P::Yes,P::Yes); // CDO SMTP Setup
+      CreatePermission(UserRole."Role ID",6175280,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Job
+      CreatePermission(UserRole."Role ID",6175281,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Setup
+      CreatePermission(UserRole."Role ID",6175282,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Queue Entry
+
+      CreatePermission(UserRole."Role ID",6175283,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Template Header
+      CreatePermission(UserRole."Role ID",6175284,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Template Line
+      CreatePermission(UserRole."Role ID",6175285,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Send Customer Statement
+      CreatePermission(UserRole."Role ID",6175286,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Customer Setup
+
+      CreatePermission(UserRole."Role ID",6175288,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Object Stub
+
+      CreatePermission(UserRole."Role ID",6175287,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Statement Journal Line
+      CreatePermission(UserRole."Role ID",6175289,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Templ.Imp.Worksht.L
+      CreatePermission(UserRole."Role ID",6175290,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Recipient Template
+      CreatePermission(UserRole."Role ID",6175291,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Cust.Template Setup
+      CreatePermission(UserRole."Role ID",6175292,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Page - Default filter
+      CreatePermission(UserRole."Role ID",6175293,P::Yes,P::Yes,P::Yes,P::Yes); // CDO File (dll)
+
+      CreatePermission(UserRole."Role ID",6175294,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Vendor Setup
+      CreatePermission(UserRole."Role ID",6175295,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Vendor Template Setup
+      CreatePermission(UserRole."Role ID",6175296,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Temp Blob
+      CreatePermission(UserRole."Role ID",6175297,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Signature
+      CreatePermission(UserRole."Role ID",6175298,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Signature Attach.
+      CreatePermission(UserRole."Role ID",6175299,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Document Send Code
+      CreatePermission(UserRole."Role ID",6175300,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Send Code
+      CreatePermission(UserRole."Role ID",6175301,P::Yes,P::Yes,P::Yes,P::Yes); // CDO File
+      CreatePermission(UserRole."Role ID",6175302,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Log Attachment
+      CreatePermission(UserRole."Role ID",6175305,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Print document
+
+      CreatePermission(UserRole."Role ID",6175307,P::Yes,P::Yes,P::Yes,P::Yes); // CDO E-Mail Templ. Line Report
+      CreatePermission(UserRole."Role ID",6175308,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Azure Application Setup
+      CreatePermission(UserRole."Role ID",6175309,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Azure User(E-Mail) Account
+      CreatePermission(UserRole."Role ID",6175315,P::Yes,P::Yes,P::Yes,P::Yes); // CDO Template Recipient Setup
+    END;
+
+    [External]
+    PROCEDURE CreatePermission@1160040005(RoleID@1160040001 : Code[20];TableID@1160040002 : Integer;Read@1160040003 : Integer;Insert@1160040004 : Integer;Modify@1160040005 : Integer;Delete@1160040006 : Integer);
+    VAR
+      Permission@1160040000 : Record 2000000005;
+    BEGIN
+      Permission.INIT;
+      Permission."Role ID" := RoleID;
+      Permission."Object Type" := Permission."Object Type"::"Table Data";
+      Permission."Object ID" := TableID;
+      Permission."Read Permission" := Read;
+      Permission."Insert Permission" := Insert;
+      Permission."Modify Permission" := Modify;
+      Permission."Delete Permission" := Delete;
+      Permission."Execute Permission" := Permission."Execute Permission"::Yes;
+      Void := Permission.INSERT;
+
+      CreateXMLPermission(RoleID,TableID,Read,Insert,Modify,Delete,Permission."Execute Permission"::Yes);
+    END;
+
+    [External]
+    PROCEDURE CreateXML@1();
+    BEGIN
+      XMLDoc :=  XMLDoc.XmlDocument;
+      XMLDoc.AppendChild(XMLDoc.CreateXmlDeclaration('1.0','utf-8',''));
+      XMLPermissionSets := XMLDoc.AppendChild(XMLDoc.CreateElement('PermissionSets'));
+    END;
+
+    [External]
+    PROCEDURE CreateXMLPermissionSet@16(RoleID@1000 : Code[20];RoleName@1001 : Text);
+    BEGIN
+      IF NOT ISNULL(XMLDoc) THEN BEGIN
+        XMLPermissionSet := XMLPermissionSets.AppendChild(XMLDoc.CreateElement('PermissionSet'));
+        XMLPermissionSet.SetAttribute('RoleID',RoleID);
+        XMLPermissionSet.SetAttribute('RoleName',RoleName);
+      END;
+    END;
+
+    [External]
+    PROCEDURE CreateXMLPermission@2(RoleID@1006 : Code[20];TableID@1005 : Integer;Read@1004 : Integer;Insert@1003 : Integer;Modify@1002 : Integer;Delete@1001 : Integer;Execute@1008 : Integer);
+    VAR
+      Object@1009 : Record 2000000001;
+      XMLPermission@1007 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+      XMLElement@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlElement";
+    BEGIN
+      IF NOT ISNULL(XMLDoc) THEN BEGIN
+        XMLPermission := XMLPermissionSet.AppendChild(XMLDoc.CreateElement('Permission'));
+
+        IF Object.GET(Object.Type::Table,'',TableID) THEN
+          XMLPermission.AppendChild(XMLDoc.CreateComment('Table ' + Object.Name));
+
+        XMLElement := XMLPermission.AppendChild(XMLDoc.CreateElement('ObjectType'));
+        XMLElement.InnerText := '0';
+
+        XMLElement := XMLPermission.AppendChild(XMLDoc.CreateElement('ObjectID'));
+        XMLElement.InnerText := FORMAT(TableID);
+
+        XMLElement := XMLPermission.AppendChild(XMLDoc.CreateElement('ReadPermission'));
+        XMLElement.InnerText := FORMAT(Read);
+
+        XMLElement := XMLPermission.AppendChild(XMLDoc.CreateElement('InsertPermission'));
+        XMLElement.InnerText := FORMAT(Insert);
+
+        XMLElement := XMLPermission.AppendChild(XMLDoc.CreateElement('ModifyPermission'));
+        XMLElement.InnerText := FORMAT(Modify);
+
+        XMLElement := XMLPermission.AppendChild(XMLDoc.CreateElement('DeletePermission'));
+        XMLElement.InnerText := FORMAT(Delete);
+
+        XMLElement := XMLPermission.AppendChild(XMLDoc.CreateElement('ExecutePermission'));
+        XMLElement.InnerText := FORMAT(Execute);
+
+        XMLElement := XMLPermission.AppendChild(XMLDoc.CreateElement('SecurityFilter'));
+      END;
+    END;
+
+    EVENT XMLDoc@1002::NodeInserting@94(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT XMLDoc@1002::NodeInserted@95(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT XMLDoc@1002::NodeRemoving@96(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT XMLDoc@1002::NodeRemoved@97(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT XMLDoc@1002::NodeChanging@98(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    EVENT XMLDoc@1002::NodeChanged@99(sender@1001 : Variant;e@1000 : DotNet "'System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Xml.XmlNodeChangedEventArgs");
+    BEGIN
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

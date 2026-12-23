@@ -1,0 +1,337 @@
+OBJECT Table 6175272 CDO E-Mail Recipient
+{
+  OBJECT-PROPERTIES
+  {
+    Date=03-07-23;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.8.01.02;
+  }
+  PROPERTIES
+  {
+    OnInsert=BEGIN
+               SetContactCompanyNo;
+             END;
+
+    CaptionML=[DAN=Email modtager;
+               DEU=E-Mail-EmpfÑnger;
+               ENU=E-Mail Recipient;
+               ESP=Destinatario correo electr¢nico;
+               FRA=Destinataire e-mail;
+               NLD=E-mailontvanger;
+               NOR=E-post mottaker;
+               SVE=E-Post mottagare];
+  }
+  FIELDS
+  {
+    { 1   ;   ;Table               ;Option        ;CaptionML=[DAN=Tabel;
+                                                              DEU=Tabelle;
+                                                              ENU=Table;
+                                                              ESP=Tabla;
+                                                              FRA=Table;
+                                                              NLD=Tabel;
+                                                              NOR=Tabell;
+                                                              SVE=Tabell];
+                                                   OptionCaptionML=[DAN=Debitor,Kreditor,Kontakt,,,,Bank;
+                                                                    DEU=Debitor,Kreditor,Kontakt,,,,Bankkonto;
+                                                                    ENU=Customer,Vendor,Contact,,,,Bank Account;
+                                                                    ESP=Cliente,Proveedor,Contacto,,,,Banco;
+                                                                    FRA=Client,Fournisseur,Contact,,,,,Compte Bancaire;
+                                                                    NLD=Klant,Leverancier,Contact,,,,Bankrekening;
+                                                                    NOR=Kunde,Leverandõr,Kontakt,,,,Bank;
+                                                                    SVE=Kund, Leverantîr, Kontakt,,,,Bankkonto];
+                                                   OptionString=Customer,Vendor,Contact,,,,Bank Account }
+    { 2   ;   ;No.                 ;Code20        ;TableRelation=IF (Table=CONST(Customer)) Customer
+                                                                 ELSE IF (Table=CONST(Vendor)) Vendor
+                                                                 ELSE IF (Table=CONST(Contact)) Contact
+                                                                 ELSE IF (Table=CONST(Bank Account)) "Bank Account";
+                                                   OnValidate=BEGIN
+                                                                SetContactCompanyNo;
+                                                              END;
+
+                                                   CaptionML=[DAN=Nummer;
+                                                              DEU=Nr.;
+                                                              ENU=No.;
+                                                              ESP=Nß;
+                                                              FRA=N¯;
+                                                              NLD=Nr.;
+                                                              NOR=Nr.;
+                                                              SVE=Nr.] }
+    { 3   ;   ;Document Type       ;Option        ;CaptionML=[DAN=Dokumenttype;
+                                                              DEU=Dokumentenart;
+                                                              ENU=Document Type;
+                                                              ESP=Tipo documento;
+                                                              FRA=Type document;
+                                                              NLD=Documenttype;
+                                                              NOR=Dokument Type;
+                                                              SVE=Document Typ];
+                                                   OptionCaptionML=[DAN=Gruppe,Dokument,Alle;
+                                                                    DEU=E-Mail-Vorlagengruppe,E-Mail-Vorlage,Alle;
+                                                                    ENU=E-Mail Template Group,E-Mail Template,All;
+                                                                    ESP=Grupo plantilla correo electr¢nico,Plantilla correo electr¢nico,Todos;
+                                                                    FRA=Groupe modäle e-mail,Modäle e-mail,Tous;
+                                                                    NLD=E-mailsjabloongroep,E-mailsjabloon,Alle;
+                                                                    NOR=E-post mal gruppe,E-post mal,Alle;
+                                                                    SVE=E-Post mallgrupp,E-Post mall,Alla];
+                                                   OptionString=E-Mail Template Group,E-Mail Template,All }
+    { 4   ;   ;Document Code       ;Code20        ;TableRelation=IF (Document Type=CONST(E-Mail Template Group)) "CDO Document Group"
+                                                                 ELSE IF (Document Type=CONST(E-Mail Template)) "CDO E-Mail Template Header";
+                                                   CaptionML=[DAN=Dokumentkode;
+                                                              DEU=Dokumentencode;
+                                                              ENU=Document Code;
+                                                              ESP=C¢digo documento;
+                                                              FRA=Code document;
+                                                              NLD=Documentcode;
+                                                              NOR=Dokument kode;
+                                                              SVE=Dokument kod] }
+    { 5   ;   ;Recipient Type      ;Option        ;CaptionML=[DAN=Modtager type;
+                                                              DEU=EmpfÑngerart;
+                                                              ENU=Recipient Type;
+                                                              ESP=Tipo destinatario;
+                                                              FRA=Type destinataire;
+                                                              NLD=Ontvangertype;
+                                                              NOR=Mottaker type;
+                                                              SVE=Mottagartyp];
+                                                   OptionCaptionML=[DAN=To,Cc,Bcc;
+                                                                    DEU=An,Cc,Bcc;
+                                                                    ENU=To,Cc,Bcc;
+                                                                    ESP=Para,Cc,Bcc;
+                                                                    FRA=∑,CC,BCC;
+                                                                    NLD=Aan,Cc,Bcc;
+                                                                    NOR=Til,Cc,Bcc;
+                                                                    SVE=Till,Cc,Bcc];
+                                                   OptionString=To,Cc,Bcc }
+    { 6   ;   ;E-Mail Type         ;Option        ;OnValidate=BEGIN
+                                                                CASE "E-Mail Type" OF
+                                                                  "E-Mail Type"::Contact:
+                                                                    "E-Mail" := '';
+                                                                  "E-Mail Type"::"E-Mail address":
+                                                                    VALIDATE("Contact No.",'');
+                                                                END;
+                                                              END;
+
+                                                   CaptionML=[DAN=Email type;
+                                                              DEU=E-Mail-Typ;
+                                                              ENU=E-Mail Type;
+                                                              ESP=Tipo correo electr¢nico;
+                                                              FRA=Type e-mail;
+                                                              NLD=E-mailtype;
+                                                              NOR=E-post type;
+                                                              SVE=E-Post Typ];
+                                                   OptionCaptionML=[DAN=Kontakt,E-Mail adresse;
+                                                                    DEU=Kontakt,E-Mail-Adresse;
+                                                                    ENU=Contact,E-Mail Address;
+                                                                    ESP=Contacto,Direcci¢n correo electr¢nico;
+                                                                    FRA=Contact,Adresse e-mail;
+                                                                    NLD=Contact,E-mailadres;
+                                                                    NOR=Kontakt, E-post;
+                                                                    SVE=Kontakt,E-Postadress];
+                                                   OptionString=Contact,E-Mail address }
+    { 7   ;   ;Contact No.         ;Code20        ;TableRelation=IF (Contact Company No.=FILTER(<>'')) Contact WHERE (Company No.=FIELD(Contact Company No.))
+                                                                 ELSE IF (Contact Company No.=CONST()) Contact;
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Contact Name","Contact E-Mail");
+                                                              END;
+
+                                                   CaptionML=[DAN=Kontaktnr.;
+                                                              DEU=Kontaktnr.;
+                                                              ENU=Contact No.;
+                                                              ESP=Nß contacto;
+                                                              FRA=N¯ contact;
+                                                              NLD=Contactnr.;
+                                                              NOR=Kontakt Nr.;
+                                                              SVE=Kontakt Nr.] }
+    { 8   ;   ;Contact Name        ;Text100       ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Contact.Name WHERE (No.=FIELD(Contact No.)));
+                                                   CaptionML=[DAN=Kontaktnavn;
+                                                              DEU=Kontaktname;
+                                                              ENU=Contact Name;
+                                                              ESP=Nombre contacto;
+                                                              FRA=Nom contact;
+                                                              NLD=Contactnaam;
+                                                              NOR=Kontakt Navn;
+                                                              SVE=Kontakt namn];
+                                                   Editable=No }
+    { 9   ;   ;Contact Company No. ;Code20        ;TableRelation=Contact;
+                                                   CaptionML=[DAN=Kontaktfirmanr.;
+                                                              DEU=Kontakt Unternehmensnr.;
+                                                              ENU=Contact Company No.;
+                                                              ESP=Nß empresa contacto;
+                                                              FRA=N¯ contact sociÇtÇ;
+                                                              NLD=Contact bedrijfsnr.;
+                                                              NOR=Kontakt Selskapsnr.;
+                                                              SVE=Kontakt fîretagsnr.] }
+    { 10  ;   ;E-Mail              ;Text250       ;OnValidate=VAR
+                                                                EMailManagement@1000 : Codeunit 6175276;
+                                                              BEGIN
+                                                                "E-Mail" := DELCHR("E-Mail",'<>');
+                                                                EMailManagement.CheckValidEmailAddress("E-Mail");
+                                                              END;
+
+                                                   ExtendedDatatype=E-Mail;
+                                                   CaptionML=[DAN=Email;
+                                                              DEU=E-Mail;
+                                                              ENU=E-Mail;
+                                                              ESP=Correo electr¢nico;
+                                                              FRA=&E-mail;
+                                                              NLD=E-mail;
+                                                              NOR=E-post;
+                                                              SVE=E-Post] }
+    { 11  ;   ;Entry No.           ;Integer       ;AutoIncrement=Yes;
+                                                   CaptionML=[DAN=Lõbenr.;
+                                                              DEU=Eintrag Nr.;
+                                                              ENU=Entry No.;
+                                                              ESP=Nß mov.;
+                                                              FRA=N¯ Çcriture;
+                                                              NLD=Volgnr.;
+                                                              NOR=Lõpenr.;
+                                                              SVE=Transaktionsnr.] }
+    { 15  ;   ;Contact E-Mail      ;Text80        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Contact.E-Mail WHERE (No.=FIELD(Contact No.)));
+                                                   ExtendedDatatype=E-Mail;
+                                                   CaptionML=[DAN=Kontakt email;
+                                                              DEU=Kontakt E-Mail;
+                                                              ENU=Contact E-Mail;
+                                                              ESP=Correo electr¢nico contacto;
+                                                              FRA=E-mail contact;
+                                                              NLD=Contact e-mail;
+                                                              NOR=Kontakt E-post;
+                                                              SVE=Kontakt E-post];
+                                                   Editable=No }
+    { 20  ;   ;Do not Attach Open Documents;Boolean;
+                                                   CaptionML=[DAN=Vedhëft ikke èbne dokumenter;
+                                                              DEU=Bitte hÑngen Sie keine offenen Posten an;
+                                                              ENU=Do not Attach Open Documents;
+                                                              ESP=No adjuntar documentos abiertos;
+                                                              FRA=Ne pas joindre les document ouverts;
+                                                              NLD=Voeg geen open documenten toe;
+                                                              NOR=Ikke legg ved Üpne dokumenter;
+                                                              SVE=Bifoga inte Open Documents] }
+  }
+  KEYS
+  {
+    {    ;Entry No.                               ;Clustered=Yes }
+    {    ;Table,No.,Document Type,Document Code,Recipient Type,E-Mail Type,Contact No.,E-Mail }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    [External]
+    PROCEDURE SetContactCompanyNo@1160040002();
+    VAR
+      Cont@1160040000 : Record 5050;
+      ContBusinessRel@1160040001 : Record 5054;
+    BEGIN
+      CASE Table OF
+        Table::Customer:
+          BEGIN
+            ContBusinessRel.SETRANGE("Link to Table",ContBusinessRel."Link to Table"::Customer);
+            ContBusinessRel.SETRANGE("No.","No.");
+            IF ContBusinessRel.FINDFIRST THEN
+              "Contact Company No." := ContBusinessRel."Contact No.";
+          END;
+        Table::Vendor:
+          BEGIN
+            ContBusinessRel.SETRANGE("Link to Table",ContBusinessRel."Link to Table"::Vendor);
+            ContBusinessRel.SETRANGE("No.","No.");
+            IF ContBusinessRel.FINDFIRST THEN
+              "Contact Company No." := ContBusinessRel."Contact No.";
+          END;
+        Table::Contact:
+          BEGIN
+            IF Cont.GET("No.") THEN
+              "Contact Company No." := Cont."Company No.";
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetEMailAddress@1160040005() : Text[80];
+    BEGIN
+      CASE "E-Mail Type" OF
+        "E-Mail Type"::Contact:
+          BEGIN
+            CALCFIELDS("Contact E-Mail");
+            EXIT("Contact E-Mail");
+          END;
+        "E-Mail Type"::"E-Mail address":
+          EXIT("E-Mail");
+      END;
+    END;
+
+    [External]
+    PROCEDURE ReportID@1160040000() : Integer;
+    VAR
+      EMailTemplateHeader@1160040000 : Record 6175283;
+    BEGIN
+      IF "Document Type" = "Document Type"::"E-Mail Template" THEN
+        IF EMailTemplateHeader.GET("Document Code") THEN
+          EXIT(EMailTemplateHeader."Report-ID");
+    END;
+
+    [External]
+    PROCEDURE ReportName@1160040001() : Text;
+    VAR
+      AllObj@1160040000 : Record 2000000038;
+    BEGIN
+      IF AllObj.GET(AllObj."Object Type"::Report,ReportID) THEN
+        EXIT(AllObj."Object Name");
+    END;
+
+    [External]
+    PROCEDURE GetRecipientTemplate@1160040003();
+    VAR
+      EMailRecipient@1160040000 : Record 6175272;
+      EMailRecipientTemplate@1160040001 : Record 6175290;
+    BEGIN
+      IF (GETFILTER(Table) = '') OR (GETFILTER("No.") = '') THEN
+        EXIT;
+      COPYFILTER(Table,EMailRecipientTemplate.Table);
+      IF EMailRecipientTemplate.FINDSET THEN
+        REPEAT
+          EMailRecipient.TRANSFERFIELDS(EMailRecipientTemplate);
+          EMailRecipient."No." := GETFILTER("No.");
+          EMailRecipient."Entry No." := 0;
+          EMailRecipient.SETRANGE(Table,EMailRecipient.Table);
+          EMailRecipient.SETRANGE("No.",EMailRecipient."No.");
+          EMailRecipient.SETRANGE("Document Type",EMailRecipient."Document Type");
+          EMailRecipient.SETRANGE("Document Code",EMailRecipient."Document Code");
+          EMailRecipient.SETRANGE("Recipient Type",EMailRecipient."Recipient Type");
+          EMailRecipient.SETRANGE("E-Mail Type",EMailRecipient."E-Mail Type");
+          IF EMailRecipient.ISEMPTY THEN BEGIN
+            EMailRecipient.SetContactCompanyNo;
+            EMailRecipient.INSERT;
+          END;
+        UNTIL EMailRecipientTemplate.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE DeleteTemplateRecipients@1160040004();
+    VAR
+      EMailRecipient@1160040001 : Record 6175272;
+      EMailRecipientTemplate@1160040000 : Record 6175290;
+    BEGIN
+      COPYFILTER(Table,EMailRecipientTemplate.Table);
+      IF EMailRecipientTemplate.FINDSET THEN
+        REPEAT
+          EMailRecipient.TRANSFERFIELDS(EMailRecipientTemplate);
+          EMailRecipient."No." := GETFILTER("No.");
+          EMailRecipient.SETRANGE(Table,EMailRecipient.Table);
+          EMailRecipient.SETRANGE("No.",EMailRecipient."No.");
+          EMailRecipient.SETRANGE("Document Type",EMailRecipient."Document Type");
+          EMailRecipient.SETRANGE("Document Code",EMailRecipient."Document Code");
+          EMailRecipient.SETRANGE("Recipient Type",EMailRecipient."Recipient Type");
+          EMailRecipient.SETRANGE("E-Mail Type",EMailRecipient."E-Mail Type");
+          EMailRecipient.SETRANGE("Contact No.",'');
+          EMailRecipient.SETRANGE("E-Mail",'');
+          EMailRecipient.DELETEALL;
+        UNTIL EMailRecipientTemplate.NEXT = 0;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

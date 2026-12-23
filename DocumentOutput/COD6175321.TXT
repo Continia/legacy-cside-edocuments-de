@@ -1,0 +1,53 @@
+OBJECT Codeunit 6175321 CDO Usage Management
+{
+  OBJECT-PROPERTIES
+  {
+    Date=09-05-23;
+    Time=14:00:00;
+    Version List=CDOW17.00.00.8.01;
+  }
+  PROPERTIES
+  {
+    SingleInstance=Yes;
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      LastUpload@1000 : DateTime;
+
+    PROCEDURE LogUsage@1(BillingInfo1@1004 : Code[20];Quantity@1003 : Integer;UsageDescription@1002 : Text[250];RecordID@1001 : RecordID);
+    VAR
+      ContiniaCore@1000 : Codeunit 6192833;
+      DOCoreEventHandler@1006 : Codeunit 6175317;
+    BEGIN
+      COMMIT;
+      IF GUIALLOWED THEN
+        ContiniaCore.IsAppActiveOrAskToActivate(DOCoreEventHandler.GetProductCode, TRUE, TRUE);
+
+      ContiniaCore.LogUsageExtended(DOCoreEventHandler.GetProductCode, 'ESSENTIAL', 1, UsageDescription, RecordID, BillingInfo1, COPYSTR(FORMAT(RecordID),1,80), '', COMPANYNAME);
+
+      IF UploadUsageNow THEN
+        ContiniaCore.UploadUsageAsync();
+    END;
+
+    PROCEDURE UploadUsageNow@2() ReturnValue : Boolean;
+    BEGIN
+      IF LastUpload = 0DT THEN // Run first Time
+        ReturnValue := TRUE
+      ELSE
+        IF CURRENTDATETIME < LastUpload + (60 * 60000) THEN // Run every hour
+          EXIT(FALSE)
+        ELSE
+          ReturnValue := TRUE;
+
+      LastUpload := CURRENTDATETIME;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

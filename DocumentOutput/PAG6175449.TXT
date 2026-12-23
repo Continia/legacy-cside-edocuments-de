@@ -1,0 +1,273 @@
+OBJECT Page 6175449 CDO Customer Calendar
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-09-24;
+    Time=10:28:12;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Kundekalender;
+               DEU=Debitorenkalender;
+               ENU=Customer Calendar;
+               ESP=Calendario cliente;
+               FRA=Calendrier client;
+               NLD=Klantenkalender];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6175328;
+    PageType=List;
+    SourceTableTemporary=Yes;
+    OnAfterGetRecord=BEGIN
+                       IF Date < WORKDATE THEN
+                         TextStyle := 'Subordinate'
+                       ELSE
+                         TextStyle := '';
+
+                       Nonworking := CalendarMgt.CheckDateStatus(GetBaseCalendar(GlobalCustomer."No."),Date,Description);
+                       IF Nonworking THEN
+                         TextStyle := 'Attention';
+                     END;
+
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Date;
+                StyleExpr=TextStyle }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr=Day;
+                StyleExpr=TextStyle }
+
+    { 4   ;2   ;Field     ;
+                CaptionML=[DAN=Beskrivelse;
+                           DEU=Beschreibung;
+                           ENU=Description;
+                           ESP=Descripci¢n;
+                           FRA=Description;
+                           NLD=Omschrijving;
+                           NOR=Beskrivelse];
+                SourceExpr=Description;
+                StyleExpr=TextStyle }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr=Period }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr="Statements Sent";
+                Editable=FALSE;
+                StyleExpr=TextStyle;
+                OnLookup=BEGIN
+                           LookupStatementsSent(GlobalCustomer."No.");
+                         END;
+                          }
+
+    { 5   ;2   ;Field     ;
+                Name=Days;
+                CaptionML=[DAN=Dage;
+                           DEU=Tage;
+                           ENU=Days;
+                           ESP=Dias;
+                           FRA=Journ‚es;
+                           NLD=Dagen;
+                           NOR=Dager;
+                           SVE=Dagar];
+                SourceExpr=NoOfDays() }
+
+  }
+  CODE
+  {
+    VAR
+      GlobalCustomer@1004 : Record 18;
+      CalendarMgt@1002 : Codeunit 7600;
+      Nonworking@1000 : Boolean INDATASET;
+      Description@1001 : Text INDATASET;
+      TextStyle@1003 : Text;
+
+    PROCEDURE SetCustomer@2(Customer@1000 : Record 18);
+    VAR
+      DOCustomerSetting@1003 : Record 6175286;
+      AutomaticDocument@1004 : Record 6175325;
+      CustLedgerEntry@1001 : Record 21;
+      StartDate@1002 : Date;
+      Void@1005 : Boolean;
+    BEGIN
+      GlobalCustomer := Customer;
+
+      CustLedgerEntry.SETCURRENTKEY("Customer No.");
+      CustLedgerEntry.SETRANGE("Customer No.",Customer."No.");
+      CustLedgerEntry.SETRANGE("Posting Date",CALCDATE('<-3M>',WORKDATE),WORKDATE);
+      IF CustLedgerEntry.FINDFIRST THEN
+        StartDate := CustLedgerEntry."Posting Date"
+      ELSE
+        StartDate := WORKDATE;
+
+      //StartDate := TODAY;
+
+      DOCustomerSetting.GET(Customer."No.");
+      IF DOCustomerSetting."Automatic Documents" <> '' THEN
+        IF AutomaticDocument.GET(DOCustomerSetting."Automatic Documents") THEN BEGIN
+          AutomaticDocument.TESTFIELD("Automatic Period Statement");
+          CreateCalendar(StartDate,AutomaticDocument."Automatic Period Statement",GetBaseCalendar(Customer."No."));
+        END;
+
+      CreateCalendarFromHistory(Customer."No.");
+
+      Date := WORKDATE;
+      Void := FIND('=<>');
+    END;
+
+    LOCAL PROCEDURE CreateCalendar@1(StartDate@1001 : Date;PeriodStatementCode@1004 : Code[10];BaseCalendarCode@1003 : Code[10]);
+    VAR
+      AutomaticPeriodStatement@1005 : Record 6175326;
+      OriginalDate@1000 : Date;
+      DateFormula@1002 : DateFormula;
+    BEGIN
+      IF PeriodStatementCode = '' THEN
+        EXIT;
+      AutomaticPeriodStatement.GET(PeriodStatementCode);
+      RESET();
+      DELETEALL();
+      Date := StartDate;
+      //INSERT;
+
+      OriginalDate := Date;
+      REPEAT
+        IF FORMAT(AutomaticPeriodStatement."Period Date Formula") <> '' THEN
+          //Date := CALCDATE(AutomaticPeriodStatement."Period Date Formula",OriginalDate)
+          Date := AutomaticPeriodStatement.NextSendingDate(Date)
+        ELSE
+          Date := AutomaticPeriodStatement.NextSendingDate(Date);
+
+        OriginalDate := Date;
+        Nonworking := CalendarMgt.CheckDateStatus(BaseCalendarCode,Date,Description);
+
+        Period := AutomaticPeriodStatement.GetPeriodDescription(Date);
+
+      //  IF (SpecificDay = SpecificDay::Workday) AND Nonworking THEN
+      //    REPEAT
+      //      Date += 1;
+      //      Nonworking := CalendarMgt.CheckDateStatus(BaseCalendarCode,Date,Description);
+      //    UNTIL NOT Nonworking;
+      //
+      //  IF (SpecificDay = SpecificDay::Monday) AND Nonworking THEN
+      //    REPEAT
+      //      Date += 1;
+      //      Nonworking := CalendarMgt.CheckDateStatus(BaseCalendarCode,Date,Description);
+      //    UNTIL NOT Nonworking;
+
+        INSERT;
+      UNTIL Date > CALCDATE('<+1Y>',StartDate);
+    END;
+
+    LOCAL PROCEDURE CreateCalendarFromHistory@3(CustomerNo@1004 : Code[20]);
+    VAR
+      EMailTemplateHeaderTemp@1002 : TEMPORARY Record 6175283;
+      EMailLog@1001 : Record 6175273;
+    BEGIN
+      GetStatementTemplates(EMailTemplateHeaderTemp);
+
+      EMailLog.SETCURRENTKEY("Table No.","Primary Key Field 1 Value","Primary Key Field 2 Value");
+
+      IF EMailTemplateHeaderTemp.FINDSET() THEN
+        REPEAT
+          EMailLog.SETRANGE("E-Mail Template Code",EMailTemplateHeaderTemp.Code);
+          EMailLog.SETRANGE("Table No.",DATABASE::Customer);
+          EMailLog.SETRANGE("Primary Key Field 1 Value",CustomerNo);
+
+          IF EMailLog.FINDSET() THEN BEGIN
+            INIT;
+            Date := DT2DATE(EMailLog."Date Time");
+            REPEAT
+              IF Date <> DT2DATE(EMailLog."Date Time") THEN BEGIN
+                IF NOT INSERT THEN
+                  MODIFY;
+                Date := DT2DATE(EMailLog."Date Time");
+                "Statements Sent" := 1;
+              END ELSE
+                "Statements Sent" += 1;
+            UNTIL EMailLog.NEXT = 0;
+            IF NOT INSERT THEN
+              MODIFY;
+          END;
+        UNTIL EMailTemplateHeaderTemp.NEXT() = 0;
+    END;
+
+    LOCAL PROCEDURE LookupStatementsSent@7(CustomerNo@1002 : Code[20]);
+    VAR
+      EMailTemplateHeaderTemp@1001 : TEMPORARY Record 6175283;
+      EMailLog@1000 : Record 6175273;
+    BEGIN
+      GetStatementTemplates(EMailTemplateHeaderTemp);
+
+      EMailLog.SETCURRENTKEY("Table No.","Primary Key Field 1 Value","Primary Key Field 2 Value");
+
+      IF EMailTemplateHeaderTemp.FINDSET() THEN BEGIN
+        REPEAT
+          EMailLog.SETRANGE("E-Mail Template Code",EMailTemplateHeaderTemp.Code);
+          EMailLog.SETRANGE("Table No.",DATABASE::Customer);
+          EMailLog.SETRANGE("Primary Key Field 1 Value",CustomerNo);
+          EMailLog.SETRANGE("Date Time",CREATEDATETIME(Date,0T),CREATEDATETIME(Date,235959.999T));
+      //    IF EMailLog.FINDSET() THEN
+      //      REPEAT
+      //        EMailLog.MARK(TRUE);
+      //      UNTIL EMailLog.NEXT() = 0;
+        UNTIL EMailTemplateHeaderTemp.NEXT() = 0;
+
+        // EMailLog.MARKEDONLY();
+        PAGE.RUN(0,EMailLog);
+      END;
+    END;
+
+    LOCAL PROCEDURE GetStatementTemplates@8(VAR EMailTemplateHeader@1001 : TEMPORARY Record 6175283);
+    VAR
+      SendCustomerStatement@1000 : Record 6175285;
+      Void@1002 : Boolean;
+    BEGIN
+      IF NOT EMailTemplateHeader.ISTEMPORARY THEN
+        ERROR('EMailTemplateHeader must be temporary.');
+      SendCustomerStatement.SETCURRENTKEY("E-Mail Template Code");
+      SendCustomerStatement.SETFILTER("E-Mail Template Code",'<>%1','');
+      IF SendCustomerStatement.FINDSET() THEN
+        REPEAT
+          EMailTemplateHeader.Code := SendCustomerStatement."E-Mail Template Code";
+          Void := EMailTemplateHeader.INSERT;
+        UNTIL SendCustomerStatement.NEXT() = 0;
+    END;
+
+    LOCAL PROCEDURE NoOfDays@4() : Integer;
+    VAR
+      CalendarLine@1000 : TEMPORARY Record 6175328;
+    BEGIN
+      CalendarLine.COPY(Rec,TRUE);
+      IF CalendarLine.NEXT = 1 THEN
+        EXIT(CalendarLine.Date - Date);
+    END;
+
+    LOCAL PROCEDURE GetBaseCalendar@5(CustomerNo@1002 : Code[20]) : Code[10];
+    VAR
+      Customer@1001 : Record 18;
+      CompanyInfo@1000 : Record 79;
+    BEGIN
+      IF Customer.GET(CustomerNo) THEN
+        IF Customer."Base Calendar Code" <> '' THEN
+          EXIT(Customer."Base Calendar Code");
+      IF CompanyInfo.GET() THEN
+        EXIT(CompanyInfo."Base Calendar Code");
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

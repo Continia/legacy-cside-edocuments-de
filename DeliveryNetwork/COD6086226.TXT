@@ -1,0 +1,147 @@
+OBJECT Codeunit 6086226 CTS-CDN Create Roles
+{
+  OBJECT-PROPERTIES
+  {
+    Date=11-08-25;
+    Time=01:00:00;
+    Version List=DNW13.70.00.25.05;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+            // Run from DO or DC
+            IF AppMgt.IsInstalledAsAnApp THEN
+              EXIT;
+
+            CreateCDNPermission;
+          END;
+
+  }
+  CODE
+  {
+    VAR
+      ObjType@1002 : 'Table Data,Table,Form,Report,,Codeunit,XMLport,MenuSuite,Page,,System';
+      Perm@1001 : ' ,Yes,Indirect';
+      AppMgt@1000 : Codeunit 6192846;
+
+    PROCEDURE CreateCDNPermission@1160040004();
+    VAR
+      RoleID@1160040000 : Code[20];
+    BEGIN
+      RoleID := GetCDNPermissionSetName;
+
+      CreateUserRole(RoleID,'Continia Delivery Network');
+
+      CreatePermission(RoleID,ObjType::"Table Data",6086220,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086221,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086222,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086223,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086224,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086225,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086226,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086227,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086228,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086229,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086230,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086231,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086232,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086233,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086234,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086235,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086236,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086237,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6086240,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6252181,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6252182,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+      CreatePermission(RoleID,ObjType::"Table Data",6252183,Perm::Yes,Perm::Yes,Perm::Yes,Perm::Yes,Perm::" ");
+    END;
+
+    PROCEDURE CreatePermission@1160040006(RoleID@161024018 : Code[20];Type@161024013 : 'Table Data,Table,Form,Report,,Codeunit,XMLport,MenuSuite,Page,,System';ObjectID@161024012 : Integer;ReadPermission@161024014 : ' ,Yes,Indirect';InsertPermission@161024015 : ' ,Yes,Indirect';ModifyPermission@161024016 : ' ,Yes,Indirect';DeletePermission@161024017 : ' ,Yes,Indirect';ExecutePermission@1160040000 : ' ,Yes,Indirect');
+    VAR
+      AllObj@161024019 : Record 2000000038;
+      Permission@161024021 : Record 2000000005;
+      SkipUpdate@1160040001 : Boolean;
+    BEGIN
+      CASE TRUE OF
+        ObjectID = 0:;
+
+        Type = Type::"Table Data":
+          IF NOT AllObj.GET(Type::Table,ObjectID) THEN
+            EXIT;
+
+        ELSE
+          IF NOT AllObj.GET(Type,ObjectID) THEN
+            EXIT;
+      END;
+
+      IF NOT Permission.GET(RoleID,Type,ObjectID) THEN BEGIN
+        Permission."Role ID" := RoleID;
+        Permission."Object Type" := Type;
+        Permission."Object ID" := ObjectID;
+
+        Permission."Read Permission" := Permission."Read Permission"::" ";
+        Permission."Insert Permission" := Permission."Insert Permission"::" ";
+        Permission."Modify Permission" := Permission."Modify Permission"::" ";
+        Permission."Delete Permission" := Permission."Delete Permission"::" ";
+        Permission."Execute Permission" := Permission."Execute Permission"::" ";
+
+        Permission.INSERT;
+      END ELSE
+        IF (Permission."Read Permission" = ReadPermission) AND
+           (Permission."Insert Permission" = InsertPermission) AND
+           (Permission."Modify Permission" = ModifyPermission) AND
+           (Permission."Delete Permission" = DeletePermission) AND
+           (Permission."Execute Permission" = ExecutePermission)
+         THEN
+           EXIT;
+
+      IF ShouldUpdatePerm(Permission."Read Permission",ReadPermission) THEN
+        Permission."Read Permission" := ReadPermission;
+      IF ShouldUpdatePerm(Permission."Insert Permission",InsertPermission) THEN
+        Permission."Insert Permission" := InsertPermission;
+      IF ShouldUpdatePerm(Permission."Modify Permission",ModifyPermission) THEN
+        Permission."Modify Permission" := ModifyPermission;
+      IF ShouldUpdatePerm(Permission."Delete Permission",DeletePermission) THEN
+        Permission."Delete Permission" := DeletePermission;
+      IF ShouldUpdatePerm(Permission."Execute Permission",ExecutePermission) THEN
+        Permission."Execute Permission" := ExecutePermission;
+
+      Permission.MODIFY;
+    END;
+
+    PROCEDURE CreateUserRole@1160040001(RoleID@1160040000 : Code[20];RoleName@1160040002 : Text[1024]);
+    VAR
+      UserRole@1160040001 : Record 2000000004;
+    BEGIN
+      IF NOT UserRole.GET(RoleID) THEN BEGIN
+        UserRole."Role ID" := RoleID;
+        UserRole.INSERT;
+      END;
+
+      IF UserRole.Name = '' THEN BEGIN
+        UserRole.Name := COPYSTR(RoleName,1,MAXSTRLEN(UserRole.Name));
+        UserRole.MODIFY;
+      END;
+    END;
+
+    LOCAL PROCEDURE ShouldUpdatePerm@20(ExistingPermission@1001 : ' ,Yes,Indirect';NewPermission@1000 : ' ,Yes,Indirect') : Boolean;
+    BEGIN
+      IF (ExistingPermission = ExistingPermission::" ") AND (NewPermission > NewPermission::" ") THEN
+        EXIT(TRUE);
+
+      IF (ExistingPermission = ExistingPermission::Indirect) AND (NewPermission = NewPermission::Yes) THEN
+        EXIT(TRUE);
+
+      EXIT(FALSE);
+    END;
+
+    PROCEDURE GetCDNPermissionSetName@1() : Code[20];
+    BEGIN
+      EXIT('CTS-CDN');
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

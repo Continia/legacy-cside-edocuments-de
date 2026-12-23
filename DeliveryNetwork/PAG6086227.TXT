@@ -1,0 +1,160 @@
+OBJECT Page 6086227 CTS-CDN Regist. Profile List
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-12-21;
+    Time=01:00:00;
+    Version List=DNW17.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Registrerede netv‘rksprofiler;
+               DEU=Registrierte Netzwerkprofile;
+               ENU=Registered Network Profiles;
+               ESP=Perfiles de red registrados;
+               FIN=Rekister”ity verkkoprofiili;
+               FRA=Profils r‚seau enregistr‚s;
+               NLD=Geregistreerde netwerkprofielen;
+               NOR=Registrerte nettverksprofiler;
+               PLK=Zarejestrowane profile sieciowe;
+               SVE=Registrerade n„tverksprofiler;
+               PTG=Perfis de rede registados];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6086227;
+    DelayedInsert=Yes;
+    PageType=ListPart;
+    SourceTableTemporary=Yes;
+    ShowFilter=No;
+    OnInsertRecord=VAR
+                     NetworkProfileGroup@6085573 : Record 6086223;
+                   BEGIN
+                   END;
+
+  }
+  CONTROLS
+  {
+    { 6085573;0;Container ;
+                ContainerType=ContentArea }
+
+    { 6085574;1;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 6085578;2;Field     ;
+                ToolTipML=[DAN=Angiver typen af den registrerede profil.;
+                           DEU=Gibt die Art des registrierten Profils an.;
+                           ENU=Specifies the type of the registered profile.;
+                           ESP=Especifica el tipo de perfil registrado.;
+                           FIN=M„„ritt„„ rekister”idyn profiilin tyypin.;
+                           FRA=Sp‚cifie le type du profil enregistr‚.;
+                           NLD=Specificeert het type van het geregistreerde profiel.;
+                           NOR=Angir typen av den registrerte profil.;
+                           PLK=Okre˜la typ zarejestrowanego profilu.;
+                           SVE=Anger typen av den registrerade profilen.;
+                           PTG=Especifica o tipo do perfil registado.];
+                SourceExpr=Type;
+                OnValidate=BEGIN
+                             Code := '';
+                           END;
+                            }
+
+    { 6085579;2;Field     ;
+                ToolTipML=[DAN=Angiver koden for den registrerede profil.;
+                           DEU=Gibt den Code des registrierten Profils an.;
+                           ENU=Specifies the code of the registered profile.;
+                           ESP=Especifica el c¢digo del perfil registrado.;
+                           FIN=M„„ritt„„ rekister”idyn profiilin koodin.;
+                           FRA=Sp‚cifie le code du profil enregistr‚.;
+                           NLD=Specificeert de code van het geregistreerde profiel.;
+                           NOR=Angir koden for den registrerte profil.;
+                           PLK=Okre˜la kod zarejestrowanego profilu.;
+                           SVE=Anger koden f”r den registrerade profilen.;
+                           PTG=Especifica o c¢digo do perfil registado.];
+                SourceExpr=Code;
+                Visible=FALSE }
+
+    { 6085583;2;Field     ;
+                ToolTipML=[DAN=Beskrivelsen af netv‘rksprofilen.;
+                           DEU=Die Beschreibung des Netzwerkprofils.;
+                           ENU=The description of the network profile.;
+                           ESP=La descripci¢n del perfil de red.;
+                           FIN=Verkkoprofiilin kuvaus.;
+                           FRA=La description du profil r‚seau.;
+                           NLD=De beschrijving van het netwerkprofiel.;
+                           NOR=Beskrivelsen av nettverksprofilen.;
+                           PLK=Opis profilu sieci.;
+                           SVE=Beskrivningen av n„tverksprofilen.;
+                           PTG=A descri‡Æo do perfil de rede.];
+                SourceExpr=Description }
+
+    { 6085575;2;Field     ;
+                ToolTipML=[DAN=Angiver den Document Capture kategori, hvor netv‘rksdokumenter importeres til.;
+                           DEU=Gibt die Belegkategorie in Document Capture an, in welche Netzwerkdokumente importiert werden.;
+                           ENU=Specifies the document category in Document Capture, where network documents are imported to.;
+                           ESP=Especifica la categor¡a de documento en Document Capture, donde se importan los documentos de red.;
+                           FIN=M„„ritt„„ asiakirjaluokan Document Capturessa, johon verkkoasiakirjat tuodaan.;
+                           FRA=Sp‚cifie la cat‚gorie de document dans Document Capture, dans laquelle les documents r‚seau sont import‚s.;
+                           NLD=Specificeert de Document Categorie in Document Capture, waarnaar netwerkdocumenten worden ge‹mporteerd.;
+                           NOR=Angir dokumentkategorien i Document Capture, hvor nettverksdokumenter importeres til.;
+                           PLK=Okre˜la kategori© dokumentu w Document Capture, do kt¢rej s¥ importowane dokumenty sieciowe.;
+                           SVE=Anger dokumentkategorin i Document Capture, d„r n„tverksdokument importeras till.;
+                           PTG=Especifica a categoria do documento no Document Capture, para onde os documentos de rede sÆo importados.];
+                SourceExpr="Document Category" }
+
+    { 6086200;2;Field     ;
+                SourceExpr="Profile Direction" }
+
+  }
+  CODE
+  {
+    VAR
+      Description@6085573 : Text;
+      ProfileAlreadyInGrpError@6085574 : TextConst 'DAN=Profil %1 er allerede en del af netv‘rksprofilgruppen %2.;DEU=Profil %1 ist bereits Teil der Netzwerkprofilgruppe %2.;ENU=Profile %1 is already part of Network Profile Group %2.;ESP=El perfil %1 ya forma parte del grupo de perfiles de red %2.;FIN=Profiili %1 on jo osa verkkoprofiiliryhm„„ %2.;FRA=Le profil %1 fait d‚j… partie du Groupe de profils r‚seau %2.;NLD=Profiel %1 maakt al deel uit van netwerkprofielgroep %2.;NOR=Profil %1 er allerede en del av Network Profile Group %2.;PLK=Profil %1 jest ju¾ cz©˜ci¥ grupy profilu sieciowego %2.;SVE=Profil %1 „r redan en del av n„tverksprofilgrupp %2.;PTG=O Perfil %1 j  faz parte do Grupo de Perfis de Rede %2.';
+
+    PROCEDURE ClearProfileSelections@6085576();
+    BEGIN
+      RESET;
+      DELETEALL;
+    END;
+
+    PROCEDURE SetProfileSelection@6085574(VAR CDNProfileSelParameter@6085573 : TEMPORARY Record 6086227);
+    VAR
+      Original@6085574 : TEMPORARY Record 6086227;
+    BEGIN
+      Original := CDNProfileSelParameter;
+
+      IF CDNProfileSelParameter.FINDSET THEN
+        REPEAT
+          INIT;
+          TRANSFERFIELDS(CDNProfileSelParameter,TRUE);
+          INSERT;
+        UNTIL CDNProfileSelParameter.NEXT = 0;
+
+      CurrPage.UPDATE(FALSE);
+
+      CDNProfileSelParameter := Original;
+    END;
+
+    PROCEDURE GetProfileSelection@6085575(VAR CDNProfileSelParameter@6085573 : TEMPORARY Record 6086227);
+    VAR
+      Original@6085574 : Record 6086227;
+    BEGIN
+      Original := CDNProfileSelParameter;
+
+      IF FINDSET THEN
+        REPEAT
+          CDNProfileSelParameter.INIT;
+          CDNProfileSelParameter.TRANSFERFIELDS(Rec,TRUE);
+          CDNProfileSelParameter.INSERT;
+        UNTIL NEXT = 0;
+
+      CDNProfileSelParameter := Original;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,1349 @@
+OBJECT Table 6175283 CDO E-Mail Template Header
+{
+  OBJECT-PROPERTIES
+  {
+    Date=09-07-24;
+    Time=14:00:00;
+    Version List=CDOW114.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnDelete=VAR
+               EMailTemplateLine@1160040000 : Record 6175284;
+               EMailTemplateAttachment@1000 : Record 6175274;
+               EMailTemplateMergeField@1160040001 : Record 6175275;
+               TemplateRecipientSetup@1002 : Record 6175315;
+               EMailTemplLineReport@1001 : Record 6175307;
+               EmailTemplateMergeTable@1003 : Record 6175317;
+               MergeTableLink@1004 : Record 6175318;
+               MergeTableField@1005 : Record 6175320;
+               MergeTableTopBottom@1006 : Record 6175321;
+               MergeMLText@1007 : Record 6175319;
+               HtmlTableStyle@1008 : Record 6175322;
+               HtmlTableStyleLine@1009 : Record 6175324;
+             BEGIN
+               EMailTemplateLine.SETRANGE("E-Mail Template Code",Code);
+               EMailTemplateLine.DELETEALL();
+
+               EMailTemplateAttachment.SETRANGE("E-Mail Template Code",Code);
+               EMailTemplateAttachment.DELETEALL();
+
+               EMailTemplateMergeField.SETRANGE("E-Mail Template Code",Code);
+               EMailTemplateMergeField.DELETEALL();
+
+               TemplateRecipientSetup.SETRANGE("E-Mail Template Code",Code);
+               TemplateRecipientSetup.DELETEALL();
+
+               EMailTemplLineReport.SETRANGE("E-Mail Template Code",Code);
+               EMailTemplLineReport.DELETEALL();
+
+               EmailTemplateMergeTable.SETRANGE("E-Mail Template Code",Code);
+               EmailTemplateMergeTable.DELETEALL();
+
+               MergeTableLink.SETRANGE("E-Mail Template Code",Code);
+               MergeTableLink.DELETEALL();
+
+               MergeTableField.SETRANGE("E-Mail Template Code",Code);
+               MergeTableField.DELETEALL();
+
+               MergeTableTopBottom.SETRANGE("E-Mail Template Code",Code);
+               MergeTableTopBottom.DELETEALL();
+
+               MergeMLText.SETRANGE("E-Mail Template Code",Code);
+               MergeMLText.DELETEALL();
+
+               HtmlTableStyle.SETRANGE(Type,HtmlTableStyle.Type::"E-Mail Template");
+               HtmlTableStyle.SETRANGE(Code,Code);
+               HtmlTableStyle.DELETEALL();
+
+               HtmlTableStyleLine.SETRANGE(Type,HtmlTableStyleLine.Type::"E-Mail Template");
+               HtmlTableStyleLine.SETRANGE(Code,Code);
+               HtmlTableStyleLine.DELETEALL();
+             END;
+
+    CaptionML=[DAN=Email skabelonhoved;
+               DEU=E-Mail Vorlagenzeile;
+               ENU=E-Mail Template Header;
+               ESP=Cabecera plantilla correo;
+               FRA=En-tàte modäle e-mail;
+               NLD=E-mailsjabloonkop;
+               NOR=E-post mal header;
+               SVE=E-post mallhuvud];
+    LookupPageID=Page6175271;
+    DrillDownPageID=Page6175271;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Code                ;Code20        ;CaptionML=[DAN=Kode;
+                                                              DEU=Code;
+                                                              ENU=Code;
+                                                              ESP=C¢digo;
+                                                              FRA=Code;
+                                                              NLD=Code;
+                                                              NOR=Kode;
+                                                              SVE=Kod];
+                                                   NotBlank=Yes }
+    { 3   ;   ;Template Variant Field No.;Integer ;TableRelation=Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                  Type=FILTER(Integer|Code|Boolean|Option),
+                                                                                  Len=FILTER(..20));
+                                                   OnValidate=BEGIN
+                                                                IF "Template Variant Field No." > 0 THEN
+                                                                  TESTFIELD("Dimension Code",'');
+                                                                UpdateTemplateLines;
+                                                                CALCFIELDS("Template Variant Field Caption");
+                                                              END;
+
+                                                   CaptionML=[DAN=Variant feltnr.;
+                                                              DEU=Variantenfeld Nr.;
+                                                              ENU=Variant Field No.;
+                                                              ESP=Variant Field No.;
+                                                              FRA=N¯ du champ dynamique.;
+                                                              NLD=Variant Veldnummer.;
+                                                              NOR=Variant felt nr.;
+                                                              SVE=VariantfÑltnr.];
+                                                   BlankZero=Yes }
+    { 4   ;   ;Dimension Code      ;Code20        ;TableRelation=Dimension;
+                                                   OnValidate=BEGIN
+                                                                IF "Dimension Code" <> '' THEN
+                                                                  TESTFIELD("Template Variant Field No.",0);
+                                                                UpdateTemplateLines;
+                                                              END;
+
+                                                   CaptionML=[DAN=Dimensionskode;
+                                                              DEU=Dimensionscode;
+                                                              ENU=Dimension Code;
+                                                              ESP=C¢digo dimensi¢n;
+                                                              FRA=Code axe analytique;
+                                                              NLD=Dimensiecode;
+                                                              NOR=Dimensjonskode;
+                                                              SVE=Dimensionskod] }
+    { 5   ;   ;Document Group      ;Code20        ;TableRelation="CDO Document Group";
+                                                   CaptionML=[DAN=Dokumentgruppe;
+                                                              DEU=E-Mail Vorlagengruppe;
+                                                              ENU=Document Group;
+                                                              ESP=Grupo documento;
+                                                              FRA=Groupe document;
+                                                              NLD=Documentgroep;
+                                                              NOR=Dokument gruppe;
+                                                              SVE=Dokument grupp] }
+    { 6   ;   ;Report-ID           ;Integer       ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Report));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("Report Name");
+                                                              END;
+
+                                                   CaptionML=[DAN=Rapport-ID;
+                                                              DEU=Berichts-ID;
+                                                              ENU=Report-ID;
+                                                              ESP=ID de informe;
+                                                              FRA=ID Çtat;
+                                                              NLD=Rapport ID;
+                                                              NOR=Rapport ID;
+                                                              SVE=Rapport-ID];
+                                                   BlankZero=Yes }
+    { 7   ;   ;Report Name         ;Text30        ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Report),
+                                                                                                             Object ID=FIELD(Report-ID)));
+                                                   CaptionML=[DAN=Rapportnavn;
+                                                              DEU=Berichtsname;
+                                                              ENU=Report Name;
+                                                              ESP=Nombre informe;
+                                                              FRA=Nom Çtat;
+                                                              NLD=Rapportnaam;
+                                                              NOR=Rapport Navn;
+                                                              SVE=Rapportnamn];
+                                                   Editable=No }
+    { 8   ;   ;Engine              ;Option        ;InitValue=Document Output Setup;
+                                                   OnValidate=BEGIN
+                                                                IF NOT (Engine IN[Engine::"Continia PDF"]) THEN
+                                                                  "Printer Name" := '';
+                                                              END;
+
+                                                   CaptionML=[DAN=Engine;
+                                                              DEU=Berichtsausgabe;
+                                                              ENU=Engine;
+                                                              ESP=Motor;
+                                                              FRA=Moteur;
+                                                              NLD=Engine;
+                                                              NOR=Motor;
+                                                              SVE=post];
+                                                   OptionCaptionML=[DAN=NAV-PDF,NAV-Excel,NAV-Word,,,,Document Output opsëtning,Continia PDF;
+                                                                    DEU=NAV-PDF,NAV-Excel,NAV-Word,,,,Document Output Einrichtung,Continia PDF;
+                                                                    ENU=NAV-PDF,NAV-Excel,NAV-Word,,,,Document Output Setup,Continia PDF;
+                                                                    ESP=NAV-PDF,NAV-Excel,NAV-Word,,,,Configuraci¢n Document Output,Continia PDF;
+                                                                    FRA=NAV-PDF,NAV-Excel,NAV-Word,,,,Configuration Document Output,Continia PDF;
+                                                                    NLD=NAV-PDF,NAV-Excel,NAV-Word,,,,Document Output Setup,Continia PDF;
+                                                                    NOR=NAV-PDF,NAV-Excel,NAV-Word,,,,Document Output Setup,Continia PDF;
+                                                                    SVE=NAV-PDF, NAV-Excel, NAV-Word,,, Dokument Output Setup, Continia PDF];
+                                                   OptionString=NAV-PDF,NAV-Excel,NAV-Word,,,,Document Output Setup,Continia PDF }
+    { 9   ;   ;Printer Name        ;Text250       ;TableRelation=Printer;
+                                                   ValidateTableRelation=No;
+                                                   TestTableRelation=No;
+                                                   CaptionML=[DAN=Printernavn;
+                                                              DEU=Druckername;
+                                                              ENU=Printer Name;
+                                                              ESP=Nombre impresora;
+                                                              FRA=Nom imprimante;
+                                                              NLD=Printernaam;
+                                                              NOR=Skriver navn;
+                                                              SVE=Skrivarnamn] }
+    { 10  ;   ;First Table in Report;Integer      ;TableRelation=AllObjWithCaption."Object ID" WHERE (Object Type=CONST(Table));
+                                                   OnValidate=BEGIN
+                                                                CALCFIELDS("First Table in Report Table N.");
+                                                              END;
+
+                                                   CaptionML=[DAN=Fõrste tabel i rapport;
+                                                              DEU=Erste Tabelle im Bericht;
+                                                              ENU=First Table in Report;
+                                                              ESP=Primera tabla en informe;
+                                                              FRA=Premiäre table Çtat;
+                                                              NLD=Eerste tabel in rapport;
+                                                              NOR=Fõrste tabell i rapport;
+                                                              SVE=Fîrsta tabell i rapport];
+                                                   BlankZero=Yes }
+    { 11  ;   ;First Table in Report Table N.;Text30;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(AllObjWithCaption."Object Name" WHERE (Object Type=CONST(Table),
+                                                                                                             Object ID=FIELD(First Table in Report)));
+                                                   CaptionML=[DAN=Til email adr. fra tabelnavn;
+                                                              DEU=An E-Mail-Verkn. Tabellenname;
+                                                              ENU=First Table in Report Name;
+                                                              ESP=Nombre primera tabla en informe;
+                                                              FRA=Nom premiäre table Çtat;
+                                                              NLD=Aan E-mail linktabelnaam;
+                                                              NOR=Fõrste tabell i rapport navn;
+                                                              SVE=Till E-Post lÑnk FÑlt Namn];
+                                                   Editable=No }
+    { 12  ;   ;Report Selection Usage;Option      ;OnLookup=BEGIN
+                                                              ReportSelectionUsageLookup();
+                                                            END;
+
+                                                   CaptionML=[DAN=Rapportvalg;
+                                                              DEU=Berichtsauswahl Nutzung;
+                                                              ENU=Report Selection Usage;
+                                                              ESP=Uso selecci¢n informe;
+                                                              FRA=Utilisation sÇlection Çtat;
+                                                              NLD=Rapport Selectie Gebruik;
+                                                              NOR=Rapport valg Forbruk;
+                                                              SVE=Rapportval];
+                                                   OptionCaptionML=;
+                                                   OptionString=[ ,S.Quote,S.Order,S.Invoice,S.Cr.Memo,S.Test,P.Quote,P.Order,P.Invoice,P.Cr.Memo,P.Receipt,P.Ret.Shpt.,P.Test,B.Stmt,B.Recon.Test,B.Check,Reminder,Fin.Charge,Rem.Test,F.C.Test,Prod. Order,S.Blanket,P.Blanket,M1,M2,M3,M4,Inv1,Inv2,Inv3,SM.Quote,SM.Order,SM.Invoice,SM.Credit Memo,SM.Contract Quote,SM.Contract,SM.Test,S.Return,P.Return,S.Shipment,S.Ret.Rcpt.,S.Work Order,Invt. Period Test,SM.Shipment,S.Test Prepmt.,P.Test Prepmt.,S.Arch. Quote,S.Arch. Order,P.Arch. Quote,P.Arch. Order,S. Arch. Return Order,P. Arch. Return Order,Asm. Order,P.Assembly Order,S.Order Pick Instruction,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,P.V.Remit.,C.Statement,V.Remittance,JQ,S.Invoice Draft,Pro Forma S. Invoice] }
+    { 13  ;   ;Merge all reports to one doc.;Boolean;
+                                                   InitValue=Yes;
+                                                   CaptionML=[DAN=Flet alle rapporter til et dokument;
+                                                              DEU=Alle Berichte zu einem Dokument zusammenfÅhren;
+                                                              ENU=Merge all reports to one document;
+                                                              ESP=Merge all reports to one document;
+                                                              FRA=Fusionner tous les rapports dans un seul document;
+                                                              NLD=Voeg alle rapporten samen tot ÇÇn document;
+                                                              NOR=SlÜ sammen alle rapporter til ett dokument;
+                                                              SVE=SlÜ samman alla rapporter till ett dokument] }
+    { 14  ;   ;E-Mail is Mandatory ;Boolean       ;CaptionML=[DAN=Email adresse skal angives;
+                                                              DEU=Email ist erforderlich;
+                                                              ENU=Email is mandatory;
+                                                              ESP=Email is mandatory;
+                                                              FRA=L'e-mail est obligatoire;
+                                                              NLD=E-mail is verplicht;
+                                                              NOR=E-post er obligatorisk;
+                                                              SVE=E-post Ñr obligatoriskt] }
+    { 16  ;   ;Template Variant Field Caption;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field."Field Caption" WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                   No.=FIELD(Template Variant Field No.)));
+                                                   CaptionML=[DAN=Variant feltnavn;
+                                                              DEU=Variantenfeld Beschreibung;
+                                                              ENU=Variant Field Caption;
+                                                              ESP=Variant Field Caption;
+                                                              FRA=LÇgende du champ dynamique;
+                                                              NLD=Variant Veld omschrijving;
+                                                              NOR=Variant feltnavn;
+                                                              SVE=Variant FÑlttext];
+                                                   Editable=No }
+    { 18  ;   ;Test Recipient      ;Text80        ;CaptionML=[DAN=Test modtager;
+                                                              DEU=TestempfÑnger;
+                                                              ENU=Test Recipient;
+                                                              ESP=Destinatario prueba;
+                                                              FRA=Destinataire test;
+                                                              NLD=Testontvanger;
+                                                              NOR=Test Mottaker;
+                                                              SVE=Testmottagare] }
+    { 20  ;   ;E-Mail Recipients Field;Integer    ;TableRelation=IF (First Table in Report=CONST(13)) Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                                       No.=FILTER(1|5070))
+                                                                                                                       ELSE IF (First Table in Report=CONST(18)) Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                                                                                                  No.=FILTER(1|13|33|45|5049))
+                                                                                                                                                                                  ELSE IF (First Table in Report=CONST(23)) Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                                                                                                                                                             No.=FILTER(1|13|33|45|5049))
+                                                                                                                                                                                                                                             ELSE IF (First Table in Report=CONST(5050)) Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                                                                                                                                                                                                                          No.=FILTER(1|29|5053))
+                                                                                                                                                                                                                                                                                                          ELSE IF (First Table in Report=FILTER(270|5200)) Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                                                                                                                                                                                                                                                                                            Type=CONST(Code))
+                                                                                                                                                                                                                                                                                                                                                                            ELSE IF (First Table in Report=CONST(81)) Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                                                                                                                                                                                                                                                                                                                                                       No.=FILTER(4|11))
+                                                                                                                                                                                                                                                                                                                                                                                                                                       ELSE Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                                                                                                                                                                                                                                                                                                                                                                             RelationTableNo=FILTER(13|18|23|270|5050|5200));
+                                                   OnValidate=VAR
+                                                                Field@1060000 : Record 2000000041;
+                                                                DOEvents@1001 : Codeunit 6175298;
+                                                                IsHandled@1000 : Boolean;
+                                                              BEGIN
+                                                                IF ("First Table in Report" <> 0) AND ("E-Mail Recipients Field" <> 0) THEN BEGIN
+                                                                  Field.TableNo := "First Table in Report";
+                                                                  Field."No." := "E-Mail Recipients Field";
+                                                                  Field.SETRANGE(TableNo,"First Table in Report");
+
+                                                                  DOEvents.OnEMailRecipientsFieldOnLookupSetFilter(Rec,Field,IsHandled);
+                                                                  IF NOT IsHandled THEN
+                                                                    CASE "First Table in Report" OF
+                                                                      DATABASE::"Salesperson/Purchaser":
+                                                                        Field.SETFILTER("No.",'1|5070');
+                                                                      DATABASE::Customer:
+                                                                        Field.SETFILTER("No.",'1|13|33|45|5049');
+                                                                      DATABASE::Vendor:
+                                                                        Field.SETFILTER("No.",'1|13|33|45|5049');
+                                                                      DATABASE::Contact:
+                                                                        Field.SETFILTER("No.",'1|29|5053');
+                                                                      DATABASE::"Bank Account",DATABASE::Employee:
+                                                                        Field.SETRANGE(Type,Field.Type::Code);
+                                                                      DATABASE::"Gen. Journal Line":
+                                                                         Field.SETFILTER("No.",'4|11')
+                                                                      ELSE
+                                                                        Field.SETFILTER(RelationTableNo,'%1|%2|%3|%4',DATABASE::Customer,DATABASE::Vendor,DATABASE::Contact,DATABASE::"Bank Account");
+                                                                    END;
+
+                                                                  IF NOT Field.FINDFIRST THEN
+                                                                    ERROR(NoFieldFoundErr,"E-Mail Recipients Field",Field.GETFILTERS);
+                                                                END;
+                                                                CALCFIELDS("E-Mail Recipients Field Capt.");
+                                                              END;
+
+                                                   OnLookup=VAR
+                                                              Field@1000 : Record 2000000041;
+                                                              DOEvents@1002 : Codeunit 6175298;
+                                                              IsHandled@1001 : Boolean;
+                                                            BEGIN
+                                                              TESTFIELD("First Table in Report");
+                                                              Field.TableNo := "First Table in Report";
+                                                              Field."No." := "E-Mail Recipients Field";
+                                                              Field.SETRANGE(TableNo,"First Table in Report");
+
+                                                              DOEvents.OnEMailRecipientsFieldOnLookupSetFilter(Rec,Field,IsHandled);
+                                                              IF NOT IsHandled THEN
+                                                                CASE "First Table in Report" OF
+                                                                  DATABASE::"Salesperson/Purchaser":
+                                                                    Field.SETFILTER("No.",'1|5070');
+                                                                  DATABASE::Customer:
+                                                                    Field.SETFILTER("No.",'1|13|33|45|5049');
+                                                                  DATABASE::Vendor:
+                                                                    Field.SETFILTER("No.",'1|13|33|45|5049');
+                                                                  DATABASE::Contact:
+                                                                    Field.SETFILTER("No.",'1|29|5053');
+                                                                  DATABASE::"Bank Account",DATABASE::Employee:
+                                                                    Field.SETRANGE(Type,Field.Type::Code);
+                                                                  DATABASE::"Gen. Journal Line":
+                                                                     Field.SETFILTER("No.",'4|11')
+                                                                  ELSE
+                                                                    Field.SETFILTER(RelationTableNo,'%1|%2|%3|%4',DATABASE::Customer,DATABASE::Vendor,DATABASE::Contact,DATABASE::"Bank Account");
+                                                                END;
+
+                                                              IF PAGE.RUNMODAL(PAGE::"CDO Field List",Field) = ACTION::LookupOK THEN
+                                                                VALIDATE("E-Mail Recipients Field",Field."No.");
+                                                            END;
+
+                                                   ValidateTableRelation=No;
+                                                   TestTableRelation=No;
+                                                   CaptionML=[DAN=Email modtagere felt;
+                                                              DEU=E-Mail EmfpÑnger Feld;
+                                                              ENU=Email Recipients Field;
+                                                              ESP=Email Recipients Field;
+                                                              FRA=Champ destinataires e-mail;
+                                                              NLD=E-mailontvangersveld;
+                                                              NOR=E-post mottakere felt;
+                                                              SVE=FÑlt fîr e-postmottagare];
+                                                   BlankZero=Yes }
+    { 21  ;   ;E-Mail Recipients Field Capt.;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field."Field Caption" WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                   No.=FIELD(E-Mail Recipients Field)));
+                                                   CaptionML=[DAN=Email modtagere feltnavn;
+                                                              DEU=E-Mail EmpfÑnger Feldbeschreibung;
+                                                              ENU=Email Recipients Field Caption;
+                                                              ESP=Email Recipients Field Caption;
+                                                              FRA=LÇgende champ destinataires e-mail;
+                                                              NLD=E-mailontvangersveldomschrijving;
+                                                              NOR=E-post mottakere feltnavn;
+                                                              SVE=E-postmottagare FÑlttext];
+                                                   Editable=No }
+    { 22  ;   ;E-Mail Address Field;Text140       ;CaptionML=[DAN=Email adresse felt;
+                                                              DEU=Feld E-Mail Adresse;
+                                                              ENU=Email Address Field;
+                                                              ESP=Email Address Field;
+                                                              FRA=Champ Adresse E-mail;
+                                                              NLD=E-mailadresveld;
+                                                              NOR=E-postadresse felt;
+                                                              SVE=E-postadressfÑlt];
+                                                   Editable=No }
+    { 24  ;   ;Find from address on queue;Option  ;CaptionML=[DAN=Find fra adresse i kõ;
+                                                              DEU=Von Adresse in Warteschlange suchen;
+                                                              ENU=Find from address on queue;
+                                                              ESP=Buscar desde la direcci¢n en la cola;
+                                                              FRA=Rechercher adresse expÇditeur dans file d'attente;
+                                                              NLD=Zoek vanaf adres in wachtrij;
+                                                              NOR=Finn fra adresse i kõ;
+                                                              SVE=Hitta frÜn adress i kî];
+                                                   OptionCaptionML=[DAN=Anvend afsenderens bruger-id,Anvend bruger-id som sëtter i kõ;
+                                                                    DEU=Benutzer-ID Dispatcher verwenden, Verwende Warteschlange fÅr Benutzer-ID;
+                                                                    ENU=Use dispatchers User ID,Use Queued by User ID;
+                                                                    ESP=Usar ID usuario distribuidores,Usar encolado por ID de usuario;
+                                                                    FRA=Utiliser ID utilisateur rÇpartiteurs,Utiliser ID utilisateur file d'attente;
+                                                                    NLD=Gebruik gebruikers-ID van dispatcher,Gebruik wachtrij via gebruikers-ID;
+                                                                    NOR=Bruk avsenders Bruker-ID,Bruk i kõ etter Bruker-ID;
+                                                                    SVE=AnvÑnd dispatchers User ID, Use Queued by User ID];
+                                                   OptionString=Use dispatchers User ID,Use Queued by User ID }
+    { 25  ;   ;From E-Mail         ;Option        ;CaptionML=[DAN=Fra email;
+                                                              DEU=Von E-Mail;
+                                                              ENU=From Email;
+                                                              ESP=From Email;
+                                                              FRA=De l'e-mail;
+                                                              NLD=Van e-mail;
+                                                              NOR=Fra E-post;
+                                                              SVE=FrÜn e-post];
+                                                   OptionCaptionML=[DAN=Fast,Brugeropsëtning,Sëlger fra brugeropsëtning,Brug fra email adresse felt;
+                                                                    DEU=Fest,Benutzer Einrichtung,VerkÑufer aus Benutzer Einrichtung,Feld Absender E-Mail-Adresse;
+                                                                    ENU=Fixed,User Setup,Salesperson from User Setup,Use From E-Mail Address Field;
+                                                                    ESP=Fijo, configuraci¢n de usuario, vendedor desde configuraci¢n de usuario, usar desde campo de direcci¢n de correo electr¢nico;
+                                                                    FRA=Fixe,Paramätres utilisateur,Vendeur de paramätres utilisateur,Utiliser champ adresse e-mail expÇditeur;
+                                                                    NLD=Vast,Gebruikersinstellingen,Verkoper uit gebruikersinstellingen,Veld e-mailadres gebruiken;
+                                                                    NOR=Fast,Brukeroppsett,Selger fra brukeroppsett,Bruk fra e-post adressefelt;
+                                                                    SVE=Fast,AnvÑndarinstÑllning,SÑljare frÜn AnvÑndarinstÑllningar,AnvÑnd frÜn e-postadressfÑlt];
+                                                   OptionString=Fixed,User Setup,Salesperson from User Setup,Use From E-Mail Address Field }
+    { 26  ;   ;From E-Mail Address ;Text250       ;CaptionML=[DAN=Fra email adresse;
+                                                              DEU=Von E-Mail-Adresse;
+                                                              ENU=From Email Address;
+                                                              ESP=From Email Address;
+                                                              FRA=De l'adresse e-mail;
+                                                              NLD=Van e-mailadres;
+                                                              NOR=Fra E-post adresse;
+                                                              SVE=FrÜn e-postadress] }
+    { 27  ;   ;From E-Mail Name    ;Text50        ;CaptionML=[DAN=Fra email navn;
+                                                              DEU=Absender Name;
+                                                              ENU=From Email Name;
+                                                              ESP=From Email Name;
+                                                              FRA=Depuis nom e-mail;
+                                                              NLD=Van e-mail naam;
+                                                              NOR=Fra e-post navn;
+                                                              SVE=FrÜn E-postnamn] }
+    { 28  ;   ;Show From E-Mail Address;Boolean   ;CaptionML=[DAN=Vis fra email adresse;
+                                                              DEU=Von E-Mail Adresse anzeigen;
+                                                              ENU=Show From Email Address;
+                                                              ESP=Show From Email Address;
+                                                              FRA=Afficher depuis l'adresse e-mail;
+                                                              NLD=Tonen vanaf E-mailadres;
+                                                              NOR=Vis fra e-post adresse;
+                                                              SVE=Visa frÜn e-postadress] }
+    { 29  ;   ;From E-Mail Address Field;Text140  ;CaptionML=[DAN=Fra email adresse felt;
+                                                              DEU=Feld Absender E-Mail-Adresse;
+                                                              ENU=From Email Address Field;
+                                                              ESP=From Email Address Field;
+                                                              FRA=Du champ adresse e-mail;
+                                                              NLD=Van e-mailadresveld;
+                                                              NOR=Fra E-post adresse felt;
+                                                              SVE=FrÜn e-postadressfÑlt];
+                                                   Editable=No }
+    { 30  ;   ;SMTP Server         ;Code10        ;TableRelation="CDO SMTP Setup";
+                                                   CaptionML=[DAN=SMTP Server;
+                                                              DEU=SMTP Server;
+                                                              ENU=SMTP Server;
+                                                              ESP=Servidor SMTP;
+                                                              FRA=Serveur SMTP;
+                                                              NLD=SMTP-server;
+                                                              NOR=SMTP Server;
+                                                              SVE=SMTP Server] }
+    { 31  ;   ;SMTP E-Mail Template;Option        ;CaptionML=[DAN=SMTP email skabelon;
+                                                              DEU=SMTP E-Mail-Vorlage;
+                                                              ENU=SMTP Email Template;
+                                                              ESP=SMTP Email Template;
+                                                              FRA=Modäle e-mail SMTP;
+                                                              NLD=SMTP-e-mailsjabloon;
+                                                              NOR=SMTP e-post mal;
+                                                              SVE=SMTP e-postmall];
+                                                   OptionCaptionML=[DAN=Outlook,HTML;
+                                                                    DEU=Outlook,HTML;
+                                                                    ENU=Outlook,HTML;
+                                                                    ESP=Outlook,HTML;
+                                                                    FRA=Outlook,HTML;
+                                                                    NLD=Outlook, HTML;
+                                                                    NOR=Outlook,HTML;
+                                                                    SVE=Outlook,HTML];
+                                                   OptionString=Outlook,HTML }
+    { 32  ;   ;Log E-Mails         ;Boolean       ;InitValue=Yes;
+                                                   CaptionML=[DAN=Log emails;
+                                                              DEU=Protokolliere E-Mails;
+                                                              ENU=Log Emails;
+                                                              ESP=Log Emails;
+                                                              FRA=Journal e-mails;
+                                                              NLD=Log Emails;
+                                                              NOR=Logg E-poster;
+                                                              SVE=Maillogg] }
+    { 33  ;   ;Keep E-Mail log for ;DateFormula   ;OnValidate=VAR
+                                                                EMailLog@1160040000 : Record 6175273;
+                                                              BEGIN
+                                                                IF FORMAT("Keep E-Mail log for") <> '' THEN
+                                                                  IF CALCDATE("Keep E-Mail log for",010100D) >= 010100D THEN
+                                                                    ERROR(Text001);
+                                                                EMailLog.TemplateDeleteOldLogEntries(Rec,TRUE);
+                                                              END;
+
+                                                   CaptionML=[DAN=Gem email log periode;
+                                                              DEU=E-Mail Protokoll fÅr;
+                                                              ENU=Keep Email log for;
+                                                              ESP=Keep Email log for;
+                                                              FRA=Garder le journal e-mail pour;
+                                                              NLD=Houd het e-maillogboek bij;
+                                                              NOR=Lagre e-post logg periode;
+                                                              SVE=Spara E-mail logg fîr] }
+    { 34  ;   ;Skip E-Mail in log  ;Boolean       ;CaptionML=[DAN=Gem ikke email i loggen;
+                                                              DEU=E-Mail im Protokoll Åberspringen;
+                                                              ENU=Skip Email in log;
+                                                              ESP=Skip Email in log;
+                                                              FRA=Ignorer e-mail dans le journal;
+                                                              NLD=E-mail in logboek overslaan;
+                                                              NOR=Hopp over e-postlogg;
+                                                              SVE=Hoppa îver e-post i loggen] }
+    { 36  ;   ;Fixed Cc Recipient(s);Text250      ;CaptionML=[DAN=Fast cc modtager;
+                                                              DEU=Feste(r) Cc-EmpfÑnger;
+                                                              ENU=Fixed Cc Recipient(s);
+                                                              ESP=Destinatario(s) Cc fijos;
+                                                              FRA=Destinataire(s) en CC par dÇfaut;
+                                                              NLD=Vaste Cc-geadresseerde(n);
+                                                              NOR=Fast Cc modtager;
+                                                              SVE=Fasta Cc mottagare] }
+    { 37  ;   ;Fixed Bcc Recipient(s);Text250     ;CaptionML=[DAN=Fast bcc modtager;
+                                                              DEU=Feste(r) Bcc-EmpfÑnger;
+                                                              ENU=Fixed Bcc Recipient(s);
+                                                              ESP=Destinatario(s) Bcc fijos;
+                                                              FRA=Destinataire(s) en BCC par dÇfaut;
+                                                              NLD=Vaste Bcc-geadresseerde(n);
+                                                              NOR=Fast Bcc modtager;
+                                                              SVE=Fasta Bcc mottagare] }
+    { 40  ;   ;Merge Fields        ;Integer       ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CDO E-Mail Template MergeField" WHERE (E-Mail Template Code=FIELD(Code)));
+                                                   CaptionML=[DAN=Antal flettefelter;
+                                                              DEU=Anzahl der Seriendruckfelder;
+                                                              ENU=No. of Merge Fields;
+                                                              ESP=No. of Merge Fields;
+                                                              FRA=Nombre de champs de fusion;
+                                                              NLD=Aantal samenvoegvelden;
+                                                              NOR=Antall flettefelt;
+                                                              SVE=Antal sammanfogade fÑlt];
+                                                   Editable=No }
+    { 42  ;   ;Recipients Setup Lines;Integer     ;FieldClass=FlowField;
+                                                   CalcFormula=Count("CDO Template Recipient Setup" WHERE (E-Mail Template Code=FIELD(Code)));
+                                                   CaptionML=[DAN=Opsëtning af email modtagere;
+                                                              DEU=EmpfÑnger Einrichtungszeilen;
+                                                              ENU=Recipients Setup Lines;
+                                                              ESP=L°neas de configuraci¢n de destinatarios;
+                                                              FRA=Lignes configuration destinataires;
+                                                              NLD=Ontvangers instellingsregels;
+                                                              NOR=Mottakere oppsett linjer;
+                                                              SVE=Mottagare instÑllningsrader];
+                                                   Editable=No }
+    { 50  ;   ;On E-Mail (SMTP)    ;Option        ;CaptionML=[DAN=Handling ved email (SMTP);
+                                                              DEU=Bei E-Mail (SMTP);
+                                                              ENU=On Email (SMTP);
+                                                              ESP=On Email (SMTP);
+                                                              FRA=Par e-mail (SMTP);
+                                                              NLD=Op e-mail (SMTP);
+                                                              NOR=PÜ e-post (SMTP);
+                                                              SVE=Vid E-Post (SMTP)];
+                                                   OptionCaptionML=[DAN=Email,Email og udskriv,Udskriv,,,spring over;
+                                                                    DEU=E-Mail, E-Mail und Druck, Druck,,,öberspringen;
+                                                                    ENU=E-Mail,E-Mail and Print,Print,,,Skip;
+                                                                    ESP=Enviar correo,Enviar correo e imprimir,Imprimir,,,Omitir;
+                                                                    FRA=Envoyer email,Envoyer email et imprimer,Imprimer,,,Ignorer;
+                                                                    NLD=E-Mail, E-Mail en afdrukken, Print,,, overslaan;
+                                                                    NOR=E-post, E-post og Skriv ut, Skriv ut, hopp over;
+                                                                    SVE=E-post, E-post och utskrift, Skriv ut,,, hoppa];
+                                                   OptionString=E-Mail,E-Mail and Print,Print,,,Skip }
+    { 52  ;   ;Open E-Mail with    ;Option        ;CaptionML=[DAN=èbn email med;
+                                                              DEU=E-Mail îffnen mit;
+                                                              ENU=Open Email with;
+                                                              ESP=Open Email with;
+                                                              FRA=Ouvrir l'e-mail avec;
+                                                              NLD=Open E-Mail met;
+                                                              NOR=èpen e-post med;
+                                                              SVE=ôppna e-post med];
+                                                   OptionCaptionML=[DAN=Outlook, NAV;
+                                                                    DEU=Outlook,NAV;
+                                                                    ENU=Outlook,NAV;
+                                                                    ESP=Outlook,NAV;
+                                                                    FRA=Outlook, NAV;
+                                                                    NLD=Outlook, NAV;
+                                                                    NOR=Outlook,NAV;
+                                                                    SVE=Outlook, NAV];
+                                                   OptionString=Outlook,NAV }
+    { 60  ;   ;Document Folder     ;Text250       ;OnValidate=BEGIN
+                                                                IF DELCHR("Document Folder") <> '' THEN
+                                                                  IF COPYSTR("Document Folder",STRLEN("Document Folder")) <> '\' THEN
+                                                                    "Document Folder" := "Document Folder" + '\';
+                                                              END;
+
+                                                   CaptionML=[DAN=Dokument mappe;
+                                                              DEU=Dokumentenordner;
+                                                              ENU=Document Folder;
+                                                              ESP=Ruta documento;
+                                                              FRA=RÇpertoire document;
+                                                              NLD=Documentfolder;
+                                                              NOR=Dokument mappe;
+                                                              SVE=Dokument mapp] }
+    { 61  ;   ;Do Not Save to Document Folder;Boolean;
+                                                   CaptionML=[DAN=Deaktiver gem i dokumentmappe;
+                                                              DEU=Speichern im Dokumentordner deaktivieren;
+                                                              ENU=Disable Save to Document Folder;
+                                                              ESP=Disable Save to Document Folder;
+                                                              FRA=DÇsactiver l'enregistrement dans le dossier de documents;
+                                                              NLD=Opslaan in Documentmap uitschakelen;
+                                                              NOR=Deaktiver lagring til dokumentmappe;
+                                                              SVE=Inaktivera Spara till dokumentmapp] }
+    { 64  ;   ;Include Document Attachements;Boolean;
+                                                   CaptionML=[DAN=Medtag bilag til dokument;
+                                                              DEU=DokumentanhÑnge einschlie·en;
+                                                              ENU=Include Document Attachments;
+                                                              ESP=Incluir documentos adjuntos;
+                                                              FRA=Inclure piäces jointes document;
+                                                              NLD=Voeg documentbijlagen toe;
+                                                              NOR=Inkluder dokumentvedlegg;
+                                                              SVE=Inkludera dokumentbilagor] }
+    { 65  ;   ;Include Doc. Line Attachments;Boolean;
+                                                   CaptionML=[DAN=Medtag bilag til dokumentlinjer;
+                                                              DEU=Dokument ZeilenanhÑnge einschlie·en;
+                                                              ENU=Include Document Line Attachments;
+                                                              ESP=Incluir documentos adjuntos de l°nea;
+                                                              FRA=Inclure piäces jointes ligne document;
+                                                              NLD=Voeg documentregelbijlagen toe;
+                                                              NOR=Inkluder vedlegg til dokumentlinjer;
+                                                              SVE=Inkludera dokumentradbilagor] }
+    { 67  ;   ;Zip Document Attachments;Boolean   ;CaptionML=[DAN=Zip vedhëftede dokument filer;
+                                                              DEU=DokumentanhÑnge ZIP-komprimieren;
+                                                              ENU=Zip Document Attachments;
+                                                              ESP=Documentos adjuntos Zip;
+                                                              FRA=Piäces jointes document zip;
+                                                              NLD=Zip-documentbijlagen;
+                                                              NOR=Zip Dokumentvedlegg;
+                                                              SVE=Bilagor med zip -dokument] }
+    { 68  ;   ;Use reports for email attachm.;Boolean;
+                                                   InitValue=Yes;
+                                                   CaptionML=[DAN=Brug rapporter til vedhëftede filer i emails;
+                                                              DEU=Verwenden Sie Berichte fÅr E-Mail AnhÑnge;
+                                                              ENU=Use reports for email attachments;
+                                                              ESP=Use reports for email attachments;
+                                                              FRA=Utiliser des rapports pour les piäces jointes aux e-mails;
+                                                              NLD=Rapporten gebruiken voor e-mailbijlagen;
+                                                              NOR=Bruk rapporter for e-postvedlegg;
+                                                              SVE=AnvÑnd rapporter fîr e-postbilagor] }
+    { 70  ;   ;Linked to           ;Option        ;OnValidate=BEGIN
+                                                                IF "Linked to" <> xRec."Linked to" THEN
+                                                                  VALIDATE("Linked to Field No.",0);
+                                                              END;
+
+                                                   CaptionML=[DAN=Relateret til;
+                                                              DEU=VerknÅpft mit;
+                                                              ENU=Linked to;
+                                                              ESP=Vinculado a;
+                                                              FRA=LiÇ au;
+                                                              NLD=Gekoppeld aan;
+                                                              NOR=Knyttet mot;
+                                                              SVE=Kopplad till];
+                                                   OptionCaptionML=[DAN=" ,Debitor,Kreditor";
+                                                                    DEU=" ,Debitor,Kreditor";
+                                                                    ENU=" ,Customer,Vendor";
+                                                                    ESP=" ,Cliente,Proveedor";
+                                                                    FRA=" ,Client,Fournisseur";
+                                                                    NLD=" ,Klant,Leverancier";
+                                                                    NOR=" ,Kunde,Leverandõr";
+                                                                    SVE=" ,Kund,Leverantîr"];
+                                                   OptionString=[ ,Customer,Vendor] }
+    { 71  ;   ;Linked to Field No. ;Integer       ;TableRelation=IF (Linked to=CONST(Customer)) Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                                 RelationTableNo=CONST(18))
+                                                                                                                 ELSE IF (Linked to=CONST(Vendor)) Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                                                                                    RelationTableNo=FILTER(23));
+                                                   OnValidate=BEGIN
+                                                                TESTFIELD("First Table in Report");
+                                                                IF "Linked to Field No." <> 0 THEN
+                                                                  TESTFIELD("Linked to");
+                                                                CALCFIELDS("Linked to Field Caption");
+                                                              END;
+
+                                                   ValidateTableRelation=No;
+                                                   TestTableRelation=No;
+                                                   CaptionML=[DAN=Relateret til feltnr.;
+                                                              DEU=VerknÅpft mit Feldnr.;
+                                                              ENU=Linked to Field No.;
+                                                              ESP=Vinculado a nß campo;
+                                                              FRA=LiÇ au n¯ champ;
+                                                              NLD=Gekoppeld aan veldnr.;
+                                                              NOR=Knyttet til felt Nr.;
+                                                              SVE=Kopplad till fÑltnr.];
+                                                   BlankZero=Yes }
+    { 72  ;   ;Linked to Field Caption;Text250    ;FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field."Field Caption" WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                   No.=FIELD(Linked to Field No.)));
+                                                   CaptionML=[DAN=Relateret til feltnavn;
+                                                              DEU=VerknÅpft mit Feldcaption;
+                                                              ENU=Linked to Field Caption;
+                                                              ESP=Vinculado a t°tulo campo;
+                                                              FRA=LÇgende liÇe au champ;
+                                                              NLD=Gekoppeld aan het veld bijschrift;
+                                                              NOR=Knyttet til felt verdi;
+                                                              SVE=Kopplad till fÑltrubrik];
+                                                   Editable=No }
+    { 76  ;   ;Combine Documents to one PDF;Integer;
+                                                   TableRelation=Field.No. WHERE (TableNo=FIELD(First Table in Report),
+                                                                                  Type=CONST(Code),
+                                                                                  Len=FILTER(0..20));
+                                                   OnValidate=VAR
+                                                                RecRef@1000 : RecordRef;
+                                                                KRef@1001 : KeyRef;
+                                                                NoOfFields@1002 : Integer;
+                                                              BEGIN
+                                                                TESTFIELD("First Table in Report");
+                                                                RecRef.OPEN("First Table in Report");
+                                                                KRef := RecRef.KEYINDEX(1);
+                                                                NoOfFields := KRef.FIELDCOUNT;
+                                                                RecRef.CLOSE;
+                                                                IF NoOfFields  > 1 THEN
+                                                                  MESSAGE(CombineDocsMsg);
+
+                                                                CALCFIELDS("Comb.Docs.to one PDF Field Ca.");
+                                                              END;
+
+                                                   OnLookup=VAR
+                                                              Field@1000 : Record 2000000041;
+                                                            BEGIN
+                                                              Field.TableNo := "First Table in Report";
+                                                              Field."No." := "Combine Documents to one PDF";
+                                                              Field.SETRANGE(TableNo,"First Table in Report");
+                                                              Field.SETRANGE(Type,Field.Type::Code);
+                                                              Field.SETRANGE(Len,0,20);
+                                                              IF PAGE.RUNMODAL(PAGE::"CDO Field List",Field) = ACTION::LookupOK THEN
+                                                                VALIDATE("Combine Documents to one PDF",Field."No.");
+                                                            END;
+
+                                                   CaptionML=[DAN=Saml dokumenter til et PDF dokument;
+                                                              DEU=Dokumente zu einem PDF zusammenfÅgen;
+                                                              ENU=Combine Documents to one PDF;
+                                                              ESP=Combinar documentos en un PDF;
+                                                              FRA=Joindre documents dans un PDF;
+                                                              NLD=Documenten naar ÇÇn PDF combineren;
+                                                              NOR=Kombiner dokumenter til en PDF;
+                                                              SVE=Kombinera dokument till en PDF];
+                                                   BlankZero=Yes }
+    { 77  ;   ;Comb.Docs.to one PDF Field Ca.;Text250;
+                                                   FieldClass=FlowField;
+                                                   CalcFormula=Lookup(Field."Field Caption" WHERE (TableNo=FIELD(First Table in Report),
+                                                                                                   No.=FIELD(Combine Documents to one PDF)));
+                                                   CaptionML=[DAN=Saml dokumenter til et PDF dokument feltnavn;
+                                                              DEU=Dokumente zu einem PDF zusammenfÅgen;
+                                                              ENU=Combine Documents to one PDF Field Caption;
+                                                              ESP=T°tulo combinar documentos a un PDF;
+                                                              FRA=Joindre documents dans un champ lÇgÇnde PDF;
+                                                              NLD=Documenten naar ÇÇn PDF combineren Naam;
+                                                              NOR=Kombiner dokumenter til en PDF;
+                                                              SVE=Kombinera dokument till en PDF fÑltrubrik];
+                                                   Editable=No }
+    { 80  ;   ;PDF Sign Certificate;BLOB          ;CaptionML=[DAN=PDF signering certifikat;
+                                                              DEU=Signatur Zertifikat;
+                                                              ENU=PDF Sign Certificate;
+                                                              ESP=Certificado firma PDF;
+                                                              FRA=Certificat de signature PDF;
+                                                              NLD=PDF Sign Certificate;
+                                                              NOR=PDF sertifikat;
+                                                              SVE=PDF Sign Certificate] }
+    { 81  ;   ;PDF Sign File Name  ;Text250       ;CaptionML=[DAN=PDF certifikat filnavn;
+                                                              DEU=Signatur Dateiname;
+                                                              ENU=PDF Sign File Name;
+                                                              ESP=Nombre archivo firma PDF;
+                                                              FRA=Nom fichier signature PDF;
+                                                              NLD=PDF-teken-bestandsnaam;
+                                                              NOR=PDF Sign File Name;
+                                                              SVE=PDF Sign Filnamn];
+                                                   Editable=No }
+    { 83  ;   ;PDF Sign Password   ;Text80        ;CaptionML=[DAN=PDF signering password;
+                                                              DEU=Signatur Passwort;
+                                                              ENU=PDF Sign Password;
+                                                              ESP=Contrase§a firma PDF;
+                                                              FRA=Mot de passe signature PDF;
+                                                              NLD=PDF teken wachtwoord;
+                                                              NOR=PDF Sign Password;
+                                                              SVE=PDF Sign Lîsenord] }
+    { 85  ;   ;PDF Sign Reason     ;Text50        ;CaptionML=[DAN=PDF signering - Ürsag;
+                                                              DEU=Signatur Grund;
+                                                              ENU=PDF Sign Reason;
+                                                              ESP=Raz¢n firma PDF;
+                                                              FRA=Raison signature PDF;
+                                                              NLD=PDF Sign Reason;
+                                                              NOR=PDF signering - Ürsak;
+                                                              SVE=PDF Sign Reason] }
+    { 86  ;   ;PDF Sign Location   ;Text50        ;CaptionML=[DAN=PDF signering - placering;
+                                                              DEU=Signatur Standort;
+                                                              ENU=PDF Sign Location;
+                                                              ESP=Ubicaci¢n firma PDF;
+                                                              FRA=Emplacement signature PDF;
+                                                              NLD=PDF Sign Location;
+                                                              NOR=PDF signering - lokasjon;
+                                                              SVE=PDF Sign Location] }
+    { 90  ;   ;PDF Password        ;Text100       ;CaptionML=[DAN=Pdf adgangskode;
+                                                              DEU=PDF-Passwort;
+                                                              ENU=PDF Password;
+                                                              ESP=Contrase§a PDF;
+                                                              FRA=Mot de passe PDF;
+                                                              NLD=PDF-wachtwoord;
+                                                              NOR=PDF passord;
+                                                              SVE=PDF-lîsenord] }
+  }
+  KEYS
+  {
+    {    ;Code                                    ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=Datoformel skal beregne en negativ dato.;DEU=Die Datumsformel muss ein negatives Datum berechnen.;ENU=The dateformula must calculate a negative date.;ESP=La formula de fecha debe calcular una fecha negativa.;FRA=La formule de date doit calculer une date nÇgative.;NLD=Een negatieve datum moet worden berekend door de datumformule.;NOR=Datoformel skal beregne en negativ dato.;SVE=Datumformula mÜste berÑkna ett negativt datum.';
+      CombineDocsMsg@1000 : TextConst 'DAN=Du kan kun bruge "saml dokumenter til Çt PDF" pÜ tabeller med et felt i primër nõgle.;DEU=Sie kînnen die Option "Dokumente zu einem PDF zusammenfassen" nur bei Tabellen anwenden, in denen der PrimÑrschlÅssel nur aus einem Feld besteht.;ENU=You can only use "Combine Documents to one PDF" on tables with one field in primary key.;ESP=Solo puede utilizar "Combinar documentos en un PDF" en tablas con solo un campo en clave primaria.;FRA=Vous ne pouvez utiliser ÆˇJoindre documents dans un PDFˇØ que sur les tables avec un champ de clÇ primaire.;NLD=U kunt alleen "Documenten naar ÇÇn PDF samenvoegen" op tabellen met ÇÇn veld in de primaire sleutel.;NOR=Funksjonen "Kombiner dokumenter til en PDF" kan bare brukes pÜ tabeller med ett felt i primërnõkkelen.;SVE=Du kan bara anvÑnda ÀKombinera dokument till en PDFÀ i tabeller med ett fÑlt i primÑrnyckeln.';
+      NoFieldFoundErr@1001 : TextConst 'DAN=Felt nr. %1 kan ikke findes med dette filter %2.;DEU=Das Feld Nr. %1 kann mit dem Filter %2 nicht gefunden werden.;ENU=The Field No. %1 can not be found with this filter %2.;ESP=El No. Campo %1 no se puede encontrar con este filtro %2.;FRA=Le champ n¯ %1 ne peut pas àtre trouvÇ avec ce filtre %2.;NLD=Het veld nr. %1 kan niet worden gevonden met dit filter %2.;NOR=Felt nr. %1 kan ikke finnes med dette filteret %2.;SVE=FÑlt nr %1 kan inte hittas med detta filter %2.';
+      ReportText@1004 : TextConst 'DAN=Rapport(er): (%1) %2;DEU=Bericht(e): (%1) %2;ENU=Report(s): (%1) %2;ESP=Informe(s): (%1) %2;FRA=Rapport(s) : (%1) %2;NLD=Rapport(en): (%1) %2;NOR=Rapport(er): (%1) %2;SVE=Rapport(er): (%1) %2';
+      NoOfReportSelectionsWithReport@1002 : TextConst 'DAN="""Antal rapportvalg med rapport-id: """;DEU="""Anzahl Berichtsauswahlen mit Berichts-ID: """;ENU="No. of Report Selections with report id: ";ESP="""No. de selecciones de informes con Id de informe: """;FRA="""Nombre de sÇlections de rapport avec ID rapportˇ: """;NLD="""Aantal rapportselecties met rapport-ID: """;NOR="""Antall rapportvalg med rapport-ID: """;SVE="""Antal rapportval med rapport-id: """';
+      UsageText@1003 : TextConst 'DAN="""Brug:""";DEU="Verwendung: ";ENU="Usage: ";ESP="""Uso: """;FRA="""Utilisationˇ:""";NLD="""Gebruik: """;NOR="""Forbruk: """;SVE="""AnvÑndning: """';
+
+    [External]
+    PROCEDURE EMailPrint@1160040004(VAR EDocSendCode@1002 : Code[20];VAR EmailPdf@1004 : Boolean;VAR EmailXml@1005 : Boolean;VAR DOPrint@1006 : Boolean;FilterRecord@1160040000 : RecordRef);
+    VAR
+      AppendToPDF@1000 : Boolean;
+      SendEDoc@1001 : Boolean;
+    BEGIN
+      EMailPrintExt(EDocSendCode,EmailPdf,EmailXml,DOPrint,AppendToPDF,SendEDoc,FilterRecord);
+    END;
+
+    [External]
+    PROCEDURE EMailPrintExt@2(VAR EDocSendCode@1002 : Code[20];VAR EmailPdf@1004 : Boolean;VAR EmailXml@1005 : Boolean;VAR DOPrint@1006 : Boolean;VAR AppendToPDF@1009 : Boolean;VAR SendEDoc@1010 : Boolean;FilterRecord@1160040000 : RecordRef);
+    VAR
+      CreatePDFA@1011 : Boolean;
+    BEGIN
+      EMailPrintExt2(EDocSendCode,EmailPdf,CreatePDFA,EmailXml,DOPrint,AppendToPDF,SendEDoc,FilterRecord);
+    END;
+
+    [External]
+    PROCEDURE EMailPrintExt2@3(VAR EDocSendCode@1002 : Code[20];VAR EmailPdf@1004 : Boolean;VAR CreatePDFA@1011 : Boolean;VAR EmailXml@1005 : Boolean;VAR DOPrint@1006 : Boolean;VAR AppendToPDF@1009 : Boolean;VAR SendEDoc@1010 : Boolean;FilterRecord@1160040000 : RecordRef);
+    VAR
+      DOSkip@1000 : Boolean;
+    BEGIN
+      EMailPrintExt3(EDocSendCode,EmailPdf,CreatePDFA,EmailXml,DOPrint,DOSkip,AppendToPDF,SendEDoc,FilterRecord);
+    END;
+
+    [External]
+    PROCEDURE EMailPrintExt3@10(VAR EDocSendCode@1008 : Code[20];VAR EmailPdf@1007 : Boolean;VAR CreatePDFA@1006 : Boolean;VAR EmailXml@1005 : Boolean;VAR DOPrint@1004 : Boolean;VAR DOSkip@1003 : Boolean;VAR AppendToPDF@1002 : Boolean;VAR SendEDoc@1001 : Boolean;FilterRecord@1000 : RecordRef);
+    VAR
+      SendCode@1009 : Record 6175300;
+    BEGIN
+      GetSendCode(FilterRecord, SendCode);
+
+      EDocSendCode := SendCode."E-Document Send Code";
+      EmailPdf := SendCode.EmailPdf();
+      EmailXml := SendCode.EmailEDoc();
+      CreatePDFA := SendCode."Create PDF/A";
+      DOPrint := SendCode.Print;
+      AppendToPDF := SendCode."Append E-Document to PDF";
+      DOSkip := SendCode.Email = SendCode.Email::Skip;
+    END;
+
+    PROCEDURE GetSendCode@9(FilterRecord@1015 : RecordRef;VAR SendCode@1014 : Record 6175300);
+    VAR
+      DOSetup@1003 : Record 6175281;
+      DOCustomerSetup@1160040001 : Record 6175286;
+      DOCustomerTemplateSetup@1160040002 : Record 6175291;
+      DOVendorSetup@1000 : Record 6175294;
+      DOVendorTemplateSetup@1001 : Record 6175295;
+      DOEvents@1007 : Codeunit 6175298;
+      FRef@1160040003 : FieldRef;
+      Handled@1008 : Boolean;
+      IsHandled@1013 : Boolean;
+    BEGIN
+      IF NOT DOSetup.GET() THEN
+        EXIT;
+
+      DOEvents.OnBeforeGetOutputProfileRec(Rec,FilterRecord,SendCode,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
+      SendCode.INIT;
+      SendCode.Email := SendCode.Email::PDF; // Always default to email
+
+      IF HasReport THEN BEGIN
+        CASE "Linked to" OF
+          "Linked to"::Customer:
+            IF "Linked to Field No." <> 0 THEN BEGIN
+              FRef := FilterRecord.FIELD("Linked to Field No.");
+              IF (DOSetup."Only Use Output Profiles" = FALSE) AND (DOCustomerTemplateSetup.GET(FORMAT(FRef.VALUE),Code)) THEN BEGIN
+                Handled := TRUE;
+                DOCustomerTemplateSetup.GetAsSendCode(SendCode);
+              END ELSE BEGIN // Use Output Profiles
+                Handled := TRUE;
+                IF DOCustomerSetup.GET(FORMAT(FRef.VALUE)) THEN BEGIN
+                  DOCustomerSetup.GetAsSendCode(Code, SendCode);
+                  IF (SendCode."Send Code" = '') AND DOSetup."Skip Mail if no Output Profile" THEN BEGIN
+                    SendCode.Email := SendCode.Email::Skip;
+                  END;
+                END ELSE
+                  IF DOSetup."Skip Mail if no Output Profile" THEN
+                    SendCode.Email := SendCode.Email::Skip;
+              END;
+            END;
+          "Linked to"::Vendor:
+            IF "Linked to Field No." <> 0 THEN BEGIN
+              FRef := FilterRecord.FIELD("Linked to Field No.");
+              IF (DOSetup."Only Use Output Profiles" = FALSE) AND (DOVendorTemplateSetup.GET(FORMAT(FRef.VALUE),Code)) THEN BEGIN
+                Handled := TRUE;
+                DOVendorTemplateSetup.GetAsSendCode(SendCode);
+              END ELSE BEGIN // Use Output Profiles
+                Handled := TRUE;
+                IF DOVendorSetup.GET(FORMAT(FRef.VALUE)) THEN BEGIN
+                  DOVendorSetup.GetAsSendCode(Code, SendCode);
+                  IF (SendCode."Send Code" = '') AND DOSetup."Skip Mail if no Output Profile" THEN
+                    SendCode.Email := SendCode.Email::Skip;
+                END ELSE
+                  IF DOSetup."Skip Mail if no Output Profile" THEN
+                    SendCode.Email := SendCode.Email::Skip;
+              END;
+            END;
+        END;
+        IF NOT Handled THEN
+          CASE "On E-Mail (SMTP)" OF
+            "On E-Mail (SMTP)"::"E-Mail":
+              SendCode.Email := SendCode.Email::PDF;
+            "On E-Mail (SMTP)"::"E-Mail and Print":
+              BEGIN
+                SendCode.Email := SendCode.Email::PDF;
+                SendCode.Print := TRUE;
+              END;
+            "On E-Mail (SMTP)"::Print:
+              SendCode.Print := TRUE;
+            "On E-Mail (SMTP)"::Skip:
+              SendCode.Email := SendCode.Email::Skip;
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE HasReport@5() : Boolean;
+    BEGIN
+      EXIT(("Report-ID" > 0) OR ("Report Selection Usage" <> "Report Selection Usage"::" "));
+    END;
+
+    [External]
+    PROCEDURE SendUsingOutlook@1160040010(FilterRecord@1160040003 : RecordRef) : Boolean;
+    VAR
+      DOCustSetup@1160040002 : Record 6175286;
+      DOCustTemplateSetup@1160040001 : Record 6175291;
+      FRef@1160040000 : FieldRef;
+    BEGIN
+      IF ("Linked to" = "Linked to"::Customer) AND ("Linked to Field No." <> 0) THEN BEGIN
+        FRef := FilterRecord.FIELD("Linked to Field No.");
+        IF DOCustTemplateSetup.GET(FORMAT(FRef.VALUE),Code) THEN
+          EXIT(DOCustTemplateSetup."Always send using Outlook")
+        ELSE
+          IF DOCustSetup.GET(FORMAT(FRef.VALUE)) THEN
+            EXIT(DOCustSetup."Always send using Outlook");
+      END;
+    END;
+
+    [External]
+    PROCEDURE GetRecipients@1000000008(VAR Recipients@1000000000 : Text;VAR Cc@1000000001 : Text;VAR Bcc@1000000002 : Text;VAR FirstToContactNo@1160040005 : Code[20];VAR FilterRecord@1000000003 : RecordRef;VAR DoNotAttachOpenDoc@1160040000 : Boolean);
+    VAR
+      TemplateRecipientSetup@1000 : Record 6175315;
+      RecipientMgt@1001 : Codeunit 6175295;
+      PerformanceMgt@1004 : Codeunit 6175304;
+    BEGIN
+      RecipientMgt.MoveRecipientFromHeaderToTable(Rec,TemplateRecipientSetup);
+      PerformanceMgt.EventBegin('T 6175283 - GetRecipients');
+      TemplateRecipientSetup.SETRANGE("E-Mail Template Code",Code);
+      IF TemplateRecipientSetup.FINDSET() THEN
+        REPEAT
+          TemplateRecipientSetup.GetRecipients(Rec,Recipients,Cc,Bcc,FirstToContactNo,FilterRecord,DoNotAttachOpenDoc);
+        UNTIL (Recipients <> '') OR (TemplateRecipientSetup.NEXT() = 0);
+
+      PerformanceMgt.EventEnd();
+    END;
+
+    [External]
+    PROCEDURE RecipientsIsEmpty@1160040001(VAR FilterRecord@1160040000 : RecordRef) : Boolean;
+    VAR
+      Recipients@1160040006 : Text;
+      Cc@1160040005 : Text;
+      Bcc@1160040004 : Text;
+      FirstToContactNo@1160040003 : Code[20];
+      DoNotAttachOpenDoc@1160040001 : Boolean;
+    BEGIN
+      IF DELCHR("Test Recipient") <> '' THEN
+        EXIT(FALSE);
+
+      GetRecipients(Recipients,Cc,Bcc,FirstToContactNo,FilterRecord,DoNotAttachOpenDoc);
+      EXIT(Recipients = '');
+    END;
+
+    [External]
+    PROCEDURE GetFromAddress@1160040002(VAR Name@1160040000 : Text;VAR Address@1000 : Text;VAR FilterRecord@1004 : RecordRef);
+    BEGIN
+      GetFromAddressWithUserId(Name,Address,FilterRecord,USERID);
+    END;
+
+    [External]
+    PROCEDURE GetFromAddressWithUserId@7(VAR Name@1160040000 : Text;VAR Address@1000 : Text;VAR FilterRecord@1004 : RecordRef;NewUserId@1002 : Code[50]);
+    VAR
+      UserSetup@1160040002 : Record 91;
+      Salesperson@1160040001 : Record 13;
+      DOTempBlob@1003 : Record 6175296;
+      DOTableFieldArrayMgt@1001 : Codeunit 6175294;
+    BEGIN
+      IF ("Find from address on queue" = "Find from address on queue"::"Use dispatchers User ID") OR (NewUserId = '') THEN
+        NewUserId := USERID;
+      CASE "From E-Mail" OF
+        "From E-Mail"::"User Setup":
+          IF UserSetup.GET(NewUserId) THEN
+            IF UserSetup."E-Mail" <> '' THEN BEGIN
+              Name := '';
+              Address := UserSetup."E-Mail";
+              EXIT;
+            END;
+        "From E-Mail"::"Salesperson from User Setup":
+          IF UserSetup.GET(NewUserId) THEN
+            IF UserSetup."Salespers./Purch. Code" <> '' THEN
+              IF Salesperson.GET(UserSetup."Salespers./Purch. Code") THEN
+                IF Salesperson."E-Mail" <> '' THEN BEGIN
+                  Name :=Salesperson.Name;
+                  Address := Salesperson."E-Mail";
+                  EXIT;
+                END;
+        "From E-Mail"::"Use From E-Mail Address Field":
+          BEGIN
+            IF "From E-Mail Address Field" <> '' THEN BEGIN
+              Name := '';
+              Address := DOTableFieldArrayMgt.FindFieldReleationValue(FilterRecord,DOTempBlob,"From E-Mail Address Field",'');
+              EXIT;
+            END;
+          END;
+      END;
+
+      // Use Fixed address if address is not found
+      Name := "From E-Mail Name";
+      Address := "From E-Mail Address";
+    END;
+
+    [External]
+    PROCEDURE GetTemplateVariantCaption@1160040000() : Text;
+    VAR
+      Dimension@1160040000 : Record 348;
+      Field@1160040001 : Record 2000000041;
+      EMailTemplateLine@1160040002 : Record 6175284;
+    BEGIN
+      IF "Dimension Code" <> '' THEN
+        IF Dimension.GET("Dimension Code") THEN
+          EXIT(Dimension."Code Caption");
+
+      IF ("First Table in Report" > 0) AND ("Template Variant Field No." > 0) THEN
+        IF Field.GET("First Table in Report","Template Variant Field No.") THEN
+          EXIT(Field."Field Caption");
+
+      EXIT(EMailTemplateLine.FIELDCAPTION("Template Variant Value Code"));
+    END;
+
+    LOCAL PROCEDURE UpdateTemplateLines@1160040003();
+    VAR
+      EMailTemplateLine@1160040000 : Record 6175284;
+    BEGIN
+      EMailTemplateLine.SETRANGE("E-Mail Template Code",Code);
+      IF EMailTemplateLine.FINDSET THEN
+        REPEAT
+          EMailTemplateLine.VALIDATE("Template Variant Field No.","Template Variant Field No.");
+          EMailTemplateLine.VALIDATE("Dimension Code","Dimension Code");
+          EMailTemplateLine.MODIFY;
+        UNTIL EMailTemplateLine.NEXT = 0;
+    END;
+
+    [External]
+    PROCEDURE GetDocumentType@1() ReturnValue : Integer;
+    VAR
+      DOSetup@1000 : Record 6175281;
+    BEGIN
+      // 0: PDF
+      // 1: Excel
+      // 2: Word
+      ReturnValue := Engine;
+      IF Engine = Engine::"Document Output Setup" THEN BEGIN
+        DOSetup.GET;
+        ReturnValue := DOSetup."Default Engine";
+      END;
+      IF ReturnValue > 2 THEN
+        ReturnValue := 0;
+    END;
+
+    [External]
+    PROCEDURE GetFirstReportId@6() : Integer;
+    VAR
+      ReportSelection@1000 : Record 77;
+    BEGIN
+      IF "Report Selection Usage" <> "Report Selection Usage"::" " THEN BEGIN
+        ReportSelection.SETRANGE(Usage,"Report Selection Usage" - 1);
+        ReportSelection.SETFILTER("Report ID",'<>0');
+        ReportSelection.SETRANGE("Use for Email Attachment",TRUE);
+        IF ReportSelection.FINDFIRST THEN
+          EXIT(ReportSelection."Report ID");
+      END ELSE
+        EXIT("Report-ID");
+    END;
+
+    [External]
+    PROCEDURE GetReportSelection@1160040005() ReturnValue : Text;
+    VAR
+      ReportSelection@1160040000 : Record 77;
+      DOFunctions@1002 : Codeunit 6175299;
+      DOEvents@1001 : Codeunit 6175298;
+      NoOfRec@1160040001 : Integer;
+      UsageAsText@1000 : Text;
+    BEGIN
+      IF "Report Selection Usage" <> "Report Selection Usage"::" " THEN BEGIN
+        ReportSelection.SETRANGE(Usage,"Report Selection Usage" - 1);
+        ReportSelection.SETFILTER("Report ID",'<>0');
+        ReportSelection.SETRANGE("Use for Email Attachment",TRUE);
+        IF ReportSelection.FINDSET THEN
+          REPEAT
+            ReportSelection.CALCFIELDS("Report Caption");
+            IF ReturnValue = '' THEN
+              ReturnValue := STRSUBSTNO(ReportText,ReportSelection."Report ID",ReportSelection."Report Caption")
+            ELSE
+              ReturnValue += STRSUBSTNO(', (%1) %2',ReportSelection."Report ID",ReportSelection."Report Caption")
+          UNTIL ReportSelection.NEXT = 0;
+      END ELSE BEGIN
+        ReportSelection.SETRANGE("Report ID","Report-ID");
+        ReportSelection.SETRANGE("Use for Email Attachment",TRUE);
+        NoOfRec := ReportSelection.COUNT;
+        IF NoOfRec = 1 THEN BEGIN
+          ReportSelection.FINDFIRST;
+          EXIT(UsageText + FORMAT(ReportSelection.Usage));
+        END ELSE
+          IF NoOfRec > 1 THEN
+            EXIT(NoOfReportSelectionsWithReport + FORMAT(NoOfRec))
+          ELSE BEGIN
+
+            // Report Selection Warehouse
+            UsageAsText := DOFunctions.GetWhseReportSelection(Rec);
+            IF UsageAsText <> '' THEN
+              EXIT(UsageAsText);
+
+            // NoOfRec = 0 try using event.
+            DOEvents.OnGetReportSelection("Report-ID",NoOfRec,UsageAsText);
+            IF NoOfRec = 1 THEN
+              EXIT(UsageText + UsageAsText)
+            ELSE
+              IF NoOfRec > 1 THEN
+                EXIT(NoOfReportSelectionsWithReport + FORMAT(NoOfRec));
+          END;
+      END;
+    END;
+
+    [External]
+    PROCEDURE HasPDFSignCertificate@1160040006() : Boolean;
+    BEGIN
+      CALCFIELDS("PDF Sign Certificate");
+      EXIT("PDF Sign Certificate".HASVALUE);
+    END;
+
+    [External]
+    PROCEDURE ImportCertificate@1160040007();
+    VAR
+      EMailTemplateMgt@1160040000 : Codeunit 6175296;
+    BEGIN
+      EMailTemplateMgt.ImportCertificate(Rec);
+    END;
+
+    [External]
+    PROCEDURE DeleteCertificate@1160040008();
+    BEGIN
+      CLEAR("PDF Sign Certificate");
+      "PDF Sign File Name" := '';
+      MODIFY;
+    END;
+
+    [External]
+    PROCEDURE UseNAVEngine@1160040009() : Boolean;
+    BEGIN
+      EXIT(Engine IN[Engine::"NAV-PDF",Engine::"NAV-Excel",Engine::"NAV-Word"]);
+    END;
+
+    [External]
+    PROCEDURE ReportSelectionUsageLookup@4();
+    VAR
+      RepotSelectionUsagePage@1000 : Page 6175403;
+    BEGIN
+      RepotSelectionUsagePage.LOOKUPMODE(TRUE);
+      RepotSelectionUsagePage.SetSelectedUsage("Report Selection Usage");
+      IF RepotSelectionUsagePage.RUNMODAL = ACTION::LookupOK THEN
+        "Report Selection Usage" := RepotSelectionUsagePage.GetSelectedUsage();
+    END;
+
+    PROCEDURE GetReportName@23() : Text;
+    BEGIN
+      IF "Report-ID" > 0 THEN BEGIN
+        CALCFIELDS("Report Name");
+        EXIT(STRSUBSTNO('%1 (%2)',"Report Name","Report-ID"));
+      END;
+    END;
+
+    PROCEDURE ReportNameSearch@8(ReportSearchText@1000 : Text) : Text;
+    BEGIN
+      VALIDATE("Report-ID",FindReportNo(ReportSearchText));
+      EXIT(GetReportName());
+    END;
+
+    LOCAL PROCEDURE FindReportNo@11(ReportSearchText@1000 : Text) : Integer;
+    VAR
+      AllObjWithCaption@1001 : Record 2000000058;
+      SearchTextWithoutQuote@1002 : Text;
+    BEGIN
+      IF ReportSearchText = '' THEN
+        EXIT(0);
+
+      IF DELCHR(ReportSearchText,'=','0123456789 ') = '' THEN
+        IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Report,ReportSearchText) THEN
+          EXIT(AllObjWithCaption."Object ID");
+
+      AllObjWithCaption.SETRANGE("Object Type",AllObjWithCaption."Object Type"::Report);
+      AllObjWithCaption.SETRANGE("Object Name",ReportSearchText);
+      IF AllObjWithCaption.FINDFIRST() THEN
+        EXIT(AllObjWithCaption."Object ID");
+
+      SearchTextWithoutQuote := CONVERTSTR(ReportSearchText,'"''','??');
+      AllObjWithCaption.SETFILTER("Object Name",'''@' + SearchTextWithoutQuote + '''');
+      IF AllObjWithCaption.FINDFIRST() THEN
+        EXIT(AllObjWithCaption."Object ID");
+
+      AllObjWithCaption.SETFILTER("Object Name",'''@*' + SearchTextWithoutQuote + '*''');
+      IF AllObjWithCaption.FINDFIRST() AND (AllObjWithCaption.NEXT() = 0) THEN
+        EXIT(AllObjWithCaption."Object ID");
+
+      SearchTextWithoutQuote := CONVERTSTR(SearchTextWithoutQuote,' ,.;:_-/','********');
+      AllObjWithCaption.SETFILTER("Object Name",'''@*' + SearchTextWithoutQuote + '*''');
+      IF AllObjWithCaption.COUNT = 1 THEN BEGIN
+        IF AllObjWithCaption.FINDFIRST() THEN
+          EXIT(AllObjWithCaption."Object ID");
+      END ELSE
+        IF PAGE.RUNMODAL(PAGE::"CDO NAV Objects",AllObjWithCaption) = ACTION::LookupOK THEN
+          EXIT(AllObjWithCaption."Object ID");
+    END;
+
+    PROCEDURE GetTableName@12(TableNo@1000 : Integer) : Text;
+    VAR
+      AllObjWithCaption@1001 : Record 2000000058;
+    BEGIN
+      IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Table,TableNo) THEN
+        EXIT(STRSUBSTNO('%1 (%2)',AllObjWithCaption."Object Caption",AllObjWithCaption."Object ID"));
+    END;
+
+    PROCEDURE TableNameSearch@13(TableSearchText@1000 : Text) : Text;
+    BEGIN
+      VALIDATE("First Table in Report",FindTableNo(TableSearchText));
+      EXIT(GetTableName("First Table in Report"));
+    END;
+
+    LOCAL PROCEDURE FindTableNo@15(TableSearchText@1000 : Text) : Integer;
+    VAR
+      AllObjWithCaption@1002 : Record 2000000058;
+      SearchTextWithoutQuote@1001 : Text;
+    BEGIN
+      IF TableSearchText = '' THEN
+        EXIT(0);
+
+      IF DELCHR(TableSearchText,'=','0123456789 ') = '' THEN
+        IF AllObjWithCaption.GET(AllObjWithCaption."Object Type"::Table,TableSearchText) THEN
+          EXIT(AllObjWithCaption."Object ID");
+
+      AllObjWithCaption.SETRANGE("Object Type",AllObjWithCaption."Object Type"::Table);
+      AllObjWithCaption.SETRANGE("Object Name",TableSearchText);
+      IF AllObjWithCaption.FINDFIRST() THEN
+        EXIT(AllObjWithCaption."Object ID");
+
+      SearchTextWithoutQuote := CONVERTSTR(TableSearchText,'"''','??');
+      AllObjWithCaption.SETFILTER("Object Name",'''@' + SearchTextWithoutQuote + '''');
+      IF AllObjWithCaption.FINDFIRST() THEN
+        EXIT(AllObjWithCaption."Object ID");
+
+      AllObjWithCaption.SETFILTER("Object Name",'''@*' + SearchTextWithoutQuote + '*''');
+      IF AllObjWithCaption.FINDFIRST() AND (AllObjWithCaption.NEXT() = 0) THEN
+        EXIT(AllObjWithCaption."Object ID");
+
+      SearchTextWithoutQuote := CONVERTSTR(SearchTextWithoutQuote,' ,.;:_-/','********');
+      AllObjWithCaption.SETFILTER("Object Name",'''@*' + SearchTextWithoutQuote + '*''');
+      IF AllObjWithCaption.COUNT = 1 THEN BEGIN
+        IF AllObjWithCaption.FINDFIRST() THEN
+          EXIT(AllObjWithCaption."Object ID");
+      END ELSE
+        IF PAGE.RUNMODAL(PAGE::"CDO NAV Objects",AllObjWithCaption) = ACTION::LookupOK THEN
+          EXIT(AllObjWithCaption."Object ID");
+    END;
+
+    PROCEDURE GetFieldName@14(TableNo@1001 : Integer;FieldNo@1002 : Integer) : Text;
+    VAR
+      Field@1000 : Record 2000000041;
+    BEGIN
+      IF Field.GET(TableNo,FieldNo) THEN
+        EXIT(Field."Field Caption");
+    END;
+
+    PROCEDURE FieldNameSearch@16(FieldSearchText@1000 : Text) : Text;
+    BEGIN
+      TESTFIELD("First Table in Report");
+      VALIDATE("Template Variant Field No.",FindFieldNo(FieldSearchText,"First Table in Report"));
+      EXIT(GetFieldName("First Table in Report","Template Variant Field No."));
+    END;
+
+    LOCAL PROCEDURE FindFieldNo@17(FieldSearchText@1000 : Text;TableNo@1002 : Integer) : Integer;
+    VAR
+      Field@1001 : Record 2000000041;
+      SearchTextWithoutQuote@1003 : Text;
+    BEGIN
+      IF FieldSearchText = '' THEN
+        EXIT(0);
+
+      IF DELCHR(FieldSearchText,'=','0123456789 ') = '' THEN
+        IF Field.GET(TableNo,FieldSearchText) THEN
+          EXIT(Field."No.");
+
+      Field.SETRANGE(TableNo,TableNo);
+      Field.SETRANGE("Field Caption",FieldSearchText);
+      IF Field.FINDFIRST() THEN
+        EXIT(Field."No.");
+
+      SearchTextWithoutQuote := CONVERTSTR(FieldSearchText,'"''','??');
+      Field.SETFILTER("Field Caption",'''@' + SearchTextWithoutQuote + '''');
+      IF Field.FINDFIRST() THEN
+        EXIT(Field."No.");
+
+      Field.SETFILTER("Field Caption",'''@*' + SearchTextWithoutQuote + '*''');
+      IF Field.FINDFIRST() AND (Field.NEXT() = 0) THEN
+        EXIT(Field."No.");
+
+      SearchTextWithoutQuote := CONVERTSTR(SearchTextWithoutQuote,' ,.;:_-/','********');
+      Field.SETFILTER("Field Caption",'''@*' + SearchTextWithoutQuote + '*''');
+      IF Field.COUNT = 1 THEN BEGIN
+        IF Field.FINDFIRST() THEN
+          EXIT(Field."No.");
+      END ELSE
+        IF PAGE.RUNMODAL(PAGE::"CDO Field List",Field) = ACTION::LookupOK THEN
+          EXIT(Field."No.");
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

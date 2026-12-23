@@ -1,0 +1,55 @@
+OBJECT Codeunit 6086229 CTS-CDN DO Proxy
+{
+  OBJECT-PROPERTIES
+  {
+    Date=17-12-21;
+    Time=01:00:00;
+    Version List=DNW19.00.00.3.00;
+  }
+  PROPERTIES
+  {
+    OnRun=BEGIN
+          END;
+
+  }
+  CODE
+  {
+
+    PROCEDURE SetExportResponse@2(VAR FromRecordRef@1002 : RecordRef;VAR XmlDoc@1001 : Codeunit 6192820;Filename@1000 : Text);
+    BEGIN
+      OnSetExportResponse(FromRecordRef,XmlDoc,Filename);
+    END;
+
+    PROCEDURE SetDeliveryResponse@5(DeliveryOK@1000 : Boolean;ErrorMessage@1001 : Text);
+    BEGIN
+      OnSetDeliveryResponse(DeliveryOK,ErrorMessage);
+    END;
+
+    PROCEDURE GetEDocCode@3(RecordVariant@1000 : Variant) EDocCode : Code[20];
+    BEGIN
+      OnGetEDocCode(RecordVariant,EDocCode);
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnSetExportResponse@1(VAR FromRecordRef@1002 : RecordRef;VAR XmlDoc@1001 : Codeunit 6192820;Filename@1000 : Text);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnSetDeliveryResponse@6(DeliveryOK@1001 : Boolean;ErrorMessage@1000 : Text);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnGetEDocCode@4(RecordVariant@1000 : Variant;VAR EDocCode@1001 : Code[20]);
+    BEGIN
+      // [Integration]
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

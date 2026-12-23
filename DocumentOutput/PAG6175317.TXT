@@ -1,0 +1,155 @@
+OBJECT Page 6175317 CDO Send Customer Statements
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-08-24;
+    Time=13:05:25;
+    Version List=CDOW113.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Send debitor kontoudtog;
+               DEU=Kontoauszugversand Einrichtung;
+               ENU=Send Customer Statements;
+               ESP=Enviar extractos cliente;
+               FRA=Envoyer relevÇs client;
+               NLD=Versturen klantafschriften;
+               NOR=Send Kunde kontoutdrag;
+               SVE=Skicka kontoutdrag (fîr kund)];
+    ApplicationArea=#All;
+    SourceTable=Table6175285;
+    PageType=List;
+    UsageCategory=Lists;
+    OnOpenPage=VAR
+                 DOCoreEventHandler@1000 : Codeunit 6175317;
+               BEGIN
+                 DOCoreEventHandler.CheckFeatureIsEnabled('AUTSTATEMENT',FALSE);
+               END;
+
+  }
+  CONTROLS
+  {
+    { 1160040000;0;Container;
+                ContainerType=ContentArea }
+
+    { 1160040001;1;Group  ;
+                Name=Lines;
+                GroupType=Repeater }
+
+    { 1160040003;2;Field  ;
+                Name=1160040003;
+                ToolTipML=[DAN=Angiver den unikke kode for linjen.;
+                           DEU=Gibt den eindeutigen Code fÅr die Zeile an.;
+                           ENU=Specifies the unique code of the line.;
+                           ESP=Especifica el c¢digo un°voco de la l°nea.;
+                           FRA=SpÇcifie le code unique de la ligne.;
+                           NLD=Specificeert de unieke code van de regel.;
+                           NOR=Angir den unike koden for linjen.;
+                           SVE=Anger den unika koden fîr raden.];
+                SourceExpr=Code }
+
+    { 1160040004;2;Field  ;
+                Name=1160040004;
+                ToolTipML=[DAN=Angiver, hvornÜr en debitor skal have et automatisk kontoudtog. Poster i perioden: NÜr der er posteringer i den angivne periode. Saldo: NÜr der er en saldo pÜ debitor. Forfaldensaldo: NÜr der er en forfalden saldo i den angivne periode. Poster i peri;
+                           DEU=Gibt an, wann ein Kunde einen automatischen Kontoauszug erhalten soll. Posten in Periode: Wenn im angegebenen Zeitraum Posten vorhanden sind. Saldo: Wenn im angegebenen Zeitraum ein Saldo vorhanden ist. FÑlliger Saldo: Wenn im angegebenen Zeitraum ei;
+                           ENU=Specifies when a customer should get an automatic statement. Entries in period: When there are entries in the specified period. Balance: When there is a balance in the specified period. Balance Due: When there is a balance due in the specified period. Entries in period or Balance: When there are entries or a balance in the specified period. Entries in period or Balance Due: When there are entries or a balance due in the specified period.;
+                           ESP=Especifica cu†ndo un cliente debe recibir un balance autom†tico. Asientos en periodo: Cuando hay asientos en el periodo especificado. Saldo: Cuando hay saldo en el periodo especificado. Saldo adeudado: Cuando hay un saldo adeudado en el per°odo espec;
+                           FRA=SpÇcifie quand un client doit recevoir un relevÇ automatique. Ecritures dans la pÇriode : Lorsqu'il y a des Çcritures dans la pÇriode spÇcifiÇe. Solde: Lorsqu'il y a un solde dans la pÇriode spÇcifiÇe. Solde Çchu: lorsqu'il y a un solde dñ dans la pÇ;
+                           NLD=Specificeert wanneer een klant een automatisch Afschrift moet krijgen. Boekingen in periode: Wanneer er boekingen zijn in de opgegeven periode. Saldo: Wanneer er een saldo is in de opgegeven periode. Verschuldigd saldo: Wanneer er een saldo verschuld;
+                           NOR=Angir nÜr en kunde skal fÜ en automatisk kontoutdrag. Poster i periode: NÜr det er posteringer i den gitte perioden. Saldo: NÜr det er saldo i den angitte perioden. Forfallssaldo: NÜr det er poster med forfallssaldo i den angitte perioden. Poster i p;
+                           SVE=Anger nÑr en kund ska fÜ ett automatiskt utdrag. Poster i period: NÑr det finns poster i angiven period. Saldo: NÑr det finns ett saldo under den angivna perioden. Fîrfallna saldo: NÑr det finns ett fîrfallande saldo under den angivna perioden. Poste];
+                SourceExpr="Send statement if" }
+
+    { 1160040005;2;Field  ;
+                Name=1160040005;
+                ToolTipML=[DAN=Angiver, hvordan den nëste periode beregnes.;
+                           DEU=Gibt an, wie die nÑchste Periode berechnet wird.;
+                           ENU=Specifies how to calculate the next period.;
+                           ESP=Especifica c¢mo calcular el pr¢ximo per°odo.;
+                           FRA=SpÇcifie comment calculer la pÇriode suivante.;
+                           NLD=Specificeert hoe de volgende periode moet worden berekend.;
+                           NOR=Angir hvordan neste periode skal beregnes.;
+                           SVE=Anger hur nÑsta period ska berÑknas.];
+                SourceExpr="Period Date Formula" }
+
+    { 1160040006;2;Field  ;
+                Name=1160040006;
+                ToolTipML=[DAN=Angiver, hvor lang tid efter en forfalden saldo opstÜr, du vil sende en forfalden kontoudtog. Hvis blank sendes ingen forfalden kontoudtog.;
+                           DEU=Gibt an, wie lange nach Auftreten eines fÑlligen Saldos eine Saldenaufstellung gesendet werden soll.;
+                           ENU=Specifies how long after a balance due occurs, you want to send a balance due statement.;
+                           ESP=Especifica cu†nto tiempo despuÇs de que se produzca un vencimiento de saldo, desea enviar una notificaci¢n de vencimiento de saldo en cuenta.;
+                           FRA=SpÇcifie combien de temps apräs l'apparition d'un solde dñ, vous souhaitez envoyer un relevÇ de solde dñ.;
+                           NLD=Geeft aan hoe lang nadat een openstaand saldo is opgetreden, u een openstaand saldo wilt verzenden.;
+                           NOR=Angir hvor lenge etter at en forfalt saldo oppstÜr, at du vil sende en forfalls-kontoutdrag.;
+                           SVE=Anger hur lÜng tid efter att ett fîrfallet saldo, du vill skicka ett kontoutdrag.];
+                SourceExpr="Send statement if Bal.Due D.F." }
+
+    { 1160040007;2;Field  ;
+                Name=1160040007;
+                ToolTipML=[DAN=Angiver, hvis du ikke õnsker at sende kontoudtog til debitorer, der har en aktuel negativ saldo.;
+                           DEU=Gibt an, dass Sie keine KontoauszÅge an Deitoren senden mîchten, die aktuell einen negativen Kontostand haben.;
+                           ENU=Specifies if you do not want to send statements to customers who have a current negative balance.;
+                           ESP=Especifica si no desea enviar estados de cuenta a los clientes que tienen actualmente un saldo negativo.;
+                           FRA=SpÇcifie si vous ne souhaitez pas envoyer de relevÇs aux clients qui ont actuellement un solde nÇgatif.;
+                           NLD=Geeft aan of u geen afschriften wilt verzenden naar klanten met een actueel negatief saldo.;
+                           NOR=Angir om du ikke vil sende kontoutdrag til kunder som har en aktuell negativ saldo.;
+                           SVE=Anger om du inte vill skicka utdrag till kunder som har ett aktuellt negativt saldo.];
+                SourceExpr="Do not send if neg. balance" }
+
+    { 1160040010;2;Field  ;
+                Name=1160040010;
+                ToolTipML=[DAN=Angiver, om du õnsker, at Document Output skal ëndre kontoudtog til Manuel for debitorer, der modtager en rentenota.;
+                           DEU=Gibt an, ob Document Output den Auszugsversand fÅr Debitoren, die eine Zinsrechnung erhalten, in ≥Manuell  Ñndern soll.;
+                           ENU=Specifies if you want Document Output to change the statement to Manual for customers who receive a Finance Charge Memo.;
+                           ESP=Especifica si desea que Document Output cambie el extracto a Manual para los clientes que reciben una Nota de cobro.;
+                           FRA=Indique si vous souhaitez que Document Output modifie le relevÇ Ö Manuel pour les clients qui reáoivent une facture intÇràts.;
+                           NLD=Geeft aan of u wilt dat Document Output het overzicht wijzigt in Handmatig voor klanten die een financiâle lastennota ontvangen.;
+                           NOR=Angir om Document Output skal endre kontoutdrag til Manuell for kunder som mottar en Rentenota.;
+                           SVE=Anger om du vill att Document Output ska Ñndra kontoutdraget till Manuellt fîr kunder som fÜr en finansdebiteringsnota.];
+                SourceExpr="Change to manual on Fin.Chr.M." }
+
+    { 1160040011;2;Field  ;
+                Name=1160040011;
+                ToolTipML=[DAN=Angiver, om du õnsker, at Document Output skal ëndre kontoudtog til Manuel for debitorer, der modtager en rykker.;
+                           DEU=Gibt an, ob Document Output den Auszugsversand fÅr Debitoren, die eine Mahnung erhalten, in ≥Manuell  Ñndern soll.;
+                           ENU=Specifies if you want Document Output to change the statement to Manual for customers who receive a Reminder.;
+                           ESP=Especifica si desea que Document Output cambie el extracto a Manual para los clientes que reciben un Recordatorio.;
+                           FRA=Indique si vous souhaitez que Document Output modifie le relevÇ en manuel pour les clients qui reáoivent une relance.;
+                           NLD=Geeft aan of u wilt dat Document Output het overzicht wijzigt in Handmatig voor klanten die een herinnering ontvangen.;
+                           NOR=Angir om Document Output skal endre kontoutdrag til Manuell for kunder som mottar en Purring.;
+                           SVE=Anger om du vill att Document Output ska Ñndra kontoutddraget till Manuellt fîr kunder som fÜr en pÜminnelse.];
+                SourceExpr="Change to manual on Reminder" }
+
+    { 1160040012;2;Field  ;
+                Name=1160040012;
+                ToolTipML=[DAN=Angiver den skabelonkode, der skal bruges sammen med denne Send kontoudtog.;
+                           DEU=Gibt den Code der Vorlage an, Åber welche die KontoauszÅge gesendet werden sollen.;
+                           ENU=Specifies the template code to use with this Send Customer Statement.;
+                           ESP=Especifica el c¢digo de plantilla que se usar† con este Enviar declaraci¢n al cliente.;
+                           FRA=SpÇcifie le code de modäle Ö utiliser avec cet envoi de relevÇ client.;
+                           NLD=Specificeert de sjablooncode die moet worden gebruikt met deze verzend Klantenafschrift.;
+                           NOR=Angir malkoden som skal brukes med denne Send Kunde kontoutdrag.;
+                           SVE=Anger mallkoden som ska anvÑndas med detta Skicka kundkontoutddrag.];
+                SourceExpr="E-Mail Template Code" }
+
+    { 1160040013;2;Field  ;
+                Name=1160040013;
+                ToolTipML=[DAN=Angiver om du vil have kontoudtog i en kladde inden den sendes, eller om du vil sende den direkte.;
+                           DEU=Gibt an, ob Sie den Auszug in einem Journal haben mîchten, bevor er gesendet wird, oder ob Sie ihn direkt senden mîchten.;
+                           ENU=Specifies if you want the statement in a journal before it is sent, or if you want to send it directly.;
+                           ESP=Especifica si desea el extracto en un diario antes de enviarlo o si desea enviarlo directamente.;
+                           FRA=SpÇcifie si vous voulez que le relevÇ soit dans un journal avant qu'il ne soit envoyÇ, ou si vous voulez l'envoyer directement.;
+                           NLD=Geeft aan of u het afschrift in een dagboek wilt hebben voordat het wordt verzonden, of dat u het direct wilt verzenden.;
+                           NOR=Angir om du vil ha kontoutdrag i en kladd fõr den sendes, eller om du vil sende den direkte.;
+                           SVE=Anger om du vill ha kontoutdraget i en journal innan det skickas, eller om du vill skicka det direkt.];
+                SourceExpr=Output }
+
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,103 @@
+OBJECT Page 6225534 CTS-CDN Payment Means
+{
+  OBJECT-PROPERTIES
+  {
+    Date=29-11-24;
+    Time=01:00:00;
+    Version List=DNW114.00.00.25.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Betalingsmidler;
+               DEU=Zahlungsmittel;
+               ENU=Payment Means;
+               ESP=Formas de pago;
+               FIN=Maksutavat;
+               FRA=Mode de räglement;
+               NLD=Betaalmiddelen;
+               NOR=Betalingsmidler;
+               PLK=órodki pàatnicze;
+               SVE=Betalningsmedel;
+               PTG=Forma Pagamento];
+    SourceTable=Table6225534;
+    PageType=List;
+    CardPageID=CTS-CDN Payment Means Card;
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                SourceExpr=Code;
+                OnLookup=BEGIN
+                           EXIT(CodeListMgt.LookupCodelistValues(Rec,Rec.FIELDNO(Code),Text));
+                         END;
+                          }
+
+    { 4   ;2   ;Field     ;
+                SourceExpr=Name }
+
+    { 5   ;2   ;Field     ;
+                SourceExpr="Payment Id" }
+
+    { 19  ;2   ;Field     ;
+                SourceExpr="Instruction ID" }
+
+    { 20  ;2   ;Field     ;
+                SourceExpr="Payment ID String" }
+
+    { 6   ;2   ;Field     ;
+                SourceExpr="Payment Card PAN" }
+
+    { 7   ;2   ;Field     ;
+                SourceExpr="Payment Card Network ID" }
+
+    { 8   ;2   ;Field     ;
+                SourceExpr="Payment Card Holder Name" }
+
+    { 9   ;2   ;Field     ;
+                SourceExpr="Bill-to Account No." }
+
+    { 10  ;2   ;Field     ;
+                SourceExpr="Bill-to Account Name" }
+
+    { 11  ;2   ;Field     ;
+                SourceExpr="Bill-to Account Branch ID" }
+
+    { 12  ;2   ;Field     ;
+                SourceExpr="Payment Mandate Id" }
+
+    { 13  ;2   ;Field     ;
+                SourceExpr="Payment Mandate Account ID" }
+
+    { 14  ;2   ;Field     ;
+                SourceExpr="Due Date" }
+
+    { 18  ;2   ;Field     ;
+                SourceExpr="Bill-to Account Branch Name" }
+
+    { 17  ;2   ;Field     ;
+                SourceExpr="Payment Channel" }
+
+    { 16  ;2   ;Field     ;
+                SourceExpr="Payment Channel List ID" }
+
+    { 15  ;2   ;Field     ;
+                SourceExpr="Payment Channel List Agency ID" }
+
+  }
+  CODE
+  {
+    VAR
+      CodeListMgt@1000 : Codeunit 6225602;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,174 @@
+OBJECT Table 6175309 CDO Azure User(E-Mail) Account
+{
+  OBJECT-PROPERTIES
+  {
+    Date=20-08-24;
+    Time=13:23:48;
+    Version List=CDOW17.00.00.25.00;
+  }
+  PROPERTIES
+  {
+    OnInsert=BEGIN
+               IF Email = '' THEN
+                 ERROR('Email cannot be blank.');
+
+               Email := LOWERCASE(Email);
+             END;
+
+    OnModify=BEGIN
+               IF Email = '' THEN
+                 ERROR('Email cannot be blank.');
+
+               Email := LOWERCASE(Email);
+             END;
+
+    CaptionML=;
+  }
+  FIELDS
+  {
+    { 1   ;   ;Email               ;Text100       ;CaptionML= }
+    { 2   ;   ;Access Token        ;BLOB          ;CaptionML= }
+    { 3   ;   ;Refresh Token       ;BLOB          ;CaptionML= }
+    { 4   ;   ;Id Token            ;BLOB          ;CaptionML= }
+    { 5   ;   ;Access Token Expires At;DateTime   ;CaptionML= }
+    { 6   ;   ;Provider            ;Option        ;CaptionML=;
+                                                   OptionCaptionML=;
+                                                   OptionString=Microsoft }
+    { 7   ;   ;ErrorMessage        ;Text250       ;CaptionML= }
+  }
+  KEYS
+  {
+    {    ;Email                                   ;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      TempBlob@1000 : TEMPORARY Record 6175296;
+
+    [External]
+    PROCEDURE New@1(TokenData@1000 : Text);
+    BEGIN
+    END;
+
+    [External]
+    PROCEDURE Refresh@2() : Boolean;
+    VAR
+      OAuthMgt@1000 : Codeunit 6175345;
+    BEGIN
+      EXIT(OAuthMgt.MSIDRefreshToken(Rec));
+    END;
+
+    [External]
+    PROCEDURE RequestToken@11(Fresh@1000 : Boolean) : Text;
+    BEGIN
+      IF Fresh OR IsExpired THEN
+        Refresh();
+
+      IF ErrorMessage <> '' THEN
+        ERROR(ErrorMessage);
+
+      EXIT(GetAccessToken());
+    END;
+
+    [External]
+    PROCEDURE GetAccessToken@6() : Text;
+    BEGIN
+      CALCFIELDS("Access Token");
+      IF NOT "Access Token".HASVALUE THEN
+        EXIT('');
+
+      TempBlob.Blob := "Access Token";
+      EXIT(TempBlob.ReadAsText);
+    END;
+
+    [External]
+    PROCEDURE SetAccessToken@5(Token@1000 : Text);
+    BEGIN
+      TempBlob.WriteAsText(Token);
+      "Access Token" := TempBlob.Blob;
+    END;
+
+    [External]
+    PROCEDURE GetRefreshToken@3() : Text;
+    BEGIN
+      CALCFIELDS("Refresh Token");
+      IF NOT "Refresh Token".HASVALUE THEN
+        EXIT('');
+
+      TempBlob.Blob := "Refresh Token";
+      EXIT(TempBlob.ReadAsText);
+    END;
+
+    [External]
+    PROCEDURE SetRefreshToken@4(Token@1000 : Text);
+    BEGIN
+      TempBlob.WriteAsText(Token);
+      "Refresh Token" := TempBlob.Blob;
+    END;
+
+    [External]
+    PROCEDURE GetIdToken@8() : Text;
+    BEGIN
+      CALCFIELDS("Id Token");
+      IF NOT "Id Token".HASVALUE THEN
+        EXIT('');
+
+      TempBlob.Blob := "Id Token";
+      EXIT(TempBlob.ReadAsText);
+    END;
+
+    [External]
+    PROCEDURE SetIdToken@7(Token@1000 : Text);
+    BEGIN
+      TempBlob.WriteAsText(Token);
+      "Id Token" := TempBlob.Blob;
+    END;
+
+    [External]
+    PROCEDURE IsExpired@9() : Boolean;
+    BEGIN
+      EXIT(CURRENTDATETIME > "Access Token Expires At");
+    END;
+
+    [External]
+    PROCEDURE GetClientId@12() : Text;
+    BEGIN
+      EXIT(GetFromPayload('appid'));
+    END;
+
+    [External]
+    PROCEDURE GetDirectoryId@13() : Text;
+    BEGIN
+      EXIT(GetFromPayload('tid'));
+    END;
+
+    [External]
+    PROCEDURE GetFullName@14() Name : Text;
+    BEGIN
+      EXIT(GetFromPayload('name'));
+    END;
+
+    [External]
+    PROCEDURE GetScope@10() : Text;
+    BEGIN
+      EXIT(GetFromPayload('scp'));
+    END;
+
+    LOCAL PROCEDURE GetFromPayload@17(Path@1000 : Text) Value : Text;
+    VAR
+      JWT@1002 : Codeunit 6175346;
+      JsonMgt@1001 : Codeunit 6175347;
+    BEGIN
+      JWT.Load(GetAccessToken);
+      JsonMgt.Parse(JWT.GetPayload);
+      JsonMgt.GetAsString(Path, Value);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

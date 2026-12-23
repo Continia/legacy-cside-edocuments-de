@@ -1,0 +1,406 @@
+OBJECT Page 6175333 CDO File (dll)
+{
+  OBJECT-PROPERTIES
+  {
+    Date=18-01-20;
+    Time=14:00:00;
+    Version List=CDOW113.00.00.6.01;
+  }
+  PROPERTIES
+  {
+    Editable=No;
+    CaptionML=;
+    ApplicationArea=#All;
+    SourceTable=Table6175293;
+    PageType=List;
+    UsageCategory=Administration;
+    OnOpenPage=BEGIN
+                 IF ServerInstance.GET(SERVICEINSTANCEID) THEN ;
+                 ServiceTiers := NoOfServers;
+                 //DELETEALL;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       ClientPaths := GetClientFilePath("File Name",ClientFileVersion,ClientProductVersion,FALSE);
+                       ServerPaths := GetServerFilePath("File Name",ServerFileVersion,ServerProductVersion,FALSE);
+                     END;
+
+    ActionList=ACTIONS
+    {
+      { 7       ;0   ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 8       ;1   ;Action    ;
+                      Name=DownloadFiles;
+                      CaptionML=[DAN=Download filer (dll);
+                                 DEU=Dateien herunterladen (dll);
+                                 ENU=Download Files (dll);
+                                 ESP=Descargar archivos (dll);
+                                 FRA=TÇlÇcharger fichiers (dll);
+                                 NLD=Downloaden van de bestanden (dll);
+                                 NOR=Last ned filer (dll);
+                                 SVE=HÑmta filer (dll)];
+                      ToolTipML=[DAN=Downloader de nõdvendige DLL filer til Document Output fra Continia online.;
+                                 DEU=LÑdt die DLL-Dateien von Continia online herunter, die fÅr Document Output benîtigt werden.;
+                                 ENU=Downloads the DLL files needed for Document Output from Continia online.;
+                                 ESP=Descarga los archivos DLL necesarios para Document Output de Continia Online.;
+                                 FRA=TÇlÇcharge les fichiers DLL nÇcessaires Ö Document Output Ö partir de Continia online.;
+                                 NLD=Downloadt de DLL-bestanden die nodig zijn voor Document Output van Continia online.;
+                                 NOR=Laster ned DLL-filene som trengs for Document Output fra Continia online.;
+                                 SVE=Laddar ned DLL-filerna som behîvs fîr Document Output frÜn Continia online.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=Web;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 DownloadFiles;
+                               END;
+                                }
+      { 9       ;1   ;Action    ;
+                      Name=OpenClientAddInsFolder;
+                      CaptionML=[DAN=èbn Add-Ins mappe pÜ klienten;
+                                 DEU=Client-Add-in Ordner anzeigen;
+                                 ENU=Open Client Add-Ins Folder;
+                                 ESP=Abrir carpeta Client Add-Ins;
+                                 FRA=Ouvrir dossier Add-ins Client;
+                                 NLD=Open Client Add-Ins map;
+                                 NOR=èpne klienten tillegg-mappen;
+                                 SVE=ôppna KlienttillÑggs folder];
+                      ToolTipML=[DAN=èbner den mappe, der bruges til Add-Ins pÜ klient-pc'en.;
+                                 DEU=ôffnet den Ordner fÅr Add-ins auf dem Client-PC.;
+                                 ENU=Opens the folder used for Add-Ins on the client pc.;
+                                 ESP=Abre la carpeta usada para add-ins en el PC del cliente.;
+                                 FRA=Ouvre le dossier utilisÇ pour les Add-Ins sur le PC client.;
+                                 NLD=Opent de map die wordt gebruikt voor Invoegtoepassingen op de client-pc.;
+                                 NOR=èpner mappen som brukes for Add-inn pÜ klient PCen.;
+                                 SVE=ôppnar mappen som anvÑnds fîr add-ins pÜ klientdatorn.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=BOMVersions;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 OpenClientAddInsFolder;
+                               END;
+                                }
+      { 13      ;1   ;Action    ;
+                      Name=InstallClientFiles;
+                      CaptionML=[DAN=Installer klient filer;
+                                 DEU=Clientdateien installieren;
+                                 ENU=Install Client Files;
+                                 ESP=Instalar archivos cliente;
+                                 FRA=Installer fichiers client;
+                                 NLD=Clientbestanden installeren;
+                                 NOR=Installer klient filer;
+                                 SVE=Installera klientfiler];
+                      ToolTipML=[DAN=Installerer DLL filerne pÜ klient pc.;
+                                 DEU=Installiert die DLL-Dateien auf dem Client-PC.;
+                                 ENU=Installs the DLL files on the client pc.;
+                                 ESP=Instala los archivos DLL en el PC del cliente.;
+                                 FRA=Installe les fichiers DLL sur le PC client.;
+                                 NLD=Installeert de DLL-bestanden op de client-pc.;
+                                 NOR=Installerer DLL-filene pÜ klienten pc.;
+                                 SVE=Installerar DLL-filerna pÜ klientdatorn.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=CopyFromBOM;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 InstallClientFiles;
+                               END;
+                                }
+      { 14      ;1   ;Action    ;
+                      Name=InstallServerFiles;
+                      CaptionML=[DAN=Installer server filer;
+                                 DEU=Serverdateien installieren;
+                                 ENU=Install Server Files;
+                                 ESP=Instalar archivos servidor;
+                                 FRA=Installer fichiers serveur;
+                                 NLD=Serverbestanden installeren;
+                                 NOR=Installer server filer;
+                                 SVE=Installera serverfiler];
+                      ToolTipML=[DAN=Installerer DLL filerne pÜ service tier PC. Dette kan kun gõres, hvis brugeren for service tier har adgang til add-ins mappen.;
+                                 DEU=Installiert die DLL-Dateien auf dem Service Tier. Dies ist nur mîglich, wenn der Benutzer fÅr den Service Tier Zugriff auf den Add-Ins-Ordner hat.;
+                                 ENU=Installs the DLL files on the service tier. This can only be done if the user for the service tier has access to the add-ins folder.;
+                                 ESP=Instala los archivos DLL en el nivel de servicio (Service Tier). Esto solo se puede hacer si el usuario del nivel de servicio tiene acceso a la carpeta de add-ins.;
+                                 FRA=Installe les fichiers DLL sur le niveau de service. Cela ne peut àtre fait que si l'utilisateur du niveau de service a accäs au dossier des complÇments.;
+                                 NLD=Installeert de DLL-bestanden op de service tier. Dit kan alleen worden gedaan als de gebruiker voor de service tier toegang heeft tot de map met invoegtoepassingen.;
+                                 NOR=Installerer DLL-filene pÜ service tieren. Dette kan bare gjõres dersom brukeren for service tieren har tilgang til add-inn mappen.;
+                                 SVE=Installerar DLL-filerna pÜ service tier. Detta kan endast gîras om anvÑndaren fîr service tier har tillgÜng till mappen add-ins.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=CopyFromBOM;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 InstallServerFiles;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 18  ;1   ;Group     ;
+                CaptionML=[DAN=Nuvërende Service Tier;
+                           DEU=Aktuelles Service-Tier;
+                           ENU=Current Service Tier;
+                           ESP=Capa servicio actual;
+                           FRA=Niveau service actuel;
+                           NLD=Huidige Service Tier;
+                           NOR=Gjeldende Service nivÜ;
+                           SVE=Nuvarande tjÑnstnivÜ];
+                GroupType=Group }
+
+    { 17  ;2   ;Field     ;
+                CaptionML=[DAN=Navn;
+                           DEU=Name;
+                           ENU=Name;
+                           ESP=Nombre;
+                           FRA=Nom;
+                           NLD=Naam;
+                           NOR=Navn;
+                           SVE=Namn];
+                SourceExpr=ServerInstance."Service Name" }
+
+    { 19  ;2   ;Field     ;
+                CaptionML=[DAN=Servernavn;
+                           DEU=Servername;
+                           ENU=Server Name;
+                           ESP=Nombre servidor;
+                           FRA=Nom serveur;
+                           NLD=Servernaam;
+                           NOR=Server navn;
+                           SVE=servernamn];
+                SourceExpr=ServerInstance."Server Computer Name" }
+
+    { 21  ;2   ;Field     ;
+                CaptionML=[DAN=Port;
+                           DEU=Port;
+                           ENU=Port;
+                           ESP=Puerto;
+                           FRA=Port;
+                           NLD=Poort;
+                           NOR=Port;
+                           SVE=Port];
+                SourceExpr=ServerInstance."Server Port" }
+
+    { 20  ;2   ;Field     ;
+                CaptionML=[DAN=Instansnavn;
+                           DEU=Name der Instanz;
+                           ENU=Instance Name;
+                           ESP=Nombre instancia;
+                           FRA=Nom de l…instance;
+                           NLD=Instantienaam;
+                           NOR=Forekomstnavn;
+                           SVE=Instansnamn];
+                SourceExpr=ServerInstance."Server Instance Name" }
+
+    { 16  ;1   ;Group     ;
+                CaptionML=[DAN=Service tiers;
+                           DEU=Anzahl verfÅgbarer Service-Tiers;
+                           ENU=Number of service tiers;
+                           ESP=Nß de capas servicio;
+                           FRA=Nombre de niveaux de service;
+                           NLD=Aantal Service Tiers;
+                           NOR=Service tiers;
+                           SVE=Antal services];
+                GroupType=Group }
+
+    { 15  ;2   ;Field     ;
+                CaptionML=[DAN=Service Tiers;
+                           DEU=Service Tiers;
+                           ENU=Service Tiers;
+                           ESP=Capas servicio;
+                           FRA=Niveaux de service;
+                           NLD=Service Tiers;
+                           NOR=Service Tiers;
+                           SVE=TjÑnstnivÜer];
+                SourceExpr=ServiceTiers;
+                OnDrillDown=BEGIN
+                              PAGE.RUN(PAGE::"CDO Service Tiers");
+                            END;
+                             }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver linjens unikke lõbenummer.;
+                           DEU=Gibt die eindeutige Nummer des Datensatzes an.;
+                           ENU=Specifies the unique number of the record.;
+                           ESP=Especifica el n£mero un°voco del registro.;
+                           FRA=SpÇcifie le numÇro unique de l'enregistrement.;
+                           NLD=Specificeert het unieke nummer van het record.;
+                           NOR=Angir det unike nummeret pÜ posten.;
+                           SVE=Anger postens unika nummer.];
+                SourceExpr="Entry No.";
+                Visible=FALSE }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver filnavnet for denne DLL.;
+                           DEU=Gibt den Dateinamen fÅr diese DLL an.;
+                           ENU=Specifies the filename for this DLL.;
+                           ESP=Especifica el nombre de archivo de esta DLL.;
+                           FRA=SpÇcifie le nom de fichier pour ce DLL.;
+                           NLD=Specificeert de bestandsnaam voor deze DLL.;
+                           NOR=Angir filnavnet for denne DLL-filen.;
+                           SVE=Anger filnamnet fîr denna DLL.];
+                SourceExpr="File Name" }
+
+    { 22  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver versionen af DLL filen.;
+                           DEU=Gibt die Version der DLL-Datei an.;
+                           ENU=Specifies the version of the DLL file.;
+                           ESP=Especifica la versi¢n del fichero DLL.;
+                           FRA=SpÇcifie la version du fichier DLL.;
+                           NLD=Specificeert de versie van het DLL-bestand.;
+                           NOR=Angir versjonen for DLL-filen.;
+                           SVE=Anger versionen av DLL-filen.];
+                SourceExpr="File Version" }
+
+    { 23  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver produkt versionen af DLL filen.;
+                           DEU=Gibt die Produktversion der DLL-Datei an.;
+                           ENU=Specifies the product version of the DLL file.;
+                           ESP=Especifica la versi¢n de producto del fichero DLL.;
+                           FRA=SpÇcifie la version du produit du fichier DLL.;
+                           NLD=Specificeert de productversie van het DLL-bestand.;
+                           NOR=Angir produktversjonen av DLL-filen.;
+                           SVE=Anger produktversionen av DLL-filen.];
+                SourceExpr="Product Version" }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, om denne DLL er nõdvendig pÜ klient pc.;
+                           DEU=Gibt an, ob diese DLL auf dem Client PC benîtigt wird.;
+                           ENU=Specifies if this DLL is needed on the client pc.;
+                           ESP=Especifica si se necesita esta DLL en el PC del cliente.;
+                           FRA=SpÇcifie si ce DLL est nÇcessaire sur le PC client.;
+                           NLD=Geeft aan of deze DLL nodig is op de client-pc.;
+                           NOR=Angir om denne DLL trengs pÜ klient-PCen.;
+                           SVE=Anger om denna DLL behîvs pÜ klientdatorn.];
+                SourceExpr="Use on Clients" }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver, om denne DLL er nõdvendig pÜ service tier pc.;
+                           DEU=Gibt an, ob diese DLL auf dem Service Tier Server benîtigt wird.;
+                           ENU=Specifies if this DLL is needed on the service tier pc.;
+                           ESP=Especifica si se necesita esta DLL en el servidor de Service Tier (nivel de servicio).;
+                           FRA=SpÇcifie si ce DLL est nÇcessaire sur le PC du niveau de service.;
+                           NLD=Geeft aan of deze DLL nodig is op de service tier pc.;
+                           NOR=Angir om denne DLL trengs pÜ service tier-PCen.;
+                           SVE=Anger om denna DLL behîvs pÜ service tier pc.];
+                SourceExpr="Use on Service Tiers" }
+
+    { 11  ;2   ;Field     ;
+                CaptionML=[DAN=Klient stier fundet;
+                           DEU=Clientpfade gefunden;
+                           ENU=Client Paths found;
+                           ESP=Rutas cliente encontradas;
+                           FRA=Chemins d'accäs Client retrouvÇs;
+                           NLD=Client paden gevonden;
+                           NOR=Klient filstier funnet;
+                           SVE=KlientsîkvÑgar hittades];
+                SourceExpr=ClientPaths;
+                OnDrillDown=BEGIN
+                              MESSAGE('%1',GetClientFilePath("File Name",ClientFileVersion,ClientProductVersion,TRUE));
+                            END;
+                             }
+
+    { 24  ;2   ;Field     ;
+                CaptionML=[DAN=Klient fil ver.;
+                           DEU=Client Dateiversion;
+                           ENU=Client File Ver.;
+                           ESP=Versi¢n archivo cliente;
+                           FRA=Version fichier Client;
+                           NLD=Client bestandsversie;
+                           NOR=Klient fil versjon;
+                           SVE=Klientfil Ver.];
+                SourceExpr=ClientFileVersion }
+
+    { 25  ;2   ;Field     ;
+                CaptionML=[DAN=Klient produkt ver.;
+                           DEU=Client Produktversion;
+                           ENU=Client Product Ver.;
+                           ESP=Versi¢n cliente;
+                           FRA=Vers. produit client;
+                           NLD=Client Product Ver.;
+                           NOR=Klient produkt versjon;
+                           SVE=Klientprodukt ver.];
+                SourceExpr=ClientProductVersion }
+
+    { 12  ;2   ;Field     ;
+                CaptionML=[DAN=Server stier fundet;
+                           DEU=Serverpfade gefunden;
+                           ENU=Server Paths found;
+                           ESP=Rutas servidor encontradas;
+                           FRA=Chemins accäs serveur trouvÇ;
+                           NLD=Serverpaden gevonden;
+                           NOR=Server filstier funnet;
+                           SVE=Server sîkvÑgar hittade];
+                SourceExpr=ServerPaths;
+                OnDrillDown=BEGIN
+                              MESSAGE('%1',GetServerFilePath("File Name",ServerFileVersion,ServerProductVersion,TRUE));
+                            END;
+                             }
+
+    { 26  ;2   ;Field     ;
+                CaptionML=[DAN=Server fil ver.;
+                           DEU=Server-Datei Version;
+                           ENU=Server File Ver.;
+                           ESP=Versi¢n archivo servidor;
+                           FRA=Vers. fichier Serveur;
+                           NLD=Server bestandsversie;
+                           NOR=Server fil Versjon;
+                           SVE=Server fil Ver.];
+                SourceExpr=ServerFileVersion }
+
+    { 27  ;2   ;Field     ;
+                CaptionML=[DAN=Server produkt ver.;
+                           DEU=Server Produktversion;
+                           ENU=Server Product Ver.;
+                           ESP=Versi¢n producto servidor;
+                           FRA=Vers. produit serveur;
+                           NLD=Server Producversie;
+                           NOR=Server produkt versjon;
+                           SVE=Server produkt Ver.];
+                SourceExpr=ServerProductVersion }
+
+    { 10  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver filstõrrelsen i KB.;
+                           DEU=Gibt die Dateigrî·e in KB an.;
+                           ENU=Specifies the file size in KB.;
+                           ESP=Especifica el tama§o en KB.;
+                           FRA=SpÇcifie la taille du fichier en Ko.;
+                           NLD=Specificeert de bestandsgrootte in KB.;
+                           NOR=Angir filstõrrelsen i KB.;
+                           SVE=Anger filstorleken i KB.];
+                SourceExpr="BLOB Size (KB)" }
+
+  }
+  CODE
+  {
+    VAR
+      ServerInstance@1004 : Record 2000000112;
+      ServerFileVersionHelper@1008 : DotNet "'System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.System.Diagnostics.FileVersionInfo";
+      ServiceTiers@1002 : Integer;
+      ClientPaths@1000 : Text;
+      ClientFileVersion@1003 : Text;
+      ClientProductVersion@1005 : Text;
+      ServerPaths@1001 : Text;
+      ServerFileVersion@1006 : Text;
+      ServerProductVersion@1007 : Text;
+
+    [External]
+    PROCEDURE NoOfServers@1() : Integer;
+    VAR
+      ServerInstance@1000 : Record 2000000112;
+    BEGIN
+      EXIT(ServerInstance.COUNT);
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

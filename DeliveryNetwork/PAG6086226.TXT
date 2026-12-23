@@ -1,0 +1,541 @@
+OBJECT Page 6086226 CTS-CDN Particip. Status List
+{
+  OBJECT-PROPERTIES
+  {
+    Date=27-10-22;
+    Time=01:00:00;
+    Version List=DNW17.00.00.5.00;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Continia Delivery Network-deltagelser;
+               DEU=Continia Delivery Network Teilnahmen;
+               ENU=Continia Delivery Network Participations;
+               ESP=Participaciones de Continia Delivery Network;
+               FIN=Continia-toimitusverkkoon osallistuminen;
+               FRA=Participations Continia Delivery Network;
+               NLD=Continia Delivery Network Participation;
+               NOR=Continia Delivery Network-deltakelser;
+               PLK=Uczestnictwa Continia Delivery Network;
+               SVE=Continia Delivery Network-deltagande;
+               PTG=Participaá‰es Continia Delivery Network];
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    ModifyAllowed=No;
+    SourceTable=Table6086225;
+    PageType=List;
+    UsageCategory=Lists;
+    OnOpenPage=BEGIN
+                 UpdateCDNData;
+               END;
+
+    OnAfterGetRecord=BEGIN
+                       CASE "Registration Status" OF
+                         "Registration Status"::Connected:
+                           StyleCode := 'Favorable';
+                         "Registration Status"::Rejected:
+                           StyleCode := 'Unfavorable';
+                         "Registration Status"::Disabled:
+                           StyleCode := 'Subordinate';
+                         "Registration Status"::InProcess:
+                           StyleCode := 'Ambiguous';
+                         ELSE
+                           StyleCode := 'Standard';
+                       END;
+
+
+                       EnableEdit := TRUE;
+                       EnableDelete := TRUE;
+                     END;
+
+    OnAfterGetCurrRecord=BEGIN
+                           UpdateFactBox;
+                         END;
+
+    ActionList=ACTIONS
+    {
+      { 10      ;    ;ActionContainer;
+                      CaptionML=[DAN=Generelt;
+                                 DEU=Allgemein;
+                                 ENU=General;
+                                 ESP=General;
+                                 FIN=Yleinen;
+                                 FRA=GÇnÇral;
+                                 ITA=Generale;
+                                 NLD=Algemeen;
+                                 NOR=Generelt;
+                                 PLK=Og¢lne;
+                                 SVE=AllmÑnt;
+                                 PTG=Geral];
+                      ActionContainerType=ActionItems }
+      { 21      ;1   ;Action    ;
+                      Name=NewParticipation;
+                      CaptionML=[DAN=Opret ny deltagelse;
+                                 DEU=Neue Teilnahme;
+                                 ENU=Create new participation;
+                                 ESP=Crear una nueva participaci¢n;
+                                 FIN=Luo uusi osallistuminen;
+                                 FRA=CrÇer nouvelle participation;
+                                 NLD=Maak een nieuwe Participation aan;
+                                 NOR=Opprett ny deltakelse;
+                                 PLK=Utw¢rz nowe uczestnictwo;
+                                 SVE=Skapa ett nytt deltagande;
+                                 PTG=Criar nova participaá∆o];
+                      ToolTipML=[DAN=Opret en ny deltagelse.;
+                                 DEU=Erstellen Sie eine neue Teilnahme.;
+                                 ENU=Create a new participation.;
+                                 ESP=Crear una nueva participaci¢n.;
+                                 FIN=Luo uusi osallistuminen.;
+                                 FRA=CrÇer nouvelle participation.;
+                                 NLD=Maak een nieuwe Participation aan.;
+                                 NOR=Lag en ny deltakelse.;
+                                 PLK=Utw¢rz nowe uczestnictwo.;
+                                 SVE=Skapa ett nytt deltagande.;
+                                 PTG=Criar uma nova participaá∆o.];
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=New;
+                      OnAction=VAR
+                                 DeliveryNetworkWizard@6085573 : Page 6086220;
+                               BEGIN
+                                 DeliveryNetworkWizard.RUN;
+                               END;
+                                }
+      { 11      ;1   ;Action    ;
+                      Name=Edit;
+                      CaptionML=[DAN=RedigÇr;
+                                 DEU=Bearbeiten;
+                                 ENU=Edit;
+                                 ESP=Editar;
+                                 FIN=Muokkaa;
+                                 FRA=êditer;
+                                 NLD=Wijzigen;
+                                 NOR=Rediger;
+                                 PLK=Edycja;
+                                 SVE=Redigera;
+                                 PTG=Editar];
+                      ToolTipML=[DAN=Rediger den valgte deltagelse.;
+                                 DEU=Bearbeiten Sie die ausgewÑhlte Teilnahme.;
+                                 ENU=Edit the selected participation.;
+                                 ESP=Edite la participaci¢n seleccionada.;
+                                 FIN=Muokkaa valittua osallistumista.;
+                                 FRA=Modifier la participation sÇlectionnÇe.;
+                                 NLD=Bewerk de geselecteerde Participation.;
+                                 NOR=Rediger valgt deltakelse.;
+                                 PLK=Edytuj wybrane uczestnictwo.;
+                                 SVE=Redigera det valda deltagandet.;
+                                 PTG=Editar a participaá∆o selecionada.];
+                      Promoted=Yes;
+                      Enabled=EnableEdit;
+                      Image=Edit;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 DeliveryNetworkWizard@1000 : Page 6086220;
+                               BEGIN
+                                 UpdateCDNData;
+                                 COMMIT;
+                                 IF Rec."Network Name" = 'nemhandel' THEN
+                                   DeliveryNetworkWizard.EditParticipationNemH(Rec)
+                                 ELSE
+                                   DeliveryNetworkWizard.EditParticipation(Rec);
+                                 DeliveryNetworkWizard.RUNMODAL;
+                               END;
+                                }
+      { 22      ;1   ;Action    ;
+                      Name=Delete;
+                      ToolTipML=[DAN=Slet den valgte deltagelse.;
+                                 DEU=Lîschen Sie die ausgewÑhlte Teilnahme.;
+                                 ENU=Delete the selected participation.;
+                                 ESP=Borrar la participaci¢n seleccionada.;
+                                 FIN=Poista valittu osallistuminen.;
+                                 FRA=Supprimer participation sÇlectionnÇe.;
+                                 NLD=Verwijder de geselecteerde Participation.;
+                                 NOR=Slett den valgte deltakelsen.;
+                                 PLK=Usu‰ wybrane uczestnictwo.;
+                                 SVE=Radera det valda deltagandet.;
+                                 PTG=Eliminar a participaá∆o selecionada.];
+                      Promoted=Yes;
+                      Enabled=EnableDelete;
+                      Image=Delete;
+                      PromotedCategory=Process;
+                      OnAction=VAR
+                                 CDNApiInterface@1000 : Codeunit 6086221;
+                               BEGIN
+                                 IF CONFIRM(DeleteParticipationInfo) THEN
+                                   CDNApiInterface.DELETEParticipation(Rec);
+                               END;
+                                }
+      { 6086200 ;1   ;Action    ;
+                      Name=RegistrationComments;
+                      CaptionML=[DAN=Registreringskommentarer;
+                                 DEU=Registrierung Kommentare;
+                                 ENU=Registration Comments;
+                                 ESP=Comentarios al registro;
+                                 FIN=Rekisterîinnin kommentit;
+                                 FRA=Commentaire inscription;
+                                 NLD=Registratie Opmerkingen;
+                                 NOR=Registreringskommentarer;
+                                 PLK=Komentarze dot. rejestracji;
+                                 SVE=Registreringskommentarer;
+                                 PTG=Coment†rios de registo];
+                      RunObject=Page 6086237;
+                      RunPageLink=Participation GUID=FIELD(CDN GUID);
+                      Promoted=Yes;
+                      Image=Comment;
+                      PromotedCategory=Process }
+      { 6086220 ;1   ;Action    ;
+                      Name=CorrectDemoData;
+                      CaptionML=[DAN=KorrigÇr demodata;
+                                 DEU=Demodaten korrigieren;
+                                 ENU=Correct Demo Data;
+                                 ESP=Corregir datos demostraci¢n;
+                                 FIN=Oikeat demotiedot;
+                                 FRA=Corriger donnÇes dÇmonstration;
+                                 NLD=Correcte demogegevens;
+                                 NOR=Riktig demodata;
+                                 PLK=Popraw dane demonstracyjne;
+                                 SVE=Korrigera demodata;
+                                 PTG=Corrigir Dados Demonstraá∆o];
+                      Visible=FALSE;
+                      Image=ExecuteBatch;
+                      OnAction=VAR
+                                 DOMgt@1000 : Codeunit 6086225;
+                               BEGIN
+                                 DOMgt.CorrectDemoData;
+                               END;
+                                }
+    }
+  }
+  CONTROLS
+  {
+    { 1   ;0   ;Container ;
+                ContainerType=ContentArea }
+
+    { 2   ;1   ;Group     ;
+                Name=Group;
+                GroupType=Repeater }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Navnet pÜ netvërket, hvor deltagelsen er registreret.;
+                           DEU=Der Name des Netzwerks, bei dem die Teilnahme registriert ist.;
+                           ENU=The name of the network where the participation is registered.;
+                           ESP=El nombre de la red donde se registra la participaci¢n.;
+                           FIN=Sen verkon nimi, johon osallistuminen on rekisterîity.;
+                           FRA=Le nom du rÇseau oó la participation est enregistrÇe.;
+                           NLD=De naam van het netwerk waar de Participation is geregistreerd.;
+                           NOR=Navnet pÜ nettverket der deltakelsen er registrert.;
+                           PLK=Nazwa sieci, w kt¢rej zarejestrowano uczestnictwo.;
+                           SVE=Namnet pÜ det nÑtverk dÑr deltagandet Ñr registrerat.;
+                           PTG=O nome da rede onde a participaá∆o est† registada.];
+                SourceExpr="Network Name";
+                StyleExpr=StyleCode }
+
+    { 4   ;2   ;Field     ;
+                ToolTipML=[DAN=Identifikationstypen for virksomheden i netvërket.;
+                           DEU=Der Kennungstyp des Unternehmens im Netzwerk.;
+                           ENU=The identifier type of the company in the network.;
+                           ESP=El tipo de identificador de la empresa en la red.;
+                           FIN=Verkossa olevan yrityksen tunnistetyyppi.;
+                           FRA=Le type d'identifiant de l'entreprise dans le rÇseau.;
+                           NLD=Het identificatietype van het bedrijf in het netwerk.;
+                           NOR=Identifikasjonstypen til selskapet i nettverket.;
+                           PLK=Typ identyfikatora firmy w sieci.;
+                           SVE=Identifierartypen fîr fîretaget i nÑtverket.;
+                           PTG=O tipo de identificador da empresa na rede.];
+                SourceExpr="Identifier Type ID";
+                Visible=FALSE;
+                StyleExpr=StyleCode }
+
+    { 6085576;2;Field     ;
+                Name=IdentifierTypeScheme;
+                CaptionML=[DAN=Identifikationstype;
+                           DEU=Kennungstyp;
+                           ENU=Identifier Type;
+                           ESP=Tipo identificador;
+                           FIN=Tunnisteen tyyppi;
+                           FRA=Type identifiant;
+                           NLD=Identificatietype;
+                           NOR=Identifikasjonstype;
+                           PLK=Typ identyfikatora;
+                           SVE="Identifieringstyp ";
+                           PTG=Tipo Identificador];
+                ToolTipML=[DAN=Identifikationstypen for den virksomhed, der er registreret i netvërket.;
+                           DEU=Der Kennungstyp des Unternehmens im Netzwerk.;
+                           ENU=The identifier type of the company registered in the network.;
+                           ESP=El tipo de identificador de la empresa registrada en la red.;
+                           FIN=Verkkoon rekisterîidyn yrityksen tunnistetyyppi.;
+                           FRA=Le type d'identifiant de l'entreprise enregistrÇe dans le rÇseau.;
+                           NLD=Het identificatietype van het bedrijf dat in het netwerk is geregistreerd.;
+                           NOR=Identifikasjonstypen til selskapet som er registrert i nettverket.;
+                           PLK=Typ identyfikatora firmy zarejestrowanej w sieci.;
+                           SVE=Identifierartypen fîr fîretaget som Ñr registrerat i nÑtverket.;
+                           PTG=O tipo de identificador da empresa registada na rede.];
+                SourceExpr=GetIdTypeScheme;
+                StyleExpr=StyleCode }
+
+    { 5   ;2   ;Field     ;
+                ToolTipML=[DAN=Identifikation for virksomheden i netvërket.;
+                           DEU=Die Kennung des Unternehmens im Netzwerk.;
+                           ENU=The identifier of the company in the network.;
+                           ESP=El identificador de la empresa en la red.;
+                           FIN=Verkossa olevan yrityksen tunniste.;
+                           FRA=L'identifiant de l'entreprise dans le rÇseau.;
+                           NLD=De identificatie van het bedrijf in het netwerk.;
+                           NOR=Identifikatoren til selskapet i nettverket.;
+                           PLK=Identyfikator firmy w sieci.;
+                           SVE=Identifieraren fîr fîretaget i nÑtverket.;
+                           PTG=O identificador da empresa na rede.];
+                SourceExpr="Identifier Value";
+                StyleExpr=StyleCode }
+
+    { 16  ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver deltagelsesregistreringens status.;
+                           DEU=Gibt den Status der Teilnehmerregistrierung an.;
+                           ENU=Specifies the status of the participation registration.;
+                           ESP=Especifica el estado del registro de la participaci¢n.;
+                           FIN=MÑÑrittÑÑ osallistumisrekisterîinnin tilan.;
+                           FRA=SpÇcifie l'Çtat de l'enregistrement de participation.;
+                           NLD=Specificeert de status van de Participation registratie.;
+                           NOR=Angir status for deltakerregistreringen.;
+                           PLK=Okreòla stan rejestracji uczestnictwa.;
+                           SVE=Anger status fîr deltagarregistreringen.;
+                           PTG=Especifica o estado do registo de participaá∆o.];
+                SourceExpr="Registration Status";
+                StyleExpr=StyleCode;
+                OnDrillDown=BEGIN
+                              StatusDrillDown;
+                            END;
+                             }
+
+    { 6   ;2   ;Field     ;
+                ToolTipML=[DAN=Det juridiske navn pÜ den virksomhed, der er registreret i netvërket.;
+                           DEU=Der rechtliche Name des im Netzwerk registrierten Unternehmens.;
+                           ENU=The legal name of the company registered in the network.;
+                           ESP=El nombre legal de la empresa registrada en la red.;
+                           FIN=Verkostoon rekisterîidyn yrityksen virallinen nimi.;
+                           FRA=Le nom lÇgale de la sociÇtÇ enregistrÇe au rÇseau.;
+                           NLD=De officiâle naam van het bedrijf dat in het netwerk is geregistreerd.;
+                           NOR=Det juridiske navnet pÜ selskapet som er registrert i nettverket.;
+                           PLK=Nazwa firmy zarejestrowanej w sieci.;
+                           SVE=Det juridiska namnet till det fîretag som Ñr registrerat i nÑtverket.;
+                           PTG=O nome legal da empresa registrada na rede.];
+                SourceExpr="Company Name";
+                StyleExpr=StyleCode }
+
+    { 7   ;2   ;Field     ;
+                ToolTipML=[DAN=Momsregistreringsnummeret for den virksomhed, der er registreret i netvërket.;
+                           DEU=Die Umsatzsteuer-Identifikationsnummer des im Netzwerk registrierten Unternehmens.;
+                           ENU=The VAT registration number of the company registered in the network.;
+                           ESP=El n£mero de registro de IVA de la empresa registrada en la red.;
+                           FIN=Verkostoon rekisterîidyn yrityksen ALV-rekisterinumero.;
+                           FRA=Le NumÇro d'identification TVA de la sociÇtÇ enregistrÇe au rÇseau.;
+                           NLD=Het btw-nummer van het bedrijf dat in het netwerk is geregistreerd.;
+                           NOR=Momsregistreringsnummeret til selskapet som er registrert i nettverket.;
+                           PLK=Numer NIP firmy zarejestrowanej w sieci.;
+                           SVE=Momsregistreringsnumret fîr det fîretag som Ñr registrerat i nÑtverket.;
+                           PTG=O Nß de Contribuinte da empresa registrada na rede.];
+                SourceExpr="VAT Registration No.";
+                Visible=FALSE;
+                StyleExpr=StyleCode }
+
+    { 12  ;2   ;Field     ;
+                ToolTipML=[DAN=Den juridiske adresse pÜ den virksomhed, som er registreret i netvërket.;
+                           DEU=Die Adresse des im Netzwerk registrierten Unternehmens.;
+                           ENU=The legal address of the company registered in the network.;
+                           ESP=La direcci¢n legal de la empresa registrada en la red.;
+                           FIN=Verkkoon rekisterîidyn yrityksen virallinen osoite.;
+                           FRA=L'adresse lÇgale de la sociÇtÇ enregistrÇe au rÇseau.;
+                           NLD=Het officiâle adres van het bedrijf dat in het netwerk is geregistreerd.;
+                           NOR=Den juridiske adressen til selskapet som er registrert i nettverket.;
+                           PLK=Adres firmy zarejestrowanej w sieci.;
+                           SVE=Den juridiska adressen till det fîretag som Ñr registrerat i nÑtverket.;
+                           PTG=A morada fiscal da empresa registada na rede.];
+                SourceExpr=Address;
+                StyleExpr=StyleCode }
+
+    { 17  ;2   ;Field     ;
+                ToolTipML=[DAN=Det juridiske postnr. pÜ den virksomhed, som er registreret i netvërket.;
+                           DEU=Die Postleitzahl des im Netzwerk registrierten Unternehmens.;
+                           ENU=The legal post code of the company registered in the network.;
+                           ESP=El c¢digo postal legal de la empresa registrada en la red.;
+                           FIN=Verkkoon rekisterîidyn yrityksen laillinen postinumero.;
+                           FRA=Le code postal lÇgale de la sociÇtÇ enregistrÇe au rÇseau.;
+                           NLD=De wettelijke postcode van het bedrijf dat in het netwerk is geregistreerd.;
+                           NOR=Juridiske postnr. for det selskapet som er registrert i nettverket.;
+                           PLK=Kod pocztowy firmy zarejestrowanej w sieci.;
+                           SVE=Det juridiska postnumret fîr det fîretag som Ñr registrerat i nÑtverket.;
+                           PTG=O nome legal da empresa registada na rede.];
+                SourceExpr="Post Code";
+                StyleExpr=StyleCode }
+
+    { 18  ;2   ;Field     ;
+                ToolTipML=[DAN=Den juridiske landekode pÜ den virksomhed, som er registreret i netvërket.;
+                           DEU=Der LÑndercode des im Netzwerk registrierten Unternehmens.;
+                           ENU=The legal country code of the company registered in the network.;
+                           ESP=El c¢digo de pa°s legal de la empresa registrada en la red.;
+                           FIN=Verkkoon rekisterîidyn yrityksen laillinen maakoodi.;
+                           FRA=Le code de pays lÇgal de la sociÇtÇ enregistrÇe dans le rÇseau.;
+                           NLD=De wettelijke landcode van het bedrijf dat in het netwerk is geregistreerd.;
+                           NOR=Juridiske landskoden til selskapet som er registrert i nettverket.;
+                           PLK=Kod kraju firmy zarejestrowanego w sieci.;
+                           SVE=Den juridiska landskoden fîr det fîretag som Ñr registrerat i nÑtverket.;
+                           PTG=O c¢digo postal da empresa registada na rede.];
+                SourceExpr="Country/Region Code";
+                StyleExpr=StyleCode }
+
+    { 19  ;2   ;Field     ;
+                ToolTipML=[DAN=Dit navn gemmes pÜ registreringen som en person, der er autoriseret af virksomheden til at tilmelde sig netvërkstjenesten.;
+                           DEU=Ihr Name wird in der Registrierung als die Person gespeichert, die berechtigt ist, das Unternehmen beim Netzwerkdienst anzumelden.;
+                           ENU=Your name will be stored on the registration as a person authorized by the company to sign up the company to the network service.;
+                           ESP=Su nombre se almacenar† en el registro como la persona autorizada para inscribir a la empresa en el servicio de red.;
+                           FIN=Nimesi tallennetaan rekisterîintiin yrityksen valtuuttamana henkilînÑ rekisterîimÑÑn yritys verkkopalveluun.;
+                           FRA=Votre nom sera enregistrÇ sur l'enregistrement en tant que personne autorisÇe Ö inscrire la sociÇtÇ au service rÇseau.;
+                           NLD=Uw naam wordt in de registratie opgeslagen als een door het bedrijf geautoriseerde persoon om het bedrijf aan te melden bij de netwerkdienst.;
+                           NOR=Navnet ditt vil bli lagret som personen som er autorisert av selskapet til Ü registrere i nettverkstjenesten.;
+                           PLK=Twoje imi© i nazwisko zostanie zapisane przy rejestracji jako osoby upowaænionej przez firm© do zarejestrowania firmy w usàudze sieciowej.;
+                           SVE=Ditt namn kommer att lagras vid registreringen som en person som Ñr auktoriserad av fîretaget att registrera fîretaget till nÑtverkstjÑnsten.;
+                           PTG=O seu nome ser† armazenado no registo como a pessoa autorizada pela empresa a inscrever a empresa no serviáo de rede.];
+                SourceExpr="Your Name";
+                StyleExpr=StyleCode }
+
+    { 20  ;2   ;Field     ;
+                ToolTipML=[DAN=Navnet pÜ den person i virksomheden, der er ansvarlig for netvërkstjenesten.;
+                           DEU=Der Name der Person innerhalb des Unternehmens, die fÅr den Netzwerkdienst verantwortlich ist.;
+                           ENU=The name of the person within the company who is responsible for the network service.;
+                           ESP=El nombre de la persona dentro de la empresa responsable del servicio de red.;
+                           FIN=Sen henkilîn nimi yrityksessÑ, joka vastaa verkkopalvelusta.;
+                           FRA=Le nom de la personne au sein de la sociÇtÇ qui est responsable du service rÇseau.;
+                           NLD=De naam van de persoon binnen het bedrijf die verantwoordelijk is voor de netwerkdienst.;
+                           NOR=Navnet pÜ personen i selskapet som er ansvarlig for nettverkstjenesten.;
+                           PLK=Nazwisko osoby w firmie, kt¢ra jest odpowiedzialna za usàug© sieciow•.;
+                           SVE=Namnet pÜ personen inom fîretaget som ansvarar fîr nÑtverkstjÑnsten.;
+                           PTG=O nome da pessoa dentro da empresa que Ç respons†vel pelo serviáo de rede.];
+                SourceExpr="Contact Name";
+                StyleExpr=StyleCode }
+
+    { 13  ;2   ;Field     ;
+                ToolTipML=[DAN=Telefonnummeret pÜ den person i virksomheden, der er ansvarlig for netvërkstjenesten.;
+                           DEU=Der Telefonnummer der Person innerhalb des Unternehmens, die fÅr den Netzwerkdienst verantwortlich ist.;
+                           ENU=The phone number of the person within the company who is responsible for the network service.;
+                           ESP=El n£mero de telÇfono de la persona dentro de la empresa responsable del servicio de red.;
+                           FIN=Yrityksen verkkopalvelusta vastaavan henkilîn puhelinnumero.;
+                           FRA=NumÇro de tÇlÇphone de la personne au sein de l'entreprise qui est responsable du service rÇseau.;
+                           NLD=Het telefoonnummer van de persoon binnen het bedrijf die verantwoordelijk is voor de netwerkdienst.;
+                           NOR=Telefonnummeret til personen i selskapet som er ansvarlig for nettverkstjenesten.;
+                           PLK=Numer telefonu osoby w firmie, kt¢ra jest odpowiedzialna za usàug© sieciow•.;
+                           SVE=Telefonnumret till personen inom fîretaget som ansvarar fîr nÑtverkstjÑnsten.;
+                           PTG=O n£mero de telefone da pessoa dentro da empresa respons†vel pelo serviáo de rede.];
+                SourceExpr="Contact Phone No.";
+                Visible=FALSE;
+                StyleExpr=StyleCode }
+
+    { 14  ;2   ;Field     ;
+                ToolTipML=[DAN=E-mail adressen pÜ den person i virksomheden, der er ansvarlig for netvërkstjenesten.;
+                           DEU=Die E-Mail-Adresse der Person innerhalb des Unternehmens, die fÅr den Netzwerkdienst verantwortlich ist.;
+                           ENU=The e-mail address of the person within the company who is responsible for the network service.;
+                           ESP=La direcci¢n de correo electr¢nico de la persona dentro de la empresa responsable del servicio de red.;
+                           FIN=Yrityksen verkkopalvelusta vastaavan henkilîn sÑhkîpostiosoite.;
+                           FRA=L'adresse e-mail de la personne au sein de la sociÇtÇ qui est responsable du service rÇseau.;
+                           NLD=Het e-mailadres van de persoon binnen het bedrijf die verantwoordelijk is voor de netwerkdienst.;
+                           NOR=E-postadressen til personen i selskapet som er ansvarlig for nettverkstjenesten.;
+                           PLK=Adres e-mail osoby w firmie, kt¢ra jest odpowiedzialna za usàug© sieciow•.;
+                           SVE=E-postadressen till personen inom fîretaget som ansvarar fîr nÑtverkstjÑnsten.;
+                           PTG=O email da pessoa dentro da empresa que Ç respons†vel pelo serviáo de rede.];
+                SourceExpr="Contact Email";
+                Visible=FALSE;
+                StyleExpr=StyleCode }
+
+    { 6085574;2;Field     ;
+                ToolTipML=[DAN=Angiver, om deltagelsen er offentliggjort i det offentlige register.;
+                           DEU=Gibt an, ob die Teilnahme im îffentlichen Netzwerk verîffentlicht ist.;
+                           ENU=Specifies if the participation is published in the public registry.;
+                           ESP=Especifica si la participaci¢n se registrar† en el registro p£blico.;
+                           FIN=MÑÑrittÑÑ, onko osallistuminen julkaistu julkisessa rekisterissÑ.;
+                           FRA=SpÇcifie si la participation est publiÇe dans le registre public.;
+                           NLD=Geeft aan of de Participation zal worden geregistreerd in het openbare register.;
+                           NOR=Angir om deltakelsen er publisert i det offentlige registeret.;
+                           PLK=Okreòla, czy uczestnictwo zostaào opublikowane w publicznym rejestrze.;
+                           SVE=Anger om deltagandet publiceras i det offentliga registret.;
+                           PTG=Especifica se a participaá∆o est† registada no registo p£blico.];
+                SourceExpr="Published in Registry" }
+
+    { 8   ;0   ;Container ;
+                ContainerType=FactBoxArea }
+
+    { 6085575;1;Part      ;
+                Name=SelectedProfiles;
+                CaptionML=[DAN=Netvërksprofiler;
+                           DEU=Netzwerkprofile;
+                           ENU=Network Profiles;
+                           ESP=Perfiles de red;
+                           FIN=Verkkoprofiilit;
+                           FRA=Profils rÇseau;
+                           NLD=Netwerkprofielen;
+                           NOR=Nettverksprofiler;
+                           PLK=Profile sieciowe;
+                           SVE=NÑtverksprofiler;
+                           PTG=Perfis Rede];
+                PagePartID=Page6086227;
+                PartType=Page }
+
+  }
+  CODE
+  {
+    VAR
+      StyleCode@1001 : Text[256];
+      EnableEdit@6085575 : Boolean;
+      EnableDelete@6085576 : Boolean;
+      IdTypeScheme@6085578 : Text[50];
+      EditParticipErr@6085579 : TextConst 'DAN=Deltagelsen afventer godkendelse og kan ikke redigeres.;DEU=Die Genehmigung der Teilnahme steht noch aus und kann nicht bearbeitet werden.;ENU=The participation is pending approval and cannot be edited.;ESP=La participaci¢n est† pendiente de aprobaci¢n y no se puede editar.;FIN=Osallistuminen odottaa hyvÑksyntÑÑ, eikÑ sitÑ voi muokata.;FRA=La participation est en attente d''approbation et ne peut pas àtre modifiÇe.;NLD=De Participation is in afwachting van goedkeuring en kan niet worden bewerkt.;NOR=Deltakelsen er i pÜvente av godkjenning og kan ikke redigeres.;PLK=Uczestnictwo oczekuje na akceptacj© i nie moæna go edytowaÜ.;SVE=Deltagandet vÑntar pÜ godkÑnnande och kan inte redigeras.;PTG=A participaá∆o est† pendente de aprovaá∆o e n∆o pode ser editada.';
+      RejectedParticipInfo@6085581 : TextConst 'DAN=Registreringen blev afvist af fõlgende Ürsag: %1;DEU=Die Teilnahme wurde aus folgendem Grund abgelehnt: %1;ENU=The participation was rejected because of the following reason: %1;ESP=La participaci¢n fue rechazada por el siguiente motivo: %1;FIN=Osallistuminen hylÑttiin seuraavista syistÑ: %1;FRA=La participation a ÇtÇ rejetÇe pour la raison suivante: %1;NLD=De Participation werd afgewezen om de volgende reden: %1;NOR=Deltakelsen ble avvist pÜ grunn av fõlgende grunn: %1;PLK=Uczestnictwo zostaào odrzucone z nast©puj•cego powodu: %1;SVE=Deltagandet avvisades pÜ grund av fîljande skÑl: %1;PTG=A participaá∆o foi rejeitada pelo seguinte motivo: %1';
+      DeleteParticipationInfo@1000 : TextConst 'DAN=Hvis du sletter din deltagelse, kan du ikke lëngere sende eller modtage dokumenter i netvërket.\\Vil du fortsëtte?;DEU=Wenn Sie Ihre Teilnahme lîschen, kînnen Sie im Netzwerk keine Dokumente mehr senden oder empfangen.\\Mîchten Sie fortfahren?;ENU=If you delete your participation, you will no longer be able to send or receive documents within the network.\\Do you want to continue?;ESP=Si elimina su participaci¢n, ya no podr† enviar ni recibir documentos dentro de la red.\\®Desea continuar?;FIN=Jos poistat osallistumisesi, et voi enÑÑ lÑhettÑÑ tai vastaanottaa asiakirjoja verkossa.\\Haluatko jatkaa?;FRA=Si vous supprimez votre participation, vous ne pourrez plus envoyer ni recevoir de documents sur le rÇseau.\\ Voulez-vous continuer?;NLD=Als u uw Participation verwijdert, kunt u geen documenten meer verzenden of ontvangen binnen het netwerk.\\Wilt u doorgaan?;NOR=Hvis du sletter deltakelsen, vil du ikke lenger kunne sende eller motta dokumenter i nettverket.\\Vil du fortsette?;PLK=W przypadku usuni©cia uczestnictwa, wysyàanie lub odbieranie dokument¢w w sieci nie b©dzie moæliwe.\\Czy chcesz kontynuowaÜ?;SVE=Om du tar bort ditt deltagande kommer du inte lÑngre att kunna skicka eller ta emot dokument inom nÑtverket.\\Vill du fortsÑtta?;PTG=Se eliminar a sua participaá∆o, n∆o poder† enviar ou receber documentos na rede.\\Deseja continuar?';
+
+    LOCAL PROCEDURE UpdateCDNData@6085575();
+    VAR
+      Participation@1000 : Record 6086225;
+      ParticipationMgt@1002 : Codeunit 6086222;
+    BEGIN
+      IF Participation.FINDSET THEN
+        REPEAT
+          ParticipationMgt.UpdateParticipationData(Participation);
+        UNTIL Participation.NEXT = 0;
+    END;
+
+    LOCAL PROCEDURE GetIdTypeScheme@6085573() : Text[50];
+    VAR
+      ParticipationIDType@6085573 : Record 6086224;
+    BEGIN
+      IF ParticipationIDType.GET("Identifier Type ID") THEN
+        EXIT(ParticipationIDType."Scheme ID");
+    END;
+
+    LOCAL PROCEDURE UpdateFactBox@6085577();
+    VAR
+      TempProfileSelParameter@6085574 : TEMPORARY Record 6086227;
+    BEGIN
+      TempProfileSelParameter.RESET;
+      TempProfileSelParameter.DELETEALL;
+
+      TempProfileSelParameter.LoadFromParticipation(Rec);
+      TempProfileSelParameter.RESET;
+      CurrPage.SelectedProfiles.PAGE.ClearProfileSelections;
+      CurrPage.SelectedProfiles.PAGE.SetProfileSelection(TempProfileSelParameter);
+    END;
+
+    LOCAL PROCEDURE StatusDrillDown@6085576();
+    VAR
+      RegComment@1000 : Record 6086238;
+      RegCommentList@1001 : Page 6086237;
+    BEGIN
+      RegComment.FILTERGROUP := 2;
+      RegComment.SETRANGE("Participation GUID",Rec."CDN GUID");
+
+      RegCommentList.SETTABLEVIEW(RegComment);
+      RegCommentList.RUN;
+    END;
+
+    BEGIN
+    END.
+  }
+}
+

@@ -1,0 +1,308 @@
+OBJECT Page 6175296 CDO SMTP Setup
+{
+  OBJECT-PROPERTIES
+  {
+    Date=24-06-21;
+    Time=14:00:00;
+    Version List=CDOW113.00.00.6.01;
+  }
+  PROPERTIES
+  {
+    CaptionML=[DAN=Document Output SMTP Opsëtning;
+               DEU=Document Output SMTP-Einricht.;
+               ENU=Document Output SMTP Setup;
+               ESP=Configuraci¢n SMTP Document Output;
+               FRA=Configuration SMTP Document Output;
+               NLD=Document Output SMTP-instellingen;
+               NOR=Document Output SMTP oppsett;
+               SVE=Document Output SMTP instÑllningar];
+    ApplicationArea=#All;
+    InsertAllowed=No;
+    DeleteAllowed=No;
+    SourceTable=Table6175278;
+    PageType=Card;
+    UsageCategory=Administration;
+    OnOpenPage=BEGIN
+                 RESET;
+                 IF NOT GET THEN BEGIN
+                   INIT;
+                   INSERT;
+                 END;
+               END;
+
+    ActionList=ACTIONS
+    {
+      { 1160040012;  ;ActionContainer;
+                      ActionContainerType=ActionItems }
+      { 1       ;1   ;Action    ;
+                      Name=SendTestMail;
+                      CaptionML=[DAN=Send test E-Mail;
+                                 DEU=Test E-Mail senden;
+                                 ENU=Send test E-Mail;
+                                 ESP=Enviar correo de prueba;
+                                 FRA=Envoyer e-mail test;
+                                 NLD=Verzenden test E-Mail;
+                                 NOR=Send test e-post;
+                                 SVE=Skicka test e-post];
+                      ToolTipML=[DAN=èbner en test-email. Brug dette til at teste, om denne SMTP opsëtning virker.;
+                                 DEU=ôffnet eine Test-E-Mail. Verwenden Sie dies, um zu testen, ob dieses SMTP-Einrichtung funktioniert.;
+                                 ENU=Opens a test email. Use this to test if this SMTP setup works.;
+                                 ESP=Abre un eMail de prueba. Utilice esto para probar si esta configuraci¢n SMTP funciona.;
+                                 FRA=Ouvre un e-mail de test. Utilisez ceci pour tester si cette configuration SMTP fonctionne.;
+                                 NLD=Opent een test-e-mail. Gebruik dit om te testen of deze SMTP-configuratie werkt.;
+                                 NOR=èpner en test-e-post. Bruk denne til Ü teste om dette SMTP-oppsettet fungerer.;
+                                 SVE=ôppnar ett testmail. AnvÑnd detta fîr att testa om denna SMTP-instÑllning fungerar.];
+                      Promoted=Yes;
+                      Image=MailSetup;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 OpenTestEMail;
+                               END;
+                                }
+      { 1160040011;1 ;ActionGroup;
+                      Name=<Action1060018>;
+                      CaptionML=[DAN=Opsëtning;
+                                 DEU=Einrichtung;
+                                 ENU=Setup;
+                                 ESP=Configuraci¢n;
+                                 FRA=Configuration;
+                                 NLD=Instellingen;
+                                 NOR=Oppsett;
+                                 SVE=InstÑllningar] }
+      { 1160040010;2 ;Action    ;
+                      Name=<Action1060019>;
+                      CaptionML=[DAN=Gmail opsëtning;
+                                 DEU=Gmail-Einrichtung;
+                                 ENU=Gmail Setup;
+                                 ESP=Configuraci¢n Gmail;
+                                 FRA=Configuration Gmail;
+                                 NLD=Gmail instellingen;
+                                 NOR=Gmail Oppsett;
+                                 SVE=Gmail instÑllningar];
+                      ToolTipML=[DAN=Indstiller SMTP indstillingerne til Gmail.;
+                                 DEU=Setzt die SMTP-Einstellungen auf Gmail.;
+                                 ENU=Sets the SMTP settings to Gmail.;
+                                 ESP=Establece la configuraci¢n SMTP a Gmail.;
+                                 FRA=DÇfinit les paramätres SMTP sur Gmail.;
+                                 NLD=Stelt de SMTP-instellingen in op Gmail.;
+                                 NOR=Angir SMTP-innstillingene til Gmail.;
+                                 SVE=StÑller in SMTP-instÑllningarna till Gmail.];
+                      Promoted=Yes;
+                      Image=Setup;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 IF CONFIRM(Text001,FALSE,Code,'Gmail') THEN BEGIN
+                                   "SMTP Server Address" := 'smtp.gmail.com';
+                                   Authentication := Authentication::Basic;
+                                   "Use SSL" := TRUE;
+                                   Port := 587;
+                                   MODIFY;
+                                 END;
+                               END;
+                                }
+      { 1160040009;2 ;Action    ;
+                      Name=<Action1060020>;
+                      CaptionML=[DAN=Office 365 opsëtning;
+                                 DEU=Office 365-Einrichtung;
+                                 ENU=Office 365 Setup;
+                                 ESP=Configuraci¢n Office 365;
+                                 FRA=Configuration Microsoft Office 365;
+                                 NLD=Office 365 instellingen;
+                                 NOR=Office 365 Oppsett;
+                                 SVE=Office 365 InstÑllningar];
+                      ToolTipML=[DAN=Indstiller SMTP indstillingerne til Office 365.;
+                                 DEU=Setzt die SMTP-Einstellungen auf Office 365.;
+                                 ENU=Sets the SMTP settings to Office 365.;
+                                 ESP=Establece la configuraci¢n SMTP a Office 365.;
+                                 FRA=DÇfinit les paramätres SMTP sur Office 365.;
+                                 NLD=Stelt de SMTP-instellingen in op Office 365.;
+                                 NOR=Angir SMTP-innstillingene til Office 365.;
+                                 SVE=StÑller in SMTP-instÑllningarna till Office 365.];
+                      Promoted=Yes;
+                      Image=Setup;
+                      PromotedCategory=Process;
+                      OnAction=BEGIN
+                                 IF CONFIRM(Text001,FALSE,Code,'Office 365') THEN BEGIN
+                                   "SMTP Server Address" := 'smtp.office365.com';
+                                   Authentication := Authentication::Basic;
+                                   "Use SSL" := TRUE;
+                                   Port := 587;
+                                   MODIFY;
+                                 END;
+                               END;
+                                }
+      { 1160040014;  ;ActionContainer;
+                      ActionContainerType=RelatedInformation }
+      { 1160040015;1 ;Action    ;
+                      Name=<Action1160040015>;
+                      CaptionML=[DAN=Avanceret;
+                                 DEU=Erweitert;
+                                 ENU=Advanced;
+                                 ESP=Avanzado;
+                                 FRA=AvancÇ;
+                                 NLD=Geavanceerd;
+                                 NOR=Avansert;
+                                 SVE=Avancerad];
+                      ToolTipML=[DAN=Viser alle SMTP opsëtninger.;
+                                 DEU=Zeigt alle SMTP-Einrichtungen an.;
+                                 ENU=Shows all the SMTP setups.;
+                                 ESP=Muestra todas las configuraciones SMTP.;
+                                 FRA=Affiche toutes les configurations SMTP.;
+                                 NLD=Toont alle SMTP-instellingen.;
+                                 NOR=Viser alle SMTP-oppsettene.;
+                                 SVE=Visar alla SMTP-instÑllningar.];
+                      RunObject=Page 6175293;
+                      Promoted=Yes;
+                      PromotedIsBig=Yes;
+                      Image=SetupList;
+                      PromotedCategory=Process }
+    }
+  }
+  CONTROLS
+  {
+    { 1160040000;0;Container;
+                ContainerType=ContentArea }
+
+    { 1160040001;1;Group  ;
+                CaptionML=[DAN=Generelt;
+                           DEU=Allgemein;
+                           ENU=General;
+                           ESP=General;
+                           FRA=GÇnÇral;
+                           NLD=Algemeen;
+                           NOR=Generelt;
+                           SVE=Generell] }
+
+    { 1160040013;2;Field  ;
+                ToolTipML=[DAN=Angiver SMTP-serverens servernavn eller IP-adresse. Eksempel: smtp.cronuscorp.net;
+                           DEU=Gibt den Servernamen oder die IP-Adresse des SMTP-Servers an. Beispiel: smtp.cronuscorp.net;
+                           ENU=Specifies the server name or IP address of the SMTP server. Example: smtp.cronuscorp.net;
+                           ESP=Especifica el nombre o la direcci¢n IP del servidor SMTP. Ejemplo: smtp.cronuscorp.net;
+                           FRA=SpÇcifie le nom du serveur ou l'adresse IP du serveur SMTP. Exempleˇ: smtp.cronuscorp.net;
+                           NLD=Specificeert de servernaam of het IP-adres van de SMTP-server. Voorbeeld: smtp.cronuscorp.net;
+                           NOR=Angir servernavnet eller IP-adressen til SMTP serveren. Eksempel: smtp.cronuscorp.net;
+                           SVE=Anger servernamnet eller IP-adressen fîr SMTP-servern. Exempel: smtp.cronuscorp.net];
+                SourceExpr="SMTP Server Address" }
+
+    { 1160040007;2;Field  ;
+                ToolTipML=[DAN=Angiver fra email-adresse, der skal bruges til afsendelse af emails, der sendes med denne SMTP opsëtning. Kan ëndres pÜ skabelonen.;
+                           DEU=Gibt die Absender-E-Mail-Adresse an, die bei E-Mails verwendet wird, die Åber diese SMTP-Einrichtung versendet werden. Die Einrichutng kann auf der Vorlage geÑndert werden.;
+                           ENU=Specifies the From E-Mail Address used by the emails sent with this SMTP Setup. Can be changed from the template.;
+                           ESP=Especifica la direcci¢n del remitente en el eMail ("De") utilizada por los correos electr¢nicos enviados con esta configuraci¢n de SMTP. Se puede cambiar desde la plantilla.;
+                           FRA=SpÇcifie l'adresse e-mail de l'expÇditeur utilisÇe par les e-mails envoyÇs avec cette configuration SMTP. Peut àtre modifiÇ Ö partir du modäle.;
+                           NLD=Specificeert het Van e-mailadres dat wordt gebruikt door de e-mails die met deze SMTP-instelling worden verzonden. Kan vanaf de sjabloon worden veranderd.;
+                           NOR=Angir Fra-e-postadressen som brukes av e-postene som sendes med dette SMTP-oppsettet. Kan endres fra malen.;
+                           SVE=Anger frÜn-e-postadressen som anvÑnds av e-postmeddelanden som skickas med denna SMTP-instÑllning. Kan Ñndras frÜn mallen.];
+                SourceExpr="From E-Mail Address" }
+
+    { 2   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver Fra email navn, der skal bruges til afsendelse af emails, med denne SMTP opsëtning. Kan ëndres pÜ skabelonen.;
+                           DEU=Gibt die Absender-Namen an, der bei E-Mails verwendet wird, die Åber diese SMTP-Einrichtung versendet werden. Die Einrichutng kann auf der Vorlage geÑndert werden.;
+                           ENU=Specifies the From E-Mail Name used by the emails sent with this SMTP Setup. Can be changed from the template.;
+                           ESP=Especifica el nombre del remitente en el eMail ("De") utilizada por los correos electr¢nicos enviados con esta configuraci¢n de SMTP. Se puede cambiar desde la plantilla.;
+                           FRA=SpÇcifie le nom de l'e-mail de l'expÇditeur utilisÇ par les e-mails envoyÇs avec cette configuration SMTP. Peut àtre modifiÇ Ö partir du modäle.;
+                           NLD=Specificeert de Van e-mailnaam die wordt gebruikt door de e-mails die met deze SMTP-instelling worden verzonden. Kan vanaf de sjabloon worden veranderd.;
+                           NOR=Angir Fra e-post navnet som brukes av e-postene sendt med dette SMTP-oppsettet. Kan endres fra malen.;
+                           SVE=Anger frÜn e-postnamnet som anvÑnds av e-postmeddelanden som skickas med denna SMTP-instÑllning. Kan Ñndras frÜn mallen.];
+                SourceExpr="From E-Mail Name" }
+
+    { 1160040008;2;Field  ;
+                ToolTipML=[DAN=Angiver godkendelsesmetoden for SMTP serveren.;
+                           DEU=Bestimmt die Authentifizierungsmethode fÅr den SMTP-Server.;
+                           ENU=Specifies the authentication method for the SMTP Server.;
+                           ESP=Especifica el mÇtodo de autenticaci¢n para el servidor SMTP.;
+                           FRA=SpÇcifie la mÇthode d'authentification pour le serveur SMTP.;
+                           NLD=Specificeert de verificatiemethode voor de SMTP-server.;
+                           NOR=Angir autentiseringsmetoden for SMTP serveren.;
+                           SVE=Anger autentiseringsmetoden fîr SMTP-servern.];
+                SourceExpr=Authentication }
+
+    { 1160040002;2;Field  ;
+                ToolTipML=[DAN=Angiver bruger id, der bruges til at logge pÜ SMTP-serveren.;
+                           DEU=Bestimmt die Benutzer-ID, die verwendet wird, um sich auf dem SMTP-Server anzumelden.;
+                           ENU=Specifies the user ID used to log on to the SMTP server.;
+                           ESP=Especifica el ID de usuario utilizado para iniciar sesi¢n en el servidor SMTP.;
+                           FRA=SpÇcifie l'ID utilisateur utilisÇ pour se connecter au serveur SMTP.;
+                           NLD=Specificeert de gebruikers-ID die wordt gebruikt om in te loggen op de SMTP-server.;
+                           NOR=Angir bruker-IDen som brukes til Ü logge pÜ SMTP serveren.;
+                           SVE=Anger anvÑndar-ID som anvÑnds fîr att logga in pÜ SMTP-servern.];
+                SourceExpr="User ID" }
+
+    { 1160040003;2;Field  ;
+                ToolTipML=[DAN=Angiver adgangskoden, der skal bruges til at logge pÜ SMTP serveren.;
+                           DEU=Bestimmt das Passwort, das fÅr die Anmeldung auf dem SMTP-Server verwendet wird.;
+                           ENU=Specifies the password used to log on to the SMTP server.;
+                           ESP=Especifica la contrase§a utilizada para iniciar sesi¢n en el servidor SMTP.;
+                           FRA=SpÇcifie le mot de passe utilisÇ pour se connecter au serveur SMTP.;
+                           NLD=Specificeert het paswoord dat wordt gebruikt om in te loggen op de SMTP-server.;
+                           NOR=Angir passordet som brukes til Ü logge pÜ SMTP serveren.;
+                           SVE=Anger lîsenordet som anvÑnds fîr att logga in pÜ SMTP-servern.];
+                SourceExpr=Password }
+
+    { 1160040004;2;Field  ;
+                ToolTipML=[DAN=Angiver, om der skal bruges SSL til at kommunikere med SMTP serveren.;
+                           DEU=Gibt an, ob Sie SSL verwenden mÅssen, um mit dem SMTP-Server zu kommunizieren.;
+                           ENU=Specifies if you need to use SSL to communicate with the SMTP server.;
+                           ESP=Especifica si necesita usar SSL para comunicarse con el servidor SMTP.;
+                           FRA=SpÇcifie si vous devez utiliser SSL pour communiquer avec le serveur SMTP.;
+                           NLD=Geeft aan of u SSL moet gebruiken om met de SMTP-server te communiceren.;
+                           NOR=Angir om du mÜ bruke SSL for Ü kommunisere med SMTP serveren.;
+                           SVE=Anger om du behîver anvÑnda SSL fîr att kommunicera med SMTP-servern.];
+                SourceExpr="Use SSL" }
+
+    { 1160040005;2;Field  ;
+                ToolTipML=[DAN=Angiver det portnummer, der skal bruges til SMTP serveren. Hvis intet er angivet, bruges SMTP standardport 21.;
+                           DEU=Bestimmt die Portnummer, die vom SMTP-Server verwendet wird. Wenn nichts angegeben wird, wird der SMTP-Standardport 21 verwendet.;
+                           ENU=Specifies the port number used by the SMTP server. If nothing is specified the SMTP standard port 21 is used.;
+                           ESP=Especifica el n£mero de puerto utilizado por el servidor SMTP. Si no se especifica nada, se utiliza el puerto est†ndar SMTP 21.;
+                           FRA=SpÇcifie le numÇro de port utilisÇ par le serveur SMTP. Si rien n'est spÇcifiÇ, le port standard SMTP 21 est utilisÇ.;
+                           NLD=Specificeert het poortnummer dat door de SMTP-server wordt gebruikt. Als er niets wordt opgegeven, wordt de SMTP-standaardpoort 21 gebruikt.;
+                           NOR=Angir portnummeret som brukes av SMTP serveren. Hvis ingenting er spesifisert, brukes SMTP standard port 21.;
+                           SVE=Anger portnumret som anvÑnds av SMTP-servern. Om inget anges anvÑnds SMTP-standardport 21.];
+                SourceExpr=Port }
+
+    { 3   ;2   ;Field     ;
+                ToolTipML=[DAN=Angiver den protokol, der skal bruges med denne SMTP server. Indstillingerne er Standard, TLS 1.0, TLS 1.2 eller TLS 1.3.;
+                           DEU=Bestimmt das Protokoll fÅr diesen SMTP-Server. Die Optionen sind Default, TLS 1.0, TLS 1.2 oder TLS 1.3.;
+                           ENU=Specifies the protocol used with this SMTP server. The options are Default, TLS 1.0, TLS 1.2 or TLS 1.3.;
+                           ESP=Especifica el protocolo utilizado con este servidor SMTP. Las opciones son Predeterminado, TLS 1.0, TLS 1.2 o TLS 1.3.;
+                           FRA=SpÇcifie le protocole utilisÇ avec ce serveur SMTP. Les options sont Par dÇfaut,TLS 1.0, TLS 1.2 ou TLS 1.3.;
+                           NLD=Specificeert het protocol dat met deze SMTP-server wordt gebruikt. De opties zijn Standaard, TLS 1.0, TLS 1.2 of TLS 1.3.;
+                           NOR=Spesifiserer protokollen som brukes med denne SMTP serveren. Alternativene er Standard, TLS 1.0, TLS 1.2 eller TLS 1.3.;
+                           SVE=Anger protokollet som anvÑnds med denna SMTP-server. Alternativen Ñr Default, TLS 1.0, TLS 1.2 eller TLS 1.3.];
+                SourceExpr=Protocol }
+
+    { 1160040006;2;Field  ;
+                ToolTipML=[DAN=Angiver antallet af sekunder, fõr forbindelsen til SMTP server udlõber (timeout).;
+                           DEU=Gibt die Anzahl der Sekunden vor dem Timeout der Verbindung zum SMTP-Server an.;
+                           ENU=Specifies the number of seconds before the connection to the SMTP times out.;
+                           ESP=Especifica el n£mero de segundos antes de que se agote el tiempo de espera de la conexi¢n SMTP.;
+                           FRA=SpÇcifie le nombre de secondes avant l'expiration de la connexion au SMTP.;
+                           NLD=Specificeert het aantal seconden voordat de verbinding met de SMTP uitvalt.;
+                           NOR=Angir antall sekunder fõr tilkoblingen til SMTP-en blir tidsavbrutt.;
+                           SVE=Anger antalet sekunder innan anslutningen till SMTP-enheten gîr timeout.];
+                SourceExpr="Connection Timeout (sec)" }
+
+    { 1160040016;2;Field  ;
+                ToolTipML=[DAN=Angiver det maksimale antal emails der skal sendes pr. minut med denne SMTP server.;
+                           DEU=Gibt die maximale Anzahl von E-Mails an, die pro Minute mit diesem SMTP-Server gesendet werden.;
+                           ENU=Specifies the maximum number of emails sent per minute with this SMTP server.;
+                           ESP=Especifica el n£mero m†ximo de correos electr¢nicos enviados por minuto con este servidor SMTP.;
+                           FRA=SpÇcifie le nombre maximal d'e-mails envoyÇs par minute avec ce serveur SMTP.;
+                           NLD=Specificeert het maximum aantal e-mails dat per minuut wordt verzonden met deze SMTP-server.;
+                           NOR=Angir maksimalt antall e-poster sendt per minutt med denne SMTP serveren.;
+                           SVE=Anger det maximala antalet e-postmeddelanden som skickas per minut med denna SMTP-server.];
+                SourceExpr="Max. no. of mails per minute";
+                Importance=Additional }
+
+  }
+  CODE
+  {
+    VAR
+      Text001@1160040000 : TextConst 'DAN=Er du sikker pÜ at du vil ëndre indstillinger for %1 til %2?;DEU=Dies Ñndert die Einrichtung fÅr %1 auf %2. Mîchten Sie fortfahren?;ENU=This will change the setup for %1 to %2. Do you want to continue?;ESP=Se modificar† la configuraci¢n para %1 a %2. ®Desea continuar?;FRA=Ceci va changer la configuration pour %1 Ö %2. Voulez-vous continuerˇ?;NLD=Dit zal de instellingen veranderen van %1 in %2. Wilt u doorgaan?;NOR=Dette vil endre oppsett for %1 til %2. Vil du fortsette?;SVE=Det hÑr kommer Ñndra instÑllningen fîr %1 till %2. Vill du fortsÑtta?';
+
+    BEGIN
+    END.
+  }
+}
+

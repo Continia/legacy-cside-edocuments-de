@@ -24,29 +24,31 @@ Each update has its own section, with the newest at the top. An update is one co
 
 ### Fixed
 
-| Before | Now | Applies to |
-|---|---|---|
-| Item charge lines, such as freight, were sent with price 0 and without their line discount. | Item charge lines are sent with their unit price and line discount. | ZUGFeRD sales invoices and credit memos |
-| A line with a discount could fail validation, because gross price, discount and net price differed by one cent. | The discount is sent as a separate line discount, so the prices always match. | ZUGFeRD |
-| The line discount percentage was missing. Only the discount amount was sent. | The line discount percentage is sent together with the amount it is based on. | All formats |
-| The invoice discount percentage could be missing. | The percentage is calculated from the discount and sent together with the amount it is based on. This applies when all lines have the same VAT rate and tax category. | XRechnung and PEPPOL invoices |
-| If the first line of an invoice was a text line, the invoice discount could get the wrong tax category, and the document failed validation. | The invoice discount gets the tax category of the lines it applies to. | XRechnung and PEPPOL invoices |
-| With *Pmt. Disc. Excl. VAT* turned on, the payment discount was missing. | The payment discount is sent, and the VAT amounts match it. | ZUGFeRD, XRechnung and PEPPOL credit memos |
-| With *Pmt. Disc. Excl. VAT* turned on, the payment discount was calculated from the amount including VAT. | The payment discount is calculated from the amount excluding VAT. | PEPPOL service invoices |
-| A line with a negative price could make the document invalid. | The price is never negative. The minus sign moves to the quantity. | ZUGFeRD |
-| A line with both a negative price and a negative quantity could make the document invalid. | The line is sent as a normal line with a positive price and quantity. | XRechnung and PEPPOL |
-| Document totals could differ from the sum of the lines, and the document failed validation. | Totals are calculated from the exported lines. Any remaining difference is sent as a rounding amount. | ZUGFeRD; XRechnung and PEPPOL sales invoices and credit memos |
-| Line amounts could be rounded differently from the totals, for example with prices including VAT or an amount rounding precision of more than two decimals. | Line amounts are rounded to two decimals, and rounding differences from the invoice discount are carried to the next line. | All formats |
-| Documents not subject to VAT (tax category O) failed validation, because they contained VAT numbers and VAT rates. | VAT numbers are left out, and so are the VAT rates on lines and discounts. This applies when all lines are in tax category O with 0 % VAT. A payment discount is not sent on these documents. | All formats |
-| The reason for a tax exemption could not be taken from the VAT clause. | The VAT clause description is sent as the reason, in the language of the document. If there is no single VAT clause for the tax category, the description of the VAT product posting group is used, as before. | All formats |
-| Lines in the same tax category could have different VAT clauses, but only one reason can be sent per category. | Each line gets the text of its own VAT clause as a note. | XRechnung and PEPPOL |
-| The description of the tax exemption was sent in a field meant for a code, and the document failed validation. | The description is sent in the text field for the exemption reason. | ZUGFeRD |
-| VAT rates with decimals were cut to whole numbers in the VAT totals and the invoice discount, for example 5.5 % to 5 %. | The full VAT rate is sent. | ZUGFeRD |
-| The export stopped with an error when the document had no salesperson. | The contact person, phone number and email from Company Information are sent instead. | ZUGFeRD |
-| The buyer reference was filled from *Your Reference*, or with `NA` when that was empty. | The buyer reference is filled with the receiver ID. | XRechnung |
-| The export looked for comments among the posted sales invoices, so the document's own comments were missing. | The comments of the document itself are sent. | ZUGFeRD credit memos and service documents; PEPPOL service invoices |
-| Swedish organisation numbers of 10 digits that end in 01 lost their last two digits. | The number is sent in full. | All formats |
-| When a file was embedded in the document, a message with technical text appeared and the embedded file was damaged. | The message is gone, and the file is embedded correctly. | ZUGFeRD |
+**ID** is the number of the issue in Continia's list of known issues for German e-invoicing. A dash means that the fix has no issue in that list.
+
+| ID | Before | Now | Applies to |
+|---|---|---|---|
+| DE-012 | Item charge lines, such as freight, were sent with price 0 and without their line discount. | Item charge lines are sent with their unit price and line discount. | ZUGFeRD sales invoices and credit memos |
+| DE-011 | A line with a discount could fail validation, because gross price, discount and net price differed by one cent. | The discount is sent as a separate line discount, so the prices always match. | ZUGFeRD |
+| - | The line discount percentage was missing. Only the discount amount was sent. | The line discount percentage is sent together with the amount it is based on. | All formats |
+| - | The invoice discount percentage could be missing. | The percentage is calculated from the discount and sent together with the amount it is based on. This applies when all lines have the same VAT rate and tax category. | XRechnung and PEPPOL invoices |
+| - | If the first line of an invoice was a text line, the invoice discount could get the wrong tax category, and the document failed validation. | The invoice discount gets the tax category of the lines it applies to. | XRechnung and PEPPOL invoices |
+| - | With *Pmt. Disc. Excl. VAT* turned on, the payment discount was missing. | The payment discount is sent, and the VAT amounts match it. | ZUGFeRD, XRechnung and PEPPOL credit memos |
+| - | With *Pmt. Disc. Excl. VAT* turned on, the payment discount was calculated from the amount including VAT. | The payment discount is calculated from the amount excluding VAT. | PEPPOL service invoices |
+| DE-013 | A line with a negative price could make the document invalid. | The price is never negative. The minus sign moves to the quantity. | ZUGFeRD |
+| - | A line with both a negative price and a negative quantity could make the document invalid. | The line is sent as a normal line with a positive price and quantity. | XRechnung and PEPPOL |
+| DE-070 | Document totals could differ from the sum of the lines, and the document failed validation. | Totals are calculated from the exported lines. Any remaining difference is sent as a rounding amount. | ZUGFeRD; XRechnung and PEPPOL sales invoices and credit memos |
+| DE-070 | Line amounts could be rounded differently from the totals, for example with prices including VAT or an amount rounding precision of more than two decimals. | Line amounts are rounded to two decimals, and rounding differences from the invoice discount are carried to the next line. | All formats |
+| DE-057 | Documents not subject to VAT (tax category O) failed validation, because they contained VAT numbers and VAT rates. | VAT numbers are left out, and so are the VAT rates on lines and discounts. This applies when all lines are in tax category O with 0 % VAT. A payment discount is not sent on these documents. | All formats |
+| - | The reason for a tax exemption could not be taken from the VAT clause. | The VAT clause description is sent as the reason, in the language of the document. If there is no single VAT clause for the tax category, the description of the VAT product posting group is used, as before. | All formats |
+| - | Lines in the same tax category could have different VAT clauses, but only one reason can be sent per category. | Each line gets the text of its own VAT clause as a note. | XRechnung and PEPPOL |
+| DE-015 | The description of the tax exemption was sent in a field meant for a code, and the document failed validation. | The description is sent in the text field for the exemption reason. | ZUGFeRD |
+| - | VAT rates with decimals were cut to whole numbers in the VAT totals and the invoice discount, for example 5.5 % to 5 %. | The full VAT rate is sent. | ZUGFeRD |
+| - | The export stopped with an error when the document had no salesperson. | The contact person, phone number and email from Company Information are sent instead. | ZUGFeRD |
+| DE-025 | The buyer reference was filled from *Your Reference*, or with `NA` when that was empty. | The buyer reference is filled with the receiver ID. | XRechnung |
+| - | The export looked for comments among the posted sales invoices, so the document's own comments were missing. | The comments of the document itself are sent. | ZUGFeRD credit memos and service documents; PEPPOL service invoices |
+| - | Swedish organisation numbers of 10 digits that end in 01 lost their last two digits. | The number is sent in full. | All formats |
+| - | When a file was embedded in the document, a message with technical text appeared and the embedded file was damaged. | The message is gone, and the file is embedded correctly. | ZUGFeRD |
 
 XRechnung and PEPPOL service documents still take their totals from the posted amounts and do not send a rounding amount.
 

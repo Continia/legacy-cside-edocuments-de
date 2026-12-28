@@ -39,8 +39,13 @@ OBJECT Codeunit 6086225 CTS-CDN Document Output Mgt.
       EmptyGUID@1017 : GUID;
       CodeunitID@1019 : Integer;
       SalesInvExportCU@1014 : Integer;
+      IsHandled@1021 : Boolean;
     BEGIN
       // [External]
+      OnBeforeGetSenderInfo(SenderIDType,SenderIDValue,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
       Field.SETRANGE(TableNo,GetCDOEDocSendCodeTableNo);
       Field.SETFILTER("No.",'>=%1&<=%2',200,202);
       IF Field.ISEMPTY THEN
@@ -87,6 +92,8 @@ OBJECT Codeunit 6086225 CTS-CDN Document Output Mgt.
             SenderIDType.GetVATIdTypeForCountry(CompanyInfo."Country/Region Code",SenderIDType."Network Name",FALSE);
             SenderIDValue := CDNLocalizationMgt.GetCompanyIdentifier(CompanyInfo,SenderIDType,FALSE);
 
+            ValidateEndPointID(SenderIDType,SenderIDValue,CompanyInfo."Country/Region Code");
+
             ParticipationMgt.ValidateIdentifierValue2(SenderIDType,SenderIDValue,SenderIDType."Network Name");
           END;
         CDOSenderType::GLN:
@@ -117,8 +124,13 @@ OBJECT Codeunit 6086225 CTS-CDN Document Output Mgt.
       Field@1005 : Record 2000000041;
       Customer@1010 : Record 18;
       CDNCustomerSetup@6086221 : Record 6086236;
+      IsHandled@1021 : Boolean;
     BEGIN
       // [External]
+      OnBeforeGetReceiverInfo(CustomerNo,ReceiverIDType,ReceiverIDValue,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
       IF NOT CDNCustomerSetup.GET(CustomerNo) THEN BEGIN
         CDNCustomerSetup.INIT;
         CDNCustomerSetup.VALIDATE("Customer No.",CustomerNo);
@@ -332,7 +344,12 @@ OBJECT Codeunit 6086225 CTS-CDN Document Output Mgt.
       EDocSendCode@1000 : Code[20];
       CodeunitID@1006 : Integer;
       EmptyGUID@1007 : GUID;
+      IsHandled@1021 : Boolean;
     BEGIN
+      OnBeforeGetParticipationGuid(ParticipationGUID,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
       EDocSendCode := GetEDocSendCodeFromSetup(CustomerNo,CDOTemplateCode);
 
       RecRef.OPEN(GetCDOEDocSendCodeTableNo);
@@ -466,7 +483,12 @@ OBJECT Codeunit 6086225 CTS-CDN Document Output Mgt.
       FRef@1003 : FieldRef;
       RecID@6086220 : RecordID;
       ReportSelectionUsage@1004 : Integer;
+      IsHandled@1021 : Boolean;
     BEGIN
+      OnBeforeGetTemplateCode(RecRef,ReturnValue,IsHandled);
+      IF IsHandled THEN
+        EXIT;
+
       CASE RecRef.NUMBER OF
         DATABASE::"Sales Invoice Header":
           ReportSelectionUsage := ReportSelection.Usage::"S.Invoice";
@@ -827,6 +849,30 @@ OBJECT Codeunit 6086225 CTS-CDN Document Output Mgt.
 
     [Integration]
     LOCAL PROCEDURE OnBeforeGetDocumentOutputProfile@20(DocumentVariant@1000 : Variant;VAR OutputProfile@1002 : Code[20];VAR Handled@1001 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetTemplateCode@6086233(RecRef@1000 : RecordRef;VAR TemplateCode@1001 : Code[20];VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetSenderInfo@6086234(VAR SenderIDType@1000 : Record 6086224;VAR SenderIDValue@1001 : Text[250];VAR Handled@1002 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetReceiverInfo@6086235(CustomerNo@1000 : Code[20];VAR ReceiverIDType@1001 : Record 6086224;VAR ReceiverIDValue@1002 : Text[250];VAR Handled@1003 : Boolean);
+    BEGIN
+      // [Integration]
+    END;
+
+    [Integration]
+    LOCAL PROCEDURE OnBeforeGetParticipationGuid@6086236(VAR ParticipationGUID@1000 : GUID;VAR Handled@1001 : Boolean);
     BEGIN
       // [Integration]
     END;

@@ -784,6 +784,91 @@ OBJECT Codeunit 6086234 CTS-CDN Export Mgt.
       OnAfterSkipDocumentLine(FromCodeunit,DocLineVariant,Skip);
     END;
 
+    PROCEDURE IsDocumentNotSubjectToVAT@1000(FromCodeunit@1000 : Integer;DocHeaderVariant@1001 : Variant) : Boolean;
+    VAR
+      SalesInvoiceLine@1002 : Record 113;
+      SalesCrMemoLine@1003 : Record 115;
+      ServiceInvoiceLine@1004 : Record 5993;
+      ServiceCrMemoLine@1005 : Record 5995;
+      HeaderRecordRef@1006 : RecordRef;
+      DocumentNo@1007 : Code[20];
+      PricedLineFound@1008 : Boolean;
+    BEGIN
+      HeaderRecordRef.GETTABLE(DocHeaderVariant);
+      DocumentNo := HeaderRecordRef.FIELD(3).VALUE;
+      CASE HeaderRecordRef.NUMBER OF
+        DATABASE::"Sales Invoice Header":
+          BEGIN
+            SalesInvoiceLine.SETRANGE("Document No.",DocumentNo);
+            IF SalesInvoiceLine.FINDSET THEN
+              REPEAT
+                IF NOT IsLineNotSubjectToVAT(FromCodeunit,SalesInvoiceLine,DocHeaderVariant,PricedLineFound) THEN
+                  EXIT(FALSE);
+              UNTIL SalesInvoiceLine.NEXT = 0;
+          END;
+        DATABASE::"Sales Cr.Memo Header":
+          BEGIN
+            SalesCrMemoLine.SETRANGE("Document No.",DocumentNo);
+            IF SalesCrMemoLine.FINDSET THEN
+              REPEAT
+                IF NOT IsLineNotSubjectToVAT(FromCodeunit,SalesCrMemoLine,DocHeaderVariant,PricedLineFound) THEN
+                  EXIT(FALSE);
+              UNTIL SalesCrMemoLine.NEXT = 0;
+          END;
+        DATABASE::"Service Invoice Header":
+          BEGIN
+            ServiceInvoiceLine.SETRANGE("Document No.",DocumentNo);
+            IF ServiceInvoiceLine.FINDSET THEN
+              REPEAT
+                IF NOT IsLineNotSubjectToVAT(FromCodeunit,ServiceInvoiceLine,DocHeaderVariant,PricedLineFound) THEN
+                  EXIT(FALSE);
+              UNTIL ServiceInvoiceLine.NEXT = 0;
+          END;
+        DATABASE::"Service Cr.Memo Header":
+          BEGIN
+            ServiceCrMemoLine.SETRANGE("Document No.",DocumentNo);
+            IF ServiceCrMemoLine.FINDSET THEN
+              REPEAT
+                IF NOT IsLineNotSubjectToVAT(FromCodeunit,ServiceCrMemoLine,DocHeaderVariant,PricedLineFound) THEN
+                  EXIT(FALSE);
+              UNTIL ServiceCrMemoLine.NEXT = 0;
+          END;
+        ELSE
+          EXIT(FALSE);
+      END;
+      EXIT(PricedLineFound);
+    END;
+
+    LOCAL PROCEDURE IsLineNotSubjectToVAT@1001(FromCodeunit@1000 : Integer;DocLineVariant@1001 : Variant;DocHeaderVariant@1002 : Variant;VAR PricedLineFound@1003 : Boolean) : Boolean;
+    VAR
+      VATPostingSetup@1004 : Record 325;
+      LineRecordRef@1005 : RecordRef;
+      VATBusPostingGroup@1006 : Code[20];
+      VATProdPostingGroup@1007 : Code[20];
+      PostedVATPercent@1008 : Decimal;
+      LineType@1009 : Integer;
+    BEGIN
+      IF SkipDocumentLine(FromCodeunit,DocLineVariant,DocHeaderVariant) THEN
+        EXIT(TRUE);
+
+      LineRecordRef.GETTABLE(DocLineVariant);
+      LineType := LineRecordRef.FIELD(5).VALUE;
+      IF LineType = 0 THEN
+        EXIT(TRUE);
+
+      PricedLineFound := TRUE;
+      // The rate posted on the line decides, because the VAT posting setup can change after posting.
+      PostedVATPercent := LineRecordRef.FIELD(25).VALUE;
+      IF PostedVATPercent <> 0 THEN
+        EXIT(FALSE);
+
+      VATBusPostingGroup := LineRecordRef.FIELD(89).VALUE;
+      VATProdPostingGroup := LineRecordRef.FIELD(90).VALUE;
+      IF NOT VATPostingSetup.GET(VATBusPostingGroup,VATProdPostingGroup) THEN
+        EXIT(FALSE);
+      EXIT((VATPostingSetup."Tax Category" = 'O') AND (VATPostingSetup."VAT %" = 0));
+    END;
+
     LOCAL PROCEDURE GetCDNCustomerSetup@3(DocHeaderVariant@1000 : Variant) : Code[20];
     VAR
       CDNCustomerSetup@1004 : Record 6086236;

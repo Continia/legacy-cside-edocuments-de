@@ -313,8 +313,10 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
             SalesPerson.Name := CompanyInfo."Contact Person";
 
         IF AppendVarChildNodeTo(SellerTradePartyNode,DefinedTradeContactNode,'ram','DefinedTradeContact','',TRUE) THEN BEGIN // BG-6
-          AppendChildNodeTo(DefinedTradeContactNode,'ram','PersonName',SalesPerson.Name,FALSE); // // BT-41-0
-          AppendChildNodeTo(DefinedTradeContactNode,'ram','DepartmentName',SalesPerson."Job Title",FALSE);
+          IF SalesPerson.Name <> '' THEN
+            AppendChildNodeTo(DefinedTradeContactNode,'ram','PersonName',SalesPerson.Name,FALSE) // BT-41
+          ELSE
+            AppendChildNodeTo(DefinedTradeContactNode,'ram','DepartmentName',SalesPerson."Job Title",FALSE); // BT-41-0
 
           IF SalesPerson."Phone No." = '' THEN
             SalesPerson."Phone No." := CompanyInfo."Phone No.";

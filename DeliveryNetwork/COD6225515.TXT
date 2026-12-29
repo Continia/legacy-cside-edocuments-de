@@ -1602,6 +1602,49 @@ OBJECT Codeunit 6225515 CTS-CDN Variant Data Mgt.
       END;
     END;
 
+    PROCEDURE GetLineVATEXCode@6086310(DocLines@1000 : RecordRef;TaxCategory@1001 : Code[10];VATPercent@1002 : Decimal) : Text[50];
+    VAR
+      VATPostingSetup@1003 : Record 325;
+    BEGIN
+      IF NOT DocLines.FINDSET THEN
+        EXIT('');
+
+      REPEAT
+        IF GetLineType(DocLines) <> 0 THEN BEGIN
+          CLEAR(VATPostingSetup);
+          GetLineVATPostingSetup(DocLines,VATPostingSetup);
+          IF (VATPostingSetup."Tax Category" = TaxCategory) AND (GetLineVATPercent(DocLines) = VATPercent) AND (VATPostingSetup."CTS-CDN VATEX Code" <> '') THEN
+            EXIT(VATPostingSetup."CTS-CDN VATEX Code");
+        END;
+      UNTIL DocLines.NEXT = 0;
+    END;
+
+    PROCEDURE GetSingleVATClauseCode@6086311(DocLines@1000 : RecordRef;TaxCategory@1001 : Code[10]) : Code[20];
+    VAR
+      VATPostingSetup@1002 : Record 325;
+      ClauseCode@1003 : Code[20];
+      CategoryFound@1004 : Boolean;
+    BEGIN
+      IF NOT DocLines.FINDSET THEN
+        EXIT('');
+
+      REPEAT
+        IF GetLineType(DocLines) <> 0 THEN BEGIN
+          CLEAR(VATPostingSetup);
+          GetLineVATPostingSetup(DocLines,VATPostingSetup);
+          IF VATPostingSetup."Tax Category" = TaxCategory THEN
+            IF NOT CategoryFound THEN BEGIN
+              ClauseCode := VATPostingSetup."VAT Clause Code";
+              CategoryFound := TRUE;
+            END ELSE
+              IF ClauseCode <> VATPostingSetup."VAT Clause Code" THEN
+                EXIT('');
+        END;
+      UNTIL DocLines.NEXT = 0;
+
+      EXIT(ClauseCode);
+    END;
+
     PROCEDURE GetLineRequestedReceiptDate@69(Rec@1000 : Variant) : Date;
     VAR
       RecRef@1001 : RecordRef;

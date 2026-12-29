@@ -514,6 +514,7 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
       TaxCategoryNode@1004 : Codeunit 6192821;
       TempNode@1003 : Codeunit 6192821;
       TaxExemptionReason@6086000 : Text[1024];
+      TaxExemptionReasonCode@6086002 : Text;
       Handled@6086001 : Boolean;
     BEGIN
       IF TempVATAmtLine.FINDSET THEN
@@ -522,19 +523,20 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
             AppendChildNodeTo(ApplicableTradeTaxNode,'ram','CalculatedAmount',TempVATAmtLine."VAT Amount",TRUE);
             AppendChildNodeTo(ApplicableTradeTaxNode,'ram','TypeCode','VAT',TRUE);
             CLEAR(TaxExemptionReason);
+            CLEAR(TaxExemptionReasonCode);
             CLEAR(Handled);
             IF TempVATAmtLine."VAT %" = 0 THEN BEGIN
               OnBeforeGetTaxExemptionReason(Variant,TempVATAmtLine,TaxExemptionReason,Handled);
-              IF NOT Handled THEN
-                GetTaxExemptionReason(VATProdPostGrCat,TaxExemptionReason,TempVATAmtLine,Variant);
+              IF Handled THEN
+                TaxExemptionReasonCode := TaxExemptionReason
+              ELSE
+                GetTaxExemptionReason(VATProdPostGrCat,TaxExemptionReason,TaxExemptionReasonCode,TempVATAmtLine,Variant);
             END;
-            // The exemption reason is no VATEX code, so it goes to the text element (BR-CL-22). Category Z allows no reason (BR-Z-10).
-            IF (NOT Handled) AND (TempVATAmtLine."Tax Group Code" <> GetTaxCategoryZ) THEN
+            IF NOT Handled THEN
               AppendChildNodeTo(ApplicableTradeTaxNode,'ram','ExemptionReason',TaxExemptionReason,FALSE);
             AppendChildNodeTo(ApplicableTradeTaxNode,'ram','BasisAmount',TempVATAmtLine."VAT Base",TRUE);
             AppendChildNodeTo(ApplicableTradeTaxNode,'ram','CategoryCode',TempVATAmtLine."Tax Group Code",TRUE);
-            IF Handled THEN
-              AppendChildNodeTo(ApplicableTradeTaxNode,'ram','ExemptionReasonCode',TaxExemptionReason,FALSE);
+            AppendChildNodeTo(ApplicableTradeTaxNode,'ram','ExemptionReasonCode',TaxExemptionReasonCode,FALSE);
             AppendChildNodeTo(ApplicableTradeTaxNode,'ram','RateApplicablePercent',FORMAT(TempVATAmtLine."VAT %",0,9),TRUE);
           END;
         UNTIL TempVATAmtLine.NEXT = 0;
@@ -899,12 +901,22 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
       IF VATProductPostingGroupCategory.INSERT THEN;
     END;
 
-    PROCEDURE GetTaxExemptionReason@59(VAR VATProductPostingGroupCategory@1000 : Record 324;VAR TaxExemptionReasonTxt@1002 : Text[1024];TempVATAmtLine@1003 : TEMPORARY Record 290;SourceDocumentHeader@1004 : Variant);
+    PROCEDURE GetTaxExemptionReason@59(VAR VATProductPostingGroupCategory@1000 : Record 324;VAR TaxExemptionReasonTxt@1002 : Text[1024];VAR TaxExemptionReasonCode@1006 : Text;TempVATAmtLine@1003 : TEMPORARY Record 290;SourceDocumentHeader@1004 : Variant);
     VAR
       VATClause@1005 : Record 560;
+      VariantDataMgt@1007 : Codeunit 6225515;
+      DocLines@1008 : RecordRef;
+      TaxCategory@1009 : Code[10];
     BEGIN
-      IF VATClause.GET(TempVATAmtLine."VAT Clause Code") THEN
-        TaxExemptionReasonTxt := COPYSTR(DELCHR(PEPPOLMgt.GetVATClauseDescription(VATClause,SourceDocumentHeader),'<>',' '),1,MAXSTRLEN(TaxExemptionReasonTxt));
+      IF NOT (TempVATAmtLine."Tax Group Code" IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE]) THEN
+        EXIT;
+
+      TaxCategory := COPYSTR(TempVATAmtLine."Tax Group Code",1,MAXSTRLEN(TaxCategory));
+      IF VariantDataMgt.GetDocumentLines(SourceDocumentHeader,DocLines) THEN
+        IF VATClause.GET(VariantDataMgt.GetSingleVATClauseCode(DocLines,TaxCategory)) THEN BEGIN
+          TaxExemptionReasonTxt := COPYSTR(DELCHR(PEPPOLMgt.GetVATClauseDescription(VATClause,SourceDocumentHeader),'<>',' '),1,MAXSTRLEN(TaxExemptionReasonTxt));
+          TaxExemptionReasonCode := VariantDataMgt.GetLineVATEXCode(DocLines,TaxCategory,TempVATAmtLine."VAT %");
+        END;
 
       IF TaxExemptionReasonTxt = '' THEN
         IF VATProductPostingGroupCategory.GET(TempVATAmtLine."Tax Group Code") THEN

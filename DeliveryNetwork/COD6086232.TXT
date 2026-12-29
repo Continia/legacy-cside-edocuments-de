@@ -778,6 +778,7 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       TaxCategoryNode@6085576 : Codeunit 6192821;
       TempNode@6085577 : Codeunit 6192821;
       TaxExemptionReason@6085578 : Text[1024];
+      TaxExemptionReasonCode@1001 : Text;
     BEGIN
       IF AppendVarChildNodeTo(ParentNode,TaxCategoryNode,'cac','TaxCategory','',TRUE) THEN BEGIN
         AppendChildNodeTo(TaxCategoryNode,'cbc','ID',TempVATAmtLine."Tax Group Code",TRUE);
@@ -785,8 +786,8 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
           AppendChildNodeTo(TaxCategoryNode,'cbc','Percent',TempVATAmtLine."VAT %",TRUE); // (BR-DE-14)
 
         IF AddExemptionReason THEN BEGIN
-          GetTaxExemptionReason(VATProdPostGrCat,TaxExemptionReason,TempVATAmtLine,SourceDocumentHeader);
-          AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReasonCode','',FALSE);
+          GetTaxExemptionReason(VATProdPostGrCat,TaxExemptionReason,TaxExemptionReasonCode,TempVATAmtLine,SourceDocumentHeader);
+          AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReasonCode',TaxExemptionReasonCode,FALSE);
           AppendChildNodeTo(TaxCategoryNode,'cbc','TaxExemptionReason',TaxExemptionReason,FALSE);
         END;
 
@@ -1140,16 +1141,21 @@ OBJECT Codeunit 6086232 CTS-CDN PEPPOL Mgt.
       IF VATProductPostingGroupCategory.INSERT THEN;
     END;
 
-    PROCEDURE GetTaxExemptionReason@59(VAR VATProductPostingGroupCategory@1000 : Record 324;VAR TaxExemptionReasonTxt@1002 : Text[1024];TempVATAmtLine@1003 : TEMPORARY Record 290;SourceDocumentHeader@1004 : Variant);
+    PROCEDURE GetTaxExemptionReason@59(VAR VATProductPostingGroupCategory@1000 : Record 324;VAR TaxExemptionReasonTxt@1002 : Text[1024];VAR TaxExemptionReasonCode@1006 : Text;TempVATAmtLine@1003 : TEMPORARY Record 290;SourceDocumentHeader@1004 : Variant);
     VAR
       VATClause@1005 : Record 560;
+      VariantDataMgt@1007 : Codeunit 6225515;
+      DocLines@1008 : RecordRef;
     BEGIN
       IF NOT (TempVATAmtLine."Tax Group Code" IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE]) THEN
         EXIT;
 
       IF FindVATClausePerCategory(TempVATAmtLine."Tax Group Code") AND (NOT TempVATClausePerCategory.Modified) THEN
-        IF VATClause.GET(TempVATAmtLine."VAT Clause Code") THEN
+        IF VATClause.GET(TempVATAmtLine."VAT Clause Code") THEN BEGIN
           TaxExemptionReasonTxt := COPYSTR(DELCHR(GetVATClauseDescription(VATClause,SourceDocumentHeader),'<>',' '),1,MAXSTRLEN(TaxExemptionReasonTxt));
+          IF VariantDataMgt.GetDocumentLines(SourceDocumentHeader,DocLines) THEN
+            TaxExemptionReasonCode := VariantDataMgt.GetLineVATEXCode(DocLines,COPYSTR(TempVATAmtLine."Tax Group Code",1,10),TempVATAmtLine."VAT %");
+        END;
 
       IF TaxExemptionReasonTxt = '' THEN
         IF VATProductPostingGroupCategory.GET(TempVATAmtLine."Tax Group Code") THEN

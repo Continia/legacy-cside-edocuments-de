@@ -260,7 +260,7 @@ OBJECT Codeunit 6225531 CTS-CDN Create eBilling
         UNTIL TempAllowanceCharge.NEXT = 0;
 
       // TaxSubTotal Header
-      CreateVATSpecificationHeader(eBillingHeader,TempeBillingLine,TempVATSpecification,TempAllowanceCharge);
+      CreateVATSpecificationHeader(eBillingHeader,TempeBillingLine,TempVATSpecification,TempAllowanceCharge,DocHeader);
       OnBeforeCreateVATSpecificationHeader(eBillingHeader,DocHeader,TempVATSpecification,TempAllowanceCharge);
       IF TempVATSpecification.FINDSET THEN
         REPEAT
@@ -486,11 +486,14 @@ OBJECT Codeunit 6225531 CTS-CDN Create eBilling
       END;
     END;
 
-    LOCAL PROCEDURE CreateVATSpecificationHeader@25(VAR eBillingHeader@1004 : Record 6225510;VAR TempEBillingLine@1007 : TEMPORARY Record 6225511;VAR TempVATSpecification@1001 : TEMPORARY Record 6225542;VAR TempAllowanceCharge@1000 : TEMPORARY Record 6225533);
+    LOCAL PROCEDURE CreateVATSpecificationHeader@25(VAR eBillingHeader@1004 : Record 6225510;VAR TempEBillingLine@1007 : TEMPORARY Record 6225511;VAR TempVATSpecification@1001 : TEMPORARY Record 6225542;VAR TempAllowanceCharge@1000 : TEMPORARY Record 6225533;DocHeader@1003 : Variant);
     VAR
-      VATProductPostingGroupCategory@1005 : Record 324;
-      CodeListMgt@1002 : Codeunit 6225602;
+      PEPPOLMgt@1006 : Codeunit 6086232;
+      DocLines@1008 : RecordRef;
     BEGIN
+      IF CDNVariantDataMgt.GetDocumentLines(DocHeader,DocLines) THEN
+        PEPPOLMgt.GetIfMultipleVATClausesExistPerCategory(DocLines);
+
       IF TempEBillingLine.FINDSET() THEN
         REPEAT
           TempVATSpecification.SETRANGE("Header Table No.",DATABASE::"CTS-CDN eBilling Header");
@@ -514,8 +517,7 @@ OBJECT Codeunit 6225531 CTS-CDN Create eBilling
           TempVATSpecification."VAT Base Amount" += TempEBillingLine."VAT Base Amount";
           TempVATSpecification."VAT Amount" += TempEBillingLine."Amount Incl. VAT" - TempEBillingLine.Amount;
 
-          IF TempVATSpecification."VAT Category Id (ISO)" IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE] THEN
-            TempVATSpecification."VAT Exemption Reason" := CodeListMgt.GetCodelistValueName(TempVATSpecification,TempVATSpecification.FIELDNO("VAT Category Id (ISO)"),TempVATSpecification."VAT Category Id (ISO)");
+          CreateVATSpecificationExemptionHeader(TempVATSpecification,TempEBillingLine,DocHeader,PEPPOLMgt);
 
           TempVATSpecification.MODIFY;
         UNTIL TempEBillingLine.NEXT = 0;
@@ -527,6 +529,57 @@ OBJECT Codeunit 6225531 CTS-CDN Create eBilling
       TempVATSpecification.SETRANGE("Header Type",eBillingHeader.Type);
       TempVATSpecification.SETRANGE("Document No.",eBillingHeader."No.");
       TempVATSpecification.SETRANGE("Document Line No.",0);
+    END;
+
+    LOCAL PROCEDURE CreateVATSpecificationExemptionHeader@6086310(VAR TempVATSpecification@1000 : TEMPORARY Record 6225542;TempEBillingLine@1001 : TEMPORARY Record 6225511;DocHeader@1002 : Variant;VAR PEPPOLMgt@1003 : Codeunit 6086232);
+    VAR
+      VATPostingSetup@1004 : Record 325;
+      VATClause@1005 : Record 560;
+      DocLines@1006 : RecordRef;
+    BEGIN
+      IF NOT (TempVATSpecification."VAT Category Id (ISO)" IN [GetTaxCategoryE,GetTaxCategoryG,GetTaxCategoryK,GetTaxCategoryO,GetTaxCategoryAE]) THEN
+        EXIT;
+
+      // A text line has no VAT clause of its own, so it must not replace the reason from a priced line.
+      IF NOT GoToPricedDocumentLine(DocHeader,TempEBillingLine."Line No.",DocLines) THEN BEGIN
+        IF TempVATSpecification."VAT Exemption Reason" = '' THEN
+          TempVATSpecification."VAT Exemption Reason" := GetDefaultVATExemptionReason(TempVATSpecification);
+        EXIT;
+      END;
+
+      CDNVariantDataMgt.GetLineVATPostingSetup(DocLines,VATPostingSetup);
+
+      IF PEPPOLMgt.MultipleVATClausesExist(VATPostingSetup."Tax Category") THEN BEGIN
+        IF VATClause.GET(VATPostingSetup."VAT Clause Code") THEN
+          CDNCreateEDocument.CreateNotes(DATABASE::"CTS-CDN eBilling Header",TempVATSpecification."Header Type",TempEBillingLine."Document No.",TempEBillingLine."Line No.",0,PEPPOLMgt.GetVATClauseDescription(VATClause,DocHeader));
+        TempVATSpecification."VAT Exemption Reason" := GetDefaultVATExemptionReason(TempVATSpecification);
+        EXIT;
+      END;
+
+      TempVATSpecification."VAT Exemption Reason Code" := VATPostingSetup."CTS-CDN VATEX Code";
+      TempVATSpecification."VAT Exemption Reason" := '';
+      IF VATClause.GET(VATPostingSetup."VAT Clause Code") THEN
+        TempVATSpecification."VAT Exemption Reason" := COPYSTR(DELCHR(PEPPOLMgt.GetVATClauseDescription(VATClause,DocHeader),'<>',' '),1,MAXSTRLEN(TempVATSpecification."VAT Exemption Reason"));
+      IF TempVATSpecification."VAT Exemption Reason" = '' THEN
+        TempVATSpecification."VAT Exemption Reason" := GetDefaultVATExemptionReason(TempVATSpecification);
+    END;
+
+    LOCAL PROCEDURE GoToPricedDocumentLine@6086311(DocHeader@1000 : Variant;DocumentLineNo@1001 : Integer;VAR DocLines@1002 : RecordRef) : Boolean;
+    BEGIN
+      IF NOT CDNVariantDataMgt.GetDocumentLines(DocHeader,DocLines) THEN
+        EXIT(FALSE);
+
+      IF NOT CDNVariantDataMgt.GoToDocumentLine(DocLines,DocumentLineNo) THEN
+        EXIT(FALSE);
+
+      EXIT(CDNVariantDataMgt.GetLineType(DocLines) <> 0);
+    END;
+
+    LOCAL PROCEDURE GetDefaultVATExemptionReason@6086312(TempVATSpecification@1000 : TEMPORARY Record 6225542) : Text[250];
+    VAR
+      CodeListMgt@1001 : Codeunit 6225602;
+    BEGIN
+      EXIT(COPYSTR(CodeListMgt.GetCodelistValueName(TempVATSpecification,TempVATSpecification.FIELDNO("VAT Category Id (ISO)"),TempVATSpecification."VAT Category Id (ISO)"),1,MAXSTRLEN(TempVATSpecification."VAT Exemption Reason")));
     END;
 
     LOCAL PROCEDURE CreateHeaderConditionalPaymentCharge@37(VAR TempEBillingLine@1001 : TEMPORARY Record 6225511;VAR TempVATSpecification@1002 : TEMPORARY Record 6225542;VAR TempAllowanceCharge@1003 : TEMPORARY Record 6225533);

@@ -6,7 +6,40 @@ Each update has its own section, with the newest at the top. An update is one co
 
 | Update | Date | Summary |
 |---|---|---|
+| [Update 2](#update-2) | 2026-12-29 | Corrected the seller contact in ZUGFeRD |
 | [Update 1](#update-1) | 2026-12-23 | Corrected totals, discounts and VAT in ZUGFeRD, XRechnung and PEPPOL BIS3 |
+
+## Update 2
+
+**Date:** 2026-12-29
+
+- **Formats:** the change covers ZUGFeRD.
+- **Documents:** unless an entry says otherwise, it applies to sales invoices, sales credit memos, service invoices and service credit memos.
+- **Before** means after Update 1. **Now** means after this update.
+
+### Check before you update
+
+- **Job title in ZUGFeRD:** the salesperson's *Job Title* is only sent when the salesperson has no name. If you cleared *Job Title* on salespeople to avoid the validation error, you can fill it in again.
+
+### Fixed
+
+**ID** is the number of the issue in Continia's list of known issues for German e-invoicing. A dash means that the fix has no issue in that list.
+
+| ID | Before | Now | Applies to |
+|---|---|---|---|
+| DE-019 | The seller contact was sent with both the name and the job title of the salesperson, and the document failed validation (CII-SR-465). | Only the name is sent. The job title is sent only when there is no name. | ZUGFeRD |
+
+### Changed functions
+
+No public functions have different parameters.
+
+### Changed objects
+
+The changed object is a codeunit in `DeliveryNetwork/`.
+
+| Area | Codeunits |
+|---|---|
+| ZUGFeRD (CII) | 6086290 |
 
 ## Update 1
 

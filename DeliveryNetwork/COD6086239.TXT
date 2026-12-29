@@ -503,7 +503,6 @@ OBJECT Codeunit 6086239 CTS-CDN DO Page Helpers
     [External]
     PROCEDURE IsSendCodeZugferd@4(CustomerNo@1000 : Code[20];EDocSendCode@1001 : Code[20]) : Boolean;
     VAR
-      CustomerSetup@1002 : Record 6086236;
       RecRef@1003 : RecordRef;
       FilterFieldRef@1004 : FieldRef;
       FieldRef@1005 : FieldRef;
@@ -513,9 +512,7 @@ OBJECT Codeunit 6086239 CTS-CDN DO Page Helpers
       IF EDocSendCode = '' THEN
         EXIT(FALSE);
 
-      CustomerSetup.SETRANGE("Customer No.",CustomerNo);
-      CustomerSetup.SETRANGE("CII Version",CustomerSetup."CII Version"::Zugferd);
-      IF CustomerSetup.ISEMPTY THEN
+      IF NOT IsCustomerSetupZugferd(CustomerNo) THEN
         EXIT(FALSE);
 
       RecRef.OPEN(GetCDOEDocSendCodeTableNo);
@@ -527,6 +524,33 @@ OBJECT Codeunit 6086239 CTS-CDN DO Page Helpers
       SalesInvExportCU := FieldRef.VALUE;
 
       EXIT(SalesInvExportCU = GetCIIInvExportCodeunit);
+    END;
+
+    PROCEDURE IsCustomerSetupZugferd@6086311(CustomerNo@1000 : Code[20]) : Boolean;
+    VAR
+      CustomerSetup@1001 : Record 6086236;
+    BEGIN
+      IF NOT GetCustomerSetupOrDefault(CustomerSetup,CustomerNo) THEN
+        EXIT(FALSE);
+
+      EXIT(CustomerSetup."CII Version" = CustomerSetup."CII Version"::Zugferd);
+    END;
+
+    LOCAL PROCEDURE GetCustomerSetupOrDefault@6086312(VAR CustomerSetup@1000 : Record 6086236;CustomerNo@1001 : Code[20]) : Boolean;
+    VAR
+      Customer@1002 : Record 18;
+    BEGIN
+      IF CustomerSetup.GET(CustomerNo) THEN
+        EXIT(TRUE);
+
+      IF NOT Customer.GET(CustomerNo) THEN
+        EXIT(FALSE);
+
+      // Not inserted here: the PDF is converted before the XML export creates the setup
+      CustomerSetup.INIT;
+      CustomerSetup."Customer No." := CustomerNo;
+      SetCustomValues(CustomerSetup);
+      EXIT(TRUE);
     END;
 
     PROCEDURE InsertDefaultCustomerSetup@6086310(VAR CustomerSetup@1000 : Record 6086236;CustomerNo@1001 : Code[20]);
@@ -582,7 +606,8 @@ OBJECT Codeunit 6086239 CTS-CDN DO Page Helpers
       IF IsHandled THEN
         EXIT;
 
-      CustomerSetup.GET(CustomerNo);
+      IF NOT GetCustomerSetupOrDefault(CustomerSetup,CustomerNo) THEN
+        CustomerSetup.GET(CustomerNo);
 
       DocumentID := CustomerSetup.GetCIIDocumentID;
       NetworkProfile."Document Identifier" := DocumentID;

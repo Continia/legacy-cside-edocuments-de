@@ -866,16 +866,18 @@ OBJECT Codeunit 6225531 CTS-CDN Create eBilling
                 END;
               LineType::" ":
                 BEGIN
-                  TempeBillingLine.Quantity := 1; // Quantity has to be more than zero
+                  TempeBillingLine.Quantity := 0;
                   TempeBillingLine.Name := CDNVariantDataMgt.GetLineDesc(DocLines);
                   IF TempeBillingLine.Name = '' THEN
                     TempeBillingLine.Name := 'Text';
                   TempeBillingLine."Unit of Measure Code" := 'EA';
                   TempeBillingLine."Base Unit of Measure Code" := 'EA';
-                  IF NetworkManagement.GetNemHandelNetworkName = eBillingHeader."Network Name" THEN
+                  IF NetworkManagement.GetNemHandelNetworkName = eBillingHeader."Network Name" THEN BEGIN
+                    TempeBillingLine.Quantity := 1; // OIOUBL rejects a line without a quantity
                     TempeBillingLine."VAT Category Id" := 'ZeroRated';
+                  END;
                   IF NetworkManagement.GetPeppolNetworkName = eBillingHeader."Network Name" THEN
-                    TempeBillingLine."VAT Category Id" := 'E';
+                    TempeBillingLine."VAT Category Id" := GetTaxCategoryZ;
                 END;
             END;
 

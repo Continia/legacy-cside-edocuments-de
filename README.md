@@ -19,6 +19,7 @@ To see what changed, open the commit history or compare two commits on GitHub.
 |---|---|---|
 | `DocumentOutput/` | Continia Document Output 25 | 6175xxx, MenuSuite 1053 |
 | `DeliveryNetwork/` | Continia Delivery Network 25 | 6086xxx, 6225xxx, 6252xxx, MenuSuite 1054 |
+| `StandardModifications/` | Business Central 14 standard objects that the changes add fields to | Table 325, page 472 |
 
 Each object is one C/SIDE text export (`.TXT`), named by type and ID, for example `COD6175271.TXT`.
 

@@ -343,7 +343,7 @@ OBJECT Codeunit 6086281 CTS-CDN CII Cr.M.
       TempCSCTempFile@1005 : TEMPORARY Record 6192839;
     BEGIN
       IF AppendVarChildNodeTo(SupplyChainTradeTransactionNode,ApplicableHeaderTradeAgreementNode,'ram','ApplicableHeaderTradeAgreement','',TRUE) THEN BEGIN
-        AppendChildNodeTo(ApplicableHeaderTradeAgreementNode,'ram','BuyerReference',ReceiverIdValue,TRUE);
+        AppendChildNodeTo(ApplicableHeaderTradeAgreementNode,'ram','BuyerReference',CDNExportMgt.GetBuyerReference(SalesCrMemoHeader,ReceiverIdType,ReceiverIdValue,STRPOS(LOWERCASE(GetDocumentID(SalesCrMemoHeader,CDNCustomerSetup)),'xrechnung') > 0),FALSE);
 
         Customer.GET(SalesCrMemoHeader."Bill-to Customer No.");
 

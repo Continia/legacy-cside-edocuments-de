@@ -343,10 +343,11 @@ OBJECT Codeunit 6086280 CTS-CDN CII Inv.
       BuyerOrderReferencedDocumentNode@1004 : Codeunit 6192821;
       CreateAdditionalReferencedDocumentHandled@1008 : Boolean;
       ReadStream@1010 : InStream;
+      OrderReference@6086310 : Text;
       TempCSCTempFile@1005 : TEMPORARY Record 6192839;
     BEGIN
       IF AppendVarChildNodeTo(SupplyChainTradeTransactionNode,ApplicableHeaderTradeAgreementNode,'ram','ApplicableHeaderTradeAgreement','',TRUE) THEN BEGIN
-        AppendChildNodeTo(ApplicableHeaderTradeAgreementNode,'ram','BuyerReference',ReceiverIdValue,TRUE);
+        AppendChildNodeTo(ApplicableHeaderTradeAgreementNode,'ram','BuyerReference',CDNExportMgt.GetBuyerReference(SalesInvoiceHeader,ReceiverIdType,ReceiverIdValue,STRPOS(LOWERCASE(GetDocumentID(SalesInvoiceHeader,CDNCustomerSetup)),'xrechnung') > 0),FALSE);
 
         Customer.GET(SalesInvoiceHeader."Bill-to Customer No.");
 
@@ -361,9 +362,10 @@ OBJECT Codeunit 6086280 CTS-CDN CII Inv.
           SalesInvoiceHeader."Bill-to Country/Region Code",
           SalesInvoiceHeader."Bill-to County");
 
-        IF SalesInvoiceHeader."External Document No." <> '' THEN
+        OrderReference := CDNExportMgt.GetOrderReference(SalesInvoiceHeader."External Document No.",SalesInvoiceHeader."Order No.");
+        IF OrderReference <> '' THEN
             IF AppendVarChildNodeTo(ApplicableHeaderTradeAgreementNode,BuyerOrderReferencedDocumentNode,'ram','BuyerOrderReferencedDocument','',TRUE) THEN
-                AppendChildNodeTo(BuyerOrderReferencedDocumentNode,'ram','IssuerAssignedID',SalesInvoiceHeader."External Document No.",TRUE);
+                AppendChildNodeTo(BuyerOrderReferencedDocumentNode,'ram','IssuerAssignedID',OrderReference,TRUE);
 
         // Embed sales invoice attached files to xml
         OnBeforeCreateAdditionalReferencedDocument(SalesInvoiceHeader,XmlDoc,ApplicableHeaderTradeAgreementNode,CreateAdditionalReferencedDocumentHandled);

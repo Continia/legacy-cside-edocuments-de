@@ -6,10 +6,43 @@ Each update has its own section, with the newest at the top. An update is one co
 
 | Update | Date | Summary |
 |---|---|---|
+| [Update 5](#update-5) | 2026-12-29 | Text lines are sent as zero rated in PEPPOL eDocuments |
 | [Update 4](#update-4) | 2026-12-29 | Corrected the buyer reference in XRechnung and ZUGFeRD |
 | [Update 3](#update-3) | 2026-12-29 | A missing Customer Setup is created in ZUGFeRD exports |
 | [Update 2](#update-2) | 2026-12-29 | Corrected the seller contact in ZUGFeRD |
 | [Update 1](#update-1) | 2026-12-23 | Corrected totals, discounts and VAT in ZUGFeRD, XRechnung and PEPPOL BIS3 |
+
+## Update 5
+
+**Date:** 2026-12-29
+
+- **Formats:** the change covers eDocuments that are sent through the Peppol network.
+- **Documents:** unless an entry says otherwise, it applies to sales invoices, sales credit memos, service invoices and service credit memos.
+- **Before** means after Update 4. **Now** means after this update.
+
+### Check before you update
+
+- **Documents not sent yet:** eDocuments that were created before the update keep the old values. Create them again before you send them.
+
+### Fixed
+
+**ID** is the number of the issue in Continia's list of known issues for German e-invoicing. A dash means that the fix has no issue in that list.
+
+| ID | Before | Now | Applies to |
+|---|---|---|---|
+| DE-073 | Text lines were sent as exempt from VAT (tax category E) with quantity 1 and without an exemption reason, and the document failed validation. | Text lines are sent as zero rated (tax category Z) with quantity 0. | eDocuments on the Peppol network |
+
+### Changed functions
+
+No public functions have different parameters.
+
+### Changed objects
+
+The changed object is a codeunit in `DeliveryNetwork/`.
+
+| Area | Codeunits |
+|---|---|
+| eDocuments | 6225531 |
 
 ## Update 4
 

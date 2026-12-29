@@ -6,8 +6,47 @@ Each update has its own section, with the newest at the top. An update is one co
 
 | Update | Date | Summary |
 |---|---|---|
+| [Update 3](#update-3) | 2026-12-29 | A missing Customer Setup is created in ZUGFeRD exports |
 | [Update 2](#update-2) | 2026-12-29 | Corrected the seller contact in ZUGFeRD |
 | [Update 1](#update-1) | 2026-12-23 | Corrected totals, discounts and VAT in ZUGFeRD, XRechnung and PEPPOL BIS3 |
+
+## Update 3
+
+**Date:** 2026-12-29
+
+- **Formats:** the change covers ZUGFeRD.
+- **Documents:** unless an entry says otherwise, it applies to sales invoices, sales credit memos, service invoices and service credit memos.
+- **Before** means after Update 2. **Now** means after this update.
+
+### Check before you update
+
+- **New customer setups:** a Customer Setup is created for every bill-to customer that has none when a ZUGFeRD document is exported. In the German localization it gets *CII Version* ZUGFeRD. If a customer must receive another version, create the setup yourself before you send the first document. Existing setups are not changed.
+
+### Fixed
+
+**ID** is the number of the issue in Continia's list of known issues for German e-invoicing. A dash means that the fix has no issue in that list.
+
+| ID | Before | Now | Applies to |
+|---|---|---|---|
+| DE-002 | The export stopped with the error "The Customer Setup does not exist" when the bill-to customer had no Customer Setup. | The missing Customer Setup is created with default values, and the export continues. The first PDF for the customer is already a ZUGFeRD PDF. | ZUGFeRD |
+
+### Changed functions
+
+No public functions have different parameters. These public functions are new:
+
+| Codeunit | Functions |
+|---|---|
+| 6086239 CTS-CDN DO Page Helpers | `InsertDefaultCustomerSetup`, `IsCustomerSetupZugferd` |
+| 6086290 CTS-CDN CII Mgt. | `GetOrCreateCustomerSetup` |
+
+### Changed objects
+
+All changed objects are codeunits in `DeliveryNetwork/`.
+
+| Area | Codeunits |
+|---|---|
+| Shared | 6086239 |
+| ZUGFeRD (CII) | 6086280, 6086281, 6086282, 6086283, 6086290 |
 
 ## Update 2
 

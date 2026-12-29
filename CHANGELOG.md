@@ -65,9 +65,7 @@ The changed object is a codeunit in `DeliveryNetwork/`.
 
 | ID | Before | Now | Applies to |
 |---|---|---|---|
-| DE-026 | The receiver ID was always sent as the buyer reference, even when it was not a Leitweg-ID. | The receiver's Leitweg-ID is sent. Without a Leitweg-ID, *Your Reference* is sent. If that is empty too, `NA` is sent. | XRechnung; ZUGFeRD with an XRechnung document ID (*CII Version* XRechnung, or ZUGFeRD with an empty *CII ID*) |
-| DE-026 | The receiver ID was always sent as the buyer reference, even when it was not a Leitweg-ID. | The receiver's Leitweg-ID is sent. Without a Leitweg-ID, *Your Reference* is sent. If that is empty too, no buyer reference is sent. | ZUGFeRD with any other document ID |
-| DE-026 | An invoice made from an order had no order reference when *External Document No.* was empty. | `NA` is sent as the order reference. | ZUGFeRD sales and service invoices |
+| DE-026 | The receiver ID was always sent as the buyer reference, even when it was not a Leitweg-ID. | The receiver's Leitweg-ID is sent. Without a Leitweg-ID, *Your Reference* is sent. If that is empty too, `NA` is sent when the document is an XRechnung, and otherwise no buyer reference is sent. A ZUGFeRD invoice made from an order without *External Document No.* gets `NA` as the order reference. | XRechnung and ZUGFeRD |
 
 ### Changed functions
 

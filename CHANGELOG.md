@@ -6,9 +6,53 @@ Each update has its own section, with the newest at the top. An update is one co
 
 | Update | Date | Summary |
 |---|---|---|
+| [Update 4](#update-4) | 2026-12-29 | Corrected the buyer reference in XRechnung and ZUGFeRD |
 | [Update 3](#update-3) | 2026-12-29 | A missing Customer Setup is created in ZUGFeRD exports |
 | [Update 2](#update-2) | 2026-12-29 | Corrected the seller contact in ZUGFeRD |
 | [Update 1](#update-1) | 2026-12-23 | Corrected totals, discounts and VAT in ZUGFeRD, XRechnung and PEPPOL BIS3 |
+
+## Update 4
+
+**Date:** 2026-12-29
+
+- **Formats:** the changes cover XRechnung and ZUGFeRD. Each entry shows which formats it applies to.
+- **Documents:** unless an entry says otherwise, it applies to sales invoices, sales credit memos, service invoices and service credit memos.
+- **Before** means after Update 3. **Now** means after this update.
+- **Update 1:** this update replaces the buyer reference change from Update 1 (DE-025). *Your Reference* is used again when the receiver has no Leitweg-ID.
+
+### Check before you update
+
+- **Leitweg-ID:** the receiver ID is only sent as the buyer reference when its type is Leitweg-ID (0204). If a customer's Leitweg-ID is registered with another ID type, change the type, or *Your Reference* is sent instead.
+- **Your Reference:** without a Leitweg-ID, the text in *Your Reference* is sent as the buyer reference. Check that it holds what the receiver expects.
+- **Your own code:** in XRechnung you can still set the buyer reference in the event `OnBeforeCreateBuyerReference`.
+
+### Fixed
+
+**ID** is the number of the issue in Continia's list of known issues for German e-invoicing. A dash means that the fix has no issue in that list.
+
+| ID | Before | Now | Applies to |
+|---|---|---|---|
+| DE-026 | The receiver ID was always sent as the buyer reference, even when it was not a Leitweg-ID. | The receiver's Leitweg-ID is sent. Without a Leitweg-ID, *Your Reference* is sent. If that is empty too, `NA` is sent. | XRechnung; ZUGFeRD with an XRechnung document ID (*CII Version* XRechnung, or ZUGFeRD with an empty *CII ID*) |
+| DE-026 | The receiver ID was always sent as the buyer reference, even when it was not a Leitweg-ID. | The receiver's Leitweg-ID is sent. Without a Leitweg-ID, *Your Reference* is sent. If that is empty too, no buyer reference is sent. | ZUGFeRD with any other document ID |
+| DE-026 | An invoice made from an order had no order reference when *External Document No.* was empty. | `NA` is sent as the order reference. | ZUGFeRD sales and service invoices |
+
+### Changed functions
+
+No public functions have different parameters. These public functions are new:
+
+| Codeunit | Functions |
+|---|---|
+| 6086234 CTS-CDN Export Mgt. | `GetBuyerReference`, `GetOrderReference` |
+
+### Changed objects
+
+All changed objects are codeunits in `DeliveryNetwork/`.
+
+| Area | Codeunits |
+|---|---|
+| Shared | 6086234 |
+| XRechnung | 6086243, 6086244, 6086245, 6086246 |
+| ZUGFeRD (CII) | 6086280, 6086281, 6086282, 6086283 |
 
 ## Update 3
 

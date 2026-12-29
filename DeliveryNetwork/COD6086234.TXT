@@ -735,6 +735,35 @@ OBJECT Codeunit 6086234 CTS-CDN Export Mgt.
       EXIT(NOT Network.Disabled);
     END;
 
+    PROCEDURE GetBuyerReference@6086310(DocHeader@1000 : Variant;ReceiverIdType@1001 : Record 6086224;ReceiverIdValue@1002 : Text;IsXRechnung@1003 : Boolean) BuyerReferenceValue : Text;
+    VAR
+      SalesInvoiceHeader@1004 : Record 112;
+      DocHeaderRecRef@1005 : RecordRef;
+      YourReferenceFieldRef@1006 : FieldRef;
+    BEGIN
+      // Only a Leitweg-ID is a buyer reference
+      IF (ReceiverIdType."Identifier Type ID" = '0204') AND (ReceiverIdValue <> '') THEN
+        EXIT(COPYSTR(ReceiverIdValue,1,50));
+
+      // GetYourReference changes the text to uppercase
+      DocHeaderRecRef.GETTABLE(DocHeader);
+      YourReferenceFieldRef := DocHeaderRecRef.FIELD(SalesInvoiceHeader.FIELDNO("Your Reference"));
+      BuyerReferenceValue := YourReferenceFieldRef.VALUE;
+
+      // XRechnung requires a buyer reference (BR-DE-15)
+      IF (BuyerReferenceValue = '') AND IsXRechnung THEN
+        EXIT('NA');
+    END;
+
+    PROCEDURE GetOrderReference@6086311(ExternalDocumentNo@1000 : Text;OrderNo@1001 : Code[20]) : Text;
+    BEGIN
+      // Peppol requires a buyer reference or an order reference (PEPPOL-EN16931-R003)
+      IF (ExternalDocumentNo = '') AND (OrderNo <> '') THEN
+        EXIT('NA');
+
+      EXIT(ExternalDocumentNo);
+    END;
+
     PROCEDURE SkipDocumentLine@6086223(FromCodeunit@6086227 : Integer;DocLineVariant@6086220 : Variant;DocHeaderVariant@1006 : Variant) Skip : Boolean;
     VAR
       CDNCustomerSetup@6086228 : Record 6086236;

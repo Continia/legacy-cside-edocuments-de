@@ -171,7 +171,7 @@ OBJECT Codeunit 6086244 CTS-CDN XRechnung 2 Cr.Memo
 
       OnBeforeCreateBuyerReference(SalesCrMemoHeader,BuyerReference,BuyerRefHandled);
       IF NOT BuyerRefHandled THEN
-        BuyerReference := ReceiverIdValue;
+        BuyerReference := COPYSTR(CDNExportMgt.GetBuyerReference(SalesCrMemoHeader,ReceiverIdType,ReceiverIdValue,TRUE),1,MAXSTRLEN(BuyerReference));
 
       AppendChildNodeTo(RootNode,'cbc','BuyerReference',BuyerReference,FALSE); // (PEPPOL-EN16931-R003)(BR-DE-15)
 

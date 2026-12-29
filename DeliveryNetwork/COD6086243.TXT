@@ -176,7 +176,7 @@ OBJECT Codeunit 6086243 CTS-CDN XRechnung 2 Inv.
       // For XRechnung we always set the Receive Identifier Value
       OnBeforeCreateBuyerReference(SalesInvoiceHeader,BuyerReference,BuyerRefHandled);
       IF NOT BuyerRefHandled THEN
-        BuyerReference := ReceiverIdValue;
+        BuyerReference := COPYSTR(CDNExportMgt.GetBuyerReference(SalesInvoiceHeader,ReceiverIdType,ReceiverIdValue,TRUE),1,MAXSTRLEN(BuyerReference));
 
       AppendChildNodeTo(RootNode,'cbc','BuyerReference',BuyerReference,FALSE); // (PEPPOL-EN16931-R003)(BR-DE-15)
 

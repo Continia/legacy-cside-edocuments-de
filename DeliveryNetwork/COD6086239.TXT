@@ -529,6 +529,20 @@ OBJECT Codeunit 6086239 CTS-CDN DO Page Helpers
       EXIT(SalesInvExportCU = GetCIIInvExportCodeunit);
     END;
 
+    PROCEDURE InsertDefaultCustomerSetup@6086310(VAR CustomerSetup@1000 : Record 6086236;CustomerNo@1001 : Code[20]);
+    BEGIN
+      IF CustomerNo = '' THEN
+        EXIT;
+
+      IF CustomerSetup.GET(CustomerNo) THEN
+        EXIT;
+
+      CustomerSetup.INIT;
+      CustomerSetup."Customer No." := CustomerNo;
+      SetCustomValues(CustomerSetup);
+      CustomerSetup.INSERT;
+    END;
+
     PROCEDURE SetCustomValues@10(VAR CDNCustomerSetup@1000 : Record 6086236);
     VAR
       Customer@1001 : Record 18;

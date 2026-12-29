@@ -103,7 +103,7 @@ All changed objects are codeunits in `DeliveryNetwork/`.
 
 | ID | Before | Now | Applies to |
 |---|---|---|---|
-| DE-002 | The export stopped with the error "The Customer Setup does not exist" when the bill-to customer had no Customer Setup. | The missing Customer Setup is created with default values, and the export continues. | ZUGFeRD |
+| DE-002 | The export stopped with the error "The Customer Setup does not exist" when the bill-to customer had no Customer Setup. | The missing Customer Setup is created with default values, and the export continues. The first PDF for the customer is already a ZUGFeRD PDF. | ZUGFeRD |
 
 ### Changed functions
 
@@ -111,7 +111,7 @@ No public functions have different parameters. These public functions are new:
 
 | Codeunit | Functions |
 |---|---|
-| 6086239 CTS-CDN DO Page Helpers | `InsertDefaultCustomerSetup` |
+| 6086239 CTS-CDN DO Page Helpers | `InsertDefaultCustomerSetup`, `IsCustomerSetupZugferd` |
 | 6086290 CTS-CDN CII Mgt. | `GetOrCreateCustomerSetup` |
 
 ### Changed objects

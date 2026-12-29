@@ -27,7 +27,7 @@ OBJECT Codeunit 6086280 CTS-CDN CII Inv.
               CDNDocument.GetXmlFileAsStream(ReadStream);
               XmlDoc.LoadFromStream(ReadStream);
             END ELSE BEGIN
-              CDNCustomerSetup.GET("Bill-to Customer No.");
+              CDNCIIMgt.GetOrCreateCustomerSetup(CDNCustomerSetup,"Bill-to Customer No.");
               CDNNetworkProfile.FindNetworkProfile(CDNCIIMgt.GetNetworkName,GetProcessID(Rec,CDNCustomerSetup),GetDocumentID(Rec,CDNCustomerSetup),TRUE);
 
               DocCreated := CDNExportMgt.InitializeRecords(Rec,CDNNetworkProfile,CDNParticipation,CDNParticipIdType,ReceiverIdType,ReceiverIdValue,CDNDocument);

@@ -45,6 +45,15 @@ OBJECT Codeunit 6086290 CTS-CDN CII Mgt.
       NotSubjectToVAT := NewNotSubjectToVAT;
     END;
 
+    PROCEDURE GetOrCreateCustomerSetup@6086310(VAR CustomerSetup@1000 : Record 6086236;CustomerNo@1001 : Code[20]);
+    VAR
+      DOPageHelpers@1002 : Codeunit 6086239;
+    BEGIN
+      DOPageHelpers.InsertDefaultCustomerSetup(CustomerSetup,CustomerNo);
+      // InsertDefaultCustomerSetup skips a blank CustomerNo; Get then fails instead of leaving a stale record.
+      CustomerSetup.GET(CustomerNo);
+    END;
+
     PROCEDURE InitializeCIIXmlDoc@6085581(VAR XmlDoc@6085573 : Codeunit 6192820;VAR RootNode@6085581 : Codeunit 6192821;CDNNetworkProfile@6085583 : Record 6086222);
     VAR
       Namespaces@6085582 : TEMPORARY Record 6086230;
